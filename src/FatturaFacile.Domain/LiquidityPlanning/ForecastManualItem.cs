@@ -12,6 +12,8 @@ namespace FatturaFacile.Domain.LiquidityPlanning;
 /// </summary>
 public sealed class ForecastManualItem : BaseEnterpriseEntity, ITenantEntity
 {
+    private const int OccurrenceGuard = 1000;
+
     /// <summary>Gets the owning tenant.</summary>
     public Guid? TenantId { get; private set; }
 
@@ -50,4 +52,37 @@ public sealed class ForecastManualItem : BaseEnterpriseEntity, ITenantEntity
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Gets the days of the item between two days, inclusive (Laravel "occurrencesBetween"): the first date once, or every week, month, quarter or year until the end date.</summary>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    /// <returns>The days, in order.</returns>
+    public IReadOnlyList<DateOnly> OccurrencesBetween(DateOnly from, DateOnly to)
+    {
+        if (string.Equals(Frequency, "once", StringComparison.Ordinal))
+        {
+            return FirstDate >= from && FirstDate <= to ? [FirstDate] : [];
+        }
+
+        var dates = new List<DateOnly>();
+        var date = FirstDate;
+        var end = EndDate is { } stop && stop < to ? stop : to;
+        for (var guard = 0; date <= end && guard < OccurrenceGuard; guard++)
+        {
+            if (date >= from)
+            {
+                dates.Add(date);
+            }
+
+            date = Frequency switch
+            {
+                "weekly" => date.AddDays(7),
+                "quarterly" => date.AddMonths(3),
+                "yearly" => date.AddYears(1),
+                _ => date.AddMonths(1),
+            };
+        }
+
+        return dates;
+    }
 }

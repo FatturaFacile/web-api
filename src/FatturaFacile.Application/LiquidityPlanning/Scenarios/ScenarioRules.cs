@@ -29,6 +29,15 @@ public static class ScenarioRules
             return;
         }
 
+        CheckLevers(failures, levers);
+    }
+
+    /// <summary>Checks the ranges of the levers of a form.</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="levers">The levers.</param>
+    public static void CheckLevers(ICollection<ValidationFailure> failures, LeversInput levers)
+    {
+        ArgumentNullException.ThrowIfNull(levers);
         ClmValidation.Whole(failures, "levers.collection_delay_days", levers.CollectionDelayDays, Presence.Optional, 0, 180);
         ClmValidation.Whole(failures, "levers.collection_delay_share_percent", levers.CollectionDelaySharePercent, Presence.Optional, 0, 100);
         ContractRules.Amount(failures, "levers.inflow_change_percent", levers.InflowChangePercent, Presence.Optional, -100m, 100m);

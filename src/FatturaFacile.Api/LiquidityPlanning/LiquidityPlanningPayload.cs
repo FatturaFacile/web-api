@@ -3,9 +3,11 @@
 // </copyright>
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.LiquidityPlanning.Common;
 using FatturaFacile.Application.LiquidityPlanning.ManualItems;
+using FatturaFacile.Application.LiquidityPlanning.Overview;
 using FatturaFacile.Application.LiquidityPlanning.Scenarios;
 using FatturaFacile.Application.LiquidityPlanning.Settings;
 using FatturaFacile.Application.Messaging;
@@ -132,6 +134,58 @@ public static class LiquidityPlanningPayload
             Levers = Levers(reader, body),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the parameters of the overview, the report and the exports from the query string: "as_of", "locale", "scenario_id" and "levers[name]".</summary>
+    /// <typeparam name="TQuery">The query.</typeparam>
+    /// <param name="query">The query string.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated query.</returns>
+    public static Task<TQuery> OverviewAsync<TQuery>(IQueryCollection query, IValidator<TQuery> validator, CancellationToken cancellationToken)
+        where TQuery : OverviewFields, new()
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var body = QueryBody(query);
+        var reader = new JsonFieldReader();
+        var command = new TQuery
+        {
+            AsOf = reader.ReadDateOnly(body, "as_of"),
+            Locale = reader.ReadString(body, "locale"),
+            ScenarioId = reader.ReadGuid(body, "scenario_id"),
+            Levers = Levers(reader, body),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static JsonElement QueryBody(IQueryCollection query)
+    {
+        var body = new JsonObject();
+        var levers = new JsonObject();
+        foreach (var (key, values) in query)
+        {
+            var value = values.Count == 0 ? string.Empty : values[^1] ?? string.Empty;
+            if (key.StartsWith("levers[", StringComparison.Ordinal) && key[^1] == ']')
+            {
+                levers[key["levers[".Length..^1]] = value;
+            }
+            else if (key.StartsWith("levers.", StringComparison.Ordinal))
+            {
+                levers[key["levers.".Length..]] = value;
+            }
+            else
+            {
+                body[key] = value;
+            }
+        }
+
+        if (levers.Count > 0)
+        {
+            body["levers"] = levers;
+        }
+
+        using var document = JsonDocument.Parse(body.ToJsonString());
+        return document.RootElement.Clone();
     }
 
     private static Optional<LeversInput?> Levers(JsonFieldReader reader, JsonElement body)

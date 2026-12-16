@@ -316,12 +316,19 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     first, then by name. Deleting a policy, a cover, a strategy or its steps answers 204 and keeps the rows as soft deletes.
   - The currency of a policy is stored in upper case. The steps of a strategy are written again (new ids) each time steps are sent; there is no row
     lock, so two simultaneous changes of the default strategy are not serialised.
+- `liquidity-planning` part 2 of 2 (slice T1-95, 5 endpoints under `/api/v1/liquidity-planning`; the module is complete with 19 routes): `GET overview`, `GET report`,
+  `GET report/pdf`, `GET export/xlsx` (query `as_of`, `locale` it|de|fr|en, `scenario_id`, `levers[name]`) and `POST alerts/evaluate` (write level). Known gaps:
+  - Debt service is empty because loan agreements and interest schedules are not migrated, so DSCR is `not_applicable`; covenant alerts are not raised.
+  - Payroll outflows come only from the `PayrollMonthlyOverride` setting (payroll runs and payslips are not migrated); lease payments and F24 payments are not read.
+  - Sales order delivery uses `RequestedDeliveryDate` or the order date (no confirmed delivery date exists).
+  - The PDF is plain text written by `SimplePdfWriter` (no HTML layout as the Laravel DomPDF view); the xlsx has 5 sheets.
+  - Alert notifications go through `ILiquidityAlertNotifier`, implemented by a logging notifier only (no mail transport or notification centre); the `lpApi.mail.footer` text is seeded but no mail is sent.
+  - The orders, capex, Swiss VAT and F24 delegation sources are covered only by the HTTP integration tests, not by dedicated unit tests; tests written, not run.
 - `liquidity-planning` part 1 of 2 (slice T1-94, 14 endpoints under `/api/v1/liquidity-planning`, module `liquidity_planning`, write level for
   mutating routes): `GET|PUT settings`, `GET|POST manual-items`, `PUT|DELETE manual-items/{id}`, `GET scenarios/presets`, `GET|POST scenarios`,
   `PUT|DELETE scenarios/{id}`, `GET alerts`, `POST alerts/{id}/acknowledge|resolve`. New tables `lp_settings`, `lp_manual_items`, `lp_scenarios`,
-  `lp_alerts` (`EnsureCreated`, so an existing database must be recreated). The remaining 5 routes follow in T1-95: `GET overview`, `GET report`,
-  `GET report/pdf`, `GET export/xlsx` and `POST alerts/evaluate` (forecast sources, projection and scenario engine, indicators, alert evaluation and
-  notifications, PDF and Excel exports). Deviations and unported behaviour:
+  `lp_alerts` (`EnsureCreated`, so an existing database must be recreated). The remaining 5 routes (slice T1-95) complete the module at 19 routes: `GET overview`, `GET report`,
+  `GET report/pdf`, `GET export/xlsx` and `POST alerts/evaluate`; their gaps are listed in the part 2 entry below. Deviations and unported behaviour of part 1:
   - Nothing raises an alert yet: `alerts` lists, acknowledges and resolves rows that only `alerts/evaluate` (T1-95) creates, so the list is empty
     until then. The `lpApi.alert.*`, `lpApi.eba.*`, `lpApi.report.*`, `lpApi.export.*` and `lpApi.mail.*` texts are seeded with that slice; this one
     seeds the messages, severities, statuses, tiers, categories and presets (`liquidity-planning.json`, five locales; `de-CH` uses the German texts of
