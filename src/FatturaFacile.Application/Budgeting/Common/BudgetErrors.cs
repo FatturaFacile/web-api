@@ -161,6 +161,33 @@ public static class BudgetErrors
     public static FieldRuleViolationException GridSlotRange(int max) =>
         new("budget_grid_slot_range", "cells", $"The column of a cell must be between 1 and {Number(max)}.", Values(("max", max)));
 
+    /// <summary>The actual volume does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ActualVolumeNotFound() => new("budget_actual_volume_not_found", "The actual volume was not found.", parameters: null);
+
+    /// <summary>The amber threshold is above the red one.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SettingsThresholds() =>
+        new("budget_settings_thresholds", "amber_threshold_percent", "The amber threshold cannot be above the red threshold.");
+
+    /// <summary>The version asked to the dashboard does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException DashboardVersionUnknown() => new("budget_dashboard_version", "version_id", "The selected version is invalid.");
+
+    /// <summary>The uploaded file cannot be read.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ImportUnreadable() => new("budget_import_unreadable", "file", "The file cannot be read.");
+
+    /// <summary>The uploaded file has no rows.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ImportEmpty() => new("budget_import_empty", "file", "The file is empty.");
+
+    /// <summary>The uploaded file is too long.</summary>
+    /// <param name="max">The most rows.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ImportTooManyRows(int max) =>
+        new("budget_import_too_many_rows", "file", $"The file has more than {Number(max)} rows.", Values(("max", max)));
+
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Values(params (string Name, object? Value)[] pairs) =>

@@ -2613,3 +2613,18 @@ executive pack and spend control settings (13); T1-114 spend control availabilit
 - A reforecast never gives a period more than what is left of the annual amount, and ignores negative base amounts when weighting the open periods.
 - The generated name of a revision is cut to 160 characters.
 - The HTTP and unit tests are written but were not run; a smoke run on SQLite covered the routes without posted journal entries, so no actuals figure was checked.
+
+### Budgeting: variance, volumes, dashboard, files and settings (T1-113, `budgeting 3/4`)
+
+13 more routes (42 of 57): variance, volume and price decomposition, version comparison, actual volumes (list, save, delete), dashboard, import template, import,
+import history, executive pack and spend control settings (read, change). The 15 spend control routes of T1-114 are left. Deviations and unported behaviour:
+
+- The executive pack has no rules, commitments and overrides sheets and no committed/available figures: spend control does not exist yet (T1-114 adds them).
+- The projects module is not ported: an import row with a `project_number` is refused as unknown, project groups of the reports have no code or name, and the
+  `project_id` of an actual volume is not checked.
+- `.xls` files are refused by the generic extension message; `.xlsx` and `.csv` are read by own readers (no OpenSpout), only the first sheet, at most 5000 rows.
+- Workbooks write inline strings, which Excel never evaluates as formulas, so no formula neutralisation is applied.
+- The settings are read and changed on the Laravel `spend-control/settings` path; the lists use the grid protocol.
+- New tables `budget_actual_volumes`, `budget_imports`, `budget_settings` (`EnsureCreated`, so an existing database must be recreated).
+- The unit and HTTP tests are written but were not run.
+

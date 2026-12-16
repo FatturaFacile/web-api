@@ -34,4 +34,26 @@ public static class BudgetPeriods
     /// <returns>The month as yyyy-MM.</returns>
     public static string Label(BudgetVersion version, int period) =>
         FirstMonth(version).AddMonths(period - 1).ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    /// <summary>The last day of a period.</summary>
+    /// <param name="version">The version.</param>
+    /// <param name="period">The period, 1 to 12.</param>
+    /// <returns>The day.</returns>
+    public static DateOnly PeriodEnd(BudgetVersion version, int period) => FirstMonth(version).AddMonths(period).AddDays(-1);
+
+    /// <summary>The fiscal period of a month.</summary>
+    /// <param name="version">The version.</param>
+    /// <param name="month">Any day of the month.</param>
+    /// <returns>The period, or null when the month is outside the fiscal year.</returns>
+    public static int? PeriodOfMonth(BudgetVersion version, DateOnly month)
+    {
+        var index = MonthsBetween(FirstMonth(version), month) + 1;
+        return index is >= 1 and <= Count ? index : null;
+    }
+
+    /// <summary>The last period started on a day: 0 before the fiscal year, 12 after it.</summary>
+    /// <param name="version">The version.</param>
+    /// <param name="today">The day.</param>
+    /// <returns>The period.</returns>
+    public static int CurrentPeriod(BudgetVersion version, DateOnly today) => Math.Clamp(MonthsBetween(FirstMonth(version), today) + 1, 0, Count);
 }

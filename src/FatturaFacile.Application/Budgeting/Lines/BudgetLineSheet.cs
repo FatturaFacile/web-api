@@ -59,7 +59,10 @@ public sealed class BudgetLineSheet
     /// <param name="driverId">The driver.</param>
     public void Release(Guid driverId) => _released.UnionWith(_lines.Values.Concat(_duplicates).Where(l => l.DriverId == driverId));
 
-    /// <summary>Removes the released lines that were not written again.</summary>
+    /// <summary>Marks every line, to replace the whole content.</summary>
+    public void ReleaseAll() => _released.UnionWith(_lines.Values.Concat(_duplicates));
+
+    /// <summary>Deletes the released lines that were not written again.</summary>
     public void RemoveReleased()
     {
         foreach (var line in _released)
