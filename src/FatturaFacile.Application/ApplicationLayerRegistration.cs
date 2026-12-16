@@ -8,6 +8,7 @@ using FatturaFacile.Application.AgentCommissions.Common;
 using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
+using FatturaFacile.Application.AnalyticalAccounting;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
@@ -105,6 +106,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ItalianVat",
         "FatturaFacile.Application.Ledger",
         "FatturaFacile.Application.LiquidityPlanning",
+        "FatturaFacile.Application.AnalyticalAccounting",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -204,6 +206,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CreditManagementMappingProfile>();
             cfg.AddProfile<DebtCollectionMappingProfile>();
             cfg.AddProfile<LiquidityPlanningMappingProfile>();
+            cfg.AddProfile<AnalyticalAccountingMappingProfile>();
             cfg.AddProfile<FxHedgingMappingProfile>();
         });
 
@@ -277,6 +280,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDebtCollection();
         _ = services.AddCreditCollection();
         _ = services.AddLiquidityPlanning();
+        _ = services.AddAnalyticalAccounting();
         _ = services.AddFxHedging();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
