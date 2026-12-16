@@ -103,6 +103,15 @@ public static class BudgetVersionRules
     public static bool IsFormal(string versionType) =>
         string.Equals(versionType, BudgetVersionTypes.Budget, StringComparison.Ordinal) || string.Equals(versionType, BudgetVersionTypes.Revised, StringComparison.Ordinal);
 
+    /// <summary>Tells whether a version is approved or locked.</summary>
+    /// <param name="version">The version.</param>
+    /// <returns>Whether it is approved or locked.</returns>
+    public static bool IsApproved(BudgetVersion version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        return string.Equals(version.Status, BudgetVersionStatuses.Approved, StringComparison.Ordinal) || string.Equals(version.Status, BudgetVersionStatuses.Locked, StringComparison.Ordinal);
+    }
+
     private static void ApplyKind(BudgetVersion version, BudgetVersionFields body)
     {
         version.ScenarioKind = body.ScenarioKind.HasValue ? body.ScenarioKind.Value : version.ScenarioKind;

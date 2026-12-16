@@ -116,6 +116,51 @@ public static class BudgetErrors
     public static FieldRuleViolationException BaselineNotApproved() =>
         new("budget_approval_baseline_not_approved", StatusField, "A revised budget can be approved only when the budget it revises is approved or locked.");
 
+    /// <summary>Gets the error of a missing driver.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DriverNotFound() => new("budget_driver_not_found", "The budget driver was not found.", parameters: null);
+
+    /// <summary>Gets the error "budget_revision_baseline_not_approved".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RevisionBaselineNotApproved() =>
+        new("budget_revision_baseline_not_approved", StatusField, "Only an approved or locked original or revised budget can be revised.");
+
+    /// <summary>Gets the error "budget_revision_already_open".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RevisionAlreadyOpen() =>
+        new("budget_revision_already_open", StatusField, "A revision of this fiscal year is already in draft or waiting for approval.");
+
+    /// <summary>Gets the error "budget_reforecast_base_not_approved".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReforecastBaseNotApproved() =>
+        new("budget_reforecast_base_not_approved", StatusField, "Only an approved or locked version can be re-forecast.");
+
+    /// <summary>Gets the error "budget_reforecast_no_lines".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReforecastNoLines() =>
+        new("budget_reforecast_no_lines", StatusField, "A version without lines cannot be re-forecast.");
+
+    /// <summary>Gets the error "budget_roll_forward_base".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RollForwardBase() =>
+        new("budget_roll_forward_base", StatusField, "Only an approved or locked rolling forecast can be rolled forward.");
+
+    /// <summary>Gets the error "budget_transfer_same".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TransferSame() =>
+        new("budget_transfer_same", "to", "The source and the target of a transfer must be different lines.");
+
+    /// <summary>Gets the error "budget_transfer_insufficient".</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TransferInsufficient() =>
+        new("budget_transfer_insufficient", "amount", "The source line does not have enough budget for this transfer.");
+
+    /// <summary>Gets the error of a grid column that does not exist.</summary>
+    /// <param name="max">The number of columns.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException GridSlotRange(int max) =>
+        new("budget_grid_slot_range", "cells", $"The column of a cell must be between 1 and {Number(max)}.", Values(("max", max)));
+
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Values(params (string Name, object? Value)[] pairs) =>
