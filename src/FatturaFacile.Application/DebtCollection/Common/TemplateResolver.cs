@@ -77,9 +77,17 @@ public sealed partial class TemplateResolver(IRepository<DunningTemplate> templa
     /// <param name="locale">The language.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The captions by key; empty when the stored text is not a JSON map of strings.</returns>
-    public async Task<IReadOnlyDictionary<string, string>> LabelsAsync(string locale, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<string, string>> LabelsAsync(string locale, CancellationToken cancellationToken) =>
+        LabelsAsync(DunningTemplateCodes.Labels, locale, cancellationToken);
+
+    /// <summary>Gets the captions of a document, stored as a JSON map in the body of the text of a code.</summary>
+    /// <param name="code">The code: "labels" for the notices, "betreibung" for the enforcement request.</param>
+    /// <param name="locale">The language.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The captions by key; empty when the stored text is not a JSON map of strings.</returns>
+    public async Task<IReadOnlyDictionary<string, string>> LabelsAsync(string code, string locale, CancellationToken cancellationToken)
     {
-        var template = await ResolveAsync(DunningTemplateCodes.Labels, locale, jurisdiction: null, cancellationToken).ConfigureAwait(false);
+        var template = await ResolveAsync(code, locale, jurisdiction: null, cancellationToken).ConfigureAwait(false);
         try
         {
             return JsonSerializer.Deserialize<Dictionary<string, string>>(template.Body) ?? NoLabels;

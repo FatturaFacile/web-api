@@ -92,6 +92,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Dashboard",
+        "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.FiscalEngine",
@@ -197,6 +198,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AiCognitiveMappingProfile>();
             cfg.AddProfile<AuditLedgerMappingProfile>();
             cfg.AddProfile<CreditManagementMappingProfile>();
+            cfg.AddProfile<DebtCollectionMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
