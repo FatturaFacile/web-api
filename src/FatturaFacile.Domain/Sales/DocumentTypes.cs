@@ -151,6 +151,11 @@ public static class DocumentTypes
     /// </summary>
     public const string DepositReceipt = "deposit_receipt";
 
+    /// <summary>
+    /// A lease contract of the lessee.
+    /// </summary>
+    public const string Lease = "lease";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -176,6 +181,7 @@ public static class DocumentTypes
         [GoodsReceivingNcr] = "NCR-",
         [DownPaymentChain] = "DPC-",
         [DepositReceipt] = "CAP-",
+        [Lease] = "LS-",
     };
 
     /// <summary>

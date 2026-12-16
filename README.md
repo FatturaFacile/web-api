@@ -2516,3 +2516,17 @@ Split plan of the 171 routes of the Laravel module `24_Treasury` (`routes/api.ph
 | T1-79 (9/11, done) | sdd/mandates/{id}/document GET, mandates/{id}/seda, seda-messages (2), seda-responses, candidates, prenotifications (3), batches (8: index, store, show, export, download, submit, cancel, settle) (17) |
 | T1-80 (10/11, done) | smart-reconciliation (7: lines, summary, run, lines/{id}/refresh, lines/{id}/unmatch, proposals/{id}/apply, proposals/{id}/reject), collections (4: index, aging, dunning-readiness, {id}/record), currencies/rates (4: index, store, resolve, export) (15) |
 | T1-81 (11/11, done) | sdd/returns (3: index, import, store), currencies/rates/sync, currencies/sync-runs, currencies/exposure, settings/currencies GET and PUT, fx-revaluations (5: index, store, show, post, reverse) (13) |
+
+### Lease accounting (T1-104, `lease-accounting`)
+
+The 14 routes of the Laravel module `45_LeaseAccounting` are under `/api/v1/leases` (module `leases`). Deviations and unported behaviour:
+
+- The arithmetic uses `decimal` instead of bcmath with 16 digits; rounding per row is the same (half away from zero), the last digit of a discount factor may differ.
+- The low-value threshold, the short-term limit, the longest term and the default account codes are constants (`LeaseCatalog`, `LeaseLedgerPoster`), not configuration.
+- Numbers come from the document sequence (`LS-<year>-0001`, prefix configurable there) instead of the maximum of the existing numbers.
+- There are no row locks: concurrent activations, remeasurements or postings of one lease are stopped only by the unique indexes (contract and version, contract and period).
+- A posting run reports the periods it posted before a refused one; Laravel reported zero.
+- Policy abilities map to the module access level, except `post`/`postAny` (activate, remeasure, post-periods, postings run), which need an owner, administrator,
+  accountant or a member granted `leases.post`.
+- Amounts are limited to 999,999,999,999 per field. New tables only (`EnsureCreated`, so an existing database must be recreated).
+- The unit and HTTP tests are written but were not run.
