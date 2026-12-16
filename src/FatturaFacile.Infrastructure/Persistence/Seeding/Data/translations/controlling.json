@@ -62,7 +62,7 @@
     "problems.controlling_budget_line_not_found": "The budget line was not found.",
     "problems.controlling_budget_not_draft": "Only a draft plan can be edited.",
     "problems.controlling_budget_not_deletable": "An approved or locked plan cannot be deleted.",
-    "problems.controlling_budget_transition": "The plan must be {from} to become {to}.",
+    "problems.controlling_budget_transition": "The plan must be :from to become :to.",
     "problems.controlling_budget_closed_month": "The closed months of a rolling forecast cannot be changed.",
     "problems.controlling_budget_line_amounts": "A line needs its months or an annual total.",
     "problems.controlling_budget_code_taken": "The code has already been taken."
@@ -130,7 +130,7 @@
     "problems.controlling_budget_line_not_found": "La riga di budget non è stata trovata.",
     "problems.controlling_budget_not_draft": "È possibile modificare solo un piano in bozza.",
     "problems.controlling_budget_not_deletable": "Un piano approvato o bloccato non può essere eliminato.",
-    "problems.controlling_budget_transition": "Il piano deve essere in stato {from} per passare a {to}.",
+    "problems.controlling_budget_transition": "Il piano deve essere in stato :from per passare a :to.",
     "problems.controlling_budget_closed_month": "I mesi chiusi di un rolling forecast non possono essere modificati.",
     "problems.controlling_budget_line_amounts": "Una riga richiede i mesi o un totale annuo.",
     "problems.controlling_budget_code_taken": "Il codice è già in uso."
@@ -198,7 +198,7 @@
     "problems.controlling_budget_line_not_found": "Die Budgetzeile wurde nicht gefunden.",
     "problems.controlling_budget_not_draft": "Nur ein Plan im Entwurf kann bearbeitet werden.",
     "problems.controlling_budget_not_deletable": "Ein genehmigter oder gesperrter Plan kann nicht gelöscht werden.",
-    "problems.controlling_budget_transition": "Der Plan muss im Status {from} sein, um zu {to} zu wechseln.",
+    "problems.controlling_budget_transition": "Der Plan muss im Status :from sein, um zu :to zu wechseln.",
     "problems.controlling_budget_closed_month": "Die abgeschlossenen Monate einer rollierenden Prognose können nicht geändert werden.",
     "problems.controlling_budget_line_amounts": "Eine Zeile benötigt die Monatswerte oder ein Jahrestotal.",
     "problems.controlling_budget_code_taken": "Der Code ist bereits vergeben."
@@ -266,7 +266,7 @@
     "problems.controlling_budget_line_not_found": "La ligne budgétaire est introuvable.",
     "problems.controlling_budget_not_draft": "Seul un plan en brouillon peut être modifié.",
     "problems.controlling_budget_not_deletable": "Un plan approuvé ou verrouillé ne peut pas être supprimé.",
-    "problems.controlling_budget_transition": "Le plan doit être à l'état {from} pour passer à {to}.",
+    "problems.controlling_budget_transition": "Le plan doit être à l'état :from pour passer à :to.",
     "problems.controlling_budget_closed_month": "Les mois clos d'une prévision glissante ne peuvent pas être modifiés.",
     "problems.controlling_budget_line_amounts": "Une ligne exige les mois ou un total annuel.",
     "problems.controlling_budget_code_taken": "Le code est déjà utilisé."
@@ -334,7 +334,7 @@
     "problems.controlling_budget_line_not_found": "La riga di budget non è stata trovata.",
     "problems.controlling_budget_not_draft": "È possibile modificare solo un piano in bozza.",
     "problems.controlling_budget_not_deletable": "Un piano approvato o bloccato non può essere eliminato.",
-    "problems.controlling_budget_transition": "Il piano deve essere in stato {from} per passare a {to}.",
+    "problems.controlling_budget_transition": "Il piano deve essere in stato :from per passare a :to.",
     "problems.controlling_budget_closed_month": "I mesi chiusi di un rolling forecast non possono essere modificati.",
     "problems.controlling_budget_line_amounts": "Una riga richiede i mesi o un totale annuo.",
     "problems.controlling_budget_code_taken": "Il codice è già in uso."

@@ -38,6 +38,7 @@ using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning;
+using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Operations.Alerts;
@@ -115,6 +116,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.LiquidityPlanning",
         "FatturaFacile.Application.AnalyticalAccounting",
         "FatturaFacile.Application.Controlling",
+        "FatturaFacile.Application.ManufacturingCosting",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -216,6 +218,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<LiquidityPlanningMappingProfile>();
             cfg.AddProfile<AnalyticalAccountingMappingProfile>();
             cfg.AddProfile<ControllingMappingProfile>();
+            cfg.AddProfile<ManufacturingCostingMappingProfile>();
             cfg.AddProfile<FxHedgingMappingProfile>();
             cfg.AddProfile<AssetManagementMappingProfile>();
             cfg.AddProfile<LeaseAccountingMappingProfile>();
@@ -294,6 +297,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddLiquidityPlanning();
         _ = services.AddAnalyticalAccounting();
         _ = services.AddControlling();
+        _ = services.AddManufacturingCosting();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
         _ = services.AddLeaseAccounting();
