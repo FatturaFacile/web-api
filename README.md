@@ -341,6 +341,31 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The `analyticalApi.*` texts and the center and rule error codes are seeded in `analytical-accounting.json` (five locales); the messages of the
     later slices are seeded with them.
   - Tests written, not run.
+- `analytical-accounting` part 2 of 3 (slice T1-106, 11 more endpoints under `/api/v1/analytical`, module `analytical_accounting`, write level for the mutating routes and
+  for the derivation preview): `POST derivation-rules/test`, the entries (`GET|POST entries`, `GET entries/{id}`, `POST entries/{id}/reverse`) and the allocation drivers
+  (`GET|POST drivers`, `PUT|DELETE drivers/{id}`, `GET|PUT drivers/{id}/values`). New tables `analytical_allocation_drivers`, `analytical_driver_values`, `analytical_entries` and
+  `analytical_entry_lines` (`EnsureCreated`, so an existing database must be recreated). Left for T1-107: schedules (5), runs (5) and the two reports. Deviations and unported behaviour:
+  - A center that has analytical entry lines is refused on delete (422 `analytical_center_in_use`) through the real `ICenterUsageSource` over the lines; the apportionment runs
+    and schedules arrive with T1-107, which adds its own source. The same goes for the consolidated period guard: Laravel refuses manual adjustments in a month with a
+    consolidated apportionment run; here the port `IConsolidatedPeriodSource` has no source yet, so the guard (422 `analytical_period_consolidated`) only starts to apply with T1-107.
+  - The derivation preview is `POST derivation-rules/test` as in Laravel and needs the write level of the module (the Laravel middleware decides by HTTP method); it answers the
+    standard `ApiResponse` envelope with `dimensions`, `provenance`, `source` and `rule_ids`. Criteria are compared as typed values (UUIDs without case), not as strings.
+  - `POST entries` always writes a `MANUAL_ADJUSTMENT` with source `manual`. Lines with `vectors` become one ledger line per vector (percentages by the Largest Remainder method on
+    cents, or exact amounts); a dimension sent on a vector (even as null) replaces the one of the line. Business refusals (no target, no valid cost element type, vector sums, center
+    missing or not active on the date, period consolidated) answer 422 on the field `request` with a code, as the Laravel `InvalidArgumentException` mapped by `domain()`; the dimension
+    centers sent in the form are checked for existence in the tenant (field `lines.N.cost_center_id`), the ones derived by a rule only when posting. Amounts are stored with
+    4 decimals and rounded to cents. `posting_date` is read as `yyyy-MM-dd` only; the project, product line, account, cause, product and category references are not checked.
+  - `POST entries/{id}/reverse` takes an optional `reason` (body optional) and answers 201 with the compensating entry (`REVERSAL`, amounts negated, `split_percentage` not copied);
+    the original is flagged reversed. Reversing a reversal, a reversed entry or a step-down apportionment entry is refused (422). There is no row lock: two simultaneous reversals of the
+    same entry can both succeed.
+  - `GET entries` uses the grid protocol (page, `per_page`, `sort_by`, `filter[...]`) instead of the Laravel paginator, ordered by posting date and creation time (newest first), with
+    the lines of each entry; the exact filters of Laravel (`entry_type`, `period_key`, `source_type`, `source_id`, `apportionment_run_id`, `gl_journal_entry_id`, `invoice_id` and the
+    `cost_center_id`, `profit_center_id`, `project_id`, `product_line_id` drill-down on the lines) are kept; an identifier that is not a UUID matches nothing.
+  - `GET drivers` creates the five system drivers (AREA_SQM, HEADCOUNT_FTE, MACHINE_HOURS, REVENUE_VOLUME, FIXED_PERCENTAGE) of the tenant that are missing, as Laravel does, so a read
+    writes; two simultaneous first calls can race on the unique code. `PUT drivers/{id}` needs `code`, `name` and `driver_type` like Laravel, and ignores the code and the type of a system
+    driver; a system driver cannot be deleted (422 `analytical_driver_system_delete`). `PUT drivers/{id}/values` answers the saved rows (a center repeated in the request is saved once,
+    the last value wins and the row appears twice in the answer), values are rounded to 4 decimals and `GET drivers/{id}/values` uses the grid protocol.
+  - The `analyticalApi.*` texts and the error codes of entries and drivers are seeded in `analytical-accounting.json` (five locales). Tests written, not run.
 - `liquidity-planning` part 2 of 2 (slice T1-95, 5 endpoints under `/api/v1/liquidity-planning`; the module is complete with 19 routes): `GET overview`, `GET report`,
   `GET report/pdf`, `GET export/xlsx` (query `as_of`, `locale` it|de|fr|en, `scenario_id`, `levers[name]`) and `POST alerts/evaluate` (write level). Known gaps:
   - Debt service is empty because loan agreements and interest schedules are not migrated, so DSCR is `not_applicable`; covenant alerts are not raised.

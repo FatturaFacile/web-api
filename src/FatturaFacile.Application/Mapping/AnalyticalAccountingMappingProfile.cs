@@ -5,6 +5,8 @@
 using AutoMapper;
 using FatturaFacile.Application.AnalyticalAccounting.Centers;
 using FatturaFacile.Application.AnalyticalAccounting.Common;
+using FatturaFacile.Application.AnalyticalAccounting.Drivers;
+using FatturaFacile.Application.AnalyticalAccounting.Entries;
 using FatturaFacile.Application.AnalyticalAccounting.Rules;
 using FatturaFacile.Domain.AnalyticalAccounting;
 
@@ -24,5 +26,11 @@ public sealed class AnalyticalAccountingMappingProfile : Profile
         _ = CreateMap<AnalyticalCenter, CenterTreeNodeDto>()
             .ForMember(d => d.Children, o => o.Ignore());
         _ = CreateMap<AnalyticalDerivationRule, DerivationRuleDto>();
+        _ = CreateMap<AllocationDriver, DriverDto>();
+        _ = CreateMap<DriverValue, DriverValueDto>();
+        _ = CreateMap<AnalyticalEntry, EntryDto>()
+            .ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<AnalyticalEntryLine, EntryLineDto>()
+            .ForMember(d => d.DerivationMeta, o => o.MapFrom(s => AnalyticalJson.ReadMetadata(s.DerivationMetaJson)));
     }
 }

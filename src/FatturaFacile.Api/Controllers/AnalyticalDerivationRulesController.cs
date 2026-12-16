@@ -9,6 +9,7 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.AnalyticalAccounting.Derivation;
 using FatturaFacile.Application.AnalyticalAccounting.Rules;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
@@ -48,6 +49,24 @@ public sealed class AnalyticalDerivationRulesController(ISender mediator, Resour
 
         var message = await messages.TranslateAsync("analyticalApi.message.rules", "Derivation rules", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>Shows the dimensions the active rules would derive for a posting line (criteria and chosen "explicit" dimensions in the body), without writing anything.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The dimensions with their provenance and the rules used.</returns>
+    [HttpPost("test", Name = "analytical.rules.test")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<DerivationResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Test([FromBody] JsonElement body, [FromServices] IValidator<TestDerivationQuery> validator, CancellationToken cancellationToken)
+    {
+        var query = await AnalyticalDriverPayload.DerivationAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("analyticalApi.message.derivation_test", "Derivation preview", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 
     /// <summary>Gets one derivation rule.</summary>
