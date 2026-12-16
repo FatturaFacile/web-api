@@ -289,4 +289,60 @@ public static class FxHedgingTestSupport
         return factory.InGlobalScopeAsync(async ctx =>
             (await ctx.Set<FxContractAllocation>().IgnoreQueryFilters().SingleAsync(a => a.Id == allocationId)).Status);
     }
+
+    /// <summary>Sets the balance of a bank account, the way the statement import of a bank would.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="accountId">The account.</param>
+    /// <param name="balance">The balance.</param>
+    /// <returns>A task that completes when the account is saved.</returns>
+    public static Task SetFxBalanceAsync(this ApiFactory factory, Guid accountId, decimal balance)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var account = await ctx.Set<BankAccount>().IgnoreQueryFilters().SingleAsync(a => a.Id == accountId);
+            account.OpenWith(balance);
+            _ = await ctx.SaveChangesAsync();
+            return true;
+        });
+    }
+
+    /// <summary>Reads the balance of a bank account.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="accountId">The account.</param>
+    /// <returns>The balance.</returns>
+    public static Task<decimal> FxBalanceAsync(this ApiFactory factory, Guid accountId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+            (await ctx.Set<BankAccount>().IgnoreQueryFilters().SingleAsync(a => a.Id == accountId)).CurrentBalance);
+    }
+
+    /// <summary>Tells whether a journal entry of the ledger exists.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="journalId">The journal entry.</param>
+    /// <returns><see langword="true"/> when the entry exists.</returns>
+    public static Task<bool> FxJournalExistsAsync(this ApiFactory factory, string journalId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var id = Guid.Parse(journalId);
+        return factory.InGlobalScopeAsync(async ctx => await ctx.Set<JournalEntry>().IgnoreQueryFilters().AnyAsync(e => e.Id == id));
+    }
+
+    /// <summary>Sets the ledger account of the intercompany current account of a participant.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="participantId">The participant.</param>
+    /// <param name="account">The ledger account, or <see langword="null"/> to clear it.</param>
+    /// <returns>A task that completes when the participant is saved.</returns>
+    public static Task SetFxParticipantAccountAsync(this ApiFactory factory, Guid participantId, Guid? account)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var participant = await ctx.Set<FxCashPoolParticipant>().IgnoreQueryFilters().SingleAsync(p => p.Id == participantId);
+            participant.IntercompanyCurrentAccountId = account;
+            _ = await ctx.SaveChangesAsync();
+            return true;
+        });
+    }
 }

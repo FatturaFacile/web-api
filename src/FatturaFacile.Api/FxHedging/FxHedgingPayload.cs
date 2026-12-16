@@ -12,6 +12,7 @@ using FatturaFacile.Application.FxHedging.Compliance;
 using FatturaFacile.Application.FxHedging.Contracts;
 using FatturaFacile.Application.FxHedging.Exposure;
 using FatturaFacile.Application.FxHedging.MarketRates;
+using FatturaFacile.Application.FxHedging.Pooling;
 using FatturaFacile.Application.FxHedging.SafeHarbour;
 using FatturaFacile.Application.FxHedging.Securities;
 using FatturaFacile.Application.FxHedging.Sensitivity;
@@ -488,6 +489,121 @@ public static class FxHedgingPayload
             SafeHarbourEnforcement = reader.ReadString(body, "safe_harbour_enforcement"),
             IntercompanyLendingRateRule = Rule(reader, body, "intercompany_lending_rate_rule"),
             IntercompanyBorrowingRateRule = Rule(reader, body, "intercompany_borrowing_rate_rule"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the parameters of the tree of a pool.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetCashPoolTreeQuery TreeQuery(Guid poolId, IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new GetCashPoolTreeQuery(poolId, Text(query, "as_of"));
+    }
+
+    /// <summary>Reads the parameters of the scalar statement of a pool.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetScalarStatementQuery StatementQuery(Guid poolId, IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new GetScalarStatementQuery { PoolId = poolId, From = Text(query, "from"), To = Text(query, "to"), ParticipantId = Text(query, "participant_id") };
+    }
+
+    /// <summary>Reads the day filter of the sweep journal.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The day as sent, or <see langword="null"/>.</returns>
+    public static string? SweepDay(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return Text(query, "date");
+    }
+
+    /// <summary>Reads a participant to add to a pool.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<AddParticipantCommand> ParticipantAsync(Guid poolId, JsonElement body, IValidator<AddParticipantCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AddParticipantCommand
+        {
+            PoolId = poolId,
+            SubsidiaryCompanyId = reader.ReadGuid(body, "subsidiary_company_id"),
+            SubsidiaryBankAccountId = reader.ReadGuid(body, "subsidiary_bank_account_id"),
+            IntercompanyCurrentAccountId = reader.ReadGuid(body, "intercompany_current_account_id"),
+            Jurisdiction = reader.ReadString(body, "jurisdiction"),
+            TargetFloor = reader.ReadDecimal(body, "target_floor"),
+            TargetCeiling = reader.ReadDecimal(body, "target_ceiling"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a participant.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="participantId">The participant.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateParticipantCommand> ParticipantChangeAsync(Guid poolId, Guid participantId, JsonElement body, IValidator<UpdateParticipantCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateParticipantCommand
+        {
+            PoolId = poolId,
+            ParticipantId = participantId,
+            SubsidiaryCompanyId = reader.ReadGuid(body, "subsidiary_company_id"),
+            SubsidiaryBankAccountId = reader.ReadGuid(body, "subsidiary_bank_account_id"),
+            IntercompanyCurrentAccountId = reader.ReadGuid(body, "intercompany_current_account_id"),
+            Jurisdiction = reader.ReadString(body, "jurisdiction"),
+            TargetFloor = reader.ReadDecimal(body, "target_floor"),
+            TargetCeiling = reader.ReadDecimal(body, "target_ceiling"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the daily sweep to run.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RunSweepCommand> SweepAsync(Guid poolId, JsonElement body, IValidator<RunSweepCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RunSweepCommand
+        {
+            PoolId = poolId,
+            SweepDate = reader.ReadDateOnly(body, "sweep_date"),
+            Simulate = reader.ReadBoolean(body, "simulate"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the quarterly liquidation to run.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RunLiquidationCommand> LiquidationAsync(Guid poolId, JsonElement body, IValidator<RunLiquidationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RunLiquidationCommand
+        {
+            PoolId = poolId,
+            Year = reader.ReadInt(body, "year"),
+            Quarter = reader.ReadInt(body, "quarter"),
+            Simulate = reader.ReadBoolean(body, "simulate"),
+            BlockOnBreach = reader.ReadBoolean(body, "block_on_breach"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
