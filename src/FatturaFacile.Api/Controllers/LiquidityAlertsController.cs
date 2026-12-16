@@ -44,6 +44,20 @@ public sealed class LiquidityAlertsController(ISender mediator, ResourceMessages
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Evaluates the early-warning conditions now: raises, refreshes and resolves the alerts of the baseline forecast and sends the notifications due (dashboard and mail, within the cooldown). Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The alerts open or acknowledged.</returns>
+    [HttpPost("evaluate", Name = "liquidity-planning.alerts.evaluate")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<LiquidityAlertDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Evaluate(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new EvaluateAlertsCommand(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("lpApi.message.alerts_evaluated", "Alerts evaluated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     /// <summary>Takes charge of an alert. Send an "Idempotency-Key" header to make retries safe.</summary>
     /// <param name="id">The identifier of the alert.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
