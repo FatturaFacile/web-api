@@ -2588,5 +2588,16 @@ executive pack and spend control settings (13); T1-114 spend control availabilit
 - A spread never gives a period more than what is left of the amount, so a tiny amount cannot leave the last period negative (Laravel could).
 - A null `year_start` on a change is ignored (Laravel failed on the not-null column).
 - `lines_count`, `drivers_count` and `total_amount` are always returned (Laravel left them out when not loaded); the lists use the grid protocol.
-- The audit trail table of the budget control arrives with the slice that writes it. New tables only (`EnsureCreated`, so an existing database must be recreated).
+- New tables only (`EnsureCreated`, so an existing database must be recreated).
 - The unit and HTTP tests are written but were not run.
+
+### Budgeting: drivers, grid and version family (T1-112, `budgeting 2/4`)
+
+14 more routes (29 of 57): reforecast, drivers, grid, revision, scenario, transfer, roll forward and audit trail. Deviations and unported behaviour:
+
+- Actuals use the functional-currency amounts of the posted and reversed journal lines when present (Laravel summed the transaction-currency columns).
+- The projects module is not ported: the grid returns `project_code` and `project_name` as null.
+- Grid row keys are a truncated SHA-256 (Laravel used MD5); the drivers and audit lists use the grid protocol.
+- A reforecast never gives a period more than what is left of the annual amount, and ignores negative base amounts when weighting the open periods.
+- The generated name of a revision is cut to 160 characters.
+- The HTTP and unit tests are written but were not run; a smoke run on SQLite covered the routes without posted journal entries, so no actuals figure was checked.
