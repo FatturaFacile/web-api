@@ -122,6 +122,115 @@ public static class FxHedgingErrors
     public static BusinessRuleViolationException RateSourceNotImportable() =>
         new("fx_hedging_rate_source_not_importable", "Only the ECB and SNB fixings can be imported.");
 
+    /// <summary>The allocation does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException AllocationNotFound() => new("fx_hedging_allocation_not_found", "Allocation not found.", parameters: null);
+
+    /// <summary>The accounting entry does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException EntryNotFound() => new("fx_hedging_entry_not_found", "Accounting entry not found.", parameters: null);
+
+    /// <summary>The invoice or order does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ItemNotFound() => new("fx_hedging_item_not_found", "Invoice or order not found.", parameters: null);
+
+    /// <summary>The invoice or order has nothing open.</summary>
+    /// <param name="reference">The number of the document.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ItemNotOpen(string reference) =>
+        new("fx_hedging_item_not_open", "The document " + reference + " has no open amount.", Parameter("reference", reference));
+
+    /// <summary>The contract cannot be valued in its status.</summary>
+    /// <param name="status">The status of the contract.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ContractNotValuable(string status) =>
+        new("fx_hedging_contract_not_valuable", "Only an active contract can be valued.", Parameter("status", status));
+
+    /// <summary>The whole notional of the contract is settled.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ContractFullySettled() =>
+        new("fx_hedging_contract_fully_settled", "The contract is settled in full.");
+
+    /// <summary>No rate is stored for the pair on the day.</summary>
+    /// <param name="pair">The pair, as BASE/QUOTE.</param>
+    /// <param name="date">The day.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException RateUnavailable(string pair, string date) =>
+        new("fx_hedging_rate_unavailable", "No rate for " + pair + " on " + date + ".", Parameters(("pair", pair), ("date", date)));
+
+    /// <summary>The roles the entry needs have no ledger account.</summary>
+    /// <param name="roles">The roles without an account, comma separated.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AccountMappingMissing(string roles) =>
+        new("fx_hedging_account_mapping_missing", "Map a ledger account to the roles: " + roles + ".", Parameter("roles", roles));
+
+    /// <summary>The contract cannot receive allocations in its status.</summary>
+    /// <param name="status">The status of the contract.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ContractNotAllocatable(string status) =>
+        new("fx_hedging_contract_not_allocatable", "Only an active contract can be allocated.", Parameter("status", status));
+
+    /// <summary>A speculative derivative has no hedged item.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SpeculativeCannotBeAllocated() =>
+        new("fx_hedging_speculative_cannot_be_allocated", "A speculative derivative cannot be allocated to a hedged item.");
+
+    /// <summary>The amount to allocate is not positive.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AllocationAmountInvalid() =>
+        new("fx_hedging_allocation_amount_invalid", "The amount to allocate must be positive.");
+
+    /// <summary>The currency of the document is not the one the contract hedges.</summary>
+    /// <param name="expected">The currency the contract hedges.</param>
+    /// <param name="actual">The currency of the document.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ItemCurrencyMismatch(string expected, string actual) =>
+        new("fx_hedging_item_currency_mismatch", "The document must be in " + expected + ", not " + actual + ".", Parameters(("expected", expected), ("actual", actual)));
+
+    /// <summary>The amount exceeds what is open on the document.</summary>
+    /// <param name="open">The open amount.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AllocationExceedsItem(string open) =>
+        new("fx_hedging_allocation_exceeds_item", "The amount exceeds the open amount of the document (" + open + ").", Parameter("open", open));
+
+    /// <summary>The amount exceeds the free notional of the contract.</summary>
+    /// <param name="free">The free notional.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AllocationExceedsContract(string free) =>
+        new("fx_hedging_allocation_exceeds_contract", "The amount exceeds the free notional of the contract (" + free + ").", Parameter("free", free));
+
+    /// <summary>The allocation is not open.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AllocationNotOpen() =>
+        new("fx_hedging_allocation_not_open", "The allocation is not open.");
+
+    /// <summary>The contract cannot be settled in its status.</summary>
+    /// <param name="status">The status of the contract.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ContractNotSettleable(string status) =>
+        new("fx_hedging_contract_not_settleable", "Only an active contract can be settled.", Parameter("status", status));
+
+    /// <summary>The amount to settle is not positive or exceeds what is left of the allocation.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SettlementAmountInvalid() =>
+        new("fx_hedging_settlement_amount_invalid", "The settlement amount is not valid.");
+
+    /// <summary>The settlement exceeds the notional that is left.</summary>
+    /// <param name="remaining">The notional left.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SettlementExceedsContract(string remaining) =>
+        new("fx_hedging_settlement_exceeds_contract", "The settlement exceeds the notional left (" + remaining + ").", Parameter("remaining", remaining));
+
+    /// <summary>The debits and credits of an entry differ.</summary>
+    /// <param name="debit">The total of the debits.</param>
+    /// <param name="credit">The total of the credits.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException EntryNotBalanced(string debit, string credit) =>
+        new("fx_hedging_entry_not_balanced", "The entry is not balanced: debit " + debit + ", credit " + credit + ".", Parameters(("debit", debit), ("credit", credit)));
+
     private static Dictionary<string, object?> Parameter(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };
+
+    private static Dictionary<string, object?> Parameters(params (string Name, string Value)[] values) =>
+        values.ToDictionary(v => v.Name, v => (object?)v.Value, StringComparer.Ordinal);
 }

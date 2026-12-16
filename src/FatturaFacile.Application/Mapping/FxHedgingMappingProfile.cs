@@ -2,9 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.FxHedging.Allocations;
+using FatturaFacile.Application.FxHedging.Common;
+using FatturaFacile.Application.FxHedging.Compliance;
 using FatturaFacile.Application.FxHedging.Contracts;
+using FatturaFacile.Application.FxHedging.Entries;
 using FatturaFacile.Application.FxHedging.MarketRates;
+using FatturaFacile.Application.FxHedging.SafeHarbour;
+using FatturaFacile.Application.FxHedging.Valuations;
 using FatturaFacile.Domain.FxHedging;
 
 namespace FatturaFacile.Application.Mapping;
@@ -19,5 +26,22 @@ public sealed class FxHedgingMappingProfile : Profile
         _ = CreateMap<FxDerivativeContract, ContractDto>()
             .ForMember(d => d.AllocatedPercentage, o => o.MapFrom(s => s.NotionalAmount > 0m ? Math.Round(s.AllocatedNotional / s.NotionalAmount * 100m, 2, MidpointRounding.AwayFromZero) : 0m))
             .ForMember(d => d.RemainingNotional, o => o.MapFrom(s => s.NotionalAmount - s.SettledNotional));
+        _ = CreateMap<FxContractAllocation, AllocationDto>();
+        _ = CreateMap<FxValuation, ValuationDto>();
+        _ = CreateMap<FxEntryLine, EntryLineDto>();
+        _ = CreateMap<FxAccountingEntry, EntryDto>().ForMember(d => d.Lines, o => o.MapFrom(s => FxEntryLines.Parse(s.Lines)));
+        _ = CreateMap<FxSafeHarbourRate, SafeHarbourRateDto>();
+        _ = CreateMap<FxComplianceFinding, FindingDto>().ForMember(d => d.Detail, o => o.MapFrom(s => ReadDetail(s.Detail)));
+    }
+
+    private static JsonElement? ReadDetail(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
     }
 }

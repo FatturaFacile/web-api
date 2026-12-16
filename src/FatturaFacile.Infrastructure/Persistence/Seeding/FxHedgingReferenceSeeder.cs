@@ -28,6 +28,16 @@ public sealed class FxHedgingReferenceSeeder(ApplicationDbContext context) : IDa
         ("EUR", "USD", FxRateSources.Ecb, 1.17600000m),
     ];
 
+    private static readonly (int Year, string Currency, decimal Minimum, decimal Maximum)[] SafeHarbourLimits =
+    [
+        (2025, "CHF", 1.2500m, 3.5000m),
+        (2025, "EUR", 3.2500m, 4.5000m),
+        (2025, "USD", 4.5000m, 6.0000m),
+        (2026, "CHF", 0.7500m, 2.5000m),
+        (2026, "EUR", 2.5000m, 3.7500m),
+        (2026, "USD", 3.7500m, 5.2500m),
+    ];
+
     /// <inheritdoc/>
     public int Order => 80;
 
@@ -36,6 +46,7 @@ public sealed class FxHedgingReferenceSeeder(ApplicationDbContext context) : IDa
     {
         await SeedRatesAsync(cancellationToken).ConfigureAwait(false);
         await SeedTemplatesAsync(cancellationToken).ConfigureAwait(false);
+        await SeedSafeHarbourAsync(cancellationToken).ConfigureAwait(false);
         _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -75,6 +86,44 @@ public sealed class FxHedgingReferenceSeeder(ApplicationDbContext context) : IDa
         yield return ("CH", "interest_expense_intercompany", "Finanzaufwand Konzerngesellschaften", "6950");
         yield return ("CH", "withholding_tax_receivable", "Guthaben Verrechnungssteuer", "1176");
         yield return ("CH", "withholding_tax_payable", "Verbindlichkeit Verrechnungssteuer", "2206");
+    }
+
+    private static IEnumerable<(int Year, string Currency, string Direction, string Category, decimal? Min, decimal? Max)> SafeHarbourRows()
+    {
+        foreach (var (year, currency, minimum, maximum) in SafeHarbourLimits)
+        {
+            yield return (year, currency, FxSafeHarbourDirections.AdvanceToRelated, FxFinancingCategories.Operational, minimum, null);
+            yield return (year, currency, FxSafeHarbourDirections.LoanFromRelated, FxFinancingCategories.Operational, null, maximum);
+        }
+
+        yield return (2025, "CHF", FxSafeHarbourDirections.LoanFromRelated, FxFinancingCategories.RealEstate, null, 3.0000m);
+        yield return (2026, "CHF", FxSafeHarbourDirections.LoanFromRelated, FxFinancingCategories.RealEstate, null, 2.2500m);
+    }
+
+    private async Task SeedSafeHarbourAsync(CancellationToken cancellationToken)
+    {
+        var existing = await context.Set<FxSafeHarbourRate>()
+            .IgnoreQueryFilters()
+            .Where(r => r.TenantId == null && r.DeletedAt == null)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var (year, currency, direction, category, minimum, maximum) in SafeHarbourRows())
+        {
+            var row = existing.Find(r => r.FiscalYear == year
+                && string.Equals(r.Currency, currency, StringComparison.Ordinal)
+                && string.Equals(r.Direction, direction, StringComparison.Ordinal)
+                && string.Equals(r.Category, category, StringComparison.Ordinal));
+            if (row is null)
+            {
+                row = new FxSafeHarbourRate { FiscalYear = year, Currency = currency, Direction = direction, Category = category };
+                _ = context.Set<FxSafeHarbourRate>().Add(row);
+            }
+
+            row.MinLendingRate = minimum;
+            row.MaxBorrowingRate = maximum;
+            row.CircularReference = "ESTV circular on safe harbour interest rates " + year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            row.Notes = "Reference value: verify against the circular of the year.";
+        }
     }
 
     private async Task SeedRatesAsync(CancellationToken cancellationToken)
