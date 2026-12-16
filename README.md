@@ -283,10 +283,10 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   routes): `GET dashboard`, `GET worklist`, `GET customers/{customerId}/exposure`, `GET exposures`, `GET aging`, `GET|POST limit-requests`,
   `GET limit-requests/{id}`, `POST limit-requests/{id}/approve|reject|cancel`. New table `credit_limit_requests` (`EnsureCreated`, so an existing
   database must be recreated). Deviations and unported behaviour:
-  - The collection cases, promises to pay, disputes and insurance policies are not ported yet (T1-89 and T1-90): the worklist is always empty and
-    the `cases`, `promises`, `disputes` and `insurance` blocks of the dashboard are zero, because they read `ICreditCollectionActivity`, whose only
+  - The collection cases, promises to pay and disputes are not ported yet (T1-90; the insurance policies came with T1-89): the worklist is always empty and
+    the `cases`, `promises` and `disputes` blocks of the dashboard are zero, because they read `ICreditCollectionActivity`, whose only
     implementation is `EmptyCreditCollectionActivity`. The insured limit of an exposure is the one of the dated credit limit in force, not the sum
-    of the covers of the active policies.
+    of the covers of the active policies (T1-89 reads the covers).
   - The exposure is the one of the sales credit check (`CreditExposureCalculator`): open receivables plus unbilled delivery notes plus confirmed
     orders minus unreconciled payments, with the extra fields `unbilled_delivery_notes` and `unreconciled_payments` (Laravel counts the open
     invoices and the committed orders only). The ageing buckets use the open items and their due date, and amounts of different currencies are
@@ -300,6 +300,27 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     simultaneous decisions on one request are not serialised.
   - The currency of a request defaults to the default currency of the company (Laravel: the tenant default currency); the list is paged by the grid
     like the other lists (Laravel paginates with its own parameters).
+  - Tests written, not run.
+- `credit-management` part 3 of 4 (slice T1-89, 14 endpoints under `/api/v1/credit-management`, module `credit-management`, write level for mutating
+  routes): `GET|POST insurance-policies`, `GET|PUT|DELETE insurance-policies/{id}`, `POST insurance-policies/{id}/covers`, `GET insurance-covers`,
+  `PUT|DELETE insurance-covers/{id}`, `GET|POST dunning-strategies`, `GET|PUT|DELETE dunning-strategies/{id}`. New tables `credit_insurance_policies`,
+  `credit_insurance_covers`, `credit_dunning_strategies`, `credit_dunning_steps` (`EnsureCreated`, so an existing database must be recreated). Deviations
+  and unported behaviour:
+  - The collection cases are not ported yet (T1-90): a dunning strategy is never "in use", so the steps of a strategy can always be replaced and a
+    strategy can always be deleted (Laravel refuses both while an open case works with it). The check already exists behind `IDunningStrategyUsage`,
+    whose only implementation is `NoDunningStrategyUsage`; T1-90 replaces it with a reader of the cases. The worklist and the cases, promises and
+    disputes blocks of the dashboard are still empty (`EmptyCreditCollectionActivity`).
+  - The insured limit of an exposure is the sum of the granted, unexpired covers under the policies in force; a customer with no such cover keeps the
+    insured limit of its dated credit limit (Laravel reads the covers only). The insurance block of the dashboard counts the
+    policies in force and the covers granted under them (an expired cover under a policy in force still counts, as in Laravel).
+  - A policy and a cover are changed with the "sometimes" rules of Laravel: only the fields that are sent change, and an explicit null clears
+    `max_total_cover`, `notes`, `granted_on` and `expires_on`. "Today" is the day of the company calendar. A cover with a null `status` on change keeps
+    its status. Cancelling a policy keeps its covers; a cover under a cancelled policy can only be moved to refused or withdrawn.
+  - The policy and cover lists and the strategy list are paged by the grid like the other lists (Laravel paginates the policies and covers with its own
+    parameters and returns the strategies whole); money is answered as numbers (Laravel sends strings). The strategy list is ordered with the default
+    first, then by name. Deleting a policy, a cover, a strategy or its steps answers 204 and keeps the rows as soft deletes.
+  - The currency of a policy is stored in upper case. The steps of a strategy are written again (new ids) each time steps are sent; there is no row
+    lock, so two simultaneous changes of the default strategy are not serialised.
   - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:

@@ -5,8 +5,7 @@
 namespace FatturaFacile.Application.CreditManagement.Dashboard;
 
 /// <summary>
-/// The collection side while the cases, promises, disputes and insurance policies are not ported: nothing is open and the
-/// worklist is empty.
+/// The collection side while the cases, promises and disputes are not ported: nothing is open and the worklist is empty.
 /// </summary>
 public sealed class EmptyCreditCollectionActivity : ICreditCollectionActivity
 {
@@ -17,8 +16,7 @@ public sealed class EmptyCreditCollectionActivity : ICreditCollectionActivity
         Task.FromResult(new CollectionActivitySnapshot(
             new CreditDashboardCasesDto { ByStatus = CaseStatuses.ToDictionary(status => status, _ => 0, StringComparer.Ordinal) },
             new CreditDashboardPromisesDto(),
-            new CreditDashboardDisputesDto(),
-            new CreditDashboardInsuranceDto()));
+            new CreditDashboardDisputesDto()));
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<WorklistItemDto>> WorklistAsync(DateOnly today, Guid? collectorId, bool dueOnly, CancellationToken cancellationToken) =>

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.CreditManagement.Exposure;
+using FatturaFacile.Application.CreditManagement.Insurance;
 using FatturaFacile.Application.CreditManagement.Scoring;
 using FatturaFacile.Domain.CreditManagement;
 using FatturaFacile.Domain.Receivables;
@@ -18,12 +19,14 @@ namespace FatturaFacile.Application.CreditManagement.Dashboard;
 /// <param name="source">The customer reader.</param>
 /// <param name="history">The stored scores.</param>
 /// <param name="requests">The credit limit requests.</param>
+/// <param name="insurance">The credit insurance figures.</param>
 /// <param name="activity">The collection side.</param>
 public sealed class CreditDashboardReader(
     CreditExposureReader exposures,
     CustomerScoringSource source,
     ScoreHistory history,
     IRepository<CreditLimitRequest> requests,
+    CreditInsuranceLedger insurance,
     ICreditCollectionActivity activity)
 {
     private const int DsoDays = 90;
@@ -59,7 +62,7 @@ public sealed class CreditDashboardReader(
             Disputes = collection.Disputes,
             PendingLimitRequests = pending.Count,
             RatingDistribution = [.. scores.Values.GroupBy(s => s.Rating, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => new RatingCountDto { Rating = g.Key, Count = g.Count() })],
-            Insurance = collection.Insurance,
+            Insurance = await insurance.DashboardAsync(today, cancellationToken).ConfigureAwait(false),
             TopOverdueCustomers = TopOverdueOf(rows),
         };
     }
