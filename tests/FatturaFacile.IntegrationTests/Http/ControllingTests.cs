@@ -160,7 +160,7 @@ public sealed class ControllingTests(ApiFactory factory) : IClassFixture<ApiFact
     {
         using var response = await client.PostAsJsonAsync(path, body);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Id().ToString()!;
+        return (await response.ReadJsonAsync()).GetProperty("data").Id();
     }
 
     private static string? Text(JsonElement element, string name) => element.GetProperty(name).GetString();
