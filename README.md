@@ -336,6 +336,29 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     a message). Acknowledging an alert that is not open, or resolving a resolved one, returns it unchanged. `acknowledged_by` stores the user id.
   - `ForecastManualItem::occurrencesBetween` (the expansion of an item over a period) is not ported yet: it belongs to the projection of T1-95.
   - Tests written, not run.
+- `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
+  routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
+  `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables
+  `fxh_market_rates`, `fxh_account_templates` (global baseline rows without tenant), `fxh_derivative_contracts`, `fxh_contract_allocations`,
+  `fxh_account_mappings` (`EnsureCreated`, so an existing database must be recreated). The other 38 routes follow: T1-97 (allocations, mark-to-market,
+  valuations, settlement, accounting entries, exposure, sensitivity, compliance, safe harbour rates), T1-98 (securities, cash pool lifecycle) and T1-99
+  (cash pool tree, scalar statement, participants, sweeps, liquidations). Deviations and unported behaviour:
+  - The reference values of `config/fx_hedging.php` (money market rates, hedge ratio policy, dollar-offset corridor, sensitivity presets) are constants in
+    `FxHedgingDefaults`, not configuration. `GET options` lists only the enumerations of this slice (instruments, purposes, statuses, commercial item types,
+    allocation statuses, rate sources, entry events and statuses, account roles, currencies); the securities, cash pool and safe harbour enumerations are
+    added by the slices that bring those routes. The baseline spot rates, forward curve and account templates are the Laravel seeder values
+    (`FxHedgingReferenceSeeder`, 2 January 2026, indicative only): check them against the market feed and the chart of accounts.
+  - Only the spot lookup of `MarketRateService` is ported (`FxRateBook`: direct, inverted or crossed through EUR, CHF, USD); the forward interpolation and the
+    interest rate parity come with the valuation in T1-97. Without a spot a forward point is stored with zero swap points.
+  - Contracts are tenant and company scoped (`ICompanyEntity`); the contract code is unique per tenant, so with several companies a code taken by a company
+    the user cannot see ends in a database error instead of the 409. The next code is `FXH-<year>-<count + 1>`, skipping codes that exist.
+  - Only the Italian and Swiss jurisdictions (the country of the tenant) can create contracts; another country answers 422 `fx_hedging_unsupported_jurisdiction`.
+    The strategy classes of Laravel (`ComplianceStrategyResolver`) arrive with T1-97.
+  - `PUT contracts/{id}` merges the sent fields over the stored ones like Laravel, so the contract rate is kept unless it is sent again (null derives it).
+    A baseline market rate cannot be deleted (404, as in Laravel); `DELETE` answers 204 and keeps a soft delete.
+  - Amounts and rates are numbers, not strings; `allocated_percentage` and `remaining_notional` are numbers too. The mapping of a role is validated against the
+    ledger accounts (`LedgerAccount`) of the company only.
+  - Tests written, not run.
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,
