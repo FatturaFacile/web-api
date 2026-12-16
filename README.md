@@ -2575,3 +2575,18 @@ The 14 routes of the Laravel module `45_LeaseAccounting` are under `/api/v1/leas
   accountant or a member granted `leases.post`.
 - Amounts are limited to 999,999,999,999 per field. New tables only (`EnsureCreated`, so an existing database must be recreated).
 - The unit and HTTP tests are written but were not run.
+
+### Budgeting: versions, approval and lines (T1-111, `budgeting 1/4`)
+
+15 of the 57 routes of the Laravel module `53_Budgeting` are under `/api/v1/budgeting` (module `budgeting`). Split of the other 42: T1-112 reforecast, drivers, grid,
+revision, scenario, transfer, roll forward and audit (14); T1-113 variance, decomposition, compare, actual volumes, dashboard, import template, import, imports,
+executive pack and spend control settings (13); T1-114 spend control availability, check, commitments, checks, rules and overrides (15). Deviations and unported behaviour:
+
+- The projects module is not ported, so `project_id` is only checked as an identifier.
+- There are no row locks: the lock version of a budget version (raised by every change of it or of its lines) and a unique index on the approved budget of a fiscal
+  year refuse concurrent changes with a 409.
+- A spread never gives a period more than what is left of the amount, so a tiny amount cannot leave the last period negative (Laravel could).
+- A null `year_start` on a change is ignored (Laravel failed on the not-null column).
+- `lines_count`, `drivers_count` and `total_amount` are always returned (Laravel left them out when not loaded); the lists use the grid protocol.
+- The audit trail table of the budget control arrives with the slice that writes it. New tables only (`EnsureCreated`, so an existing database must be recreated).
+- The unit and HTTP tests are written but were not run.
