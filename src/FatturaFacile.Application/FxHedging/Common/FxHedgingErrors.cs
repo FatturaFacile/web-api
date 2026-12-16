@@ -323,6 +323,75 @@ public static class FxHedgingErrors
     public static BusinessRuleViolationException HeaderCurrencyMismatch(string expected, string actual) =>
         new("fx_hedging_header_currency_mismatch", "The master account must be in " + expected + ", not " + actual + ".", Parameters(("expected", expected), ("actual", actual)));
 
+    /// <summary>The participant does not exist in the pool.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ParticipantNotFound() => new("fx_hedging_participant_not_found", "Participant not found.", parameters: null);
+
+    /// <summary>The account of a participant is not in the currency of the pool.</summary>
+    /// <param name="expected">The currency of the pool.</param>
+    /// <param name="actual">The currency of the account.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ParticipantCurrencyMismatch(string expected, string actual) =>
+        new("fx_hedging_participant_currency_mismatch", "The account must be in " + expected + ", not " + actual + ".", Parameters(("expected", expected), ("actual", actual)));
+
+    /// <summary>The master account cannot be a participant.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ParticipantIsMasterAccount() =>
+        new("fx_hedging_participant_is_master_account", "The master account of the pool cannot be a participant.");
+
+    /// <summary>The account is already a participant of the pool.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException ParticipantAlreadyInPool() =>
+        new("fx_hedging_participant_already_in_pool", "The account already takes part in the pool.");
+
+    /// <summary>The floor of a participant is above its ceiling.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ParticipantBandInvalid() =>
+        new("fx_hedging_participant_band_invalid", "The floor cannot be above the ceiling.");
+
+    /// <summary>A participant with movements cannot be removed.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ParticipantHasHistory() =>
+        new("fx_hedging_participant_has_history", "The participant has history: deactivate it instead.");
+
+    /// <summary>The pool must be active for the sweep.</summary>
+    /// <param name="status">The status of the pool.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PoolNotActive(string status) =>
+        new("fx_hedging_pool_not_active", "The pool is not active (" + status + ").", Parameter("status", status));
+
+    /// <summary>The sweep of the day was already executed.</summary>
+    /// <param name="date">The day.</param>
+    /// <returns>The error.</returns>
+    public static ConflictException SweepAlreadyExecuted(string date) =>
+        new("fx_hedging_sweep_already_executed", "The sweep of " + date + " was already executed.", Parameter("date", date));
+
+    /// <summary>A movement is dated after the day of the sweep.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SweepBeforeLastMovement() =>
+        new("fx_hedging_sweep_date_before_last_movement", "The sweep cannot be dated before the last movement of the intercompany accounts.");
+
+    /// <summary>The liquidation of the quarter was already posted.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException LiquidationAlreadyPosted() =>
+        new("fx_hedging_liquidation_already_posted", "The quarter was already liquidated.");
+
+    /// <summary>A movement is dated after the end of the quarter.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException LiquidationBeforeLastMovement() =>
+        new("fx_hedging_liquidation_before_last_movement", "The quarter cannot be liquidated: the intercompany accounts have later movements.");
+
+    /// <summary>No participant has interest in the quarter.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException LiquidationNothingToSettle() =>
+        new("fx_hedging_liquidation_nothing_to_settle", "There is no interest to liquidate in the quarter.");
+
+    /// <summary>A participant has no ledger account for its intercompany current account.</summary>
+    /// <param name="participant">The participant.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException IntercompanyAccountMissing(string participant) =>
+        new("fx_hedging_intercompany_account_missing", "Participant " + participant + " has no ledger account for the intercompany current account.", Parameter("participant", participant));
+
     private static Dictionary<string, object?> Parameter(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };
 

@@ -124,6 +124,12 @@ public sealed class FxSwitzerlandAccountingStrategy : FxAccountingStrategy
     }
 
     /// <inheritdoc/>
+    public override FxWithholding WithholdingOnIntercompanyInterest(decimal grossInterest, string payeeJurisdiction, bool associatedCompany) =>
+
+        // Interest on an intercompany loan at an arm's length rate is not subject to the withholding tax; only a hidden distribution is (see the safe harbour).
+        new(0m, 0m, "ch_interest_intercompany_no_vt");
+
+    /// <inheritdoc/>
     public override FxWithholding WithholdingOnSecurityIncome(string assetClass, decimal grossIncome)
     {
         ArgumentNullException.ThrowIfNull(assetClass);
