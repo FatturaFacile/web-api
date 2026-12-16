@@ -24,7 +24,7 @@ public static class CreditMonitoringRegistration
         _ = services.AddScoped<CreditApprovalAccess>();
         _ = services.AddScoped<CreditExposureReader>();
         _ = services.AddScoped<CreditDashboardReader>();
-        _ = services.AddScoped<ICreditCollectionActivity, EmptyCreditCollectionActivity>();
+        _ = services.AddScoped<ICreditCollectionActivity, CollectionActivityReader>();
         _ = services.AddScoped<ApprovedLimitWriter>();
         _ = services.AddScoped<LimitRequestPresenter>();
         return services;

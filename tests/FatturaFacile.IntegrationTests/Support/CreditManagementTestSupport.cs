@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Receivables;
 using FatturaFacile.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.BlanketAgreementsTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -99,6 +100,41 @@ public static class CreditManagementTestSupport
         var json = await response.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return json.GetProperty("data").Clone();
+    }
+
+    /// <summary>Adds a member with a role to the tenant and returns the identifier of the user.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="label">The label of the email address.</param>
+    /// <param name="role">The role key.</param>
+    /// <returns>The user.</returns>
+    public static Task<Guid> AddCollectorAsync(this ApiFactory factory, Guid tenantId, string label, string role)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var user = await TestData.AddUserAsync(ctx, $"{label}-{role}-{suffix}@api.test", activeTenantId: tenantId);
+            _ = await TestData.AddMembershipAsync(ctx, tenantId, user.Id, role);
+            return user.Id;
+        });
+    }
+
+    /// <summary>Records the payment of an invoice in full.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="invoiceId">The invoice.</param>
+    /// <param name="amount">The amount collected.</param>
+    /// <returns>A task that completes when the payment is stored.</returns>
+    public static Task PayInvoiceAsync(this ApiFactory factory, Guid invoiceId, decimal amount)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var invoice = await ctx.Invoices.FirstAsync(i => i.Id == invoiceId);
+            invoice.ApplyCollected(amount);
+            _ = await ctx.SaveChangesAsync();
+            return true;
+        });
     }
 
     public static async Task<JsonElement> GetCreditDataAsync(this HttpClient client, string path)

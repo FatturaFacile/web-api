@@ -6,8 +6,7 @@ namespace FatturaFacile.Application.CreditManagement.Dashboard;
 
 /// <summary>
 /// The collection side of the credit management as the dashboard and the worklist read it: the cases, the promises to pay and the
-/// disputes. The collection cases, promises and disputes are ported after the dashboard (T1-90), which replaces
-/// <see cref="EmptyCreditCollectionActivity"/> with its reader; the credit insurance is read from its policies.
+/// disputes, read from the collection cases by <see cref="CollectionActivityReader"/>; the credit insurance is read from its policies.
 /// </summary>
 public interface ICreditCollectionActivity
 {

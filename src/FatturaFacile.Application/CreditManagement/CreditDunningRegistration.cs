@@ -18,7 +18,7 @@ public static class CreditDunningRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<DunningStrategyPresenter>();
         _ = services.AddScoped<DunningDefaultKeeper>();
-        _ = services.AddScoped<IDunningStrategyUsage, NoDunningStrategyUsage>();
+        _ = services.AddScoped<IDunningStrategyUsage, DunningStrategyUsageReader>();
         return services;
     }
 }
