@@ -18,6 +18,11 @@ public static class FxFormat
     /// <returns>The rounded value.</returns>
     public static decimal Money(decimal value) => Math.Round(value, MoneyDecimals, MidpointRounding.AwayFromZero);
 
+    /// <summary>Writes an amount with two decimals, as the messages of the errors show it.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The text, with a dot as the decimal separator.</returns>
+    public static string Text(decimal value) => Money(value).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>Rounds a rate to eight decimals, halves away from zero.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The rounded value.</returns>

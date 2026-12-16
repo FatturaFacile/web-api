@@ -2,9 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.FxHedging.Accounting;
 using FatturaFacile.Application.FxHedging.AccountMappings;
 using FatturaFacile.Application.FxHedging.Common;
 using FatturaFacile.Application.FxHedging.Contracts;
+using FatturaFacile.Application.FxHedging.Exposure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.FxHedging;
@@ -23,6 +25,11 @@ public static class FxHedgingRegistration
         _ = services.AddScoped<FxMarketRateStore>();
         _ = services.AddScoped<AccountMappingReader>();
         _ = services.AddScoped<ContractWriter>();
+        _ = services.AddScoped<FxAccountingStrategies>();
+        _ = services.AddScoped<FxLedgerPoster>();
+        _ = services.AddScoped<FxCommercialItems>();
+        _ = services.AddScoped<FxExposureSources>();
+        _ = services.AddScoped<FxExposureCalculator>();
         return services;
     }
 }

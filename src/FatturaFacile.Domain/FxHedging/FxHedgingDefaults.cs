@@ -31,6 +31,9 @@ public static class FxHedgingDefaults
     /// <summary>Gets the upper bound of the dollar-offset corridor, in percent.</summary>
     public const decimal EffectivenessHigh = 125m;
 
+    /// <summary>Gets the rate of the deferred taxes on the cash flow hedge reserve under OIC 32 (the IRES rate), in percent.</summary>
+    public const decimal ItalyReserveDeferredTaxRate = 24m;
+
     /// <summary>Gets the jurisdictions that have a rule set (OIC 32 for Italy, Swiss GAAP FER 27 for Switzerland).</summary>
     public static IReadOnlyList<string> Jurisdictions { get; } = [Italy, Switzerland];
 

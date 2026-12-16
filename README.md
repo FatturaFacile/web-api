@@ -349,16 +349,30 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     added by the slices that bring those routes. The baseline spot rates, forward curve and account templates are the Laravel seeder values
     (`FxHedgingReferenceSeeder`, 2 January 2026, indicative only): check them against the market feed and the chart of accounts.
   - Only the spot lookup of `MarketRateService` is ported (`FxRateBook`: direct, inverted or crossed through EUR, CHF, USD); the forward interpolation and the
-    interest rate parity come with the valuation in T1-97. Without a spot a forward point is stored with zero swap points.
+    interest rate parity were added with the valuation in T1-97. Without a spot a forward point is stored with zero swap points.
   - Contracts are tenant and company scoped (`ICompanyEntity`); the contract code is unique per tenant, so with several companies a code taken by a company
     the user cannot see ends in a database error instead of the 409. The next code is `FXH-<year>-<count + 1>`, skipping codes that exist.
   - Only the Italian and Swiss jurisdictions (the country of the tenant) can create contracts; another country answers 422 `fx_hedging_unsupported_jurisdiction`.
-    The strategy classes of Laravel (`ComplianceStrategyResolver`) arrive with T1-97.
+    The strategy classes of Laravel (`ComplianceStrategyResolver`) were ported by T1-97 (`FxAccountingStrategies`).
   - `PUT contracts/{id}` merges the sent fields over the stored ones like Laravel, so the contract rate is kept unless it is sent again (null derives it).
     A baseline market rate cannot be deleted (404, as in Laravel); `DELETE` answers 204 and keeps a soft delete.
   - Amounts and rates are numbers, not strings; `allocated_percentage` and `remaining_notional` are numbers too. The mapping of a role is validated against the
     ledger accounts (`LedgerAccount`) of the company only.
   - Tests written, not run.
+- `fx-hedging-treasury` part 2 of 4 (slice T1-97, 14 more endpoints under `/api/v1/fx-hedging`, module `treasury`): allocations, `POST contracts/{id}/mtm`,
+  `GET contracts/{id}/valuations`, `POST contracts/{id}/settle`, accounting entries (list, post), `GET exposure`, `GET sensitivity`, `GET compliance/findings`,
+  `GET compliance/report`, `GET|POST safe-harbour-rates`. New tables `fxh_valuations`, `fxh_accounting_entries`, `fxh_compliance_findings`,
+  `fxh_estv_safe_harbour_rates` (`EnsureCreated`, recreate existing databases). Deviations and unported behaviour:
+  - Valuation currency: the reporting currency comes from the contract (`ReportingCurrency`), not from the tenant profile as in Laravel. Amounts are JSON
+    numbers, not strings; the report `year` is validated (2000 to 2100) and invalid query strings (as_of, horizon 1 to 36, up to 12 currencies, shocks -90 to
+    300) answer 422.
+  - Sales orders have no `invoiced_percentage` or `confirmed_delivery_date` in this codebase: the invoiced share is derived from `QuantityInvoiced / Quantity`
+    weighted by the line total and the due date is `RequestedDeliveryDate ?? DueDate ?? Date`. A customer invoice is open for `TotalGross - TotalPaid`.
+  - No `lockForUpdate`: concurrency relies on the transaction of the unit of work. Cancelling an allocation keeps the Laravel quirk (an expired contract with
+    nothing left allocated becomes active again).
+  - The safe harbour check and record, `validateIntercompanyRate` and the withholding functions are not ported (they belong to the cash pool slices T1-98 and
+    T1-99): the findings table is only read here. The seeded 2025 and 2026 ESTV rates are indicative: check them against the ESTV circulars.
+  - The unit and HTTP tests of this slice were written but not run locally (CI only).
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,
