@@ -63,6 +63,9 @@ public sealed class ShipmentParcel : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Gets the height.</summary>
     public decimal? HeightCm { get; private set; }
 
+    /// <summary>Gets the code of the carton type.</summary>
+    public string? PackagingTypeCode { get; private set; }
+
     /// <summary>Gets the computed weight.</summary>
     public decimal TheoreticalWeightKg { get; private set; }
 
@@ -76,6 +79,19 @@ public sealed class ShipmentParcel : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Sets the company.</summary>
     /// <param name="companyId">The company.</param>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Sets the carton and the theoretical weight of an open parcel.</summary>
+    /// <param name="packagingTypeCode">The carton type.</param>
+    /// <param name="dimensions">The outer dimensions of the carton.</param>
+    /// <param name="theoreticalWeightKg">The tare plus the content.</param>
+    public void PackedIn(string? packagingTypeCode, (decimal Length, decimal Width, decimal Height) dimensions, decimal theoreticalWeightKg)
+    {
+        PackagingTypeCode = packagingTypeCode;
+        LengthCm = dimensions.Length;
+        WidthCm = dimensions.Width;
+        HeightCm = dimensions.Height;
+        TheoreticalWeightKg = theoreticalWeightKg;
+    }
 
     /// <summary>Closes the parcel.</summary>
     /// <param name="deliveryNoteId">The delivery note.</param>

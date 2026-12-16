@@ -21,6 +21,7 @@ namespace FatturaFacile.Application.Wms.Scanning.Workflows;
 /// <param name="lines">The count lines.</param>
 /// <param name="items">The stock items.</param>
 /// <param name="recorder">The count recorder.</param>
+/// <param name="burst">The burst of scans.</param>
 /// <param name="currentUser">The current user.</param>
 public sealed class InventoryCountWorkflow(
     ScanFlowSupport support,
@@ -28,6 +29,7 @@ public sealed class InventoryCountWorkflow(
     IRepository<InventoryCountLine> lines,
     IRepository<StockItem> items,
     InventoryCountRecorder recorder,
+    InventoryCountBurst burst,
     ICurrentUserService currentUser) : IScanWorkflow
 {
     /// <inheritdoc />
@@ -49,7 +51,11 @@ public sealed class InventoryCountWorkflow(
         return CommitCoreAsync(data, context, cancellationToken);
     }
 
-    private static Dictionary<string, object?> Present(InventoryCountLine line, bool hideSystem) =>
+    /// <summary>Presents a count line the way the scanner flow shows it.</summary>
+    /// <param name="line">The count line.</param>
+    /// <param name="hideSystem">Whether the book quantity is hidden (blind count).</param>
+    /// <returns>The values of the line.</returns>
+    internal static Dictionary<string, object?> Present(InventoryCountLine line, bool hideSystem) =>
         ScanValues.Of(
             ("line_id", line.Id),
             ("bin_id", line.WarehouseBinId),
@@ -87,6 +93,11 @@ public sealed class InventoryCountWorkflow(
     private async Task<ScanVerdict> CommitCoreAsync(ScanFlowData data, ScanCommitContext context, CancellationToken cancellationToken)
     {
         var session = await SessionAsync(data, cancellationToken).ConfigureAwait(false);
+        if (data.Scans is { Count: > 0 })
+        {
+            return await burst.RunAsync(session, data, context, cancellationToken).ConfigureAwait(false);
+        }
+
         var (scan, resolution) = await support.ReadAsync(data.Scan, session.WarehouseId, cancellationToken).ConfigureAwait(false);
         var (item, warnings) = ScanFlowSupport.Usable(resolution);
         var (bin, place) = await support.BinAsync(data.BinCode, cancellationToken).ConfigureAwait(false);

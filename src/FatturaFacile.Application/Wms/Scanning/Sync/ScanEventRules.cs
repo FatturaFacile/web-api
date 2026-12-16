@@ -47,9 +47,15 @@ public static class ScanEventRules
             yield return ("workflow", "The selected workflow is invalid.");
         }
 
-        if (input.Operation is not null && !string.Equals(input.Operation, "commit", StringComparison.Ordinal))
+        var burst = string.Equals(input.Operation, "burst", StringComparison.Ordinal);
+        if (input.Operation is not null && !burst && !string.Equals(input.Operation, "commit", StringComparison.Ordinal))
         {
             yield return ("operation", "The selected operation is invalid.");
+        }
+
+        if (burst && !string.Equals(input.Workflow, WmsScanWorkflows.InventoryCount, StringComparison.Ordinal))
+        {
+            yield return ("operation", "Only a count takes a burst.");
         }
 
         if (input.Payload is null)
@@ -59,7 +65,7 @@ public static class ScanEventRules
         }
 
         // A transfer shipment or receipt confirms the lines scanned so far: no scan of its own.
-        if (string.IsNullOrWhiteSpace(input.Payload.Scan) && !string.Equals(input.Payload.Leg, "ship", StringComparison.Ordinal) && !string.Equals(input.Payload.Leg, "receive", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(input.Payload.Scan) && input.Payload.Scans is not { Count: > 0 } && !string.Equals(input.Payload.Leg, "ship", StringComparison.Ordinal) && !string.Equals(input.Payload.Leg, "receive", StringComparison.Ordinal))
         {
             yield return ("payload.scan", "The scan field is required.");
         }

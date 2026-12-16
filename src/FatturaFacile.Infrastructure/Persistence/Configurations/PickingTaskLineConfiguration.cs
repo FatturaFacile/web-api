@@ -35,7 +35,13 @@ public sealed class PickingTaskLineConfiguration : IEntityTypeConfiguration<Pick
         _ = builder.Property(e => e.StepDistanceMeters).HasPrecision(18, 2);
         _ = builder.Property(e => e.QuantityRequested).HasPrecision(18, 4);
         _ = builder.Property(e => e.QuantityPicked).HasPrecision(18, 4);
+        _ = builder.Property(e => e.QuantityShort).HasPrecision(18, 4);
+        _ = builder.Property(e => e.ShortReason).HasMaxLength(30);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.PickedByUserId);
+        _ = builder.Property(e => e.PickedAt);
+        _ = builder.Property(e => e.AdjustmentReference).HasMaxLength(100);
+        _ = builder.Property(e => e.StockMovementId);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<PickingTask>().WithMany().HasForeignKey(e => e.PickingTaskId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.PickingTaskId, e.RouteSequence });

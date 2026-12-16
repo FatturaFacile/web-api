@@ -59,10 +59,10 @@ public sealed class PickingTask : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     public decimal EstimatedWalkDistanceMeters { get; private set; }
 
     /// <summary>Gets when the task started.</summary>
-    public DateTime? StartedAt { get; }
+    public DateTime? StartedAt { get; private set; }
 
     /// <summary>Gets when the task was done.</summary>
-    public DateTime? CompletedAt { get; }
+    public DateTime? CompletedAt { get; private set; }
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -87,4 +87,20 @@ public sealed class PickingTask : BaseEnterpriseEntity, ITenantEntity, ICompanyE
 
     /// <summary>Cancels the task.</summary>
     public void Cancel() => Status = WmsPickingItemStatuses.Cancelled;
+
+    /// <summary>Puts a pending task in progress.</summary>
+    /// <param name="at">The moment.</param>
+    public void Start(DateTime at)
+    {
+        Status = WmsPickingItemStatuses.InProgress;
+        StartedAt ??= at;
+    }
+
+    /// <summary>Closes the task: every stop is picked, short or cancelled.</summary>
+    /// <param name="at">The moment.</param>
+    public void Complete(DateTime at)
+    {
+        Status = WmsPickingItemStatuses.Completed;
+        CompletedAt = at;
+    }
 }

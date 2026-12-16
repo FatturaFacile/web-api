@@ -110,4 +110,7 @@ public sealed record ScanFlowData
 
     /// <summary>Gets the lines scanned so far.</summary>
     public IReadOnlyList<ScanFlowLine>? Lines { get; init; }
+
+    /// <summary>Gets the scans of a count burst.</summary>
+    public IReadOnlyList<ScanBurstEntry>? Scans { get; init; }
 }

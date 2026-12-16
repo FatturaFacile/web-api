@@ -2057,8 +2057,8 @@ The 203 routes of `50_Wms` (`api.php` 58, `enterprise.php` 35, `logistics.php` 1
 | T1-40 (9/14) | load unit split/merge/seal/reopen/damage, pallet builds, shipments |
 | T1-41 (10/14) | shipment cancel, manifests, scanning decode/resolve/workflows, sync pull/push |
 | T1-42 (11/14) | picking waves, sync logs and conflicts |
-| T1-43 (12/14) | picking tasks and task lines, inventory count scanning, cartonize |
-| T1-44 (13/14) | packing workbench (sessions, parcels) |
+| T1-43 (12/14) | picking tasks and task lines, inventory count scanning (done; cartonize moved to T1-44) |
+| T1-44 (13/14) | cartonize and the packing workbench (sessions, parcels) |
 | T1-45 (14/14) | VLM devices, requests and callback |
 
 ### WMS: cross-dock orders and load unit operations (T1-39, `wms 8/14`)
@@ -2079,6 +2079,15 @@ The 203 routes of `50_Wms` (`api.php` 58, `enterprise.php` 35, `logistics.php` 1
 
 - A wave holds open sales orders within the caps of a wave rule, creates picking tasks with serpentine routing and stock allocations, and gives the orders back on cancel or delete.
 - Resolving a conflict applies the event again through the sync engine; a refusal keeps the event open.
+
+### WMS floor picking and count scanning (T1-43, `wms 12/14`)
+
+`WmsPickingTasksController`, `WmsPickingTaskLinesController` and `WmsInventoryCountsController` (module `wms`, write access for the unsafe verbs) port 12 more routes of `50_Wms` under `/wms`: `GET /picking/tasks`, `GET /picking/tasks/{id}`, `POST /picking/tasks/{id}/start|confirm-batch`, `POST /picking/task-lines/{id}/scan|confirm|short/preview|short|skip`, `POST /inventory-counts/{id}/scan-burst|reconcile` and `GET /inventory-counts/{id}/summary`. No new tables.
+
+- Confirming a stop moves the stock from its bin to the wave staging bin, frees the holds and fills the shares of the batch stops in order; a short pick needs a reason, reconciles the book stock against what was found and reports what can be reallocated; skipping keeps the stop open. The wave and its orders follow the stops.
+- The scan check only tells the next step (`location`, `item`, `slot`); it never moves stock.
+- Scan bursts reuse the offline sync engine of T1-41; the count summary hides the book quantity of a blind count unless a manager asks to reveal it.
+- Not done: `POST /packing/sessions/{id}/cartonize` waits for the packing sessions of T1-44; tests are written but have not been run (CI only).
 
 ### Treasury: bank accounts, balances, transfers and charges (T1-71, `treasury 1/11`)
 

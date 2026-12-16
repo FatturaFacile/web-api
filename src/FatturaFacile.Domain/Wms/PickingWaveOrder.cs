@@ -56,13 +56,17 @@ public sealed class PickingWaveOrder : BaseEnterpriseEntity, ITenantEntity, ICom
     public Guid? PickingCartSlotId { get; private set; }
 
     /// <summary>Gets the status.</summary>
-    public string Status { get; } = WmsPickingItemStatuses.Pending;
+    public string Status { get; private set; } = WmsPickingItemStatuses.Pending;
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <inheritdoc />
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Moves the order to a status of the picking progress.</summary>
+    /// <param name="status">The status.</param>
+    public void Advance(string status) => Status = status;
 
     /// <summary>Puts the order in a cart compartment.</summary>
     /// <param name="slotId">The compartment.</param>

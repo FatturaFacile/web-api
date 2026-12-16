@@ -35,6 +35,12 @@ public sealed class PackingSession : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Gets the packing station.</summary>
     public Guid PackingStationId { get; }
 
+    /// <summary>Gets the picking wave the session packs.</summary>
+    public Guid? PickingWaveId { get; private set; }
+
+    /// <summary>Gets the sales order the session packs.</summary>
+    public Guid? SalesOrderId { get; private set; }
+
     /// <summary>Gets the state.</summary>
     public string Status { get; private set; }
 
@@ -45,6 +51,15 @@ public sealed class PackingSession : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Sets the company.</summary>
     /// <param name="companyId">The company.</param>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Binds the session to the order it packs.</summary>
+    /// <param name="pickingWaveId">The picking wave the goods come from.</param>
+    /// <param name="salesOrderId">The sales order.</param>
+    public void Pack(Guid? pickingWaveId, Guid? salesOrderId)
+    {
+        PickingWaveId = pickingWaveId;
+        SalesOrderId = salesOrderId;
+    }
 
     /// <summary>Closes the session.</summary>
     public void Close() => Status = WmsPackingSessionStatuses.Closed;

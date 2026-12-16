@@ -17,6 +17,7 @@ using FatturaFacile.Application.Wms.Overview;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.Pallets;
 using FatturaFacile.Application.Wms.PickingCarts;
+using FatturaFacile.Application.Wms.PickingTasks;
 using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.PickingWaves;
 using FatturaFacile.Application.Wms.PickingWaves.Planning;
@@ -128,6 +129,7 @@ public static class WmsRegistration
         _ = services.AddScoped<ScanFeedbackWriter>();
         _ = services.AddScoped<ScanEventRecorder>();
         _ = services.AddScoped<ScanFlowSupport>();
+        _ = services.AddScoped<InventoryCountBurst>();
         _ = services.AddScoped<IScanWorkflow, ReceivingWorkflow>();
         _ = services.AddScoped<IScanWorkflow, PutawayWorkflow>();
         _ = services.AddScoped<IScanWorkflow, PickingWorkflow>();
@@ -151,6 +153,11 @@ public static class WmsRegistration
         _ = services.AddScoped<PickingWaveAssigner>();
         _ = services.AddScoped<PickingWaveReader>();
         _ = services.AddScoped<PickingWaveFilterRules>();
+        _ = services.AddScoped<PickingWaveProgress>();
+        _ = services.AddScoped<PickingStockPoster>();
+        _ = services.AddScoped<PickExecutionService>();
+        _ = services.AddScoped<PickingScanChecker>();
+        _ = services.AddScoped<PickingTaskReader>();
         return services;
     }
 }

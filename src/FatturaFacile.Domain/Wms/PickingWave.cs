@@ -75,7 +75,7 @@ public sealed class PickingWave : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     public DateTime? ReleasedAt { get; private set; }
 
     /// <summary>Gets when the picking started.</summary>
-    public DateTime? StartedAt { get; }
+    public DateTime? StartedAt { get; private set; }
 
     /// <summary>Gets when the wave was finished or cancelled.</summary>
     public DateTime? CompletedAt { get; private set; }
@@ -169,6 +169,18 @@ public sealed class PickingWave : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     {
         Status = WmsPickingWaveStatuses.Released;
         ReleasedAt = at;
+    }
+
+    /// <summary>Moves the wave along the picking progress.</summary>
+    /// <param name="status">The new status.</param>
+    /// <param name="at">The moment.</param>
+    public void Advance(string status, DateTime at)
+    {
+        Status = status;
+        if (!string.Equals(status, WmsPickingWaveStatuses.Released, StringComparison.Ordinal))
+        {
+            StartedAt ??= at;
+        }
     }
 
     /// <summary>Cancels the wave.</summary>
