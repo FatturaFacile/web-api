@@ -22,6 +22,9 @@ public static class SddMandateEventTypes
     /// <summary>Revocation.</summary>
     public const string Revoked = "revoked";
 
+    /// <summary>A debit of the mandate came back (R-transaction).</summary>
+    public const string Returned = "returned";
+
     /// <summary>Expiry.</summary>
     public const string Expired = "expired";
 

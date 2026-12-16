@@ -318,6 +318,16 @@ public static class JournalTypes
     public const string TreasuryFxRevaluationSource = "treasury_fx_revaluation";
 
     /// <summary>
+    /// The source of the entry of the period-end revaluation of the foreign currency positions; the source document is the revaluation.
+    /// </summary>
+    public const string CurrencyFxRevaluationSource = "currency_fx_revaluation";
+
+    /// <summary>
+    /// The source of the entry of the fee a bank charges on a returned direct debit; the source document is the debit.
+    /// </summary>
+    public const string SddReturnFeeSource = "sdd_return_fee";
+
+    /// <summary>
     /// The source of the entry of the registration of a cheque or bill of exchange in the portfolio; the source document is the effect.
     /// </summary>
     public const string PortfolioRegistrationSource = "portfolio_effect_registration";
@@ -374,7 +384,7 @@ public static class JournalTypes
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
-        TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource, TreasuryFxRevaluationSource,
+        TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource, TreasuryFxRevaluationSource, CurrencyFxRevaluationSource, SddReturnFeeSource,
         PortfolioRegistrationSource,
     ];
 }
