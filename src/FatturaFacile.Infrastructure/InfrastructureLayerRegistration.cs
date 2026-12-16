@@ -17,6 +17,7 @@ using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Crm.Insights;
 using FatturaFacile.Application.Crm.Portal;
 using FatturaFacile.Application.DebtCollection.Dispatch;
+using FatturaFacile.Application.DebtCollection.Dossiers;
 using FatturaFacile.Application.Iam.Challenge;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Factors;
@@ -219,6 +220,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<Application.Common.Interfaces.ITabularPdfRenderer, SimpleTabularPdfRenderer>();
         services.TryAddScoped<ISddPreNotificationMailer, UnavailableSddPreNotificationMailer>();
         services.TryAddScoped<IDunningNoticeTransport, LoggingDunningNoticeTransport>();
+        services.TryAddScoped<IEnforcementSubmissionChannel, LoggingEnforcementSubmissionChannel>();
         services.TryAddScoped<ISafetySheetMailer, UnavailableSafetySheetMailer>();
         _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
         services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();

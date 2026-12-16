@@ -4,9 +4,13 @@
 
 using AutoMapper;
 using FatturaFacile.Application.DebtCollection.Batches;
+using FatturaFacile.Application.DebtCollection.Common;
+using FatturaFacile.Application.DebtCollection.Dossiers;
+using FatturaFacile.Application.DebtCollection.Exclusions;
 using FatturaFacile.Application.DebtCollection.InterestRates;
 using FatturaFacile.Application.DebtCollection.Notices;
 using FatturaFacile.Application.DebtCollection.Offices;
+using FatturaFacile.Application.DebtCollection.PaymentPlans;
 using FatturaFacile.Application.DebtCollection.Policies;
 using FatturaFacile.Application.DebtCollection.Templates;
 using FatturaFacile.Domain.DebtCollection;
@@ -36,5 +40,15 @@ public sealed class DebtCollectionMappingProfile : Profile
         _ = CreateMap<DunningPecReceipt, PecReceiptDto>();
         _ = CreateMap<DunningBatch, BatchDto>()
             .ForMember(d => d.Notices, o => o.Ignore());
+        _ = CreateMap<DunningExclusion, ExclusionDto>()
+            .ForMember(d => d.CustomerName, o => o.Ignore());
+        _ = CreateMap<DunningPaymentPlan, PaymentPlanDto>()
+            .ForMember(d => d.CustomerName, o => o.Ignore())
+            .ForMember(d => d.ReceivableItemIds, o => o.MapFrom(s => DunningJson.Ids(s.ReceivableItemIds)))
+            .ForMember(d => d.Installments, o => o.MapFrom(s => DunningJson.Read<List<PlanInstallmentDto>>(s.Installments) ?? new List<PlanInstallmentDto>()));
+        _ = CreateMap<DunningDossier, DossierDto>()
+            .ForMember(d => d.CustomerName, o => o.Ignore())
+            .ForMember(d => d.Office, o => o.MapFrom(s => DunningJson.Read<DossierOfficeSnapshot>(s.OfficeSnapshot)))
+            .ForMember(d => d.ReceivableItemIds, o => o.MapFrom(s => DunningJson.Ids(s.ReceivableItemIds)));
     }
 }

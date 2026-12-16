@@ -406,11 +406,34 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     notice sent by email, SMS, WhatsApp or PEC ends as `failed` with an error until a transport is registered. `registered_mail` renders the print
     package and marks the notice sent; the user posts it.
   - PEC receipts are recorded through `POST notices/{id}/pec-receipts`; the legacy polling of the PEC mailbox (`ReceiptService.ingest`) is not
-    ported. The `betreibung` caption template of the legacy seeder is not ported.
-  - Exclusions and payment plans do not exist yet: `IDunningHoldSource` answers `NoDunningHolds` until T1-93 supplies the implementation, so
-    proposals never report an excluded item for those reasons.
+    ported. The `betreibung` captions came with T1-93.
+  - Exclusions and payment plans came with T1-93: `RegisteredDunningHolds` replaced `NoDunningHolds`, so proposals report the held items.
   - The legacy `Gate manage` is replaced by the write level of the module; amounts are numbers, not strings; `has_pdf` is always true.
-  - Left for T1-93: dashboard, customer history, dossiers (6 routes), messa in mora, exclusions (3), payment plans (3).
+  - The legal side (dashboard, customer history, dossiers, messa in mora, exclusions, payment plans) is T1-93, below.
+  - Tests written, not run.
+- `debt-collection` part 3 of 3 (slice T1-93, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
+  routes; with T1-91 and T1-92 the module is complete at 45 routes, the count of the Laravel module `78_DebtCollection` and of the spec):
+  `GET dashboard`, `GET customers/{customerId}/history`, `GET|POST dossiers`, `GET dossiers/{id}`, `GET dossiers/{id}/pdf`,
+  `GET dossiers/{id}/bundle`, `POST dossiers/{id}/submit`, `POST messa-in-mora`, `GET|POST exclusions`, `POST exclusions/{id}/release`,
+  `GET|POST payment-plans`, `POST payment-plans/{id}/{complete|default|cancel}`. New tables `dc_dossiers`, `dc_exclusions`,
+  `dc_payment_plans` (`EnsureCreated`, so an existing database must be recreated); the `betreibung` captions of the request PDF are seeded in
+  it, en, de and fr. `IDunningHoldSource` is now `RegisteredDunningHolds` (active exclusions and active payment plans; a plan with no items
+  covers the whole customer), so the proposal and every notice generated from it honour the holds. Deviations and unported behaviour:
+  - The module namespace was missing from `ApplicationLayerRegistration.RegisteredNamespaces`, so no handler or validator of T1-91 and T1-92
+    was registered either; it is added here. The same smoke run also found `DebtCollectionMappingProfile` and `ProposalDataLoader` never registered; both are now (found by the throwaway smoke run of this slice).
+  - The legacy stores the request PDF and the ZIP bundle on the local disk; here both are rendered on demand from the frozen `snapshot` of the
+    dossier (`has_bundle` is always true). The bundle holds the request, the notices and a manifest, but not the invoice PDFs and their QR-bill
+    slips (no invoice or QR-bill renderer exists outside the Windows desktop host): the manifest marks them `not_available`.
+  - There is no electronic filing with the enforcement offices (eSchKG, certified mailbox) or with a court. `IEnforcementSubmissionChannel` is the
+    port; the default `LoggingEnforcementSubmissionChannel` only logs and accepts, so `submit` records the dossier as submitted exactly as the
+    legacy action did, and transmits nothing. A refusal of a real channel answers 422 `debt_collection_dossier_submission_failed`.
+  - The messa in mora is sent through the same `IDunningNoticeTransport` as the other notices (default: logs and fails); the polling of the PEC
+    mailbox for receipts is still not ported (receipts are recorded with `POST notices/{id}/pec-receipts`).
+  - The creditor of a dossier is the legal name and UID of the company and the address of its "company" preferences; the IBAN of the creditor is
+    not put in the snapshot. Only the first default address of the debtor is used to find the office.
+  - The legacy history event of a released exclusion is named `exclusion_already_released` (a bug); it is `exclusion_released` here.
+  - Dossiers and messa in mora do not refuse items under an exclusion or a plan (as in the legacy); only the proposal does.
+  - Exclusions and payment plans lists are plain arrays (as in the legacy); dossiers are paged. Amounts are numbers, not strings.
   - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:
