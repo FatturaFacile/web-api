@@ -3,15 +3,21 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.AssetManagement.Allocations;
 using FatturaFacile.Application.AssetManagement.Assets;
+using FatturaFacile.Application.AssetManagement.Assignments;
 using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Categories;
 using FatturaFacile.Application.AssetManagement.Classes;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Components;
+using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Application.AssetManagement.Depreciation;
 using FatturaFacile.Application.AssetManagement.FiscalRates;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
+using FatturaFacile.Application.AssetManagement.Meters;
+using FatturaFacile.Application.AssetManagement.Runs;
 using FatturaFacile.Domain.AssetManagement;
 
 namespace FatturaFacile.Application.Mapping;
@@ -76,6 +82,22 @@ public sealed class AssetManagementMappingProfile : Profile
             .ForMember(d => d.AccumulatedDepreciation, o => o.MapFrom(s => AssetFormat.Money(s.AccumulatedDepreciation)))
             .ForMember(d => d.UnitsProduced, o => o.MapFrom(s => AssetFormat.Money(s.UnitsProduced)));
         _ = CreateMap<AssetTransfer, AssetTransferDto>();
+        _ = CreateMap<AssetComponent, AssetComponentDto>()
+            .ForMember(d => d.CostAllocation, o => o.MapFrom(s => AssetFormat.Money(s.CostAllocation)))
+            .ForMember(d => d.UsefulLifeMonths, o => o.MapFrom(s => (int?)s.UsefulLifeMonths));
+        _ = CreateMap<AssetCustodian, AssetCustodianDto>();
+        _ = CreateMap<AssetAssignment, AssetAssignmentDto>();
+        _ = CreateMap<ProjectAssetAllocation, ProjectAssetAllocationDto>()
+            .ForMember(d => d.HourlyRate, o => o.MapFrom(s => AssetFormat.Money(s.HourlyRate)))
+            .ForMember(d => d.DailyRate, o => o.MapFrom(s => AssetFormat.Money(s.DailyRate)))
+            .ForMember(d => d.UtilizedHours, o => o.MapFrom(s => AssetFormat.Money(s.UtilizedHours)))
+            .ForMember(d => d.UtilizedDays, o => o.MapFrom(s => AssetFormat.Money(s.UtilizedDays)))
+            .ForMember(d => d.AttributedCost, o => o.MapFrom(s => AssetFormat.Money(s.AttributedCost)));
+        _ = CreateMap<AssetMeterReading, AssetMeterReadingDto>()
+            .ForMember(d => d.ReadingValue, o => o.MapFrom(s => AssetFormat.Money(s.ReadingValue)));
+        _ = CreateMap<DepreciationRun, DepreciationRunDto>()
+            .ForMember(d => d.TotalDepreciationAmount, o => o.MapFrom(s => AssetFormat.Money(s.TotalDepreciationAmount)))
+            .ForMember(d => d.SummaryMetrics, o => o.MapFrom(s => AssetFormat.Json(s.SummaryMetricsJson)));
         _ = CreateMap<AssetValuation, AssetValuationDto>()
             .ForMember(d => d.CarryingAmountBefore, o => o.MapFrom(s => AssetFormat.Money(s.CarryingAmountBefore)))
             .ForMember(d => d.FairValue, o => o.MapFrom(s => AssetFormat.Money(s.FairValue)))

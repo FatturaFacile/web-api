@@ -453,6 +453,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     yet); `depreciation-preview` and `parallel-schedules` are projections computed on the fly.
   - `dispose/preview` tolerates an unknown sales invoice, `dispose` answers 422 for it.
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway host run covered the 14 routes.
+- `asset-management` part 3 of 4 (slice T1-102, 15 endpoints under `/api/v1/eam`, module `assets`, write level for mutating routes): components,
+  custodians, assignments, project allocations, meter readings, the maintenance summary and the depreciation runs (list, execute, show, post to the
+  general ledger, simulate, year-end batch). New tables `eam_asset_components`, `eam_asset_custodians`, `eam_asset_assignments`,
+  `eam_project_asset_allocations`, `eam_asset_meter_readings`, `eam_depreciation_runs` (`EnsureCreated`, so an existing database must be recreated).
+  The last 14 routes follow in T1-103. Deviations and unported behaviour:
+  - `maintenance-summary` always returns zero work orders and costs until the maintenance plans and work orders of T1-103 exist.
+  - Depreciation runs are executed synchronously in the request (no job queue); the domain events, outbox, audit-ledger entries, notifications and
+    cash forecasts of Laravel are not written.
+  - `project_id`, `assignee_id` and `department_id` are only checked as UUIDs (the projects and HR modules are not linked).
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables
