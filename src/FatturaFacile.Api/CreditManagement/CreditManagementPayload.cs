@@ -5,9 +5,12 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.CreditManagement.Cases;
+using FatturaFacile.Application.CreditManagement.Disputes;
 using FatturaFacile.Application.CreditManagement.Dunning;
 using FatturaFacile.Application.CreditManagement.Insurance;
 using FatturaFacile.Application.CreditManagement.LimitRequests;
+using FatturaFacile.Application.CreditManagement.Promises;
 using FatturaFacile.Application.CreditManagement.Scorecard;
 using FatturaFacile.Application.CreditManagement.Scoring;
 using FatturaFacile.Application.Messaging;
@@ -300,6 +303,181 @@ public static class CreditManagementPayload
             IsDefault = reader.ReadBoolean(body, "is_default"),
             IsActive = reader.ReadBoolean(body, "is_active"),
             Steps = ReadSteps(reader, body),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new collection case.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateCaseCommand> CaseAsync(JsonElement body, IValidator<CreateCaseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateCaseCommand
+        {
+            CustomerId = reader.ReadGuid(body, "customer_id"),
+            InvoiceIds = reader.ReadStringList(body, "invoice_ids"),
+            StrategyId = reader.ReadGuid(body, "strategy_id"),
+            CollectorId = reader.ReadGuid(body, "collector_id"),
+            Priority = reader.ReadString(body, "priority"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a collection case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateCaseCommand> CaseChangeAsync(Guid id, JsonElement body, IValidator<UpdateCaseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateCaseCommand
+        {
+            Id = id,
+            Priority = reader.ReadString(body, "priority"),
+            Notes = reader.ReadString(body, "notes"),
+            CollectorId = reader.ReadGuid(body, "collector_id"),
+            NextActionOn = reader.ReadDateOnly(body, "next_action_on"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the assignment of a collection case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<AssignCaseCommand> CaseAssignmentAsync(Guid id, JsonElement body, IValidator<AssignCaseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AssignCaseCommand { Id = id, CollectorId = reader.ReadGuid(body, "collector_id") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the next step of a collection case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<AdvanceCaseCommand> CaseAdvanceAsync(Guid id, JsonElement body, IValidator<AdvanceCaseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AdvanceCaseCommand { Id = id, Outcome = reader.ReadString(body, "outcome") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads an action done on a collection case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<AddCaseActionCommand> CaseActionAsync(Guid id, JsonElement body, IValidator<AddCaseActionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AddCaseActionCommand
+        {
+            Id = id,
+            ActionType = reader.ReadString(body, "action_type"),
+            Channel = reader.ReadString(body, "channel"),
+            PerformedOn = reader.ReadDateOnly(body, "performed_on"),
+            Outcome = reader.ReadString(body, "outcome"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the closing of a collection case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CloseCaseCommand> CaseClosingAsync(Guid id, JsonElement body, IValidator<CloseCaseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CloseCaseCommand { Id = id, Outcome = reader.ReadString(body, "outcome"), Note = reader.ReadString(body, "note") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a promise to pay.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreatePromiseCommand> PromiseAsync(JsonElement body, IValidator<CreatePromiseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePromiseCommand
+        {
+            CaseId = reader.ReadGuid(body, "case_id"),
+            PromisedAmount = reader.ReadDecimal(body, "promised_amount"),
+            PromisedOn = reader.ReadDateOnly(body, "promised_on"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the closing of a promise to pay.</summary>
+    /// <param name="id">The promise.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ResolvePromiseCommand> PromiseResolutionAsync(Guid id, JsonElement body, IValidator<ResolvePromiseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ResolvePromiseCommand
+        {
+            Id = id,
+            Outcome = reader.ReadString(body, "outcome"),
+            PaidAmount = reader.ReadDecimal(body, "paid_amount"),
+            ResolvedOn = reader.ReadDateOnly(body, "resolved_on"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a dispute.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateDisputeCommand> DisputeAsync(JsonElement body, IValidator<CreateDisputeCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateDisputeCommand
+        {
+            CustomerId = reader.ReadGuid(body, "customer_id"),
+            InvoiceId = reader.ReadGuid(body, "invoice_id"),
+            CaseId = reader.ReadGuid(body, "case_id"),
+            DisputedAmount = reader.ReadDecimal(body, "disputed_amount"),
+            ReasonCode = reader.ReadString(body, "reason_code"),
+            Description = reader.ReadString(body, "description"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the decision of a dispute.</summary>
+    /// <param name="id">The dispute.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ResolveDisputeCommand> DisputeResolutionAsync(Guid id, JsonElement body, IValidator<ResolveDisputeCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ResolveDisputeCommand
+        {
+            Id = id,
+            Outcome = reader.ReadString(body, "outcome"),
+            CreditedAmount = reader.ReadDecimal(body, "credited_amount"),
+            ResolutionNote = reader.ReadString(body, "resolution_note"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

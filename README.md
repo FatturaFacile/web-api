@@ -283,9 +283,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   routes): `GET dashboard`, `GET worklist`, `GET customers/{customerId}/exposure`, `GET exposures`, `GET aging`, `GET|POST limit-requests`,
   `GET limit-requests/{id}`, `POST limit-requests/{id}/approve|reject|cancel`. New table `credit_limit_requests` (`EnsureCreated`, so an existing
   database must be recreated). Deviations and unported behaviour:
-  - The collection cases, promises to pay and disputes are not ported yet (T1-90; the insurance policies came with T1-89): the worklist is always empty and
-    the `cases`, `promises` and `disputes` blocks of the dashboard are zero, because they read `ICreditCollectionActivity`, whose only
-    implementation is `EmptyCreditCollectionActivity`. The insured limit of an exposure is the one of the dated credit limit in force, not the sum
+  - Since T1-90 the worklist and the `cases`, `promises` and `disputes` blocks of the dashboard read the real cases (`CollectionActivityReader`).
     of the covers of the active policies (T1-89 reads the covers).
   - The exposure is the one of the sales credit check (`CreditExposureCalculator`): open receivables plus unbilled delivery notes plus confirmed
     orders minus unreconciled payments, with the extra fields `unbilled_delivery_notes` and `unreconciled_payments` (Laravel counts the open
@@ -306,10 +304,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `PUT|DELETE insurance-covers/{id}`, `GET|POST dunning-strategies`, `GET|PUT|DELETE dunning-strategies/{id}`. New tables `credit_insurance_policies`,
   `credit_insurance_covers`, `credit_dunning_strategies`, `credit_dunning_steps` (`EnsureCreated`, so an existing database must be recreated). Deviations
   and unported behaviour:
-  - The collection cases are not ported yet (T1-90): a dunning strategy is never "in use", so the steps of a strategy can always be replaced and a
-    strategy can always be deleted (Laravel refuses both while an open case works with it). The check already exists behind `IDunningStrategyUsage`,
-    whose only implementation is `NoDunningStrategyUsage`; T1-90 replaces it with a reader of the cases. The worklist and the cases, promises and
-    disputes blocks of the dashboard are still empty (`EmptyCreditCollectionActivity`).
+  - Since T1-90 a strategy in use by an open case refuses delete and step replace (`DunningStrategyUsageReader`), as in Laravel.
   - The insured limit of an exposure is the sum of the granted, unexpired covers under the policies in force; a customer with no such cover keeps the
     insured limit of its dated credit limit (Laravel reads the covers only). The insurance block of the dashboard counts the
     policies in force and the covers granted under them (an expired cover under a policy in force still counts, as in Laravel).
@@ -342,6 +337,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     like are not used by these routes.
   - The jurisdiction of a customer is Swiss for CH and LI, Italian for IT, SM and VA, and follows the country of the company otherwise. The interest
     arithmetic uses `decimal` with ten decimals per period and one rounding to the cent, half away from zero, instead of `bcmath` strings.
+  - Tests written, not run.
+- `credit-management` part 4 of 4 (slice T1-90, 18 endpoints under `/api/v1/credit-management`, module `credit-management`, write level for mutating
+  routes; the module is complete, 56 of 56 routes): `GET|POST cases`, `GET|PUT cases/{id}`, `POST cases/{id}/assign|advance|actions|close|refresh`,
+  `GET|POST promises`, `POST promises/mark-broken`, `POST promises/{id}/resolve`, `GET|POST disputes`, `GET disputes/{id}`,
+  `POST disputes/{id}/review|resolve`. New tables `credit_collection_cases`, `credit_case_invoices`, `credit_collection_actions`,
+  `credit_promises_to_pay`, `credit_disputes` (`EnsureCreated`, so an existing database must be recreated). Deviations and unported behaviour:
+  - The open invoices of a customer come from the receivable open items grouped by invoice (outstanding = sum of the open installments, due date = the
+    earliest one), not from the Laravel receivables lookup.
+  - The case number (`CC-{year}-{0000}`) is the tenant maximum plus one without a row lock: two simultaneous openings can collide on the unique index.
+  - The case list answers null nested collections where Laravel omits the keys (`whenLoaded`); the detail carries invoices, strategy steps, actions,
+    promises and disputes.
+  - An unknown collector, strategy or case in a body answers a business 422 (`collector_unknown`, `strategy_unknown`, `case_unknown`) after the lookup,
+    not a request-level validation error. Closing a case as written off requires the approver role or permission (403 otherwise).
+  - Replaces the stand-ins `EmptyCreditCollectionActivity` and `NoDunningStrategyUsage`. No migration was created.
   - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:

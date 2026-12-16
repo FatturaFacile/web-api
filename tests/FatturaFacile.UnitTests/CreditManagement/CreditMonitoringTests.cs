@@ -207,21 +207,6 @@ public sealed class CreditMonitoringTests
     }
 
     [Fact]
-    public async Task EmptyCollection_HoldsNothing()
-    {
-        var activity = new EmptyCreditCollectionActivity();
-
-        var snapshot = await activity.SnapshotAsync(new DateOnly(2026, 6, 30), CancellationToken.None);
-        var worklist = await activity.WorklistAsync(new DateOnly(2026, 6, 30), Guid.NewGuid(), dueOnly: true, CancellationToken.None);
-
-        Assert.Equal((0, 0m), (snapshot.Cases.OpenCount, snapshot.Cases.OutstandingAmount));
-        Assert.Equal(7, snapshot.Cases.ByStatus.Count);
-        Assert.All(snapshot.Cases.ByStatus.Values, count => Assert.Equal(0, count));
-        Assert.Equal((0, 0), (snapshot.Promises.PendingCount, snapshot.Disputes.OpenCount));
-        Assert.Empty(worklist);
-    }
-
-    [Fact]
     public void Registration_AddsTheMonitoringServices()
     {
         var services = new ServiceCollection();
@@ -229,7 +214,7 @@ public sealed class CreditMonitoringTests
         var returned = services.AddCreditMonitoring();
 
         Assert.Same(services, returned);
-        Assert.Contains(services, d => d.ServiceType == typeof(ICreditCollectionActivity) && d.ImplementationType == typeof(EmptyCreditCollectionActivity));
+        Assert.Contains(services, d => d.ServiceType == typeof(ICreditCollectionActivity) && d.ImplementationType == typeof(CollectionActivityReader));
         Assert.Contains(services, d => d.ServiceType == typeof(CreditExposureReader));
         Assert.Throws<ArgumentNullException>(() => CreditMonitoringRegistration.AddCreditMonitoring(null!));
     }

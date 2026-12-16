@@ -183,4 +183,180 @@ public static class CreditManagementErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException StrategyDefaultRequired() =>
         new("credit_management_strategy_default_required", "is_default", "Mark another strategy as the default instead.");
+
+    /// <summary>The collection case does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CaseNotFound() => new("credit_management_case_not_found", "The collection case was not found.", parameters: null);
+
+    /// <summary>The promise to pay does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PromiseNotFound() => new("credit_management_promise_not_found", "The promise to pay was not found.", parameters: null);
+
+    /// <summary>The dispute does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DisputeNotFound() => new("credit_management_dispute_not_found", "The dispute was not found.", parameters: null);
+
+    /// <summary>The collector is not a member of the company.</summary>
+    /// <param name="field">The field that holds the collector.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CollectorUnknown(string field) =>
+        new("credit_management_collector_unknown", field, "The selected collector is invalid.");
+
+    /// <summary>The dunning strategy of a payload does not exist in the company.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException StrategyUnknown() =>
+        new("credit_management_strategy_unknown", "strategy_id", "The selected strategy is invalid.");
+
+    /// <summary>The case of a payload does not exist in the company.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseUnknown() =>
+        new("credit_management_case_unknown", "case_id", "The selected case is invalid.");
+
+    /// <summary>The customer has no overdue invoice to collect.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseNoOverdue() =>
+        new("credit_management_case_no_overdue", "customer_id", "The customer has no overdue invoice to collect.");
+
+    /// <summary>Some invoices of a payload are not open and overdue invoices of the customer.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseInvoiceNotOverdue() =>
+        new("credit_management_case_invoice_not_overdue", "invoice_ids", "Some invoices are not open and overdue invoices of the customer.");
+
+    /// <summary>Some invoices are already in an open case.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseInvoiceInCase() =>
+        new("credit_management_case_invoice_in_case", "invoice_ids", "Some invoices are already in an open collection case.");
+
+    /// <summary>The case is closed.</summary>
+    /// <param name="field">The field the error is reported on: "status" or "case_id".</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseClosed(string field = "status") =>
+        new("credit_management_case_closed", field, "The case is closed.");
+
+    /// <summary>The case has an open dispute.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseDisputed() =>
+        new("credit_management_case_disputed", "status", "The case has an open dispute: decide it first.");
+
+    /// <summary>The case has a pending promise to pay.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CasePromisePending() =>
+        new("credit_management_case_promise_pending", "status", "The case has a pending promise to pay: resolve it first.");
+
+    /// <summary>The case has no active dunning strategy.</summary>
+    /// <param name="field">The field the error is reported on: "strategy_id".</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseNoStrategy(string field = "strategy_id") =>
+        new("credit_management_case_no_strategy", field, "The case has no active dunning strategy.");
+
+    /// <summary>The strategy has no further step.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseNoMoreSteps() =>
+        new("credit_management_case_no_more_steps", "status", "The strategy has no further step.");
+
+    /// <summary>The next step is not due yet.</summary>
+    /// <param name="days">The days after the due date the step asks for.</param>
+    /// <param name="overdue">The days the oldest invoice is overdue.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseStepNotDue(int days, int overdue) =>
+        new(
+            "credit_management_case_step_not_due",
+            "status",
+            "The next step is due " + days.ToString(System.Globalization.CultureInfo.InvariantCulture) + " days after the due date: the oldest invoice is " + overdue.ToString(System.Globalization.CultureInfo.InvariantCulture) + " days overdue.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["days"] = days.ToString(System.Globalization.CultureInfo.InvariantCulture), ["overdue"] = overdue.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+
+    /// <summary>The case has open disputes.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseOpenDisputes() =>
+        new("credit_management_case_open_disputes", "status", "The case has open disputes: decide them before closing it.");
+
+    /// <summary>The case cannot be resolved while something is outstanding.</summary>
+    /// <param name="amount">The amount outstanding, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CaseStillOutstanding(string amount) =>
+        new(
+            "credit_management_case_still_outstanding",
+            "outcome",
+            "The case cannot be resolved: " + amount + " is still outstanding.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = amount });
+
+    /// <summary>The case already has a pending promise.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromisePendingExists() =>
+        new("credit_management_promise_pending_exists", "case_id", "The case already has a pending promise to pay.");
+
+    /// <summary>The promised day is in the past.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromisePastDate() =>
+        new("credit_management_promise_past_date", "promised_on", "The promised date cannot be in the past.");
+
+    /// <summary>The promised amount is above the outstanding amount of the case.</summary>
+    /// <param name="outstanding">The amount outstanding, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromiseAmountExceeds(string outstanding) =>
+        new(
+            "credit_management_promise_amount_exceeds",
+            "promised_amount",
+            "The promised amount is above the outstanding amount of " + outstanding + ".",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["outstanding"] = outstanding });
+
+    /// <summary>The promise is already closed.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromiseNotPending() =>
+        new("credit_management_promise_not_pending", "status", "The promise is already closed.");
+
+    /// <summary>A kept promise needs the amount paid.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromisePaidRequired() =>
+        new("credit_management_promise_paid_required", "paid_amount", "Enter the amount paid to mark the promise as kept.");
+
+    /// <summary>The amount paid is below the promised amount.</summary>
+    /// <param name="promised">The amount promised, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PromisePaidBelow(string promised) =>
+        new(
+            "credit_management_promise_paid_below",
+            "paid_amount",
+            "The amount paid is below the promised " + promised + ": mark the promise as broken.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["promised"] = promised });
+
+    /// <summary>The invoice of a dispute is not an open invoice of the customer.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeInvoiceNotOpen() =>
+        new("credit_management_dispute_invoice_not_open", "invoice_id", "The invoice is not an open invoice of this customer.");
+
+    /// <summary>The disputed amount is above what is still due on the invoice.</summary>
+    /// <param name="outstanding">The amount still due, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeAmountExceeds(string outstanding) =>
+        new(
+            "credit_management_dispute_amount_exceeds",
+            "disputed_amount",
+            "The disputed amount is above what is still due on the invoice (" + outstanding + ").",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["outstanding"] = outstanding });
+
+    /// <summary>The case of a dispute is not an open case of the customer.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeCaseMismatch() =>
+        new("credit_management_dispute_case_mismatch", "case_id", "The case is not an open case of this customer.");
+
+    /// <summary>The dispute is already decided or not open.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeNotOpen() =>
+        new("credit_management_dispute_not_open", "status", "The dispute is already decided or is not open.");
+
+    /// <summary>An upheld dispute needs the amount credited.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeCreditRequired() =>
+        new("credit_management_dispute_credit_required", "credited_amount", "Enter the amount credited to the customer.");
+
+    /// <summary>The credited amount is above the disputed amount.</summary>
+    /// <param name="disputed">The disputed amount, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DisputeCreditExceeds(string disputed) =>
+        new(
+            "credit_management_dispute_credit_exceeds",
+            "credited_amount",
+            "The credited amount is above the disputed " + disputed + ".",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["disputed"] = disputed });
 }

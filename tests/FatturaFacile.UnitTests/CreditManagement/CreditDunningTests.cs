@@ -113,20 +113,17 @@ public sealed class CreditDunningTests
     }
 
     [Fact]
-    public async Task Registration_AddsTheDunningServices_AndNoStrategyIsInUseYet()
+    public void Registration_AddsTheDunningServices()
     {
         var services = new ServiceCollection();
 
         var returned = services.AddCreditDunning();
-        var usage = new NoDunningStrategyUsage();
 
         Assert.Same(services, returned);
-        Assert.Contains(services, d => d.ServiceType == typeof(IDunningStrategyUsage) && d.ImplementationType == typeof(NoDunningStrategyUsage));
+        Assert.Contains(services, d => d.ServiceType == typeof(IDunningStrategyUsage) && d.ImplementationType == typeof(DunningStrategyUsageReader));
         Assert.Contains(services, d => d.ServiceType == typeof(DunningStrategyPresenter));
         Assert.Contains(services, d => d.ServiceType == typeof(DunningDefaultKeeper));
         Assert.Throws<ArgumentNullException>(() => CreditDunningRegistration.AddCreditDunning(null!));
-        Assert.False(await usage.HasOpenCasesAsync(Guid.NewGuid(), startedOnly: true, CancellationToken.None));
-        Assert.False(await usage.HasOpenCasesAsync(Guid.NewGuid(), startedOnly: false, CancellationToken.None));
     }
 
     [Fact]
