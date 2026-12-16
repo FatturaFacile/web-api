@@ -35,6 +35,7 @@ public static class DebtCollectionRegistration
         _ = services.AddScoped<NoticeInterestLedger>();
         services.TryAddScoped<IPostedInterestSource>(provider => provider.GetRequiredService<NoticeInterestLedger>());
         services.TryAddScoped<IDunningHoldSource, NoDunningHolds>();
+        _ = services.AddScoped<ProposalDataLoader>();
         _ = services.AddScoped<ProposalBuilder>();
         _ = services.AddScoped<NoticeComposer>();
         _ = services.AddScoped<DunningCaseTracker>();
