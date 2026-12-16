@@ -27,7 +27,7 @@ public sealed class FxCashPoolParticipantConfiguration : IEntityTypeConfiguratio
         _ = builder.Property(e => e.TargetCeiling).HasPrecision(18, 2);
         _ = builder.Property(e => e.IsActive);
         _ = builder.HasOne<FxCashPool>().WithMany().HasForeignKey(e => e.PoolId).OnDelete(DeleteBehavior.Cascade);
-        _ = builder.HasIndex(e => new { e.PoolId, e.SubsidiaryBankAccountId }).IsUnique();
+        _ = builder.HasIndex(e => new { e.PoolId, e.SubsidiaryBankAccountId }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.PoolId });
     }
 }

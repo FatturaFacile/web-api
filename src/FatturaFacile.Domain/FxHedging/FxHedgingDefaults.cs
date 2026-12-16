@@ -46,6 +46,12 @@ public static class FxHedgingDefaults
     /// <summary>Gets the Italian withholding on the income of the other securities, in percent.</summary>
     public const decimal ItalyOtherSecuritiesWithholding = 26m;
 
+    /// <summary>Gets the Italian withholding on the intercompany interest paid to a non-resident company that is not associated, in percent.</summary>
+    public const decimal ItalyNonResidentInterestWithholding = 26m;
+
+    /// <summary>Gets the days of the year the safe harbour check of one day of interest uses (Laravel "CashPoolService::DAY").</summary>
+    public const decimal DayYearFraction = 0.0027397260m;
+
     /// <summary>Gets the jurisdictions that have a rule set (OIC 32 for Italy, Swiss GAAP FER 27 for Switzerland).</summary>
     public static IReadOnlyList<string> Jurisdictions { get; } = [Italy, Switzerland];
 

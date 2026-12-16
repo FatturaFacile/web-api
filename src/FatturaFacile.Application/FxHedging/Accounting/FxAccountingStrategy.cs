@@ -29,6 +29,13 @@ public abstract class FxAccountingStrategy
     /// <returns>The verdict.</returns>
     public abstract FxSafeHarbourVerdict ValidateIntercompanyRate(FxRateCheck input);
 
+    /// <summary>Gets the withholding tax on the interest of an intercompany financing paid to a company of a jurisdiction (Laravel "withholdingOnIntercompanyInterest").</summary>
+    /// <param name="grossInterest">The gross interest.</param>
+    /// <param name="payeeJurisdiction">The jurisdiction of the company that receives the interest.</param>
+    /// <param name="associatedCompany">Whether the companies are associated (the EU interest directive and the EU-CH agreement apply).</param>
+    /// <returns>The rate and the tax.</returns>
+    public abstract FxWithholding WithholdingOnIntercompanyInterest(decimal grossInterest, string payeeJurisdiction, bool associatedCompany);
+
     /// <summary>Gets the withholding tax on the income of a security (Laravel "withholdingOnSecurityIncome").</summary>
     /// <param name="assetClass">The asset class of the security.</param>
     /// <param name="grossIncome">The gross income.</param>

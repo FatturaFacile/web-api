@@ -12,6 +12,7 @@ using FatturaFacile.Application.FxHedging.Compliance;
 using FatturaFacile.Application.FxHedging.Contracts;
 using FatturaFacile.Application.FxHedging.Entries;
 using FatturaFacile.Application.FxHedging.MarketRates;
+using FatturaFacile.Application.FxHedging.Pooling;
 using FatturaFacile.Application.FxHedging.SafeHarbour;
 using FatturaFacile.Application.FxHedging.Securities;
 using FatturaFacile.Application.FxHedging.Valuations;
@@ -39,6 +40,12 @@ public sealed class FxHedgingMappingProfile : Profile
         _ = CreateMap<FxSecuritiesTransaction, TransactionDto>();
         _ = CreateMap<FxCashPoolParticipant, ParticipantDto>();
         _ = CreateMap<FxSafeHarbourVerdict, SafeHarbourVerdictDto>();
+        _ = CreateMap<FxParticipantCompliance, ParticipantComplianceDto>();
+        _ = CreateMap<FxCashPoolSweep, SweepDto>();
+        _ = CreateMap<FxCashPoolScalarEntry, ScalarMovementDto>();
+        _ = CreateMap<FxScalarInterval, ScalarIntervalDto>();
+        _ = CreateMap<FxCashPoolLiquidation, LiquidationDto>().ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<FxCashPoolLiquidationLine, LiquidationLineDto>().ForMember(d => d.SafeHarbourDetail, o => o.MapFrom(s => ReadDetail(s.SafeHarbourDetail)));
         _ = CreateMap<FxRateRule, RateRuleDto>();
         _ = CreateMap<FxCashPool, CashPoolDto>()
             .ForMember(d => d.IntercompanyLendingRateRule, o => o.MapFrom(s => FxRateRule.Parse(s.LendingRateRule)))

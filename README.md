@@ -431,13 +431,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The withholding rates on securities income (12.5% on Italian government bonds, 26% on other securities, 35% Verrechnungssteuer in Switzerland) and the
     zero ESTV tolerance are constants of `FxHedgingDefaults` (Laravel reads configuration): confirm them with the tax advisor. The ESTV safe harbour check
     only judges the Swiss strategy; Italy answers `not_applicable`.
-  - Participants and the scalar ledger have tables and are read by `show`, the currency lock and the activation, but nothing writes them until T1-99:
-    the HTTP tests seed them directly. A pool cannot be activated without an active participant.
+  - Participants and the scalar ledger are written by T1-99 (participants, sweeps, liquidations). A pool cannot be activated without an active participant.
   - No `lockForUpdate` on the ledgers: concurrency relies on the transaction of the unit of work (activation is deliberately not transactional so the
     findings of a blocked activation persist).
   - `POST securities/revalue` takes the prices by holding id (`prices` map); the year-end valuation and the accrued interest use the clock of the host,
     and amounts are JSON numbers, not strings.
   - The unit and HTTP tests of this slice were written but not run locally (CI only).
+- `fx-hedging-treasury` part 4 of 4 (slice T1-99, the last 9 endpoints under `/api/v1/fx-hedging/cash-pools/{id}`, module `treasury`, write level for
+  mutating routes): `GET tree`, `GET scalar-statement`, `POST participants`, `PUT|DELETE participants/{participantId}`, `GET|POST sweeps`,
+  `GET|POST liquidations`. The module is complete (52 of 52 routes). New tables `fxh_cash_pool_sweeps`, `fxh_cash_pool_liquidations`,
+  `fxh_cash_pool_liquidation_lines` (`EnsureCreated`, recreate existing databases). Deviations and unported behaviour:
+  - Sweeps and liquidations are deliberately not transactional, so the safe harbour findings persist when the operation is then refused (as in Laravel).
+  - The handlers pass `associatedCompany = true` to the withholding function like Laravel, so the 26% Italian withholding on non-resident, non-associated
+    payees is only reachable from unit tests. A liquidation with an empty journal (nothing to book) skips the journal instead of failing.
+  - Interest is capitalised as a scalar entry dated the day after the quarter ends. Amounts and rates are JSON numbers, not strings.
+  - The ESTV rates and the Hamburg day-count conventions are indicative: check them against the ESTV circulars. The `participants` unique index ignores
+    soft-deleted rows so a removed participant can be added again.
+  - The positive-path unit tests of the FxHedging validators, the exposure matrix builder and `FxQueryValues`, and the HTTP tests of participants and
+    the pool lifecycle (activation, suspension, closing) were added, closing the gap left by T1-97 and T1-98. All tests were written, not run (CI only).
+  - A throwaway host check (SQLite `EnsureCreated`, service validation in `Development`, OpenAPI with the 9 operations, authenticated smoke run of participants,
+    activation, sweep, statement, tree and a simulated liquidation) was run and removed. A real liquidation needs the intercompany interest roles mapped.
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,
