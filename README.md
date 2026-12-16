@@ -336,6 +336,24 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     a message). Acknowledging an alert that is not open, or resolving a resolved one, returns it unchanged. `acknowledged_by` stores the user id.
   - `ForecastManualItem::occurrencesBetween` (the expansion of an item over a period) is not ported yet: it belongs to the projection of T1-95.
   - Tests written, not run.
+- `asset-management` part 1 of 4 (slice T1-100, 15 endpoints under `/api/v1/eam`, module `assets`, read `*`, write owner/admin/accountant): the catalogues
+  and the registration of assets from purchases: `GET|POST categories`, `GET|PUT categories/{id}`, `GET|POST classes`, `GET|POST locations`,
+  `PUT locations/{id}`, `GET fiscal-rates`, `POST assets/acquire`, `GET assets/pending-invoice-lines`, `GET assets/tags`, `PATCH assets/{id}`,
+  `GET assets/{id}/tag`. New tables `eam_asset_categories`, `eam_asset_classes`, `eam_asset_locations`, `eam_fiscal_depreciation_rates` (global rows,
+  seeded) and `eam_fixed_assets` (`EnsureCreated`, so an existing database must be recreated). The remaining routes follow in T1-101 (lifecycle:
+  capitalize, commission, transfer, improve, valuate, dispose, history, books and depreciation schedules), T1-102 (components, custodians,
+  assignments, project allocations, meter readings, depreciation runs) and T1-103 (alerts, maintenance plans and work orders). Deviations and
+  unported behaviour:
+  - `POST assets/acquire` only registers the asset (status `registered`, number `AST-yyyy-00001`): `capitalize=true` answers 422
+    (`asset_management_capitalize_not_available`) until T1-101 posts the capitalization to the ledger. The audit-ledger entries and the domain events
+    of Laravel (registered, acquisition, forecast and cash impact) are not written.
+  - `custodian_user_id` only fills the column of the asset; the `eam_asset_custodians` history row belongs to T1-102. The asset number is unique
+    per tenant, also against soft-deleted rows (no delete route exists in the 58-route contract). The asset index, show, store and destroy routes
+    of Laravel are not part of that contract and are not ported.
+  - The fiscal rates (`fiscal-depreciation-rates.json`, 21 CH/IT rows) are converted from the Laravel seeder and the incentive percentages
+    (super/iper ammortamento, transition 4.0 and 5.0) are statutory defaults: both are reference values to verify against the current law.
+    The translations of categories and classes are returned but cannot be set through the API.
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables
