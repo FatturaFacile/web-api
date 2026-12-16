@@ -316,6 +316,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     first, then by name. Deleting a policy, a cover, a strategy or its steps answers 204 and keeps the rows as soft deletes.
   - The currency of a policy is stored in upper case. The steps of a strategy are written again (new ids) each time steps are sent; there is no row
     lock, so two simultaneous changes of the default strategy are not serialised.
+- `liquidity-planning` part 1 of 2 (slice T1-94, 14 endpoints under `/api/v1/liquidity-planning`, module `liquidity_planning`, write level for
+  mutating routes): `GET|PUT settings`, `GET|POST manual-items`, `PUT|DELETE manual-items/{id}`, `GET scenarios/presets`, `GET|POST scenarios`,
+  `PUT|DELETE scenarios/{id}`, `GET alerts`, `POST alerts/{id}/acknowledge|resolve`. New tables `lp_settings`, `lp_manual_items`, `lp_scenarios`,
+  `lp_alerts` (`EnsureCreated`, so an existing database must be recreated). The remaining 5 routes follow in T1-95: `GET overview`, `GET report`,
+  `GET report/pdf`, `GET export/xlsx` and `POST alerts/evaluate` (forecast sources, projection and scenario engine, indicators, alert evaluation and
+  notifications, PDF and Excel exports). Deviations and unported behaviour:
+  - Nothing raises an alert yet: `alerts` lists, acknowledges and resolves rows that only `alerts/evaluate` (T1-95) creates, so the list is empty
+    until then. The `lpApi.alert.*`, `lpApi.eba.*`, `lpApi.report.*`, `lpApi.export.*` and `lpApi.mail.*` texts are seeded with that slice; this one
+    seeds the messages, severities, statuses, tiers, categories and presets (`liquidity-planning.json`, five locales; `de-CH` uses the German texts of
+    Laravel, `it-IT` the Italian ones).
+  - `GET settings` answers the defaults of the country of the company (CH for Switzerland, IT otherwise) without storing them; the first `PUT`
+    creates the row and the later ones replace it (fields left out become null), as in Laravel. Money and thresholds are decimal strings with two
+    decimals (as the Laravel `decimal:2` casts); the e-mail addresses are stored as a JSON array without duplicates.
+  - The levers of a scenario are stored as the JSON object Laravel stores (snake case keys, decimals as strings) and every value is clamped to its
+    range on save (`Levers::fromArray`); at least one lever must be sent (Laravel "required array"). The presets are built in, not stored.
+  - Dates are read as `yyyy-MM-dd` only (Laravel `date` also accepts other formats). The lists of items, scenarios and alerts are not paged (alerts:
+    newest first, at most 200, optional `status`), as in Laravel. Deleting an item or a scenario answers 204 without a body (Laravel answers 200 with
+    a message). Acknowledging an alert that is not open, or resolving a resolved one, returns it unchanged. `acknowledged_by` stores the user id.
+  - `ForecastManualItem::occurrencesBetween` (the expansion of an item over a period) is not ported yet: it belongs to the projection of T1-95.
+  - Tests written, not run.
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,
