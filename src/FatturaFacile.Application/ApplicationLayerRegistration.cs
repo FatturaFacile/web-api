@@ -25,6 +25,7 @@ using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
+using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
@@ -97,6 +98,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.FiscalEngine",
+        "FatturaFacile.Application.FxHedging",
         "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.Inventory",
@@ -202,6 +204,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CreditManagementMappingProfile>();
             cfg.AddProfile<DebtCollectionMappingProfile>();
             cfg.AddProfile<LiquidityPlanningMappingProfile>();
+            cfg.AddProfile<FxHedgingMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -274,6 +277,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDebtCollection();
         _ = services.AddCreditCollection();
         _ = services.AddLiquidityPlanning();
+        _ = services.AddFxHedging();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
