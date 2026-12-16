@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.AnalyticalAccounting.Common;
+using FatturaFacile.Application.AnalyticalAccounting.Drivers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.AnalyticalAccounting;
 
@@ -18,6 +20,9 @@ public static class AnalyticalAccountingRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CenterLookups>();
         _ = services.AddScoped<CenterUsage>();
+        _ = services.AddScoped<ConsolidatedPeriods>();
+        _ = services.AddScoped<DriverLookups>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ICenterUsageSource, EntryLineCenterUsage>());
         return services;
     }
 }

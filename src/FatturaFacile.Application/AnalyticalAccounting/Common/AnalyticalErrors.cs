@@ -66,5 +66,85 @@ public static class AnalyticalErrors
     public static FieldRuleViolationException InUse() =>
         Request("analytical_center_in_use", "A center used by analytical postings or apportionment cannot be deleted: deactivate it instead.");
 
-    private static FieldRuleViolationException Request(string code, string message) => new(code, "request", message);
+    /// <summary>The analytical entry does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException EntryNotFound() =>
+        new("analytical_entry_not_found", "The analytical entry was not found.", parameters: null);
+
+    /// <summary>The allocation driver does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DriverNotFound() =>
+        new("analytical_driver_not_found", "The allocation driver was not found.", parameters: null);
+
+    /// <summary>A manual adjustment was posted in a consolidated period.</summary>
+    /// <param name="periodKey">The period ("yyyy-MM").</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PeriodConsolidated(string periodKey) =>
+        Request("analytical_period_consolidated", "Period " + periodKey + " is consolidated: reverse its apportionment run before posting manual adjustments.", Parameter("period", periodKey));
+
+    /// <summary>A line has no cost center, profit center or project.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException LineTargetRequired() =>
+        Request("analytical_line_target_required", "A line needs at least a cost center, a profit center or a project.");
+
+    /// <summary>A line has no valid cost element type.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException LineElementRequired() =>
+        Request("analytical_line_cost_element_required", "A line needs a valid cost element type.");
+
+    /// <summary>A line points at a center that does not exist.</summary>
+    /// <param name="centerId">The center.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PostingCenterMissing(Guid centerId) =>
+        Request("analytical_posting_center_missing", "Center " + centerId + " does not exist.", Parameter("center", centerId.ToString()));
+
+    /// <summary>A line points at a center that does not accept postings on the date.</summary>
+    /// <param name="code">The code of the center.</param>
+    /// <param name="date">The posting date.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PostingCenterInactive(string code, DateOnly date)
+    {
+        var text = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return Request("analytical_posting_center_inactive", "Center " + code + " is not active on " + text + ".", Parameter("center", code), Parameter("date", text));
+    }
+
+    /// <summary>The vectors of a line mix percentages and amounts.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException VectorMixedModes() =>
+        Request("analytical_vector_mixed_modes", "Allocation vectors must all use percentages or all use amounts.");
+
+    /// <summary>A vector has neither a percentage nor an amount.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException VectorValueRequired() =>
+        Request("analytical_vector_value_required", "Every allocation vector needs a percentage or an amount.");
+
+    /// <summary>The amounts of the vectors do not add up to the line.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException VectorAmountSum() =>
+        Request("analytical_vector_amount_sum", "The vector amounts must add up to the line amount.");
+
+    /// <summary>The percentages of the vectors do not add up to 100.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException VectorPercentageSum() =>
+        Request("analytical_vector_percentage_sum", "The vector percentages must add up to 100.");
+
+    /// <summary>The entry is already reversed or is a reversal.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException AlreadyReversed() =>
+        Request("analytical_entry_already_reversed", "The entry is already reversed or is itself a reversal.");
+
+    /// <summary>The entry belongs to an apportionment run and is reversed with it.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ApportionmentEntry() =>
+        Request("analytical_entry_apportionment", "Apportionment entries are reversed together with their run.");
+
+    /// <summary>A system driver cannot be deleted.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SystemDriver() =>
+        Request("analytical_driver_system_delete", "A system driver cannot be deleted.");
+
+    private static KeyValuePair<string, object?> Parameter(string name, string value) => new(name, value);
+
+    private static FieldRuleViolationException Request(string code, string message, params KeyValuePair<string, object?>[] parameters) =>
+        new(code, "request", message, parameters.Length == 0 ? null : new Dictionary<string, object?>(parameters, StringComparer.Ordinal));
 }
