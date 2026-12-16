@@ -8,6 +8,7 @@ using FatturaFacile.Application.FxHedging.CashPools;
 using FatturaFacile.Application.FxHedging.Common;
 using FatturaFacile.Application.FxHedging.Contracts;
 using FatturaFacile.Application.FxHedging.Exposure;
+using FatturaFacile.Application.FxHedging.Pooling;
 using FatturaFacile.Application.FxHedging.Securities;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -40,6 +41,7 @@ public static class FxHedgingRegistration
         _ = services.AddScoped<CashPoolStatusWriter>();
         _ = services.AddScoped<FxSafeHarbourChecker>();
         _ = services.AddScoped<FxPoolCompliance>();
+        _ = services.AddScoped<FxScalarStatementBuilder>();
         return services;
     }
 }

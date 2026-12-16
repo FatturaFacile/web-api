@@ -4,6 +4,9 @@
 
 using FatturaFacile.Application.AnalyticalAccounting.Common;
 using FatturaFacile.Application.AnalyticalAccounting.Drivers;
+using FatturaFacile.Application.AnalyticalAccounting.Reports;
+using FatturaFacile.Application.AnalyticalAccounting.Runs;
+using FatturaFacile.Application.AnalyticalAccounting.Schedules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -22,7 +25,15 @@ public static class AnalyticalAccountingRegistration
         _ = services.AddScoped<CenterUsage>();
         _ = services.AddScoped<ConsolidatedPeriods>();
         _ = services.AddScoped<DriverLookups>();
+        _ = services.AddScoped<ScheduleLookups>();
+        _ = services.AddScoped<RunCalculator>();
+        _ = services.AddScoped<RunSnapshotWriter>();
+        _ = services.AddScoped<RunTrace>();
+        _ = services.AddScoped<ReportLedger>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ICenterUsageSource, EntryLineCenterUsage>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ICenterUsageSource, ScheduleStepCenterUsage>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ICenterUsageSource, RunAllocationCenterUsage>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IConsolidatedPeriodSource, ConsolidatedRunPeriods>());
         return services;
     }
 }

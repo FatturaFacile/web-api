@@ -7,6 +7,18 @@ namespace FatturaFacile.Domain.FxHedging;
 /// <summary>The posting roles a company maps to its own ledger accounts (Laravel "HedgingAccountRole").</summary>
 public static class FxAccountRoles
 {
+    /// <summary>The interest income of the pool on the intercompany current accounts.</summary>
+    public const string InterestIncomeIntercompany = "interest_income_intercompany";
+
+    /// <summary>The interest expense of the pool on the intercompany current accounts.</summary>
+    public const string InterestExpenseIntercompany = "interest_expense_intercompany";
+
+    /// <summary>The withholding tax the pool can recover.</summary>
+    public const string WithholdingTaxReceivable = "withholding_tax_receivable";
+
+    /// <summary>The withholding tax the pool owes the tax authority.</summary>
+    public const string WithholdingTaxPayable = "withholding_tax_payable";
+
     /// <summary>Gets every role.</summary>
     public static IReadOnlyList<string> All { get; } =
     [

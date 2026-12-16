@@ -366,6 +366,21 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     driver; a system driver cannot be deleted (422 `analytical_driver_system_delete`). `PUT drivers/{id}/values` answers the saved rows (a center repeated in the request is saved once,
     the last value wins and the row appears twice in the answer), values are rounded to 4 decimals and `GET drivers/{id}/values` uses the grid protocol.
   - The `analyticalApi.*` texts and the error codes of entries and drivers are seeded in `analytical-accounting.json` (five locales). Tests written, not run.
+- `analytical-accounting` part 3 of 3 (slice T1-107, the last 12 endpoints under `/api/v1/analytical`, module `analytical_accounting`, write level for the mutating routes; the module is
+  complete with 38 routes): schedules (5: `GET|POST schedules`, `GET|PUT|DELETE schedules/{id}`), runs (5: `GET runs`, `POST runs/preview` 201, `GET runs/{id}`,
+  `POST runs/{id}/consolidate` 200, `POST runs/{id}/reverse` 200) and the reports `GET reports/contribution-margin` and `GET reports/direct-vs-apportioned` (JSON or `format=csv`).
+  New tables `apportionment_schedules`, `apportionment_schedule_steps`, `apportionment_runs`, `apportionment_run_steps` and `apportionment_run_allocations` (`EnsureCreated`, so an existing
+  database must be recreated). Deviations and unported behaviour:
+  - The engine (`StepDownEngine`) is a pure port of the Laravel step-down cascade (Largest Remainder on cents, closed senders, filters, fixed percentages, `include_descendants`); its business
+    errors are 422 with codes `analytical_run_*`. The order of receivers with equal remainders follows the center identifier (UUIDv7, creation order) where Laravel used insertion order.
+  - `IConsolidatedPeriodSource` is now implemented over the consolidated runs (`ConsolidatedRunPeriods`), so a manual adjustment in a consolidated period is refused (422
+    `analytical_period_consolidated`); `ICenterUsageSource` also covers the schedule steps and the run allocations (422 `analytical_center_in_use` on a center delete).
+  - Deleting is a soft delete: a new preview or a consolidation soft-deletes the old trace rows of the run instead of the Laravel force delete, so there is no unique index on the step order.
+  - Money is exposed as JSON numbers (Laravel returned strings) and the percentages use two decimals half away from zero; the `fixed_weights_json` keys must be center UUIDs (stricter than Laravel).
+  - The consolidation lines carry `derivation_source` `APPORTIONMENT` and are written by the same line builder as manual adjustments (center master defaults still apply, as in Laravel).
+  - `consolidated_by` and `reversed_by` store the user of the request; the EF migration for the five tables is not generated (the model is created with `EnsureCreated`).
+  - Checked with a throwaway host (EnsureCreated on SQLite, Development scope validation, OpenAPI listing and authenticated smoke of schedule, preview, consolidate, reverse and both reports in
+    JSON and CSV). Tests written, not run.
 - `liquidity-planning` part 2 of 2 (slice T1-95, 5 endpoints under `/api/v1/liquidity-planning`; the module is complete with 19 routes): `GET overview`, `GET report`,
   `GET report/pdf`, `GET export/xlsx` (query `as_of`, `locale` it|de|fr|en, `scenario_id`, `levers[name]`) and `POST alerts/evaluate` (write level). Known gaps:
   - Debt service is empty because loan agreements and interest schedules are not migrated, so DSCR is `not_applicable`; covenant alerts are not raised.
@@ -485,13 +500,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The withholding rates on securities income (12.5% on Italian government bonds, 26% on other securities, 35% Verrechnungssteuer in Switzerland) and the
     zero ESTV tolerance are constants of `FxHedgingDefaults` (Laravel reads configuration): confirm them with the tax advisor. The ESTV safe harbour check
     only judges the Swiss strategy; Italy answers `not_applicable`.
-  - Participants and the scalar ledger have tables and are read by `show`, the currency lock and the activation, but nothing writes them until T1-99:
-    the HTTP tests seed them directly. A pool cannot be activated without an active participant.
+  - Participants and the scalar ledger are written by T1-99 (participants, sweeps, liquidations). A pool cannot be activated without an active participant.
   - No `lockForUpdate` on the ledgers: concurrency relies on the transaction of the unit of work (activation is deliberately not transactional so the
     findings of a blocked activation persist).
   - `POST securities/revalue` takes the prices by holding id (`prices` map); the year-end valuation and the accrued interest use the clock of the host,
     and amounts are JSON numbers, not strings.
   - The unit and HTTP tests of this slice were written but not run locally (CI only).
+- `fx-hedging-treasury` part 4 of 4 (slice T1-99, the last 9 endpoints under `/api/v1/fx-hedging/cash-pools/{id}`, module `treasury`, write level for
+  mutating routes): `GET tree`, `GET scalar-statement`, `POST participants`, `PUT|DELETE participants/{participantId}`, `GET|POST sweeps`,
+  `GET|POST liquidations`. The module is complete (52 of 52 routes). New tables `fxh_cash_pool_sweeps`, `fxh_cash_pool_liquidations`,
+  `fxh_cash_pool_liquidation_lines` (`EnsureCreated`, recreate existing databases). Deviations and unported behaviour:
+  - Sweeps and liquidations are deliberately not transactional, so the safe harbour findings persist when the operation is then refused (as in Laravel).
+  - The handlers pass `associatedCompany = true` to the withholding function like Laravel, so the 26% Italian withholding on non-resident, non-associated
+    payees is only reachable from unit tests. A liquidation with an empty journal (nothing to book) skips the journal instead of failing.
+  - Interest is capitalised as a scalar entry dated the day after the quarter ends. Amounts and rates are JSON numbers, not strings.
+  - The ESTV rates and the Hamburg day-count conventions are indicative: check them against the ESTV circulars. The `participants` unique index ignores
+    soft-deleted rows so a removed participant can be added again.
+  - The positive-path unit tests of the FxHedging validators, the exposure matrix builder and `FxQueryValues`, and the HTTP tests of participants and
+    the pool lifecycle (activation, suspension, closing) were added, closing the gap left by T1-97 and T1-98. All tests were written, not run (CI only).
+  - A throwaway host check (SQLite `EnsureCreated`, service validation in `Development`, OpenAPI with the 9 operations, authenticated smoke run of participants,
+    activation, sweep, statement, tree and a simulated liquidation) was run and removed. A real liquidation needs the intercompany interest roles mapped.
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,

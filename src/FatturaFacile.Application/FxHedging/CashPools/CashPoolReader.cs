@@ -16,6 +16,7 @@ namespace FatturaFacile.Application.FxHedging.CashPools;
 /// <param name="pools">The pools.</param>
 /// <param name="participants">The participants.</param>
 /// <param name="ledger">The intercompany ledger.</param>
+/// <param name="sweeps">The daily sweeps.</param>
 /// <param name="accounts">The bank accounts.</param>
 /// <param name="companies">The companies.</param>
 /// <param name="executor">The query executor.</param>
@@ -23,6 +24,7 @@ public sealed class CashPoolReader(
     IRepository<FxCashPool> pools,
     IRepository<FxCashPoolParticipant> participants,
     IRepository<FxCashPoolScalarEntry> ledger,
+    IRepository<FxCashPoolSweep> sweeps,
     IRepository<BankAccount> accounts,
     IRepository<Company> companies,
     IQueryExecutor executor)
@@ -84,4 +86,79 @@ public sealed class CashPoolReader(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns><see langword="true"/> when at least one movement exists.</returns>
     public Task<bool> HasHistoryAsync(Guid poolId, CancellationToken cancellationToken) => ledger.AnyAsync(e => e.PoolId == poolId, cancellationToken);
+
+    /// <summary>Finds a participant of a pool.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="participantId">The participant.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The participant that was found.</returns>
+    /// <exception cref="EntityNotFoundException">The participant does not exist in the pool.</exception>
+    public async Task<FxCashPoolParticipant> FindParticipantAsync(Guid poolId, Guid participantId, CancellationToken cancellationToken)
+    {
+        var participant = await participants.GetByIdAsync(participantId, cancellationToken).ConfigureAwait(false);
+        return participant is not null && participant.PoolId == poolId ? participant : throw FxHedgingErrors.ParticipantNotFound();
+    }
+
+    /// <summary>Finds the bank accounts of the company by identifier.</summary>
+    /// <param name="ids">The accounts.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The accounts that exist, by identifier.</returns>
+    public Task<IReadOnlyDictionary<Guid, BankAccount>> AccountsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return AccountsCoreAsync(ids, cancellationToken);
+    }
+
+    /// <summary>Finds the companies by identifier.</summary>
+    /// <param name="ids">The companies.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The companies that exist, by identifier.</returns>
+    public Task<IReadOnlyDictionary<Guid, Company>> CompaniesAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return CompaniesCoreAsync(ids, cancellationToken);
+    }
+
+    /// <summary>Lists the movements of the intercompany account of a participant in a period, in booking order.</summary>
+    /// <param name="participantId">The participant.</param>
+    /// <param name="from">The first value date.</param>
+    /// <param name="to">The last value date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The movements.</returns>
+    public Task<IReadOnlyList<FxCashPoolScalarEntry>> MovementsAsync(Guid participantId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var query = ledger.Query()
+            .Where(e => e.ParticipantId == participantId && e.ValueDate >= from && e.ValueDate <= to)
+            .OrderBy(e => e.ValueDate)
+            .ThenBy(e => e.Id);
+        return executor.ToListAsync(query, cancellationToken);
+    }
+
+    /// <summary>Tells whether the intercompany accounts of a pool have a movement after a day.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="date">The day.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when a movement has a later value date.</returns>
+    public Task<bool> HasMovementAfterAsync(Guid poolId, DateOnly date, CancellationToken cancellationToken) =>
+        ledger.AnyAsync(e => e.PoolId == poolId && e.ValueDate > date, cancellationToken);
+
+    /// <summary>Tells whether the sweep of a day was executed.</summary>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="date">The day.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when an executed sweep exists.</returns>
+    public Task<bool> SweepExecutedAsync(Guid poolId, DateOnly date, CancellationToken cancellationToken) =>
+        sweeps.AnyAsync(s => s.PoolId == poolId && s.SweepDate == date && s.Status == FxSweepStatuses.Executed, cancellationToken);
+
+    private async Task<IReadOnlyDictionary<Guid, BankAccount>> AccountsCoreAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var found = await accounts.ListAsync(a => ids.Contains(a.Id), cancellationToken).ConfigureAwait(false);
+        return found.ToDictionary(a => a.Id);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, Company>> CompaniesCoreAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var found = await companies.ListAsync(c => ids.Contains(c.Id), cancellationToken).ConfigureAwait(false);
+        return found.ToDictionary(c => c.Id);
+    }
 }

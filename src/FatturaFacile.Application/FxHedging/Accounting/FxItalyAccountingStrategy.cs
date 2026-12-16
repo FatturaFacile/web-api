@@ -109,6 +109,21 @@ public sealed class FxItalyAccountingStrategy : FxAccountingStrategy
     }
 
     /// <inheritdoc/>
+    public override FxWithholding WithholdingOnIntercompanyInterest(decimal grossInterest, string payeeJurisdiction, bool associatedCompany)
+    {
+        ArgumentNullException.ThrowIfNull(payeeJurisdiction);
+        var rate = 0m;
+        var code = "it_interest_resident_no_withholding";
+        if (!string.Equals(payeeJurisdiction, FxHedgingDefaults.Italy, StringComparison.OrdinalIgnoreCase))
+        {
+            code = associatedCompany ? "it_interest_associated_directive" : "it_interest_non_resident_26";
+            rate = associatedCompany ? 0m : FxHedgingDefaults.ItalyNonResidentInterestWithholding;
+        }
+
+        return new FxWithholding(FxFormat.Round(rate, FxFormat.MoneyDecimals), FxFormat.Money(grossInterest * (rate / Percent)), code);
+    }
+
+    /// <inheritdoc/>
     public override FxWithholding WithholdingOnSecurityIncome(string assetClass, decimal grossIncome)
     {
         ArgumentNullException.ThrowIfNull(assetClass);
