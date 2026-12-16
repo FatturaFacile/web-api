@@ -183,6 +183,15 @@ public sealed class PickingWave : BaseEnterpriseEntity, ITenantEntity, ICompanyE
         }
     }
 
+    /// <summary>Completes the wave: every order is packed.</summary>
+    /// <param name="at">The moment.</param>
+    public void Complete(DateTime at)
+    {
+        Status = WmsPickingWaveStatuses.Completed;
+        StartedAt ??= at;
+        CompletedAt = at;
+    }
+
     /// <summary>Cancels the wave.</summary>
     /// <param name="at">The moment.</param>
     public void Cancel(DateTime at)

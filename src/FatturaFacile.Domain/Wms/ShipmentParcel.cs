@@ -72,6 +72,24 @@ public sealed class ShipmentParcel : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Gets the weighed weight.</summary>
     public decimal? ActualWeightKg { get; private set; }
 
+    /// <summary>Gets where the weight comes from, see <see cref="WmsParcelWeightSources"/>.</summary>
+    public string WeightSource { get; private set; } = WmsParcelWeightSources.Theoretical;
+
+    /// <summary>Gets the tracking number of the carrier.</summary>
+    public string? TrackingNumber { get; private set; }
+
+    /// <summary>Gets the format of the carrier label: "ZPL" or "PDF".</summary>
+    public string? CarrierLabelFormat { get; private set; }
+
+    /// <summary>Gets the carrier label: the ZPL text, or the PDF in base64.</summary>
+    public string? CarrierLabelPayload { get; private set; }
+
+    /// <summary>Gets when the parcel was closed.</summary>
+    public DateTime? PackedAt { get; private set; }
+
+    /// <summary>Gets a value indicating whether the parcel has a stored label.</summary>
+    public bool HasLabel => CarrierLabelPayload is not null;
+
     /// <summary>Sets the tenant.</summary>
     /// <param name="tenantId">The tenant.</param>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -91,6 +109,70 @@ public sealed class ShipmentParcel : BaseEnterpriseEntity, ITenantEntity, ICompa
         WidthCm = dimensions.Width;
         HeightCm = dimensions.Height;
         TheoreticalWeightKg = theoreticalWeightKg;
+    }
+
+    /// <summary>Sets the packaging and the outer dimensions of an open parcel.</summary>
+    /// <param name="packagingTypeCode">The carton type.</param>
+    /// <param name="lengthCm">The length.</param>
+    /// <param name="widthCm">The width.</param>
+    /// <param name="heightCm">The height.</param>
+    public void Repack(string? packagingTypeCode, decimal? lengthCm, decimal? widthCm, decimal? heightCm)
+    {
+        PackagingTypeCode = packagingTypeCode;
+        LengthCm = lengthCm;
+        WidthCm = widthCm;
+        HeightCm = heightCm;
+    }
+
+    /// <summary>Sets the weight computed from the content; a parcel weighed by theory follows it.</summary>
+    /// <param name="weightKg">The tare plus the content.</param>
+    public void Compute(decimal weightKg)
+    {
+        TheoreticalWeightKg = weightKg;
+        if (string.Equals(WeightSource, WmsParcelWeightSources.Theoretical, StringComparison.Ordinal) && string.Equals(Status, WmsPackingSessionStatuses.Open, StringComparison.Ordinal))
+        {
+            ActualWeightKg = null;
+        }
+    }
+
+    /// <summary>Records the weight of the parcel.</summary>
+    /// <param name="weightKg">The weight.</param>
+    /// <param name="source">Where it comes from, see <see cref="WmsParcelWeightSources"/>.</param>
+    public void Weigh(decimal? weightKg, string source)
+    {
+        ActualWeightKg = weightKg;
+        WeightSource = source;
+    }
+
+    /// <summary>Closes the parcel with its SSCC and the format of its label.</summary>
+    /// <param name="ssccCode">The SSCC; a parcel that has one keeps it.</param>
+    /// <param name="labelFormat">The format of the label.</param>
+    /// <param name="at">The moment.</param>
+    public void Seal(string ssccCode, string labelFormat, DateTime at)
+    {
+        if (ActualWeightKg is null)
+        {
+            ActualWeightKg = TheoreticalWeightKg;
+            WeightSource = WmsParcelWeightSources.Theoretical;
+        }
+
+        SsccCode ??= ssccCode;
+        CarrierLabelFormat = labelFormat;
+        Status = WmsPackingSessionStatuses.Closed;
+        PackedAt = at;
+    }
+
+    /// <summary>Keeps the rendered label.</summary>
+    /// <param name="payload">The ZPL text, or the PDF in base64.</param>
+    public void StoreLabel(string payload) => CarrierLabelPayload = payload;
+
+    /// <summary>Attaches the parcel to the delivery note of its order.</summary>
+    /// <param name="deliveryNoteId">The delivery note.</param>
+    /// <param name="trackingNumber">The tracking number of the note; a number the parcel has stays.</param>
+    public void Ship(Guid deliveryNoteId, string? trackingNumber)
+    {
+        DeliveryNoteId = deliveryNoteId;
+        TrackingNumber ??= trackingNumber;
     }
 
     /// <summary>Closes the parcel.</summary>

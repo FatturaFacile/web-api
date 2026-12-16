@@ -111,6 +111,63 @@ public static class WmsErrors
     /// <summary>The code of a company without usable carton types.</summary>
     public const string CartonizationNoCartonsCode = "wms_cartonization_no_cartons";
 
+    /// <summary>The code of a parcel that does not exist.</summary>
+    public const string PackingParcelNotFoundCode = "wms_packing_parcel_not_found";
+
+    /// <summary>The code of a barcode that stands for nothing at the workbench.</summary>
+    public const string PackingBarcodeUnknownCode = "wms_packing_barcode_unknown";
+
+    /// <summary>The code of a barcode that matches no stock item.</summary>
+    public const string PackingItemUnknownCode = "wms_packing_item_unknown";
+
+    /// <summary>The code of a wave without any order waiting to be packed.</summary>
+    public const string PackingWaveNothingToPackCode = "wms_packing_wave_nothing_to_pack";
+
+    /// <summary>The code of an order that is already packed.</summary>
+    public const string PackingOrderAlreadyPackedCode = "wms_packing_order_already_packed";
+
+    /// <summary>The code of an order that was not picked yet.</summary>
+    public const string PackingOrderNotPickedCode = "wms_packing_order_not_picked";
+
+    /// <summary>The code of an order with nothing picked.</summary>
+    public const string PackingNothingPickedCode = "wms_packing_nothing_picked";
+
+    /// <summary>The code of a packaging type that is not known.</summary>
+    public const string PackingPackagingUnknownCode = "wms_packing_packaging_unknown";
+
+    /// <summary>The code of a parcel without content.</summary>
+    public const string PackingParcelEmptyCode = "wms_packing_parcel_empty";
+
+    /// <summary>The code of a parcel that is not closed yet.</summary>
+    public const string PackingParcelNotClosedCode = "wms_packing_parcel_not_closed";
+
+    /// <summary>The code of a parcel that is already closed.</summary>
+    public const string PackingParcelClosedCode = "wms_packing_parcel_closed";
+
+    /// <summary>The code of an order without parcels.</summary>
+    public const string PackingNoParcelsCode = "wms_packing_no_parcels";
+
+    /// <summary>The code of an order with items still to pack.</summary>
+    public const string PackingItemsUnpackedCode = "wms_packing_items_unpacked";
+
+    /// <summary>The code of an order line with nothing left to pack.</summary>
+    public const string PackingLineNotPackableCode = "wms_packing_line_not_packable";
+
+    /// <summary>The code of more units in parcels than were picked.</summary>
+    public const string PackingOverPackedCode = "wms_packing_over_packed";
+
+    /// <summary>The code of a weight that is missing.</summary>
+    public const string PackingWeightRequiredCode = "wms_packing_weight_required";
+
+    /// <summary>The code of a packing station with an open session.</summary>
+    public const string PackingStationInUseCode = "wms_packing_station_in_use";
+
+    /// <summary>The code of an order the stock cannot cover.</summary>
+    public const string PackingStockShortCode = "wms_packing_stock_short";
+
+    /// <summary>The code of a delivery note that cannot be issued.</summary>
+    public const string PackingDeliveryNoteRejectedCode = "wms_packing_delivery_note_rejected";
+
     /// <summary>The code of a dock door that does not exist.</summary>
     public const string DockDoorNotFoundCode = "wms_dock_door_not_found";
 
@@ -801,6 +858,109 @@ public static class WmsErrors
     /// <returns>The violation.</returns>
     public static BusinessRuleViolationException CartonizationNoCartons() =>
         new(CartonizationNoCartonsCode, "No carton type with dimensions is available: define the carton types first.");
+
+    /// <summary>The parcel does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException PackingParcelNotFound() =>
+        new(PackingParcelNotFoundCode, "The parcel does not exist.", parameters: null);
+
+    /// <summary>The barcode stands for nothing at the workbench.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingBarcodeUnknown() =>
+        new(PackingBarcodeUnknownCode, "The barcode matches no compartment, tote, wave or order.");
+
+    /// <summary>The barcode matches no stock item.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingItemUnknown() =>
+        new(PackingItemUnknownCode, "No item matches this barcode.");
+
+    /// <summary>No order of the wave waits to be packed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingWaveNothingToPack() =>
+        new(PackingWaveNothingToPackCode, "No order of this wave is waiting to be packed.");
+
+    /// <summary>The order is already packed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingOrderAlreadyPacked() =>
+        new(PackingOrderAlreadyPackedCode, "The order is already packed.");
+
+    /// <summary>The order was not picked yet.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingOrderNotPicked() =>
+        new(PackingOrderNotPickedCode, "The order has not been picked yet.");
+
+    /// <summary>Nothing was picked for the order.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingNothingPicked() =>
+        new(PackingNothingPickedCode, "Nothing was picked for this order.");
+
+    /// <summary>The packaging type is not known.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingPackagingUnknown() =>
+        new(PackingPackagingUnknownCode, "The packaging type is not known.");
+
+    /// <summary>The parcel has no content.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingParcelEmpty() =>
+        new(PackingParcelEmptyCode, "The parcel is empty.");
+
+    /// <summary>The parcel is not closed yet.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingParcelNotClosed() =>
+        new(PackingParcelNotClosedCode, "The parcel is not closed yet.");
+
+    /// <summary>The parcel is already closed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingParcelClosed() =>
+        new(PackingParcelClosedCode, "The parcel is already closed.");
+
+    /// <summary>The order has no parcel to ship.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingNoParcels() =>
+        new(PackingNoParcelsCode, "The order has no parcel to ship.");
+
+    /// <summary>Items are still to pack.</summary>
+    /// <param name="items">The items and quantities left.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingItemsUnpacked(string items) =>
+        new(PackingItemsUnpackedCode, "Items still to pack: " + items, Parameters("items", items));
+
+    /// <summary>The order line has nothing left to pack.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingLineNotPackable() =>
+        new(PackingLineNotPackableCode, "The order line has nothing left to pack.");
+
+    /// <summary>More units than were picked.</summary>
+    /// <param name="sku">The item.</param>
+    /// <param name="available">The units left to pack.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingOverPacked(string sku, decimal available) =>
+        new(
+            PackingOverPackedCode,
+            "Only " + available.ToString("0.####", CultureInfo.InvariantCulture) + " of " + sku + " is left to pack.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["sku"] = sku, ["available"] = available.ToString("0.####", CultureInfo.InvariantCulture) });
+
+    /// <summary>A weight above zero is required.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingWeightRequired() =>
+        new(PackingWeightRequiredCode, "A weight above zero is required.");
+
+    /// <summary>The station has an open packing session.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingStationInUse() =>
+        new(PackingStationInUseCode, "The station has an open packing session.");
+
+    /// <summary>The stock cannot cover the order.</summary>
+    /// <param name="sku">The item.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingStockShort(string sku) =>
+        new(PackingStockShortCode, "The stock of " + sku + " does not cover the packed units.", Parameters("sku", sku));
+
+    /// <summary>The delivery note cannot be issued.</summary>
+    /// <param name="reason">Why.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingDeliveryNoteRejected(string reason) =>
+        new(PackingDeliveryNoteRejectedCode, "The delivery note cannot be issued: " + reason, Parameters("reason", reason));
 
     private static Dictionary<string, object?> Parameters(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };

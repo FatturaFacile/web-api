@@ -13,8 +13,9 @@ namespace FatturaFacile.Application.Wms.PackingStations;
 /// Handles <see cref="DeletePackingStationCommand"/>.
 /// </summary>
 /// <param name="stations">The stations.</param>
+/// <param name="sessions">The packing sessions.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeletePackingStationCommandHandler(IRepository<PackingStation> stations, IUnitOfWork unitOfWork)
+public sealed class DeletePackingStationCommandHandler(IRepository<PackingStation> stations, IRepository<PackingSession> sessions, IUnitOfWork unitOfWork)
     : IRequestHandler<DeletePackingStationCommand, Unit>
 {
     /// <inheritdoc />
@@ -28,6 +29,12 @@ public sealed class DeletePackingStationCommandHandler(IRepository<PackingStatio
     {
         var station = await stations.GetByIdAsync(command.PackingStationId, cancellationToken).ConfigureAwait(false)
             ?? throw WmsErrors.PackingStationNotFound();
+        var stationId = station.Id;
+        if (await sessions.AnyAsync(s => s.PackingStationId == stationId && (s.Status == WmsPackingSessionStatuses.Open || s.Status == WmsPackingSessionStatuses.Weighing), cancellationToken).ConfigureAwait(false))
+        {
+            throw WmsErrors.PackingStationInUse();
+        }
+
         stations.Remove(station);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;

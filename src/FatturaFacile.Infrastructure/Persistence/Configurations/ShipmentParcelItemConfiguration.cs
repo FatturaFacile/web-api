@@ -24,6 +24,7 @@ public sealed class ShipmentParcelItemConfiguration : IEntityTypeConfiguration<S
         _ = builder.Property(e => e.ShipmentParcelId).IsRequired();
         _ = builder.Property(e => e.SalesOrderItemId);
         _ = builder.Property(e => e.ProductId);
+        _ = builder.Property(e => e.LotId);
         _ = builder.Property(e => e.Quantity).HasPrecision(14, 4);
         _ = builder.HasOne<ShipmentParcel>().WithMany().HasForeignKey(e => e.ShipmentParcelId).OnDelete(DeleteBehavior.Cascade);
     }
