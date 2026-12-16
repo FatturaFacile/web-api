@@ -16,6 +16,8 @@ namespace FatturaFacile.Application.FxHedging.Accounting;
 /// </summary>
 public sealed class FxSwitzerlandAccountingStrategy : FxAccountingStrategy
 {
+    private const decimal Percent = 100m;
+
     /// <inheritdoc/>
     public override string Standard => "FER27";
 
@@ -69,6 +71,66 @@ public sealed class FxSwitzerlandAccountingStrategy : FxAccountingStrategy
             ["deferred_hedge_result"] = FxFormat.Money(deferred),
             ["measurement_basis"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["market_value"] = "Art. 960b para. 1 CO", ["lower_of_cost_or_market"] = "Art. 960b para. 2 CO" },
         };
+    }
+
+    /// <inheritdoc/>
+    public override FxSafeHarbourVerdict ValidateIntercompanyRate(FxRateCheck input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var applied = FxFormat.Round(input.AppliedRatePercent, FxFormat.PercentDecimals);
+        const decimal taxRate = FxHedgingDefaults.SwissWithholdingTaxRate;
+        var advance = string.Equals(input.Direction, FxSafeHarbourDirections.AdvanceToRelated, StringComparison.Ordinal);
+        var limit = advance ? input.MinLendingRate : input.MaxBorrowingRate;
+        if (!input.RateKnown || limit is not { } found)
+        {
+            return new FxSafeHarbourVerdict(
+                FxSafeHarbourStatuses.MissingRate,
+                applied,
+                ReferenceRate: null,
+                Delta: null,
+                HiddenDistributionBase: 0m,
+                WithholdingTaxRate: FxFormat.Money(taxRate),
+                WithholdingTaxAmount: 0m,
+                WithholdingTaxGrossedUp: 0m,
+                MessageCode: "safe_harbour_rate_missing",
+                CircularReference: input.CircularReference);
+        }
+
+        found = FxFormat.Round(found, FxFormat.PercentDecimals);
+
+        // Seen from the Swiss company: a lender must reach the minimum, a borrower must not pay more than the maximum.
+        var delta = advance ? applied - found : found - applied;
+        if (delta >= -FxHedgingDefaults.SwissSafeHarbourTolerance)
+        {
+            return new FxSafeHarbourVerdict(
+                FxSafeHarbourStatuses.Compliant,
+                applied,
+                found,
+                FxFormat.Round(delta, FxFormat.PercentDecimals),
+                HiddenDistributionBase: 0m,
+                WithholdingTaxRate: FxFormat.Money(taxRate),
+                WithholdingTaxAmount: 0m,
+                WithholdingTaxGrossedUp: 0m,
+                MessageCode: "safe_harbour_compliant",
+                CircularReference: input.CircularReference);
+        }
+
+        var gap = Math.Abs(delta);
+        var hiddenBase = FxFormat.Money(input.AveragePrincipal * (gap / Percent) * input.YearFraction);
+        var tax = FxFormat.Money(hiddenBase * (taxRate / Percent));
+        var grossedUp = FxFormat.Money(hiddenBase * (taxRate / (Percent - taxRate)));
+        var code = advance ? "safe_harbour_breach_min_lending" : "safe_harbour_breach_max_borrowing";
+        return new FxSafeHarbourVerdict(FxSafeHarbourStatuses.Breach, applied, found, FxFormat.Round(delta, FxFormat.PercentDecimals), hiddenBase, FxFormat.Money(taxRate), tax, grossedUp, code, input.CircularReference);
+    }
+
+    /// <inheritdoc/>
+    public override FxWithholding WithholdingOnSecurityIncome(string assetClass, decimal grossIncome)
+    {
+        ArgumentNullException.ThrowIfNull(assetClass);
+
+        // Interest-bearing securities and equities alike bear the 35% Verrechnungssteuer (refundable).
+        const decimal rate = FxHedgingDefaults.SwissWithholdingTaxRate;
+        return new FxWithholding(FxFormat.Round(rate, FxFormat.MoneyDecimals), FxFormat.Money(grossIncome * (rate / Percent)), "ch_securities_vt");
     }
 
     /// <inheritdoc/>

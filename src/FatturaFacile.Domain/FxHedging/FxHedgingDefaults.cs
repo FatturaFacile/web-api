@@ -34,6 +34,18 @@ public static class FxHedgingDefaults
     /// <summary>Gets the rate of the deferred taxes on the cash flow hedge reserve under OIC 32 (the IRES rate), in percent.</summary>
     public const decimal ItalyReserveDeferredTaxRate = 24m;
 
+    /// <summary>Gets the Swiss withholding tax (Verrechnungssteuer) on a hidden profit distribution and on securities income, in percent.</summary>
+    public const decimal SwissWithholdingTaxRate = 35m;
+
+    /// <summary>Gets the percentage points below the safe harbour rate that are still accepted.</summary>
+    public const decimal SwissSafeHarbourTolerance = 0m;
+
+    /// <summary>Gets the Italian withholding on the interest of government bonds, in percent.</summary>
+    public const decimal ItalyGovernmentBondWithholding = 12.5m;
+
+    /// <summary>Gets the Italian withholding on the income of the other securities, in percent.</summary>
+    public const decimal ItalyOtherSecuritiesWithholding = 26m;
+
     /// <summary>Gets the jurisdictions that have a rule set (OIC 32 for Italy, Swiss GAAP FER 27 for Switzerland).</summary>
     public static IReadOnlyList<string> Jurisdictions { get; } = [Italy, Switzerland];
 

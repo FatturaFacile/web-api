@@ -423,6 +423,21 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The safe harbour check and record, `validateIntercompanyRate` and the withholding functions are not ported (they belong to the cash pool slices T1-98 and
     T1-99): the findings table is only read here. The seeded 2025 and 2026 ESTV rates are indicative: check them against the ESTV circulars.
   - The unit and HTTP tests of this slice were written but not run locally (CI only).
+- `fx-hedging-treasury` part 3 of 4 (slice T1-98, 15 more endpoints under `/api/v1/fx-hedging`, module `treasury`): the securities portfolio
+  (`GET|POST securities/holdings`, `GET|PUT securities/holdings/{id}`, `GET|POST securities/holdings/{id}/transactions`, `GET securities/overview`,
+  `POST securities/revalue`) and the cash pool lifecycle (`GET|POST cash-pools`, `GET|PUT cash-pools/{id}`, `POST cash-pools/{id}/activate|suspend|close`).
+  New tables `fxh_securities_holdings`, `fxh_securities_transactions`, `fxh_cash_pools`, `fxh_cash_pool_participants`, `fxh_cash_pool_scalar_entries`
+  (`EnsureCreated`, recreate existing databases). The last 9 routes follow in T1-99. Deviations and unported behaviour:
+  - The withholding rates on securities income (12.5% on Italian government bonds, 26% on other securities, 35% Verrechnungssteuer in Switzerland) and the
+    zero ESTV tolerance are constants of `FxHedgingDefaults` (Laravel reads configuration): confirm them with the tax advisor. The ESTV safe harbour check
+    only judges the Swiss strategy; Italy answers `not_applicable`.
+  - Participants and the scalar ledger have tables and are read by `show`, the currency lock and the activation, but nothing writes them until T1-99:
+    the HTTP tests seed them directly. A pool cannot be activated without an active participant.
+  - No `lockForUpdate` on the ledgers: concurrency relies on the transaction of the unit of work (activation is deliberately not transactional so the
+    findings of a blocked activation persist).
+  - `POST securities/revalue` takes the prices by holding id (`prices` map); the year-end valuation and the accrued interest use the clock of the host,
+    and amounts are JSON numbers, not strings.
+  - The unit and HTTP tests of this slice were written but not run locally (CI only).
 - `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
   routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
   `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,

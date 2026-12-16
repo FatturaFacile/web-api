@@ -92,6 +92,33 @@ public sealed class FxItalyAccountingStrategy : FxAccountingStrategy
     }
 
     /// <inheritdoc/>
+    public override FxSafeHarbourVerdict ValidateIntercompanyRate(FxRateCheck input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return new FxSafeHarbourVerdict(
+            FxSafeHarbourStatuses.NotApplicable,
+            FxFormat.Round(input.AppliedRatePercent, FxFormat.PercentDecimals),
+            ReferenceRate: null,
+            Delta: null,
+            HiddenDistributionBase: 0m,
+            WithholdingTaxRate: 0m,
+            WithholdingTaxAmount: 0m,
+            WithholdingTaxGrossedUp: 0m,
+            MessageCode: "it_no_safe_harbour",
+            CircularReference: null);
+    }
+
+    /// <inheritdoc/>
+    public override FxWithholding WithholdingOnSecurityIncome(string assetClass, decimal grossIncome)
+    {
+        ArgumentNullException.ThrowIfNull(assetClass);
+        var rate = string.Equals(assetClass, FxAssetClasses.GovernmentBond, StringComparison.Ordinal)
+            ? FxHedgingDefaults.ItalyGovernmentBondWithholding
+            : FxHedgingDefaults.ItalyOtherSecuritiesWithholding;
+        return new FxWithholding(FxFormat.Round(rate, FxFormat.MoneyDecimals), FxFormat.Money(grossIncome * (rate / Percent)), "it_securities_" + assetClass);
+    }
+
+    /// <inheritdoc/>
     protected override void CashFlowHedge(FxEntryBuilder builder, FxValuationContext context)
     {
         ArgumentNullException.ThrowIfNull(builder);

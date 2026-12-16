@@ -24,6 +24,17 @@ public abstract class FxAccountingStrategy
     /// <returns>The carrying amount.</returns>
     public abstract decimal CarryingAmount(string purpose, decimal fairValue, bool observableMarket);
 
+    /// <summary>Validates an intercompany interest rate against the safe harbour of the jurisdiction (Laravel "validateIntercompanyRate").</summary>
+    /// <param name="input">The rate and its context.</param>
+    /// <returns>The verdict.</returns>
+    public abstract FxSafeHarbourVerdict ValidateIntercompanyRate(FxRateCheck input);
+
+    /// <summary>Gets the withholding tax on the income of a security (Laravel "withholdingOnSecurityIncome").</summary>
+    /// <param name="assetClass">The asset class of the security.</param>
+    /// <param name="grossIncome">The gross income.</param>
+    /// <returns>The rate and the tax.</returns>
+    public abstract FxWithholding WithholdingOnSecurityIncome(string assetClass, decimal grossIncome);
+
     /// <summary>Builds the structured data of the notes from the derivative rows of the year.</summary>
     /// <param name="derivatives">The derivative rows.</param>
     /// <param name="year">The year.</param>

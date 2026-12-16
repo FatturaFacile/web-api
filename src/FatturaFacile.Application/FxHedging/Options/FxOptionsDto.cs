@@ -34,6 +34,36 @@ public sealed record FxOptionsDto
     /// <summary>Gets the posting roles a company maps to ledger accounts.</summary>
     public IReadOnlyList<string> AccountRoles { get; init; } = [];
 
+    /// <summary>Gets the asset classes of a securities position.</summary>
+    public IReadOnlyList<string> AssetClasses { get; init; } = [];
+
+    /// <summary>Gets the movements of the securities ledger.</summary>
+    public IReadOnlyList<string> SecurityTransactionTypes { get; init; } = [];
+
+    /// <summary>Gets the coupon frequencies of a security.</summary>
+    public IReadOnlyList<string> CouponFrequencies { get; init; } = [];
+
+    /// <summary>Gets the pooling techniques of a cash pool.</summary>
+    public IReadOnlyList<string> PoolingTypes { get; init; } = [];
+
+    /// <summary>Gets the day count conventions of the intercompany interest.</summary>
+    public IReadOnlyList<string> DayCountConventions { get; init; } = [];
+
+    /// <summary>Gets the statuses of a cash pool.</summary>
+    public IReadOnlyList<string> PoolStatuses { get; init; } = [];
+
+    /// <summary>Gets the verdicts of a safe harbour check.</summary>
+    public IReadOnlyList<string> SafeHarbourStatuses { get; init; } = [];
+
+    /// <summary>Gets the directions of a related party financing.</summary>
+    public IReadOnlyList<string> SafeHarbourDirections { get; init; } = [];
+
+    /// <summary>Gets how a safe harbour breach is handled when a pool is activated.</summary>
+    public IReadOnlyList<string> SafeHarbourEnforcements { get; init; } = [];
+
+    /// <summary>Gets the categories of a related party financing.</summary>
+    public IReadOnlyList<string> FinancingCategories { get; init; } = [];
+
     /// <summary>Gets the currencies the screens offer.</summary>
     public IReadOnlyList<string> Currencies { get; init; } = [];
 
