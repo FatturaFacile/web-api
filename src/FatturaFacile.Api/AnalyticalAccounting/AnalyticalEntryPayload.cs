@@ -67,7 +67,7 @@ public static class AnalyticalEntryPayload
 
     private static async Task<ReverseEntryCommand> ReverseCoreAsync(Guid id, HttpRequest request, IValidator<ReverseEntryCommand> validator, CancellationToken cancellationToken)
     {
-        var body = await ReadBodyAsync(request, cancellationToken).ConfigureAwait(false);
+        var body = await AnalyticalPayload.BodyAsync(request, cancellationToken).ConfigureAwait(false);
         var reader = new JsonFieldReader();
         var command = new ReverseEntryCommand { Id = id, Reason = reader.ReadString(body, "reason") };
         return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
@@ -83,24 +83,6 @@ public static class AnalyticalEntryPayload
         }
 
         return parsed;
-    }
-
-    private static async Task<JsonElement> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
-    {
-        if (request.ContentLength is not > 0 || !request.HasJsonContentType())
-        {
-            return default;
-        }
-
-        try
-        {
-            using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: cancellationToken).ConfigureAwait(false);
-            return document.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            return default;
-        }
     }
 
     private static EntryLineInput ReadLine(JsonFieldReader reader, JsonElement line, int index)

@@ -143,6 +143,70 @@ public static class AnalyticalErrors
     public static FieldRuleViolationException SystemDriver() =>
         Request("analytical_driver_system_delete", "A system driver cannot be deleted.");
 
+    /// <summary>The apportionment schedule does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ScheduleNotFound() =>
+        new("analytical_schedule_not_found", "The apportionment schedule was not found.", parameters: null);
+
+    /// <summary>The apportionment run does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException RunNotFound() =>
+        new("analytical_run_not_found", "The apportionment run was not found.", parameters: null);
+
+    /// <summary>Only a preview run can be consolidated.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunNotPreview() =>
+        Request("analytical_run_not_preview", "Only a preview run can be consolidated.");
+
+    /// <summary>Only a consolidated run can be reversed.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunNotConsolidated() =>
+        Request("analytical_run_not_consolidated", "Only a consolidated run can be reversed.");
+
+    /// <summary>The period of the schedule is already consolidated.</summary>
+    /// <param name="periodKey">The period ("yyyy-MM").</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunAlreadyConsolidated(string periodKey) =>
+        Request("analytical_run_already_consolidated", "Period " + periodKey + " is already consolidated for this schedule: reverse it first.", Parameter("period", periodKey));
+
+    /// <summary>The run has no allocation to post.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunNothingToApportion() =>
+        Request("analytical_run_nothing_to_apportion", "Nothing to apportion for this period.");
+
+    /// <summary>Two steps of the schedule have the same position.</summary>
+    /// <param name="order">The position.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunDuplicateOrder(int order) =>
+        Request("analytical_run_duplicate_order", "Duplicate step order " + order.ToString(CultureInfo.InvariantCulture) + ".", Parameter("order", order.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>A center sends in more than one step.</summary>
+    /// <param name="center">The center.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunSenderRepeated(Guid center) =>
+        Request("analytical_run_sender_repeated", "Center " + center + " is a sender in more than one step: the cascade would flow back.", Parameter("center", center.ToString()));
+
+    /// <summary>A step sends a center that an earlier step already apportioned.</summary>
+    /// <param name="order">The position of the step.</param>
+    /// <param name="center">The center.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunCenterClosed(int order, Guid center) =>
+        Request("analytical_run_center_closed", "Step " + order.ToString(CultureInfo.InvariantCulture) + ": center " + center + " was already apportioned by an earlier step.", Parameter("order", order.ToString(CultureInfo.InvariantCulture)), Parameter("center", center.ToString()));
+
+    /// <summary>A fixed percentage targets the sender or a closed center.</summary>
+    /// <param name="order">The position of the step.</param>
+    /// <param name="center">The center.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunFixedTargetClosed(int order, Guid center) =>
+        Request("analytical_run_fixed_target_closed", "Step " + order.ToString(CultureInfo.InvariantCulture) + ": a fixed percentage targets center " + center + ", which is the sender or already closed.", Parameter("order", order.ToString(CultureInfo.InvariantCulture)), Parameter("center", center.ToString()));
+
+    /// <summary>The fixed percentages of a step do not add up to 100.</summary>
+    /// <param name="order">The position of the step.</param>
+    /// <param name="sum">The sum.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunFixedSum(int order, decimal sum) =>
+        Request("analytical_run_fixed_sum", "Step " + order.ToString(CultureInfo.InvariantCulture) + ": the fixed percentages must add up to 100.0000, got " + sum.ToString("0.0000", CultureInfo.InvariantCulture) + ".", Parameter("order", order.ToString(CultureInfo.InvariantCulture)), Parameter("sum", sum.ToString("0.0000", CultureInfo.InvariantCulture)));
+
     private static KeyValuePair<string, object?> Parameter(string name, string value) => new(name, value);
 
     private static FieldRuleViolationException Request(string code, string message, params KeyValuePair<string, object?>[] parameters) =>

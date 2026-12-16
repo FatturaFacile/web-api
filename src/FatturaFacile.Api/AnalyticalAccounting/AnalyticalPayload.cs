@@ -172,6 +172,34 @@ public static class AnalyticalPayload
             : BodyFlagAsync(request, name, cancellationToken);
     }
 
+    /// <summary>Reads the optional JSON body of a request.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The body, or an undefined value when there is none or it is not valid JSON.</returns>
+    public static Task<JsonElement> BodyAsync(HttpRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ReadBodyAsync(request, cancellationToken);
+    }
+
+    private static async Task<JsonElement> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
+    {
+        if (request.ContentLength is not > 0 || !request.HasJsonContentType())
+        {
+            return default;
+        }
+
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return document.RootElement.Clone();
+        }
+        catch (JsonException)
+        {
+            return default;
+        }
+    }
+
     private static async Task<bool> BodyFlagAsync(HttpRequest request, string name, CancellationToken cancellationToken)
     {
         if (request.ContentLength is not > 0 || !request.HasJsonContentType())
