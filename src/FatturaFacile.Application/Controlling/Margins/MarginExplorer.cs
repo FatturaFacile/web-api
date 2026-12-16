@@ -3,13 +3,15 @@
 // </copyright>
 
 using System.Globalization;
+using FatturaFacile.Application.Controlling.Budgets;
 using FatturaFacile.Domain.Controlling;
 
 namespace FatturaFacile.Application.Controlling.Margins;
 
 /// <summary>The explorer of the margins: drill-down, grouping, comparison, sort and paging; the export reads it too.</summary>
 /// <param name="reader">The reader of the facts.</param>
-public sealed class MarginExplorer(MarginReader reader)
+/// <param name="plans">The budget and rolling forecast baselines.</param>
+public sealed class MarginExplorer(MarginReader reader, PlanBaselineReader plans)
 {
     private const string DefaultDimension = "product";
 
@@ -76,6 +78,11 @@ public sealed class MarginExplorer(MarginReader reader)
         return row with { Baseline = baseline, Deltas = MarginCalculator.Deltas(row.Metrics, baseline) };
     }
 
+    private static MarginRowDto WithPlan(MarginRowDto row, IReadOnlyDictionary<string, MarginMetricsDto> baselines) =>
+        baselines.TryGetValue(row.Key, out var baseline)
+            ? row with { Baseline = baseline, Deltas = MarginCalculator.Deltas(row.Metrics, baseline) }
+            : row;
+
     private async Task<MarginExploreDto> ExploreCoreAsync(MarginFilter filter, int? pageSize, CancellationToken cancellationToken)
     {
         var selection = reader.Select(filter);
@@ -108,6 +115,12 @@ public sealed class MarginExplorer(MarginReader reader)
 
     private async Task<IReadOnlyList<MarginRowDto>> CompareAsync(IReadOnlyList<MarginRowDto> rows, MarginSelection selection, string column, CancellationToken cancellationToken)
     {
+        if (selection.ComparesWithPlan)
+        {
+            var planned = await plans.ReadAsync(selection, column, cancellationToken).ConfigureAwait(false);
+            return [.. rows.Select(row => WithPlan(row, planned))];
+        }
+
         if (selection.BaselinePeriod() is not { } period)
         {
             return rows;

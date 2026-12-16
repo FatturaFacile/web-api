@@ -229,12 +229,24 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `controlling.allocations.run`. Deviations and limits:
   - Nothing writes `bi_sales_margin_facts` yet (the Laravel fact synchronizer and its rebuild command are not ported): the margin reports answer on whatever rows the table holds. A run does
     spread its overheads over the existing facts of the month.
-  - The `active_budget` and `rolling_forecast` comparisons return an all-zero baseline until the budgets arrive (T1-110), as Laravel does when there is no plan.
+  - The `active_budget` and `rolling_forecast` comparisons use the active plan of the year (T1-110); without one the baseline is all zero, as in Laravel.
   - Stricter than Laravel: a recipient must exist (cost center or job of the tenant) and cannot be the source center itself; drill values and filters must be well formed.
   - The margin export is semicolon separated CSV with a byte order mark (Laravel used commas) or XLSX; the headers are in English, as in Laravel.
   - The reports aggregate the facts of the period in memory, a comparison reads a second period. A concurrent second posting of the same month is stopped by a unique index and
     a concurrent second reversal by a concurrency token; the loser gets a server error rather than a 422.
   - Unit and HTTP tests are written but have not been run (CI only).
+- `controlling` part 3 of 3 (slice T1-110, 14 endpoints): `GET /api/v1/analytics/variance|variance/waterfall`, `GET|POST /api/v1/budgets`, `POST budgets/seed-from-prior-year`,
+  `GET|PUT|DELETE budgets/{id}`, `POST budgets/{id}/clone|submit|approve|lock|generate-rolling-forecast`, `PUT budgets/{id}/lines/bulk`. New tables `controlling_budget_plans` and
+  `controlling_budget_lines` (`EnsureCreated`, so an existing database must be recreated). Approve and lock need the owner or administrator role or the grant `budgeting.approve`.
+  Deviations and limits:
+  - Seeding takes each line from the postings of its own nature and dimensions; the rolling forecast gives each posting to the most detailed matching line. Laravel let a line
+    without a dimension count the postings of the detailed lines again.
+  - Budget baselines of the margin reports filter a cost center with its subtree, as the facts do; `product` and `province` grouping have no baseline, and only the months
+    of the first year of the period are read.
+  - Country, region and department budget lines cannot be matched to the ledger (it does not hold them): their forecast actuals go to the first line with the same other
+    dimensions. The variance by geography takes the country of the customer contact.
+  - Plans keep the Laravel default currency EUR; no conversion is applied. The approver may be the author. A concurrent duplicate code is stopped by a unique index and gives a server error.
+  - Reports and seeding aggregate the year in memory. Unit and HTTP tests are written but have not been run (CI only).
 - Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
 - Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only (T1-65 and T1-66 added the billing, the runs and the dunning run, see their sections). Subscription billing (T1-66, 3 of 3): usage metrics and products are still not ported; dunning reminders are recorded but not mailed; the indexation notice is not mailed; the portal token entity is minimal (nothing creates links, no OTP, no activity log, 404 for a used link); no row locks; invoices are not credited to the deferred revenue account per line (a reclass entry does it); see the T1-66 section.
 - Down payments (T1-67): the advance invoices and deposit receipts are built on the T1-66 invoice issuer and post the ledger entries `down_payment_*`; no job emits the installments when their trigger (order confirmation, delivery, SAL, commissioning) happens, every installment is emitted by hand; the deposit receipts are numbered on the series `deposit_receipt` and carry no revenue-stamp (bollo) amount other than the flag; the Swiss security-deposit rules are those of the chain jurisdiction only (no Swiss rental-deposit blocked account); the PDF of the receipts is not generated; tests written, not run

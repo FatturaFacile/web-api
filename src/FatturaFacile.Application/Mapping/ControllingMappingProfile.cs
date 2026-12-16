@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Controlling.Allocations;
+using FatturaFacile.Application.Controlling.Budgets;
 using FatturaFacile.Application.Controlling.CostCenters;
 using FatturaFacile.Application.Controlling.Jobs;
 using FatturaFacile.Application.Controlling.Kpis;
@@ -25,5 +26,9 @@ public sealed class ControllingMappingProfile : Profile
         _ = CreateMap<CostAllocationRecipient, AllocationRecipientDto>();
         _ = CreateMap<CostAllocationRule, AllocationRuleDto>();
         _ = CreateMap<CostAllocationRun, AllocationRunDto>();
+        _ = CreateMap<ControllingBudgetPlan, BudgetPlanDto>()
+            .ForMember(d => d.Lines, o => o.Ignore())
+            .ForMember(d => d.LinesCount, o => o.Ignore());
+        _ = CreateMap<ControllingBudgetLine, BudgetLineDto>();
     }
 }
