@@ -20,6 +20,7 @@ using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
+using FatturaFacile.Application.Controlling;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
@@ -109,6 +110,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Ledger",
         "FatturaFacile.Application.LiquidityPlanning",
         "FatturaFacile.Application.AnalyticalAccounting",
+        "FatturaFacile.Application.Controlling",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -209,6 +211,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<DebtCollectionMappingProfile>();
             cfg.AddProfile<LiquidityPlanningMappingProfile>();
             cfg.AddProfile<AnalyticalAccountingMappingProfile>();
+            cfg.AddProfile<ControllingMappingProfile>();
             cfg.AddProfile<FxHedgingMappingProfile>();
             cfg.AddProfile<AssetManagementMappingProfile>();
         });
@@ -284,6 +287,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCreditCollection();
         _ = services.AddLiquidityPlanning();
         _ = services.AddAnalyticalAccounting();
+        _ = services.AddControlling();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
         _ = services.AddTenantBackups();
