@@ -8,6 +8,8 @@ using FatturaFacile.Application.AnalyticalAccounting.Common;
 using FatturaFacile.Application.AnalyticalAccounting.Drivers;
 using FatturaFacile.Application.AnalyticalAccounting.Entries;
 using FatturaFacile.Application.AnalyticalAccounting.Rules;
+using FatturaFacile.Application.AnalyticalAccounting.Runs;
+using FatturaFacile.Application.AnalyticalAccounting.Schedules;
 using FatturaFacile.Domain.AnalyticalAccounting;
 
 namespace FatturaFacile.Application.Mapping;
@@ -32,5 +34,17 @@ public sealed class AnalyticalAccountingMappingProfile : Profile
             .ForMember(d => d.Lines, o => o.Ignore());
         _ = CreateMap<AnalyticalEntryLine, EntryLineDto>()
             .ForMember(d => d.DerivationMeta, o => o.MapFrom(s => AnalyticalJson.ReadMetadata(s.DerivationMetaJson)));
+        _ = CreateMap<ApportionmentSchedule, ScheduleDto>()
+            .ForMember(d => d.Steps, o => o.Ignore());
+        _ = CreateMap<ApportionmentScheduleStep, ScheduleStepDto>()
+            .ForMember(d => d.FixedWeightsJson, o => o.MapFrom(s => AnalyticalJson.ReadMetadata(s.FixedWeightsJson)))
+            .ForMember(d => d.TargetFilterJson, o => o.MapFrom(s => AnalyticalJson.ReadMetadata(s.TargetFilterJson)));
+        _ = CreateMap<ApportionmentRun, RunDto>()
+            .ForMember(d => d.Warnings, o => o.MapFrom(s => RunJson.ReadWarnings(s.WarningsJson)))
+            .ForMember(d => d.Steps, o => o.Ignore())
+            .ForMember(d => d.Allocations, o => o.Ignore());
+        _ = CreateMap<ApportionmentRunStep, RunStepDto>()
+            .ForMember(d => d.Warnings, o => o.MapFrom(s => RunJson.ReadWarnings(s.WarningsJson)));
+        _ = CreateMap<ApportionmentRunAllocation, RunAllocationDto>();
     }
 }

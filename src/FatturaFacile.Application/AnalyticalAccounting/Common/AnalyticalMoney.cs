@@ -26,6 +26,23 @@ public static class AnalyticalMoney
     /// <returns>The value with 4 decimals.</returns>
     public static decimal Truncate4(decimal value) => decimal.Truncate(value * FourDecimals) / FourDecimals;
 
+    /// <summary>Cuts a value to the given number of decimals without rounding, as the bcmath functions of the Laravel module do.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="decimals">The decimals to keep.</param>
+    /// <returns>The truncated value.</returns>
+    public static decimal Truncate(decimal value, int decimals)
+    {
+        var factor = (decimal)Math.Pow(10, decimals);
+        return decimal.Truncate(value * factor) / factor;
+    }
+
+    /// <summary>Gets the percentage of a part over a base with two decimals, half away from zero; 0 on an empty base.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="baseValue">The base.</param>
+    /// <returns>The percentage.</returns>
+    public static decimal Percent(decimal part, decimal baseValue) =>
+        baseValue == 0m ? 0m : Math.Round(part / baseValue * 100m, 2, MidpointRounding.AwayFromZero);
+
     /// <summary>Rounds a value to the 4 decimals of the stored columns.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The rounded value.</returns>
