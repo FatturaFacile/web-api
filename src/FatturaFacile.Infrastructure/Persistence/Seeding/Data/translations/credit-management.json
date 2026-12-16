@@ -6,6 +6,10 @@
     "credit_management.messages.band_saved": "The rating band was saved.",
     "credit_management.messages.defaults_created": "The default scorecard was created.",
     "credit_management.messages.score_saved": "The customer was scored.",
+    "credit_management.messages.limit_request_saved": "The credit limit request was saved.",
+    "credit_management.messages.limit_request_approved": "The credit limit request was approved.",
+    "credit_management.messages.limit_request_rejected": "The credit limit request was rejected.",
+    "credit_management.messages.limit_request_cancelled": "The credit limit request was cancelled.",
     "problems.credit_management_customer_not_found": "The customer does not exist in this company.",
     "problems.credit_management_factor_not_found": "The scorecard factor was not found.",
     "problems.credit_management_band_not_found": "The rating band was not found.",
@@ -17,7 +21,14 @@
     "problems.credit_management_scorecard_missing_factors": "The scorecard has no active factor: add at least one factor before scoring.",
     "problems.credit_management_scorecard_no_band": "No rating band contains the score :score: adjust the score ranges of the rating bands.",
     "problems.credit_management_scorecard_manual_missing": "Enter a value from 0 to 100 for the manual factor :code.",
-    "problems.credit_management_score_missing": "The customer has no score yet: score the customer before asking for a proposal."
+    "problems.credit_management_score_missing": "The customer has no score yet: score the customer before asking for a proposal.",
+    "problems.credit_management_limit_request_not_found": "The credit limit request was not found.",
+    "problems.credit_management_limit_pending_exists": "The customer already has a credit limit request waiting for a decision.",
+    "problems.credit_management_limit_amount_missing": "Enter the requested limit: there is no score to propose one from.",
+    "problems.credit_management_limit_not_pending": "Only a pending request can be decided or cancelled.",
+    "problems.credit_management_limit_same_user": "The user who made the request cannot decide it.",
+    "problems.credit_management_limit_note_required": "The limit is above the proposal of :proposed: explain the decision in a note.",
+    "problems.credit_management_limit_valid_until_past": "The limit cannot be valid until a day in the past."
   },
   "it-CH": {
     "credit_management.messages.listed": "Elenco recuperato con successo.",
@@ -26,6 +37,10 @@
     "credit_management.messages.band_saved": "La fascia di rating è stata salvata.",
     "credit_management.messages.defaults_created": "La scorecard predefinita è stata creata.",
     "credit_management.messages.score_saved": "Il punteggio del cliente è stato calcolato.",
+    "credit_management.messages.limit_request_saved": "La richiesta di fido è stata salvata.",
+    "credit_management.messages.limit_request_approved": "La richiesta di fido è stata approvata.",
+    "credit_management.messages.limit_request_rejected": "La richiesta di fido è stata respinta.",
+    "credit_management.messages.limit_request_cancelled": "La richiesta di fido è stata annullata.",
     "problems.credit_management_customer_not_found": "Il cliente non esiste in questa azienda.",
     "problems.credit_management_factor_not_found": "Il fattore della scorecard non è stato trovato.",
     "problems.credit_management_band_not_found": "La fascia di rating non è stata trovata.",
@@ -37,7 +52,14 @@
     "problems.credit_management_scorecard_missing_factors": "La scorecard non ha fattori attivi: aggiungi almeno un fattore prima di calcolare il punteggio.",
     "problems.credit_management_scorecard_no_band": "Nessuna fascia di rating contiene il punteggio :score: correggi gli intervalli delle fasce.",
     "problems.credit_management_scorecard_manual_missing": "Inserisci un valore da 0 a 100 per il fattore manuale :code.",
-    "problems.credit_management_score_missing": "Il cliente non ha ancora un punteggio: calcolalo prima di chiedere una proposta."
+    "problems.credit_management_score_missing": "Il cliente non ha ancora un punteggio: calcolalo prima di chiedere una proposta.",
+    "problems.credit_management_limit_request_not_found": "La richiesta di fido non è stata trovata.",
+    "problems.credit_management_limit_pending_exists": "Il cliente ha già una richiesta di fido in attesa di decisione.",
+    "problems.credit_management_limit_amount_missing": "Inserisci il fido richiesto: non c'è un punteggio da cui proporlo.",
+    "problems.credit_management_limit_not_pending": "Si può decidere o annullare solo una richiesta in attesa.",
+    "problems.credit_management_limit_same_user": "Chi ha fatto la richiesta non può deciderla.",
+    "problems.credit_management_limit_note_required": "Il fido supera la proposta di :proposed: motiva la decisione in una nota.",
+    "problems.credit_management_limit_valid_until_past": "Il fido non può essere valido fino a un giorno passato."
   },
   "de-CH": {
     "credit_management.messages.listed": "Liste erfolgreich abgerufen.",
@@ -46,6 +68,10 @@
     "credit_management.messages.band_saved": "Die Ratingklasse wurde gespeichert.",
     "credit_management.messages.defaults_created": "Die Standard-Scorecard wurde erstellt.",
     "credit_management.messages.score_saved": "Der Kunde wurde bewertet.",
+    "credit_management.messages.limit_request_saved": "Der Kreditlimit-Antrag wurde gespeichert.",
+    "credit_management.messages.limit_request_approved": "Der Kreditlimit-Antrag wurde genehmigt.",
+    "credit_management.messages.limit_request_rejected": "Der Kreditlimit-Antrag wurde abgelehnt.",
+    "credit_management.messages.limit_request_cancelled": "Der Kreditlimit-Antrag wurde storniert.",
     "problems.credit_management_customer_not_found": "Der Kunde existiert in diesem Unternehmen nicht.",
     "problems.credit_management_factor_not_found": "Der Scorecard-Faktor wurde nicht gefunden.",
     "problems.credit_management_band_not_found": "Die Ratingklasse wurde nicht gefunden.",
@@ -57,7 +83,14 @@
     "problems.credit_management_scorecard_missing_factors": "Die Scorecard hat keinen aktiven Faktor: Fügen Sie vor der Bewertung mindestens einen Faktor hinzu.",
     "problems.credit_management_scorecard_no_band": "Keine Ratingklasse enthält den Score :score: Passen Sie die Scorebereiche der Ratingklassen an.",
     "problems.credit_management_scorecard_manual_missing": "Geben Sie für den manuellen Faktor :code einen Wert von 0 bis 100 ein.",
-    "problems.credit_management_score_missing": "Der Kunde hat noch keinen Score: Bewerten Sie den Kunden, bevor Sie einen Vorschlag anfordern."
+    "problems.credit_management_score_missing": "Der Kunde hat noch keinen Score: Bewerten Sie den Kunden, bevor Sie einen Vorschlag anfordern.",
+    "problems.credit_management_limit_request_not_found": "Der Kreditlimit-Antrag wurde nicht gefunden.",
+    "problems.credit_management_limit_pending_exists": "Für den Kunden wartet bereits ein Kreditlimit-Antrag auf eine Entscheidung.",
+    "problems.credit_management_limit_amount_missing": "Geben Sie das beantragte Limit ein: Es gibt keinen Score, aus dem eines vorgeschlagen werden könnte.",
+    "problems.credit_management_limit_not_pending": "Nur ein offener Antrag kann entschieden oder storniert werden.",
+    "problems.credit_management_limit_same_user": "Wer den Antrag gestellt hat, darf ihn nicht entscheiden.",
+    "problems.credit_management_limit_note_required": "Das Limit liegt über dem Vorschlag von :proposed: Begründen Sie die Entscheidung in einer Notiz.",
+    "problems.credit_management_limit_valid_until_past": "Das Limit kann nicht bis zu einem vergangenen Tag gelten."
   },
   "fr-CH": {
     "credit_management.messages.listed": "Liste récupérée avec succès.",
@@ -66,6 +99,10 @@
     "credit_management.messages.band_saved": "La classe de notation a été enregistrée.",
     "credit_management.messages.defaults_created": "La scorecard par défaut a été créée.",
     "credit_management.messages.score_saved": "Le client a été noté.",
+    "credit_management.messages.limit_request_saved": "La demande de limite de crédit a été enregistrée.",
+    "credit_management.messages.limit_request_approved": "La demande de limite de crédit a été approuvée.",
+    "credit_management.messages.limit_request_rejected": "La demande de limite de crédit a été rejetée.",
+    "credit_management.messages.limit_request_cancelled": "La demande de limite de crédit a été annulée.",
     "problems.credit_management_customer_not_found": "Le client n'existe pas dans cette entreprise.",
     "problems.credit_management_factor_not_found": "Le facteur de la scorecard est introuvable.",
     "problems.credit_management_band_not_found": "La classe de notation est introuvable.",
@@ -77,7 +114,14 @@
     "problems.credit_management_scorecard_missing_factors": "La scorecard n'a aucun facteur actif : ajoutez au moins un facteur avant de calculer le score.",
     "problems.credit_management_scorecard_no_band": "Aucune classe de notation ne contient le score :score : corrigez les plages de score des classes.",
     "problems.credit_management_scorecard_manual_missing": "Saisissez une valeur de 0 à 100 pour le facteur manuel :code.",
-    "problems.credit_management_score_missing": "Le client n'a pas encore de score : calculez-le avant de demander une proposition."
+    "problems.credit_management_score_missing": "Le client n'a pas encore de score : calculez-le avant de demander une proposition.",
+    "problems.credit_management_limit_request_not_found": "La demande de limite de crédit est introuvable.",
+    "problems.credit_management_limit_pending_exists": "Le client a déjà une demande de limite de crédit en attente de décision.",
+    "problems.credit_management_limit_amount_missing": "Saisissez la limite demandée : il n'y a pas de score pour en proposer une.",
+    "problems.credit_management_limit_not_pending": "Seule une demande en attente peut être décidée ou annulée.",
+    "problems.credit_management_limit_same_user": "L'auteur de la demande ne peut pas la décider.",
+    "problems.credit_management_limit_note_required": "La limite dépasse la proposition de :proposed : justifiez la décision dans une note.",
+    "problems.credit_management_limit_valid_until_past": "La limite ne peut pas être valable jusqu'à un jour passé."
   },
   "it-IT": {
     "credit_management.messages.listed": "Elenco recuperato con successo.",
@@ -86,6 +130,10 @@
     "credit_management.messages.band_saved": "La fascia di rating è stata salvata.",
     "credit_management.messages.defaults_created": "La scorecard predefinita è stata creata.",
     "credit_management.messages.score_saved": "Il punteggio del cliente è stato calcolato.",
+    "credit_management.messages.limit_request_saved": "La richiesta di fido è stata salvata.",
+    "credit_management.messages.limit_request_approved": "La richiesta di fido è stata approvata.",
+    "credit_management.messages.limit_request_rejected": "La richiesta di fido è stata respinta.",
+    "credit_management.messages.limit_request_cancelled": "La richiesta di fido è stata annullata.",
     "problems.credit_management_customer_not_found": "Il cliente non esiste in questa azienda.",
     "problems.credit_management_factor_not_found": "Il fattore della scorecard non è stato trovato.",
     "problems.credit_management_band_not_found": "La fascia di rating non è stata trovata.",
@@ -97,6 +145,13 @@
     "problems.credit_management_scorecard_missing_factors": "La scorecard non ha fattori attivi: aggiungi almeno un fattore prima di calcolare il punteggio.",
     "problems.credit_management_scorecard_no_band": "Nessuna fascia di rating contiene il punteggio :score: correggi gli intervalli delle fasce.",
     "problems.credit_management_scorecard_manual_missing": "Inserisci un valore da 0 a 100 per il fattore manuale :code.",
-    "problems.credit_management_score_missing": "Il cliente non ha ancora un punteggio: calcolalo prima di chiedere una proposta."
+    "problems.credit_management_score_missing": "Il cliente non ha ancora un punteggio: calcolalo prima di chiedere una proposta.",
+    "problems.credit_management_limit_request_not_found": "La richiesta di fido non è stata trovata.",
+    "problems.credit_management_limit_pending_exists": "Il cliente ha già una richiesta di fido in attesa di decisione.",
+    "problems.credit_management_limit_amount_missing": "Inserisci il fido richiesto: non c'è un punteggio da cui proporlo.",
+    "problems.credit_management_limit_not_pending": "Si può decidere o annullare solo una richiesta in attesa.",
+    "problems.credit_management_limit_same_user": "Chi ha fatto la richiesta non può deciderla.",
+    "problems.credit_management_limit_note_required": "Il fido supera la proposta di :proposed: motiva la decisione in una nota.",
+    "problems.credit_management_limit_valid_until_past": "Il fido non può essere valido fino a un giorno passato."
   }
 }

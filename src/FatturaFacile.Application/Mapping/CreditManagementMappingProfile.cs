@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.CreditManagement.LimitRequests;
 using FatturaFacile.Application.CreditManagement.Scorecard;
 using FatturaFacile.Application.CreditManagement.Scoring;
 using FatturaFacile.Domain.CreditManagement;
@@ -17,6 +18,8 @@ public sealed class CreditManagementMappingProfile : Profile
     {
         _ = CreateMap<CreditScorecardFactor, ScorecardFactorDto>();
         _ = CreateMap<CreditRatingBand, RatingBandDto>();
+        _ = CreateMap<CreditLimitRequest, LimitRequestDto>()
+            .ForMember(d => d.CustomerName, o => o.Ignore());
         _ = CreateMap<CreditScore, ScoreDto>()
             .ForMember(d => d.Breakdown, o => o.MapFrom(s => ScoreBreakdownJson.Read(s.Breakdown)))
             .ForMember(d => d.CustomerName, o => o.Ignore());

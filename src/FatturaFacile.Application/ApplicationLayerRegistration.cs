@@ -260,6 +260,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddBillsPortfolio();
         _ = services.AddCollectionRemittances();
         _ = services.AddCreditScoring();
+        _ = services.AddCreditMonitoring();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();

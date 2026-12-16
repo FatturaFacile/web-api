@@ -87,6 +87,13 @@ public sealed class CustomerScoringSource(IRepository<Contact> contacts, IReposi
     public decimal Turnover(Guid customerId, DateOnly from, DateOnly to) =>
         IssuedInvoices(customerId).Where(i => i.Date >= from && i.Date <= to).Select(i => i.TotalGross).AsEnumerable().Sum();
 
+    /// <summary>Gets the gross value of the invoices issued to every customer in a period, both ends included.</summary>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    /// <returns>The invoiced amount.</returns>
+    public decimal Invoiced(DateOnly from, DateOnly to) =>
+        IssuedInvoices(customerId: null).Where(i => i.Date >= from && i.Date <= to).Select(i => i.TotalGross).AsEnumerable().Sum();
+
     /// <summary>Gets the credit limit in force for a customer.</summary>
     /// <param name="customerId">The customer.</param>
     /// <param name="today">The day.</param>
@@ -106,8 +113,8 @@ public sealed class CustomerScoringSource(IRepository<Contact> contacts, IReposi
         return (await contacts.ListAsync(c => ids.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id, c => c.DisplayName);
     }
 
-    private IQueryable<Invoice> IssuedInvoices(Guid customerId) =>
+    private IQueryable<Invoice> IssuedInvoices(Guid? customerId) =>
         invoices.Query()
-            .Where(i => i.ContactId == customerId && (i.Status == InvoiceStatuses.Approved || i.Status == InvoiceStatuses.Posted))
+            .Where(i => (customerId == null || i.ContactId == customerId) && (i.Status == InvoiceStatuses.Approved || i.Status == InvoiceStatuses.Posted))
             .Where(i => i.InvoiceType != InvoiceTypes.Proforma && i.InvoiceType != InvoiceTypes.CreditNote);
 }
