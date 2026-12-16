@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Controlling.Allocations;
 using FatturaFacile.Application.Controlling.CostCenters;
 using FatturaFacile.Application.Controlling.Jobs;
 using FatturaFacile.Application.Controlling.Kpis;
@@ -21,5 +22,8 @@ public sealed class ControllingMappingProfile : Profile
         _ = CreateMap<ControllingJob, JobDto>();
         _ = CreateMap<ControllingLedgerEntry, LedgerEntryDto>();
         _ = CreateMap<FinancialSnapshot, FinancialSnapshotDto>();
+        _ = CreateMap<CostAllocationRecipient, AllocationRecipientDto>();
+        _ = CreateMap<CostAllocationRule, AllocationRuleDto>();
+        _ = CreateMap<CostAllocationRun, AllocationRunDto>();
     }
 }
