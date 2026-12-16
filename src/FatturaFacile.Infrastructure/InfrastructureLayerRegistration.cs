@@ -259,6 +259,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, DunningInterestRateSeeder>();
         _ = services.AddScoped<IDataSeeder, DunningTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, FxHedgingReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalDepreciationRateSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;
