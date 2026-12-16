@@ -316,6 +316,31 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     first, then by name. Deleting a policy, a cover, a strategy or its steps answers 204 and keeps the rows as soft deletes.
   - The currency of a policy is stored in upper case. The steps of a strategy are written again (new ids) each time steps are sent; there is no row
     lock, so two simultaneous changes of the default strategy are not serialised.
+- `analytical-accounting` part 1 of 3 (slice T1-105, 15 of the 38 endpoints under `/api/v1/analytical`, module `analytical_accounting`, write level for
+  mutating routes): the center tree (`GET|POST centers`, `GET centers/tree`, `GET centers/flat`, `GET|PUT|DELETE centers/{id}`,
+  `POST centers/{id}/deactivate`, `GET centers/{id}/ancestors|descendants`) and the derivation rules (`GET|POST derivation-rules`,
+  `GET|PUT|DELETE derivation-rules/{id}`). New tables `analytical_centers` and `analytical_derivation_rules` (`EnsureCreated`, so an existing database
+  must be recreated). Left for T1-106: `POST derivation-rules/test`, entries (4) and drivers (6); for T1-107: schedules (5), runs (5) and the two
+  reports. Deviations and unported behaviour:
+  - The flat cost-center dimensions of the general ledger are a different table; the analytical tree has its own `analytical_centers`, as in Laravel.
+  - A center is refused on delete when it has children (422 `analytical_center_has_children`) or when a registered `ICenterUsageSource` reports it as
+    used (422 `analytical_center_in_use`). No source is registered yet: the postings, the apportionment runs and the schedules arrive with T1-106
+    and T1-107, which add theirs, so until then only the children check applies.
+  - Tree rule violations (cycle, depth above 10 levels below the root, profit center under a cost center, validity outside the parent's) answer 422
+    with the code in `code` and the field `request`, as the Laravel `InvalidArgumentException` mapped by `domain()`. A change does not check the
+    validity of the children against a shortened validity of the parent, as in Laravel. The materialized `path` and `depth` of every center of the
+    tenant are recomputed after each create or change (no row lock: two simultaneous moves can race).
+  - `PUT centers/{id}` changes only the fields that were sent (Laravel `sometimes`); `PUT derivation-rules/{id}` needs `name` and `priority` and
+    leaves the other fields it does not mention as they are. `is_active` is accepted as a boolean only, `valid_*` dates as `yyyy-MM-dd` only.
+  - `GET centers` and `GET derivation-rules` use the grid protocol (page, `per_page`, sort) instead of the Laravel paginator; `tree`, `flat`,
+    `ancestors` and `descendants` return plain arrays ordered by code (ordinal comparison, Laravel uses the database collation). `root_id` that is
+    not a known center gives an empty tree. `with_descendants` is read from the query string or from the JSON body.
+  - Soft deleted codes can be reused (the unique index is filtered on live rows); Laravel keeps a plain unique index.
+  - `manager_user_id`, the project, product line, product, account and counterparty references of centers and rules are stored as identifiers
+    without a check that the rows exist (as in Laravel); only the center references are checked.
+  - The `analyticalApi.*` texts and the center and rule error codes are seeded in `analytical-accounting.json` (five locales); the messages of the
+    later slices are seeded with them.
+  - Tests written, not run.
 - `liquidity-planning` part 2 of 2 (slice T1-95, 5 endpoints under `/api/v1/liquidity-planning`; the module is complete with 19 routes): `GET overview`, `GET report`,
   `GET report/pdf`, `GET export/xlsx` (query `as_of`, `locale` it|de|fr|en, `scenario_id`, `levers[name]`) and `POST alerts/evaluate` (write level). Known gaps:
   - Debt service is empty because loan agreements and interest schedules are not migrated, so DSCR is `not_applicable`; covenant alerts are not raised.

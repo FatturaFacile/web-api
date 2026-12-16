@@ -215,9 +215,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-102: `asset-management 3/4`
 - [ ] T1-103: `asset-management 4/4`
 - [ ] T1-104: `lease-accounting`
-- [ ] T1-105: `analytical-accounting 1/3`
-- [ ] T1-106: `analytical-accounting 2/3`
-- [ ] T1-107: `analytical-accounting 3/3`
+- [x] T1-105: `analytical-accounting 1/3` (15 of the 38 routes of the Laravel module `72_AnalyticalAccounting` (Mod 018) under `/analytical`, module "analytical_accounting", none existed before: the cost and profit center tree and the derivation rules: centers (10: `GET|POST centers`, `GET centers/tree`, `GET centers/flat`, `GET|PUT|DELETE centers/{id}`, `POST centers/{id}/deactivate`, `GET centers/{id}/ancestors`, `GET centers/{id}/descendants`) and derivation rules (5: `GET|POST derivation-rules`, `GET|PUT|DELETE derivation-rules/{id}`); new tables `analytical_centers`, `analytical_derivation_rules`; `ICenterUsageSource` is the port the later slices implement so that a center referenced by postings, runs or schedules is refused on delete. The cost centers of the general ledger (`general-ledger/cost-centers`, flat `ledger_dimensions`) are a different table and are not reused: the Laravel module keeps its own hierarchical `analytical_centers`. LEFT FOR T1-106 (11 routes): `POST derivation-rules/test`, entries (`GET|POST entries`, `GET entries/{id}`, `POST entries/{id}/reverse`) and drivers (`GET|POST drivers`, `PUT|DELETE drivers/{id}`, `GET|PUT drivers/{id}/values`); LEFT FOR T1-107 (12 routes): schedules (5), runs (`GET runs`, `POST runs/preview`, `GET runs/{id}`, `POST runs/{id}/consolidate|reverse`) and the two reports (`GET reports/contribution-margin`, `GET reports/direct-vs-apportioned`). Gaps, see README Known gaps; tests written, not run)
+- [ ] T1-106: `analytical-accounting 2/3` (11 routes: `POST derivation-rules/test`, entries (list, create, show, reverse) and drivers (list, create, update, delete, values list and save))
+- [ ] T1-107: `analytical-accounting 3/3` (12 routes: schedules (list, create, show, update, delete), runs (list, preview, show, consolidate, reverse) and the reports `contribution-margin` and `direct-vs-apportioned`)
 - [ ] T1-108: `controlling 1/3`
 - [ ] T1-109: `controlling 2/3`
 - [ ] T1-110: `controlling 3/3`
