@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Depreciation;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Ledger;
@@ -41,6 +42,9 @@ public sealed class AssetLedgerPoster(
 
     /// <summary>The source type of an improvement.</summary>
     public const string ImprovementSource = "eam_asset_improvement";
+
+    /// <summary>The source type of a depreciation schedule.</summary>
+    public const string DepreciationSource = "eam_depreciation_schedule";
 
     private const string FixedAssets = "Fixed assets";
     private const string AccumulatedDepreciationName = "Accumulated depreciation";
@@ -117,6 +121,21 @@ public sealed class AssetLedgerPoster(
         return PostImprovementCoreAsync(improvement, asset, cancellationToken);
     }
 
+    /// <summary>
+    /// Posts the charge of a statutory depreciation schedule on the last day of its period (Laravel "AssetAccountingService::postDepreciationEntry"):
+    /// debit the depreciation expense, credit the accumulated depreciation. The schedule is marked posted.
+    /// </summary>
+    /// <param name="schedule">The schedule.</param>
+    /// <param name="asset">The asset.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The journal entry, or <see langword="null"/> when there is nothing to post.</returns>
+    public Task<Guid?> PostDepreciationAsync(DepreciationSchedule schedule, ManagedAsset asset, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        ArgumentNullException.ThrowIfNull(asset);
+        return PostDepreciationCoreAsync(schedule, asset, cancellationToken);
+    }
+
     private static string Describe(string verb, string number) => $"{verb} ({number})";
 
     private static JournalPostingLine Line(Guid account, decimal debit, decimal credit, string description) => new()
@@ -153,6 +172,32 @@ public sealed class AssetLedgerPoster(
             asset.AssetNumber,
             [Line(assetAccount, amount, 0m, Describe("Dr fixed asset", asset.AssetNumber)), Line(credit, 0m, amount, Describe("Cr acquisition clearing", asset.AssetNumber))],
             cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Guid?> PostDepreciationCoreAsync(DepreciationSchedule schedule, ManagedAsset asset, CancellationToken cancellationToken)
+    {
+        var amount = AssetFormat.Round2(schedule.DepreciationAmount);
+        if (amount <= 0m || schedule.JournalEntryId is not null || !string.Equals(schedule.LedgerType, AssetLedgers.Statutory, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var period = DepreciationPeriod.TryParse(schedule.PeriodCode, schedule.PeriodType) ?? throw AssetManagementErrors.InvalidDepreciationPeriod(schedule.PeriodCode, schedule.PeriodType);
+        var category = await CategoryAsync(asset, cancellationToken).ConfigureAwait(false);
+        var expense = await AccountAsync(category.GlDepreciationExpenseCode, "Depreciation expense", LedgerAccountTypes.Expense, NormalBalances.Debit, cancellationToken).ConfigureAwait(false);
+        var accumulated = await AccountAsync(category.GlAccumulatedDepreciationCode, AccumulatedDepreciationName, LedgerAccountTypes.Asset, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+        var id = await PostAsync(
+            (DepreciationSource, schedule.Id),
+            period.End,
+            "EAM-DEP",
+            $"Asset depreciation [{schedule.PeriodCode}]: {asset.AssetNumber}",
+            asset.AssetNumber,
+            [Line(expense, amount, 0m, Describe("Dr depreciation expense", asset.AssetNumber)), Line(accumulated, 0m, amount, Describe("Cr accumulated depreciation", asset.AssetNumber))],
+            cancellationToken).ConfigureAwait(false);
+        schedule.Status = "posted";
+        schedule.JournalEntryId = id;
+        schedule.PostedAt = clock.UtcNow;
+        return id;
     }
 
     private async Task<Guid?> PostImpairmentCoreAsync(AssetValuation valuation, ManagedAsset asset, CancellationToken cancellationToken)

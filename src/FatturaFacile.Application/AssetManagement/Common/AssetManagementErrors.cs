@@ -158,4 +158,94 @@ public static class AssetManagementErrors
             "asset_management_unsupported_ledger_type",
             $"Unsupported ledger type [{ledgerType}].",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["ledger_type"] = ledgerType });
+
+    /// <summary>The component does not exist on the asset.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ComponentNotFound() =>
+        new("asset_management_component_not_found", "The asset component was not found.", parameters: null);
+
+    /// <summary>The cost allocated to the active components would exceed the cost of the asset.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComponentCostExceedsAsset() =>
+        new("asset_management_component_cost_exceeds_asset", "cost_allocation", "The cost allocated to the components cannot exceed the cost of the asset.");
+
+    /// <summary>An asset was made a component of itself.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComponentOfItself() =>
+        new("asset_management_component_of_itself", "component_asset_id", "An asset cannot be a component of itself.");
+
+    /// <summary>The component is not active any more.</summary>
+    /// <param name="code">The code of the component.</param>
+    /// <param name="status">The status of the component.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ComponentNotActive(string code, string status) =>
+        new(
+            "asset_management_component_not_active",
+            $"Component [{code}] is already {status}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code, ["status"] = status });
+
+    /// <summary>The reading is lower than the previous reading of the meter.</summary>
+    /// <param name="meterCode">The meter.</param>
+    /// <param name="latest">The previous reading.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MeterReadingBelowPrevious(string meterCode, string latest) =>
+        new(
+            "asset_management_meter_reading_below_previous",
+            "reading_value",
+            $"The reading of meter [{meterCode}] cannot be lower than the previous one ({latest}).",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["meter"] = meterCode, ["latest"] = latest });
+
+    /// <summary>The depreciation run does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DepreciationRunNotFound() =>
+        new("asset_management_depreciation_run_not_found", "The depreciation run was not found.", parameters: null);
+
+    /// <summary>The period was depreciated by an earlier run of the ledger.</summary>
+    /// <param name="periodCode">The period.</param>
+    /// <param name="ledgerType">The ledger.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DepreciationRunExists(string periodCode, string ledgerType) =>
+        new(
+            "asset_management_depreciation_run_exists",
+            "period_code",
+            $"Depreciation run already executed for period [{periodCode}] and ledger [{ledgerType}].",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = periodCode, ["ledger"] = ledgerType });
+
+    /// <summary>A run of another period type already covers part of the period.</summary>
+    /// <param name="periodType">The type of the other run.</param>
+    /// <param name="runPeriod">The period of the other run.</param>
+    /// <param name="periodCode">The period asked for.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DepreciationRunOverlaps(string periodType, string runPeriod, string periodCode) =>
+        new(
+            "asset_management_depreciation_run_overlaps",
+            "period_code",
+            $"A {periodType} run [{runPeriod}] already covers part of period [{periodCode}].",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["type"] = periodType, ["run"] = runPeriod, ["period"] = periodCode });
+
+    /// <summary>The period code does not match the period type.</summary>
+    /// <param name="periodCode">The period code.</param>
+    /// <param name="periodType">The period type.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InvalidDepreciationPeriod(string periodCode, string periodType) =>
+        new(
+            "asset_management_invalid_depreciation_period",
+            "period_code",
+            $"The period code [{periodCode}] is not a valid {periodType} period.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = periodCode, ["type"] = periodType });
+
+    /// <summary>Only the statutory runs are posted to the general ledger.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunNotStatutory() =>
+        new("asset_management_run_not_statutory", "ledger_type", "Only statutory (civil) depreciation runs can be posted to the General Ledger.");
+
+    /// <summary>The run is posted already.</summary>
+    /// <param name="runNumber">The number of the run.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RunAlreadyPosted(string runNumber) =>
+        new(
+            "asset_management_run_already_posted",
+            "status",
+            $"Depreciation run [{runNumber}] is already posted to the General Ledger.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = runNumber });
 }

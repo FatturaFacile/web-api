@@ -10,6 +10,7 @@ using FatturaFacile.Application.AssetManagement.Assets;
 using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Categories;
 using FatturaFacile.Application.AssetManagement.Classes;
+using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Application.AssetManagement.FiscalRates;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
@@ -491,6 +492,8 @@ public sealed class AssetManagementHandlerTests
 
         public Mock<IUnitOfWork> UnitOfWork { get; } = new();
 
+        public InMemoryRepository<AssetCustodian> Custodians { get; } = new();
+
         public IReadOnlyList<ManagedAsset> Existing { get; set; } = [];
 
         public IReadOnlyList<string> Numbers { get; set; } = [];
@@ -560,7 +563,8 @@ public sealed class AssetManagementHandlerTests
             var source = new AssetSourceReader(Lines.Object, _invoices.Object, Items.Object, _orders.Object);
             var ledger = new PostingHarness();
             var capitalizer = new AssetCapitalizer(new AssetBookKeeper(new InMemoryRepository<AssetBook>(), _categories.Object, new InMemoryRepository<FiscalDepreciationRate>()), new AssetLedgerPoster(ledger.Poster, ledger.DefaultAccounts, _categories.Object, ledger.Ledger.Accounts, clock.Object), clock.Object);
-            return new AcquireAssetCommandHandler(_assets.Object, _categories.Object, source, capitalizer, _tenants.Object, provider.Object, executor.Object, clock.Object, UnitOfWork.Object, Mapper);
+            var custody = new AssetCustodyKeeper(Custodians, _assets.Object, new Mock<ICurrentUserService>().Object, clock.Object);
+            return new AcquireAssetCommandHandler(_assets.Object, _categories.Object, source, capitalizer, custody, _tenants.Object, provider.Object, executor.Object, clock.Object, UnitOfWork.Object, Mapper);
         }
     }
 }

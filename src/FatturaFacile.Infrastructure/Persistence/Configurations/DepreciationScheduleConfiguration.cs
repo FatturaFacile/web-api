@@ -37,6 +37,7 @@ public sealed class DepreciationScheduleConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.CalculationSnapshotJson);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<ManagedAsset>().WithMany().HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
+        _ = builder.HasOne<DepreciationRun>().WithMany().HasForeignKey(e => e.RunId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => new { e.TenantId, e.AssetId, e.LedgerType, e.PeriodCode });
         _ = builder.HasIndex(e => e.RunId);
     }

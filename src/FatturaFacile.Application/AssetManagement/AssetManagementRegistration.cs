@@ -4,7 +4,9 @@
 
 using FatturaFacile.Application.AssetManagement.Assets;
 using FatturaFacile.Application.AssetManagement.Books;
+using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
+using FatturaFacile.Application.AssetManagement.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.AssetManagement;
@@ -25,6 +27,8 @@ public static class AssetManagementRegistration
         _ = services.AddScoped<AssetLedgerPoster>();
         _ = services.AddScoped<AssetCapitalizer>();
         _ = services.AddScoped<LifecycleReferenceLookups>();
+        _ = services.AddScoped<AssetCustodyKeeper>();
+        _ = services.AddScoped<DepreciationEngine>();
         return services;
     }
 }
