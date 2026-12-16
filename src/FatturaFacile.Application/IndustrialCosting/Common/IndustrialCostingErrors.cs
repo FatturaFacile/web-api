@@ -22,6 +22,30 @@ public static class IndustrialCostingErrors
     /// <returns>The error.</returns>
     public static EntityNotFoundException RunNotFound() => new("industrial_run_not_found", "The allocation run was not found.", parameters: null);
 
+    /// <summary>The pool does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PoolNotFound() => new("industrial_abc_pool_not_found", "The activity pool was not found.", parameters: null);
+
+    /// <summary>The period has no valuation.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ValuationNotFound() => new("industrial_valuation_not_found", "No valuation was found for the period.", parameters: null);
+
+    /// <summary>The pool code is taken.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PoolCodeTaken() => new("industrial_abc_pool_code_taken", "code", "The code has already been taken.");
+
+    /// <summary>The pool names an unknown center.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PoolCenterMissing() => new("industrial_abc_pool_center_missing", "cost_center_id", "The cost center does not exist.");
+
+    /// <summary>The pool names an unknown driver.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PoolDriverMissing() => new("industrial_abc_pool_driver_missing", "driver_id", "The allocation driver does not exist.");
+
+    /// <summary>The costing names an unknown run.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException AbcRunMissing() => new("industrial_abc_run_missing", "run_id", "The allocation run does not exist.");
+
     /// <summary>The center code is taken.</summary>
     /// <returns>The error.</returns>
     public static FieldRuleViolationException CenterCodeTaken() => new("industrial_cost_center_code_taken", "code", "The code has already been taken.");

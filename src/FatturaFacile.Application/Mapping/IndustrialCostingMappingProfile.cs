@@ -3,10 +3,12 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.IndustrialCosting.Abc;
 using FatturaFacile.Application.IndustrialCosting.CostCenters;
 using FatturaFacile.Application.IndustrialCosting.Drivers;
 using FatturaFacile.Application.IndustrialCosting.Matrix;
 using FatturaFacile.Application.IndustrialCosting.Runs;
+using FatturaFacile.Application.IndustrialCosting.Wip;
 using FatturaFacile.Domain.IndustrialCosting;
 
 namespace FatturaFacile.Application.Mapping;
@@ -29,5 +31,9 @@ public sealed class IndustrialCostingMappingProfile : Profile
             .ForMember(d => d.KalkulatorischeAdjustments, o => o.MapFrom((s, _) => RunJson.Read<IReadOnlyList<ImputedAdjustmentDto>>(s.ImputedAdjustmentsJson)))
             .ForMember(d => d.AnalyticalJournalEntriesCount, o => o.MapFrom((s, _) => RunJson.ReadList<AnalyticalPostingDto>(s.JournalEntriesJson).Count))
             .ForMember(d => d.Results, o => o.Ignore());
+        _ = CreateMap<AbcActivityPool, ActivityPoolDto>();
+        _ = CreateMap<AbcProductCostCalculation, AbcCalculationDto>()
+            .ForMember(d => d.AbcIndirectActivities, o => o.MapFrom((s, _) => RunJson.ReadList<AbcActivityCostDto>(s.IndirectActivitiesJson)));
+        _ = CreateMap<WipInventoryValuation, WipValuationDto>();
     }
 }
