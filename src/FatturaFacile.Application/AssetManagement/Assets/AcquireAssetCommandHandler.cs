@@ -6,6 +6,7 @@ using System.Globalization;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Platform;
@@ -24,6 +25,7 @@ namespace FatturaFacile.Application.AssetManagement.Assets;
 /// <param name="categories">The categories.</param>
 /// <param name="source">The purchase document reader.</param>
 /// <param name="capitalizer">The capitalizer.</param>
+/// <param name="custody">The custody keeper.</param>
 /// <param name="tenantRecords">The tenants.</param>
 /// <param name="tenants">The active tenant.</param>
 /// <param name="executor">The query executor.</param>
@@ -35,6 +37,7 @@ public sealed class AcquireAssetCommandHandler(
     IRepository<AssetCategory> categories,
     AssetSourceReader source,
     AssetCapitalizer capitalizer,
+    AssetCustodyKeeper custody,
     IRepository<Tenant> tenantRecords,
     ITenantProvider tenants,
     IQueryExecutor executor,
@@ -66,6 +69,11 @@ public sealed class AcquireAssetCommandHandler(
         var asset = new ManagedAsset();
         await FillAsync(asset, request, category, origin, cancellationToken).ConfigureAwait(false);
         await assets.AddAsync(asset, cancellationToken).ConfigureAwait(false);
+        if (request.CustodianUserId.Value is { } custodian)
+        {
+            _ = await custody.AssignAsync(asset, custodian, department: null, persistAsset: false, cancellationToken).ConfigureAwait(false);
+        }
+
         if (request.Capitalize.Value == true)
         {
             var capitalization = new CapitalizationRequest(

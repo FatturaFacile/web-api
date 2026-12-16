@@ -5,6 +5,7 @@
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -13,15 +14,15 @@ namespace FatturaFacile.Application.AssetManagement.Lifecycle;
 
 /// <summary>
 /// Handles <see cref="TransferAssetCommand"/> (Laravel "AssetLifecycleService::transferAsset" and "performTransfer"): the asset takes the new
-/// location, project, cost center and custodian and the transfer is completed. The custodian history rows belong to the custodians of
-/// slice T1-102, so only the custodian of the asset changes here.
+/// location, project, cost center and custodian and the transfer is completed. A new custodian also opens a custody record.
 /// </summary>
 /// <param name="assets">The assets.</param>
 /// <param name="transfers">The transfers.</param>
+/// <param name="custody">The custody keeper.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class TransferAssetCommandHandler(IRepository<ManagedAsset> assets, IRepository<AssetTransfer> transfers, IDateTimeProvider clock, IUnitOfWork unitOfWork, IMapper mapper)
+public sealed class TransferAssetCommandHandler(IRepository<ManagedAsset> assets, IRepository<AssetTransfer> transfers, AssetCustodyKeeper custody, IDateTimeProvider clock, IUnitOfWork unitOfWork, IMapper mapper)
     : IRequestHandler<TransferAssetCommand, AssetTransferDto>
 {
     /// <inheritdoc/>
@@ -57,8 +58,12 @@ public sealed class TransferAssetCommandHandler(IRepository<ManagedAsset> assets
         asset.LocationId = transfer.ToLocationId;
         asset.ProjectId = transfer.ToProjectId;
         asset.CostCenterId = transfer.ToCostCenterId;
-        asset.CustodianUserId = transfer.ToCustodianId;
         await transfers.AddAsync(transfer, cancellationToken).ConfigureAwait(false);
+        if (transfer.ToCustodianId is { } custodian && custodian != transfer.FromCustodianId)
+        {
+            _ = await custody.AssignAsync(asset, custodian, department: null, persistAsset: false, cancellationToken).ConfigureAwait(false);
+        }
+
         assets.Update(asset);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<AssetTransferDto>(transfer);
