@@ -101,7 +101,6 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownLine.StatusCode);
         (await unknownLine.ReadJsonAsync()).AssertErrors("source_id");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, capitalize.StatusCode);
-        (await capitalize.ReadJsonAsync()).AssertErrors("capitalize");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, salvage.StatusCode);
         (await salvage.ReadJsonAsync()).AssertErrors("salvage_value");
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);

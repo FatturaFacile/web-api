@@ -7,9 +7,11 @@ using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Assets;
+using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Categories;
 using FatturaFacile.Application.AssetManagement.Classes;
 using FatturaFacile.Application.AssetManagement.FiscalRates;
+using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Mapping;
@@ -21,6 +23,7 @@ using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Primitives;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FatturaFacile.UnitTests.AssetManagement;
@@ -309,13 +312,15 @@ public sealed class AssetManagementHandlerTests
     }
 
     [Fact]
-    public async Task Acquire_RefusesTheCapitalizationAtRegistration()
+    public async Task Acquire_CapitalizesAtRegistration_WhenAsked()
     {
         var rig = new AcquireRig();
+        var line = rig.AddInvoiceLine(1000m);
+        var category = rig.Category(statutory: 20m, salvagePercent: 10m, years: 5);
 
-        var refused = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command() with { Capitalize = new Optional<bool?>(true) }, CancellationToken.None));
+        var dto = await rig.Handler.Handle(AcquireRig.Command(sourceId: line.Id, category: category.Id) with { Capitalize = new Optional<bool?>(true), AutoPostToGl = new Optional<bool?>(false) }, CancellationToken.None);
 
-        Assert.Equal(("asset_management_capitalize_not_available", "capitalize"), (refused.Code, refused.Field));
+        Assert.Equal(("capitalized", "1000.00", "900.00"), (dto.Status, dto.CapitalizedCost, dto.DepreciableBase));
         await Assert.ThrowsAsync<ArgumentNullException>(() => rig.Handler.Handle(null!, CancellationToken.None));
     }
 
@@ -553,7 +558,9 @@ public sealed class AssetManagementHandlerTests
             var executor = new Mock<IQueryExecutor>();
             _ = executor.Setup(e => e.ToListAsync(It.IsAny<IQueryable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Numbers);
             var source = new AssetSourceReader(Lines.Object, _invoices.Object, Items.Object, _orders.Object);
-            return new AcquireAssetCommandHandler(_assets.Object, _categories.Object, source, _tenants.Object, provider.Object, executor.Object, clock.Object, UnitOfWork.Object, Mapper);
+            var ledger = new PostingHarness();
+            var capitalizer = new AssetCapitalizer(new AssetBookKeeper(new InMemoryRepository<AssetBook>(), _categories.Object, new InMemoryRepository<FiscalDepreciationRate>()), new AssetLedgerPoster(ledger.Poster, ledger.DefaultAccounts, _categories.Object, ledger.Ledger.Accounts, clock.Object), clock.Object);
+            return new AcquireAssetCommandHandler(_assets.Object, _categories.Object, source, capitalizer, _tenants.Object, provider.Object, executor.Object, clock.Object, UnitOfWork.Object, Mapper);
         }
     }
 }
