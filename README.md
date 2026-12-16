@@ -301,6 +301,28 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The currency of a request defaults to the default currency of the company (Laravel: the tenant default currency); the list is paged by the grid
     like the other lists (Laravel paginates with its own parameters).
   - Tests written, not run.
+- `debt-collection` part 1 of 3 (slice T1-91, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
+  routes): `GET lookups`, `POST calculate`, `GET|POST policies`, `GET|PUT|DELETE policies/{id}`, `GET|POST interest-rates`,
+  `PUT|DELETE interest-rates/{id}`, `GET|POST enforcement-offices`, `PUT|DELETE enforcement-offices/{id}`. New tables `dc_policies`,
+  `dc_policy_levels`, `dc_interest_rates`, `dc_enforcement_offices` (`EnsureCreated`, so an existing database must be recreated). The remaining
+  30 routes follow in T1-92 (templates, proposals, notices, batches) and T1-93 (dashboard, customer history, dossiers, messa in mora, exclusions,
+  payment plans). Deviations and unported behaviour:
+  - `calculate` subtracts the interest already charged through notices from the interest due (Laravel reads the notice lines): notices do not exist
+    yet, so `IPostedInterestSource` answers zero (`NoPostedInterest`) and `already_posted` is always 0 until T1-92 replaces it.
+  - The seeded global interest rates are the Swiss 5% (Art. 104 CO) and the ECB reference rates plus 8 points of D.Lgs. 231/2002 from 2013 to the
+    first semester of 2026, ported from the legacy seeder; the last period is open and the rate of the current semester must be confirmed against
+    the notice of the Ministry of Economy and Finance every January and July. A company that adds a rate of a kind replaces all the statutory
+    rows of that kind, so it must enter the whole history it needs. The seeded notice texts (templates) come with T1-92.
+  - A company without any policy gets the Swiss and the Italian standard ones the first time it lists the policies or calculates (as in Laravel);
+    the figures are a starting point. The levels of a policy are replaced on every change, the channels are stored as a comma-separated list and
+    the lists (policies, rates, offices) are not paged, as in Laravel. Deleting answers 204 without a body (Laravel answers 200 with a message);
+    amounts and percentages are numbers, not strings.
+  - The days overdue of the levels must not go down from one level to the next (422 `debt_collection_levels_not_ascending`), as in Laravel. The
+    legacy write permission check (`Gate manage`) is replaced by the write level of the module; the grants `debt_collection.escalate` and the
+    like are not used by these routes.
+  - The jurisdiction of a customer is Swiss for CH and LI, Italian for IT, SM and VA, and follows the country of the company otherwise. The interest
+    arithmetic uses `decimal` with ten decimals per period and one rounding to the cent, half away from zero, instead of `bcmath` strings.
+  - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:
   - The CBI Ri.Ba., LSV+/BDD, Assifact, FatturaPA cession notice and Swiss schedule files are ports of the legacy writers and have not been

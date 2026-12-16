@@ -21,6 +21,7 @@ using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
+using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
@@ -261,6 +262,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCollectionRemittances();
         _ = services.AddCreditScoring();
         _ = services.AddCreditMonitoring();
+        _ = services.AddDebtCollection();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
