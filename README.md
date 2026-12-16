@@ -481,12 +481,27 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   custodians, assignments, project allocations, meter readings, the maintenance summary and the depreciation runs (list, execute, show, post to the
   general ledger, simulate, year-end batch). New tables `eam_asset_components`, `eam_asset_custodians`, `eam_asset_assignments`,
   `eam_project_asset_allocations`, `eam_asset_meter_readings`, `eam_depreciation_runs` (`EnsureCreated`, so an existing database must be recreated).
-  The last 14 routes follow in T1-103. Deviations and unported behaviour:
-  - `maintenance-summary` always returns zero work orders and costs until the maintenance plans and work orders of T1-103 exist.
+  Deviations and unported behaviour:
   - Depreciation runs are executed synchronously in the request (no job queue); the domain events, outbox, audit-ledger entries, notifications and
     cash forecasts of Laravel are not written.
   - `project_id`, `assignee_id` and `department_id` are only checked as UUIDs (the projects and HR modules are not linked).
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes.
+- `asset-management` part 4 of 4 (slice T1-103, 15 endpoints under `/api/v1/eam`, module `assets`, write level for mutating routes): expiring
+  warranty and insurance alerts, the asset register (json, csv, pdf), preventive maintenance plans and work orders. New tables `eam_maintenance_plans`,
+  `eam_maintenance_work_orders`, `eam_work_order_parts`, `eam_maintenance_activities` (`EnsureCreated`, so an existing database must be recreated). The
+  module is now complete. Deviations and unported behaviour:
+  - The `LARGE_MAINTENANCE_APPROVAL` workflow is not started (no order is ever locked), and the domain events and audit-ledger entries are not written.
+    The background job that e-mails the expiring coverages (once per expiry date) is not ported: only the `GET alerts/expiring` list exists.
+  - Issued parts are taken from the bins of the warehouse (quarantine and transit excluded) and refused when the stock is not enough; a product without
+    inventory tracking, or a company without a warehouse, records the part without a movement.
+  - Unlike Laravel: a work order cannot reference the plan of another asset; an asset without capitalization date cannot take an upgrade even while it is
+    under maintenance; the register counts capitalized work orders as improvements of their year instead of opening cost.
+  - The PDF register is the plain tabular rendering of the cross-platform renderer (not the Laravel layout with category groups); the register is computed
+    in memory for all assets of the ledger before paging.
+  - Fixed on the way: the bin listing of a warehouse (`WarehouseLocations.ListAsync`, also used to find the receiving bin) could not be translated by
+    EF and failed on a real database.
+  - Work order completion, plan and part issues take no row locks: two concurrent requests on one order are only protected by the request transaction.
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes and OpenAPI.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables
@@ -2571,4 +2586,19 @@ The 14 routes of the Laravel module `45_LeaseAccounting` are under `/api/v1/leas
 - Policy abilities map to the module access level, except `post`/`postAny` (activate, remeasure, post-periods, postings run), which need an owner, administrator,
   accountant or a member granted `leases.post`.
 - Amounts are limited to 999,999,999,999 per field. New tables only (`EnsureCreated`, so an existing database must be recreated).
+- The unit and HTTP tests are written but were not run.
+
+### Budgeting: versions, approval and lines (T1-111, `budgeting 1/4`)
+
+15 of the 57 routes of the Laravel module `53_Budgeting` are under `/api/v1/budgeting` (module `budgeting`). Split of the other 42: T1-112 reforecast, drivers, grid,
+revision, scenario, transfer, roll forward and audit (14); T1-113 variance, decomposition, compare, actual volumes, dashboard, import template, import, imports,
+executive pack and spend control settings (13); T1-114 spend control availability, check, commitments, checks, rules and overrides (15). Deviations and unported behaviour:
+
+- The projects module is not ported, so `project_id` is only checked as an identifier.
+- There are no row locks: the lock version of a budget version (raised by every change of it or of its lines) and a unique index on the approved budget of a fiscal
+  year refuse concurrent changes with a 409.
+- A spread never gives a period more than what is left of the amount, so a tiny amount cannot leave the last period negative (Laravel could).
+- A null `year_start` on a change is ignored (Laravel failed on the not-null column).
+- `lines_count`, `drivers_count` and `total_amount` are always returned (Laravel left them out when not loaded); the lists use the grid protocol.
+- The audit trail table of the budget control arrives with the slice that writes it. New tables only (`EnsureCreated`, so an existing database must be recreated).
 - The unit and HTTP tests are written but were not run.

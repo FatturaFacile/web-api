@@ -31,7 +31,7 @@ public sealed class WarehouseLocations(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bins.</returns>
     public Task<IReadOnlyList<WarehouseLocation>> ListAsync(Guid warehouseId, int limit, CancellationToken cancellationToken) =>
-        executor.ToListAsync(Query(warehouseId).OrderBy(l => l.Code).Take(limit), cancellationToken);
+        executor.ToListAsync(Query(warehouseId).Take(limit), cancellationToken);
 
     /// <summary>
     /// Finds which of some bins belong to a warehouse.
@@ -52,5 +52,6 @@ public sealed class WarehouseLocations(
         join aisle in aisles.Query() on rack.WarehouseAisleId equals aisle.Id
         join zone in zones.Query() on aisle.WarehouseZoneId equals zone.Id
         where zone.WarehouseId == warehouseId
+        orderby bin.Code // Before the projection: EF cannot order by a member of a constructed record.
         select new WarehouseLocation(bin.Id, bin.Code, zone.Code + "-" + aisle.Code + "-" + rack.Code + "-" + bin.Code, zone.ZoneType);
 }

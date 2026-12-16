@@ -13,8 +13,17 @@ public static class AssetNumbering
     private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private const int SuffixLength = 6;
 
-    /// <summary>Builds a number such as "TRF-20270304-A1B2C3".</summary>
-    /// <param name="prefix">The prefix of the document kind.</param>
+    /// <summary>A prefix and six random characters, such as "MPLAN-A1B2C3".</summary>
+    /// <param name="prefix">The prefix.</param>
+    /// <returns>The number.</returns>
+    public static string Random(string prefix)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
+        return prefix + "-" + RandomNumberGenerator.GetString(Alphabet, SuffixLength);
+    }
+
+    /// <summary>A prefix, the date and six random characters, such as "MWO-20270304-A1B2C3".</summary>
+    /// <param name="prefix">The prefix.</param>
     /// <param name="date">The date.</param>
     /// <returns>The number.</returns>
     public static string Dated(string prefix, DateTime date)
