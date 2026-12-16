@@ -100,7 +100,7 @@ public sealed class InvoiceExchangeRateFreezer(IRepository<Tenant> tenants, ITen
             : throw new BusinessRuleViolationException(
                 MissingCode,
                 $"No {currency}/{accounting} exchange rate on or before {date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}: state the rate or synchronise the exchange rates.",
-                new Dictionary<string, object?>(StringComparer.Ordinal) { ["currency"] = currency, ["accounting_currency"] = accounting, ["date"] = date });
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["currency"] = currency, ["accounting_currency"] = accounting, ["base"] = currency, ["quote"] = accounting, ["date"] = date });
     }
 
     private async Task<string> AccountingCurrencyAsync(CancellationToken cancellationToken)
