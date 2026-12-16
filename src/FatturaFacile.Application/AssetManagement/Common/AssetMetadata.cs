@@ -45,6 +45,28 @@ public static class AssetMetadata
         return node.ToJsonString();
     }
 
+    /// <summary>Reads a text.</summary>
+    /// <param name="json">The stored JSON object, or <see langword="null"/>.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The text, or <see langword="null"/> when the key is missing or is not a text.</returns>
+    public static string? ReadString(string? json, string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return Parse(json)?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+    }
+
+    /// <summary>Removes a key, keeping the other keys.</summary>
+    /// <param name="json">The stored JSON object, or <see langword="null"/>.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The new JSON object.</returns>
+    public static string Remove(string? json, string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        var node = Parse(json) ?? [];
+        _ = node.Remove(key);
+        return node.ToJsonString();
+    }
+
     private static JsonObject? Parse(string? json)
     {
         if (string.IsNullOrWhiteSpace(json))

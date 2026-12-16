@@ -223,6 +223,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - A cost center move under its own descendant is refused (422 `controlling_cost_center_cycle`); Laravel did not check it. `responsible_user_id` and `sales_order_id` are not verified against other tables.
   - The computed snapshot converts documents with their stored exchange rate and adds the current bank balances without currency conversion, as in Laravel; it loads the rows in memory.
   - Unit and HTTP tests are written but have not been run (CI only).
+- `controlling` part 2 of 3 (slice T1-109, 13 endpoints): `GET|POST /api/v1/controlling/allocation-rules`, `PUT|DELETE allocation-rules/{id}`, `GET allocations`,
+  `POST allocations/preview|execute`, `POST allocations/{runId}/reverse` and `GET /api/v1/analytics/margins/summary|explore|matrix|pareto|export`. New tables `cost_allocation_rules` and
+  `cost_allocation_runs` (`EnsureCreated`, so an existing database must be recreated). Execute and reverse need the owner, administrator or accountant role or the grant
+  `controlling.allocations.run`. Deviations and limits:
+  - Nothing writes `bi_sales_margin_facts` yet (the Laravel fact synchronizer and its rebuild command are not ported): the margin reports answer on whatever rows the table holds. A run does
+    spread its overheads over the existing facts of the month.
+  - The `active_budget` and `rolling_forecast` comparisons return an all-zero baseline until the budgets arrive (T1-110), as Laravel does when there is no plan.
+  - Stricter than Laravel: a recipient must exist (cost center or job of the tenant) and cannot be the source center itself; drill values and filters must be well formed.
+  - The margin export is semicolon separated CSV with a byte order mark (Laravel used commas) or XLSX; the headers are in English, as in Laravel.
+  - The reports aggregate the facts of the period in memory, a comparison reads a second period. A concurrent second posting of the same month is stopped by a unique index and
+    a concurrent second reversal by a concurrency token; the loser gets a server error rather than a 422.
+  - Unit and HTTP tests are written but have not been run (CI only).
 - Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
 - Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only (T1-65 and T1-66 added the billing, the runs and the dunning run, see their sections). Subscription billing (T1-66, 3 of 3): usage metrics and products are still not ported; dunning reminders are recorded but not mailed; the indexation notice is not mailed; the portal token entity is minimal (nothing creates links, no OTP, no activity log, 404 for a used link); no row locks; invoices are not credited to the deferred revenue account per line (a reclass entry does it); see the T1-66 section.
 - Down payments (T1-67): the advance invoices and deposit receipts are built on the T1-66 invoice issuer and post the ledger entries `down_payment_*`; no job emits the installments when their trigger (order confirmation, delivery, SAL, commissioning) happens, every installment is emitted by hand; the deposit receipts are numbered on the series `deposit_receipt` and carry no revenue-stamp (bollo) amount other than the flag; the Swiss security-deposit rules are those of the chain jurisdiction only (no Swiss rental-deposit blocked account); the PDF of the receipts is not generated; tests written, not run
@@ -457,12 +469,27 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   custodians, assignments, project allocations, meter readings, the maintenance summary and the depreciation runs (list, execute, show, post to the
   general ledger, simulate, year-end batch). New tables `eam_asset_components`, `eam_asset_custodians`, `eam_asset_assignments`,
   `eam_project_asset_allocations`, `eam_asset_meter_readings`, `eam_depreciation_runs` (`EnsureCreated`, so an existing database must be recreated).
-  The last 14 routes follow in T1-103. Deviations and unported behaviour:
-  - `maintenance-summary` always returns zero work orders and costs until the maintenance plans and work orders of T1-103 exist.
+  Deviations and unported behaviour:
   - Depreciation runs are executed synchronously in the request (no job queue); the domain events, outbox, audit-ledger entries, notifications and
     cash forecasts of Laravel are not written.
   - `project_id`, `assignee_id` and `department_id` are only checked as UUIDs (the projects and HR modules are not linked).
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes.
+- `asset-management` part 4 of 4 (slice T1-103, 15 endpoints under `/api/v1/eam`, module `assets`, write level for mutating routes): expiring
+  warranty and insurance alerts, the asset register (json, csv, pdf), preventive maintenance plans and work orders. New tables `eam_maintenance_plans`,
+  `eam_maintenance_work_orders`, `eam_work_order_parts`, `eam_maintenance_activities` (`EnsureCreated`, so an existing database must be recreated). The
+  module is now complete. Deviations and unported behaviour:
+  - The `LARGE_MAINTENANCE_APPROVAL` workflow is not started (no order is ever locked), and the domain events and audit-ledger entries are not written.
+    The background job that e-mails the expiring coverages (once per expiry date) is not ported: only the `GET alerts/expiring` list exists.
+  - Issued parts are taken from the bins of the warehouse (quarantine and transit excluded) and refused when the stock is not enough; a product without
+    inventory tracking, or a company without a warehouse, records the part without a movement.
+  - Unlike Laravel: a work order cannot reference the plan of another asset; an asset without capitalization date cannot take an upgrade even while it is
+    under maintenance; the register counts capitalized work orders as improvements of their year instead of opening cost.
+  - The PDF register is the plain tabular rendering of the cross-platform renderer (not the Laravel layout with category groups); the register is computed
+    in memory for all assets of the ledger before paging.
+  - Fixed on the way: the bin listing of a warehouse (`WarehouseLocations.ListAsync`, also used to find the receiving bin) could not be translated by
+    EF and failed on a real database.
+  - Work order completion, plan and part issues take no row locks: two concurrent requests on one order are only protected by the request transaction.
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes and OpenAPI.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables

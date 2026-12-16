@@ -6,6 +6,8 @@ using FatturaFacile.Application.AssetManagement.Assets;
 using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Custody;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
+using FatturaFacile.Application.AssetManagement.Maintenance;
+using FatturaFacile.Application.AssetManagement.Register;
 using FatturaFacile.Application.AssetManagement.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,6 +31,14 @@ public static class AssetManagementRegistration
         _ = services.AddScoped<LifecycleReferenceLookups>();
         _ = services.AddScoped<AssetCustodyKeeper>();
         _ = services.AddScoped<DepreciationEngine>();
+        _ = services.AddScoped<AssetMeterLookup>();
+        _ = services.AddScoped<MaintenancePlanWriter>();
+        _ = services.AddScoped<MaintenanceAssetStopper>();
+        _ = services.AddScoped<WorkOrderOpener>();
+        _ = services.AddScoped<SparePartStockIssuer>();
+        _ = services.AddScoped<AssetRegisterHistoryReader>();
+        _ = services.AddScoped<AssetRegisterBuilder>();
+        _ = services.AddScoped<AssetRegisterPdfWriter>();
         return services;
     }
 }
