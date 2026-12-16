@@ -1,0 +1,24 @@
+// <copyright file="ControllingRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Controlling.Common;
+using FatturaFacile.Application.Controlling.Kpis;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.Controlling;
+
+/// <summary>Registers the services of the controlling module.</summary>
+public static class ControllingRegistration
+{
+    /// <summary>Adds the controlling services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same collection, for chaining.</returns>
+    public static IServiceCollection AddControlling(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<ControllingLookups>();
+        _ = services.AddScoped<SnapshotComputer>();
+        return services;
+    }
+}
