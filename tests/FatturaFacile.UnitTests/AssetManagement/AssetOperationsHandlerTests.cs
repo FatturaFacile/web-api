@@ -274,11 +274,11 @@ public sealed class AssetOperationsHandlerTests
     }
 
     [Fact]
-    public async Task MaintenanceSummary_IsEmpty_UntilWorkOrdersExist()
+    public async Task MaintenanceSummary_IsEmpty_WithoutWorkOrders()
     {
         var rig = new Rig();
         var asset = rig.AddAsset();
-        var handler = new GetMaintenanceSummaryQueryHandler(rig.Assets);
+        var handler = new GetMaintenanceSummaryQueryHandler(rig.Assets, new InMemoryRepository<MaintenanceWorkOrder>());
 
         var summary = await handler.Handle(new GetMaintenanceSummaryQuery(asset.Id), CancellationToken.None);
 

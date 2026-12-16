@@ -195,6 +195,71 @@ public static class AssetManagementErrors
             $"The reading of meter [{meterCode}] cannot be lower than the previous one ({latest}).",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["meter"] = meterCode, ["latest"] = latest });
 
+    /// <summary>The maintenance plan does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException MaintenancePlanNotFound() =>
+        new("asset_management_maintenance_plan_not_found", "The maintenance plan was not found.", parameters: null);
+
+    /// <summary>The work order does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException WorkOrderNotFound() =>
+        new("asset_management_work_order_not_found", "The work order was not found.", parameters: null);
+
+    /// <summary>The plan is inactive or has no asset.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PlanCannotOpenWorkOrder() =>
+        new("asset_management_plan_cannot_open_work_order", "plan", "Only an active plan of a specific asset can open a work order.");
+
+    /// <summary>The plan has an open work order already.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PlanHasOpenWorkOrder(string number) =>
+        new("asset_management_plan_has_open_work_order", "plan", $"Plan [{number}] already has an open work order.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number });
+
+    /// <summary>No work order for a disposed asset.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MaintenanceAssetClosed(string number) =>
+        new("asset_management_maintenance_asset_closed", "asset_id", $"Cannot create a maintenance work order for disposed asset [{number}].", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number });
+
+    /// <summary>Only a scheduled work order can be started.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WorkOrderNotStartable(string number, string status) =>
+        new("asset_management_work_order_not_startable", "status", $"Work order [{number}] cannot be started (status: {status}).", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number, ["status"] = status });
+
+    /// <summary>The work order takes no more parts.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WorkOrderRefusesParts(string number, string status) =>
+        new("asset_management_work_order_refuses_parts", "status", $"Parts cannot be issued to work order [{number}] (status: {status}).", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number, ["status"] = status });
+
+    /// <summary>The work order is completed or cancelled already.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WorkOrderClosed(string number, string status) =>
+        new("asset_management_work_order_closed", "status", $"Work order [{number}] is already {status}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number, ["status"] = status });
+
+    /// <summary>An approval locks the work order.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WorkOrderLocked(string number) =>
+        new("asset_management_work_order_locked", "status", $"Work order [{number}] is locked awaiting workflow approval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number });
+
+    /// <summary>A work order with issued parts cannot be cancelled.</summary>
+    /// <param name="number">The number or code.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WorkOrderHasParts(string number) =>
+        new("asset_management_work_order_has_parts", "status", $"Work order [{number}] has issued spare parts: complete it instead.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number });
+
+    /// <summary>Only a capitalized asset takes an upgrade.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MaintenanceNotCapitalizable() =>
+        new("asset_management_maintenance_not_capitalizable", "capitalize_as_upgrade", "Only the maintenance of a capitalized asset can be capitalized as an improvement.");
+
     /// <summary>The depreciation run does not exist.</summary>
     /// <returns>The error.</returns>
     public static EntityNotFoundException DepreciationRunNotFound() =>

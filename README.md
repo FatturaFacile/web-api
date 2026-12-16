@@ -469,12 +469,27 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   custodians, assignments, project allocations, meter readings, the maintenance summary and the depreciation runs (list, execute, show, post to the
   general ledger, simulate, year-end batch). New tables `eam_asset_components`, `eam_asset_custodians`, `eam_asset_assignments`,
   `eam_project_asset_allocations`, `eam_asset_meter_readings`, `eam_depreciation_runs` (`EnsureCreated`, so an existing database must be recreated).
-  The last 14 routes follow in T1-103. Deviations and unported behaviour:
-  - `maintenance-summary` always returns zero work orders and costs until the maintenance plans and work orders of T1-103 exist.
+  Deviations and unported behaviour:
   - Depreciation runs are executed synchronously in the request (no job queue); the domain events, outbox, audit-ledger entries, notifications and
     cash forecasts of Laravel are not written.
   - `project_id`, `assignee_id` and `department_id` are only checked as UUIDs (the projects and HR modules are not linked).
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes.
+- `asset-management` part 4 of 4 (slice T1-103, 15 endpoints under `/api/v1/eam`, module `assets`, write level for mutating routes): expiring
+  warranty and insurance alerts, the asset register (json, csv, pdf), preventive maintenance plans and work orders. New tables `eam_maintenance_plans`,
+  `eam_maintenance_work_orders`, `eam_work_order_parts`, `eam_maintenance_activities` (`EnsureCreated`, so an existing database must be recreated). The
+  module is now complete. Deviations and unported behaviour:
+  - The `LARGE_MAINTENANCE_APPROVAL` workflow is not started (no order is ever locked), and the domain events and audit-ledger entries are not written.
+    The background job that e-mails the expiring coverages (once per expiry date) is not ported: only the `GET alerts/expiring` list exists.
+  - Issued parts are taken from the bins of the warehouse (quarantine and transit excluded) and refused when the stock is not enough; a product without
+    inventory tracking, or a company without a warehouse, records the part without a movement.
+  - Unlike Laravel: a work order cannot reference the plan of another asset; an asset without capitalization date cannot take an upgrade even while it is
+    under maintenance; the register counts capitalized work orders as improvements of their year instead of opening cost.
+  - The PDF register is the plain tabular rendering of the cross-platform renderer (not the Laravel layout with category groups); the register is computed
+    in memory for all assets of the ledger before paging.
+  - Fixed on the way: the bin listing of a warehouse (`WarehouseLocations.ListAsync`, also used to find the receiving bin) could not be translated by
+    EF and failed on a real database.
+  - Work order completion, plan and part issues take no row locks: two concurrent requests on one order are only protected by the request transaction.
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes and OpenAPI.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables

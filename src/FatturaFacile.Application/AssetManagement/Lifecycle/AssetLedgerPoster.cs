@@ -46,6 +46,9 @@ public sealed class AssetLedgerPoster(
     /// <summary>The source type of a depreciation schedule.</summary>
     public const string DepreciationSource = "eam_depreciation_schedule";
 
+    /// <summary>The journal source of a capitalized maintenance work order.</summary>
+    public const string WorkOrderSource = "eam_maintenance_work_order";
+
     private const string FixedAssets = "Fixed assets";
     private const string AccumulatedDepreciationName = "Accumulated depreciation";
     private const string ImpairmentName = "Asset impairment losses";
@@ -134,6 +137,18 @@ public sealed class AssetLedgerPoster(
         ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(asset);
         return PostDepreciationCoreAsync(schedule, asset, cancellationToken);
+    }
+
+    /// <summary>Posts the capitalized cost of a maintenance work order: the asset against the acquisition clearing account.</summary>
+    /// <param name="order">The completed work order.</param>
+    /// <param name="asset">The asset.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The entry, or <see langword="null"/> when there is nothing to post.</returns>
+    public Task<Guid?> PostWorkOrderImprovementAsync(MaintenanceWorkOrder order, ManagedAsset asset, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(asset);
+        return PostWorkOrderImprovementCoreAsync(order, asset, cancellationToken);
     }
 
     private static string Describe(string verb, string number) => $"{verb} ({number})";
@@ -358,6 +373,29 @@ public sealed class AssetLedgerPoster(
             [Line(assetAccount, amount, 0m, Describe("Dr fixed asset", asset.AssetNumber)), Line(clearing, 0m, amount, Describe("Cr acquisition clearing", improvement.ImprovementNumber))],
             cancellationToken).ConfigureAwait(false);
         improvement.JournalEntryId = id;
+        return id;
+    }
+
+    private async Task<Guid?> PostWorkOrderImprovementCoreAsync(MaintenanceWorkOrder order, ManagedAsset asset, CancellationToken cancellationToken)
+    {
+        var amount = AssetFormat.Round2(order.TotalCost);
+        if (amount <= 0m || order.JournalEntryId is not null)
+        {
+            return null;
+        }
+
+        var category = await CategoryAsync(asset, cancellationToken).ConfigureAwait(false);
+        var assetAccount = await AccountAsync(category.GlAssetAccountCode, FixedAssets, LedgerAccountTypes.Asset, NormalBalances.Debit, cancellationToken).ConfigureAwait(false);
+        var clearing = await AccountAsync(category.GlClearingAccountCode, ClearingName, LedgerAccountTypes.Liability, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+        var id = await PostAsync(
+            (WorkOrderSource, order.Id),
+            DateOnly.FromDateTime(order.CompletedAt ?? clock.UtcNow),
+            "EAM-UPG",
+            $"Capitalized improvement {order.WorkOrderNumber}: {asset.AssetNumber}",
+            order.WorkOrderNumber,
+            [Line(assetAccount, amount, 0m, Describe("Dr fixed asset", asset.AssetNumber)), Line(clearing, 0m, amount, Describe("Cr acquisition clearing", order.WorkOrderNumber))],
+            cancellationToken).ConfigureAwait(false);
+        order.JournalEntryId = id;
         return id;
     }
 

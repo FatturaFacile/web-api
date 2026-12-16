@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.AssetManagement.Alerts;
 using FatturaFacile.Application.AssetManagement.Allocations;
 using FatturaFacile.Application.AssetManagement.Assets;
 using FatturaFacile.Application.AssetManagement.Assignments;
@@ -16,6 +17,7 @@ using FatturaFacile.Application.AssetManagement.Depreciation;
 using FatturaFacile.Application.AssetManagement.FiscalRates;
 using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
+using FatturaFacile.Application.AssetManagement.Maintenance;
 using FatturaFacile.Application.AssetManagement.Meters;
 using FatturaFacile.Application.AssetManagement.Runs;
 using FatturaFacile.Domain.AssetManagement;
@@ -119,5 +121,31 @@ public sealed class AssetManagementMappingProfile : Profile
             .ForMember(d => d.GainLossAmount, o => o.MapFrom(s => AssetFormat.Money(s.GainLossAmount)))
             .ForMember(d => d.FiscalCarryingAmountAtDisposal, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.FiscalCarryingAmountAtDisposal)))
             .ForMember(d => d.FiscalGainLossAmount, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.FiscalGainLossAmount)));
+        _ = CreateMap<MaintenancePlan, MaintenancePlanDto>()
+            .ForMember(d => d.FrequencyDays, o => o.MapFrom(s => (int?)s.FrequencyDays))
+            .ForMember(d => d.LeadTimeDays, o => o.MapFrom(s => (int?)s.LeadTimeDays))
+            .ForMember(d => d.MeterIntervalUnits, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.MeterIntervalUnits)))
+            .ForMember(d => d.LastMeterReading, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.LastMeterReading)))
+            .ForMember(d => d.NextDueMeter, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.NextDueMeter)))
+            .ForMember(d => d.EstimatedDurationHours, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.EstimatedDurationHours)))
+            .ForMember(d => d.EstimatedCost, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.EstimatedCost)))
+            .ForMember(d => d.Checklist, o => o.MapFrom(s => AssetFormat.Json(s.ChecklistJson)));
+        _ = CreateMap<MaintenanceWorkOrder, MaintenanceWorkOrderDto>()
+            .ForMember(d => d.DowntimeHours, o => o.MapFrom(s => AssetFormat.Money(s.DowntimeHours)))
+            .ForMember(d => d.EstimatedCost, o => o.MapFrom(s => AssetFormat.Money(s.EstimatedCost)))
+            .ForMember(d => d.LaborCost, o => o.MapFrom(s => AssetFormat.Money(s.LaborCost)))
+            .ForMember(d => d.PartsCost, o => o.MapFrom(s => AssetFormat.Money(s.PartsCost)))
+            .ForMember(d => d.ExternalServiceCost, o => o.MapFrom(s => AssetFormat.Money(s.ExternalServiceCost)))
+            .ForMember(d => d.TotalCost, o => o.MapFrom(s => AssetFormat.Money(s.TotalCost)))
+            .ForMember(d => d.MeterReadingAtCompletion, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.MeterReadingAtCompletion)));
+        _ = CreateMap<MaintenanceWorkOrder, MaintenanceWorkOrderDetailDto>()
+            .IncludeBase<MaintenanceWorkOrder, MaintenanceWorkOrderDto>()
+            .ForMember(d => d.Parts, o => o.Ignore());
+        _ = CreateMap<WorkOrderPart, WorkOrderPartDto>()
+            .ForMember(d => d.Quantity, o => o.MapFrom(s => AssetFormat.Rate(s.Quantity, 4)))
+            .ForMember(d => d.UnitCost, o => o.MapFrom(s => AssetFormat.Rate(s.UnitCost, 4)))
+            .ForMember(d => d.TotalCost, o => o.MapFrom(s => AssetFormat.Money(s.TotalCost)));
+        _ = CreateMap<ManagedAsset, ExpiringCoverageDto>()
+            .ForMember(d => d.AssetId, o => o.MapFrom(s => s.Id));
     }
 }
