@@ -39,6 +39,24 @@ public static class AssetLookups
         "transition_5_0",
     ];
 
+    /// <summary>Gets the depreciation methods a capitalization can choose.</summary>
+    public static IReadOnlyList<string> CapitalizationMethods { get; } = DepreciationMethods;
+
+    /// <summary>Gets the depreciation methods a book can use.</summary>
+    public static IReadOnlyList<string> BookMethods { get; } = [.. DepreciationMethods, "immediate_expensing"];
+
+    /// <summary>Gets the fiscal regimes of a book.</summary>
+    public static IReadOnlyList<string> FiscalRegimes { get; } = ["civil_linear", "ch_afc_degressive", "ch_afc_linear", "ch_afc_immediate", "it_dm_1988"];
+
+    /// <summary>Gets the kinds of disposal.</summary>
+    public static IReadOnlyList<string> DisposalTypes { get; } = ["sale", "scrap", "retirement", "donation", "theft_loss"];
+
+    /// <summary>Gets the kinds of valuation a user can record.</summary>
+    public static IReadOnlyList<string> ValuationTypes { get; } = ["revaluation", "impairment"];
+
+    /// <summary>Gets the period types of a depreciation schedule.</summary>
+    public static IReadOnlyList<string> PeriodTypes { get; } = ["monthly", "quarterly", "yearly"];
+
     /// <summary>Gets the purchase documents an asset can be registered from.</summary>
     public static IReadOnlyList<string> AcquisitionSources { get; } = [AssetSourceTypes.PassiveInvoiceLine, AssetSourceTypes.PurchaseOrderItem];
 }

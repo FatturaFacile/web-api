@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.AssetManagement.Assets;
+using FatturaFacile.Application.AssetManagement.Books;
+using FatturaFacile.Application.AssetManagement.Lifecycle;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.AssetManagement;
@@ -19,6 +21,10 @@ public static class AssetManagementRegistration
         _ = services.AddScoped<AssetReferenceLookups>();
         _ = services.AddScoped<AssetSourceReader>();
         _ = services.AddScoped<AssetTagBuilder>();
+        _ = services.AddScoped<AssetBookKeeper>();
+        _ = services.AddScoped<AssetLedgerPoster>();
+        _ = services.AddScoped<AssetCapitalizer>();
+        _ = services.AddScoped<LifecycleReferenceLookups>();
         return services;
     }
 }

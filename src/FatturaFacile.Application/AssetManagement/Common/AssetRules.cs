@@ -54,6 +54,23 @@ public static partial class AssetRules
         ContractRules.Amount(failures, field, value, Presence.Optional, min, max, minExclusive);
     }
 
+    /// <summary>Checks a decimal field that must be sent, with a number of decimal places and a range.</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="decimals">The most decimal places.</param>
+    /// <param name="min">The lowest value.</param>
+    /// <param name="max">The highest value.</param>
+    /// <param name="minExclusive">Whether the lowest value itself is refused.</param>
+    public static void RequiredDecimalPlaces(ICollection<ValidationFailure> failures, string field, Optional<decimal?> value, int decimals, decimal min, decimal max, bool minExclusive = false)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        if (ContractRules.Filled(failures, field, value, Presence.Required))
+        {
+            DecimalPlaces(failures, field, value, decimals, min, max, minExclusive);
+        }
+    }
+
     /// <summary>Checks an optional text that must have an exact length.</summary>
     /// <param name="failures">The failures.</param>
     /// <param name="field">The field name.</param>

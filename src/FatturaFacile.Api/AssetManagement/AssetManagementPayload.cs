@@ -5,8 +5,10 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.AssetManagement.Assets;
+using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Categories;
 using FatturaFacile.Application.AssetManagement.Classes;
+using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
 using FluentValidation;
 
@@ -229,6 +231,216 @@ public static class AssetManagementPayload
             InsuredValue = reader.ReadDecimal(body, "insured_value"),
             InsuranceExpiryDate = reader.ReadDateOnly(body, "insurance_expiry_date"),
             Specifications = reader.ReadObject(body, "specifications"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the capitalization of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CapitalizeAssetCommand> CapitalizeAsync(Guid id, JsonElement body, IValidator<CapitalizeAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CapitalizeAssetCommand
+        {
+            Id = id,
+            CapitalizedCost = reader.ReadDecimal(body, "capitalized_cost"),
+            SalvageValue = reader.ReadDecimal(body, "salvage_value"),
+            CapitalizationDate = reader.ReadDateOnly(body, "capitalization_date"),
+            InServiceDate = reader.ReadDateOnly(body, "in_service_date"),
+            DepreciationStartDate = reader.ReadDateOnly(body, "depreciation_start_date"),
+            DepreciationMethod = reader.ReadString(body, "depreciation_method"),
+            ProRataConvention = reader.ReadString(body, "pro_rata_convention"),
+            UsefulLifeYears = reader.ReadInt(body, "useful_life_years"),
+            AutoPostToGl = reader.ReadBoolean(body, "auto_post_to_gl"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the commissioning of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CommissionAssetCommand> CommissionAsync(Guid id, JsonElement body, IValidator<CommissionAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CommissionAssetCommand { Id = id, CommissioningDate = reader.ReadDateOnly(body, "commissioning_date") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the transfer of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<TransferAssetCommand> TransferAsync(Guid id, JsonElement body, IValidator<TransferAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new TransferAssetCommand
+        {
+            Id = id,
+            ToLocationId = reader.ReadGuid(body, "to_location_id"),
+            ToCustodianId = reader.ReadGuid(body, "to_custodian_id"),
+            ToProjectId = reader.ReadGuid(body, "to_project_id"),
+            ToCostCenterId = reader.ReadGuid(body, "to_cost_center_id"),
+            TransferDate = reader.ReadDateOnly(body, "transfer_date"),
+            Reason = reader.ReadString(body, "reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the improvement of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ImproveAssetCommand> ImproveAsync(Guid id, JsonElement body, IValidator<ImproveAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ImproveAssetCommand
+        {
+            Id = id,
+            Amount = reader.ReadDecimal(body, "amount"),
+            Description = reader.ReadString(body, "description"),
+            ImprovementDate = reader.ReadDateOnly(body, "improvement_date"),
+            SupplierId = reader.ReadGuid(body, "supplier_id"),
+            PurchaseInvoiceId = reader.ReadGuid(body, "purchase_invoice_id"),
+            PurchaseInvoiceNumber = reader.ReadString(body, "purchase_invoice_number"),
+            ExtendsUsefulLifeMonths = reader.ReadInt(body, "extends_useful_life_months"),
+            AffectsTaxBook = reader.ReadBoolean(body, "affects_tax_book"),
+            AutoPostToGl = reader.ReadBoolean(body, "auto_post_to_gl"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the valuation of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ValuateAssetCommand> ValuateAsync(Guid id, JsonElement body, IValidator<ValuateAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ValuateAssetCommand
+        {
+            Id = id,
+            ValuationType = reader.ReadString(body, "valuation_type"),
+            FairValue = reader.ReadDecimal(body, "fair_value"),
+            ValueInUse = reader.ReadDecimal(body, "value_in_use"),
+            ValuationDate = reader.ReadDateOnly(body, "valuation_date"),
+            AppraiserName = reader.ReadString(body, "appraiser_name"),
+            Reason = reader.ReadString(body, "reason"),
+            AutoPostToGl = reader.ReadBoolean(body, "auto_post_to_gl"),
+            ApplyToTaxBook = reader.ReadBoolean(body, "apply_to_tax_book"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the reversal of the impairment of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ReverseImpairmentCommand> ReverseImpairmentAsync(Guid id, JsonElement body, IValidator<ReverseImpairmentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ReverseImpairmentCommand
+        {
+            Id = id,
+            RecoverableAmount = reader.ReadDecimal(body, "recoverable_amount"),
+            Reason = reader.ReadString(body, "reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the disposal of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<DisposeAssetCommand> DisposeAsync(Guid id, JsonElement body, IValidator<DisposeAssetCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new DisposeAssetCommand
+        {
+            Id = id,
+            DisposalType = reader.ReadString(body, "disposal_type"),
+            DisposedPercentage = reader.ReadDecimal(body, "disposed_percentage"),
+            ProceedsAmount = reader.ReadDecimal(body, "proceeds_amount"),
+            DisposalCosts = reader.ReadDecimal(body, "disposal_costs"),
+            DisposalDate = reader.ReadDateOnly(body, "disposal_date"),
+            BuyerContactId = reader.ReadGuid(body, "buyer_contact_id"),
+            SalesInvoiceId = reader.ReadGuid(body, "sales_invoice_id"),
+            DisposalDocumentNumber = reader.ReadString(body, "disposal_document_number"),
+            FiscalGainSpreadYears = reader.ReadInt(body, "fiscal_gain_spread_years"),
+            Reason = reader.ReadString(body, "reason"),
+            AutoPostToGl = reader.ReadBoolean(body, "auto_post_to_gl"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the preview of the disposal of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated query.</returns>
+    public static Task<PreviewDisposalQuery> PreviewDisposalAsync(Guid id, JsonElement body, IValidator<PreviewDisposalQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new PreviewDisposalQuery
+        {
+            Id = id,
+            DisposalType = reader.ReadString(body, "disposal_type"),
+            DisposedPercentage = reader.ReadDecimal(body, "disposed_percentage"),
+            ProceedsAmount = reader.ReadDecimal(body, "proceeds_amount"),
+            DisposalCosts = reader.ReadDecimal(body, "disposal_costs"),
+            DisposalDate = reader.ReadDateOnly(body, "disposal_date"),
+            BuyerContactId = reader.ReadGuid(body, "buyer_contact_id"),
+            SalesInvoiceId = reader.ReadGuid(body, "sales_invoice_id"),
+            DisposalDocumentNumber = reader.ReadString(body, "disposal_document_number"),
+            FiscalGainSpreadYears = reader.ReadInt(body, "fiscal_gain_spread_years"),
+            Reason = reader.ReadString(body, "reason"),
+            AutoPostToGl = reader.ReadBoolean(body, "auto_post_to_gl"),
+        };
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the configuration of a parallel book of an asset.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="ledgerType">The ledger type of the route.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ConfigureAssetBookCommand> ConfigureBookAsync(Guid id, string ledgerType, JsonElement body, IValidator<ConfigureAssetBookCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfigureAssetBookCommand
+        {
+            Id = id,
+            LedgerType = ledgerType,
+            FiscalRegime = reader.ReadString(body, "fiscal_regime"),
+            FiscalRateId = reader.ReadGuid(body, "fiscal_rate_id"),
+            DepreciationMethod = reader.ReadString(body, "depreciation_method"),
+            RatePercent = reader.ReadDecimal(body, "rate_percent"),
+            UsefulLifeMonths = reader.ReadInt(body, "useful_life_months"),
+            DecliningBalanceFactor = reader.ReadDecimal(body, "declining_balance_factor"),
+            ProRataConvention = reader.ReadString(body, "pro_rata_convention"),
+            SwitchToStraightLine = reader.ReadBoolean(body, "switch_to_straight_line"),
+            ImmediateExpensing = reader.ReadBoolean(body, "immediate_expensing"),
+            FirstYearHalfRate = reader.ReadBoolean(body, "first_year_half_rate"),
+            ProMemoriaValue = reader.ReadDecimal(body, "pro_memoria_value"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

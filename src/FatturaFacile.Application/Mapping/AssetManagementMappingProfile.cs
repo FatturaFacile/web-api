@@ -4,10 +4,13 @@
 
 using AutoMapper;
 using FatturaFacile.Application.AssetManagement.Assets;
+using FatturaFacile.Application.AssetManagement.Books;
 using FatturaFacile.Application.AssetManagement.Categories;
 using FatturaFacile.Application.AssetManagement.Classes;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Depreciation;
 using FatturaFacile.Application.AssetManagement.FiscalRates;
+using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Application.AssetManagement.Locations;
 using FatturaFacile.Domain.AssetManagement;
 
@@ -53,5 +56,46 @@ public sealed class AssetManagementMappingProfile : Profile
             .ForMember(d => d.IncentiveExtraDeductionBase, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.IncentiveExtraDeductionBase)))
             .ForMember(d => d.InsuredValue, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.InsuredValue)))
             .ForMember(d => d.Specifications, o => o.MapFrom(s => AssetFormat.Json(s.SpecificationsJson)));
+        _ = CreateMap<AssetBook, AssetBookDto>()
+            .ForMember(d => d.UsefulLifeMonths, o => o.MapFrom(s => (int?)s.UsefulLifeMonths))
+            .ForMember(d => d.RatePercent, o => o.MapFrom(s => AssetFormat.OptionalRate(s.RatePercent, 4)))
+            .ForMember(d => d.DecliningBalanceFactor, o => o.MapFrom(s => AssetFormat.OptionalRate(s.DecliningBalanceFactor, 4)))
+            .ForMember(d => d.Cost, o => o.MapFrom(s => AssetFormat.Money(s.Cost)))
+            .ForMember(d => d.SalvageValue, o => o.MapFrom(s => AssetFormat.Money(s.SalvageValue)))
+            .ForMember(d => d.DepreciableBase, o => o.MapFrom(s => AssetFormat.Money(s.DepreciableBase)))
+            .ForMember(d => d.AccumulatedDepreciation, o => o.MapFrom(s => AssetFormat.Money(s.AccumulatedDepreciation)))
+            .ForMember(d => d.NetBookValue, o => o.MapFrom(s => AssetFormat.Money(s.NetBookValue)))
+            .ForMember(d => d.TotalExpectedUnits, o => o.MapFrom(s => AssetFormat.Money(s.TotalExpectedUnits)))
+            .ForMember(d => d.ConsumedUnits, o => o.MapFrom(s => AssetFormat.Money(s.ConsumedUnits)))
+            .ForMember(d => d.ProMemoriaValue, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.ProMemoriaValue)))
+            .ForMember(d => d.ImpairmentLossTotal, o => o.MapFrom(s => AssetFormat.Money(s.ImpairmentLossTotal)));
+        _ = CreateMap<DepreciationSchedule, DepreciationScheduleDto>()
+            .ForMember(d => d.OpeningBookValue, o => o.MapFrom(s => AssetFormat.Money(s.OpeningBookValue)))
+            .ForMember(d => d.DepreciationAmount, o => o.MapFrom(s => AssetFormat.Money(s.DepreciationAmount)))
+            .ForMember(d => d.ClosingBookValue, o => o.MapFrom(s => AssetFormat.Money(s.ClosingBookValue)))
+            .ForMember(d => d.AccumulatedDepreciation, o => o.MapFrom(s => AssetFormat.Money(s.AccumulatedDepreciation)))
+            .ForMember(d => d.UnitsProduced, o => o.MapFrom(s => AssetFormat.Money(s.UnitsProduced)));
+        _ = CreateMap<AssetTransfer, AssetTransferDto>();
+        _ = CreateMap<AssetValuation, AssetValuationDto>()
+            .ForMember(d => d.CarryingAmountBefore, o => o.MapFrom(s => AssetFormat.Money(s.CarryingAmountBefore)))
+            .ForMember(d => d.FairValue, o => o.MapFrom(s => AssetFormat.Money(s.FairValue)))
+            .ForMember(d => d.ValueInUse, o => o.MapFrom(s => AssetFormat.Money(s.ValueInUse)))
+            .ForMember(d => d.RecoverableAmount, o => o.MapFrom(s => AssetFormat.Money(s.RecoverableAmount)))
+            .ForMember(d => d.AdjustmentAmount, o => o.MapFrom(s => AssetFormat.Money(s.AdjustmentAmount)))
+            .ForMember(d => d.RevaluationReserveDelta, o => o.MapFrom(s => AssetFormat.Money(s.RevaluationReserveDelta)))
+            .ForMember(d => d.ImpairmentLossAmount, o => o.MapFrom(s => AssetFormat.Money(s.ImpairmentLossAmount)))
+            .ForMember(d => d.CarryingAmountAfter, o => o.MapFrom(s => AssetFormat.Money(s.CarryingAmountAfter)));
+        _ = CreateMap<AssetImprovement, AssetImprovementDto>()
+            .ForMember(d => d.Amount, o => o.MapFrom(s => AssetFormat.Money(s.Amount)));
+        _ = CreateMap<AssetDisposal, AssetDisposalDto>()
+            .ForMember(d => d.DisposedPercentage, o => o.MapFrom(s => AssetFormat.Rate(s.DisposedPercentage, 4)))
+            .ForMember(d => d.AssetCostAtDisposal, o => o.MapFrom(s => AssetFormat.Money(s.AssetCostAtDisposal)))
+            .ForMember(d => d.AccumulatedDepreciationAtDisposal, o => o.MapFrom(s => AssetFormat.Money(s.AccumulatedDepreciationAtDisposal)))
+            .ForMember(d => d.CarryingAmountAtDisposal, o => o.MapFrom(s => AssetFormat.Money(s.CarryingAmountAtDisposal)))
+            .ForMember(d => d.ProceedsAmount, o => o.MapFrom(s => AssetFormat.Money(s.ProceedsAmount)))
+            .ForMember(d => d.DisposalCosts, o => o.MapFrom(s => AssetFormat.Money(s.DisposalCosts)))
+            .ForMember(d => d.GainLossAmount, o => o.MapFrom(s => AssetFormat.Money(s.GainLossAmount)))
+            .ForMember(d => d.FiscalCarryingAmountAtDisposal, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.FiscalCarryingAmountAtDisposal)))
+            .ForMember(d => d.FiscalGainLossAmount, o => o.MapFrom(s => AssetFormat.OptionalMoney(s.FiscalGainLossAmount)));
     }
 }

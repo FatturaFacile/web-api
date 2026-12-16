@@ -6,6 +6,7 @@ using System.Globalization;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.AssetManagement.Lifecycle;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -15,11 +16,14 @@ namespace FatturaFacile.Application.AssetManagement.Assets;
 
 /// <summary>
 /// Handles <see cref="AcquireAssetCommand"/> (Laravel "FixedAssetController::acquire" and
-/// "AssetLifecycleService::registerFromPurchaseDocument"): registers the asset with the cost of the line, nothing is posted.
+/// "AssetLifecycleService::registerFromPurchaseDocument"): registers the asset with the cost of the line. With "capitalize" the asset is
+/// capitalized in the same transaction (books opened and the capitalization posted unless "auto_post_to_gl" is false); otherwise nothing is
+/// posted.
 /// </summary>
 /// <param name="assets">The assets.</param>
 /// <param name="categories">The categories.</param>
 /// <param name="source">The purchase document reader.</param>
+/// <param name="capitalizer">The capitalizer.</param>
 /// <param name="tenantRecords">The tenants.</param>
 /// <param name="tenants">The active tenant.</param>
 /// <param name="executor">The query executor.</param>
@@ -30,6 +34,7 @@ public sealed class AcquireAssetCommandHandler(
     IRepository<ManagedAsset> assets,
     IRepository<AssetCategory> categories,
     AssetSourceReader source,
+    AssetCapitalizer capitalizer,
     IRepository<Tenant> tenantRecords,
     ITenantProvider tenants,
     IQueryExecutor executor,
@@ -52,11 +57,6 @@ public sealed class AcquireAssetCommandHandler(
 
     private async Task<ManagedAssetDto> HandleCoreAsync(AcquireAssetCommand request, CancellationToken cancellationToken)
     {
-        if (request.Capitalize.Value == true)
-        {
-            throw AssetManagementErrors.CapitalizeNotAvailable();
-        }
-
         var category = await categories.GetByIdAsync(request.CategoryId.Value!.Value, cancellationToken).ConfigureAwait(false) ?? throw AssetManagementErrors.CategoryNotFound();
         var sourceType = request.SourceType.Value!;
         var sourceId = request.SourceId.Value!.Value;
@@ -66,6 +66,21 @@ public sealed class AcquireAssetCommandHandler(
         var asset = new ManagedAsset();
         await FillAsync(asset, request, category, origin, cancellationToken).ConfigureAwait(false);
         await assets.AddAsync(asset, cancellationToken).ConfigureAwait(false);
+        if (request.Capitalize.Value == true)
+        {
+            var capitalization = new CapitalizationRequest(
+                AssetFormat.Round2(origin.Cost),
+                asset.SalvageValue,
+                request.CapitalizationDate.Value ?? origin.Date,
+                request.InServiceDate.Value,
+                DepreciationStartDate: null,
+                ProRataConvention: null,
+                DepreciationMethod: null,
+                UsefulLifeYears: null,
+                request.AutoPostToGl.Value ?? true);
+            await capitalizer.CapitalizeAsync(asset, capitalization, cancellationToken).ConfigureAwait(false);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<ManagedAssetDto>(asset);
     }

@@ -89,7 +89,6 @@ public sealed class AssetManagementRulesTests
         Assert.Equal("AST-1", AssetManagementErrors.SourceAlreadyRegistered("AST-1").Parameters["number"]);
         Assert.Equal("salvage_value", AssetManagementErrors.SalvageExceedsCost().Field);
         Assert.Equal("AST-2", AssetManagementErrors.AssetLocked("AST-2").Parameters["number"]);
-        Assert.Equal("capitalize", AssetManagementErrors.CapitalizeNotAvailable().Field);
     }
 
     [Fact]

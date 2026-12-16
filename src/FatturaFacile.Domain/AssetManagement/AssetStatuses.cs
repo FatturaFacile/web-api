@@ -30,4 +30,22 @@ public static class AssetStatuses
 
     /// <summary>The asset is closed.</summary>
     public const string Closed = "closed";
+
+    /// <summary>The asset was written down by an impairment.</summary>
+    public const string Impaired = "impaired";
+
+    /// <summary>The asset was revalued.</summary>
+    public const string Revalued = "revalued";
+
+    /// <summary>The asset is under maintenance.</summary>
+    public const string UnderMaintenance = "under_maintenance";
+
+    /// <summary>The asset is active.</summary>
+    public const string Active = "active";
+
+    /// <summary>Gets the statuses of an asset that left the books.</summary>
+    public static IReadOnlyList<string> ClosedStatuses { get; } = [Disposed, Sold, Retired, Closed];
+
+    /// <summary>Gets the statuses of an asset that is capitalized.</summary>
+    public static IReadOnlyList<string> CapitalizedStatuses { get; } = [Capitalized, Commissioned, InService, Active, Revalued, Impaired, UnderMaintenance];
 }

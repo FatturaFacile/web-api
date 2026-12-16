@@ -36,7 +36,10 @@ public static class FiscalIncentives
         asset.IncentiveExtraDeductionBase = extraDeduction ? benefit : 0m;
     }
 
-    private static (decimal Rate, int Years, bool ExtraDeduction) Defaults(string regime) => regime switch
+    /// <summary>The statutory defaults of a regime.</summary>
+    /// <param name="regime">The incentive regime.</param>
+    /// <returns>The default rate in percent, the years of the installments and whether the benefit is an extra deduction.</returns>
+    internal static (decimal Rate, int Years, bool ExtraDeduction) Defaults(string regime) => regime switch
     {
         "super_ammortamento" => (30m, 1, true),
         "iper_ammortamento" => (150m, 1, true),

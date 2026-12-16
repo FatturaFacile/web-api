@@ -401,8 +401,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   capitalize, commission, transfer, improve, valuate, dispose, history, books and depreciation schedules), T1-102 (components, custodians,
   assignments, project allocations, meter readings, depreciation runs) and T1-103 (alerts, maintenance plans and work orders). Deviations and
   unported behaviour:
-  - `POST assets/acquire` only registers the asset (status `registered`, number `AST-yyyy-00001`): `capitalize=true` answers 422
-    (`asset_management_capitalize_not_available`) until T1-101 posts the capitalization to the ledger. The audit-ledger entries and the domain events
+  - `POST assets/acquire` registers the asset (status `registered`, number `AST-yyyy-00001`) and, with `capitalize=true`, capitalizes it in the same
+    request (T1-101). The audit-ledger entries and the domain events
     of Laravel (registered, acquisition, forecast and cash impact) are not written.
   - `custodian_user_id` only fills the column of the asset; the `eam_asset_custodians` history row belongs to T1-102. The asset number is unique
     per tenant, also against soft-deleted rows (no delete route exists in the 58-route contract). The asset index, show, store and destroy routes
@@ -411,6 +411,25 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     (super/iper ammortamento, transition 4.0 and 5.0) are statutory defaults: both are reference values to verify against the current law.
     The translations of categories and classes are returned but cannot be set through the API.
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them.
+- `asset-management` part 2 of 4 (slice T1-101, 14 endpoints under `/api/v1/eam`, module `assets`, write level for mutating routes): the lifecycle and
+  the books of an asset: `POST assets/{id}/capitalize`, `commission`, `transfer`, `improve`, `valuate`, `reverse-impairment`, `dispose`,
+  `dispose/preview`, `GET assets/{id}/history`, `GET assets/{id}/books`, `PUT assets/{id}/books/{ledgerType}`, `GET assets/{id}/parallel-schedules`,
+  `GET assets/{id}/depreciation-schedules`, `GET assets/{id}/depreciation-preview`; `POST assets/acquire` now honours `capitalize=true`. New tables
+  `eam_asset_books`, `eam_depreciation_schedules`, `eam_asset_transfers`, `eam_asset_valuations`, `eam_asset_improvements`, `eam_asset_disposals`
+  (`EnsureCreated`). Capitalization, improvements, impairments and revaluations, and disposals book their journal entries through the general ledger
+  (sources `eam_fixed_asset`, `eam_asset_improvement`, `eam_asset_valuation`, `eam_asset_disposal`; accounts 1600/1650/7500 and the others are created in the
+  chart on first use); the fiscal period of the date must be open, otherwise the call answers 422. The statutory (civil) and tax books are opened on
+  capitalization; Italian OIC 16 / DM 1988 and Swiss FER 18 / AFC rates only enter through the category, the fiscal rate and the book parameters.
+  The remaining routes follow in T1-102 and T1-103. Deviations and unported behaviour:
+  - The approval workflow of Laravel (pending approval, `403` for locked assets) is not ported: an asset locked by another process answers 422
+    `asset_management_asset_locked`, and disposals and transfers complete at once.
+  - The domain events, the outbox and the audit-ledger entries of the lifecycle are not written.
+  - `transfer` changes the custodian column of the asset; the custodian history and assignment rows belong to T1-102. `to_project_id` is only checked
+    as a UUID because the projects module is not ported.
+  - `depreciation-schedules` stays empty until the depreciation runs of T1-102 write the rows (`eam_depreciation_schedules.run_id` has no foreign key
+    yet); `depreciation-preview` and `parallel-schedules` are projections computed on the fly.
+  - `dispose/preview` tolerates an unknown sales invoice, `dispose` answers 422 for it.
+  - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway host run covered the 14 routes.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
   routes): `GET options`, `GET|POST market-rates`, `POST market-rates/import`, `DELETE market-rates/{id}`, `GET|PUT account-mappings`,
   `GET|POST contracts`, `GET|PUT contracts/{id}`, `POST contracts/{id}/activate`, `POST contracts/{id}/cancel`, `POST contracts/{id}/expire`. New tables
