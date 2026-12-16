@@ -90,6 +90,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.CreditManagement",
+        "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Dashboard",
@@ -199,6 +200,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AiCognitiveMappingProfile>();
             cfg.AddProfile<AuditLedgerMappingProfile>();
             cfg.AddProfile<CreditManagementMappingProfile>();
+            cfg.AddProfile<DebtCollectionMappingProfile>();
             cfg.AddProfile<LiquidityPlanningMappingProfile>();
         });
 
