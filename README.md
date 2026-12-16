@@ -2628,10 +2628,23 @@ executive pack and spend control settings (13); T1-114 spend control availabilit
 `GET allocation-runs`, `POST allocation-runs/simulate|close`, `GET allocation-runs/{id}`, `GET allocation-runs/{id}/matrix|journal`. New tables `industrial_cost_centers`, `cost_allocation_drivers`,
 `cost_center_driver_matrices`, `cost_allocation_cascade_runs`, `cost_center_period_results` (`EnsureCreated`, so an existing database must be recreated).
 
-Left for T1-116: `POST driver-matrix/sync`, `GET cost-flows`, `GET variances`, `GET|POST abc/pools`, `PUT|DELETE abc/pools/{id}`, `POST abc/calculations/compute`, `GET abc/calculations`,
-`GET abc/contribution-margin`, `GET wip-valuations`, `POST wip-valuations/generate`, `GET wip-valuations/export`. Deviations and limits:
+The other 13 routes are in the next section (T1-116). Deviations and limits:
 
 - `collect_from_erp` reads only the actual costs of the posted ledger lines (accounts starting with `gl_account_prefix`). The machine hours of `mes_machine_center_id` are not read, because the server database has no shop floor logs: send `hours` in the request.
 - A closed period (tenant, year, month, standard) is protected by a unique key. A deleted cost center must have no run results, simulations included.
 - Deleting a driver is not exposed (as in Laravel); shared default drivers are read-only and none is seeded.
 - Unit and HTTP tests are written but have not been run (CI only); the 15 routes were checked with smoke requests against a temporary SQLite database.
+
+### Industrial cost accounting: cost flows, variances, activity based costing and inventory valuation (T1-116, `industrial-cost-accounting 2/2`)
+
+13 endpoints under `/api/v1/industrial-accounting`, module `industrial_costing`: `POST driver-matrix/sync`, `GET cost-flows|variances`, `GET|POST abc/pools`, `PUT|DELETE abc/pools/{id}`,
+`POST abc/calculations/compute`, `GET abc/calculations|contribution-margin`, `GET wip-valuations`, `POST wip-valuations/generate`, `GET wip-valuations/export` (csv, json, xlsx, pdf). New tables
+`abc_activity_pools`, `abc_product_cost_calculations`, `wip_inventory_valuations` (`EnsureCreated`, so an existing database must be recreated). Deviations and limits:
+
+- The driver sync counts the stock movements of the month for `WMS_MOD051` drivers. `MES_MOD061` and `PAYROLL_MOD075` pools keep their volume: there are no shop floor logs or payroll profiles here.
+- The administrative overhead (8 %) and the low margin threshold (5 %) are constants (`AbcSettings`), not configuration.
+- Generating a valuation replaces every previous line of the period and standard, exported ones included (soft deleted). Laravel kept the exported lines and added the new ones, so the schedule counted twice.
+- A compute request no longer rewrites the pool rates; they are maintained when a pool is saved or synced.
+- The export is marked on the lines (`exported_at`) although it is a `GET` with read access, as in Laravel. The PDF is the plain tabular renderer.
+- Deleting a pool answers 204. A malformed `run_id` of the reports answers 404.
+- Unit and HTTP tests are written but have not been run (CI only); the 13 routes were checked with smoke requests against a temporary SQLite database.

@@ -2,7 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.IndustrialCosting.Abc;
+using FatturaFacile.Application.IndustrialCosting.Reports;
 using FatturaFacile.Application.IndustrialCosting.Runs;
+using FatturaFacile.Application.IndustrialCosting.Wip;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.IndustrialCosting;
@@ -19,6 +22,9 @@ public static class IndustrialCostingRegistration
         _ = services.AddScoped<LedgerCostReader>();
         _ = services.AddScoped<AllocationRunBuilder>();
         _ = services.AddScoped<AllocationRunPresenter>();
+        _ = services.AddScoped<ReportRunFinder>();
+        _ = services.AddScoped<ActivityPoolReferences>();
+        _ = services.AddScoped<WipValuationExporter>();
         return services;
     }
 }

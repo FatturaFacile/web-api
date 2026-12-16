@@ -116,5 +116,23 @@ public sealed class IndustrialDriversController(ISender mediator, ResourceMessag
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Pulls the driver volumes of a period into the activity pools.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("driver-matrix/sync", Name = "industrial.driver-matrix.sync")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SyncDriversResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Sync([FromBody] JsonElement body, [FromServices] IValidator<SyncDriverVolumesCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await IndustrialAbcPayload.SyncAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("industrialCostingApi.message.synced", "Drivers synchronized", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     private int? Number(string name) => int.TryParse(Request.Query[name], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
 }
