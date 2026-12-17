@@ -1,0 +1,30 @@
+// <copyright file="ProjectManagementMappingProfile.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using AutoMapper;
+using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Tasks;
+using FatturaFacile.Domain.ProjectManagement;
+
+namespace FatturaFacile.Application.Mapping;
+
+/// <summary>The maps of the projects module.</summary>
+public sealed class ProjectManagementMappingProfile : Profile
+{
+    /// <summary>Initializes a new instance of the <see cref="ProjectManagementMappingProfile"/> class.</summary>
+    public ProjectManagementMappingProfile()
+    {
+        _ = CreateMap<PrjProject, ProjectDto>()
+            .ForMember(d => d.NonWorkingDates, o => o.Ignore())
+            .ForMember(d => d.Phases, o => o.Ignore())
+            .ForMember(d => d.Milestones, o => o.Ignore());
+        _ = CreateMap<PrjPhase, ProjectPhaseDto>();
+        _ = CreateMap<PrjMilestone, ProjectMilestoneDto>();
+        _ = CreateMap<PrjTask, TaskDto>()
+            .ForMember(d => d.Assignments, o => o.Ignore())
+            .ForMember(d => d.Dependencies, o => o.Ignore());
+        _ = CreateMap<PrjTaskAssignment, TaskAssignmentDto>();
+        _ = CreateMap<PrjTaskDependency, TaskDependencyDto>();
+    }
+}

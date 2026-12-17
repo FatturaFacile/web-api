@@ -1,0 +1,41 @@
+// <copyright file="DeleteProjectCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.ProjectManagement;
+using FatturaFacile.Domain.Repositories;
+using MediatR;
+
+namespace FatturaFacile.Application.ProjectManagement.Projects;
+
+/// <summary>Handles <see cref="DeleteProjectCommand"/>.</summary>
+/// <param name="access">The access rules.</param>
+/// <param name="book">The book.</param>
+/// <param name="projects">The projects.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
+{
+    /// <inheritdoc/>
+    public Task<Unit> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<Unit> HandleCoreAsync(DeleteProjectCommand request, CancellationToken cancellationToken)
+    {
+        var project = await book.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        await access.EnsureCanManageAsync(project, cancellationToken).ConfigureAwait(false);
+        if (!string.Equals(project.Status, PrjVocabulary.Draft, StringComparison.Ordinal))
+        {
+            throw new ForbiddenAccessException();
+        }
+
+        // ponytail: time and costs cannot be booked yet (T1-154/T1-156 must refuse the delete once they can).
+        projects.Remove(project);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Unit.Value;
+    }
+}

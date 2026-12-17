@@ -2925,3 +2925,20 @@ Not ported:
   - Reports and actions are not locked for concurrent changes (Laravel locks the rows).
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new tables and columns.
+- `projects` part 1 of 10 (slice T1-151, 15 endpoints): project master data, lifecycle, audit trail and tasks under `/api/v1/projects`; PROGRESS.md
+  lists the routes of parts 2 to 10. Gaps and differences against Laravel:
+  - `portfolio_id` is refused: there is no server portfolio table (T1-161). `cost_center_id` must be a cost center of the company (Laravel only
+    checks the format).
+  - Single projects carry no `financial_summary` yet and none is created with the project (T1-154).
+  - Time and costs cannot be booked yet, so deleting a draft project or a task and changing the recognition method are not refused for bookings
+    (T1-154 and T1-156 must add the guards).
+  - No domain events are published (created, started, paused, resumed) and CUP/CIG codes are not propagated to purchase orders (they have no such
+    fields).
+  - Projects are not locked for concurrent changes (Laravel locks the rows).
+  - The new `prj_` tables can now back the project references that other modules still refuse or do not check: `project_id` of production orders
+    (refused), of budget lines, actual volumes, rules and overrides (unchecked; `project_code`/`project_name` are null and import rows with a
+    `project_number` are refused), of asset transfers, allocations and maintenance (`to_project_id`, `project_id`), of purchase requisitions and order
+    lines, and of analytical accounting and ledger postings. None of those modules is wired yet.
+  - The offline desktop portfolio (`Domain.Entities.Project`) is separate from these tables and unchanged.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the `prj_` tables.
