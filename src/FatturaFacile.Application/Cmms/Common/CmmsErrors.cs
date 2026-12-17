@@ -56,4 +56,38 @@ public static class CmmsErrors
     /// <summary>A telemetry message must name its asset.</summary>
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException IdentifierRequired() => new("cmms_asset_identifier_required", "asset_id", "Send the asset id, code or barcode.");
+
+    /// <summary>Another plan uses the code.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PlanCodeExists() => new("cmms_plan_code_exists", "code", "Another maintenance plan already uses this code.");
+
+    /// <summary>A plan has one open work order at a time.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PlanHasOpenWorkOrder() => new("cmms_plan_has_open_work_order", "plan", "The maintenance plan already has an open work order.");
+
+    /// <summary>The product does not exist.</summary>
+    /// <param name="field">The field name.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProductInvalid(string field) => new("cmms_product_invalid", field, "The selected product is invalid.");
+
+    /// <summary>The warehouse does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WarehouseInvalid() => new("cmms_warehouse_invalid", "warehouse_id", "The selected warehouse is invalid.");
+
+    /// <summary>The supplier does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SupplierInvalid() => new("cmms_supplier_invalid", "supplier_id", "The selected supplier is invalid.");
+
+    /// <summary>A product is a spare part of an asset once.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SparePartDuplicate() => new("cmms_spare_part_duplicate", "product_id", "The product is already a spare part of this asset.");
+
+    /// <summary>The spare part does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException SparePartNotFound() => new("cmms_spare_part_not_found", "Spare part not found.", parameters: null);
+
+    /// <summary>A trigger misses its interval.</summary>
+    /// <param name="trigger">The trigger.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PlanTriggerIncomplete(string trigger) => new("cmms_plan_trigger_incomplete", "trigger_type", $"The {trigger} trigger needs its interval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["trigger"] = trigger });
 }

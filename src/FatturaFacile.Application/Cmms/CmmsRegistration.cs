@@ -4,6 +4,8 @@
 
 using FatturaFacile.Application.Cmms.Assets;
 using FatturaFacile.Application.Cmms.Meters;
+using FatturaFacile.Application.Cmms.Plans;
+using FatturaFacile.Application.Cmms.SpareParts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Cmms;
@@ -23,6 +25,12 @@ public static class CmmsRegistration
         _ = services.AddScoped<CmmsHierarchyRules>();
         _ = services.AddScoped<CmmsMeterRecorder>();
         _ = services.AddScoped<CmmsTelemetryIngester>();
+        _ = services.AddScoped<CmmsPlanBook>();
+        _ = services.AddScoped<CmmsPlanWriter>();
+        _ = services.AddScoped<CmmsPlanEvaluator>();
+        _ = services.AddScoped<CmmsWorkOrderRaiser>();
+        _ = services.AddScoped<CmmsSparePartBook>();
+        _ = services.AddScoped<CmmsStockReader>();
         return services;
     }
 }
