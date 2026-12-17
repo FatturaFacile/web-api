@@ -2710,3 +2710,18 @@ Deviations and unported behaviour:
 - Without an approved budget the currency is the company default; an order in another currency is converted with its own exchange rate, a requisition is not.
 - New tables `budget_spend_rules`, `budget_spend_checks`, `budget_commitments`, `budget_overrides` (`EnsureCreated`, so an existing database must be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
+
+### PLM: item revisions, compliance, where-used and BOM comparison (T1-130, `plm 1/3`)
+
+13 of the 40 routes under `/api/v1/plm`: `dictionary`, `where-used/{itemId}`, `bom-diff` and the 10 `revisions` routes (list, create, show, update, delete,
+release, obsolete, compliance read and write, viewer manifest). Deviations and unported behaviour:
+
+- The technical documents are not ported yet: `IRevisionReleaseGate` is open, so a revision with unapproved documents can be released (T1-131 must replace it).
+- Where-used reports no open production orders: `IPlmOpenProductionOrders` is empty until the production orders implement it.
+- The compliance evaluation is a self assessment aid, not a CE, UKCA or OMacch certification.
+- At most one revision per item can be `ReleasedForProduction` (unique index): a change order cutover (T1-132) must demote the predecessor first.
+- Unlike Laravel: the BOM comparison adds up an item used twice on a level and expands it under every parent; only a checklist sent by the user is stored;
+  a dossier keeps its code and references when they are not sent again.
+- The comparison labels `eBOM (CAD)` and `mBOM` are not translated.
+- New tables `plm_item_revisions`, `plm_technical_dossiers` (`EnsureCreated`, so an existing database must be recreated).
+- An API smoke run was done; the unit and HTTP tests are written but were not run.
