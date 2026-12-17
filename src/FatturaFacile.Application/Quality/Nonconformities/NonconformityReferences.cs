@@ -67,6 +67,17 @@ public sealed class NonconformityReferences(
         return CheckMemberCoreAsync(failures, field, userId, cancellationToken);
     }
 
+    /// <summary>Checks that the contact exists.</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="contactId">The contact.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task CheckContactAsync(ICollection<ValidationFailure> failures, Guid? contactId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        return CheckContactCoreAsync(failures, contactId, cancellationToken);
+    }
+
     private static void Invalid(ICollection<ValidationFailure> failures, string field) =>
         ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
 
@@ -79,14 +90,19 @@ public sealed class NonconformityReferences(
         }
     }
 
+    private async Task CheckContactCoreAsync(ICollection<ValidationFailure> failures, Guid? contactId, CancellationToken cancellationToken)
+    {
+        if (contactId is { } id && !await contacts.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
+        {
+            Invalid(failures, "contact_id");
+        }
+    }
+
     private async Task CheckCoreAsync(ICollection<ValidationFailure> failures, NonconformityFields body, CancellationToken cancellationToken)
     {
         await CheckMemberCoreAsync(failures, "owner_id", body.OwnerId.Value, cancellationToken).ConfigureAwait(false);
 
-        if (body.ContactId.Value is { } contactId && !await contacts.AnyAsync(x => x.Id == contactId, cancellationToken).ConfigureAwait(false))
-        {
-            Invalid(failures, "contact_id");
-        }
+        await CheckContactCoreAsync(failures, body.ContactId.Value, cancellationToken).ConfigureAwait(false);
 
         if (body.ProductId.Value is { } productId && !await products.AnyAsync(x => x.Id == productId, cancellationToken).ConfigureAwait(false))
         {

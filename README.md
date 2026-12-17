@@ -2816,3 +2816,10 @@ Not ported:
   be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
 
+
+- `quality` part 4 of 6 (slice T1-136, 11 endpoints): customer complaints (`complaints`) under `/api/v1/quality`. Gaps and differences against Laravel:
+  - `complaints/{id}/root-cause`, `link` and `raise-nonconformity` change no status; as in Laravel, a complaint can also be edited after it was answered.
+  - Unlike Laravel, recording a root cause is written on the audit ledger (`QMS_COMPLAINT_ROOT_CAUSE_RECORDED`); changing the fields of a complaint is not.
+  - Complaint numbers are counted per company and year, so concurrent requests can conflict; status changes are not guarded by a row lock or concurrency token.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get `qms_complaints`.

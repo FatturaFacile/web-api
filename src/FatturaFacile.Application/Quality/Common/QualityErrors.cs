@@ -152,4 +152,35 @@ public static class QualityErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException AuditFindingsNotOpen() =>
         new("quality_audit_findings_in_progress_only", "status", "Findings can be raised only while the audit is in progress.");
+
+    /// <summary>The complaint does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ComplaintNotFound() => new("quality_complaint_not_found", "Complaint not found.", parameters: null);
+
+    /// <summary>The complaint is not in the expected state.</summary>
+    /// <param name="status">The current state.</param>
+    /// <param name="expected">The allowed states.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintStatusExpected(string status, string expected) =>
+        new("quality_complaint_status_expected", "status", $"The complaint is {status}: expected {expected}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status, ["expected"] = expected });
+
+    /// <summary>The complaint already has a non-conformity.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintAlreadyLinked() =>
+        new("quality_complaint_already_linked", "nonconformity_id", "The complaint already has a non-conformity.");
+
+    /// <summary>The action belongs to another non-conformity than the linked one.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintActionOfOtherNonconformity() =>
+        new("quality_complaint_capa_other_nonconformity", "capa_action_id", "The action belongs to another non-conformity.");
+
+    /// <summary>A root cause is needed to close the complaint.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintRootCauseRequired() =>
+        new("quality_complaint_root_cause_required", "root_cause", "Record the root cause before closing the complaint.");
+
+    /// <summary>The linked non-conformity is still open.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintNonconformityOpen() =>
+        new("quality_complaint_nonconformity_open", "nonconformity_id", "Close or cancel the linked non-conformity before closing the complaint.");
 }
