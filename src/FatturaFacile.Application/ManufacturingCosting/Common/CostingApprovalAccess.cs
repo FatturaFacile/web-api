@@ -17,13 +17,23 @@ public sealed class CostingApprovalAccess(IRepository<TenantMembership> membersh
 {
     private static readonly string[] Roles = [TenantRoles.Owner, TenantRoles.Admin, TenantRoles.Accountant];
 
+    private static readonly string[] SettleGrants = ["manufacturing.costing.settle", "manufacturing_costing.*", TenantRoles.Wildcard];
+
     private static readonly string[] Grants = ["manufacturing.costing.freeze", "manufacturing_costing.*", TenantRoles.Wildcard];
 
     /// <summary>Fails unless the user may freeze or archive versions.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
     /// <exception cref="ForbiddenAccessException">The user may not.</exception>
-    public async Task EnsureAllowedAsync(CancellationToken cancellationToken)
+    public Task EnsureAllowedAsync(CancellationToken cancellationToken) => EnsureAsync(Grants, cancellationToken);
+
+    /// <summary>Fails unless the user may settle production orders.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="ForbiddenAccessException">The user may not.</exception>
+    public Task EnsureCanSettleAsync(CancellationToken cancellationToken) => EnsureAsync(SettleGrants, cancellationToken);
+
+    private async Task EnsureAsync(string[] grants, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
         {
@@ -32,7 +42,7 @@ public sealed class CostingApprovalAccess(IRepository<TenantMembership> membersh
 
         var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
         if (!rows.Any(m => !m.IsSuspended
-            && (Roles.Contains(m.Role, StringComparer.Ordinal) || m.Permissions.Any(p => Grants.Contains(p, StringComparer.Ordinal)))))
+            && (Roles.Contains(m.Role, StringComparer.Ordinal) || m.Permissions.Any(p => grants.Contains(p, StringComparer.Ordinal)))))
         {
             throw new ForbiddenAccessException();
         }

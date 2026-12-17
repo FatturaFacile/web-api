@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.ManufacturingCosting.Orders;
 using FatturaFacile.Application.ManufacturingCosting.Rules;
 using FatturaFacile.Application.ManufacturingCosting.Versions;
 using FatturaFacile.Domain.ManufacturingCosting;
@@ -19,5 +20,8 @@ public sealed class ManufacturingCostingMappingProfile : Profile
         _ = CreateMap<StandardCostItemBreakdown, ItemBreakdownDto>();
         _ = CreateMap<StandardCostRollupNode, RollupNodeDto>();
         _ = CreateMap<CoProductAllocationRule, CoProductRuleDto>();
+        _ = CreateMap<ProductionOrderCostLedger, OrderCostLedgerDto>().ForMember(d => d.OrderStatus, o => o.Ignore());
+        _ = CreateMap<ProductionCostLedgerEntry, LedgerEntryDto>();
+        _ = CreateMap<ProductionCostVarianceBreakdown, VarianceBreakdownDto>();
     }
 }

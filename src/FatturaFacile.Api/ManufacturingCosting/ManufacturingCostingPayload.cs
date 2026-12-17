@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.ManufacturingCosting.Orders;
 using FatturaFacile.Application.ManufacturingCosting.Rules;
 using FatturaFacile.Application.ManufacturingCosting.Versions;
 using FluentValidation;
@@ -55,6 +56,85 @@ public static class ManufacturingCostingPayload
             ValuationStandard = reader.ReadString(body, "valuation_standard"),
             ItemIds = reader.ReadStringList(body, "item_ids"),
             Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a manual posting.</summary>
+    /// <param name="orderId">The order.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<PostOrderEntryCommand> EntryAsync(Guid orderId, JsonElement body, IValidator<PostOrderEntryCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PostOrderEntryCommand
+        {
+            OrderId = orderId,
+            EntryType = reader.ReadString(body, "entry_type"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            Minutes = reader.ReadDecimal(body, "minutes"),
+            StandardRate = reader.ReadDecimal(body, "standard_rate"),
+            PostingDate = reader.ReadDateOnly(body, "posting_date"),
+            MfgItemId = reader.ReadGuid(body, "mfg_item_id"),
+            WorkCenterId = reader.ReadGuid(body, "work_center_id"),
+            Description = reader.ReadString(body, "description"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the settings of a ledger.</summary>
+    /// <param name="orderId">The order.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateOrderLedgerCommand> LedgerAsync(Guid orderId, JsonElement body, IValidator<UpdateOrderLedgerCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateOrderLedgerCommand
+        {
+            OrderId = orderId,
+            ValuationMethod = reader.ReadString(body, "valuation_method"),
+            PostToGl = reader.ReadBoolean(body, "post_to_gl"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the options of a settlement preview.</summary>
+    /// <param name="orderId">The order.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated query.</returns>
+    public static Task<PreviewSettlementQuery> PreviewAsync(Guid orderId, JsonElement body, IValidator<PreviewSettlementQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new PreviewSettlementQuery
+        {
+            OrderId = orderId,
+            ValuationMethod = reader.ReadString(body, "valuation_method"),
+            PostingDate = reader.ReadDateOnly(body, "posting_date"),
+        };
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the options of a settlement.</summary>
+    /// <param name="orderId">The order.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<SettleOrderCommand> SettleAsync(Guid orderId, JsonElement body, IValidator<SettleOrderCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SettleOrderCommand
+        {
+            OrderId = orderId,
+            ValuationMethod = reader.ReadString(body, "valuation_method"),
+            PostingDate = reader.ReadDateOnly(body, "posting_date"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
