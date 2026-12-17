@@ -74,6 +74,15 @@ public sealed class MrpSnapshotLoader(
         }
     }
 
+    private static decimal OnHand(ManufacturingItem item, MrpInputs inputs, Dictionary<Guid, DateOnly> covered) =>
+        covered.ContainsKey(item.Id) ? item.SafetyStock : Free(item.Id, inputs);
+
+    private static decimal Free(Guid itemId, MrpInputs inputs) => inputs.OnHand.TryGetValue(itemId, out var onHand) ? onHand : 0m;
+
+    private static bool IsReplaced(DemandLine demand, Dictionary<Guid, DateOnly> covered) =>
+        (string.Equals(demand.SourceType, MrpVocabulary.DemandSalesOrderLine, StringComparison.Ordinal) || string.Equals(demand.SourceType, "forecast", StringComparison.Ordinal))
+        && covered.TryGetValue(demand.ItemId, out var last) && demand.Date <= last;
+
     private static bool IsPhantom(ManufacturingItem item) => string.Equals(item.ItemType, ManufacturingVocabulary.Phantom, StringComparison.Ordinal);
 
     private async Task<MrpSnapshot> LoadCoreAsync(RunParameters settings, CancellationToken cancellationToken)
@@ -83,6 +92,11 @@ public sealed class MrpSnapshotLoader(
         var extra = (await parameters.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.ItemId);
         var inputs = new MrpInputs(planned.ToDictionary(x => x.Id), settings.Today, settings.HorizonEnd);
         await demandReader.ReadAsync(inputs, cancellationToken).ConfigureAwait(false);
+
+        // The released schedule replaces orders and forecasts up to its last receipt; it is already net of the opening stock,
+        // so only the safety stock is left to net against it.
+        var scheduled = await masterSchedule.ListAsync(settings.Today, settings.HorizonEnd, cancellationToken).ConfigureAwait(false);
+        var covered = scheduled.GroupBy(d => d.ItemId).ToDictionary(g => g.Key, g => g.Max(d => d.Date));
 
         var data = new Dictionary<Guid, ItemPlanningData>();
         foreach (var item in planned)
@@ -100,7 +114,7 @@ public sealed class MrpSnapshotLoader(
                 item.EffectiveProcurementType,
                 Math.Max(0, item.LeadTimeDays),
                 item.SafetyStock,
-                inputs.OnHand.TryGetValue(item.Id, out var onHand) ? onHand : 0m,
+                OnHand(item, inputs, covered),
                 Allocated: 0m,
                 parameter?.ScrapPercentage ?? 0m,
                 parameter?.LotSizingRule ?? (multiple > 0m ? MrpVocabulary.OrderMultiple : defaultRule),
@@ -118,8 +132,9 @@ public sealed class MrpSnapshotLoader(
 
         var demands = inputs.Demand
             .SelectMany(p => p.Value.Select(r => new DemandLine(r.Type, r.ReferenceId?.ToString() ?? string.Empty, p.Key, r.Date, r.Quantity)))
+            .Where(d => !IsReplaced(d, covered))
             .ToList();
-        demands.AddRange(await masterSchedule.ListAsync(settings.Today, settings.HorizonEnd, cancellationToken).ConfigureAwait(false));
+        demands.AddRange(scheduled);
         var supplies = inputs.Receipts
             .SelectMany(p => p.Value.Select(r => new SupplyLine(r.Type ?? MrpVocabulary.SupplyProductionOrder, r.ReferenceId?.ToString() ?? string.Empty, p.Key, r.Date, r.Quantity)))
             .ToList();

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.MasterSchedule.Common;
 using FatturaFacile.Application.MrpPlanning.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -22,7 +23,7 @@ public static class MrpPlanningRegistration
         _ = services.AddScoped<MrpSnapshotLoader>();
         _ = services.AddScoped<MrpPlanStore>();
         _ = services.AddScoped<MrpReleaser>();
-        services.TryAddScoped<IMrpMasterScheduleSource, EmptyMrpMasterScheduleSource>();
+        services.TryAddScoped<IMrpMasterScheduleSource, MpsMasterScheduleSource>();
         return services;
     }
 }
