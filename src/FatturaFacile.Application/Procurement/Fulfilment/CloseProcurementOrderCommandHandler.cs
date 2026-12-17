@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -16,12 +17,14 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="clock">The clock.</param>
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="loader">The loader of the related rows.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class CloseProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IDateTimeProvider clock,
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<CloseProcurementOrderCommand, PurchaseOrderDto>
 {
@@ -39,6 +42,7 @@ public sealed class CloseProcurementOrderCommandHandler(
         order.Close(clock.UtcNow);
         await journal.RecordAsync(order.Id, "closed", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

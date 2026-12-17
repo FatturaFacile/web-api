@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -22,6 +24,7 @@ namespace FatturaFacile.Application.Purchases.Orders;
 /// <param name="sequence">The document number series.</param>
 /// <param name="events">The document timeline.</param>
 /// <param name="assembler">The DTO assembler.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SavePurchaseOrderCommandHandler(
     IRepository<PurchaseOrder> orders,
@@ -29,6 +32,7 @@ public sealed class SavePurchaseOrderCommandHandler(
     IDocumentSequence sequence,
     IDocumentEventRecorder events,
     PurchaseOrderAssembler assembler,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SavePurchaseOrderCommand, PurchaseOrderDto>
 {
@@ -79,6 +83,7 @@ public sealed class SavePurchaseOrderCommandHandler(
         else
         {
             order = await CreateAsync(command, cancellationToken).ConfigureAwait(false);
+            await budgetControl.CheckAsync(order, BudgetSpendStages.Create, cancellationToken).ConfigureAwait(false);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -14,6 +14,31 @@ namespace FatturaFacile.Application.Budgeting.Common;
 /// <param name="actor">The current user.</param>
 public sealed class BudgetAuditTrail(IRepository<BudgetAuditEvent> events, ICurrentUserService actor)
 {
+    /// <summary>Records an action on a rule, override or commitment (saved by the caller).</summary>
+    /// <param name="subjectType">The subject type.</param>
+    /// <param name="subjectId">The subject.</param>
+    /// <param name="action">The action.</param>
+    /// <param name="details">The details.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task.</returns>
+    public Task RecordSubjectAsync(string subjectType, Guid subjectId, string action, BudgetAuditDetails details, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        return events.AddAsync(
+            new BudgetAuditEvent
+            {
+                SubjectType = subjectType,
+                SubjectId = subjectId,
+                Action = action,
+                FromStatus = details.FromStatus,
+                ToStatus = details.ToStatus,
+                UserId = actor.UserId,
+                Comment = details.Comment,
+                PayloadJson = details.Payload is null ? null : JsonSerializer.Serialize(details.Payload),
+            },
+            cancellationToken);
+    }
+
     /// <summary>Records what was done to a version.</summary>
     /// <param name="versionId">The version.</param>
     /// <param name="action">The action.</param>

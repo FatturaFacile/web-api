@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -25,6 +27,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="tenants">The tenant provider.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveRequisitionCommandHandler(
     IRepository<PurchaseRequisition> requisitions,
@@ -35,6 +38,7 @@ public sealed class SaveRequisitionCommandHandler(
     RequisitionAssembler assembler,
     ITenantProvider tenants,
     IDateTimeProvider clock,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveRequisitionCommand, RequisitionDto>
 {
@@ -80,6 +84,11 @@ public sealed class SaveRequisitionCommandHandler(
         if (command.Lines.Value is { } lines)
         {
             requisition.SetTotal(await lineWriter.ReplaceAsync(requisition, lines, command.Legacy, cancellationToken).ConfigureAwait(false));
+        }
+
+        if (command.Id is null)
+        {
+            await budgetControl.CheckAsync(requisition, BudgetSpendStages.Create, cancellationToken).ConfigureAwait(false);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

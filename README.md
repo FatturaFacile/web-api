@@ -2672,9 +2672,8 @@ The other 13 routes are in the next section (T1-116). Deviations and limits:
 ### Budgeting: variance, volumes, dashboard, files and settings (T1-113, `budgeting 3/4`)
 
 13 more routes (42 of 57): variance, volume and price decomposition, version comparison, actual volumes (list, save, delete), dashboard, import template, import,
-import history, executive pack and spend control settings (read, change). The 15 spend control routes of T1-114 are left. Deviations and unported behaviour:
+import history, executive pack and spend control settings (read, change). The 15 spend control routes followed in T1-114. Deviations and unported behaviour:
 
-- The executive pack has no rules, commitments and overrides sheets and no committed/available figures: spend control does not exist yet (T1-114 adds them).
 - The projects module is not ported: an import row with a `project_number` is refused as unknown, project groups of the reports have no code or name, and the
   `project_id` of an actual volume is not checked.
 - `.xls` files are refused by the generic extension message; `.xlsx` and `.csv` are read by own readers (no OpenSpout), only the first sheet, at most 5000 rows.
@@ -2683,3 +2682,20 @@ import history, executive pack and spend control settings (read, change). The 15
 - New tables `budget_actual_volumes`, `budget_imports`, `budget_settings` (`EnsureCreated`, so an existing database must be recreated).
 - The unit and HTTP tests are written but were not run.
 
+### Budgeting: spend control (T1-114, `budgeting 4/4`)
+
+The last 15 routes (57 of 57) under `/api/v1/budgeting/spend-control`: availability, check, commitments, checks, rules (list, create, update, delete) and override
+requests (list, create, show, approve, reject, cancel, history). Requisitions and purchase orders are now checked at creation, submission and approval, and their
+commitments follow approval, sending, goods receipt, closing, reopening and cancellation. The executive pack has the rules, commitments and overrides sheets.
+Deviations and unported behaviour:
+
+- The projects module is not ported: the `project_id` of a rule or override is not checked, and the executive pack has no project column.
+- The commitment sync runs inside the purchasing handlers (no events) and there is no reconcile command: documents approved before this change have no
+  commitment, and the other paths that change orders (goods receiving module posting, supplier portal amendments, supplier confirmations, requisition and
+  RFQ conversions, call-offs) neither check the budget nor sync.
+- A blocked spend is refused with 422 `budget_spend_blocked` on `budget` and is not logged in `checks` (only warnings and overrides are), as the Laravel
+  transaction rolls the row back too. The requisition budget gateway of purchasing (`IRequisitionBudgetGateway`) is unchanged and still unconfigured.
+- Commitments and override consumption are not serialised with row locks: concurrent approvals can both pass; the override has optimistic concurrency.
+- Without an approved budget the currency is the company default; an order in another currency is converted with its own exchange rate, a requisition is not.
+- New tables `budget_spend_rules`, `budget_spend_checks`, `budget_commitments`, `budget_overrides` (`EnsureCreated`, so an existing database must be recreated).
+- An API smoke run was done; the unit and HTTP tests are written but were not run.

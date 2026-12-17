@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -24,6 +26,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 public sealed class SubmitProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
@@ -33,7 +36,8 @@ public sealed class SubmitProcurementOrderCommandHandler(
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
-    PurchaseOrderEncumbrancePoster encumbrance)
+    PurchaseOrderEncumbrancePoster encumbrance,
+    IPurchaseBudgetControl budgetControl)
     : IRequestHandler<SubmitProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -52,6 +56,8 @@ public sealed class SubmitProcurementOrderCommandHandler(
             throw ProcurementErrors.RuleViolation("lines", "A purchase order without lines cannot be submitted.");
         }
 
+        await budgetControl.CheckAsync(order, BudgetSpendStages.Submit, cancellationToken).ConfigureAwait(false);
+
         var now = clock.UtcNow;
         order.MarkSubmitted(now);
         if (await planner.RequiresApprovalAsync(order, cancellationToken).ConfigureAwait(false))
@@ -61,12 +67,14 @@ public sealed class SubmitProcurementOrderCommandHandler(
         }
         else
         {
+            await budgetControl.CheckAsync(order, BudgetSpendStages.Approve, cancellationToken).ConfigureAwait(false);
             order.Approve(now, currentUser.UserId);
             await journal.RecordAsync(order.Id, "approved", payload: null, cancellationToken).ConfigureAwait(false);
             await encumbrance.CommitAsync(order, cancellationToken).ConfigureAwait(false);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

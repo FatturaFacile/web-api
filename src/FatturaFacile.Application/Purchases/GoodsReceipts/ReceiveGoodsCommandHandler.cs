@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Academy.Missions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Purchases.Orders;
 using FatturaFacile.Application.Sales.Documents;
@@ -33,6 +34,7 @@ namespace FatturaFacile.Application.Purchases.GoodsReceipts;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
 /// <param name="stock">The stock booking.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 public sealed class ReceiveGoodsCommandHandler(
     IRepository<PurchaseOrder> orders,
     IRepository<PurchaseOrderItem> orderLines,
@@ -45,7 +47,8 @@ public sealed class ReceiveGoodsCommandHandler(
     GoodsReceiptAssembler assembler,
     IUnitOfWork unitOfWork,
     IAcademyErpEventPublisher academy,
-    PurchaseOrderStockBooker stock)
+    PurchaseOrderStockBooker stock,
+    IPurchaseBudgetControl budgetControl)
     : IRequestHandler<ReceiveGoodsCommand, GoodsReceiptDto>
 {
     private const int QuantityDecimals = 4;
@@ -138,6 +141,7 @@ public sealed class ReceiveGoodsCommandHandler(
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["goods_receipt_id"] = receipt.Id },
             cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         await academy.PublishAsync(
             AcademyErpEvents.GoodsReceived,
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["goods_receipt_id"] = receipt.Id, ["purchase_order_id"] = order.Id },
