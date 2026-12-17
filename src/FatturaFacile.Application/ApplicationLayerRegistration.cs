@@ -54,6 +54,7 @@ using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.ProductionMasterData;
 using FatturaFacile.Application.ProductionOrders;
+using FatturaFacile.Application.ProductionPlanning;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Quality;
 using FatturaFacile.Application.Quoting;
@@ -126,6 +127,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ProductionMasterData",
         "FatturaFacile.Application.Plm",
         "FatturaFacile.Application.ProductionOrders",
+        "FatturaFacile.Application.ProductionPlanning",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -232,6 +234,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ProductionMasterDataMappingProfile>();
             cfg.AddProfile<PlmMappingProfile>();
             cfg.AddProfile<ProductionOrderMappingProfile>();
+            cfg.AddProfile<ProductionPlanningMappingProfile>();
             cfg.AddProfile<FxHedgingMappingProfile>();
             cfg.AddProfile<AssetManagementMappingProfile>();
             cfg.AddProfile<LeaseAccountingMappingProfile>();
@@ -316,6 +319,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProductionMasterData();
         _ = services.AddPlm();
         _ = services.AddProductionOrders();
+        _ = services.AddProductionPlanning();
         _ = services.AddQuality();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
