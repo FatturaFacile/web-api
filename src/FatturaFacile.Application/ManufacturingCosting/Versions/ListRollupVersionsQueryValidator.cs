@@ -17,8 +17,8 @@ public sealed class ListRollupVersionsQueryValidator : AbstractValidator<ListRol
     {
         this.Check((query, failures) =>
         {
-        QueryRules.WholeNumber(failures, "fiscal_year", query.FiscalYear, required: false, 0, 9999);
-        QueryRules.OneOf(failures, "status", query.Status, CostingContract.Statuses);
+            QueryRules.WholeNumber(failures, "fiscal_year", query.FiscalYear, required: false, 0, 9999);
+            QueryRules.OneOf(failures, "status", query.Status, CostingContract.Statuses);
         });
     }
 }

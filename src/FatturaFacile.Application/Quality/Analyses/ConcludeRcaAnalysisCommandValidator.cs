@@ -14,6 +14,6 @@ public sealed class ConcludeRcaAnalysisCommandValidator : AbstractValidator<Conc
     /// <summary>Initializes a new instance of the <see cref="ConcludeRcaAnalysisCommandValidator"/> class.</summary>
     public ConcludeRcaAnalysisCommandValidator()
     {
-            this.Check((command, failures) => ContractRules.Text(failures, "root_cause", command.RootCause, Presence.Optional, 4000));
+        this.Check((command, failures) => ContractRules.Text(failures, "root_cause", command.RootCause, Presence.Optional, 4000));
     }
 }

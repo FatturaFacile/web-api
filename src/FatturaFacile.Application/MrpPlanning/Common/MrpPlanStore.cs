@@ -65,7 +65,7 @@ public sealed class MrpPlanStore(IRepository<MrpCapacityBucket> buckets)
 
     private static decimal Percentage(int loaded, int available) => (available, loaded) switch
     {
-        (> 0, _) => Math.Min(MaxLoadPercentage, Math.Round(loaded * 100m / available, 2, MidpointRounding.AwayFromZero)),
+        ( > 0, _) => Math.Min(MaxLoadPercentage, Math.Round(loaded * 100m / available, 2, MidpointRounding.AwayFromZero)),
         (_, > 0) => MaxLoadPercentage,
         _ => 0m,
     };

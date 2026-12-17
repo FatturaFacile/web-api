@@ -59,9 +59,25 @@ public sealed class ControllingMarginTests
     {
         var metrics = new MarginMetricsDto
         {
-            Quantity = 1m, GrossRevenue = 1m, Discounts = 1m, CreditNotes = 1m, NetRevenue = 1m, DirectCogs = 1m, AllocatedOverheads = 1m, Commissions = 1m,
-            Logistics = 1m, GrossMargin = 1m, GrossMarginPercent = 1m, CommercialMargin = 1m, FullIndustrialMargin = 1m, Margin = 1m, MarginPercent = 1m,
-            CreditNoteIncidencePercent = 1m, AverageSellingPrice = 1m, UnitCost = 1m, UnitMargin = 1m,
+            Quantity = 1m,
+            GrossRevenue = 1m,
+            Discounts = 1m,
+            CreditNotes = 1m,
+            NetRevenue = 1m,
+            DirectCogs = 1m,
+            AllocatedOverheads = 1m,
+            Commissions = 1m,
+            Logistics = 1m,
+            GrossMargin = 1m,
+            GrossMarginPercent = 1m,
+            CommercialMargin = 1m,
+            FullIndustrialMargin = 1m,
+            Margin = 1m,
+            MarginPercent = 1m,
+            CreditNoteIncidencePercent = 1m,
+            AverageSellingPrice = 1m,
+            UnitCost = 1m,
+            UnitMargin = 1m,
         };
 
         Assert.Equal(1m, MarginCalculator.SortValue(metrics, name));
@@ -107,8 +123,19 @@ public sealed class ControllingMarginTests
         });
         var bad = Failures(new MarginFilter
         {
-            DateFrom = "2027-02-01", DateTo = "2027-01-01", MarginTier = "x", CompareMode = "x", GroupBy = "x", RowDimension = "x", ColDimension = "x",
-            Measure = "x", Direction = "x", Format = "x", Page = "0", PerPage = "501", Sort = new string('s', 41),
+            DateFrom = "2027-02-01",
+            DateTo = "2027-01-01",
+            MarginTier = "x",
+            CompareMode = "x",
+            GroupBy = "x",
+            RowDimension = "x",
+            ColDimension = "x",
+            Measure = "x",
+            Direction = "x",
+            Format = "x",
+            Page = "0",
+            PerPage = "501",
+            Sort = new string('s', 41),
             Values = new Dictionary<string, string> { ["country_code"] = "CHE", ["province_code"] = new string('p', 17), ["customer_id"] = "x" },
             DrillPath = [new MarginDrillStep("x", "1"), new MarginDrillStep("job", null), new MarginDrillStep("product", "x"), .. Enumerable.Repeat(new MarginDrillStep("geography", "CH"), 6)],
         });
