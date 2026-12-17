@@ -22,6 +22,8 @@ public sealed class CmmsWorkOrderDetailConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.WorkOrderId).IsRequired();
         _ = builder.Property(e => e.CycleKey).HasMaxLength(160);
+        _ = builder.Property(e => e.WaitingReason).HasMaxLength(5000);
+        _ = builder.HasIndex(e => new { e.TenantId, e.AssignedToUserId });
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<MaintenanceWorkOrder>().WithMany().HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.WorkOrderId).IsUnique().HasFilter("deleted_at IS NULL");

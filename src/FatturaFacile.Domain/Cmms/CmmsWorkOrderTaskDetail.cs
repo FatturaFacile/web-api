@@ -30,6 +30,18 @@ public sealed class CmmsWorkOrderTaskDetail : BaseEnterpriseEntity, ITenantEntit
     /// <summary>Gets or sets the highest accepted measurement.</summary>
     public decimal? MaxValue { get; set; }
 
+    /// <summary>Gets or sets the outcome of a check.</summary>
+    public bool? ResultBoolean { get; set; }
+
+    /// <summary>Gets or sets the measured value.</summary>
+    public decimal? ResultValue { get; set; }
+
+    /// <summary>Gets or sets the written answer.</summary>
+    public string? ResultText { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the result is within limits.</summary>
+    public bool? IsOk { get; set; }
+
     /// <summary>Assigns the tenant.</summary>
     /// <param name="tenantId">The tenant.</param>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
