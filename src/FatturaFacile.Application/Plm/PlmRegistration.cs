@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Plm.BomDiff;
 using FatturaFacile.Application.Plm.CadImports;
+using FatturaFacile.Application.Plm.ChangeOrders;
 using FatturaFacile.Application.Plm.Compliance;
 using FatturaFacile.Application.Plm.Documents;
 using FatturaFacile.Application.Plm.Revisions;
@@ -35,6 +36,13 @@ public static class PlmRegistration
         _ = services.AddScoped<DocumentReader>();
         _ = services.AddScoped<CadBomCommitter>();
         _ = services.AddScoped<CadImportReader>();
+        _ = services.AddScoped<ChangeOrderReferences>();
+        _ = services.AddScoped<ChangeOrderStore>();
+        _ = services.AddScoped<ChangeOrderReader>();
+        _ = services.AddScoped<CutoverStock>();
+        _ = services.AddScoped<RevisionLifecycle>();
+        _ = services.AddScoped<AffectedBomActivator>();
+        _ = services.AddScoped<RevisionCutover>();
         return services;
     }
 }

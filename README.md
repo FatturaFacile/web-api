@@ -2733,7 +2733,7 @@ release, obsolete, compliance read and write, viewer manifest). Deviations and u
 
 - Where-used reports no open production orders: `IPlmOpenProductionOrders` is empty until the production orders implement it.
 - The compliance evaluation is a self assessment aid, not a CE, UKCA or OMacch certification.
-- At most one revision per item can be `ReleasedForProduction` (unique index): a change order cutover (T1-132) must demote the predecessor first.
+- At most one revision per item can be `ReleasedForProduction` (unique index): change orders retire the predecessor before releasing the new one.
 - Unlike Laravel: the BOM comparison adds up an item used twice on a level and expands it under every parent; only a checklist sent by the user is stored;
   a dossier keeps its code and references when they are not sent again.
 - The comparison labels `eBOM (CAD)` and `mBOM` are not translated.
@@ -2784,3 +2784,27 @@ release, obsolete, compliance read and write, viewer manifest). Deviations and u
     guarded by a row lock or concurrency token.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get `qms_evidence`, `qms_audits`, `qms_audit_checklist_items` and `qms_audit_findings`.
+
+### PLM: engineering change orders (T1-132, `plm 3/3`)
+
+The last 12 routes under `/api/v1/plm/change-orders`: list, create, show, update, delete, submit, decide, cancel, implement, advance-stage,
+department-signoff and execute-cutover. Stricter than Laravel:
+
+- `advance-stage` cannot reach `EcnReleased` (only `implement` and `execute-cutover` release revisions), and reaching `EcrSubmitted` needs an
+  affected item or bill.
+- A departmental sign-off needs the same right as approving a document (owner, administrator, production, technician or `plm.approve`), needs an
+  affected item or bill on a draft, and is also accepted on an already approved order, so that a sequentially approved order can still be cut over.
+  The four departments do not approve an order while a sequential approver is pending. One user can sign for all four departments, as in Laravel.
+- `execute-cutover` refuses an existing target revision that is not a draft or has unapproved documents. Activating the draft bills applies the
+  manufacturing approval right. An item can be listed only once per order.
+- `approvals_matrix_json` is derived from the sign-off rows. The notice number ends with the last six characters of the order identifier.
+
+Not ported:
+
+- The `plm_phase_out` and `plm_rework_required` flags on the manufacturing item (the item has no custom attributes): the disposition, the stock on
+  hand and the rework requirement are only in `cutover_summary_json`.
+- Open production orders are not counted at an immediate cutover while `IPlmOpenProductionOrders` is empty.
+- New tables `plm_change_orders`, `plm_change_approvals`, `plm_affected_items`, `plm_affected_boms` (`EnsureCreated`, so an existing database must
+  be recreated).
+- An API smoke run was done; the unit and HTTP tests are written but were not run.
+
