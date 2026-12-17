@@ -216,6 +216,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Quality inspection (T1-139, 15 of 37 routes): inspections are opened only by hand (no goods receipt, production or picking hooks yet, so nothing is gated automatically); evidence upload, certificates, the `ncrs` disposition routes, SPC, cost of poor quality and 8D are missing, so photo and document checks can only be failed; a lot is released only when an inspection quarantined it; the raised non-conformity has no unit cost; numbers are taken as last plus one, so concurrent triggers can conflict on the unique index; the sampling plans are reference values to verify against ISO 2859-1.
 - `manufacturing` part 1 of 9 (slice T1-119, 15 endpoints, module `manufacturing`): items, work centers and bills of materials under `/api/v1/manufacturing`; the
   route split of the other eight parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
   - Items accept no `product_id` (there is no server product table; it is copied from the linked stock item), and work centers accept no `working_calendar_id`

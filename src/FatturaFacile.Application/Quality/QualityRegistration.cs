@@ -6,7 +6,9 @@ using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Capa;
 using FatturaFacile.Application.Quality.Complaints;
+using FatturaFacile.Application.Quality.ControlPlans;
 using FatturaFacile.Application.Quality.Evidence;
+using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Kpis;
 using FatturaFacile.Application.Quality.Nonconformities;
@@ -44,6 +46,9 @@ public static class QualityRegistration
         _ = services.AddScoped<ProcedureBook>();
         _ = services.AddScoped<ProcedureApproverAccess>();
         _ = services.AddScoped<QualityKpiReader>();
+        _ = services.AddScoped<ControlPlanBook>();
+        _ = services.AddScoped<InspectionBook>();
+        _ = services.AddScoped<InspectionLotHolds>();
         return services;
     }
 }
