@@ -58,6 +58,9 @@ public sealed record WorkCenterDto
     /// <summary>Gets the parent.</summary>
     public Guid? ParentWorkCenterId { get; init; }
 
+    /// <summary>Gets the working calendar.</summary>
+    public Guid? WorkingCalendarId { get; init; }
+
     /// <summary>Gets the parallel units.</summary>
     public int ParallelCapacityUnits { get; init; }
 

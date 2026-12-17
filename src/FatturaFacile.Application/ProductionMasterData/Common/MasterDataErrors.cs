@@ -22,6 +22,32 @@ public static class MasterDataErrors
     /// <returns>The exception.</returns>
     public static EntityNotFoundException WorkCenterNotFound() => new("mfg_work_center_not_found", "Work center not found.", parameters: null);
 
+    /// <summary>The working calendar does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException CalendarNotFound() => new("mfg_working_calendar_not_found", "Working calendar not found.", parameters: null);
+
+    /// <summary>A work center uses the calendar.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException CalendarInUse() => new("mfg_working_calendar_in_use", "The calendar is used by a work center.");
+
+    /// <summary>The machine does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException MachineNotFound() => new("mfg_machine_not_found", "Machine not found.", parameters: null);
+
+    /// <summary>A routing operation prefers the machine.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException MachineInUse() => new("mfg_machine_in_use", "The machine is used by a routing operation.");
+
+    /// <summary>The machine sends no telemetry.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException MachineWithoutTelemetry() =>
+        new("mfg_machine_without_telemetry", "machine", "The machine is not enabled for Industria 4.0 / Transizione 5.0 telemetry.");
+
+    /// <summary>The endpoint key is wrong.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TelemetryKeyMismatch() =>
+        new("mfg_telemetry_key", "telemetry_endpoint_key", "The telemetry endpoint key does not match.");
+
     /// <summary>Only drafts can be changed or released.</summary>
     /// <param name="number">The bill number.</param>
     /// <param name="revision">The revision.</param>
@@ -156,7 +182,7 @@ public static class MasterDataErrors
     /// <summary>The work center cannot be deleted.</summary>
     /// <returns>The exception.</returns>
     public static ConflictException WorkCenterInUse() =>
-        new("mfg_work_center_in_use", "The work center has sub work centers or routing operations.");
+        new("mfg_work_center_in_use", "The work center has sub work centers, machines or routing operations.");
 
     private static FieldRuleViolationException Bom(string code, string field, string message, string number, string revision) =>
         new(code, field, message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number, ["revision"] = revision });

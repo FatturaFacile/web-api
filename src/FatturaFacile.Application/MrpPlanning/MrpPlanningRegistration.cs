@@ -17,8 +17,7 @@ public static class MrpPlanningRegistration
     public static IServiceCollection AddMrpPlanning(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        _ = services.AddScoped<MrpStockReader>();
-        _ = services.AddScoped<MrpOpenOrderReader>();
+        _ = services.AddScoped<MrpTransitReader>();
         _ = services.AddScoped<MrpCalendarReader>();
         _ = services.AddScoped<MrpSnapshotLoader>();
         _ = services.AddScoped<MrpPlanStore>();

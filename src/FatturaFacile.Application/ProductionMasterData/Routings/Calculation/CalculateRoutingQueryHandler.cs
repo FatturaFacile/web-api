@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ProductionMasterData.Common;
+using FatturaFacile.Application.ProductionMasterData.WorkingCalendars;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,12 +15,18 @@ namespace FatturaFacile.Application.ProductionMasterData.Routings.Calculation;
 /// <param name="centers">The work centers.</param>
 /// <param name="components">The bill of materials lines.</param>
 /// <param name="items">The items.</param>
+/// <param name="machines">The machines.</param>
+/// <param name="calendars">The working calendars.</param>
+/// <param name="calendarStore">The calendar parts.</param>
 /// <param name="reader">The reader.</param>
 public sealed class CalculateRoutingQueryHandler(
     IRepository<ManufacturingRouting> routings,
     IRepository<ManufacturingWorkCenter> centers,
     IRepository<BillOfMaterialsComponent> components,
     IRepository<ManufacturingItem> items,
+    IRepository<ManufacturingMachine> machines,
+    IRepository<ManufacturingWorkingCalendar> calendars,
+    WorkingCalendarStore calendarStore,
     RoutingReader reader) : IRequestHandler<CalculateRoutingQuery, RoutingCalculationDto>
 {
     /// <inheritdoc/>
@@ -51,8 +58,26 @@ public sealed class CalculateRoutingQueryHandler(
                 ? line.QuantityPer * (1m + (line.ScrapPercentage / 100m)) * costs.GetValueOrDefault(line.ComponentItemId)
                 : 0m);
 
+        var machineIds = operations.Select(o => o.MachineCenterId).ToList();
+        var equipment = (await machines.ListAsync(m => machineIds.Contains(m.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(m => m.Id);
+        var calendarIds = byCenter.Values.Select(c => c.WorkingCalendarId).ToList();
+        var resolvers = new Dictionary<Guid, WorkingCalendarResolver>();
+        foreach (var calendar in await calendars.ListAsync(c => calendarIds.Contains(c.Id), cancellationToken).ConfigureAwait(false))
+        {
+            resolvers[calendar.Id] = await calendarStore.ResolverAsync(calendar, cancellationToken).ConfigureAwait(false);
+        }
+
         // A work center in use by an operation cannot be deleted, so every operation has one.
-        var steps = operations.Select(o => new RoutingStep(o, byCenter[o.WorkCenterId], material[o.Id].Sum())).ToList();
+        var steps = operations.Select(o =>
+        {
+            var center = byCenter[o.WorkCenterId];
+            return new RoutingStep(
+                o,
+                center,
+                material[o.Id].Sum(),
+                o.MachineCenterId is { } machineId ? equipment.GetValueOrDefault(machineId) : null,
+                center.WorkingCalendarId is { } calendarId ? resolvers.GetValueOrDefault(calendarId) : null);
+        }).ToList();
         return RoutingLeadTimeCalculator.Calculate(
             routing.Id,
             steps,

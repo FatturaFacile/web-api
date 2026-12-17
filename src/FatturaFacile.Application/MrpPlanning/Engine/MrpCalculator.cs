@@ -49,7 +49,7 @@ public static class MrpCalculator
 
                 foreach (var component in item.Components)
                 {
-                    var quantity = LotSizing.WithScrap(proposal.SuggestedQty * component.QuantityPer, component.ScrapPercentage);
+                    var quantity = component.RequiredFor(proposal.SuggestedQty);
                     if (quantity > 0m)
                     {
                         Add(demands, new DemandLine(MrpVocabulary.DemandProposal, proposal.Id.ToString(), component.ChildItemId, Later(parameters.Today, proposal.ReleaseBy), quantity));

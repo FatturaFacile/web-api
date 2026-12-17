@@ -2,12 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.ProductionMasterData.Boms;
 using FatturaFacile.Application.ProductionMasterData.EngineeringChanges;
 using FatturaFacile.Application.ProductionMasterData.Items;
+using FatturaFacile.Application.ProductionMasterData.Machines;
 using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Application.ProductionMasterData.WorkCenters;
+using FatturaFacile.Application.ProductionMasterData.WorkingCalendars;
 using FatturaFacile.Domain.Manufacturing;
 
 namespace FatturaFacile.Application.Mapping;
@@ -23,6 +27,17 @@ public sealed class ProductionMasterDataMappingProfile : Profile
         _ = CreateMap<ManufacturingWorkCenter, WorkCenterDto>()
             .ForMember(d => d.Shifts, o => o.Ignore());
         _ = CreateMap<ManufacturingWorkCenterShift, WorkCenterShiftDto>();
+        _ = CreateMap<ManufacturingWorkingCalendar, WorkingCalendarDto>()
+            .ForMember(d => d.Shifts, o => o.Ignore())
+            .ForMember(d => d.Closures, o => o.Ignore());
+        _ = CreateMap<ManufacturingCalendarShift, CalendarShiftDto>()
+            .ForCtorParam(nameof(CalendarShiftDto.StartTime), o => o.MapFrom(s => s.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture)))
+            .ForCtorParam(nameof(CalendarShiftDto.EndTime), o => o.MapFrom(s => s.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture)));
+        _ = CreateMap<ManufacturingCalendarClosure, CalendarClosureDto>();
+        _ = CreateMap<ManufacturingMachine, MachineDto>()
+            .ForMember(d => d.FixedAssetId, o => o.MapFrom(s => s.AssetId))
+            .ForMember(d => d.HasTelemetryEndpointKey, o => o.MapFrom(s => s.TelemetryKeyHash != null))
+            .ForMember(d => d.MesProfile, o => o.MapFrom(s => Json(s.MesProfile)));
         _ = CreateMap<ManufacturingRoutingStepComponent, RoutingStepComponentDto>();
         _ = CreateMap<ManufacturingOperation, RoutingOperationDto>()
             .ForMember(d => d.BomComponents, o => o.Ignore());
@@ -46,4 +61,6 @@ public sealed class ProductionMasterDataMappingProfile : Profile
             .ForMember(d => d.ComponentsCount, o => o.Ignore())
             .ForMember(d => d.Components, o => o.Ignore());
     }
+
+    private static JsonElement? Json(string? value) => value is null ? null : JsonSerializer.Deserialize<JsonElement>(value);
 }

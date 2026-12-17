@@ -1,0 +1,20 @@
+// <copyright file="CreateMachineCommandValidator.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Clm.Common;
+using FluentValidation;
+
+namespace FatturaFacile.Application.ProductionMasterData.Machines;
+
+/// <summary>Validates a new machine.</summary>
+public sealed class CreateMachineCommandValidator : AbstractValidator<CreateMachineCommand>
+{
+    /// <summary>Initializes a new instance of the <see cref="CreateMachineCommandValidator"/> class.</summary>
+    /// <param name="references">The references.</param>
+    public CreateMachineCommandValidator(MachineReferences references)
+    {
+        this.Check((command, failures) => MachineRules.Check(failures, command, creating: true));
+        this.CheckLookups((command, failures, cancellationToken) => references.CheckAsync(failures, command, id: null, cancellationToken));
+    }
+}

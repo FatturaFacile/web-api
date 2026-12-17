@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ProductionPlanning;
 using FatturaFacile.Domain.MrpPlanning;
 
 namespace FatturaFacile.Application.MrpPlanning.Engine;
@@ -18,15 +19,14 @@ public static class LotSizing
     {
         ArgumentNullException.ThrowIfNull(item);
         var required = WithScrap(net, item.ScrapPercentage);
-        var floor = Math.Max(required, item.MinimumLot);
-        return Quantity(item.LotRule switch
+        return item.LotRule switch
         {
-            MrpVocabulary.MinimumOrderQuantity => floor,
-            MrpVocabulary.OrderMultiple => CeilToMultiple(floor, item.Multiple),
-            MrpVocabulary.EconomicOrderQuantity => CeilToMultiple(Math.Max(floor, item.EconomicQuantity), item.Multiple),
-            MrpVocabulary.FixedDaysOfSupply => CeilToMultiple(Math.Max(floor, WithScrap(window, item.ScrapPercentage)), item.Multiple),
-            _ => required,
-        });
+            MrpVocabulary.MinimumOrderQuantity => Lot(required, item.MinimumLot, multiple: null),
+            MrpVocabulary.OrderMultiple => Lot(required, item.MinimumLot, item.Multiple),
+            MrpVocabulary.EconomicOrderQuantity => Lot(required, Math.Max(item.MinimumLot, item.EconomicQuantity), item.Multiple),
+            MrpVocabulary.FixedDaysOfSupply => Lot(Math.Max(required, WithScrap(window, item.ScrapPercentage)), item.MinimumLot, item.Multiple),
+            _ => Quantity(required),
+        };
     }
 
     /// <summary>The good output of an ordered quantity.</summary>
@@ -47,5 +47,5 @@ public static class LotSizing
     /// <returns>The value with four decimals.</returns>
     public static decimal Quantity(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 
-    private static decimal CeilToMultiple(decimal value, decimal multiple) => multiple <= 0m ? value : Math.Ceiling(value / multiple) * multiple;
+    private static decimal Lot(decimal required, decimal minimum, decimal? multiple) => MrpLotSizing.Lots(required, minimum, multiple, maximum: null)[0];
 }

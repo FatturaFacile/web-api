@@ -124,6 +124,54 @@ public static class QualityVocabulary
     /// <summary>The kind of a document evidence.</summary>
     public const string Document = "document";
 
+    /// <summary>A complaint that has just been registered.</summary>
+    public const string Received = "received";
+
+    /// <summary>A complaint answered to the customer.</summary>
+    public const string Replied = "replied";
+
+    /// <summary>A complaint refused as not justified.</summary>
+    public const string Rejected = "rejected";
+
+    /// <summary>The default complaint channel.</summary>
+    public const string EmailChannel = "email";
+
+    /// <summary>The non-conformity source of complaints.</summary>
+    public const string CustomerComplaint = "customer_complaint";
+
+    /// <summary>An instrument or characteristic in use.</summary>
+    public const string ActiveStatus = "active";
+
+    /// <summary>An instrument whose latest calibration was out of tolerance.</summary>
+    public const string QuarantinedStatus = "quarantined";
+
+    /// <summary>An instrument taken out of service.</summary>
+    public const string RetiredStatus = "retired";
+
+    /// <summary>A passed calibration.</summary>
+    public const string Pass = "pass";
+
+    /// <summary>A calibration that found the instrument out of tolerance.</summary>
+    public const string OutOfTolerance = "out_of_tolerance";
+
+    /// <summary>The guard band decision rule.</summary>
+    public const string GuardBand = "guard_band";
+
+    /// <summary>Gets the calibration results.</summary>
+    public static IReadOnlyList<string> CalibrationResults { get; } = [Pass, "adjusted", OutOfTolerance];
+
+    /// <summary>Gets the conformity decision rules.</summary>
+    public static IReadOnlyList<string> DecisionRules { get; } = ["simple_acceptance", GuardBand];
+
+    /// <summary>Gets the statuses of an SPC characteristic.</summary>
+    public static IReadOnlyList<string> CharacteristicStatuses { get; } = [ActiveStatus, "archived"];
+
+    /// <summary>Gets the complaint channels.</summary>
+    public static IReadOnlyList<string> ComplaintChannels { get; } = [EmailChannel, "phone", "letter", "web", "in_person", "other"];
+
+    /// <summary>Gets the states of a complaint that can still change.</summary>
+    public static IReadOnlyList<string> OpenComplaintStatuses { get; } = [Received, Investigating, Replied];
+
     /// <summary>Gets the audit types.</summary>
     public static IReadOnlyList<string> AuditTypes { get; } = [InternalAudit, "process", "supplier"];
 
@@ -152,7 +200,7 @@ public static class QualityVocabulary
     public static IReadOnlyList<string> MeasureTypes { get; } = ["fmea", "control_plan", "sop", "training", "other"];
 
     /// <summary>Gets the sources.</summary>
-    public static IReadOnlyList<string> Sources { get; } = ["supplier", "customer_complaint", "internal", "audit", Manufacturing];
+    public static IReadOnlyList<string> Sources { get; } = ["supplier", CustomerComplaint, "internal", "audit", Manufacturing];
 
     /// <summary>Gets the severities.</summary>
     public static IReadOnlyList<string> Severities { get; } = [Minor, Major, Critical];

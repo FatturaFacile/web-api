@@ -227,9 +227,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `manufacturing` part 2 of 9 (slice T1-120, 15 endpoints): routings, work center calendar, capacity, hierarchy and deletion, item cost rollup,
   where-used and implosion. Gaps against Laravel:
   - Routing deletion does not check production versions (not migrated).
-  - Operations reject `machine_center_id`, `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist
-    (machines T1-123, quality T1-125), and the hierarchy lists no machines.
-  - The lead time with a start instant is projected in clock time until the working calendars of T1-123.
+  - Operations reject `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist (quality T1-125).
   - No domain events are published (`ProductionRoutingDefined`, `WorkCenterUpdated`, `StandardCostChanged`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get the new tables.
@@ -238,7 +236,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
   - Subcontract orders (T1-125) and lots registered on the MES board (T1-126) are not considered by completion and backflush;
     a subcontracted operation cannot be confirmed by hand.
-  - Ledger accounts are the Laravel defaults (1200, 1210, 2010, 5810-5940) until the accounting settings of T1-123.
   - No domain events are published, and there is no order lock flag (`is_locked`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
     on a temporary SQLite database. An existing development SQLite database must be recreated to get the new tables.
@@ -252,6 +249,17 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Production orders do not record component scrap per line, so costing settlement reports no material scrap variance per line.
   - Co-products and by-products of serial-tracked stock items cannot be received by costing postings or settlement (serial numbers are required).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run on a temporary SQLite database.
+- `manufacturing` part 5 of 9 (slice T1-123, 15 endpoints): working calendars with day preview, machines with telemetry ping, the accounts of the
+  manufacturing postings and the production KPIs. Work centers gain `working_calendar_id`, routing operations `machine_center_id`; both drive the lead
+  time. New tables `mfg_working_calendars`, `mfg_working_calendar_shifts`, `mfg_working_calendar_closures`, `mfg_machine_centers`, `mfg_oee_logs`
+  and `mfg_accounting_settings` (an existing database must be recreated). Gaps against Laravel:
+  - `inherit_holiday_calendar_id` is rejected (no HR holiday calendar table), and company holiday overrides are not applied to the computed
+    Swiss and Italian holidays.
+  - KPI downtime does not include open job cards until the shop floor executions of T1-126.
+  - A telemetry ping with a period writes `mfg_oee_logs`; reading them (OEE) is T1-125, and the edge gateway machine state is T1-127.
+  - The telemetry endpoint key is stored as a SHA-256 hash (Laravel stores it in clear text).
+  - No domain or MES events are published (machine, shift calendar).
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
@@ -260,6 +268,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `IProductionStructureSource` reads the manufacturing items, BOMs, co-products and routings; no standard-cost-changed event is published when a
     version is frozen.
   - Item code and name are stored on each item summary at calculation time; deletes answer 204; the currency of a version defaults to the accounting currency.
+- `mrp-planning` (slice T1-128, 9 endpoints under `/api/v1/mrp`): runs, proposals, pegging, Gantt, levelling, block moves and firm/release/dismiss. It is kept
+  apart from `manufacturing/mrp` (T1-124), as in Laravel, but reads demand, stock and BOMs through the same code, so forecasts are demand too. New tables
+  `mrp_run_executions`, `mrp_action_proposals`, `mrp_schedule_blocks`, `mrp_work_center_capacity_buckets`, `mrp_item_parameters`, `mrp_shutdown_periods`
+  (`EnsureCreated`, so an existing database must be recreated). Limits and deviations:
+  - `mrp_item_parameters` (lot rule, EOQ, scrap, supplier, supplier country, customs days) and `mrp_shutdown_periods` have no endpoint, as in Laravel, and are not seeded.
+  - The master production schedule is empty until T1-129 implements `IMrpMasterScheduleSource`.
+  - Alternative work centres are those of the work centre master data (no separate table); subcontracted operations take no capacity; maximum lot size does not split a proposal.
+  - Open sales orders are those `confirmed` or `in_production`, as in T1-124; a BOM cycle fails the run, any other error saves no run; no run or release events.
+  - Runs are synchronous with no lock against a concurrent run.
+  - Unit and HTTP tests are written but have not been run (CI only).
+- `manufacturing` part 6 of 9 (slice T1-124, 15 endpoints): `mrp/runs`, `mrp/runs/{id}`, `mrp/planned-orders` (`.../convert|reschedule|procurement-link`),
+  `mrp/purchase-suggestions`, `mrp/shortages`, `mrp/forecasts` (`/{id}`), `cockpit`, `machines/stream` and `production-orders/{id}/genealogy`. New tables `mfg_mrp_runs`,
+  `mfg_mrp_planned_orders`, `mfg_mrp_peggings`, `mfg_mrp_shortages`, `mfg_demand_forecasts` (`EnsureCreated`, so an existing database must be recreated).
+  Limits and deviations:
+  - The run is synchronous in one transaction with no lock against a concurrent run, loads its data in memory, and publishes no run-completed or forecast events.
+  - Open purchase orders are those `sent`, `confirmed` or `partially_received` (Laravel: `sent`); purchase suggestions are only linked, Procurement does not convert them by itself.
+  - Machine states derive from the machine status and last telemetry (`SETUP` is never reported) until the edge signals are ported (T1-127).
+  - Cockpit strategy is MTO for orders with a sales order, MTS otherwise (orders carry no `production_strategy`, so `ATO` is always 0).
+  - Genealogy lists operation confirmations instead of shop floor executions and has no machine or machine events (T1-126, T1-127).
+  - Unit and HTTP tests are written but have not been run (CI only).
 - `manufacturing-costing` part 2 of 2 (slice T1-118, 11 endpoints): `orders`, `orders/{orderId}`, `.../entries`, `.../variances`, `.../ledger`,
   `.../settlement/preview`, `.../settle` and `reports/variance-analysis|wip-valuation|export`. New tables `production_order_cost_ledgers`,
   `production_cost_ledger_entries`, `production_cost_variance_breakdowns` (`EnsureCreated`, so an existing database must be recreated).
@@ -2808,3 +2836,18 @@ Not ported:
   be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
 
+
+- `quality` part 4 of 6 (slice T1-136, 11 endpoints): customer complaints (`complaints`) under `/api/v1/quality`. Gaps and differences against Laravel:
+  - `complaints/{id}/root-cause`, `link` and `raise-nonconformity` change no status; as in Laravel, a complaint can also be edited after it was answered.
+  - Unlike Laravel, recording a root cause is written on the audit ledger (`QMS_COMPLAINT_ROOT_CAUSE_RECORDED`); changing the fields of a complaint is not.
+  - Complaint numbers are counted per company and year, so concurrent requests can conflict; status changes are not guarded by a row lock or concurrency token.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get `qms_complaints`.
+- `quality` part 5 of 6 (slice T1-137, 13 endpoints): measuring instruments and calibrations (`instruments`, `calibrations/{id}/impact`) and SPC
+  characteristics (`spc/characteristics`) under `/api/v1/quality`. Gaps and differences against Laravel:
+  - The document management system is not ported: `certificate_document_id` is refused; the certificate is identified by `certificate_number`.
+  - The calibration impact stays empty until the SPC sample routes (T1-138) record samples; its day boundaries are UTC.
+  - The control chart, capability and Nelson rules are part of T1-138.
+  - Codes are checked before saving; two concurrent requests with the same code end in a unique index violation, not a field error.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get `qms_instruments`, `qms_calibrations`, `qms_spc_characteristics` and `qms_spc_samples`.

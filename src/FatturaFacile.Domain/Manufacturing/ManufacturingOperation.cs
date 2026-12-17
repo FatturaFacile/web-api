@@ -30,6 +30,9 @@ public sealed class ManufacturingOperation : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the work center.</summary>
     public Guid WorkCenterId { get; set; }
 
+    /// <summary>Gets or sets the preferred machine of the work center.</summary>
+    public Guid? MachineCenterId { get; set; }
+
     /// <summary>Gets or sets the kind of operation.</summary>
     public string OperationType { get; set; } = ManufacturingVocabulary.InternalMachining;
 

@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.MrpPlanning.Engine;
 using FatturaFacile.Application.ProductionMasterData.Boms;
 using FatturaFacile.Application.ProductionMasterData.Routings;
+using FatturaFacile.Application.ProductionPlanning;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.MrpPlanning;
 using FatturaFacile.Domain.Repositories;
@@ -18,14 +19,13 @@ namespace FatturaFacile.Application.MrpPlanning.Common;
 /// <param name="shutdowns">The closures.</param>
 /// <param name="firm">The proposals.</param>
 /// <param name="blocks">The schedule blocks.</param>
-/// <param name="stock">The stock reader.</param>
-/// <param name="orders">The open order reader.</param>
 /// <param name="exploder">The bill of materials reader.</param>
-/// <param name="boms">The bills of materials.</param>
 /// <param name="catalog">The routing catalog.</param>
 /// <param name="routingReader">The routing reader.</param>
 /// <param name="calendars">The calendar reader.</param>
 /// <param name="masterSchedule">The master schedule.</param>
+/// <param name="demandReader">The demand, supply, stock and explosion reader shared with the manufacturing MRP.</param>
+/// <param name="transit">The transfer reader.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class MrpSnapshotLoader(
     IRepository<ManufacturingItem> items,
@@ -33,18 +33,17 @@ public sealed class MrpSnapshotLoader(
     IRepository<MrpShutdownPeriod> shutdowns,
     IRepository<MrpActionProposal> firm,
     IRepository<MrpScheduleBlock> blocks,
-    MrpStockReader stock,
-    MrpOpenOrderReader orders,
     BomExploder exploder,
-    IRepository<BillOfMaterials> boms,
     RoutingCatalog catalog,
     RoutingReader routingReader,
     MrpCalendarReader calendars,
-    IMrpMasterScheduleSource masterSchedule)
+    IMrpMasterScheduleSource masterSchedule,
+    MrpDemandReader demandReader,
+    MrpTransitReader transit)
 {
-    private const int MaxPhantomDepth = 25;
-
     private const int ScheduleTailDays = 400;
+
+    private const decimal ProbeQuantity = 10000m;
 
     /// <summary>Loads the snapshot.</summary>
     /// <param name="settings">The run settings.</param>
@@ -82,17 +81,17 @@ public sealed class MrpSnapshotLoader(
         var all = (await items.ListAsync(i => i.IsActive, cancellationToken).ConfigureAwait(false)).ToDictionary(i => i.Id);
         var planned = all.Values.Where(i => !IsPhantom(i)).ToList();
         var extra = (await parameters.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.ItemId);
-        var (position, products) = await stock.ReadAsync(planned, cancellationToken).ConfigureAwait(false);
+        var inputs = new MrpInputs(planned.ToDictionary(x => x.Id), settings.Today, settings.HorizonEnd);
+        await demandReader.ReadAsync(inputs, cancellationToken).ConfigureAwait(false);
 
         var data = new Dictionary<Guid, ItemPlanningData>();
         foreach (var item in planned)
         {
             var bom = await exploder.FindEffectiveAsync(item.Id, settings.Today, cancellationToken).ConfigureAwait(false);
-            var components = bom is null ? [] : await CollapseAsync(bom, all, settings.Today, (1m, 0m), [item.Id], cancellationToken).ConfigureAwait(false);
+            var components = bom is null ? [] : await ComponentsAsync(bom, settings.Today, cancellationToken).ConfigureAwait(false);
             var operations = await OperationsAsync(item.Id, settings.Today, cancellationToken).ConfigureAwait(false);
             var parameter = extra.GetValueOrDefault(item.Id);
             var country = parameter?.SupplierCountry?.ToUpperInvariant();
-            var (onHand, allocated) = position.GetValueOrDefault(item.Id);
             var multiple = item.LotSizeMultiple ?? 0m;
             var defaultRule = item.MinLotSize > 1m ? MrpVocabulary.MinimumOrderQuantity : MrpVocabulary.LotForLot;
             data[item.Id] = new ItemPlanningData(
@@ -101,8 +100,8 @@ public sealed class MrpSnapshotLoader(
                 item.EffectiveProcurementType,
                 Math.Max(0, item.LeadTimeDays),
                 item.SafetyStock,
-                onHand,
-                allocated,
+                inputs.OnHand.TryGetValue(item.Id, out var onHand) ? onHand : 0m,
+                Allocated: 0m,
                 parameter?.ScrapPercentage ?? 0m,
                 parameter?.LotSizingRule ?? (multiple > 0m ? MrpVocabulary.OrderMultiple : defaultRule),
                 item.MinLotSize,
@@ -117,24 +116,14 @@ public sealed class MrpSnapshotLoader(
                 operations);
         }
 
-        var demands = new List<DemandLine>(await orders.SalesAsync(products, settings.HorizonEnd, cancellationToken).ConfigureAwait(false));
+        var demands = inputs.Demand
+            .SelectMany(p => p.Value.Select(r => new DemandLine(r.Type, r.ReferenceId?.ToString() ?? string.Empty, p.Key, r.Date, r.Quantity)))
+            .ToList();
         demands.AddRange(await masterSchedule.ListAsync(settings.Today, settings.HorizonEnd, cancellationToken).ConfigureAwait(false));
-        var supplies = new List<SupplyLine>(await orders.PurchasesAsync(products, settings.Today, cancellationToken).ConfigureAwait(false));
-        supplies.AddRange(await orders.TransfersAsync(planned, settings.Today, cancellationToken).ConfigureAwait(false));
-        foreach (var open in await orders.ProductionAsync(cancellationToken).ConfigureAwait(false))
-        {
-            var (order, remaining, lines) = open;
-            if (data.ContainsKey(order.ItemId))
-            {
-                supplies.Add(new SupplyLine(MrpVocabulary.SupplyProductionOrder, order.Id.ToString(), order.ItemId, order.PlannedEndDate, remaining));
-            }
-
-            lines ??= await ExplodeOrderAsync(order, remaining, all, settings.Today, cancellationToken).ConfigureAwait(false);
-
-            demands.AddRange(lines
-                .Where(l => data.ContainsKey(l.ItemId) && l.Quantity > 0m)
-                .Select(l => new DemandLine(MrpVocabulary.DemandProductionOrder, order.Id.ToString(), l.ItemId, order.PlannedStartDate, l.Quantity)));
-        }
+        var supplies = inputs.Receipts
+            .SelectMany(p => p.Value.Select(r => new SupplyLine(r.Type ?? MrpVocabulary.SupplyProductionOrder, r.ReferenceId?.ToString() ?? string.Empty, p.Key, r.Date, r.Quantity)))
+            .ToList();
+        supplies.AddRange(await transit.ReadAsync(planned, settings.Today, cancellationToken).ConfigureAwait(false));
 
         var fixedBlocks = await FirmAsync(data, demands, supplies, cancellationToken).ConfigureAwait(false);
         var centers = data.Values.SelectMany(i => i.Operations).Select(o => o.WorkCenterId).Concat(fixedBlocks.Select(b => b.WorkCenterId));
@@ -154,44 +143,25 @@ public sealed class MrpSnapshotLoader(
         return [.. operations.Where(o => !o.IsSubcontracted).Select(o => new RoutingStep(o.Sequence, o.WorkCenterId, o.SetupTimeMinutes + o.TeardownTimeMinutes, o.RunTimeMinutesPerUnit))];
     }
 
-    private async Task<List<MrpBomLine>> CollapseAsync(BillOfMaterials bom, Dictionary<Guid, ManufacturingItem> all, DateOnly date, (decimal Ratio, decimal Scrap) chain, HashSet<Guid> path, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<MrpBomLine>> ComponentsAsync(BillOfMaterials bom, DateOnly date, CancellationToken cancellationToken)
     {
+        // The shared explosion is linear (per unit plus fixed scrap): two sizes give both terms.
+        var one = await ExplodedAsync(bom, 1m, date, cancellationToken).ConfigureAwait(false);
+        var many = await ExplodedAsync(bom, ProbeQuantity + 1m, date, cancellationToken).ConfigureAwait(false);
         var lines = new List<MrpBomLine>();
-        var basis = bom.BaseQuantity > 0m ? bom.BaseQuantity : 1m;
-        foreach (var component in await exploder.ListLinesAsync(bom.Id, cancellationToken).ConfigureAwait(false))
+        foreach (var (component, quantity) in one)
         {
-            if (!all.TryGetValue(component.ComponentItemId, out var child))
-            {
-                continue;
-            }
-
-            var yield = component.YieldPercentage > 0m ? component.YieldPercentage / 100m : 1m;
-            var quantity = component.QuantityPer * chain.Ratio / basis / yield;
-            var scrap = (((1m + (chain.Scrap / 100m)) * (1m + (component.ScrapPercentage / 100m))) - 1m) * 100m;
-            var explode = (component.IsPhantom || IsPhantom(child)) && path.Count < MaxPhantomDepth;
-            if (explode
-                && !path.Contains(child.Id)
-                && await exploder.FindEffectiveAsync(child.Id, date, cancellationToken).ConfigureAwait(false) is { } sub)
-            {
-                lines.AddRange(await CollapseAsync(sub, all, date, (quantity, scrap), [.. path, child.Id], cancellationToken).ConfigureAwait(false));
-                continue;
-            }
-
-            lines.Add(new MrpBomLine(child.Id, Math.Round(quantity, 6, MidpointRounding.AwayFromZero), Math.Round(scrap, 4, MidpointRounding.AwayFromZero)));
+            var perUnit = (many[component] - quantity) / ProbeQuantity;
+            lines.Add(new MrpBomLine(component, perUnit, Math.Max(0m, quantity - perUnit)));
         }
 
         return lines;
     }
 
-    private async Task<IReadOnlyList<(Guid ItemId, decimal Quantity)>> ExplodeOrderAsync(ManufacturingProductionOrder order, decimal remaining, Dictionary<Guid, ManufacturingItem> all, DateOnly date, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, decimal>> ExplodedAsync(BillOfMaterials bom, decimal quantity, DateOnly date, CancellationToken cancellationToken)
     {
-        if (await boms.GetByIdAsync(order.BomId, cancellationToken).ConfigureAwait(false) is not { } bom)
-        {
-            return [];
-        }
-
-        var lines = await CollapseAsync(bom, all, date, (1m, 0m), [order.ItemId], cancellationToken).ConfigureAwait(false);
-        return [.. lines.Select(l => (l.ChildItemId, LotSizing.Quantity(remaining * l.QuantityPer * (1m + (l.ScrapPercentage / 100m)))))];
+        var rows = await demandReader.ComponentsAsync(bom, quantity, date, cancellationToken).ConfigureAwait(false);
+        return rows.GroupBy(r => r.ItemId).ToDictionary(g => g.Key, g => g.Sum(r => r.Quantity));
     }
 
     private async Task<IReadOnlyList<ScheduleBlockPlan>> FirmAsync(Dictionary<Guid, ItemPlanningData> data, List<DemandLine> demands, List<SupplyLine> supplies, CancellationToken cancellationToken)
@@ -214,7 +184,7 @@ public sealed class MrpSnapshotLoader(
                 proposal.Id.ToString(),
                 c.ChildItemId,
                 proposal.ReleaseOrderByDate,
-                LotSizing.WithScrap(proposal.SuggestedOrderQty * c.QuantityPer, c.ScrapPercentage))));
+                c.RequiredFor(proposal.SuggestedOrderQty))));
         }
 
         var ids = committed.ConvertAll(p => p.Id);

@@ -5,8 +5,11 @@
 using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Capa;
+using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.Evidence;
+using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Nonconformities;
+using FatturaFacile.Application.Quality.Spc;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Quality;
@@ -30,6 +33,11 @@ public static class QualityRegistration
         _ = services.AddScoped<EvidenceVault>();
         _ = services.AddScoped<AuditRules>();
         _ = services.AddScoped<AuditBook>();
+        _ = services.AddScoped<ComplaintRules>();
+        _ = services.AddScoped<ComplaintBook>();
+        _ = services.AddScoped<InstrumentBook>();
+        _ = services.AddScoped<SpcCharacteristicRules>();
+        _ = services.AddScoped<SpcCharacteristicBook>();
         return services;
     }
 }

@@ -69,7 +69,7 @@ public sealed record RoutingOperationInput
     /// <summary>Gets the subcontract cost per unit.</summary>
     public Optional<decimal?> SubcontractUnitCost { get; init; }
 
-    /// <summary>Gets the machine, not available yet.</summary>
+    /// <summary>Gets the preferred machine.</summary>
     public Optional<Guid?> MachineCenterId { get; init; }
 
     /// <summary>Gets the quality plan, not available yet.</summary>

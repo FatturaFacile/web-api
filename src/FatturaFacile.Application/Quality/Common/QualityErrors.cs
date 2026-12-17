@@ -152,4 +152,82 @@ public static class QualityErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException AuditFindingsNotOpen() =>
         new("quality_audit_findings_in_progress_only", "status", "Findings can be raised only while the audit is in progress.");
+
+    /// <summary>The complaint does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ComplaintNotFound() => new("quality_complaint_not_found", "Complaint not found.", parameters: null);
+
+    /// <summary>The complaint is not in the expected state.</summary>
+    /// <param name="status">The current state.</param>
+    /// <param name="expected">The allowed states.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintStatusExpected(string status, string expected) =>
+        new("quality_complaint_status_expected", "status", $"The complaint is {status}: expected {expected}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status, ["expected"] = expected });
+
+    /// <summary>The complaint already has a non-conformity.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintAlreadyLinked() =>
+        new("quality_complaint_already_linked", "nonconformity_id", "The complaint already has a non-conformity.");
+
+    /// <summary>The action belongs to another non-conformity than the linked one.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintActionOfOtherNonconformity() =>
+        new("quality_complaint_capa_other_nonconformity", "capa_action_id", "The action belongs to another non-conformity.");
+
+    /// <summary>A root cause is needed to close the complaint.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintRootCauseRequired() =>
+        new("quality_complaint_root_cause_required", "root_cause", "Record the root cause before closing the complaint.");
+
+    /// <summary>The linked non-conformity is still open.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ComplaintNonconformityOpen() =>
+        new("quality_complaint_nonconformity_open", "nonconformity_id", "Close or cancel the linked non-conformity before closing the complaint.");
+
+    /// <summary>Instrument not found.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException InstrumentNotFound() => new("quality_instrument_not_found", "Instrument not found.", parameters: null);
+
+    /// <summary>Calibration not found.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CalibrationNotFound() => new("quality_calibration_not_found", "Calibration not found.", parameters: null);
+
+    /// <summary>Characteristic not found.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CharacteristicNotFound() => new("quality_characteristic_not_found", "Characteristic not found.", parameters: null);
+
+    /// <summary>Another instrument already uses this code.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InstrumentCodeExists() =>
+        new("quality_instrument_code_exists", "code", "Another instrument already uses this code.");
+
+    /// <summary>A retired instrument cannot be calibrated.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InstrumentRetired() =>
+        new("quality_instrument_retired", "instrument_id", "A retired instrument cannot be calibrated.");
+
+    /// <summary>The error found exceeds the tolerance: the result cannot be a pass.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ErrorExceedsTolerance() =>
+        new("quality_instrument_error_exceeds_tolerance", "result", "The error found exceeds the tolerance: the result cannot be a pass.");
+
+    /// <summary>The error plus the uncertainty exceeds the tolerance: the guard band rule does not allow a pass.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException GuardBandExceeded() =>
+        new("quality_instrument_guard_band_exceeded", "result", "The error plus the uncertainty exceeds the tolerance: the guard band rule does not allow a pass.");
+
+    /// <summary>Another characteristic already uses this code.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CharacteristicCodeExists() =>
+        new("quality_spc_code_exists", "code", "Another characteristic already uses this code.");
+
+    /// <summary>The upper specification limit must be greater than the lower one.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SpecLimitsOrder() =>
+        new("quality_spc_limits_order", "upper_spec_limit", "The upper specification limit must be greater than the lower one.");
+
+    /// <summary>The subgroup size cannot change once samples exist.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SubgroupLocked() =>
+        new("quality_spc_subgroup_locked", "subgroup_size", "The subgroup size cannot change once samples exist.");
 }
