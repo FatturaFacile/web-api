@@ -40,6 +40,7 @@ using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.ManufacturingCosting;
+using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.MasterSchedule;
 using FatturaFacile.Application.MasterSchedule.Common;
@@ -140,6 +141,8 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ProductionPlanning",
         "FatturaFacile.Application.ShopControl",
         "FatturaFacile.Application.ShopFloor",
+        "FatturaFacile.Application.ManufacturingEdge",
+        "FatturaFacile.Application.ManufacturingMes",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -343,6 +346,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProductionPlanning();
         _ = services.AddShopControl();
         _ = services.AddShopFloor();
+        _ = services.AddManufacturingEdge();
         _ = services.AddQuality();
         _ = services.AddQualityMaintenance();
         _ = services.AddFxHedging();

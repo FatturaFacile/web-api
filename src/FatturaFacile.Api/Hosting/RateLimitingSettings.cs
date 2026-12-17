@@ -40,6 +40,11 @@ public sealed class RateLimitingSettings
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
 
     /// <summary>
+    /// The policy of the signed calls of edge gateways and the MES Core.
+    /// </summary>
+    public const string ManufacturingMachinePolicy = "manufacturing-machine";
+
+    /// <summary>
     /// The policy of the anonymous vertical lift gateway callback.
     /// </summary>
     public const string WmsVlmCallbackPolicy = "wms-vlm-callback";
@@ -138,4 +143,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the support account bootstrap requests per minute and client address (Laravel "throttle:5,1").
     /// </summary>
     public int SupportBootstrapPermitsPerMinute { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets the signed manufacturing calls accepted per minute and address.
+    /// </summary>
+    public int ManufacturingMachinePermitsPerMinute { get; set; } = 600;
 }
