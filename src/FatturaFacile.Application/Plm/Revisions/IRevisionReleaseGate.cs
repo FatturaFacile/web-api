@@ -4,10 +4,7 @@
 
 namespace FatturaFacile.Application.Plm.Revisions;
 
-/// <summary>
-/// The extra conditions of a release. The technical documents of PLM (part 2) replace the open default so that a revision
-/// with documents still in draft or review cannot be released.
-/// </summary>
+/// <summary>The extra conditions of a release, such as the approval of the technical documents.</summary>
 public interface IRevisionReleaseGate
 {
     /// <summary>Fails when the revision cannot be released.</summary>
