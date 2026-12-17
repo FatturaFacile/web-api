@@ -79,6 +79,18 @@ public sealed record WbsTree(PrjProject Project, IList<PrjWbsNode> Nodes, IReadO
         return found;
     }
 
+    /// <summary>Refuses a link end that is not a leaf node of the project.</summary>
+    /// <param name="nodeId">The node.</param>
+    /// <param name="field">The field.</param>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The node cannot be linked.</exception>
+    public void EnsureLeaf(Guid nodeId, string field)
+    {
+        if (!Nodes.Any(n => n.Id == nodeId) || Nodes.Any(n => n.ParentNodeId == nodeId))
+        {
+            throw PrjErrors.WbsDependencyNeedsLeaf(field);
+        }
+    }
+
     /// <summary>Refuses a parent that is not a node of the project, is a milestone or is a leaf with links.</summary>
     /// <param name="parentId">The parent.</param>
     /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The parent is foreign or a milestone.</exception>

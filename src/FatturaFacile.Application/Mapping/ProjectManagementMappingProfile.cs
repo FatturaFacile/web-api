@@ -4,6 +4,8 @@
 
 using AutoMapper;
 using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Resources;
+using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
 using FatturaFacile.Application.ProjectManagement.Wbs;
 using FatturaFacile.Domain.ProjectManagement;
@@ -28,5 +30,12 @@ public sealed class ProjectManagementMappingProfile : Profile
         _ = CreateMap<PrjTaskAssignment, TaskAssignmentDto>();
         _ = CreateMap<PrjTaskDependency, TaskDependencyDto>();
         _ = CreateMap<PrjWbsNode, WbsNodeDto>();
+        _ = CreateMap<PrjWbsNode, GanttNodeDto>()
+            .ForMember(d => d.Depth, o => o.Ignore())
+            .ForMember(d => d.IsSummary, o => o.Ignore())
+            .ForMember(d => d.Baseline, o => o.Ignore());
+        _ = CreateMap<PrjWbsNode, KanbanItemDto>();
+        _ = CreateMap<PrjWbsDependency, WbsDependencyDto>();
+        _ = CreateMap<PrjResource, PersonResourceDto>();
     }
 }

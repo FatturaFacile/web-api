@@ -155,5 +155,46 @@ public static class PrjErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException WbsAssigneeNotMember() => new("prj_wbs_assignee_not_member", "assigned_user_id", "The person is not a member of the company.");
 
+    /// <summary>The WBS link does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException WbsDependencyNotFound() => new("prj_wbs_dependency_not_found", "Dependency not found.", parameters: null);
+
+    /// <summary>The WBS link already exists.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WbsDependencyExists() => new("prj_wbs_dependency_exists", "successor_node_id", "This dependency already exists.");
+
+    /// <summary>The end of a link is not a leaf of the project.</summary>
+    /// <param name="field">The field.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WbsDependencyNeedsLeaf(string field) => new("prj_wbs_dependency_needs_leaf", field, "Dependencies link only nodes of the project without children.");
+
+    /// <summary>There is nothing to baseline.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BaselineNeedsNodes() => new("prj_baseline_needs_nodes", "baseline", "A baseline needs at least one WBS node.");
+
+    /// <summary>The baseline does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException BaselineNotFound() => new("prj_baseline_not_found", "Baseline not found.", parameters: null);
+
+    /// <summary>The template does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException TemplateNotFound() => new("prj_template_not_found", "Template not found.", parameters: null);
+
+    /// <summary>The template cannot be used.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TemplateInvalid() => new("prj_template_invalid", "template_id", "The selected template id is invalid.");
+
+    /// <summary>The template code is taken.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TemplateCodeUsed() => new("prj_template_code_used", "code", "Another template already uses this code.");
+
+    /// <summary>The source project has no WBS.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TemplateNeedsNodes() => new("prj_template_needs_nodes", "source_project_id", "The project has no WBS to capture.");
+
+    /// <summary>The person is not a member of the company.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ResourcePersonNotFound() => new("prj_resource_person_not_found", "Person not found.", parameters: null);
+
     private static Dictionary<string, object?> Values(string status) => new(StringComparer.Ordinal) { ["status"] = status };
 }

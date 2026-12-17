@@ -2957,8 +2957,6 @@ Not ported:
     recreated to get the `prj_` tables.
 - `projects` part 2 of 10 (slice T1-152, 15 endpoints): task links and assignments, milestones, task Gantt, critical path, schedule baseline and
   WBS nodes. Gaps and differences against Laravel:
-  - The Gantt chart covers the tasks only; it gains the WBS nodes and `baseline_id` with T1-153, which also adds the WBS links, recalculation,
-    baselines and Kanban routes.
   - No domain events are published (milestone completed, WBS schedule recalculated).
   - A WBS tree rolls up only the progress of the project; planned and actual hours, cost and revenue are not stored on the project.
   - A summary node weighs its progress by planned hours, otherwise by a plain average (Laravel also weighs by planned cost in between).
@@ -2980,3 +2978,14 @@ Not ported:
   - The asset summary (reliability figures) and the spare parts of an asset are left to T1-150 and T1-148.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new table and columns.
+
+- `projects` part 3 of 10 (slice T1-153, 15 endpoints): WBS links, critical path recalculation, Kanban, WBS baselines and variance, portfolio,
+  templates, creation from a template and resources; the Gantt chart now carries the WBS. Gaps and differences against Laravel:
+  - Project portfolios do not exist yet: a `portfolio_id` filter matches nothing and the rows carry no portfolio.
+  - No domain events are published (baseline captured, schedule recalculated).
+  - `cpm/recalculate` moves leaf dates only when the project has `auto_schedule` on (Laravel always moves them).
+  - Planned and actual figures of the portfolio and of baselines are summed from the top level WBS nodes.
+  - The weekly capacity is a column of the resource (no separate capacity profile, calendars or allocations).
+  - Template links must join leaf nodes and are checked when the template is saved; a structure error is reported on `structure` only.
+  - KPI money and hours are numbers, not fixed two-decimal strings.
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the three new tables.

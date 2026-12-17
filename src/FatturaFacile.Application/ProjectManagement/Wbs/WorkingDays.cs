@@ -2,6 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Text.Json;
+using FatturaFacile.Domain.ProjectManagement;
+
 namespace FatturaFacile.Application.ProjectManagement.Wbs;
 
 /// <summary>
@@ -25,6 +29,16 @@ public sealed class WorkingDays
         ArgumentNullException.ThrowIfNull(holidays);
         _mask = mask.Length == 7 && mask.Contains('1', StringComparison.Ordinal) ? mask : Weekdays;
         _holidays = [.. holidays];
+    }
+
+    /// <summary>Builds the calendar of a project.</summary>
+    /// <param name="project">The project.</param>
+    /// <returns>The calendar.</returns>
+    public static WorkingDays For(PrjProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        var holidays = project.NonWorkingDates is null ? [] : JsonSerializer.Deserialize<string[]>(project.NonWorkingDates) ?? [];
+        return new WorkingDays(project.WorkingDaysMask, holidays.Select(d => DateOnly.TryParse(d, CultureInfo.InvariantCulture, out var date) ? date : default));
     }
 
     /// <summary>Tells whether a date is a working day.</summary>

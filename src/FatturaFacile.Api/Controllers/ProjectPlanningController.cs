@@ -182,17 +182,27 @@ public sealed class ProjectPlanningController(ISender mediator, ResourceMessages
         return Ok(ApiResponse.Success(result, message));
     }
 
-    /// <summary>Builds the Gantt chart of the tasks of a project.</summary>
+    /// <summary>Builds the Gantt chart of a project: tasks and WBS, optionally against a baseline (query baseline_id).</summary>
     /// <param name="id">The project.</param>
+    /// <param name="camel">The baseline to compare with.</param>
+    /// <param name="snake">The same, in snake case.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("{id:guid}/gantt", Name = "projects.gantt")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<GanttDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Gantt(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Gantt(Guid id, [FromQuery(Name = "baselineId")] string? camel, [FromQuery(Name = "baseline_id")] string? snake, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new GetGanttQuery(id), cancellationToken).ConfigureAwait(false);
+        // An identifier that is not a UUID matches no baseline.
+        var sent = camel ?? snake;
+        Guid? baselineId = null;
+        if (!string.IsNullOrEmpty(sent))
+        {
+            baselineId = Guid.TryParse(sent, out var parsed) ? parsed : Guid.Empty;
+        }
+
+        var result = await mediator.Send(new GetGanttQuery(id, baselineId), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("prj.message.gantt", "Gantt chart", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
