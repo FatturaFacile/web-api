@@ -70,6 +70,7 @@ using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
 using FatturaFacile.Application.ShopControl;
+using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
@@ -134,6 +135,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.MrpPlanning",
         "FatturaFacile.Application.ProductionPlanning",
         "FatturaFacile.Application.ShopControl",
+        "FatturaFacile.Application.ShopFloor",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
@@ -244,6 +246,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ProductionOrderMappingProfile>();
             cfg.AddProfile<ProductionPlanningMappingProfile>();
             cfg.AddProfile<ShopControlMappingProfile>();
+            cfg.AddProfile<ShopFloorMappingProfile>();
             cfg.AddProfile<FxHedgingMappingProfile>();
             cfg.AddProfile<AssetManagementMappingProfile>();
             cfg.AddProfile<LeaseAccountingMappingProfile>();
@@ -331,6 +334,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddMrpPlanning();
         _ = services.AddProductionPlanning();
         _ = services.AddShopControl();
+        _ = services.AddShopFloor();
         _ = services.AddQuality();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();

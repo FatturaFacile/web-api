@@ -234,8 +234,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `manufacturing` part 3 of 9 (slice T1-121, 15 endpoints): production orders, component issues, operation confirmations, output
   receipts, GS1-128 label, transactions and cost report, on the inventory ledger and the general ledger. Gaps against Laravel:
   - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
-  - Subcontract orders (T1-125) and lots registered on the MES board (T1-126) are not considered by completion and backflush;
-    a subcontracted operation cannot be confirmed by hand.
+  - A subcontracted operation cannot be confirmed by hand.
   - No domain events are published, and there is no order lock flag (`is_locked`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
     on a temporary SQLite database. An existing development SQLite database must be recreated to get the new tables.
@@ -255,7 +254,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   and `mfg_accounting_settings` (an existing database must be recreated). Gaps against Laravel:
   - `inherit_holiday_calendar_id` is rejected (no HR holiday calendar table), and company holiday overrides are not applied to the computed
     Swiss and Italian holidays.
-  - KPI downtime does not include open job cards until the shop floor executions of T1-126.
   - A telemetry ping with a period writes `mfg_oee_logs`; reading them (OEE) is T1-125, and the edge gateway machine state is T1-127.
   - The telemetry endpoint key is stored as a SHA-256 hash (Laravel stores it in clear text).
   - No domain or MES events are published (machine, shift calendar).
@@ -269,6 +267,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Routing `quality_plan_id` and `linked_quality_control_point_id` are still not wired to the inspection plans.
   - OEE uses the working calendar of the work center only (no HR or company holiday overrides); the edge gateway machine state is T1-127.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
+- `manufacturing` part 8 of 9 (slice T1-126, 14 endpoints): the MES operator board under `/manufacturing/mes` (take-over, setup, run, suspension,
+  declarations, lot consumption, close, traceability) and the job cards under `/manufacturing/shop-floor/executions`. New tables `mfg_mes_phases`,
+  `mfg_mes_time_logs`, `mfg_mes_production_declarations`, `mfg_mes_material_consumptions`, `mfg_mes_command_receipts`, `mfg_shop_floor_executions`.
+  Differences from Laravel: a job card cannot be started on an operation with an open MES phase; a partial backflush offsets only the quantity it needs
+  from the registered lots. Gaps:
+  - No HSE clearance check of the operator (the HSE module has no dispatch guard yet), no labour time log per job card, no MES events.
+  - The production genealogy still lists operation confirmations, not job cards or machine data.
+  - Unit and HTTP tests are written but have not been run with `dotnet test` (CI only); the HTTP scenarios were exercised by an in-process smoke run.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
@@ -295,7 +301,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Open purchase orders are those `sent`, `confirmed` or `partially_received` (Laravel: `sent`); purchase suggestions are only linked, Procurement does not convert them by itself.
   - Machine states derive from the machine status and last telemetry (`SETUP` is never reported) until the edge signals are ported (T1-127).
   - Cockpit strategy is MTO for orders with a sales order, MTS otherwise (orders carry no `production_strategy`, so `ATO` is always 0).
-  - Genealogy lists operation confirmations instead of shop floor executions and has no machine or machine events (T1-126, T1-127).
+  - Genealogy lists operation confirmations instead of shop floor executions and has no machine or machine events (T1-127).
   - Unit and HTTP tests are written but have not been run (CI only).
 - `manufacturing-costing` part 2 of 2 (slice T1-118, 11 endpoints): `orders`, `orders/{orderId}`, `.../entries`, `.../variances`, `.../ledger`,
   `.../settlement/preview`, `.../settle` and `reports/variance-analysis|wip-valuation|export`. New tables `production_order_cost_ledgers`,

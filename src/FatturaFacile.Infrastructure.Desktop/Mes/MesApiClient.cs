@@ -23,11 +23,11 @@ public sealed class MesApiClient(ISyncApiClient api) : IMesApiClient
 
     /// <inheritdoc/>
     public Task<string> GetBoardAsync(Guid workCenterId, CancellationToken cancellationToken) =>
-        DataAsync(Base + "operator-board?work_center_id=" + workCenterId.ToString("D", CultureInfo.InvariantCulture), cancellationToken);
+        DataAsync(Base + "board?work_center_id=" + workCenterId.ToString("D", CultureInfo.InvariantCulture), cancellationToken);
 
     /// <inheritdoc/>
     public Task<string> GetWorkCentersAsync(CancellationToken cancellationToken) =>
-        DataAsync(Base + "work-centers", cancellationToken);
+        DataAsync("manufacturing/work-centers?per_page=100", cancellationToken);
 
     /// <inheritdoc/>
     public async Task<MesApiReply> SendCommandAsync(string route, string jsonBody, CancellationToken cancellationToken)

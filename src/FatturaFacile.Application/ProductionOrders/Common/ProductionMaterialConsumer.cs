@@ -13,12 +13,14 @@ namespace FatturaFacile.Application.ProductionOrders.Common;
 /// <param name="items">The items.</param>
 /// <param name="issuer">The stock issues.</param>
 /// <param name="ledger">The ledger.</param>
+/// <param name="registered">The registered.</param>
 public sealed class ProductionMaterialConsumer(
     IRepository<ProductionOrderLine> lines,
     IRepository<ProductionMaterialMovement> movements,
     IRepository<ManufacturingItem> items,
     ProductionStockIssuer issuer,
-    ProductionLedger ledger)
+    ProductionLedger ledger,
+    IRepository<ManufacturingMesConsumption> registered)
 {
     /// <summary>Consumes a quantity of a component line.</summary>
     /// <param name="order">The order.</param>
@@ -60,6 +62,31 @@ public sealed class ProductionMaterialConsumer(
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(filter);
         return BackflushCoreAsync(order, processed, filter, date, cancellationToken);
+    }
+
+    /// <summary>Lots the operator registered on the MES board were issued then: only the rest is backflushed.</summary>
+    /// <param name="lineId">The component line.</param>
+    /// <param name="needed">The quantity the backflush needs.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The quantity already issued.</returns>
+    private async Task<decimal> OffsetRegisteredAsync(Guid lineId, decimal needed, CancellationToken cancellationToken)
+    {
+        var pending = await registered.ListAsync(c => c.ProductionOrderLineId == lineId, cancellationToken).ConfigureAwait(false);
+        var offset = 0m;
+        foreach (var consumption in pending.Where(c => c.SettledQuantity < c.Quantity).OrderBy(c => c.ConsumedAt))
+        {
+            var share = Math.Min(consumption.Quantity - consumption.SettledQuantity, needed - offset);
+            if (share <= 0m)
+            {
+                break;
+            }
+
+            consumption.SettledQuantity += share;
+            registered.Update(consumption);
+            offset += share;
+        }
+
+        return offset;
     }
 
     private async Task<ProductionMaterialMovement> ConsumeCoreAsync(ManufacturingProductionOrder order, ProductionOrderLine line, decimal quantity, (string Type, DateOnly Date, Guid? LotId) posting, Guid? subcontractWarehouseId, CancellationToken cancellationToken)
@@ -112,7 +139,8 @@ public sealed class ProductionMaterialConsumer(
         var rows = await lines.ListAsync(l => l.ProductionOrderId == orderId && l.IssueMethod == ProductionOrderLine.Backflush, cancellationToken).ConfigureAwait(false);
         foreach (var line in rows.Where(filter).OrderBy(l => l.Id))
         {
-            var quantity = ProductionAmounts.Quantity(line.QuantityPerUnit * processed);
+            var needed = ProductionAmounts.Quantity(line.QuantityPerUnit * processed);
+            var quantity = needed - await OffsetRegisteredAsync(line.Id, needed, cancellationToken).ConfigureAwait(false);
             if (quantity > 0m)
             {
                 _ = await ConsumeAsync(order, line, quantity, (ProductionMaterialMovement.Backflush, date, null), cancellationToken).ConfigureAwait(false);

@@ -16,12 +16,14 @@ namespace FatturaFacile.Application.ProductionMasterData.Kpis;
 /// <param name="confirmations">The confirmations.</param>
 /// <param name="centers">The work centers.</param>
 /// <param name="capacity">The capacity planner.</param>
+/// <param name="jobCards">The jobCards.</param>
 public sealed class GetProductionKpisQueryHandler(
     IRepository<ManufacturingProductionOrder> orders,
     IRepository<ProductionOrderOperation> operations,
     IRepository<ProductionOperationConfirmation> confirmations,
     IRepository<ManufacturingWorkCenter> centers,
-    WorkCenterCapacityPlanner capacity) : IRequestHandler<GetProductionKpisQuery, ProductionKpiDto>
+    WorkCenterCapacityPlanner capacity,
+    IRepository<ManufacturingJobCard> jobCards) : IRequestHandler<GetProductionKpisQuery, ProductionKpiDto>
 {
     /// <inheritdoc/>
     public Task<ProductionKpiDto> Handle(GetProductionKpisQuery request, CancellationToken cancellationToken)
@@ -57,11 +59,12 @@ public sealed class GetProductionKpisQueryHandler(
         IReadOnlyList<ProductionOperationConfirmation> posted,
         IReadOnlyDictionary<Guid, ProductionOrderOperation> lines,
         IReadOnlyDictionary<Guid, decimal> targets,
-        decimal available)
+        decimal available,
+        decimal openDowntime)
     {
         var run = posted.Sum(c => c.RunMinutes);
         var operating = run + posted.Sum(c => c.SetupMinutes);
-        var downtime = posted.Sum(c => c.DowntimeMinutes);
+        var downtime = posted.Sum(c => c.DowntimeMinutes) + openDowntime;
         var good = posted.Sum(c => c.GoodQuantity);
         var total = good + posted.Sum(c => c.ScrapQuantity);
         var ideal = posted.Sum(c =>
@@ -116,12 +119,19 @@ public sealed class GetProductionKpisQueryHandler(
             .OrderBy(c => c.WorkCenterCode, StringComparer.Ordinal)
             .ToList();
         var byCenter = posted.Where(c => lines.ContainsKey(c.ProductionOrderOperationId)).ToLookup(c => lines[c.ProductionOrderOperationId].WorkCenterId);
+        var stopped = (await jobCards.ListAsync(c => c.Status == ManufacturingJobCard.Active, cancellationToken).ConfigureAwait(false)).ToLookup(c => c.WorkCenterId, c => c.DowntimeMinutes);
         var rows = new List<KpiWorkCenterDto>(selected.Count);
         foreach (var center in selected)
         {
             // ponytail: downtime of open job cards is added with the shop floor executions (T1-126).
             var days = await capacity.ListAsync(center, from, to, cancellationToken).ConfigureAwait(false);
-            rows.Add(Inputs(center, [.. byCenter[center.Id]], lines, targets, days.Sum(d => d.AvailableHours)));
+            rows.Add(Inputs(
+                center,
+                [.. byCenter[center.Id]],
+                lines,
+                targets,
+                days.Sum(d => d.AvailableHours),
+                stopped[center.Id].Sum()));
         }
 
         var counted = wanted is null ? posted : [.. byCenter[wanted.Value]];
