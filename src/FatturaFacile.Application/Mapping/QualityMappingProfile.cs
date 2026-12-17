@@ -6,7 +6,9 @@ using AutoMapper;
 using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Complaints;
+using FatturaFacile.Application.Quality.ControlPlans;
 using FatturaFacile.Application.Quality.Evidence;
+using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Nonconformities;
 using FatturaFacile.Application.Quality.Procedures;
@@ -21,6 +23,17 @@ public sealed class QualityMappingProfile : Profile
     /// <summary>Initializes a new instance of the <see cref="QualityMappingProfile"/> class.</summary>
     public QualityMappingProfile()
     {
+        _ = CreateMap<QualityControlPlan, ControlPlanDto>()
+            .ForMember(d => d.Parameters, o => o.Ignore());
+        _ = CreateMap<QualityCheckParameter, ControlPlanParameterDto>();
+        _ = CreateMap<QualityControlPlan, InspectionPlanDto>();
+        _ = CreateMap<QualityInspection, InspectionDto>()
+            .ForMember(d => d.NcrId, o => o.MapFrom(s => s.NonconformityId))
+            .ForMember(d => d.Plan, o => o.Ignore())
+            .ForMember(d => d.Parameters, o => o.Ignore())
+            .ForMember(d => d.Measurements, o => o.Ignore());
+        _ = CreateMap<QualityInspectionMeasurement, InspectionMeasurementDto>()
+            .ForMember(d => d.HasAttachment, o => o.MapFrom(s => s.AttachmentPath != null));
         _ = CreateMap<QualityNonconformity, NonconformityDto>()
             .ForMember(d => d.IsOverdue, o => o.Ignore())
             .ForMember(d => d.CapaActions, o => o.Ignore())
