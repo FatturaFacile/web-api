@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Nonconformities;
 using FatturaFacile.Domain.Quality;
 
@@ -17,7 +18,10 @@ public sealed class QualityMappingProfile : Profile
         _ = CreateMap<QualityNonconformity, NonconformityDto>()
             .ForMember(d => d.IsOverdue, o => o.Ignore())
             .ForMember(d => d.CapaActions, o => o.Ignore())
-            .ForMember(d => d.Events, o => o.Ignore());
+            .ForMember(d => d.Events, o => o.Ignore())
+            .ForMember(d => d.RcaAnalyses, o => o.Ignore());
+        _ = CreateMap<QualityRootCauseAnalysis, RcaAnalysisDto>()
+            .ForMember(d => d.Content, o => o.Ignore());
         _ = CreateMap<QualityCapaAction, CapaActionDto>()
             .ForMember(d => d.IsOverdue, o => o.Ignore())
             .ForMember(d => d.IsVerificationOverdue, o => o.Ignore());

@@ -26,6 +26,9 @@ public sealed class NonconformityJournal(
 {
     private const string LedgerModuleCode = "MODULE_40_QUALITY";
 
+    /// <summary>The last sequence written per non-conformity: entries of this unit of work are not counted by the database yet.</summary>
+    private readonly Dictionary<Guid, int> _sequences = [];
+
     /// <summary>Lists the timeline of a non-conformity.</summary>
     /// <param name="id">The non-conformity.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -64,6 +67,16 @@ public sealed class NonconformityJournal(
             cancellationToken);
     }
 
+    /// <summary>Records an action on another quality record in the audit ledger.</summary>
+    /// <param name="action">The ledger action.</param>
+    /// <param name="resourceType">The type of the record.</param>
+    /// <param name="resourceId">The record.</param>
+    /// <param name="details">The details.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AuditAsync(string action, string resourceType, Guid resourceId, IReadOnlyDictionary<string, object?> details, CancellationToken cancellationToken) =>
+        ledger.AppendAsync(new AppendAuditEntry(LedgerModuleCode, action, resourceType, resourceId.ToString("D"), After: details), cancellationToken);
+
     /// <summary>Moves a record to another status, on the timeline and on the ledger.</summary>
     /// <param name="record">The non-conformity.</param>
     /// <param name="to">The new status.</param>
@@ -77,11 +90,37 @@ public sealed class NonconformityJournal(
         return MoveCoreAsync(record, to, action, notes, cancellationToken);
     }
 
+    /// <summary>Moves a non-conformity forward when it is in one of the given statuses, with a timeline entry only.</summary>
+    /// <param name="record">The non-conformity.</param>
+    /// <param name="to">The new status.</param>
+    /// <param name="from">The statuses that move.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AdvanceAsync(QualityNonconformity record, string to, IReadOnlyList<string> from, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        ArgumentNullException.ThrowIfNull(from);
+        if (!from.Contains(record.Status, StringComparer.Ordinal))
+        {
+            return Task.CompletedTask;
+        }
+
+        var previous = record.Status;
+        record.Status = to;
+        records.Update(record);
+        return LogCoreAsync(record, "status_changed", payload: null, previous, to, cancellationToken);
+    }
+
     private static JsonElement? Parse(string? payload) => payload is null ? null : JsonSerializer.Deserialize<JsonElement>(payload);
 
     private async Task LogCoreAsync(QualityNonconformity record, string name, IReadOnlyDictionary<string, object?>? payload, string? from, string? to, CancellationToken cancellationToken)
     {
-        var count = await events.CountAsync(e => e.NonconformityId == record.Id, cancellationToken).ConfigureAwait(false);
+        if (!_sequences.TryGetValue(record.Id, out var count))
+        {
+            count = await events.CountAsync(e => e.NonconformityId == record.Id, cancellationToken).ConfigureAwait(false);
+        }
+
+        _sequences[record.Id] = count + 1;
         await events.AddAsync(
             new QualityNonconformityEvent
             {

@@ -55,6 +55,54 @@ public static class QualityVocabulary
     /// <summary>The "manufacturing" value.</summary>
     public const string Manufacturing = "manufacturing";
 
+    /// <summary>A preventive action.</summary>
+    public const string Preventive = "preventive";
+
+    /// <summary>A carried out action waiting for its effectiveness check.</summary>
+    public const string Completed = "completed";
+
+    /// <summary>An action whose check found it not effective.</summary>
+    public const string Ineffective = "ineffective";
+
+    /// <summary>The effective result of a check.</summary>
+    public const string Effective = "effective";
+
+    /// <summary>The not effective result of a check.</summary>
+    public const string NotEffective = "not_effective";
+
+    /// <summary>An analysis being written.</summary>
+    public const string Draft = "draft";
+
+    /// <summary>A concluded analysis.</summary>
+    public const string Concluded = "concluded";
+
+    /// <summary>The 5 Whys method.</summary>
+    public const string FiveWhys = "five_whys";
+
+    /// <summary>The Ishikawa (6M) method.</summary>
+    public const string Ishikawa = "ishikawa";
+
+    /// <summary>The 8D report method.</summary>
+    public const string EightD = "eight_d";
+
+    /// <summary>Gets the action types.</summary>
+    public static IReadOnlyList<string> ActionTypes { get; } = [Corrective, Preventive];
+
+    /// <summary>Gets the results of an effectiveness check.</summary>
+    public static IReadOnlyList<string> EffectivenessResults { get; } = [Effective, NotEffective];
+
+    /// <summary>Gets the root cause analysis methods.</summary>
+    public static IReadOnlyList<string> RcaMethods { get; } = [FiveWhys, Ishikawa, EightD];
+
+    /// <summary>Gets the Ishikawa categories.</summary>
+    public static IReadOnlyList<string> IshikawaCategories { get; } = ["man", "machine", "method", "material", "measurement", "environment"];
+
+    /// <summary>Gets the 5W2H keys of discipline D2.</summary>
+    public static IReadOnlyList<string> FiveWTwoH { get; } = ["who", "what", "where", "when", "why", "how", "how_many"];
+
+    /// <summary>Gets the preventive measure types of discipline D7.</summary>
+    public static IReadOnlyList<string> MeasureTypes { get; } = ["fmea", "control_plan", "sop", "training", "other"];
+
     /// <summary>Gets the sources.</summary>
     public static IReadOnlyList<string> Sources { get; } = ["supplier", "customer_complaint", "internal", "audit", Manufacturing];
 

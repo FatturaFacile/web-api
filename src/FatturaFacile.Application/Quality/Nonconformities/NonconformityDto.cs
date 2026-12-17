@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Quality.Analyses;
+
 namespace FatturaFacile.Application.Quality.Nonconformities;
 
 /// <summary>A non-conformity; the actions and the events are filled by the detail only.</summary>
@@ -123,4 +125,7 @@ public sealed record NonconformityDto
 
     /// <summary>Gets the activity timeline.</summary>
     public IReadOnlyList<NonconformityEventDto>? Events { get; init; }
+
+    /// <summary>Gets the root cause analyses, on the detail only.</summary>
+    public IReadOnlyList<RcaAnalysisDto>? RcaAnalyses { get; init; }
 }
