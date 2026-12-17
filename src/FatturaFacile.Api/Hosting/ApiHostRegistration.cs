@@ -13,6 +13,7 @@ using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
@@ -146,6 +147,8 @@ public static class ApiHostRegistration
 
         _ = services.AddScoped<IAuthorizationHandler, ModuleAccessHandler>();
         _ = services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
+        _ = services.AddSingleton<QmcScheduleRunner>();
+        _ = services.AddHostedService<QmcScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()

@@ -2897,6 +2897,12 @@ Not ported:
   - The chart, the KPIs and the dashboard load the rows of the company and compute in memory.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get `qms_procedures`.
+- `quality-maintenance` part 5 of 5 (slice T1-146, 10 endpoints): condition rules, readings and KPIs under `/api/v1/qmc`, plus the daily
+  maintenance scheduler. Gaps and differences against Laravel:
+  - The scheduler is a hosted service of the API (04:10 UTC, `QualityMaintenance:ScheduleProcessor:Enabled`), not a command: no manual dry run or
+    single tenant option, no cross-instance lock (a plan with an open work order is skipped, but two instances starting together could open two).
+  - Readings have no row lock on the rule: two simultaneous critical readings could open two work orders.
+  - `kpis/*` answer numbers computed in memory from the rows of the period; `QMC.ALERT.*` label keys are seeded.
 - `quality-maintenance` part 4 of 5 (slice T1-145, 12 endpoints): maintenance work orders of the technicians under `/api/v1/qmc/work-orders`.
   Gaps and differences against Laravel:
   - No row locks: concurrent transitions of the same work order or task are not serialized.

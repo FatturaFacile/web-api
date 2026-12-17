@@ -208,5 +208,27 @@ public static class QmcErrors
     public static FieldRuleViolationException WorkOrderTasksPending(int count, string titles) =>
         new("qmc_work_order_tasks_pending", "tasks", string.Create(CultureInfo.InvariantCulture, $"{count} required tasks are not done: {titles}."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count, ["titles"] = titles });
 
+    /// <summary>The condition rule does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ConditionRuleNotFound() => new("qmc_condition_rule_not_found", "Condition rule not found.", parameters: null);
+
+    /// <summary>The asset of a rule does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RuleAssetUnknown() => new("qmc_rule_asset_unknown", "asset_id", "The asset does not exist.");
+
+    /// <summary>The plan does not belong to the asset of the rule.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RulePlanNotOfAsset() => new("qmc_rule_plan_not_of_asset", "plan_id", "The maintenance plan does not belong to the asset of the rule.");
+
+    /// <summary>The thresholds do not fit the direction.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ThresholdsIncoherent(string direction) =>
+        new("qmc_thresholds_incoherent", "critical_threshold", $"With direction {direction} the warning threshold must be reached before the critical one.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["direction"] = direction });
+
+    /// <summary>An inactive rule takes no readings.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RuleInactive() => new("qmc_rule_inactive", "rule_id", "The condition rule is not active.");
+
     private static Dictionary<string, object?> StatusValues(string value) => new(StringComparer.Ordinal) { ["status"] = value };
 }

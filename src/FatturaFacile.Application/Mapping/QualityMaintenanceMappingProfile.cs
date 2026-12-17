@@ -5,6 +5,7 @@
 using AutoMapper;
 using FatturaFacile.Application.AssetManagement.Common;
 using FatturaFacile.Application.QualityMaintenance.Assets;
+using FatturaFacile.Application.QualityMaintenance.Conditions;
 using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
 using FatturaFacile.Application.QualityMaintenance.Ncrs;
@@ -48,6 +49,11 @@ public sealed class QualityMaintenanceMappingProfile : Profile
             .ForMember(d => d.CapaActions, o => o.Ignore())
             .ForMember(d => d.EightDReports, o => o.Ignore());
         _ = CreateMap<QmcWorkOrderTask, QmcWorkOrderTaskDto>();
+        _ = CreateMap<QmcConditionRule, ConditionRuleDto>()
+            .ForMember(d => d.WarningThreshold, o => o.MapFrom(s => AssetFormat.Rate(s.WarningThreshold, 6)))
+            .ForMember(d => d.CriticalThreshold, o => o.MapFrom(s => AssetFormat.Rate(s.CriticalThreshold, 6)))
+            .ForMember(d => d.AssetCode, o => o.Ignore())
+            .ForMember(d => d.AssetName, o => o.Ignore());
         _ = CreateMap<QmcConditionReading, ConditionReadingDto>()
             .ForMember(d => d.Value, o => o.MapFrom(s => AssetFormat.Rate(s.Value, 6)))
             .ForMember(d => d.RuleName, o => o.Ignore())
