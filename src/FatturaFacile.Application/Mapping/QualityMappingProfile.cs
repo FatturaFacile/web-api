@@ -7,7 +7,9 @@ using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.Evidence;
+using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Nonconformities;
+using FatturaFacile.Application.Quality.Spc;
 using FatturaFacile.Domain.Quality;
 
 namespace FatturaFacile.Application.Mapping;
@@ -33,6 +35,10 @@ public sealed class QualityMappingProfile : Profile
         _ = CreateMap<QualityAuditChecklistItem, AuditChecklistItemDto>();
         _ = CreateMap<QualityAuditFinding, AuditFindingDto>();
         _ = CreateMap<QualityComplaint, ComplaintDto>();
+        _ = CreateMap<QualityInstrument, InstrumentDto>()
+            .ForMember(d => d.CalibrationStatus, o => o.Ignore());
+        _ = CreateMap<QualityCalibration, CalibrationDto>();
+        _ = CreateMap<QualitySpcCharacteristic, SpcCharacteristicDto>();
         _ = CreateMap<QualityRootCauseAnalysis, RcaAnalysisDto>()
             .ForMember(d => d.Content, o => o.Ignore());
         _ = CreateMap<QualityCapaAction, CapaActionDto>()

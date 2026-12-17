@@ -2833,3 +2833,11 @@ Not ported:
   - Complaint numbers are counted per company and year, so concurrent requests can conflict; status changes are not guarded by a row lock or concurrency token.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get `qms_complaints`.
+- `quality` part 5 of 6 (slice T1-137, 13 endpoints): measuring instruments and calibrations (`instruments`, `calibrations/{id}/impact`) and SPC
+  characteristics (`spc/characteristics`) under `/api/v1/quality`. Gaps and differences against Laravel:
+  - The document management system is not ported: `certificate_document_id` is refused; the certificate is identified by `certificate_number`.
+  - The calibration impact stays empty until the SPC sample routes (T1-138) record samples; its day boundaries are UTC.
+  - The control chart, capability and Nelson rules are part of T1-138.
+  - Codes are checked before saving; two concurrent requests with the same code end in a unique index violation, not a field error.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get `qms_instruments`, `qms_calibrations`, `qms_spc_characteristics` and `qms_spc_samples`.

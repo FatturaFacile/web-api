@@ -139,6 +139,33 @@ public static class QualityVocabulary
     /// <summary>The non-conformity source of complaints.</summary>
     public const string CustomerComplaint = "customer_complaint";
 
+    /// <summary>An instrument or characteristic in use.</summary>
+    public const string ActiveStatus = "active";
+
+    /// <summary>An instrument whose latest calibration was out of tolerance.</summary>
+    public const string QuarantinedStatus = "quarantined";
+
+    /// <summary>An instrument taken out of service.</summary>
+    public const string RetiredStatus = "retired";
+
+    /// <summary>A passed calibration.</summary>
+    public const string Pass = "pass";
+
+    /// <summary>A calibration that found the instrument out of tolerance.</summary>
+    public const string OutOfTolerance = "out_of_tolerance";
+
+    /// <summary>The guard band decision rule.</summary>
+    public const string GuardBand = "guard_band";
+
+    /// <summary>Gets the calibration results.</summary>
+    public static IReadOnlyList<string> CalibrationResults { get; } = [Pass, "adjusted", OutOfTolerance];
+
+    /// <summary>Gets the conformity decision rules.</summary>
+    public static IReadOnlyList<string> DecisionRules { get; } = ["simple_acceptance", GuardBand];
+
+    /// <summary>Gets the statuses of an SPC characteristic.</summary>
+    public static IReadOnlyList<string> CharacteristicStatuses { get; } = [ActiveStatus, "archived"];
+
     /// <summary>Gets the complaint channels.</summary>
     public static IReadOnlyList<string> ComplaintChannels { get; } = [EmailChannel, "phone", "letter", "web", "in_person", "other"];
 
