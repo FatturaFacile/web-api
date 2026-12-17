@@ -31,7 +31,21 @@ public sealed class ProductionMaterialConsumer(
     {
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(line);
-        return ConsumeCoreAsync(order, line, quantity, posting, cancellationToken);
+        return ConsumeCoreAsync(order, line, quantity, posting, subcontractWarehouseId: null, cancellationToken);
+    }
+
+    /// <summary>Consumes components held at a subcontractor: they were moved there when sent, so no reservation is involved.</summary>
+    /// <param name="order">The order.</param>
+    /// <param name="line">The component line.</param>
+    /// <param name="quantity">The quantity.</param>
+    /// <param name="posting">The warehouse of the subcontractor and the posting date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The material movement.</returns>
+    public Task<ProductionMaterialMovement> ConsumeSubcontractedAsync(ManufacturingProductionOrder order, ProductionOrderLine line, decimal quantity, (Guid WarehouseId, DateOnly Date) posting, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(line);
+        return ConsumeCoreAsync(order, line, quantity, (ProductionMaterialMovement.SubcontractConsume, posting.Date, null), posting.WarehouseId, cancellationToken);
     }
 
     /// <summary>Consumes the backflushed lines chosen by the filter for a processed quantity.</summary>
@@ -48,12 +62,18 @@ public sealed class ProductionMaterialConsumer(
         return BackflushCoreAsync(order, processed, filter, date, cancellationToken);
     }
 
-    private async Task<ProductionMaterialMovement> ConsumeCoreAsync(ManufacturingProductionOrder order, ProductionOrderLine line, decimal quantity, (string Type, DateOnly Date, Guid? LotId) posting, CancellationToken cancellationToken)
+    private async Task<ProductionMaterialMovement> ConsumeCoreAsync(ManufacturingProductionOrder order, ProductionOrderLine line, decimal quantity, (string Type, DateOnly Date, Guid? LotId) posting, Guid? subcontractWarehouseId, CancellationToken cancellationToken)
     {
         var item = await items.GetByIdAsync(line.ItemId, cancellationToken).ConfigureAwait(false) ?? throw ProductionOrderErrors.ForeignLine();
         var stockItem = await issuer.RequireStockItemAsync(item, cancellationToken).ConfigureAwait(false);
-        var warehouse = await issuer.RequireWarehouseAsync(line.WarehouseId ?? order.WarehouseId, item, cancellationToken).ConfigureAwait(false);
-        await issuer.ReleaseAsync(line.ReservationId, cancellationToken).ConfigureAwait(false);
+        var warehouse = await issuer.RequireWarehouseAsync(subcontractWarehouseId ?? line.WarehouseId ?? order.WarehouseId, item, cancellationToken).ConfigureAwait(false);
+        if (subcontractWarehouseId is null)
+        {
+            await issuer.ReleaseAsync(line.ReservationId, cancellationToken).ConfigureAwait(false);
+            line.ReservationId = null;
+            line.AllocatedQuantity = 0m;
+        }
+
         var issued = await issuer.IssueAsync(stockItem, warehouse, quantity, posting.LotId, order, cancellationToken).ConfigureAwait(false);
         var cost = ProductionAmounts.Money(issued.Sum(m => m.TotalValuation));
         var usedLots = issued.Select(m => m.LotId).Distinct().ToList();
@@ -76,9 +96,7 @@ public sealed class ProductionMaterialConsumer(
 
         line.ConsumedQuantity = ProductionAmounts.Quantity(line.ConsumedQuantity + quantity);
         line.IssuedCost += cost;
-        line.AllocatedQuantity = 0m;
-        line.ReservationId = null;
-        if (line.OpenQuantity > 0m)
+        if (subcontractWarehouseId is null && line.OpenQuantity > 0m)
         {
             (line.ReservationId, line.AllocatedQuantity) = await issuer.ReserveAsync(stockItem, warehouse, line.OpenQuantity, line.Id, cancellationToken).ConfigureAwait(false);
         }

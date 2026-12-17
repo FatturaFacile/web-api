@@ -18,6 +18,15 @@ public sealed class ProductionMaterialMovement : BaseEnterpriseEntity, ITenantEn
     /// <summary>Output received into stock.</summary>
     public const string Receipt = "receipt";
 
+    /// <summary>Components sent to a subcontractor.</summary>
+    public const string SubcontractSend = "subcontract_send";
+
+    /// <summary>Components consumed at a subcontractor.</summary>
+    public const string SubcontractConsume = "subcontract_consume";
+
+    /// <summary>Components returned by a subcontractor.</summary>
+    public const string SubcontractReturn = "subcontract_return";
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
