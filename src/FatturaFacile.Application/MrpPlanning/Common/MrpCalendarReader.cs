@@ -48,7 +48,7 @@ public sealed class MrpCalendarReader(
                 var week = weeks[c.Id].ToDictionary(s => s.Weekday, s => s.AvailableHours);
                 decimal Gross(int day) => (week.Count, day) switch
                 {
-                    ( > 0, _) => week.GetValueOrDefault(day),
+                    (int and > 0, _) => week.GetValueOrDefault(day),
                     (_, <= 5) => c.CapacityHoursPerDay,
                     _ => 0m,
                 };
