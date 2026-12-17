@@ -5395,6 +5395,41 @@
         "esterometro.send",
         "esterometro.*"
       ]
+    },
+    {
+      "module": "mrp_planning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mrp_release",
+      "read": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
     }
   ]
 }
