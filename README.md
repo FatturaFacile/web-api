@@ -268,6 +268,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `IProductionStructureSource` reads the manufacturing items, BOMs, co-products and routings; no standard-cost-changed event is published when a
     version is frozen.
   - Item code and name are stored on each item summary at calculation time; deletes answer 204; the currency of a version defaults to the accounting currency.
+- `mrp-planning` (slice T1-128, 9 endpoints under `/api/v1/mrp`): runs, proposals, pegging, Gantt, levelling, block moves and firm/release/dismiss. It is kept
+  apart from `manufacturing/mrp` (T1-124), as in Laravel, but reads demand, stock and BOMs through the same code, so forecasts are demand too. New tables
+  `mrp_run_executions`, `mrp_action_proposals`, `mrp_schedule_blocks`, `mrp_work_center_capacity_buckets`, `mrp_item_parameters`, `mrp_shutdown_periods`
+  (`EnsureCreated`, so an existing database must be recreated). Limits and deviations:
+  - `mrp_item_parameters` (lot rule, EOQ, scrap, supplier, supplier country, customs days) and `mrp_shutdown_periods` have no endpoint, as in Laravel, and are not seeded.
+  - The master production schedule is empty until T1-129 implements `IMrpMasterScheduleSource`.
+  - Alternative work centres are those of the work centre master data (no separate table); subcontracted operations take no capacity; maximum lot size does not split a proposal.
+  - Open sales orders are those `confirmed` or `in_production`, as in T1-124; a BOM cycle fails the run, any other error saves no run; no run or release events.
+  - Runs are synchronous with no lock against a concurrent run.
+  - Unit and HTTP tests are written but have not been run (CI only).
 - `manufacturing` part 6 of 9 (slice T1-124, 15 endpoints): `mrp/runs`, `mrp/runs/{id}`, `mrp/planned-orders` (`.../convert|reschedule|procurement-link`),
   `mrp/purchase-suggestions`, `mrp/shortages`, `mrp/forecasts` (`/{id}`), `cockpit`, `machines/stream` and `production-orders/{id}/genealogy`. New tables `mfg_mrp_runs`,
   `mfg_mrp_planned_orders`, `mfg_mrp_peggings`, `mfg_mrp_shortages`, `mfg_demand_forecasts` (`EnsureCreated`, so an existing database must be recreated).

@@ -42,6 +42,9 @@ using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Mobile.Common;
+using FatturaFacile.Application.MrpPlanning;
+using FatturaFacile.Application.MrpPlanning.Common;
+using FatturaFacile.Application.MrpPlanning.Schedule;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
@@ -127,6 +130,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ProductionMasterData",
         "FatturaFacile.Application.Plm",
         "FatturaFacile.Application.ProductionOrders",
+        "FatturaFacile.Application.MrpPlanning",
         "FatturaFacile.Application.ProductionPlanning",
         "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.ContractAuthoring",
@@ -202,6 +206,8 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<MrpMapping>();
+            cfg.AddProfile<MrpScheduleMapping>();
             cfg.AddProfile<BillsPortfolioMappingProfile>();
             cfg.AddProfile<CollectionRemittancesMappingProfile>();
             cfg.AddProfile<OperationsMappingProfile>();
@@ -319,6 +325,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProductionMasterData();
         _ = services.AddPlm();
         _ = services.AddProductionOrders();
+        _ = services.AddMrpPlanning();
         _ = services.AddProductionPlanning();
         _ = services.AddQuality();
         _ = services.AddFxHedging();

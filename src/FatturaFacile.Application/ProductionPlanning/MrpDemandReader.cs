@@ -171,7 +171,7 @@ public sealed class MrpDemandReader(
         foreach (var order in open)
         {
             var remaining = order.TargetQuantity - order.CompletedQuantity;
-            inputs.Expect(order.ItemId, new(order.PlannedEndDate, remaining));
+            inputs.Expect(order.ItemId, new(order.PlannedEndDate, remaining, "open_production_order", order.Id));
             var needed = inputs.Clamp(order.PlannedStartDate);
             if (string.Equals(order.Status, ManufacturingProductionOrder.Planned, StringComparison.Ordinal))
             {
@@ -205,7 +205,7 @@ public sealed class MrpDemandReader(
         foreach (var line in lines)
         {
             var order = open[line.PurchaseOrderId];
-            inputs.Expect(byProduct[line.ProductId!.Value], new(order.DeliveryDueDate ?? order.Date, line.Quantity - line.QuantityReceived));
+            inputs.Expect(byProduct[line.ProductId!.Value], new(order.DeliveryDueDate ?? order.Date, line.Quantity - line.QuantityReceived, "open_purchase_order", line.Id));
         }
     }
 
