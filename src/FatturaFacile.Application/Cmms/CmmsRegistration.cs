@@ -6,6 +6,7 @@ using FatturaFacile.Application.Cmms.Assets;
 using FatturaFacile.Application.Cmms.Meters;
 using FatturaFacile.Application.Cmms.Plans;
 using FatturaFacile.Application.Cmms.SpareParts;
+using FatturaFacile.Application.Cmms.WorkOrders;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Cmms;
@@ -29,6 +30,12 @@ public static class CmmsRegistration
         _ = services.AddScoped<CmmsPlanWriter>();
         _ = services.AddScoped<CmmsPlanEvaluator>();
         _ = services.AddScoped<CmmsWorkOrderRaiser>();
+        _ = services.AddScoped<CmmsWorkOrderBook>();
+        _ = services.AddScoped<CmmsWorkOrderDesk>();
+        _ = services.AddScoped<CmmsWorkOrderAssetSync>();
+        _ = services.AddScoped<CmmsWorkOrderMover>();
+        _ = services.AddScoped<CmmsWorkOrderWriter>();
+        _ = services.AddScoped<CmmsWorkOrderSelection>();
         _ = services.AddScoped<CmmsSparePartBook>();
         _ = services.AddScoped<CmmsStockReader>();
         return services;

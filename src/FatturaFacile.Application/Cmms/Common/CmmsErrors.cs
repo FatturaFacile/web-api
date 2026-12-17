@@ -90,4 +90,53 @@ public static class CmmsErrors
     /// <param name="trigger">The trigger.</param>
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException PlanTriggerIncomplete(string trigger) => new("cmms_plan_trigger_incomplete", "trigger_type", $"The {trigger} trigger needs its interval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["trigger"] = trigger });
+
+    /// <summary>A work order moves along its lifecycle only.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The wanted status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderInvalidTransition(string from, string to) => new("cmms_work_order_invalid_transition", "to", $"A {from} work order cannot move to {to}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = to });
+
+    /// <summary>Only a draft work order is deleted.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderNotDraft() => new("cmms_work_order_not_draft", "work_order", "Only a draft work order can be deleted.");
+
+    /// <summary>A finished work order cannot change.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderNotEditable(string status) => new("cmms_work_order_not_editable", "work_order", $"A {status} work order cannot be changed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Completion needs the required steps.</summary>
+    /// <param name="missing">The number of open steps.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderChecklistIncomplete(int missing) => new("cmms_work_order_checklist_incomplete", "to", string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{missing} required checklist steps have no result."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["missing"] = missing });
+
+    /// <summary>An asset cannot be restored before it failed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderRestoredBeforeFailure() => new("cmms_work_order_restored_before_failure", "restored_at", "The restoration is before the failure.");
+
+    /// <summary>One timer per user and work order.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TimerAlreadyRunning() => new("cmms_timer_already_running", "work_order", "Your timer is already running on this work order.");
+
+    /// <summary>There is no timer to stop.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TimerNotRunning() => new("cmms_timer_not_running", "work_order", "No timer of yours is running on this work order.");
+
+    /// <summary>The checklist step does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException WorkOrderTaskNotFound() => new("cmms_work_order_task_not_found", "Checklist step not found.", parameters: null);
+
+    /// <summary>A step needs the result of its kind.</summary>
+    /// <param name="field">The field name.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TaskResultRequired(string field) => new("cmms_task_result_required", field, "The result of the step is required.");
+
+    /// <summary>The planned part does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException WorkOrderPartNotFound() => new("cmms_work_order_part_not_found", "Planned part not found.", parameters: null);
+
+    /// <summary>There is nothing left to consume.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PartQuantityInvalid() => new("cmms_part_quantity_invalid", "quantity", "Give the quantity to consume.");
 }

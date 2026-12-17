@@ -3001,9 +3001,22 @@ Not ported:
     raises work orders for CMMS plans when both modules are used. Plans are only evaluated on request and on meter readings until T1-150.
   - A completion recorded by another module advances the next date by an approximate number of days (30 per month, 365 per year).
   - Work orders are numbered `MWO-...` (Laravel `WO-year-sequence`); `normal` and `emergency` priorities are stored as `medium` and `critical`, and an
-    emergency one stops the asset. The answer of `generate` and `evaluate` is a reduced work order until T1-149.
+    emergency one stops the asset. The answer of `generate` and `evaluate` is a reduced work order (read the full one on `work-orders/{id}`).
   - A cycle whose work order was cancelled is not generated again by the evaluation; `generate` still works.
   - Spare part stock is the warehouse stock of the stock items linked to the product; the `health` filter reads every part before paging.
   - Plan and spare part lists do not offer the Laravel column sorting beyond the grid columns declared here.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new tables.
+
+- `cmms` part 3 of 4 (slice T1-149, 14 endpoints): work orders under `/api/v1/cmms/work-orders`. Gaps and differences:
+  - Work orders are the shared maintenance work orders, so those of the asset and quality modules are listed too, and the other modules see CMMS ones.
+    Draft and open read as `scheduled` there, and `closed` reads as `verified`.
+  - `technician_id` is a company member (no field service technician table); the labour rate is the hourly cost of the employee linked to that user, else
+    `Cmms:DefaultHourlyLaborRate` (default 0).
+  - A corrective order takes the asset out of service in the register from its creation (drafts excepted), as in the asset module; the CMMS status
+    becomes `in_maintenance` while an order is in progress.
+  - Consuming a part issues stock through the asset module at the current cost price of the product, not the price stored when the part was planned.
+    The reorder check after a consumption arrives with T1-150.
+  - `failure_mode` is limited to 60 characters (Laravel 255), `description`, `symptom` and notes to 5000.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the new table and columns.

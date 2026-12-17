@@ -87,8 +87,8 @@ public sealed class CmmsWorkOrderRaiser(
         var draft = new WorkOrderDraft(plan.AssetId!.Value, "preventive", CmmsPlanVocabulary.ToOrderPriority(detail.Priority), due, plan.Id, TechnicianId: null, instructions ?? plan.Name, plan.EstimatedCost ?? 0m);
         var order = await opener.OpenAsync(draft, cancellationToken).ConfigureAwait(false);
         order.EnsureIdentity();
-        await qualityDetails.AddAsync(new QmcWorkOrderDetail { WorkOrderId = order.Id, Title = plan.Name, Kind = "preventive" }, cancellationToken).ConfigureAwait(false);
-        await details.AddAsync(new CmmsWorkOrderDetail { WorkOrderId = order.Id, CycleKey = cycleKey }, cancellationToken).ConfigureAwait(false);
+        await qualityDetails.AddAsync(new QmcWorkOrderDetail { WorkOrderId = order.Id, Title = plan.Name, Kind = "preventive", ExtendedStatus = CmmsWorkOrderVocabulary.Open }, cancellationToken).ConfigureAwait(false);
+        await details.AddAsync(new CmmsWorkOrderDetail { WorkOrderId = order.Id, CycleKey = cycleKey, DueDate = due }, cancellationToken).ConfigureAwait(false);
         var steps = await CopyTasksAsync(plan, order.Id, cancellationToken).ConfigureAwait(false);
         var parts = await CopyPartsAsync(plan.Id, order.Id, cancellationToken).ConfigureAwait(false);
         detail.LastGeneratedAt = clock.UtcNow;
@@ -103,7 +103,7 @@ public sealed class CmmsWorkOrderRaiser(
             Id = order.Id,
             Number = order.WorkOrderNumber,
             Type = order.MaintenanceType,
-            Status = order.Status,
+            Status = CmmsWorkOrderVocabulary.Open,
             Priority = detail.Priority,
             AssetId = order.AssetId,
             PlanId = order.PlanId,

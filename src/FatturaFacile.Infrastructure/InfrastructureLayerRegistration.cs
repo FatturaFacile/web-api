@@ -14,6 +14,7 @@ using FatturaFacile.Application.AiOrchestrator.Orchestration;
 using FatturaFacile.Application.BillsPortfolio.Attachments;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
+using FatturaFacile.Application.Cmms.Common;
 using FatturaFacile.Application.Crm.Insights;
 using FatturaFacile.Application.Crm.Portal;
 using FatturaFacile.Application.DebtCollection.Dispatch;
@@ -137,6 +138,7 @@ public static class InfrastructureLayerRegistration
 
         _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
         _ = services.AddOptions<InventoryOptions>().Bind(configuration.GetSection(InventoryOptions.SectionName));
+        _ = services.AddOptions<CmmsOptions>().Bind(configuration.GetSection(CmmsOptions.SectionName));
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IDateTimeProvider, SystemDateTimeProvider>();

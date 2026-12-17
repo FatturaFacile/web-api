@@ -26,6 +26,8 @@ public sealed class CmmsWorkOrderTaskDetailConfiguration : IEntityTypeConfigurat
         _ = builder.Property(e => e.Unit).HasMaxLength(30);
         _ = builder.Property(e => e.MinValue).HasPrecision(16, 4);
         _ = builder.Property(e => e.MaxValue).HasPrecision(16, 4);
+        _ = builder.Property(e => e.ResultValue).HasPrecision(16, 4);
+        _ = builder.Property(e => e.ResultText).HasMaxLength(5000);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<QmcWorkOrderTask>().WithMany().HasForeignKey(e => e.TaskId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.TaskId).IsUnique().HasFilter("deleted_at IS NULL");

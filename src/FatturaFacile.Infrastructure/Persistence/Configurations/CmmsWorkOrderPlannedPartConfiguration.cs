@@ -23,6 +23,7 @@ public sealed class CmmsWorkOrderPlannedPartConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.WorkOrderId).IsRequired();
         _ = builder.Property(e => e.ProductId).IsRequired();
         _ = builder.Property(e => e.Quantity).HasPrecision(14, 4);
+        _ = builder.Property(e => e.QuantityConsumed).HasPrecision(14, 4);
         _ = builder.Property(e => e.UnitCost).HasPrecision(18, 4);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<MaintenanceWorkOrder>().WithMany().HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
