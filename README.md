@@ -227,13 +227,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     An existing development SQLite database must be recreated to get the new tables.
 - `manufacturing` part 2 of 9 (slice T1-120, 15 endpoints): routings, work center calendar, capacity, hierarchy and deletion, item cost rollup,
   where-used and implosion. Gaps against Laravel:
-  - Capacity reports no load until production orders exist (T1-121), and routing deletion does not check production versions (not migrated).
+  - Routing deletion does not check production versions (not migrated).
   - Operations reject `machine_center_id`, `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist
     (machines T1-123, quality T1-125), and the hierarchy lists no machines.
   - The lead time with a start instant is projected in clock time until the working calendars of T1-123.
   - No domain events are published (`ProductionRoutingDefined`, `WorkCenterUpdated`, `StandardCostChanged`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get the new tables.
+- `manufacturing` part 3 of 9 (slice T1-121, 15 endpoints): production orders, component issues, operation confirmations, output
+  receipts, GS1-128 label, transactions and cost report, on the inventory ledger and the general ledger. Gaps against Laravel:
+  - `IProductionOrderSource` (manufacturing costing, T1-118) is not implemented over the production orders yet.
+  - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
+  - Subcontract orders (T1-125) and lots registered on the MES board (T1-126) are not considered by completion and backflush;
+    a subcontracted operation cannot be confirmed by hand.
+  - Ledger accounts are the Laravel defaults (1200, 1210, 2010, 5810-5940) until the accounting settings of T1-123.
+  - No domain events are published, and there is no order lock flag (`is_locked`).
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
+    on a temporary SQLite database. An existing development SQLite database must be recreated to get the new tables.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,

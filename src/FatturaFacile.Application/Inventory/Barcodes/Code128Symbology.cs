@@ -15,6 +15,7 @@ internal static class Code128Symbology
     public const int MaxLength = 80;
 
     private const int StartB = 104;
+    private const int Fnc1 = 102;
     private const int Modulus = 103;
     private const int FirstCharacter = 32;
     private const string StopPattern = "2331112";
@@ -42,15 +43,26 @@ internal static class Code128Symbology
     /// </summary>
     /// <param name="value">The value, already validated.</param>
     /// <returns>The modules, true for a bar.</returns>
-    public static IReadOnlyList<bool> Encode(string value)
+    public static IReadOnlyList<bool> Encode(string value) => Encode(value, function: null);
+
+    /// <summary>Encodes a GS1-128 symbol: the value preceded by the FNC1 character.</summary>
+    /// <param name="value">The element string.</param>
+    /// <returns>The modules.</returns>
+    public static IReadOnlyList<bool> EncodeGs1(string value) => Encode(value, Fnc1);
+
+    private static List<bool> Encode(string value, int? function)
     {
-        var codes = new List<int>(value.Length + 3) { StartB };
-        var checksum = StartB;
-        for (var index = 0; index < value.Length; index++)
+        var codes = new List<int>(value.Length + 4) { StartB };
+        if (function is { } first)
         {
-            var code = value[index] - FirstCharacter;
-            codes.Add(code);
-            checksum += (index + 1) * code;
+            codes.Add(first);
+        }
+
+        codes.AddRange(value.Select(character => character - FirstCharacter));
+        var checksum = StartB;
+        for (var index = 1; index < codes.Count; index++)
+        {
+            checksum += index * codes[index];
         }
 
         codes.Add(checksum % Modulus);
