@@ -25,6 +25,9 @@ public sealed record RoutingOperationDto
     /// <summary>Gets the work center.</summary>
     public Guid WorkCenterId { get; init; }
 
+    /// <summary>Gets the preferred machine.</summary>
+    public Guid? MachineCenterId { get; init; }
+
     /// <summary>Gets the kind of operation.</summary>
     public string OperationType { get; init; } = string.Empty;
 

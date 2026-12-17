@@ -70,7 +70,6 @@ public static class RoutingRules
             Minutes(failures, prefix + "move_time_minutes", line.MoveTimeMinutes);
             ContractRules.Amount(failures, prefix + "overlap_transfer_batch_qty", line.OverlapTransferBatchQty, Presence.Optional, 0m, MasterDataRules.MaxAmount);
             ContractRules.Amount(failures, prefix + "subcontract_unit_cost", line.SubcontractUnitCost, Presence.Optional, 0m, MasterDataRules.MaxAmount);
-            Unavailable(failures, prefix + "machine_center_id", line.MachineCenterId);
             Unavailable(failures, prefix + "quality_plan_id", line.QualityPlanId);
             Unavailable(failures, prefix + "linked_quality_control_point_id", line.LinkedQualityControlPointId);
             Unavailable(failures, prefix + "work_instruction_doc_id", line.WorkInstructionDocId);
@@ -110,7 +109,7 @@ public static class RoutingRules
 
     private static void Unavailable(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value)
     {
-        // ponytail: machines, quality plans and documents arrive later; reject their ids instead of storing them unchecked.
+        // ponytail: quality plans and documents arrive later; reject their ids instead of storing them unchecked.
         if (value.Value is not null)
         {
             MasterDataRules.Invalid(failures, field);

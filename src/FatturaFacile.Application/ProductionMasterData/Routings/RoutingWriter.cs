@@ -83,6 +83,7 @@ public sealed class RoutingWriter(
             Name = line.Name.Value!,
             Description = line.Description.Value,
             WorkCenterId = line.WorkCenterId.Value!.Value,
+            MachineCenterId = line.MachineCenterId.Value,
             OperationType = line.OperationType.Value ?? subcontractedFallback,
             SetupTimeMinutes = line.SetupTimeMinutes.Value ?? 0m,
             RunTimeMinutesPerUnit = line.RunTimeMinutesPerUnit.Value ?? 0m,

@@ -24,6 +24,7 @@ public sealed class ManufacturingOperationConfiguration : IEntityTypeConfigurati
         _ = builder.Property(e => e.Name).HasMaxLength(200).IsRequired();
         _ = builder.Property(e => e.Description).HasMaxLength(5000);
         _ = builder.Property(e => e.WorkCenterId);
+        _ = builder.Property(e => e.MachineCenterId);
         _ = builder.Property(e => e.OperationType).HasMaxLength(30).IsRequired();
         _ = builder.Property(e => e.SetupTimeMinutes).HasPrecision(18, 3);
         _ = builder.Property(e => e.RunTimeMinutesPerUnit).HasPrecision(18, 5);

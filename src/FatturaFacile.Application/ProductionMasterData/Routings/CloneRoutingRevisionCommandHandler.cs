@@ -37,6 +37,7 @@ public sealed class CloneRoutingRevisionCommandHandler(
         Name = source.Name,
         Description = source.Description,
         WorkCenterId = source.WorkCenterId,
+        MachineCenterId = source.MachineCenterId,
         OperationType = source.OperationType,
         SetupTimeMinutes = source.SetupTimeMinutes,
         RunTimeMinutesPerUnit = source.RunTimeMinutesPerUnit,

@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Globalization;
+using FatturaFacile.Application.Controlling.Common;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FluentValidation.Results;
@@ -19,6 +20,30 @@ public static class MasterDataRules
     /// <param name="value">The value.</param>
     /// <returns>The rounded value.</returns>
     public static decimal Round(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
+
+    /// <summary>Checks a required date window of at most 366 days.</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    public static void Window(ICollection<ValidationFailure> failures, string? from, string? to)
+    {
+        if (string.IsNullOrWhiteSpace(from))
+        {
+            ContractRules.Add(failures, "from", "The from field is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(to))
+        {
+            ContractRules.Add(failures, "to", "The to field is required.");
+        }
+
+        var first = QueryRules.Date(failures, "from", from);
+        var last = QueryRules.Date(failures, "to", to);
+        if (first is { } start && last is { } end && (end < start || end.DayNumber - start.DayNumber >= 366))
+        {
+            Invalid(failures, "to");
+        }
+    }
 
     /// <summary>Checks a whole number range.</summary>
     /// <param name="failures">The failures.</param>

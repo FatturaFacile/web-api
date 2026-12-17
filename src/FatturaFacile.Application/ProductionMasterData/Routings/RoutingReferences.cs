@@ -16,11 +16,13 @@ namespace FatturaFacile.Application.ProductionMasterData.Routings;
 /// <param name="boms">The bills of materials.</param>
 /// <param name="centers">The work centers.</param>
 /// <param name="contacts">The contacts.</param>
+/// <param name="machines">The machines.</param>
 public sealed class RoutingReferences(
     IRepository<ManufacturingItem> items,
     IRepository<BillOfMaterials> boms,
     IRepository<ManufacturingWorkCenter> centers,
-    IRepository<Contact> contacts)
+    IRepository<Contact> contacts,
+    IRepository<ManufacturingMachine> machines)
 {
     /// <summary>Checks the references.</summary>
     /// <param name="failures">The failures.</param>
@@ -54,6 +56,15 @@ public sealed class RoutingReferences(
             if (line.WorkCenterId.Value is { } centerId && !await centers.AnyAsync(c => c.Id == centerId, cancellationToken).ConfigureAwait(false))
             {
                 MasterDataRules.Invalid(failures, prefix + "work_center_id");
+            }
+
+            if (line.MachineCenterId.Value is { } machineId)
+            {
+                var owner = line.WorkCenterId.Value;
+                if (!await machines.AnyAsync(m => m.Id == machineId && m.WorkCenterId == owner, cancellationToken).ConfigureAwait(false))
+                {
+                    MasterDataRules.Invalid(failures, prefix + "machine_center_id");
+                }
             }
 
             if (line.SubcontractorContactId.Value is { } contactId && !await contacts.AnyAsync(c => c.Id == contactId, cancellationToken).ConfigureAwait(false))

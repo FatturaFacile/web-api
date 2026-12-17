@@ -16,10 +16,12 @@ namespace FatturaFacile.Application.ProductionMasterData.WorkCenters;
 /// <param name="centers">The work centers.</param>
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="costCenters">The cost centers.</param>
+/// <param name="calendars">The working calendars.</param>
 public sealed class WorkCenterReferences(
     IRepository<ManufacturingWorkCenter> centers,
     IRepository<Warehouse> warehouses,
-    IRepository<ControllingCostCenter> costCenters)
+    IRepository<ControllingCostCenter> costCenters,
+    IRepository<ManufacturingWorkingCalendar> calendars)
 {
     private const int MaxDepth = 50;
 
@@ -60,6 +62,11 @@ public sealed class WorkCenterReferences(
         if (body.CostCenterId.Value is { } costCenterId && !await costCenters.AnyAsync(c => c.Id == costCenterId, cancellationToken).ConfigureAwait(false))
         {
             MasterDataRules.Invalid(failures, "cost_center_id");
+        }
+
+        if (body.WorkingCalendarId.Value is { } calendarId && !await calendars.AnyAsync(c => c.Id == calendarId, cancellationToken).ConfigureAwait(false))
+        {
+            MasterDataRules.Invalid(failures, "working_calendar_id");
         }
 
         if (body.ParentWorkCenterId.Value is { } parentId && !await centers.AnyAsync(c => c.Id == parentId, cancellationToken).ConfigureAwait(false))

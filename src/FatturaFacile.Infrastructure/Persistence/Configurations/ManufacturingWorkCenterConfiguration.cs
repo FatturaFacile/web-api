@@ -42,6 +42,7 @@ public sealed class ManufacturingWorkCenterConfiguration : IEntityTypeConfigurat
         _ = builder.Property(e => e.DefaultQueueWaitMinutes);
         _ = builder.Property(e => e.DefaultMoveTimeMinutes);
         _ = builder.Property(e => e.AlternateWorkCenterIds);
+        _ = builder.Property(e => e.WorkingCalendarId);
         _ = builder.HasIndex(e => new { e.TenantId, e.WorkCenterCode }).IsUnique().HasFilter("deleted_at IS NULL");
     }
 }

@@ -80,6 +80,7 @@ public static class WorkCenterRules
         center.WarehouseId = body.WarehouseId.Or(center.WarehouseId);
         center.CostCenterId = body.CostCenterId.Or(center.CostCenterId);
         center.ParentWorkCenterId = body.ParentWorkCenterId.Or(center.ParentWorkCenterId);
+        center.WorkingCalendarId = body.WorkingCalendarId.Or(center.WorkingCalendarId);
         center.ParallelCapacityUnits = body.ParallelCapacityUnits.Or(center.ParallelCapacityUnits) ?? center.ParallelCapacityUnits;
         center.CurrencyCode = body.CurrencyCode.Or(center.CurrencyCode)?.ToUpperInvariant() ?? center.CurrencyCode;
         center.DefaultQueueWaitMinutes = body.DefaultQueueWaitMinutes.Or(center.DefaultQueueWaitMinutes) ?? center.DefaultQueueWaitMinutes;
