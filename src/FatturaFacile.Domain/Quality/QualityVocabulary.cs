@@ -7,6 +7,15 @@ namespace FatturaFacile.Domain.Quality;
 /// <summary>The coded values of the quality module.</summary>
 public static class QualityVocabulary
 {
+    /// <summary>A procedure waiting for a decision.</summary>
+    public const string PendingApproval = "pending_approval";
+
+    /// <summary>An effective procedure.</summary>
+    public const string Approved = "approved";
+
+    /// <summary>A withdrawn procedure.</summary>
+    public const string Obsolete = "obsolete";
+
     /// <summary>The "open" value.</summary>
     public const string Open = "open";
 

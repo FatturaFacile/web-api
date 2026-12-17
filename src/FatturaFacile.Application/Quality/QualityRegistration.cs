@@ -8,7 +8,9 @@ using FatturaFacile.Application.Quality.Capa;
 using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Instruments;
+using FatturaFacile.Application.Quality.Kpis;
 using FatturaFacile.Application.Quality.Nonconformities;
+using FatturaFacile.Application.Quality.Procedures;
 using FatturaFacile.Application.Quality.Spc;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,6 +40,10 @@ public static class QualityRegistration
         _ = services.AddScoped<InstrumentBook>();
         _ = services.AddScoped<SpcCharacteristicRules>();
         _ = services.AddScoped<SpcCharacteristicBook>();
+        _ = services.AddScoped<SpcSampleBook>();
+        _ = services.AddScoped<ProcedureBook>();
+        _ = services.AddScoped<ProcedureApproverAccess>();
+        _ = services.AddScoped<QualityKpiReader>();
         return services;
     }
 }
