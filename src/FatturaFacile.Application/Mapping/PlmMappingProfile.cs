@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Plm.CadImports;
+using FatturaFacile.Application.Plm.ChangeOrders;
 using FatturaFacile.Application.Plm.Common;
 using FatturaFacile.Application.Plm.Documents;
 using FatturaFacile.Application.Plm.Revisions;
@@ -24,6 +25,24 @@ public sealed class PlmMappingProfile : Profile
             .ForMember(d => d.CadDrawingPdfAndStepFileIds, o => o.MapFrom((s, _) => PlmJson.ReadList(s.CadDrawingPdfAndStepFileIds)))
             .ForMember(d => d.RegulatoryMetadataJson, o => o.MapFrom((s, _) => PlmJson.Read(s.RegulatoryMetadataJson)))
             .ForMember(d => d.MesDrawingObsoleteWatermark, o => o.MapFrom(s => s.IsObsoleteForMes));
+
+        _ = CreateMap<ChangeOrder, ChangeOrderDto>()
+            .ForMember(d => d.ApprovalsMatrixJson, o => o.Ignore())
+            .ForMember(d => d.Approvals, o => o.Ignore())
+            .ForMember(d => d.AffectedItems, o => o.Ignore())
+            .ForMember(d => d.AffectedBoms, o => o.Ignore())
+            .ForMember(d => d.CutoverSummaryJson, o => o.MapFrom((s, _) => PlmJson.Read(s.CutoverSummaryJson)));
+        _ = CreateMap<ChangeApproval, ChangeApprovalDto>()
+            .ForMember(d => d.ApproverName, o => o.Ignore());
+        _ = CreateMap<AffectedItem, AffectedItemDto>()
+            .ForMember(d => d.MfgItemId, o => o.MapFrom(s => s.ItemId))
+            .ForMember(d => d.ItemCode, o => o.Ignore())
+            .ForMember(d => d.ItemName, o => o.Ignore());
+        _ = CreateMap<AffectedBom, AffectedBomDto>()
+            .ForMember(d => d.BomNumber, o => o.Ignore())
+            .ForMember(d => d.BomName, o => o.Ignore())
+            .ForMember(d => d.BomRevision, o => o.Ignore())
+            .ForMember(d => d.BomStatus, o => o.Ignore());
 
         _ = CreateMap<TechnicalDocumentVersion, DocumentVersionDto>()
             .ForMember(d => d.UploadedBy, o => o.MapFrom(s => s.CreatedBy))

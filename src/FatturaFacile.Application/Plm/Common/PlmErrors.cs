@@ -199,4 +199,73 @@ public static class PlmErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException CadNothingToCommit() =>
         new("plm_cad_nothing_to_commit", "parts", "The import has no product or no known first level components to commit.");
+
+    /// <summary>Change order not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ChangeOrderNotFound() => new("plm_change_order_not_found", "Change order not found.", parameters: null);
+
+    /// <summary>Add at least one approver before submitting.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderApproversRequired() =>
+        new("plm_order_approvers_required", "approvers", "Add at least one approver before submitting.");
+
+    /// <summary>Add at least one affected item or bill of material before submitting.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderAffectedRequired() =>
+        new("plm_order_affected_required", "affected_items", "Add at least one affected item or bill of material before submitting.");
+
+    /// <summary>The change order is not in review.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderNotInReview() =>
+        new("plm_order_not_in_review", "change_order", "The change order is not in review.");
+
+    /// <summary>Only a draft, in review or approved change order can be cancelled.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderCannotCancel() =>
+        new("plm_order_cannot_cancel", "change_order", "Only a draft, in review or approved change order can be cancelled.");
+
+    /// <summary>Only an approved change order can be implemented.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderNotApproved() =>
+        new("plm_order_not_approved", "change_order", "Only an approved change order can be implemented.");
+
+    /// <summary>Only a draft change order can be changed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderNotDraft() =>
+        new("plm_order_not_draft", "change_order", "Only a draft change order can be changed.");
+
+    /// <summary>This engineering change order has already been implemented as an ECN.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderAlreadyImplemented() =>
+        new("plm_order_already_implemented", "change_order", "This engineering change order has already been implemented as an ECN.");
+
+    /// <summary>All four electronic sign-offs (Engineering, Quality, Purchasing, Production) are required.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException DepartmentApprovalsRequired() =>
+        new("plm_order_department_approvals_required", "approvals_matrix", "All four electronic sign-offs (Engineering, Quality, Purchasing, Production) are required.");
+
+    /// <summary>Invalid ECR/ECO/ECN workflow stage transition.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException InvalidStageTransition() =>
+        new("plm_order_invalid_stage_transition", "workflow_stage", "Invalid ECR/ECO/ECN workflow stage transition.");
+
+    /// <summary>The change notice is released only by implementing the order or executing its cutover.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException StageRequiresImplementation() =>
+        new("plm_order_stage_requires_implementation", "workflow_stage", "The change notice is released only by implementing the order or executing its cutover.");
+
+    /// <summary>It is not your turn to decide this change order.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NotYourTurn() =>
+        new("plm_order_not_your_turn", "change_order", "It is not your turn to decide this change order.");
+
+    /// <summary>The code belongs to another change order.</summary>
+    /// <param name="code">The code.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ChangeOrderCodeTaken(string code) =>
+        new(
+            "plm_order_code_taken",
+            "code",
+            $"The code {code} is already used by another change order.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code });
 }
