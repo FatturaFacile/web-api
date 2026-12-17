@@ -70,6 +70,9 @@ public sealed record BomDto
     /// <summary>Gets the lines, when read in full.</summary>
     public IReadOnlyList<BomComponentDto>? Components { get; init; }
 
+    /// <summary>Gets the co-products, when the lines are loaded.</summary>
+    public IReadOnlyList<BomCoProductDto>? CoProducts { get; init; }
+
     /// <summary>Gets the creation time.</summary>
     public DateTime? CreatedAt { get; init; }
 }

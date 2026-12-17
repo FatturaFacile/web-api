@@ -39,6 +39,18 @@ public sealed class BomWriter(
         return AddLinesAsyncCoreAsync(bom, lines, cancellationToken);
     }
 
+    /// <summary>Finds the first component that leads back to the produced item.</summary>
+    /// <param name="producedItemId">The produced item.</param>
+    /// <param name="excludedBomId">The revision being rewritten.</param>
+    /// <param name="children">The components of that revision.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The offending component, or <see langword="null"/>.</returns>
+    public Task<Guid?> FindCycleStartAsync(Guid producedItemId, Guid? excludedBomId, IReadOnlyList<Guid> children, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(children);
+        return FindCycleStartCoreAsync(producedItemId, excludedBomId, children, cancellationToken);
+    }
+
     private async Task AddLinesAsyncCoreAsync(BillOfMaterials bom, IReadOnlyList<BomComponentInput> lines, CancellationToken cancellationToken)
     {
         await EnsureAcyclicAsync(bom, [.. lines.Select(l => l.ComponentItemId.Value!.Value)], cancellationToken).ConfigureAwait(false);
@@ -87,35 +99,46 @@ public sealed class BomWriter(
 
     private async Task EnsureAcyclicAsync(BillOfMaterials bom, IReadOnlyList<Guid> children, CancellationToken cancellationToken)
     {
+        if (await FindCycleStartAsync(bom.ItemId, bom.Id, children, cancellationToken).ConfigureAwait(false) is not null)
+        {
+            var item = await items.GetByIdAsync(bom.ItemId, cancellationToken).ConfigureAwait(false);
+            throw MasterDataErrors.BomCircular([item?.ItemCode ?? string.Empty, item?.ItemCode ?? string.Empty]);
+        }
+    }
+
+    private async Task<Guid?> FindCycleStartCoreAsync(Guid producedItemId, Guid? excludedBomId, IReadOnlyList<Guid> children, CancellationToken cancellationToken)
+    {
         var live = await boms.ListAsync(
-            b => b.Id != bom.Id
-                && (b.Status == ManufacturingVocabulary.Draft || b.Status == ManufacturingVocabulary.PendingEcoApproval || b.Status == ManufacturingVocabulary.Active),
+            b => b.Status == ManufacturingVocabulary.Draft || b.Status == ManufacturingVocabulary.PendingEcoApproval || b.Status == ManufacturingVocabulary.Active,
             cancellationToken).ConfigureAwait(false);
-        var parents = live.ToDictionary(b => b.Id, b => b.ItemId);
+        var parents = live.Where(b => b.Id != excludedBomId).ToDictionary(b => b.Id, b => b.ItemId);
         var ids = parents.Keys.ToList();
         var graph = (await components.ListAsync(c => ids.Contains(c.BomId), cancellationToken).ConfigureAwait(false))
             .ToLookup(c => parents[c.BomId], c => c.ComponentItemId);
-
         var seen = new HashSet<Guid>();
-        var stack = new Stack<Guid>(children);
-        while (stack.Count > 0)
+        foreach (var start in children)
         {
-            var node = stack.Pop();
-            if (node == bom.ItemId)
+            var stack = new Stack<Guid>([start]);
+            while (stack.Count > 0)
             {
-                var item = await items.GetByIdAsync(bom.ItemId, cancellationToken).ConfigureAwait(false);
-                throw MasterDataErrors.BomCircular([item?.ItemCode ?? string.Empty, item?.ItemCode ?? string.Empty]);
-            }
+                var node = stack.Pop();
+                if (node == producedItemId)
+                {
+                    return start;
+                }
 
-            if (!seen.Add(node))
-            {
-                continue;
-            }
+                if (!seen.Add(node))
+                {
+                    continue;
+                }
 
-            foreach (var child in graph[node])
-            {
-                stack.Push(child);
+                foreach (var child in graph[node])
+                {
+                    stack.Push(child);
+                }
             }
         }
+
+        return null;
     }
 }

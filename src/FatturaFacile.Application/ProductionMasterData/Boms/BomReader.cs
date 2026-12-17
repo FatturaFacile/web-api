@@ -11,10 +11,12 @@ namespace FatturaFacile.Application.ProductionMasterData.Boms;
 /// <summary>Builds the bill of materials responses.</summary>
 /// <param name="components">The lines.</param>
 /// <param name="items">The items.</param>
+/// <param name="coProducts">The co-products.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class BomReader(
     IRepository<BillOfMaterialsComponent> components,
     IRepository<ManufacturingItem> items,
+    IRepository<ManufacturingBomCoProduct> coProducts,
     IMapper mapper)
 {
     /// <summary>Describes revisions with their item and line count, and their lines when asked.</summary>
@@ -42,6 +44,9 @@ public sealed class BomReader(
         var itemIds = boms.Select(b => b.ItemId).Concat(lines.Select(l => l.ComponentItemId)).Distinct().ToList();
         var found = (await items.ListAsync(i => itemIds.Contains(i.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(i => i.Id);
         var byBom = lines.OrderBy(l => l.Sequence).ThenBy(l => l.Id).ToLookup(l => l.BomId);
+        var outputs = withLines
+            ? (await coProducts.ListAsync(c => bomIds.Contains(c.BomId), cancellationToken).ConfigureAwait(false)).ToLookup(c => c.BomId)
+            : null;
         return
         [
             .. boms.Select(bom => mapper.Map<BomDto>(bom) with
@@ -52,6 +57,7 @@ public sealed class BomReader(
                 Components = withLines
                     ? [.. byBom[bom.Id].Select(l => mapper.Map<BomComponentDto>(l) with { ComponentItemCode = found.GetValueOrDefault(l.ComponentItemId)?.ItemCode })]
                     : null,
+                CoProducts = outputs is null ? null : [.. outputs[bom.Id].OrderBy(c => c.Id).Select(mapper.Map<BomCoProductDto>)],
             }),
         ];
     }

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Application.ManufacturingCosting.Common;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
@@ -78,6 +79,32 @@ public sealed class ProductionLedger(
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(variances);
         return PostVariancesCoreAsync(order, variances, date, cancellationToken);
+    }
+
+    /// <summary>Posts a manual absorption of labour, machine time or overhead into work in progress.</summary>
+    /// <param name="order">The order.</param>
+    /// <param name="entryType">The costing entry type.</param>
+    /// <param name="amount">The amount.</param>
+    /// <param name="date">The posting date.</param>
+    /// <param name="description">The description.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The journal entry.</returns>
+    public Task<Guid?> PostAbsorptionAsync(ManufacturingProductionOrder order, string entryType, decimal amount, DateOnly date, string description, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return PostAbsorptionCoreAsync(order, entryType, amount, date, description, cancellationToken);
+    }
+
+    /// <summary>Posts the work in progress capitalised into the finished goods.</summary>
+    /// <param name="order">The order.</param>
+    /// <param name="amount">The amount; negative when the actual cost is below the standard.</param>
+    /// <param name="date">The posting date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The journal entry, or <see langword="null"/> when there is nothing to post.</returns>
+    public Task<Guid?> PostCapitalizationAsync(ManufacturingProductionOrder order, decimal amount, DateOnly date, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return PostCapitalizationCoreAsync(order, amount, date, cancellationToken);
     }
 
     private static (string Code, string Name) VarianceAccount(string element) => element switch
@@ -184,6 +211,41 @@ public sealed class ProductionLedger(
             Line(work, 0m, amount, $"WIP ({order.OrderNumber})"),
         ];
         return await PostAsync(order, ("mfg_material_movement", movementId, "RCP", "output"), date, $"Output received: {order.OrderNumber}", (lines, -amount), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Guid?> PostAbsorptionCoreAsync(ManufacturingProductionOrder order, string entryType, decimal amount, DateOnly date, string description, CancellationToken cancellationToken)
+    {
+        var (code, name) = entryType switch
+        {
+            LedgerContract.LaborTime => ("5810", "Production labour absorbed"),
+            LedgerContract.MachineTime => ("5830", "Production machine time absorbed"),
+            _ => ("5820", "Production overhead absorbed"),
+        };
+        var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
+        var absorbed = await accounts.ByCodeAsync(code, name, LedgerAccountTypes.Expense, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+        JournalPostingLine[] lines =
+        [
+            Line(work, amount, 0m, $"WIP ({order.OrderNumber})"),
+            Line(absorbed, 0m, amount, $"{name} ({order.OrderNumber})"),
+        ];
+        return await PostAsync(order, ("mfg_wip_posting", Guid.CreateVersion7(), "ABS", "conversion"), date, description, (lines, amount), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Guid?> PostCapitalizationCoreAsync(ManufacturingProductionOrder order, decimal amount, DateOnly date, CancellationToken cancellationToken)
+    {
+        if (amount == 0m)
+        {
+            return null;
+        }
+
+        var goods = await InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
+        JournalPostingLine[] lines =
+        [
+            Line(goods, Math.Max(0m, amount), Math.Max(0m, -amount), $"Finished goods at actual cost ({order.OrderNumber})"),
+            Line(work, Math.Max(0m, -amount), Math.Max(0m, amount), $"WIP ({order.OrderNumber})"),
+        ];
+        return await PostAsync(order, ("mfg_production_order_capitalisation", order.Id, "CAP", "output"), date, $"Finished goods at actual cost: {order.OrderNumber}", (lines, -amount), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<Guid?> PostVariancesCoreAsync(ManufacturingProductionOrder order, IReadOnlyList<ProductionOrderCost> variances, DateOnly date, CancellationToken cancellationToken)

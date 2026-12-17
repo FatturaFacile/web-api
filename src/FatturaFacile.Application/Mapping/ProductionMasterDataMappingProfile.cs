@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.ProductionMasterData.Boms;
+using FatturaFacile.Application.ProductionMasterData.EngineeringChanges;
 using FatturaFacile.Application.ProductionMasterData.Items;
 using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Application.ProductionMasterData.WorkCenters;
@@ -33,7 +34,12 @@ public sealed class ProductionMasterDataMappingProfile : Profile
             .ForMember(d => d.Operations, o => o.Ignore());
         _ = CreateMap<BillOfMaterialsComponent, BomComponentDto>()
             .ForMember(d => d.ComponentItemCode, o => o.Ignore());
+        _ = CreateMap<ManufacturingBomCoProduct, BomCoProductDto>();
+        _ = CreateMap<ManufacturingEngineeringChange, EngineeringChangeDto>()
+            .ForMember(d => d.ChangePayload, o => o.Ignore())
+            .ForMember(d => d.DiffPayload, o => o.Ignore());
         _ = CreateMap<BillOfMaterials, BomDto>()
+            .ForMember(d => d.CoProducts, o => o.Ignore())
             .ForMember(d => d.MfgItemId, o => o.MapFrom(s => s.ItemId))
             .ForMember(d => d.ItemCode, o => o.Ignore())
             .ForMember(d => d.ItemName, o => o.Ignore())

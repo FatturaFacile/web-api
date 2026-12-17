@@ -14,6 +14,7 @@ namespace FatturaFacile.Application.ProductionMasterData.Structure;
 /// <summary>The production structure of the manufacturing master data.</summary>
 /// <param name="items">The items.</param>
 /// <param name="boms">The bills of materials.</param>
+/// <param name="coProducts">The co-products.</param>
 /// <param name="exploder">The bill reader.</param>
 /// <param name="catalog">The routing finder.</param>
 /// <param name="clock">The clock.</param>
@@ -21,6 +22,7 @@ namespace FatturaFacile.Application.ProductionMasterData.Structure;
 public sealed class ManufacturingStructureSource(
     IRepository<ManufacturingItem> items,
     IRepository<BillOfMaterials> boms,
+    IRepository<ManufacturingBomCoProduct> coProducts,
     BomExploder exploder,
     RoutingCatalog catalog,
     IDateTimeProvider clock,
@@ -46,11 +48,12 @@ public sealed class ManufacturingStructureSource(
         }
 
         var lines = await exploder.ListLinesAsync(bom.Id, cancellationToken).ConfigureAwait(false);
+        var outputs = await coProducts.ListAsync(c => c.BomId == bom.Id, cancellationToken).ConfigureAwait(false);
         return new CostingBom(
             bom.Id,
             bom.BaseQuantity,
             [.. lines.Select(l => new CostingBomComponent(l.ComponentItemId, l.GrossQuantity(1m), l.ScrapPercentage))],
-            []);
+            [.. outputs.OrderBy(c => c.Id).Select(c => new CostingBomOutput(c.ProductItemId, c.ProductType, c.OutputRatioQty, c.CostAllocationPercentage))]);
     }
 
     /// <inheritdoc/>

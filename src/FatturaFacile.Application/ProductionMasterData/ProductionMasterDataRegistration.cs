@@ -3,8 +3,10 @@
 // </copyright>
 
 using FatturaFacile.Application.ManufacturingCosting.Structure;
+using FatturaFacile.Application.ProductionMasterData.BomEngineering;
 using FatturaFacile.Application.ProductionMasterData.Boms;
 using FatturaFacile.Application.ProductionMasterData.Common;
+using FatturaFacile.Application.ProductionMasterData.EngineeringChanges;
 using FatturaFacile.Application.ProductionMasterData.Items;
 using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Application.ProductionMasterData.Structure;
@@ -30,6 +32,13 @@ public static class ProductionMasterDataRegistration
         _ = services.AddScoped<BomExploder>();
         _ = services.AddScoped<BomWriter>();
         _ = services.AddScoped<BomReader>();
+        _ = services.AddScoped<BomCreator>();
+        _ = services.AddScoped<BomReviser>();
+        _ = services.AddScoped<BomReleaser>();
+        _ = services.AddScoped<BomDiffer>();
+        _ = services.AddScoped<MultiLevelBomExploder>();
+        _ = services.AddScoped<BomImportAnalyzer>();
+        _ = services.AddScoped<EngineeringChangeWorkflow>();
         _ = services.AddScoped<RoutingReferences>();
         _ = services.AddScoped<RoutingReader>();
         _ = services.AddScoped<RoutingWriter>();
