@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Quality.Analyses;
+using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Capa;
+using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Nonconformities;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,6 +27,9 @@ public static class QualityRegistration
         _ = services.AddScoped<RcaBook>();
         _ = services.AddScoped<CapaRules>();
         _ = services.AddScoped<CapaBook>();
+        _ = services.AddScoped<EvidenceVault>();
+        _ = services.AddScoped<AuditRules>();
+        _ = services.AddScoped<AuditBook>();
         return services;
     }
 }

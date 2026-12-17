@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Quality.Analyses;
+using FatturaFacile.Application.Quality.Evidence;
 using MediatR;
 
 namespace FatturaFacile.Application.Quality.Nonconformities;
@@ -10,7 +11,8 @@ namespace FatturaFacile.Application.Quality.Nonconformities;
 /// <summary>Reads a non-conformity with its actions and timeline.</summary>
 /// <param name="book">The non-conformities.</param>
 /// <param name="analyses">The root cause analyses.</param>
-public sealed class GetNonconformityQueryHandler(NonconformityBook book, RcaBook analyses) : IRequestHandler<GetNonconformityQuery, NonconformityDto>
+/// <param name="vault">The evidence.</param>
+public sealed class GetNonconformityQueryHandler(NonconformityBook book, RcaBook analyses, EvidenceVault vault) : IRequestHandler<GetNonconformityQuery, NonconformityDto>
 {
     /// <inheritdoc/>
     public Task<NonconformityDto> Handle(GetNonconformityQuery request, CancellationToken cancellationToken)
@@ -25,10 +27,12 @@ public sealed class GetNonconformityQueryHandler(NonconformityBook book, RcaBook
         var today = await book.TodayAsync(cancellationToken).ConfigureAwait(false);
         var actions = await book.ActionsAsync(record.Id, cancellationToken).ConfigureAwait(false);
         var found = await analyses.OfAsync(record.Id, method: null, cancellationToken).ConfigureAwait(false);
+        var evidence = await vault.OfAsync(record.Id, cancellationToken).ConfigureAwait(false);
         return book.Describe(record, today) with
         {
             CapaActions = [.. actions.Select(a => book.Describe(a, today))],
             RcaAnalyses = [.. found.Select(analyses.Describe)],
+            Evidence = [.. evidence.Select(vault.Describe)],
             Events = await book.Journal.TimelineAsync(record.Id, cancellationToken).ConfigureAwait(false),
         };
     }

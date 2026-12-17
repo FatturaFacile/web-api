@@ -38,6 +38,7 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
         ["report.none"] = "None",
         ["report.analyses"] = "Root cause analyses",
         ["report.actions"] = "Corrective and preventive actions",
+        ["report.evidence"] = "Evidence",
         ["report.timeline"] = "History",
     };
 
@@ -45,6 +46,7 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
     /// <param name="record">The non-conformity.</param>
     /// <param name="actions">The actions.</param>
     /// <param name="analyses">The root cause analyses.</param>
+    /// <param name="evidence">The evidence.</param>
     /// <param name="timeline">The timeline.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bytes of the PDF file.</returns>
@@ -52,14 +54,16 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
         QualityNonconformity record,
         IReadOnlyList<QualityCapaAction> actions,
         IReadOnlyList<QualityRootCauseAnalysis> analyses,
+        IReadOnlyList<QualityEvidence> evidence,
         IReadOnlyList<NonconformityEventDto> timeline,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(actions);
         ArgumentNullException.ThrowIfNull(analyses);
+        ArgumentNullException.ThrowIfNull(evidence);
         ArgumentNullException.ThrowIfNull(timeline);
-        return RenderCoreAsync(record, actions, analyses, timeline, cancellationToken);
+        return RenderCoreAsync(record, actions, analyses, evidence, timeline, cancellationToken);
     }
 
     private static string? Day(DateOnly? date) => date?.ToString(DateFormat, CultureInfo.InvariantCulture);
@@ -70,6 +74,7 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
         QualityNonconformity record,
         IReadOnlyList<QualityCapaAction> actions,
         IReadOnlyList<QualityRootCauseAnalysis> analyses,
+        IReadOnlyList<QualityEvidence> evidence,
         IReadOnlyList<NonconformityEventDto> timeline,
         CancellationToken cancellationToken)
     {
@@ -141,6 +146,18 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
             var type = await Coded("capa_type", action.Type).ConfigureAwait(false);
             var status = await Coded("capa_status", action.Status).ConfigureAwait(false);
             lines.Add($"{action.Number} | {type} | {action.Title} | {Day(action.DueDate)} | {status}");
+        }
+
+        lines.Add(string.Empty);
+        lines.Add(await Label("evidence").ConfigureAwait(false));
+        if (evidence.Count == 0)
+        {
+            lines.Add(await Label("none").ConfigureAwait(false));
+        }
+
+        foreach (var file in evidence)
+        {
+            lines.Add(file.Caption is null ? file.OriginalName : $"{file.OriginalName} - {file.Caption}");
         }
 
         lines.Add(string.Empty);

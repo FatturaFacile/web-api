@@ -12,8 +12,9 @@ namespace FatturaFacile.Application.Quality.Nonconformities;
 /// <summary>Closes a non-conformity: every action verified or cancelled; a major or critical one also needs a root cause and a verified corrective action.</summary>
 /// <param name="book">The non-conformities.</param>
 /// <param name="records">The non-conformity records.</param>
+/// <param name="findings">The audit findings.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class CloseNonconformityCommandHandler(NonconformityBook book, IRepository<QualityNonconformity> records, IUnitOfWork unitOfWork) : IRequestHandler<CloseNonconformityCommand, NonconformityDto>
+public sealed class CloseNonconformityCommandHandler(NonconformityBook book, IRepository<QualityNonconformity> records, IRepository<QualityAuditFinding> findings, IUnitOfWork unitOfWork) : IRequestHandler<CloseNonconformityCommand, NonconformityDto>
 {
     /// <inheritdoc/>
     public Task<NonconformityDto> Handle(CloseNonconformityCommand request, CancellationToken cancellationToken)
@@ -59,6 +60,12 @@ public sealed class CloseNonconformityCommandHandler(NonconformityBook book, IRe
         record.ClosedBy = book.UserId;
         record.ClosureNotes = request.ClosureNotes.Value;
         records.Update(record);
+        foreach (var finding in await findings.ListAsync(f => f.NonconformityId == record.Id, cancellationToken).ConfigureAwait(false))
+        {
+            finding.Status = QualityVocabulary.Closed;
+            findings.Update(finding);
+        }
+
         var details = new Dictionary<string, object?>(StringComparer.Ordinal) { ["capa_actions"] = actions.Count };
         await book.Journal.LogAsync(record, "closed", details, from, record.Status, cancellationToken).ConfigureAwait(false);
         await book.Journal.AuditAsync("QMS_NONCONFORMITY_CLOSED", record, details, cancellationToken).ConfigureAwait(false);

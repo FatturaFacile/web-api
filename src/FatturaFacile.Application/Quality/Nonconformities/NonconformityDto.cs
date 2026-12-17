@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Quality.Analyses;
+using FatturaFacile.Application.Quality.Evidence;
 
 namespace FatturaFacile.Application.Quality.Nonconformities;
 
@@ -128,4 +129,7 @@ public sealed record NonconformityDto
 
     /// <summary>Gets the root cause analyses, on the detail only.</summary>
     public IReadOnlyList<RcaAnalysisDto>? RcaAnalyses { get; init; }
+
+    /// <summary>Gets the evidence, latest first (filled in the detail only).</summary>
+    public IReadOnlyList<EvidenceDto>? Evidence { get; init; }
 }

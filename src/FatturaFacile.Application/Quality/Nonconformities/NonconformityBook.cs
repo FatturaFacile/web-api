@@ -2,9 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Quality.Common;
+using FatturaFacile.Application.Returns.Common;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.Repositories;
@@ -104,4 +106,27 @@ public sealed class NonconformityBook(
     /// <returns>The view, without actions and events.</returns>
     public async Task<NonconformityDto> DescribeAsync(QualityNonconformity record, CancellationToken cancellationToken) =>
         Describe(record, await calendar.TodayAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Numbers, adds and traces a new non-conformity, without saving.</summary>
+    /// <param name="record">The non-conformity.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RegisterAsync(QualityNonconformity record, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        return RegisterCoreAsync(record, cancellationToken);
+    }
+
+    private async Task RegisterCoreAsync(QualityNonconformity record, CancellationToken cancellationToken)
+    {
+        var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
+        var stem = "NC-" + today.Year.ToString(CultureInfo.InvariantCulture) + "-";
+        var used = await records.ListAsync(r => r.Number.StartsWith(stem), cancellationToken).ConfigureAwait(false);
+        record.Number = ReturnsNumbering.Following(stem, used.Select(r => r.Number));
+        await records.AddAsync(record, cancellationToken).ConfigureAwait(false);
+
+        var details = new Dictionary<string, object?>(StringComparer.Ordinal) { ["source"] = record.Source, ["severity"] = record.Severity };
+        await journal.LogAsync(record, "raised", details, from: null, record.Status, cancellationToken).ConfigureAwait(false);
+        await journal.AuditAsync("QMS_NONCONFORMITY_RAISED", record, details, cancellationToken).ConfigureAwait(false);
+    }
 }
