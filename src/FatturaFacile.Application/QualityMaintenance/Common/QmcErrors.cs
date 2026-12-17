@@ -156,5 +156,34 @@ public static class QmcErrors
     public static FieldRuleViolationException EightDDisciplineIncomplete(int discipline) =>
         new("qmc_eight_d_discipline_incomplete", "discipline", string.Create(CultureInfo.InvariantCulture, $"Complete discipline D{discipline} first."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["discipline"] = discipline });
 
+    /// <summary>A closed report cannot be reopened.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDClosedCannotReopen() => new("qmc_eight_d_closed_cannot_reopen", "result", "A completed 8D report cannot be reopened.");
+
+    /// <summary>The corrective actions are not validated yet.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDVerifyTooEarly() => new("qmc_eight_d_verify_too_early", "discipline", "Effectiveness is checked from discipline D6.");
+
+    /// <summary>Only a report at D8 can be closed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDCloseNeedsD8() => new("qmc_eight_d_close_needs_d8", "discipline", "The report must reach D8 to be closed.");
+
+    /// <summary>Actions are still open.</summary>
+    /// <param name="count">How many.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDActionsOpen(int count) =>
+        new("qmc_eight_d_actions_open", "actions", string.Create(CultureInfo.InvariantCulture, $"{count} actions are still open."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+
+    /// <summary>The maintenance plan is not active.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PlanInactive() => new("qmc_maintenance_plan_inactive", "plan", "An inactive maintenance plan cannot open work orders.");
+
+    /// <summary>A meter cannot go back.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="current">The current value.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException MeterLower(string field, string current) =>
+        new("qmc_meter_lower", field, $"The value cannot be lower than the current one, {current}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["current"] = current });
+
     private static Dictionary<string, object?> StatusValues(string value) => new(StringComparer.Ordinal) { ["status"] = value };
 }

@@ -2897,6 +2897,16 @@ Not ported:
   - The chart, the KPIs and the dashboard load the rows of the company and compute in memory.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get `qms_procedures`.
+- `quality-maintenance` part 3 of 5 (slice T1-144, 14 endpoints): effectiveness check, sign-off and cancellation of 8D reports, plant assets and
+  maintenance plans under `/api/v1/qmc`. Gaps and differences against Laravel:
+  - Conditions rules and readings have tables and are read by the asset history and readings, but nothing writes them until T1-146.
+  - Work orders are only created from plans here; their routes, technicians and the refresh of the operational status come with T1-145 and T1-146.
+  - Plans are those of the asset module: its checklist of plain titles is read, this module writes `{title, required, sort}` objects.
+  - A new plan without maintenance type takes its strategy; the meter code of a plan accepts upper case, dots and dashes, which the asset module rejects.
+  - Disposed assets can still be profiled and metered (as in Laravel).
+  - Records are not locked for concurrent changes (Laravel locks the rows).
+  - Tests are written but not run (CI only), coverage is not measured; smoke requests were made against a temporary SQLite database. An existing
+    development database must be recreated to get the new tables.
 - `quality-maintenance` part 1 of 5 (slice T1-142, 14 endpoints, module `quality_maintenance`): inspection plans, inspections and calibration status under
   `/api/v1/qmc`. Gaps and differences against Laravel:
   - `production_order_id` is stored but not checked against the production orders (as in Laravel); the plans are independent of the manufacturing and
@@ -2908,7 +2918,6 @@ Not ported:
     recreated to get the `qmc_` tables.
 - `quality-maintenance` part 2 of 5 (slice T1-143, 15 endpoints): non-conformities with their details and 8D reports under `/api/v1/qmc`. Gaps and
   differences against Laravel:
-  - 8D reports cannot yet be verified, closed or cancelled (T1-144), so the data of D8 can be saved but not signed off.
   - `evidence_document_id` is stored but not checked against the document archive (as in Laravel).
   - `product_id` must be a catalog product; on creation it is also written to the non-conformity with lot and due date, later changes stay in the details.
   - The text limits follow the quality module (title 190, long texts 4000 characters), which are stricter than some Laravel limits.

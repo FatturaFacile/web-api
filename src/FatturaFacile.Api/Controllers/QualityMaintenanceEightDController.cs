@@ -215,4 +215,64 @@ public sealed class QualityMaintenanceEightDController(ISender mediator, Resourc
         var message = await messages.TranslateAsync("qmc.message.eight_d_action_completed", "Action completed", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
+
+    /// <summary>Records whether the corrective actions worked.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The result.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/verify-effectiveness", Name = "qmc.eight-d.verify")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EightDDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> VerifyEffectiveness(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<VerifyEightDEffectivenessCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await QmcEightDPayload.VerificationAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("qmc.message.eight_d_effectiveness_checked", "Effectiveness checked", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Signs off and closes the report and its non-conformities.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The optional notes.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/close", Name = "qmc.eight-d.close")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EightDDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Close(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<CloseEightDReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await QmcEightDPayload.ClosureAsync(id, body ?? default, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("qmc.message.eight_d_closed", "8D report closed", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Cancels an active report.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The optional reason.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/cancel", Name = "qmc.eight-d.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EightDDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Cancel(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<CancelEightDReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await QmcEightDPayload.CancellationAsync(id, body ?? default, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("qmc.message.eight_d_cancelled", "8D report cancelled", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
 }

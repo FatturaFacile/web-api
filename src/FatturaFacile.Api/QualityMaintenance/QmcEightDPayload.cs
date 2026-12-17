@@ -174,6 +174,46 @@ public static class QmcEightDPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of an effectiveness check.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<VerifyEightDEffectivenessCommand> VerificationAsync(Guid id, JsonElement body, IValidator<VerifyEightDEffectivenessCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new VerifyEightDEffectivenessCommand(id, reader.ReadString(body, "result"), reader.ReadString(body, "notes"));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the optional body of a closure.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CloseEightDReportCommand> ClosureAsync(Guid id, JsonElement body, IValidator<CloseEightDReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var empty = body.ValueKind != JsonValueKind.Object;
+        var command = new CloseEightDReportCommand(id, empty ? default : reader.ReadString(body, "recognition_notes"), empty ? default : reader.ReadString(body, "closure_notes"));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the optional body of a cancellation.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CancelEightDReportCommand> CancellationAsync(Guid id, JsonElement body, IValidator<CancelEightDReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CancelEightDReportCommand(id, body.ValueKind == JsonValueKind.Object ? reader.ReadString(body, "reason") : default);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static T ActionFields<T>(JsonFieldReader reader, JsonElement body, T command)
         where T : EightDActionFields => command with
         {

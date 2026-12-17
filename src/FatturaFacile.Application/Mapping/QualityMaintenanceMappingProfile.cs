@@ -3,10 +3,13 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.AssetManagement.Common;
+using FatturaFacile.Application.QualityMaintenance.Assets;
 using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
 using FatturaFacile.Application.QualityMaintenance.Ncrs;
 using FatturaFacile.Application.QualityMaintenance.Plans;
+using FatturaFacile.Application.QualityMaintenance.WorkOrders;
 using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.QualityMaintenance;
 
@@ -44,6 +47,12 @@ public sealed class QualityMaintenanceMappingProfile : Profile
             .ForMember(d => d.InspectionNumber, o => o.Ignore())
             .ForMember(d => d.CapaActions, o => o.Ignore())
             .ForMember(d => d.EightDReports, o => o.Ignore());
+        _ = CreateMap<QmcWorkOrderTask, QmcWorkOrderTaskDto>();
+        _ = CreateMap<QmcConditionReading, ConditionReadingDto>()
+            .ForMember(d => d.Value, o => o.MapFrom(s => AssetFormat.Rate(s.Value, 6)))
+            .ForMember(d => d.RuleName, o => o.Ignore())
+            .ForMember(d => d.ParameterCode, o => o.Ignore())
+            .ForMember(d => d.Unit, o => o.Ignore());
         _ = CreateMap<QmcEightDReport, QmcEightDRefDto>();
         _ = CreateMap<QmcEightDReport, EightDDto>()
             .ForMember(d => d.IsOverdue, o => o.Ignore())
