@@ -48,6 +48,17 @@ public sealed class HrEmploymentContractConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.NoticePeriodBasis).HasMaxLength(24);
         _ = builder.Property(e => e.NoticeEndDate);
         _ = builder.Property(e => e.InstallmentsPerYear);
+        _ = builder.Property(e => e.MonthlyGrossSalary).HasPrecision(18, 2);
+        _ = builder.Property(e => e.WorkLocation).HasMaxLength(160);
+        _ = builder.Property(e => e.ChWithholdingTaxApplicable);
+        _ = builder.Property(e => e.ChQuellensteuerTariffCode).HasMaxLength(16);
+        _ = builder.Property(e => e.ChBvgLppPlan).HasMaxLength(120);
+        _ = builder.Property(e => e.ChUvgLaaCategory).HasMaxLength(64);
+        _ = builder.Property(e => e.ChKtgIjmRate).HasPrecision(6, 4);
+        _ = builder.Property(e => e.ItTfrDestination).HasMaxLength(64);
+        _ = builder.Property(e => e.ItInpsMatricola).HasMaxLength(64);
+        _ = builder.Property(e => e.ItInailPatCode).HasMaxLength(64);
+        _ = builder.Property(e => e.ItIrpefMunicipalSurchargeRate).HasPrecision(6, 4);
         _ = builder.HasIndex(e => new { e.TenantId, e.ContractNumber }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.EmployeeId });
     }

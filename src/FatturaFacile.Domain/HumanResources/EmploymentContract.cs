@@ -102,6 +102,39 @@ public sealed class EmploymentContract : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the salary installments per year.</summary>
     public int InstallmentsPerYear { get; set; } = 12;
 
+    /// <summary>Gets or sets the monthly gross salary.</summary>
+    public decimal? MonthlyGrossSalary { get; set; }
+
+    /// <summary>Gets or sets the place of work.</summary>
+    public string? WorkLocation { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether Swiss withholding tax applies.</summary>
+    public bool ChWithholdingTaxApplicable { get; set; }
+
+    /// <summary>Gets or sets the withholding tax tariff code.</summary>
+    public string? ChQuellensteuerTariffCode { get; set; }
+
+    /// <summary>Gets or sets the pension plan.</summary>
+    public string? ChBvgLppPlan { get; set; }
+
+    /// <summary>Gets or sets the accident insurance category.</summary>
+    public string? ChUvgLaaCategory { get; set; }
+
+    /// <summary>Gets or sets the daily sickness benefit rate.</summary>
+    public decimal? ChKtgIjmRate { get; set; }
+
+    /// <summary>Gets or sets the destination of the severance fund.</summary>
+    public string? ItTfrDestination { get; set; }
+
+    /// <summary>Gets or sets the INPS registration number.</summary>
+    public string? ItInpsMatricola { get; set; }
+
+    /// <summary>Gets or sets the INAIL position code.</summary>
+    public string? ItInailPatCode { get; set; }
+
+    /// <summary>Gets or sets the municipal income tax surcharge rate.</summary>
+    public decimal? ItIrpefMunicipalSurchargeRate { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }
