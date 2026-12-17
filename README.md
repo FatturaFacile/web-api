@@ -2876,3 +2876,12 @@ Not ported:
   - The chart, the KPIs and the dashboard load the rows of the company and compute in memory.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get `qms_procedures`.
+- `quality-maintenance` part 1 of 5 (slice T1-142, 14 endpoints, module `quality_maintenance`): inspection plans, inspections and calibration status under
+  `/api/v1/qmc`. Gaps and differences against Laravel:
+  - `production_order_id` is stored but not checked against the production orders (as in Laravel); the plans are independent of the manufacturing and
+    quality-inspection plans.
+  - Sampling method, AQL level and sample size are recorded only: no sample size is computed or enforced.
+  - Inspections and plans are not locked for concurrent changes (Laravel locks the rows); the unique numbers and codes are enforced by the database.
+  - Laravel list filters apply together with the grid parameters; the pages use the shared grid envelope.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the `qmc_` tables.
