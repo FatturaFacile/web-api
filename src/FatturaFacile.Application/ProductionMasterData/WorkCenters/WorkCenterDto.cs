@@ -7,6 +7,9 @@ namespace FatturaFacile.Application.ProductionMasterData.WorkCenters;
 /// <summary>A work center.</summary>
 public sealed record WorkCenterDto
 {
+    /// <summary>Gets the weekly calendar, only for a single work center.</summary>
+    public IReadOnlyList<WorkCenterShiftDto>? Shifts { get; init; }
+
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }
 

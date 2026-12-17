@@ -106,6 +106,58 @@ public static class MasterDataErrors
     public static FieldRuleViolationException WorkCenterAlternate() =>
         new("mfg_work_center_alternate", "alternate_work_center_ids", "A work center cannot be its own alternate, directly or mutually.");
 
+    /// <summary>The routing is unknown.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException RoutingNotFound() => new("mfg_routing_not_found", "Routing not found.", parameters: null);
+
+    /// <summary>The revision label is taken.</summary>
+    /// <param name="number">The routing number.</param>
+    /// <param name="revision">The label.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingRevisionExists(string number, string revision) =>
+        Bom("mfg_routing_revision_exists", "revision", $"Routing {number} already has revision {revision}.", number, revision);
+
+    /// <summary>The sequences do not ascend.</summary>
+    /// <param name="given">The sequence.</param>
+    /// <param name="previous">The one before.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingSequence(int given, int previous) =>
+        new(
+            "mfg_routing_sequence",
+            "operations",
+            $"Operation sequences must ascend: {given.ToString(CultureInfo.InvariantCulture)} follows {previous.ToString(CultureInfo.InvariantCulture)}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["given"] = given, ["previous"] = previous });
+
+    /// <summary>A subcontracted operation has no cost.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingSubcontractCost() =>
+        new("mfg_routing_subcontract_cost", "operations", "A subcontracted operation needs its unit cost.");
+
+    /// <summary>Lines are linked without a bill.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingWithoutBom() =>
+        new("mfg_routing_without_bom", "operations", "Components can be linked only when the routing has a BOM.");
+
+    /// <summary>A linked line is of another bill.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingForeignComponent() =>
+        new("mfg_routing_foreign_component", "operations", "A linked component does not belong to the BOM of the routing.");
+
+    /// <summary>The last day is before the first.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingPeriod() =>
+        new("mfg_routing_period", "effective_to", "The end date must not precede the start date.");
+
+    /// <summary>There is nothing to calculate.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RoutingWithoutOperations() =>
+        new("mfg_routing_without_operations", "operations", "The routing has no operations.");
+
+    /// <summary>The work center cannot be deleted.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException WorkCenterInUse() =>
+        new("mfg_work_center_in_use", "The work center has sub work centers or routing operations.");
+
     private static FieldRuleViolationException Bom(string code, string field, string message, string number, string revision) =>
         new(code, field, message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number, ["revision"] = revision });
 }

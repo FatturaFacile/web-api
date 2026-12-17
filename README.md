@@ -218,11 +218,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 - `manufacturing` part 1 of 9 (slice T1-119, 15 endpoints, module `manufacturing`): items, work centers and bills of materials under `/api/v1/manufacturing`; the
   route split of the other eight parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
-  - `IProductionStructureSource` returns no routing until the routings of T1-120 exist, and no BOM co-product outputs until T1-122.
+  - `IProductionStructureSource` returns no BOM co-product outputs until T1-122.
   - Items accept no `product_id` (there is no server product table; it is copied from the linked stock item), and work centers accept no `working_calendar_id`
     until T1-123 adds the calendars.
   - Revising a BOM does not copy co-products (T1-122). No domain events are published (`BOMCreated`, `BOMRevised`, `WorkCenterCreated`).
   - The desktop (WPF) `Mfg*` entities are separate and unchanged.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get the new tables.
+- `manufacturing` part 2 of 9 (slice T1-120, 15 endpoints): routings, work center calendar, capacity, hierarchy and deletion, item cost rollup,
+  where-used and implosion. Gaps against Laravel:
+  - Capacity reports no load until production orders exist (T1-121), and routing deletion does not check production versions (not migrated).
+  - Operations reject `machine_center_id`, `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist
+    (machines T1-123, quality T1-125), and the hierarchy lists no machines.
+  - The lead time with a start instant is projected in clock time until the working calendars of T1-123.
+  - No domain events are published (`ProductionRoutingDefined`, `WorkCenterUpdated`, `StandardCostChanged`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get the new tables.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.

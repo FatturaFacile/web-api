@@ -5,21 +5,24 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.ManufacturingCosting.Structure;
 using FatturaFacile.Application.ProductionMasterData.Boms;
+using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.ProductionMasterData.Structure;
 
-/// <summary>The production structure of the manufacturing master data. Routings are not available yet.</summary>
+/// <summary>The production structure of the manufacturing master data.</summary>
 /// <param name="items">The items.</param>
 /// <param name="boms">The bills of materials.</param>
 /// <param name="exploder">The bill reader.</param>
+/// <param name="catalog">The routing finder.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ManufacturingStructureSource(
     IRepository<ManufacturingItem> items,
     IRepository<BillOfMaterials> boms,
     BomExploder exploder,
+    RoutingCatalog catalog,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork) : IProductionStructureSource
 {
@@ -52,7 +55,7 @@ public sealed class ManufacturingStructureSource(
 
     /// <inheritdoc/>
     public Task<CostingRouting?> FindEffectiveRoutingAsync(Guid itemId, DateOnly date, CancellationToken cancellationToken) =>
-        Task.FromResult<CostingRouting?>(null);
+        catalog.FindCostingAsync(itemId, date, cancellationToken);
 
     /// <inheritdoc/>
     public Task<bool> BomExistsAsync(Guid bomId, CancellationToken cancellationToken) => boms.AnyAsync(b => b.Id == bomId, cancellationToken);

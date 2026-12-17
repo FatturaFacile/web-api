@@ -5,6 +5,7 @@
 using AutoMapper;
 using FatturaFacile.Application.ProductionMasterData.Boms;
 using FatturaFacile.Application.ProductionMasterData.Items;
+using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Application.ProductionMasterData.WorkCenters;
 using FatturaFacile.Domain.Manufacturing;
 
@@ -18,7 +19,18 @@ public sealed class ProductionMasterDataMappingProfile : Profile
     {
         _ = CreateMap<ManufacturingItem, ItemDto>()
             .ForMember(d => d.ProcurementType, o => o.MapFrom(s => s.EffectiveProcurementType));
-        _ = CreateMap<ManufacturingWorkCenter, WorkCenterDto>();
+        _ = CreateMap<ManufacturingWorkCenter, WorkCenterDto>()
+            .ForMember(d => d.Shifts, o => o.Ignore());
+        _ = CreateMap<ManufacturingWorkCenterShift, WorkCenterShiftDto>();
+        _ = CreateMap<ManufacturingRoutingStepComponent, RoutingStepComponentDto>();
+        _ = CreateMap<ManufacturingOperation, RoutingOperationDto>()
+            .ForMember(d => d.BomComponents, o => o.Ignore());
+        _ = CreateMap<ManufacturingRouting, RoutingDto>()
+            .ForMember(d => d.MfgItemId, o => o.MapFrom(s => s.ItemId))
+            .ForMember(d => d.ItemCode, o => o.Ignore())
+            .ForMember(d => d.ItemName, o => o.Ignore())
+            .ForMember(d => d.OperationsCount, o => o.Ignore())
+            .ForMember(d => d.Operations, o => o.Ignore());
         _ = CreateMap<BillOfMaterialsComponent, BomComponentDto>()
             .ForMember(d => d.ComponentItemCode, o => o.Ignore());
         _ = CreateMap<BillOfMaterials, BomDto>()
