@@ -2,10 +2,13 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.QualityMaintenance.Assets;
 using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
+using FatturaFacile.Application.QualityMaintenance.MaintenancePlans;
 using FatturaFacile.Application.QualityMaintenance.Ncrs;
 using FatturaFacile.Application.QualityMaintenance.Plans;
+using FatturaFacile.Application.QualityMaintenance.WorkOrders;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.QualityMaintenance;
@@ -28,6 +31,12 @@ public static class QualityMaintenanceRegistration
         _ = services.AddScoped<NcrValidation>();
         _ = services.AddScoped<EightDBook>();
         _ = services.AddScoped<EightDValidation>();
+        _ = services.AddScoped<QmcWorkOrderBook>();
+        _ = services.AddScoped<QmcPlanBook>();
+        _ = services.AddScoped<QmcPlanWriter>();
+        _ = services.AddScoped<PlantAssetBook>();
+        _ = services.AddScoped<PlantAssetSelection>();
+        _ = services.AddScoped<ConditionReadingBook>();
         return services;
     }
 }

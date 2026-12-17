@@ -28,6 +28,7 @@ public static class QualityRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<NonconformityBook>();
+        _ = services.AddScoped<NonconformityCloser>();
         _ = services.AddScoped<NonconformityJournal>();
         _ = services.AddScoped<NonconformityReferences>();
         _ = services.AddScoped<NonconformityReportRenderer>();
