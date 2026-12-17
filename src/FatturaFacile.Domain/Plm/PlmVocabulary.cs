@@ -31,6 +31,21 @@ public static class PlmVocabulary
     /// <summary>The lifecycle state of a blocked revision.</summary>
     public const string ObsoleteBlocked = "ObsoleteBlocked";
 
+    /// <summary>The status of a document waiting for a decision.</summary>
+    public const string DocumentInReview = "in_review";
+
+    /// <summary>The status of an approved document.</summary>
+    public const string DocumentApproved = "approved";
+
+    /// <summary>The status of a CAD import that has not reached the manufacturing bill.</summary>
+    public const string CadParsed = "Parsed";
+
+    /// <summary>The status of a CAD import written to the manufacturing bill.</summary>
+    public const string CadCommitted = "Committed";
+
+    /// <summary>Gets the extensions that a browser may show inline.</summary>
+    public static IReadOnlyList<string> PreviewableExtensions { get; } = ["pdf", "png", "jpg", "jpeg", "svg"];
+
     /// <summary>Gets the revision statuses.</summary>
     public static IReadOnlyList<string> RevisionStatuses { get; } = [Draft, Released, Obsolete];
 
@@ -56,7 +71,7 @@ public static class PlmVocabulary
     public static IReadOnlyList<string> DocumentCategories { get; } = ["drawing", "cad_model", "datasheet", "certificate", "work_instruction", "specification", "test_report", "other"];
 
     /// <summary>Gets the technical document statuses.</summary>
-    public static IReadOnlyList<string> DocumentStatuses { get; } = [Draft, "in_review", "approved", Obsolete];
+    public static IReadOnlyList<string> DocumentStatuses { get; } = [Draft, DocumentInReview, DocumentApproved, Obsolete];
 
     /// <summary>Gets the accepted technical document extensions.</summary>
     public static IReadOnlyList<string> DocumentExtensions { get; } =

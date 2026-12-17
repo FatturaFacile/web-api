@@ -2716,7 +2716,6 @@ Deviations and unported behaviour:
 13 of the 40 routes under `/api/v1/plm`: `dictionary`, `where-used/{itemId}`, `bom-diff` and the 10 `revisions` routes (list, create, show, update, delete,
 release, obsolete, compliance read and write, viewer manifest). Deviations and unported behaviour:
 
-- The technical documents are not ported yet: `IRevisionReleaseGate` is open, so a revision with unapproved documents can be released (T1-131 must replace it).
 - Where-used reports no open production orders: `IPlmOpenProductionOrders` is empty until the production orders implement it.
 - The compliance evaluation is a self assessment aid, not a CE, UKCA or OMacch certification.
 - At most one revision per item can be `ReleasedForProduction` (unique index): a change order cutover (T1-132) must demote the predecessor first.
@@ -2724,4 +2723,20 @@ release, obsolete, compliance read and write, viewer manifest). Deviations and u
   a dossier keeps its code and references when they are not sent again.
 - The comparison labels `eBOM (CAD)` and `mBOM` are not translated.
 - New tables `plm_item_revisions`, `plm_technical_dossiers` (`EnsureCreated`, so an existing database must be recreated).
+- An API smoke run was done; the unit and HTTP tests are written but were not run.
+
+### PLM: technical documents and CAD imports (T1-131, `plm 2/3`)
+
+15 routes under `/api/v1/plm`: `documents` (list, create, show, update, delete, new version, version download, submit, decide, obsolete),
+`documents-compare` and `cad-imports` (list, import, show, commit). A revision with draft or in review documents can no longer be released.
+
+- Files are kept on the file system (`PlmDocumentStorage:Directory`, default `App_Data/plm-documents`), at most 50 MB each; no antivirus scan and no
+  encryption at rest. A file written by a request that later rolls back stays on disk.
+- The download parameter is `{number}` (the version number); inline previews are served with a sandboxing Content-Security-Policy.
+- CAD import: only XML, CSV and STEP `PRODUCT` entities are read (no STEP assembly structure), at most 500 parts and codes of 50 characters, and only the
+  first level is written to the manufacturing bill.
+- Unlike Laravel: a released or obsolete revision is never changed by an import; an import over an active bill creates a new draft with the CAD components;
+  committing twice, or with nothing to commit, is refused with 422.
+- Import warnings and the `mBOM` and `eBOM (CAD)` labels are not translated.
+- New tables `plm_documents`, `plm_document_versions`, `plm_cad_import_sessions` (`EnsureCreated`, so an existing database must be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
