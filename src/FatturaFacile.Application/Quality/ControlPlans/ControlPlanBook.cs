@@ -9,7 +9,6 @@ using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.Repositories;
-using FluentValidation;
 using FluentValidation.Results;
 
 namespace FatturaFacile.Application.Quality.ControlPlans;
@@ -170,7 +169,7 @@ public sealed class ControlPlanBook(
 
         if (failures.Count > 0)
         {
-            throw new ValidationException(failures);
+            throw InspectionErrors.InvalidReferences(failures);
         }
 
         plan.Name = body.Name.HasValue ? body.Name.Value! : plan.Name;

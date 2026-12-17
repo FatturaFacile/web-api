@@ -111,6 +111,72 @@ public sealed class QualityNonconformity : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the closure notes or the cancellation reason.</summary>
     public string? ClosureNotes { get; set; }
 
+    /// <summary>Gets or sets the disposition, pending or one of <see cref="NcrVocabulary.Dispositions"/>.</summary>
+    public string Disposition { get; set; } = NcrVocabulary.PendingDisposition;
+
+    /// <summary>Gets or sets the notes of the disposition.</summary>
+    public string? DispositionNotes { get; set; }
+
+    /// <summary>Gets or sets the time of the disposition.</summary>
+    public DateTime? DispositionedAt { get; set; }
+
+    /// <summary>Gets or sets the user who decided the disposition.</summary>
+    public Guid? DispositionedBy { get; set; }
+
+    /// <summary>Gets or sets the inspection the non-conformity comes from.</summary>
+    public Guid? InspectionId { get; set; }
+
+    /// <summary>Gets or sets the supplier.</summary>
+    public Guid? SupplierId { get; set; }
+
+    /// <summary>Gets or sets the customer.</summary>
+    public Guid? CustomerId { get; set; }
+
+    /// <summary>Gets or sets the serial number.</summary>
+    public string? SerialNumber { get; set; }
+
+    /// <summary>Gets or sets the unit of the affected quantity.</summary>
+    public string? Unit { get; set; }
+
+    /// <summary>Gets or sets the bin the goods were found in.</summary>
+    public Guid? OriginLocationId { get; set; }
+
+    /// <summary>Gets or sets the bin the goods were moved to.</summary>
+    public Guid? QuarantineLocationId { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether this non-conformity holds the lot.</summary>
+    public bool IsQuarantined { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the goods are used as they are.</summary>
+    public bool ConcessionGranted { get; set; }
+
+    /// <summary>Gets or sets the unit cost of the affected goods.</summary>
+    public decimal UnitCost { get; set; }
+
+    /// <summary>Gets or sets the scrap cost.</summary>
+    public decimal ScrapCost { get; set; }
+
+    /// <summary>Gets or sets the rework labour cost.</summary>
+    public decimal ReworkLaborCost { get; set; }
+
+    /// <summary>Gets or sets the rework material cost.</summary>
+    public decimal ReworkMaterialCost { get; set; }
+
+    /// <summary>Gets or sets the administrative cost.</summary>
+    public decimal AdminCost { get; set; }
+
+    /// <summary>Gets or sets the return cost.</summary>
+    public decimal ReturnCost { get; set; }
+
+    /// <summary>Gets or sets the production order of the rework.</summary>
+    public Guid? ReworkOrderId { get; set; }
+
+    /// <summary>Gets or sets the inventory adjustment of the write-off.</summary>
+    public Guid? ScrapWriteoffId { get; set; }
+
+    /// <summary>Gets or sets the purchase return.</summary>
+    public Guid? SupplierReturnId { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -14,7 +14,6 @@ using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.Repositories;
-using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
 
@@ -120,7 +119,7 @@ public sealed class TriggerInspectionCommandHandler(
         await references.CheckMemberAsync(failures, "inspector_id", request.InspectorId.Value, cancellationToken).ConfigureAwait(false);
         if (failures.Count > 0)
         {
-            throw new ValidationException(failures);
+            throw InspectionErrors.InvalidReferences(failures);
         }
     }
 

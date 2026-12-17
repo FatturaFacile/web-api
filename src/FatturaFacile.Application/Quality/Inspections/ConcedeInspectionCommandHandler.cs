@@ -58,6 +58,10 @@ public sealed class ConcedeInspectionCommandHandler(
         {
             record.ContainmentType = UseAsIs;
             record.ContainmentAction = inspection.ConcessionNotes;
+            record.Disposition = UseAsIs;
+            record.DispositionNotes = inspection.ConcessionNotes;
+            record.DispositionedBy = currentUser.UserId;
+            record.ConcessionGranted = true;
             records.Update(record);
         }
 
