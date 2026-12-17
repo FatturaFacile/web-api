@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Domain.Buying;
 using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.Domain.Exceptions;
@@ -17,11 +18,13 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="requisitions">The requisition repository.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class CancelRequisitionCommandHandler(
     IRepository<PurchaseRequisition> requisitions,
     RequisitionAssembler assembler,
     IDateTimeProvider clock,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<CancelRequisitionCommand, RequisitionDto>
 {
@@ -49,6 +52,7 @@ public sealed class CancelRequisitionCommandHandler(
         requisition.Cancel(clock.UtcNow);
         requisitions.Update(requisition);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(requisition, cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(requisition, withSteps: false, cancellationToken).ConfigureAwait(false);
     }
 }

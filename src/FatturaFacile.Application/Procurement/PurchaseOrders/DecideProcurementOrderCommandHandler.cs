@@ -4,7 +4,9 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Academy.Missions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -23,6 +25,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 public sealed class DecideProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     ICurrentUserService currentUser,
@@ -31,7 +34,8 @@ public sealed class DecideProcurementOrderCommandHandler(
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
     PurchaseOrderEncumbrancePoster encumbrance,
-    IAcademyErpEventPublisher academy)
+    IAcademyErpEventPublisher academy,
+    IPurchaseBudgetControl budgetControl)
     : IRequestHandler<DecideProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -48,6 +52,7 @@ public sealed class DecideProcurementOrderCommandHandler(
         if (request.Approve)
         {
             PurchaseOrderGuard.RequireApprovable(order, user);
+            await budgetControl.CheckAsync(order, BudgetSpendStages.Approve, cancellationToken).ConfigureAwait(false);
             order.Approve(clock.UtcNow, user);
         }
         else
@@ -63,6 +68,7 @@ public sealed class DecideProcurementOrderCommandHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         if (request.Approve)
         {
             await academy.PublishAsync(

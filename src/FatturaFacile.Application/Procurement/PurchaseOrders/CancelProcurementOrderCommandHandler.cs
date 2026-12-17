@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 public sealed class CancelProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
@@ -27,7 +29,8 @@ public sealed class CancelProcurementOrderCommandHandler(
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
-    PurchaseOrderEncumbrancePoster encumbrance)
+    PurchaseOrderEncumbrancePoster encumbrance,
+    IPurchaseBudgetControl budgetControl)
     : IRequestHandler<CancelProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <summary>
@@ -58,6 +61,7 @@ public sealed class CancelProcurementOrderCommandHandler(
         await journal.RecordAsync(order.Id, "cancelled", payload, cancellationToken).ConfigureAwait(false);
         await encumbrance.ReleaseAsync(order, reason, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

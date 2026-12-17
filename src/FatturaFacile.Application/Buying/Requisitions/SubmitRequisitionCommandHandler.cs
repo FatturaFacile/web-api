@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Budgeting.SpendControl;
+using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -25,6 +27,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="access">The authorization rules.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SubmitRequisitionCommandHandler(
     IRepository<PurchaseRequisition> requisitions,
@@ -35,6 +38,7 @@ public sealed class SubmitRequisitionCommandHandler(
     RequisitionAccess access,
     RequisitionAssembler assembler,
     IDateTimeProvider clock,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SubmitRequisitionCommand, SubmitRequisitionResult>
 {
@@ -65,6 +69,8 @@ public sealed class SubmitRequisitionCommandHandler(
         {
             throw new ValidationException([new ValidationFailure("lines", "The lines field is required.")]);
         }
+
+        await budgetControl.CheckAsync(requisition, BudgetSpendStages.Submit, cancellationToken).ConfigureAwait(false);
 
         var channel = command.Channel ?? "web";
         var actor = access.RequireUserId();
@@ -97,6 +103,7 @@ public sealed class SubmitRequisitionCommandHandler(
         var tiers = await planner.PlanAsync(requisition, cancellationToken).ConfigureAwait(false);
         if (tiers.Count == 0)
         {
+            await budgetControl.CheckAsync(requisition, BudgetSpendStages.Approve, cancellationToken).ConfigureAwait(false);
             requisition.AutoApprove(now);
             await logs.AppendAsync(requisition, new RequisitionLogEntry(0, actor, RequisitionApprovalLog.Approved, channel, "Auto-approved (no matching workflow tier required).", command.IpAddress, command.UserAgent), cancellationToken).ConfigureAwait(false);
         }
@@ -107,6 +114,7 @@ public sealed class SubmitRequisitionCommandHandler(
 
         requisitions.Update(requisition);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(requisition, cancellationToken).ConfigureAwait(false);
         return new SubmitRequisitionResult(await assembler.AssembleAsync(requisition, withSteps: false, cancellationToken).ConfigureAwait(false), BudgetBlocked: false);
     }
 }

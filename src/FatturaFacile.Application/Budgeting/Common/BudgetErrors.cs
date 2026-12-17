@@ -188,6 +188,47 @@ public static class BudgetErrors
     public static FieldRuleViolationException ImportTooManyRows(int max) =>
         new("budget_import_too_many_rows", "file", $"The file has more than {Number(max)} rows.", Values(("max", max)));
 
+    /// <summary>Rule violation "budget_override_already_open".</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OverrideAlreadyOpen() =>
+        new("budget_override_already_open", "source_id", "An override for this document is already waiting or approved.");
+
+    /// <summary>Rule violation "budget_override_not_open".</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OverrideNotOpen() =>
+        new("budget_override_not_open", "status", "Only a pending or approved override can be cancelled.");
+
+    /// <summary>Rule violation "budget_override_not_pending".</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OverrideNotPending() =>
+        new("budget_override_not_pending", "status", "The override was already decided.");
+
+    /// <summary>Rule violation "budget_override_four_eyes".</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OverrideFourEyes() =>
+        new("budget_override_four_eyes", "status", "The requester cannot decide their own override.");
+
+    /// <summary>Rule violation "budget_override_expiry_past".</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OverrideExpiryPast() =>
+        new("budget_override_expiry_past", "valid_until", "The expiry date cannot be in the past.");
+
+    /// <summary>Missing record "budget_spend_rule_not_found".</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException RuleNotFound() => new("budget_spend_rule_not_found", "The spend rule was not found.", parameters: null);
+
+    /// <summary>Missing record "budget_override_not_found".</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException OverrideNotFound() => new("budget_override_not_found", "The override request was not found.", parameters: null);
+
+    /// <summary>The budget does not allow the spend.</summary>
+    /// <param name="available">The available budget.</param>
+    /// <param name="requested">The amount asked.</param>
+    /// <param name="currency">The currency.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SpendBlocked(string available, string requested, string currency) =>
+        new("budget_spend_blocked", "budget", $"Budget exceeded: available {available} {currency}, requested {requested} {currency}. Ask for an override.", Values(("available", available), ("requested", requested), ("currency", currency)));
+
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Values(params (string Name, object? Value)[] pairs) =>

@@ -20,6 +20,10 @@ namespace FatturaFacile.Application.Budgeting.Exchange;
 /// <param name="reporter">The variance reporter.</param>
 /// <param name="analyzer">The volume and price analyzer.</param>
 /// <param name="sender">The sender, for the grid.</param>
+/// <param name="rules">The spend rules.</param>
+/// <param name="commitments">The commitments.</param>
+/// <param name="overrides">The overrides.</param>
+/// <param name="dimensions">The dimension names.</param>
 /// <param name="translator">The translator.</param>
 public sealed class GetBudgetExecutivePackQueryHandler(
     IRepository<BudgetVersion> versions,
@@ -27,6 +31,10 @@ public sealed class GetBudgetExecutivePackQueryHandler(
     BudgetVarianceReporter reporter,
     BudgetVolumeAnalyzer analyzer,
     ISender sender,
+    IRepository<BudgetSpendRule> rules,
+    IRepository<BudgetCommitment> commitments,
+    IRepository<BudgetOverride> overrides,
+    BudgetDimensions dimensions,
     ITranslator translator) : IRequestHandler<GetBudgetExecutivePackQuery, BudgetFileDto>
 {
     private static readonly char[] Forbidden = ['\\', '/', '?', '*', '[', ']', ':'];
@@ -49,6 +57,8 @@ public sealed class GetBudgetExecutivePackQueryHandler(
     private static object Number(string? value, string empty) => value is null ? empty : Number(value);
 
     private static string Date(DateTime? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private static string Day(DateOnly value) => value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static void Add(XlsxWorkbookWriter workbook, string title, IReadOnlyList<string> header, IReadOnlyList<IReadOnlyList<object?>> rows)
     {
@@ -131,6 +141,37 @@ public sealed class GetBudgetExecutivePackQueryHandler(
         Add(workbook, t["sheet.rolling"], [t["field.period"], t["field.version"], t["field.actual"], t["field.forecast"], t["field.total"]], rows);
     }
 
+    private async Task SpendControlAsync(XlsxWorkbookWriter workbook, BudgetPackLabels t, BudgetVersion version, CancellationToken cancellationToken)
+    {
+        var ruleRows = (await rules.ListAsync(_ => true, cancellationToken).ConfigureAwait(false)).OrderByDescending(r => r.Priority).ThenBy(r => r.Id).ToList();
+        var year = version.FiscalYear;
+        var open = (await commitments.ListAsync(c => c.FiscalYear == year && c.Status == BudgetCommitmentStatuses.Open, cancellationToken).ConfigureAwait(false))
+            .OrderBy(c => c.CommitmentDate).ThenBy(c => c.Id).ToList();
+        var requests = (await overrides.ListAsync(o => o.FiscalYear == year, cancellationToken).ConfigureAwait(false)).OrderBy(o => o.Id).ToList();
+        var accounts = await dimensions.AccountsAsync([.. ruleRows.Select(r => r.AccountId).OfType<Guid>()], cancellationToken).ConfigureAwait(false);
+        var centers = await dimensions.CostCentersAsync(
+            [.. ruleRows.Select(r => r.CostCenterId).Concat(open.Select(c => c.CostCenterId)).OfType<Guid>()],
+            cancellationToken).ConfigureAwait(false);
+        string Account(Guid? id) => id is { } key && accounts.TryGetValue(key, out var found) ? found.Code : string.Empty;
+        string Center(Guid? id) => id is { } key && centers.TryGetValue(key, out var found) ? found.Code : string.Empty;
+
+        Add(
+            workbook,
+            t["sheet.rules"],
+            [t["field.name"], t["field.mode"], t["field.threshold"], t["field.account"], t["field.cost_center"], t["field.stages"], t["field.active"]],
+            [.. ruleRows.Select(r => Cells(r.Name, t["mode." + r.Mode], r.ThresholdPercent, Account(r.AccountId), Center(r.CostCenterId), r.Stages, t[r.IsActive ? "yes" : "no"]))]);
+        Add(
+            workbook,
+            t["sheet.commitments"],
+            [t["field.source"], t["field.number"], t["field.date"], t["field.cost_center"], t["field.amount"], t["field.open_amount"]],
+            [.. open.Select(c => Cells(t["source." + c.SourceType], c.SourceNumber, Day(c.CommitmentDate), Center(c.CostCenterId), c.Amount, c.OpenAmount))]);
+        Add(
+            workbook,
+            t["sheet.overrides"],
+            [t["field.scope"], t["field.number"], t["field.requested"], t["field.approved"], t["field.status"], t["field.reason"], t["field.decision_comment"], t["field.decided_at"], t["field.valid_until"]],
+            [.. requests.Select(o => Cells(t["scope." + o.Scope], o.SourceNumber ?? string.Empty, o.RequestedAmount, o.ApprovedAmount is { } approved ? approved : string.Empty, t["override_status." + o.Status], o.Reason, o.DecisionComment ?? string.Empty, Date(o.DecidedAt), o.ValidUntil is { } until ? Day(until) : string.Empty))]);
+    }
+
     private async Task<BudgetFileDto> HandleCoreAsync(GetBudgetExecutivePackQuery request, CancellationToken cancellationToken)
     {
         var version = await versions.GetByIdAsync(request.VersionId, cancellationToken).ConfigureAwait(false) ?? throw BudgetErrors.VersionNotFound();
@@ -152,6 +193,7 @@ public sealed class GetBudgetExecutivePackQueryHandler(
             t["sheet.volume_price"],
             [t["field.code"], t["field.name"], t["field.budget"], t["field.actual"], t["field.variance"], t["field.volume_variance"], t["field.price_variance"], t["field.decomposable"]],
             [.. volume.Rows.Select(r => Cells(r.Code, r.Label, Number(r.Budget), Number(r.Actual), Number(r.Variance), Number(r.VolumeVariance, string.Empty), Number(r.PriceVariance, string.Empty), t[r.Decomposable ? "yes" : "no"]))]);
+        await SpendControlAsync(workbook, t, version, cancellationToken).ConfigureAwait(false);
         var name = string.Create(CultureInfo.InvariantCulture, $"budget-pack-{version.FiscalYear}.xlsx");
         return new BudgetFileDto(workbook.ToArray(), name);
     }

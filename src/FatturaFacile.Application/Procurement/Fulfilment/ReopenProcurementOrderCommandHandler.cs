@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
@@ -16,12 +17,14 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="lines">The lines of the purchase orders.</param>
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="loader">The loader of the related rows.</param>
+/// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ReopenProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
+    IPurchaseBudgetControl budgetControl,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ReopenProcurementOrderCommand, PurchaseOrderDto>
 {
@@ -40,6 +43,7 @@ public sealed class ReopenProcurementOrderCommandHandler(
         order.Reopen(received);
         await journal.RecordAsync(order.Id, "reopened", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

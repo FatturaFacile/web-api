@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Academy.Missions;
+using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.GoodsReceipts;
@@ -153,12 +154,12 @@ public sealed class PurchasesHarness
         return rule;
     }
 
-    public SavePurchaseOrderCommandHandler SaveHandler() => new(Orders, Lines, Sequence.Object, Events.Object, OrderAssembler, UnitOfWork.Object);
+    public SavePurchaseOrderCommandHandler SaveHandler() => new(Orders, Lines, Sequence.Object, Events.Object, OrderAssembler, Mock.Of<IPurchaseBudgetControl>(), UnitOfWork.Object);
 
-    public ConfirmPurchaseOrderCommandHandler ConfirmHandler() => new(Orders, Events.Object, OrderAssembler, UnitOfWork.Object);
+    public ConfirmPurchaseOrderCommandHandler ConfirmHandler() => new(Orders, Events.Object, OrderAssembler, Mock.Of<IPurchaseBudgetControl>(), UnitOfWork.Object);
 
     public ReceiveGoodsCommandHandler ReceiveHandler() =>
-        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object, Academy.Object, StockBooker());
+        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object, Academy.Object, StockBooker(), Mock.Of<IPurchaseBudgetControl>());
 
     /// <summary>No product is tracked here: the stock ledger is never reached (PurchaseOrderReceiptStockTests covers it).</summary>
     private PurchaseOrderStockBooker StockBooker() =>
