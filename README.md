@@ -2886,3 +2886,13 @@ Not ported:
   - Laravel list filters apply together with the grid parameters; the pages use the shared grid envelope.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the `qmc_` tables.
+- `quality-maintenance` part 2 of 5 (slice T1-143, 15 endpoints): non-conformities with their details and 8D reports under `/api/v1/qmc`. Gaps and
+  differences against Laravel:
+  - 8D reports cannot yet be verified, closed or cancelled (T1-144), so the data of D8 can be saved but not signed off.
+  - `evidence_document_id` is stored but not checked against the document archive (as in Laravel).
+  - `product_id` must be a catalog product; on creation it is also written to the non-conformity with lot and due date, later changes stay in the details.
+  - The text limits follow the quality module (title 190, long texts 4000 characters), which are stricter than some Laravel limits.
+  - The extended status also follows the `containment`, `rca_in_progress` and `verification` statuses of the quality module, which Laravel does not have.
+  - Reports and actions are not locked for concurrent changes (Laravel locks the rows).
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the new tables and columns.

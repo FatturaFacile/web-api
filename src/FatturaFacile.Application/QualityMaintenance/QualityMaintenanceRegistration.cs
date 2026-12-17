@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
+using FatturaFacile.Application.QualityMaintenance.Ncrs;
 using FatturaFacile.Application.QualityMaintenance.Plans;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +24,10 @@ public static class QualityMaintenanceRegistration
         _ = services.AddScoped<InspectionBook>();
         _ = services.AddScoped<InspectionNcrRaiser>();
         _ = services.AddScoped<QmcApproverAccess>();
+        _ = services.AddScoped<NcrBook>();
+        _ = services.AddScoped<NcrValidation>();
+        _ = services.AddScoped<EightDBook>();
+        _ = services.AddScoped<EightDValidation>();
         return services;
     }
 }
