@@ -2897,6 +2897,13 @@ Not ported:
   - The chart, the KPIs and the dashboard load the rows of the company and compute in memory.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get `qms_procedures`.
+- `quality-maintenance` part 4 of 5 (slice T1-145, 12 endpoints): maintenance work orders of the technicians under `/api/v1/qmc/work-orders`.
+  Gaps and differences against Laravel:
+  - No row locks: concurrent transitions of the same work order or task are not serialized.
+  - A maintenance plan given to a new work order must belong to its asset (or to no asset), and technicians must be members of the company.
+  - As in the asset module, only a scheduled work order starts, and work orders are locked by no approval workflow.
+  - An unknown `status` or `kind` filter returns no rows instead of a validation error; the board stops at 500 work orders.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
 - `quality-maintenance` part 3 of 5 (slice T1-144, 14 endpoints): effectiveness check, sign-off and cancellation of 8D reports, plant assets and
   maintenance plans under `/api/v1/qmc`. Gaps and differences against Laravel:
   - Conditions rules and readings have tables and are read by the asset history and readings, but nothing writes them until T1-146.
