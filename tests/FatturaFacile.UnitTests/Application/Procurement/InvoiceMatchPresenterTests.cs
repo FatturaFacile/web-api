@@ -1,4 +1,4 @@
-﻿// <copyright file="InvoiceMatchPresenterTests.cs" company="Fattura Facile">
+// <copyright file="InvoiceMatchPresenterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
