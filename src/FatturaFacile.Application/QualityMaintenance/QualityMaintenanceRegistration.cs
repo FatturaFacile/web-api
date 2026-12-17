@@ -37,6 +37,10 @@ public static class QualityMaintenanceRegistration
         _ = services.AddScoped<PlantAssetBook>();
         _ = services.AddScoped<PlantAssetSelection>();
         _ = services.AddScoped<ConditionReadingBook>();
+        _ = services.AddScoped<PlantStatusRefresher>();
+        _ = services.AddScoped<QmcWorkOrderDesk>();
+        _ = services.AddScoped<QmcWorkOrderSelection>();
+        _ = services.AddScoped<QmcWorkOrderValidation>();
         return services;
     }
 }

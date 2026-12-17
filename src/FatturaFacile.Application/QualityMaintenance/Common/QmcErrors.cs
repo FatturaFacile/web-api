@@ -185,5 +185,28 @@ public static class QmcErrors
     public static FieldRuleViolationException MeterLower(string field, string current) =>
         new("qmc_meter_lower", field, $"The value cannot be lower than the current one, {current}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["current"] = current });
 
+    /// <summary>The task is not part of the work order.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException WorkOrderTaskNotFound() => new("qmc_work_order_task_not_found", "Work order task not found.", parameters: null);
+
+    /// <summary>Only work in progress can wait for parts.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderWaitNeedsInProgress(string status) =>
+        new("qmc_work_order_wait_needs_in_progress", "status", $"Only a work order in progress can wait for parts: this one is {status}.", StatusValues(status));
+
+    /// <summary>Only a completed work order can be verified.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderVerifyNeedsCompleted(string status) =>
+        new("qmc_work_order_verify_needs_completed", "status", $"Only a completed work order can be verified: this one is {status}.", StatusValues(status));
+
+    /// <summary>Mandatory tasks are left.</summary>
+    /// <param name="count">How many.</param>
+    /// <param name="titles">Their titles.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WorkOrderTasksPending(int count, string titles) =>
+        new("qmc_work_order_tasks_pending", "tasks", string.Create(CultureInfo.InvariantCulture, $"{count} required tasks are not done: {titles}."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count, ["titles"] = titles });
+
     private static Dictionary<string, object?> StatusValues(string value) => new(StringComparer.Ordinal) { ["status"] = value };
 }
