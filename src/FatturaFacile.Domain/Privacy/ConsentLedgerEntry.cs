@@ -1,4 +1,4 @@
-﻿// <copyright file="ConsentLedgerEntry.cs" company="Fattura Facile">
+// <copyright file="ConsentLedgerEntry.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

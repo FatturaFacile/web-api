@@ -29,10 +29,10 @@ public sealed class ListItemsQueryHandler(IRepository<ManufacturingItem> items, 
         var selection = items.Query();
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-        #pragma warning disable CA1304, CA1311, CA1862, MA0011 // Translated to LOWER in SQL.
+#pragma warning disable CA1304, CA1311, CA1862, MA0011 // Translated to LOWER in SQL.
             var term = request.Search.Trim().ToLowerInvariant();
             selection = selection.Where(i => i.ItemCode.ToLower().Contains(term) || i.Name.ToLower().Contains(term));
-        #pragma warning restore CA1304, CA1311, CA1862, MA0011
+#pragma warning restore CA1304, CA1311, CA1862, MA0011
         }
 
         if (!string.IsNullOrEmpty(request.ItemType))

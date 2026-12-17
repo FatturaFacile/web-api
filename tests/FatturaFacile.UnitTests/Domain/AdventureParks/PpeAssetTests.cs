@@ -1,4 +1,4 @@
-﻿// <copyright file="PpeAssetTests.cs" company="Fattura Facile">
+// <copyright file="PpeAssetTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

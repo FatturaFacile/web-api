@@ -1,4 +1,4 @@
-﻿// <copyright file="PurchaseOrderCallOffWriterTests.cs" company="Fattura Facile">
+// <copyright file="PurchaseOrderCallOffWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

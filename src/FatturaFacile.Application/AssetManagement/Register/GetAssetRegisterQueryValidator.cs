@@ -20,27 +20,27 @@ public sealed class GetAssetRegisterQueryValidator : AbstractValidator<GetAssetR
     /// <summary>Initializes a new instance of the <see cref="GetAssetRegisterQueryValidator"/> class.</summary>
     public GetAssetRegisterQueryValidator()
     {
-            this.Check((query, failures) =>
+        this.Check((query, failures) =>
+        {
+            if (string.IsNullOrWhiteSpace(query.Year))
             {
-                if (string.IsNullOrWhiteSpace(query.Year))
-                {
-                    ContractRules.Add(failures, "year", "The year field is required.");
-                }
-                else if (!InRange(query.Year, 1900, 2200))
-                {
-                    ContractRules.Add(failures, "year", "The year field must be between 1900 and 2200.");
-                }
+                ContractRules.Add(failures, "year", "The year field is required.");
+            }
+            else if (!InRange(query.Year, 1900, 2200))
+            {
+                ContractRules.Add(failures, "year", "The year field must be between 1900 and 2200.");
+            }
 
-                if (!string.IsNullOrEmpty(query.PerPage) && !InRange(query.PerPage, 1, 200))
-                {
-                    ContractRules.Add(failures, "per_page", "The per page field must be between 1 and 200.");
-                }
+            if (!string.IsNullOrEmpty(query.PerPage) && !InRange(query.PerPage, 1, 200))
+            {
+                ContractRules.Add(failures, "per_page", "The per page field must be between 1 and 200.");
+            }
 
-                OneOf(failures, "ledger_type", query.LedgerType, AssetLedgers.Accepted);
-                OneOf(failures, "format", query.Format, Formats);
-                OneOf(failures, "jurisdiction", query.Jurisdiction, Jurisdictions);
-                OneOf(failures, "locale", query.Locale, Locales);
-            });
+            OneOf(failures, "ledger_type", query.LedgerType, AssetLedgers.Accepted);
+            OneOf(failures, "format", query.Format, Formats);
+            OneOf(failures, "jurisdiction", query.Jurisdiction, Jurisdictions);
+            OneOf(failures, "locale", query.Locale, Locales);
+        });
     }
 
     private static bool InRange(string value, int min, int max) =>

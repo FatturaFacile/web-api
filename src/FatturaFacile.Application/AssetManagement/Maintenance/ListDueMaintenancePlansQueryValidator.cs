@@ -15,12 +15,12 @@ public sealed class ListDueMaintenancePlansQueryValidator : AbstractValidator<Li
     /// <summary>Initializes a new instance of the <see cref="ListDueMaintenancePlansQueryValidator"/> class.</summary>
     public ListDueMaintenancePlansQueryValidator()
     {
-            this.Check((query, failures) =>
+        this.Check((query, failures) =>
+        {
+            if (!string.IsNullOrWhiteSpace(query.AsOf) && !DateOnly.TryParse(query.AsOf, CultureInfo.InvariantCulture, out _))
             {
-                if (!string.IsNullOrWhiteSpace(query.AsOf) && !DateOnly.TryParse(query.AsOf, CultureInfo.InvariantCulture, out _))
-                {
-                    ContractRules.Add(failures, "as_of", "The as of field must be a valid date.");
-                }
-            });
+                ContractRules.Add(failures, "as_of", "The as of field must be a valid date.");
+            }
+        });
     }
 }
