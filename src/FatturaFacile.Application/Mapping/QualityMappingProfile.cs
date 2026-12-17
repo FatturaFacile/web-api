@@ -9,6 +9,7 @@ using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Nonconformities;
+using FatturaFacile.Application.Quality.Procedures;
 using FatturaFacile.Application.Quality.Spc;
 using FatturaFacile.Domain.Quality;
 
@@ -39,6 +40,10 @@ public sealed class QualityMappingProfile : Profile
             .ForMember(d => d.CalibrationStatus, o => o.Ignore());
         _ = CreateMap<QualityCalibration, CalibrationDto>();
         _ = CreateMap<QualitySpcCharacteristic, SpcCharacteristicDto>();
+        _ = CreateMap<QualitySpcSample, SpcSampleDto>()
+            .ForMember(d => d.Measurements, o => o.Ignore())
+            .ForMember(d => d.Violations, o => o.Ignore());
+        _ = CreateMap<QualityProcedure, ProcedureDto>();
         _ = CreateMap<QualityRootCauseAnalysis, RcaAnalysisDto>()
             .ForMember(d => d.Content, o => o.Ignore());
         _ = CreateMap<QualityCapaAction, CapaActionDto>()

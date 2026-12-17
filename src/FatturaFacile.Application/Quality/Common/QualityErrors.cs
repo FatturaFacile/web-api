@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Quality.Common;
@@ -230,4 +231,66 @@ public static class QualityErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException SubgroupLocked() =>
         new("quality_spc_subgroup_locked", "subgroup_size", "The subgroup size cannot change once samples exist.");
+
+    /// <summary>The procedure does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ProcedureNotFound() => new("quality_procedure_not_found", "Procedure not found.", parameters: null);
+
+    /// <summary>The sample does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException SampleNotFound() => new("quality_sample_not_found", "Sample not found.", parameters: null);
+
+    /// <summary>A procedure with this code already exists.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureCodeExists() =>
+        new("quality_procedure_code_exists", "code", "A procedure with this code already exists.");
+
+    /// <summary>A procedure in status the current one cannot be changed.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureNotEditable(string status) =>
+        new("quality_procedure_not_editable", "status", $"A procedure in status {status} cannot be changed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>A procedure in status the current one cannot be submitted.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureSubmitStatus(string status) =>
+        new("quality_procedure_submit_status", "status", $"A procedure in status {status} cannot be submitted.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Enter the text of the procedure before submitting it.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureTextRequired() =>
+        new("quality_procedure_text_required", "description", "Enter the text of the procedure before submitting it.");
+
+    /// <summary>A procedure in status the current one is not waiting for approval.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureNotPending(string status) =>
+        new("quality_procedure_not_pending", "status", $"A procedure in status {status} is not waiting for approval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The author cannot approve their own procedure.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureAuthorCannotApprove() =>
+        new("quality_procedure_author_cannot_approve", "approved_by", "The author cannot approve their own procedure.");
+
+    /// <summary>Only an approved procedure can be made obsolete.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureObsoleteOnlyApproved() =>
+        new("quality_procedure_obsolete_only_approved", "status", "Only an approved procedure can be made obsolete.");
+
+    /// <summary>Only an approved procedure can be revised.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ProcedureReviseOnlyApproved() =>
+        new("quality_procedure_revise_only_approved", "status", "Only an approved procedure can be revised.");
+
+    /// <summary>The characteristic is archived.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException CharacteristicArchived() =>
+        new("quality_spc_archived", "characteristic_id", "The characteristic is archived.");
+
+    /// <summary>A sample needs exactly the subgroup size of measurements.</summary>
+    /// <param name="size">The size.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SubgroupSize(int size) =>
+        new("quality_spc_subgroup_size", "measurements", string.Create(CultureInfo.InvariantCulture, $"A sample needs exactly {size} measurements."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["size"] = size });
 }

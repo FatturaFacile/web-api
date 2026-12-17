@@ -118,4 +118,62 @@ public sealed class QualitySpcCharacteristicsController(ISender mediator, Resour
         _ = await mediator.Send(new DeleteSpcCharacteristicCommand(id), cancellationToken).ConfigureAwait(false);
         return NoContent();
     }
+
+    /// <summary>Shows the control chart of the latest subgroups.</summary>
+    /// <param name="id">The record.</param>
+    /// <param name="limit">The number of latest subgroups, 2 to 500; 100 when not sent.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}/chart", Name = "quality.spc.characteristics.chart")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<SpcChartDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Chart(Guid id, [FromQuery] int? limit, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetSpcChartQuery(id, limit), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("quality.message.chart", "Control chart", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Lists the samples, newest first.</summary>
+    /// <param name="id">The record.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}/samples", Name = "quality.spc.samples.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<SpcSampleDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Samples(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ListSpcSamplesQuery(id, GridRequestReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
+        if (result.IsValues)
+        {
+            return Ok(ApiResponse.Values(result.Values!));
+        }
+
+        var message = await messages.TranslateAsync("quality.message.samples", "SPC samples", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>Records a subgroup of measurements.</summary>
+    /// <param name="id">The record.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/samples", Name = "quality.spc.samples.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SpcSampleDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> StoreSample(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<RecordSpcSampleCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await QualitySpcSamplePayload.RecordAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("quality.message.sample_saved", "SPC sample recorded", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
+    }
 }

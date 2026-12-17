@@ -2836,8 +2836,15 @@ Not ported:
 - `quality` part 5 of 6 (slice T1-137, 13 endpoints): measuring instruments and calibrations (`instruments`, `calibrations/{id}/impact`) and SPC
   characteristics (`spc/characteristics`) under `/api/v1/quality`. Gaps and differences against Laravel:
   - The document management system is not ported: `certificate_document_id` is refused; the certificate is identified by `certificate_number`.
-  - The calibration impact stays empty until the SPC sample routes (T1-138) record samples; its day boundaries are UTC.
-  - The control chart, capability and Nelson rules are part of T1-138.
+  - The day boundaries of the calibration impact are UTC.
   - Codes are checked before saving; two concurrent requests with the same code end in a unique index violation, not a field error.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get `qms_instruments`, `qms_calibrations`, `qms_spc_characteristics` and `qms_spc_samples`.
+- `quality` part 6 of 6 (slice T1-138, 15 endpoints): SPC samples and control chart, controlled procedures, KPIs and the area 10 dashboard. Gaps and
+  differences against Laravel:
+  - Procedures are decided directly: the Workflow module (`quality_procedure_approval`) is not ported.
+  - `document_id` is refused (no document system); the text is the `description`, which is required to submit.
+  - The dashboard returns null for first pass yield, completed inspections, inspection cost of poor quality and active 8D until `quality-inspection` is ported.
+  - The chart, the KPIs and the dashboard load the rows of the company and compute in memory.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get `qms_procedures`.
