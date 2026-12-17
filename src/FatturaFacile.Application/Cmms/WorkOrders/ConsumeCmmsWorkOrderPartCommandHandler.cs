@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Maintenance;
 using FatturaFacile.Application.Cmms.Common;
+using FatturaFacile.Application.Cmms.Reorders;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Cmms;
@@ -19,7 +20,8 @@ namespace FatturaFacile.Application.Cmms.WorkOrders;
 /// <param name="products">The catalogue products.</param>
 /// <param name="sender">The commands of the asset module.</param>
 /// <param name="clock">The clock.</param>
-public sealed class ConsumeCmmsWorkOrderPartCommandHandler(CmmsWorkOrderDesk desk, IRepository<CmmsWorkOrderPlannedPart> parts, IRepository<CatalogProduct> products, ISender sender, IDateTimeProvider clock)
+/// <param name="reorders">Checks the stock of the consumed part.</param>
+public sealed class ConsumeCmmsWorkOrderPartCommandHandler(CmmsWorkOrderDesk desk, IRepository<CmmsWorkOrderPlannedPart> parts, IRepository<CatalogProduct> products, ISender sender, IDateTimeProvider clock, CmmsReorderDesk reorders)
     : IRequestHandler<ConsumeCmmsWorkOrderPartCommand, CmmsWorkOrderSheetDto>
 {
     /// <inheritdoc/>
@@ -57,6 +59,8 @@ public sealed class ConsumeCmmsWorkOrderPartCommandHandler(CmmsWorkOrderDesk des
         part.ConsumedAt = clock.UtcNow;
         parts.Update(part);
         await desk.RecalculateAsync(order, cancellationToken).ConfigureAwait(false);
-        return await desk.SaveAndDescribeAsync(order, cancellationToken).ConfigureAwait(false);
+        var sheet = await desk.SaveAndDescribeAsync(order, cancellationToken).ConfigureAwait(false);
+        _ = await reorders.EvaluateAsync(part.ProductId, orderId, cancellationToken).ConfigureAwait(false);
+        return sheet;
     }
 }

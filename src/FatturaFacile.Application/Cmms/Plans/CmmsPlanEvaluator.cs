@@ -50,6 +50,31 @@ public sealed class CmmsPlanEvaluator(
     public async Task<IReadOnlyList<CmmsWorkOrderDto>> EvaluateAsync(Guid? assetId, CancellationToken cancellationToken)
     {
         var active = await plans.ListAsync(x => x.IsActive && x.AssetId != null && (assetId == null || x.AssetId == assetId), cancellationToken).ConfigureAwait(false);
+        return await GenerateAsync(active, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Generates the work orders of the due plans that have CMMS data.</summary>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>The generated work orders.</returns>
+    public async Task<IReadOnlyList<CmmsWorkOrderDto>> EvaluateOwnAsync(CancellationToken cancellationToken)
+    {
+        var own = (await book.PlanIdsAsync(cancellationToken).ConfigureAwait(false)).ToList();
+        var active = await plans.ListAsync(x => x.IsActive && x.AssetId != null && own.Contains(x.Id), cancellationToken).ConfigureAwait(false);
+        return await GenerateAsync(active, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Tells whether a plan has a work order that is not completed or cancelled.</summary>
+    /// <param name="planId">The plan.</param>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>Whether one is open.</returns>
+    public Task<bool> HasOpenOrderAsync(Guid planId, CancellationToken cancellationToken)
+    {
+        var open = MaintenanceStatuses.Open;
+        return orders.AnyAsync(x => x.PlanId == planId && open.Contains(x.Status), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<CmmsWorkOrderDto>> GenerateAsync(IReadOnlyList<MaintenancePlan> active, CancellationToken cancellationToken)
+    {
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var generated = new List<CmmsWorkOrderDto>();
         foreach (var plan in active.OrderBy(x => x.PlanCode, StringComparer.Ordinal))
@@ -71,16 +96,6 @@ public sealed class CmmsPlanEvaluator(
         }
 
         return generated;
-    }
-
-    /// <summary>Tells whether a plan has a work order that is not completed or cancelled.</summary>
-    /// <param name="planId">The plan.</param>
-    /// <param name="cancellationToken">The token.</param>
-    /// <returns>Whether one is open.</returns>
-    public Task<bool> HasOpenOrderAsync(Guid planId, CancellationToken cancellationToken)
-    {
-        var open = MaintenanceStatuses.Open;
-        return orders.AnyAsync(x => x.PlanId == planId && open.Contains(x.Status), cancellationToken);
     }
 
     private async Task<decimal> ReadingCoreAsync(MaintenancePlan plan, CancellationToken cancellationToken)

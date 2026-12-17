@@ -139,4 +139,24 @@ public static class CmmsErrors
     /// <summary>There is nothing left to consume.</summary>
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException PartQuantityInvalid() => new("cmms_part_quantity_invalid", "quantity", "Give the quantity to consume.");
+
+    /// <summary>The reorder request does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ReorderNotFound() => new("cmms_reorder_not_found", "Reorder request not found.", parameters: null);
+
+    /// <summary>A product waits for one reorder at a time.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReorderAlreadyPending() => new("cmms_reorder_already_pending", "spare_part_id", "A reorder request of this product is already pending.");
+
+    /// <summary>Only a pending request is decided.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReorderNotPending() => new("cmms_reorder_not_pending", "reorder_request", "The reorder request is not pending.");
+
+    /// <summary>The spare part of a request does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReorderSparePartInvalid() => new("cmms_reorder_spare_part_invalid", "spare_part_id", "The selected spare part is invalid.");
+
+    /// <summary>The asset of a report is not in the registry.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReportAssetInvalid() => new("cmms_report_asset_invalid", "asset_id", "The selected asset is invalid.");
 }

@@ -47,6 +47,12 @@ public sealed class CmmsPlanBook(
         return DetailCoreAsync(plan, cancellationToken);
     }
 
+    /// <summary>Gets the plans that have CMMS data.</summary>
+    /// <param name="cancellationToken">The token.</param>
+    /// <returns>The plan identifiers.</returns>
+    public async Task<IReadOnlyList<Guid>> PlanIdsAsync(CancellationToken cancellationToken) =>
+        [.. (await details.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).Select(x => x.PlanId)];
+
     /// <summary>Gets the checklist of a plan.</summary>
     /// <param name="planId">The plan.</param>
     /// <param name="cancellationToken">The token.</param>

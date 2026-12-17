@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Cmms.Meters;
+using FatturaFacile.Application.Cmms.Reorders;
 using FatturaFacile.Application.Cmms.WorkOrders;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Cmms;
@@ -21,6 +22,8 @@ public sealed class CmmsMappingProfile : Profile
             .ForMember(d => d.RecordedBy, o => o.MapFrom(s => s.RecordedByUserId))
             .ForMember(d => d.ExternalRef, o => o.MapFrom(s => s.ExternalReference));
         _ = CreateMap<CmmsWorkOrderTimeLog, CmmsWorkOrderTimeLogDto>();
+        _ = CreateMap<CmmsReorderRequest, CmmsReorderRequestDto>()
+            .ForMember(d => d.Product, o => o.Ignore());
         _ = CreateMap<CmmsWorkOrderPlannedPart, CmmsWorkOrderMaterialDto>()
             .ForMember(d => d.QuantityPlanned, o => o.MapFrom(s => s.Quantity))
             .ForMember(d => d.Sku, o => o.Ignore())

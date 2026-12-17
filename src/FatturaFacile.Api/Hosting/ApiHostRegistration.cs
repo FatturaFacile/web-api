@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
@@ -149,6 +150,8 @@ public static class ApiHostRegistration
         _ = services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
         _ = services.AddSingleton<QmcScheduleRunner>();
         _ = services.AddHostedService<QmcScheduleHostedService>();
+        _ = services.AddSingleton<CmmsScheduleRunner>();
+        _ = services.AddHostedService<CmmsScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
