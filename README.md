@@ -216,6 +216,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Human resources personnel file (T1-167, `human-resources 3/17`, 14 routes):
+  - Files are stored unencrypted on the local disk (`HrDocumentStorage:Directory`); there is no antivirus scan, no retention purge job (`retention_until` is only recorded and validated) and deleting a record keeps its file.
+  - The statutory period (contracts and payslips, ten years from the end of the year of issue) is a cautious default pending legal confirmation.
+  - Unlike Laravel, contact and permit removal answers 204, the content type is decided from extension and first bytes, a permit change is checked for date order only on the sent dates, and reads of contacts and permits are not access-logged (as in Laravel).
+  - The new tests have not been run.
 - Human resources lifecycle and contracts (T1-166, `human-resources 2/17`, 14 routes):
   - Termination does not start an offboarding checklist (`start_offboarding` only selects the event type) and `offboarding_template_id` is always refused; approval workflows and employee cost events are not raised.
   - `collective_agreement_id` and `collective_agreement_level_id` are refused: the agreement tables exist only in the desktop database. Salary components do not feed any payroll run yet (PROGRESS.md T1-181b).
@@ -223,7 +228,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The new tests have not been run.
 - Human resources (T1-165, `human-resources 1/17`: employee master data and organisation structure, 15 routes; split of the other parts in PROGRESS.md):
   - The new `hr_employees` model is separate from the legacy `HrEmployee` used by the payroll engines and the desktop client; nothing synchronises them.
-  - The employee answer omits `emergency_contacts`, `residence_permits` and `swiss_permit` (T1-167) and `equipment_assigned` (no asset assignment writes it).
+  - The employee answer omits `emergency_contacts`, `residence_permits` (separate routes, T1-167), `swiss_permit` (T1-168) and `equipment_assigned` (no asset assignment writes it).
   - No onboarding approval workflow is started, and no hiring cost, cost forecast, payroll forecast or accrual events are published: hiring only notifies the Academy missions.
   - `payroll-forecast` adds salaries of different currencies, as Laravel does. Field-level masking policies (`hr.employee`) are not applied: access is limited to the module roles.
   - Unlike Laravel, unknown references answer 422 instead of failing in the database, a probation period is confirmed only for working employees, a changed name updates `full_name`, and telephone and private e-mail are encrypted and never returned.

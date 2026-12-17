@@ -5,8 +5,10 @@
 using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.HumanResources.Contracts;
+using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
+using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Domain.HumanResources;
 
@@ -27,6 +29,13 @@ public sealed class HumanResourcesMappingProfile : Profile
             .ForMember(d => d.SalaryComponents, o => o.Ignore());
         _ = CreateMap<Department, DepartmentDto>();
         _ = CreateMap<Position, PositionDto>();
+        _ = CreateMap<EmergencyContact, EmergencyContactDto>()
+            .ForMember(d => d.Phone, o => o.Ignore())
+            .ForMember(d => d.AlternatePhone, o => o.Ignore());
+        _ = CreateMap<ResidencePermit, ResidencePermitDto>()
+            .ForMember(d => d.PermitNumber, o => o.Ignore())
+            .ForMember(d => d.IsExpired, o => o.Ignore());
+        _ = CreateMap<EmployeeDocument, EmployeeDocumentDto>();
     }
 
     private static JsonElement? Parse(string? json)

@@ -127,4 +127,41 @@ public static class HrErrors
     /// <summary>The salary component does not exist.</summary>
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException SalaryComponentNotFound() => new("hr_salary_component_not_found", "Salary component not found.", parameters: null);
+
+    /// <summary>The emergency contact does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException EmergencyContactNotFound() => new("hr_emergency_contact_not_found", "Emergency contact not found.", parameters: null);
+
+    /// <summary>The residence permit does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ResidencePermitNotFound() => new("hr_residence_permit_not_found", "Residence permit not found.", parameters: null);
+
+    /// <summary>The document does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException DocumentNotFound() => new("hr_document_not_found", "Document not found.", parameters: null);
+
+    /// <summary>No residence permit is recorded for an EU, EEA or Swiss citizen.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PermitNotForEuCitizen() =>
+        new("hr_permit_not_for_eu_citizen", "permit_type", "A residence permit is not recorded for an EU/EEA/Swiss citizen.");
+
+    /// <summary>Only contracts, amendments and payslips have versions.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException DocumentNotVersioned() =>
+        new("hr_document_not_versioned", "document_type", "Only contracts, amendments and payslips have versions.");
+
+    /// <summary>Only the latest version can be superseded.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException DocumentNotLatest() =>
+        new("hr_document_not_latest", "file", "Only the latest version of a document can be superseded.");
+
+    /// <summary>The version history cannot be deleted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException DocumentHistoryImmutable() =>
+        new("hr_document_history_immutable", "document", "The version history of a contract, amendment or payslip cannot be deleted.");
+
+    /// <summary>The stored file is missing.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException DocumentFileMissing() =>
+        new("hr_document_file_missing", "file", "The file of the document is not available.");
 }
