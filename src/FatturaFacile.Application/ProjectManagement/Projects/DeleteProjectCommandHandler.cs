@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
@@ -14,8 +15,9 @@ namespace FatturaFacile.Application.ProjectManagement.Projects;
 /// <param name="access">The access rules.</param>
 /// <param name="book">The book.</param>
 /// <param name="projects">The projects.</param>
+/// <param name="costs">The cost entries.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
+public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IRepository<PrjCostEntry> costs, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
 {
     /// <inheritdoc/>
     public Task<Unit> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
@@ -33,7 +35,12 @@ public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook bo
             throw new ForbiddenAccessException();
         }
 
-        // ponytail: time and costs cannot be booked yet (T1-154/T1-156 must refuse the delete once they can).
+        // ponytail: time cannot be booked yet (T1-156 must refuse the delete once it can).
+        if (await costs.AnyAsync(c => c.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw CostingErrors.ProjectHasCosts();
+        }
+
         projects.Remove(project);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;

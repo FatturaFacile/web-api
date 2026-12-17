@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,8 +15,9 @@ namespace FatturaFacile.Application.ProjectManagement.Projects;
 /// <param name="access">The access rules.</param>
 /// <param name="book">The book.</param>
 /// <param name="journal">The audit trail.</param>
+/// <param name="costs">The cost entries.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class UpdateProjectCommandHandler(PrjAccess access, ProjectBook book, PrjJournal journal, IUnitOfWork unitOfWork) : IRequestHandler<UpdateProjectCommand, ProjectDto>
+public sealed class UpdateProjectCommandHandler(PrjAccess access, ProjectBook book, PrjJournal journal, IRepository<PrjCostEntry> costs, IUnitOfWork unitOfWork) : IRequestHandler<UpdateProjectCommand, ProjectDto>
 {
     /// <inheritdoc/>
     public Task<ProjectDto> Handle(UpdateProjectCommand request, CancellationToken cancellationToken)
@@ -105,6 +107,13 @@ public sealed class UpdateProjectCommandHandler(PrjAccess access, ProjectBook bo
         if ((request.PlannedEndDate.Value ?? project.PlannedEndDate) < (request.PlannedStartDate.Value ?? project.PlannedStartDate))
         {
             throw PrjErrors.EndBeforeStart();
+        }
+
+        if (request.RevenueRecognitionMethod.HasValue
+            && !string.Equals(request.RevenueRecognitionMethod.Value, project.RevenueRecognitionMethod, StringComparison.Ordinal)
+            && await costs.AnyAsync(c => c.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw CostingErrors.RecognitionLocked();
         }
 
         var before = Snapshot(project);

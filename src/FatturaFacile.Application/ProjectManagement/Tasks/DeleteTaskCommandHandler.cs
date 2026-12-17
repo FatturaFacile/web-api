@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
@@ -17,6 +18,8 @@ namespace FatturaFacile.Application.ProjectManagement.Tasks;
 /// <param name="tasks">The tasks.</param>
 /// <param name="assignments">The assignments.</param>
 /// <param name="dependencies">The dependencies.</param>
+/// <param name="costs">The cost entries.</param>
+/// <param name="allocations">The allocations.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteTaskCommandHandler(
     PrjAccess access,
@@ -25,6 +28,8 @@ public sealed class DeleteTaskCommandHandler(
     IRepository<PrjTask> tasks,
     IRepository<PrjTaskAssignment> assignments,
     IRepository<PrjTaskDependency> dependencies,
+    IRepository<PrjCostEntry> costs,
+    IRepository<PrjCostAllocation> allocations,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteTaskCommand, Unit>
 {
     /// <inheritdoc/>
@@ -40,7 +45,13 @@ public sealed class DeleteTaskCommandHandler(
         var project = await projects.RequireAsync(task.ProjectId, cancellationToken).ConfigureAwait(false);
         await access.EnsureCanManageAsync(project, cancellationToken).ConfigureAwait(false);
 
-        // ponytail: time and costs cannot be booked on a task yet (T1-154/T1-156 must refuse the delete once they can).
+        // ponytail: time cannot be booked on a task yet (T1-156 must refuse the delete once it can).
+        if (await costs.AnyAsync(c => c.TaskId == task.Id, cancellationToken).ConfigureAwait(false)
+            || await allocations.AnyAsync(a => a.TaskId == task.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw CostingErrors.TaskHasCosts();
+        }
+
         if (await tasks.AnyAsync(t => t.ParentTaskId == task.Id, cancellationToken).ConfigureAwait(false))
         {
             throw PrjErrors.TaskHasSubtasks();

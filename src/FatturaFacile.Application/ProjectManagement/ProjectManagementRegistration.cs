@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Schedule;
@@ -32,6 +33,10 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<WbsBook>();
         _ = services.AddScoped<ProjectFactory>();
         _ = services.AddScoped<TemplateInstantiator>();
+        _ = services.AddScoped<ProjectCosting>();
+        _ = services.AddScoped<CostEntryReader>();
+        _ = services.AddScoped<BudgetBook>();
+        _ = services.AddScoped<ChangeOrderApplication>();
         return services;
     }
 }
