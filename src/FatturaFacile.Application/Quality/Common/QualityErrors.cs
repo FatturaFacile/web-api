@@ -69,4 +69,46 @@ public static class QualityErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException MfgReferenceNotFound() =>
         new("quality_nc_mfg_not_found", "mfg_non_conformance_id", "The manufacturing non-conformance does not exist in this company.");
+
+    /// <summary>The action does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ActionNotFound() => new("quality_capa_not_found", "Action not found.", parameters: null);
+
+    /// <summary>The analysis does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException AnalysisNotFound() => new("quality_analysis_not_found", "Analysis not found.", parameters: null);
+
+    /// <summary>An action cannot be raised on a closed non-conformity.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ActionNonconformityClosed(string status) =>
+        new("quality_capa_nc_closed", "nonconformity_id", $"The non-conformity is {status}: no action can be added.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The action can no longer change.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ActionLocked(string status) =>
+        new("quality_capa_locked", "status", $"The action is {status} and cannot be changed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The action is not in the status the move needs.</summary>
+    /// <param name="status">The status.</param>
+    /// <param name="expected">The expected.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ActionStatusExpected(string status, string expected) =>
+        new("quality_capa_status_expected", "status", $"The action is {status}: expected {expected}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status, ["expected"] = expected });
+
+    /// <summary>The analysis belongs to another non-conformity.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AnalysisMismatch() =>
+        new("quality_capa_analysis_mismatch", "root_cause_analysis_id", "The root cause analysis belongs to another non-conformity.");
+
+    /// <summary>A conclusion needs a root cause.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ConclusionRequired() =>
+        new("quality_rca_root_cause_required", "root_cause", "Enter the root cause to conclude the analysis.");
+
+    /// <summary>The analysis is used by an action.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AnalysisInUse() =>
+        new("quality_rca_in_use", "id", "The analysis is referenced by a corrective or preventive action.");
 }

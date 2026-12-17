@@ -36,6 +36,7 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
         ["report.containment_completed_at"] = "Containment completed",
         ["report.root_cause"] = "Root cause",
         ["report.none"] = "None",
+        ["report.analyses"] = "Root cause analyses",
         ["report.actions"] = "Corrective and preventive actions",
         ["report.timeline"] = "History",
     };
@@ -43,19 +44,22 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
     /// <summary>Renders the report.</summary>
     /// <param name="record">The non-conformity.</param>
     /// <param name="actions">The actions.</param>
+    /// <param name="analyses">The root cause analyses.</param>
     /// <param name="timeline">The timeline.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bytes of the PDF file.</returns>
     public Task<byte[]> RenderAsync(
         QualityNonconformity record,
         IReadOnlyList<QualityCapaAction> actions,
+        IReadOnlyList<QualityRootCauseAnalysis> analyses,
         IReadOnlyList<NonconformityEventDto> timeline,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(actions);
+        ArgumentNullException.ThrowIfNull(analyses);
         ArgumentNullException.ThrowIfNull(timeline);
-        return RenderCoreAsync(record, actions, timeline, cancellationToken);
+        return RenderCoreAsync(record, actions, analyses, timeline, cancellationToken);
     }
 
     private static string? Day(DateOnly? date) => date?.ToString(DateFormat, CultureInfo.InvariantCulture);
@@ -65,6 +69,7 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
     private async Task<byte[]> RenderCoreAsync(
         QualityNonconformity record,
         IReadOnlyList<QualityCapaAction> actions,
+        IReadOnlyList<QualityRootCauseAnalysis> analyses,
         IReadOnlyList<NonconformityEventDto> timeline,
         CancellationToken cancellationToken)
     {
@@ -109,6 +114,20 @@ public sealed class NonconformityReportRenderer(ITranslator translator)
         await Row("containment_action", record.ContainmentAction).ConfigureAwait(false);
         await Row("containment_completed_at", record.ContainmentCompletedAt?.ToString(DateFormat, CultureInfo.InvariantCulture)).ConfigureAwait(false);
         await Row("root_cause", record.RootCause).ConfigureAwait(false);
+
+        lines.Add(string.Empty);
+        lines.Add(await Label("analyses").ConfigureAwait(false));
+        if (analyses.Count == 0)
+        {
+            lines.Add(await Label("none").ConfigureAwait(false));
+        }
+
+        foreach (var analysis in analyses)
+        {
+            lines.Add($"{await Coded("method", analysis.Method).ConfigureAwait(false)}: {analysis.ProblemStatement}");
+            lines.AddRange(RcaReportLines.Of(analysis.Content));
+            await Row("root_cause", analysis.RootCause).ConfigureAwait(false);
+        }
 
         lines.Add(string.Empty);
         lines.Add(await Label("actions").ConfigureAwait(false));

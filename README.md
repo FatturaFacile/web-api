@@ -2738,9 +2738,7 @@ release, obsolete, compliance read and write, viewer manifest). Deviations and u
 - `quality` part 1 of 6 (slice T1-133, 11 endpoints, module `quality`): non-conformities under `/api/v1/quality/nonconformities`; the route split of the
   other five parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
   - `production_order_id`, `inspection_plan_id` and `mfg_non_conformance_id` are refused until manufacturing ports those records.
-  - The detail returns actions and timeline, without root cause analyses and evidence (T1-134, T1-135); closing does not close audit findings (T1-135).
-  - `qms_capa_actions` exists and drives the verification and closure rules, but its routes come with T1-134: until then a major or critical
-    non-conformity cannot be closed through the API.
+  - The detail returns actions, root cause analyses and timeline, without evidence (T1-135); closing does not close audit findings (T1-135).
   - The report is a plain text PDF. The audit ledger records the domain events, not every created or updated row.
   - The goods receiving "NCR-" reports and the supplier rating source are not linked to these records.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
@@ -2761,3 +2759,12 @@ release, obsolete, compliance read and write, viewer manifest). Deviations and u
 - Import warnings and the `mBOM` and `eBOM (CAD)` labels are not translated.
 - New tables `plm_documents`, `plm_document_versions`, `plm_cad_import_sessions` (`EnsureCreated`, so an existing database must be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
+
+- `quality` part 2 of 6 (slice T1-134, 15 endpoints): root cause analyses (`nonconformities/{id}/analyses`, `analyses/{analysisId}`) and
+  corrective and preventive actions (`capa-actions`) under `/api/v1/quality`. Gaps against Laravel:
+  - Actions carry no evidence until T1-135.
+  - Action status changes are not guarded by a row lock or concurrency token, and numbers are counted per company and year, so concurrent
+    requests can conflict (the unique number index rejects the duplicate).
+  - Items of 8D lists must be complete on update too (Laravel relaxes their required keys on PUT).
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get `qms_rca_analyses`.
