@@ -216,6 +216,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Human resources digital dossier (T1-168, `human-resources 4/17`, 14 routes under `/api/v1/hcm`):
+  - `hr_border_municipalities` has no seed: the official list has to be loaded, otherwise the 20 km flag is only set when sent explicitly.
+  - No route fills document deliveries or change requests yet (T1-169); no blind index is kept for AHV number, tax code or IBAN, so matching has to decrypt.
+  - Sensitive access comes from the owner or admin role, or the permissions `hcm.dossier.view_sensitive`, `hcm.dossier.manage`, `hcm.*`, `*`.
+  - Unlike Laravel: hidden salaries are null (not the mask), history snapshots are shown only with access to personal data and never hold medical or disciplinary notes, writing those notes needs sensitive access, an amendment carries over the values not sent, remote work is capped at one day per date and counted only for the current year, deletion answers 204.
+  - The yearly remote work counter is not reset at the turn of the year.
+  - The new tests have not been run.
 - Human resources personnel file (T1-167, `human-resources 3/17`, 14 routes):
   - Files are stored unencrypted on the local disk (`HrDocumentStorage:Directory`); there is no antivirus scan, no retention purge job (`retention_until` is only recorded and validated) and deleting a record keeps its file.
   - The statutory period (contracts and payslips, ten years from the end of the year of issue) is a cautious default pending legal confirmation.

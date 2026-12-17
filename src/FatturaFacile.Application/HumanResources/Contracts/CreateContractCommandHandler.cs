@@ -15,31 +15,15 @@ namespace FatturaFacile.Application.HumanResources.Contracts;
 /// <param name="contracts">The contracts.</param>
 /// <param name="components">The salary components.</param>
 /// <param name="access">The contract access.</param>
+/// <param name="succession">The replacement of contracts.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class CreateContractCommandHandler(IRepository<Employee> employees, IRepository<EmploymentContract> contracts, IRepository<ContractSalaryComponent> components, ContractAccess access, IUnitOfWork unitOfWork) : IRequestHandler<CreateContractCommand, EmploymentContractDto>
+public sealed class CreateContractCommandHandler(IRepository<Employee> employees, IRepository<EmploymentContract> contracts, IRepository<ContractSalaryComponent> components, ContractAccess access, ContractSuccession succession, IUnitOfWork unitOfWork) : IRequestHandler<CreateContractCommand, EmploymentContractDto>
 {
     /// <inheritdoc/>
     public Task<EmploymentContractDto> Handle(CreateContractCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HandleCoreAsync(request, cancellationToken);
-    }
-
-    private async Task SupersedeAsync(EmploymentContract previous, EmploymentContract next, CancellationToken cancellationToken)
-    {
-        var lastDay = next.StartDate.AddDays(-1);
-        previous.IsActive = false;
-        previous.Status = "amended";
-        previous.EndDate = previous.EndDate < next.StartDate ? previous.EndDate : lastDay;
-        previous.SupersededByContractId = next.Id;
-        contracts.Update(previous);
-        var previousId = previous.Id;
-        var start = next.StartDate;
-        foreach (var component in await components.ListAsync(x => x.ContractId == previousId && (x.ValidTo == null || x.ValidTo >= start), cancellationToken).ConfigureAwait(false))
-        {
-            component.ValidTo = lastDay;
-            components.Update(component);
-        }
     }
 
     private async Task<EmploymentContractDto> HandleCoreAsync(CreateContractCommand request, CancellationToken cancellationToken)
@@ -84,7 +68,7 @@ public sealed class CreateContractCommandHandler(IRepository<Employee> employees
         await contracts.AddAsync(contract, cancellationToken).ConfigureAwait(false);
         foreach (var previous in active)
         {
-            await SupersedeAsync(previous, contract, cancellationToken).ConfigureAwait(false);
+            await succession.SupersedeAsync(previous, contract, cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var fields in request.SalaryComponents)

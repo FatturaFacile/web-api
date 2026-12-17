@@ -123,6 +123,54 @@ public sealed class Employee : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the free metadata as a JSON object.</summary>
     public string? Metadata { get; set; }
 
+    /// <summary>Gets or sets the legal entity.</summary>
+    public Guid? LegalEntityId { get; set; }
+
+    /// <summary>Gets or sets the country of tax residency.</summary>
+    public string? TaxResidencyCountry { get; set; }
+
+    /// <summary>Gets or sets the domicile address.</summary>
+    public string? DomicileAddress { get; set; }
+
+    /// <summary>Gets or sets the domicile postal code.</summary>
+    public string? DomicilePostalCode { get; set; }
+
+    /// <summary>Gets or sets the domicile city.</summary>
+    public string? DomicileCity { get; set; }
+
+    /// <summary>Gets or sets the ISTAT code of the domicile.</summary>
+    public string? DomicileMunicipalityCode { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the domicile is within 20 km of the border.</summary>
+    public bool IsWithin20KmBorderZone { get; set; }
+
+    /// <summary>Gets or sets the marital status.</summary>
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>Gets or sets the number of dependent children.</summary>
+    public int DependentChildrenCount { get; set; }
+
+    /// <summary>Gets or sets the protected Swiss AHV number.</summary>
+    public string? SwissAhvNumber { get; set; }
+
+    /// <summary>Gets or sets the protected Italian tax code.</summary>
+    public string? ItalianCodiceFiscale { get; set; }
+
+    /// <summary>Gets or sets the protected IBAN.</summary>
+    public string? Iban { get; set; }
+
+    /// <summary>Gets or sets the BIC.</summary>
+    public string? BicSwift { get; set; }
+
+    /// <summary>Gets or sets the bank.</summary>
+    public string? BankName { get; set; }
+
+    /// <summary>Gets or sets the protected medical fitness notes.</summary>
+    public string? MedicalFitnessNotes { get; set; }
+
+    /// <summary>Gets or sets the protected disciplinary notes.</summary>
+    public string? DisciplinaryNotes { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -5,7 +5,9 @@
 using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.HumanResources.Contracts;
+using FatturaFacile.Application.HumanResources.CrossBorder;
 using FatturaFacile.Application.HumanResources.Documents;
+using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
@@ -36,6 +38,33 @@ public sealed class HumanResourcesMappingProfile : Profile
             .ForMember(d => d.PermitNumber, o => o.Ignore())
             .ForMember(d => d.IsExpired, o => o.Ignore());
         _ = CreateMap<EmployeeDocument, EmployeeDocumentDto>();
+        _ = CreateMap<Employee, EmployeeDossierDto>()
+            .ForMember(d => d.EmployeeCode, o => o.MapFrom(s => s.EmployeeNumber))
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.EmploymentStatus))
+            .ForMember(d => d.SwissAhvNumber, o => o.Ignore())
+            .ForMember(d => d.ItalianCodiceFiscale, o => o.Ignore())
+            .ForMember(d => d.Iban, o => o.Ignore())
+            .ForMember(d => d.MedicalFitnessNotes, o => o.Ignore())
+            .ForMember(d => d.DisciplinaryNotes, o => o.Ignore())
+            .ForMember(d => d.AccessLevel, o => o.Ignore())
+            .ForMember(d => d.ActiveContract, o => o.Ignore())
+            .ForMember(d => d.PermitProfile, o => o.Ignore());
+        _ = CreateMap<EmploymentContract, DossierContractDto>()
+            .ForMember(d => d.ItCcnlName, o => o.MapFrom(s => s.CollectiveAgreement))
+            .ForMember(d => d.ItCcnlLevel, o => o.MapFrom(s => s.LevelCode));
+        _ = CreateMap<WorkPermitProfile, DossierPermitDto>()
+            .ForMember(d => d.TeleworkPercentageYtd, o => o.Ignore())
+            .ForMember(d => d.TeleworkAlertLevel, o => o.Ignore());
+        _ = CreateMap<WorkPermitProfile, PermitProfileDto>()
+            .ForMember(d => d.PermitNumber, o => o.Ignore())
+            .ForMember(d => d.TeleworkPercentageYtd, o => o.Ignore())
+            .ForMember(d => d.TeleworkAlertLevel, o => o.Ignore());
+        _ = CreateMap<DossierHistoryEntry, DossierHistoryDto>()
+            .ForMember(d => d.PreviousSnapshot, o => o.Ignore())
+            .ForMember(d => d.NewSnapshot, o => o.Ignore());
+        _ = CreateMap<DocumentDelivery, DocumentDeliveryDto>();
+        _ = CreateMap<RemoteWorkLog, RemoteWorkLogDto>();
+        _ = CreateMap<BorderMunicipality, BorderMunicipalityDto>();
     }
 
     private static JsonElement? Parse(string? json)

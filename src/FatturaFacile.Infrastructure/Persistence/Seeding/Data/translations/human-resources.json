@@ -61,7 +61,20 @@
     "problems.hr_document_not_versioned": "Only contracts, amendments and payslips have versions.",
     "problems.hr_document_not_latest": "Only the latest version of a document can be superseded.",
     "problems.hr_document_history_immutable": "The version history of a contract, amendment or payslip cannot be deleted.",
-    "problems.hr_document_file_missing": "The file of the document is not available."
+    "problems.hr_document_file_missing": "The file of the document is not available.",
+    "hr.message.dossiers": "Employee dossiers",
+    "hr.message.dossier": "Employee dossier",
+    "hr.message.dossier_saved": "Dossier saved",
+    "hr.message.dossier_history": "Dossier history",
+    "hr.message.amendment_recorded": "Amendment recorded",
+    "hr.message.permit_profile": "Work permit profile",
+    "hr.message.permit_profile_saved": "Work permit profile saved",
+    "hr.message.remote_work_logged": "Remote work recorded",
+    "hr.message.remote_work_summary": "Remote work summary",
+    "hr.message.border_municipalities": "Border municipalities",
+    "hr.message.compliance_alerts": "Compliance alerts",
+    "problems.hr_permit_type_required": "The permit type is required.",
+    "problems.hr_remote_work_day_exceeded": "More than one day is already recorded on this date."
   },
   "it-CH": {
     "hr.message.employees": "Dipendenti",
@@ -125,7 +138,20 @@
     "problems.hr_document_not_versioned": "Solo contratti, addendum e buste paga hanno versioni.",
     "problems.hr_document_not_latest": "Solo l'ultima versione di un documento può essere sostituita.",
     "problems.hr_document_history_immutable": "Lo storico delle versioni di un contratto, di un addendum o di una busta paga non si elimina.",
-    "problems.hr_document_file_missing": "Il file del documento non è disponibile."
+    "problems.hr_document_file_missing": "Il file del documento non è disponibile.",
+    "hr.message.dossiers": "Fascicoli dei dipendenti",
+    "hr.message.dossier": "Fascicolo del dipendente",
+    "hr.message.dossier_saved": "Fascicolo salvato",
+    "hr.message.dossier_history": "Storico del fascicolo",
+    "hr.message.amendment_recorded": "Modifica contrattuale registrata",
+    "hr.message.permit_profile": "Profilo del permesso di lavoro",
+    "hr.message.permit_profile_saved": "Profilo del permesso di lavoro salvato",
+    "hr.message.remote_work_logged": "Telelavoro registrato",
+    "hr.message.remote_work_summary": "Riepilogo del telelavoro",
+    "hr.message.border_municipalities": "Comuni di frontiera",
+    "hr.message.compliance_alerts": "Avvisi di conformità",
+    "problems.hr_permit_type_required": "Il tipo di permesso è obbligatorio.",
+    "problems.hr_remote_work_day_exceeded": "In questa data è già registrato più di un giorno."
   },
   "de-CH": {
     "hr.message.employees": "Mitarbeitende",
@@ -189,7 +215,20 @@
     "problems.hr_document_not_versioned": "Nur Verträge, Nachträge und Lohnabrechnungen haben Versionen.",
     "problems.hr_document_not_latest": "Nur die neueste Version eines Dokuments kann ersetzt werden.",
     "problems.hr_document_history_immutable": "Die Versionshistorie eines Vertrags, Nachtrags oder einer Lohnabrechnung kann nicht gelöscht werden.",
-    "problems.hr_document_file_missing": "Die Datei des Dokuments ist nicht verfügbar."
+    "problems.hr_document_file_missing": "Die Datei des Dokuments ist nicht verfügbar.",
+    "hr.message.dossiers": "Personaldossiers",
+    "hr.message.dossier": "Personaldossier",
+    "hr.message.dossier_saved": "Dossier gespeichert",
+    "hr.message.dossier_history": "Dossierverlauf",
+    "hr.message.amendment_recorded": "Vertragsänderung erfasst",
+    "hr.message.permit_profile": "Arbeitsbewilligungsprofil",
+    "hr.message.permit_profile_saved": "Arbeitsbewilligungsprofil gespeichert",
+    "hr.message.remote_work_logged": "Homeoffice erfasst",
+    "hr.message.remote_work_summary": "Homeoffice-Übersicht",
+    "hr.message.border_municipalities": "Grenzgemeinden",
+    "hr.message.compliance_alerts": "Compliance-Hinweise",
+    "problems.hr_permit_type_required": "Die Bewilligungsart ist erforderlich.",
+    "problems.hr_remote_work_day_exceeded": "An diesem Datum ist bereits mehr als ein Tag erfasst."
   },
   "fr-CH": {
     "hr.message.employees": "Collaborateurs",
@@ -253,7 +292,20 @@
     "problems.hr_document_not_versioned": "Seuls les contrats, avenants et fiches de paie ont des versions.",
     "problems.hr_document_not_latest": "Seule la dernière version d'un document peut être remplacée.",
     "problems.hr_document_history_immutable": "L'historique des versions d'un contrat, d'un avenant ou d'une fiche de paie ne peut pas être supprimé.",
-    "problems.hr_document_file_missing": "Le fichier du document n'est pas disponible."
+    "problems.hr_document_file_missing": "Le fichier du document n'est pas disponible.",
+    "hr.message.dossiers": "Dossiers des collaborateurs",
+    "hr.message.dossier": "Dossier du collaborateur",
+    "hr.message.dossier_saved": "Dossier enregistré",
+    "hr.message.dossier_history": "Historique du dossier",
+    "hr.message.amendment_recorded": "Avenant enregistré",
+    "hr.message.permit_profile": "Profil du permis de travail",
+    "hr.message.permit_profile_saved": "Profil du permis de travail enregistré",
+    "hr.message.remote_work_logged": "Télétravail enregistré",
+    "hr.message.remote_work_summary": "Récapitulatif du télétravail",
+    "hr.message.border_municipalities": "Communes frontalières",
+    "hr.message.compliance_alerts": "Alertes de conformité",
+    "problems.hr_permit_type_required": "Le type de permis est obligatoire.",
+    "problems.hr_remote_work_day_exceeded": "Plus d'un jour est déjà enregistré à cette date."
   },
   "it-IT": {
     "hr.message.employees": "Dipendenti",
@@ -317,6 +369,19 @@
     "problems.hr_document_not_versioned": "Solo contratti, addendum e buste paga hanno versioni.",
     "problems.hr_document_not_latest": "Solo l'ultima versione di un documento può essere sostituita.",
     "problems.hr_document_history_immutable": "Lo storico delle versioni di un contratto, di un addendum o di una busta paga non si elimina.",
-    "problems.hr_document_file_missing": "Il file del documento non è disponibile."
+    "problems.hr_document_file_missing": "Il file del documento non è disponibile.",
+    "hr.message.dossiers": "Fascicoli dei dipendenti",
+    "hr.message.dossier": "Fascicolo del dipendente",
+    "hr.message.dossier_saved": "Fascicolo salvato",
+    "hr.message.dossier_history": "Storico del fascicolo",
+    "hr.message.amendment_recorded": "Modifica contrattuale registrata",
+    "hr.message.permit_profile": "Profilo del permesso di lavoro",
+    "hr.message.permit_profile_saved": "Profilo del permesso di lavoro salvato",
+    "hr.message.remote_work_logged": "Telelavoro registrato",
+    "hr.message.remote_work_summary": "Riepilogo del telelavoro",
+    "hr.message.border_municipalities": "Comuni di frontiera",
+    "hr.message.compliance_alerts": "Avvisi di conformità",
+    "problems.hr_permit_type_required": "Il tipo di permesso è obbligatorio.",
+    "problems.hr_remote_work_day_exceeded": "In questa data è già registrato più di un giorno."
   }
 }

@@ -102,6 +102,39 @@ public sealed record EmploymentContractDto
     /// <summary>Gets the salary installments per year.</summary>
     public int InstallmentsPerYear { get; init; }
 
+    /// <summary>Gets the monthly gross salary.</summary>
+    public decimal? MonthlyGrossSalary { get; init; }
+
+    /// <summary>Gets the place of work.</summary>
+    public string? WorkLocation { get; init; }
+
+    /// <summary>Gets a value indicating whether Swiss withholding tax applies.</summary>
+    public bool ChWithholdingTaxApplicable { get; init; }
+
+    /// <summary>Gets the withholding tax tariff code.</summary>
+    public string? ChQuellensteuerTariffCode { get; init; }
+
+    /// <summary>Gets the pension plan.</summary>
+    public string? ChBvgLppPlan { get; init; }
+
+    /// <summary>Gets the accident insurance category.</summary>
+    public string? ChUvgLaaCategory { get; init; }
+
+    /// <summary>Gets the daily sickness benefit rate.</summary>
+    public decimal? ChKtgIjmRate { get; init; }
+
+    /// <summary>Gets the destination of the severance fund.</summary>
+    public string? ItTfrDestination { get; init; }
+
+    /// <summary>Gets the INPS registration number.</summary>
+    public string? ItInpsMatricola { get; init; }
+
+    /// <summary>Gets the INAIL position code.</summary>
+    public string? ItInailPatCode { get; init; }
+
+    /// <summary>Gets the municipal income tax surcharge rate.</summary>
+    public decimal? ItIrpefMunicipalSurchargeRate { get; init; }
+
     /// <summary>Gets the salary components.</summary>
     public IReadOnlyList<SalaryComponentDto> SalaryComponents { get; init; } = [];
 }

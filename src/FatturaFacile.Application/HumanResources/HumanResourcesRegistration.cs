@@ -4,7 +4,9 @@
 
 using FatturaFacile.Application.HumanResources.Common;
 using FatturaFacile.Application.HumanResources.Contracts;
+using FatturaFacile.Application.HumanResources.CrossBorder;
 using FatturaFacile.Application.HumanResources.Documents;
+using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
@@ -32,6 +34,13 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<ContractAccess>();
         _ = services.AddScoped<MasterDataAccess>();
         _ = services.AddScoped<DocumentAccess>();
+        _ = services.AddScoped<ContractSuccession>();
+        _ = services.AddScoped<DossierViewerResolver>();
+        _ = services.AddScoped<DossierAccess>();
+        _ = services.AddScoped<DossierRecorder>();
+        _ = services.AddScoped<DossierWriter>();
+        _ = services.AddScoped<DossierLookups>();
+        _ = services.AddScoped<PermitProfileViews>();
         return services;
     }
 }
