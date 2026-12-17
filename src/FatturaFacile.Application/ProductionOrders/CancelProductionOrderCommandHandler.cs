@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ProductionOrders.Common;
+using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,6 +15,7 @@ namespace FatturaFacile.Application.ProductionOrders;
 /// <param name="movements">The material movements.</param>
 /// <param name="confirmations">The confirmations.</param>
 /// <param name="reservations">The reservations.</param>
+/// <param name="subcontracts">The subcontract orders.</param>
 /// <param name="reader">The reader.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class CancelProductionOrderCommandHandler(
@@ -21,6 +23,7 @@ public sealed class CancelProductionOrderCommandHandler(
     IRepository<ProductionMaterialMovement> movements,
     IRepository<ProductionOperationConfirmation> confirmations,
     ProductionReservations reservations,
+    IRepository<ManufacturingSubcontractOrder> subcontracts,
     ProductionOrderReader reader,
     IUnitOfWork unitOfWork) : IRequestHandler<CancelProductionOrderCommand, ProductionOrderDto>
 {
@@ -39,6 +42,14 @@ public sealed class CancelProductionOrderCommandHandler(
             || await confirmations.AnyAsync(c => c.ProductionOrderId == id, cancellationToken).ConfigureAwait(false))
         {
             throw ProductionOrderErrors.HasPostings(order.OrderNumber);
+        }
+
+        var orderId = order.Id;
+        if (await subcontracts.AnyAsync(
+            s => s.ProductionOrderId == orderId && (s.Status == ManufacturingSubcontractStatuses.Sent || s.Status == ManufacturingSubcontractStatuses.PartiallyReceived),
+            cancellationToken).ConfigureAwait(false))
+        {
+            throw ShopControlErrors.SubcontractOpen();
         }
 
         store.Transition(order, ManufacturingProductionOrder.Cancelled);

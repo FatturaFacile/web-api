@@ -98,6 +98,19 @@ public sealed class ProductionLedger(
         return PostAbsorptionCoreAsync(order, entryType, amount, date, description, cancellationToken);
     }
 
+    /// <summary>Accrues the service of a subcontractor: work in progress against goods received not invoiced.</summary>
+    /// <param name="order">The order.</param>
+    /// <param name="amount">The service cost.</param>
+    /// <param name="date">The posting date.</param>
+    /// <param name="sourceId">The confirmation of the receipt.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The journal entry, or <see langword="null"/> when there is nothing to post.</returns>
+    public Task<Guid?> PostSubcontractServiceAsync(ManufacturingProductionOrder order, decimal amount, DateOnly date, Guid sourceId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return PostSubcontractServiceCoreAsync(order, amount, date, sourceId, cancellationToken);
+    }
+
     /// <summary>Posts the work in progress capitalised into the finished goods.</summary>
     /// <param name="order">The order.</param>
     /// <param name="amount">The amount; negative when the actual cost is below the standard.</param>
@@ -233,6 +246,23 @@ public sealed class ProductionLedger(
             Line(absorbed, 0m, amount, $"{name} ({order.OrderNumber})"),
         ];
         return await PostAsync(order, ("mfg_wip_posting", Guid.CreateVersion7(), "ABS", "conversion"), date, description, (lines, amount), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Guid?> PostSubcontractServiceCoreAsync(ManufacturingProductionOrder order, decimal amount, DateOnly date, Guid sourceId, CancellationToken cancellationToken)
+    {
+        if (amount <= 0m)
+        {
+            return null;
+        }
+
+        var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
+        var accrual = await manufacturing.IdAsync("subcontract_accrual", cancellationToken).ConfigureAwait(false);
+        JournalPostingLine[] lines =
+        [
+            Line(work, amount, 0m, $"WIP ({order.OrderNumber})"),
+            Line(accrual, 0m, amount, $"Subcontracted processing ({order.OrderNumber})"),
+        ];
+        return await PostAsync(order, ("mfg_subcontract_receipt", sourceId, "SUB", "subcontract"), date, $"Subcontracted processing received: {order.OrderNumber}", (lines, amount), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<Guid?> PostCapitalizationCoreAsync(ManufacturingProductionOrder order, decimal amount, DateOnly date, CancellationToken cancellationToken)

@@ -260,6 +260,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The telemetry endpoint key is stored as a SHA-256 hash (Laravel stores it in clear text).
   - No domain or MES events are published (machine, shift calendar).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
+- `manufacturing` part 7 of 9 (slice T1-125, 15 endpoints): subcontracting (send, list, show, receive, cancel), manufacturing inspection plans, inspections
+  and non-conformances under `/manufacturing/quality`, and OEE summary, time series and execution logs. New tables `mfg_subcontract_orders`,
+  `mfg_subcontract_order_lines`, `mfg_quality_plans`, `mfg_quality_characteristics`, `mfg_quality_inspections`, `mfg_quality_non_conformances`.
+  An order with quantity still at a subcontractor can no longer be completed or cancelled. Differences and gaps:
+  - No domain events (`SubcontractOrderReceived`, `QualityInspectionCompleted`, `NonConformanceDetected`); these non-conformances are not linked to the QMS `quality` module.
+  - Serialized components are moved to and from a subcontractor without their serial numbers.
+  - Routing `quality_plan_id` and `linked_quality_control_point_id` are still not wired to the inspection plans.
+  - OEE uses the working calendar of the work center only (no HR or company holiday overrides); the edge gateway machine state is T1-127.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
