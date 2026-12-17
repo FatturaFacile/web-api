@@ -96,25 +96,25 @@ public static class CmmsPayload
 
     private static T Fields<T>(T command, JsonFieldReader reader, JsonElement body)
         where T : CmmsAssetFields => command with
-    {
-        AssetLevel = reader.ReadString(body, "asset_level"),
-        Code = reader.ReadString(body, "code"),
-        Name = reader.ReadString(body, "name"),
-        Description = reader.ReadString(body, "description"),
-        SerialNumber = reader.ReadString(body, "serial_number"),
-        Manufacturer = reader.ReadString(body, "manufacturer"),
-        Model = reader.ReadString(body, "model"),
-        ManufactureYear = reader.ReadInt(body, "manufacture_year"),
-        InstallationDate = reader.ReadDateOnly(body, "installation_date"),
-        WarrantyExpiresAt = reader.ReadDateOnly(body, "warranty_expires_at"),
-        Criticality = reader.ReadString(body, "criticality"),
-        OperationalStatus = reader.ReadString(body, "operational_status"),
-        Location = reader.ReadString(body, "location"),
-        Department = reader.ReadString(body, "department"),
-        Specs = reader.ReadObject(body, "specs"),
-        Barcode = reader.ReadString(body, "barcode"),
-        MeterType = reader.ReadString(body, "meter_type"),
-        MeterUnit = reader.ReadString(body, "meter_unit"),
-        OperatingHoursPerDay = reader.ReadDecimal(body, "operating_hours_per_day"),
-    };
+        {
+            AssetLevel = reader.ReadString(body, "asset_level"),
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            Description = reader.ReadString(body, "description"),
+            SerialNumber = reader.ReadString(body, "serial_number"),
+            Manufacturer = reader.ReadString(body, "manufacturer"),
+            Model = reader.ReadString(body, "model"),
+            ManufactureYear = reader.ReadInt(body, "manufacture_year"),
+            InstallationDate = reader.ReadDateOnly(body, "installation_date"),
+            WarrantyExpiresAt = reader.ReadDateOnly(body, "warranty_expires_at"),
+            Criticality = reader.ReadString(body, "criticality"),
+            OperationalStatus = reader.ReadString(body, "operational_status"),
+            Location = reader.ReadString(body, "location"),
+            Department = reader.ReadString(body, "department"),
+            Specs = reader.ReadObject(body, "specs"),
+            Barcode = reader.ReadString(body, "barcode"),
+            MeterType = reader.ReadString(body, "meter_type"),
+            MeterUnit = reader.ReadString(body, "meter_unit"),
+            OperatingHoursPerDay = reader.ReadDecimal(body, "operating_hours_per_day"),
+        };
 }
