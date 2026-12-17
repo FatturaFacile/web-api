@@ -1,0 +1,50 @@
+// <copyright file="PflWbsNodeConfiguration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.ProjectManagement;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace FatturaFacile.Infrastructure.Persistence.Configurations;
+
+/// <summary>Maps <see cref="PflWbsNode"/>.</summary>
+public sealed class PflWbsNodeConfiguration : IEntityTypeConfiguration<PflWbsNode>
+{
+    /// <inheritdoc/>
+    public void Configure(EntityTypeBuilder<PflWbsNode> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        _ = builder.ToTable("pfl_wbs_nodes");
+        EnterpriseEntityMapping.MapEnterpriseColumns(builder);
+        _ = builder.Property(e => e.TenantId);
+        _ = builder.Property(e => e.CompanyId);
+        _ = builder.Property(e => e.ProjectId);
+        _ = builder.Property(e => e.ParentNodeId);
+        _ = builder.Property(e => e.WbsCode).HasMaxLength(100).IsRequired();
+        _ = builder.Property(e => e.SortOrder);
+        _ = builder.Property(e => e.Title).HasMaxLength(255).IsRequired();
+        _ = builder.Property(e => e.Description);
+        _ = builder.Property(e => e.AssignedRole).HasMaxLength(100);
+        _ = builder.Property(e => e.AssigneeId);
+        _ = builder.Property(e => e.NodeType).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.DurationDays);
+        _ = builder.Property(e => e.StartDate);
+        _ = builder.Property(e => e.EndDate);
+        _ = builder.Property(e => e.KanbanStatus).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.EarlyStart);
+        _ = builder.Property(e => e.EarlyFinish);
+        _ = builder.Property(e => e.LateStart);
+        _ = builder.Property(e => e.LateFinish);
+        _ = builder.Property(e => e.TotalFloatDays);
+        _ = builder.Property(e => e.FreeFloatDays);
+        _ = builder.Property(e => e.IsCritical);
+        _ = builder.Property(e => e.PlannedHours).HasPrecision(18, 2);
+        _ = builder.Property(e => e.ActualHours).HasPrecision(18, 2);
+        _ = builder.Property(e => e.PlannedCost).HasPrecision(18, 2);
+        _ = builder.Property(e => e.ActualCost).HasPrecision(18, 2);
+        _ = builder.Property(e => e.PlannedRevenue).HasPrecision(18, 2);
+        _ = builder.Property(e => e.PercentComplete).HasPrecision(5, 2);
+        _ = builder.HasIndex(e => new { e.TenantId, e.ProjectId, e.ParentNodeId });
+    }
+}

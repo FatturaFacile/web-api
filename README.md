@@ -3071,3 +3071,15 @@ Not ported:
     (no canton per person).
   - Concurrent decisions on the same week are not locked.
   - Tests are written but not run (CI only); an existing development database must be recreated to get the three new tables.
+
+- `project-portfolio` part 1 of 2 (slice T1-161, 9 endpoints under `/api/v1/project-portfolio`): portfolio overview, create, templates,
+  instantiate, Gantt tree, change, delete, baseline capture and variance. The other 8 (WBS nodes, dependencies, CPM recalculation) are T1-162.
+  Gaps and differences against Laravel:
+  - Own tables (`pfl_*`), separate from the `projects` module (`prj_*`), as in Laravel.
+  - The overview is paged (100 per page, figures over the whole filtered selection in `data.kpis`); so is the template list.
+  - CUP and CIG are stored but not propagated to purchase orders or invoices (Laravel `PaCupCigPropagationService`): they carry no project link here.
+  - The end date is checked against the stored start date also on a partial change. A deleted project frees its code.
+  - Until T1-162 there is no way to add WBS nodes or links over the API, so plans exist only on imported or seeded data.
+  - The Angular client still calls `/api/v1/projects` for these screens; it must move to `/api/v1/project-portfolio`.
+  - Concurrent baseline captures are not serialized (the unique number index refuses the second one).
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the four new tables.

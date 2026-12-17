@@ -65,6 +65,7 @@ using FatturaFacile.Application.ProductionMasterData;
 using FatturaFacile.Application.ProductionOrders;
 using FatturaFacile.Application.ProductionPlanning;
 using FatturaFacile.Application.ProjectManagement;
+using FatturaFacile.Application.ProjectManagement.PortfolioPlans;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Quality;
 using FatturaFacile.Application.Quality.Inspections;
@@ -274,6 +275,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<QualityMaintenanceMappingProfile>();
             cfg.AddProfile<CmmsMappingProfile>();
             cfg.AddProfile<ProjectManagementMappingProfile>();
+            cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
         });
 
@@ -364,6 +366,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddQualityMaintenance();
         _ = services.AddCmms();
         _ = services.AddProjectManagement();
+        _ = services.AddProjectPortfolioPlans();
         _ = services.AddHumanResources();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
