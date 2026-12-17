@@ -2991,7 +2991,6 @@ Not ported:
     work orders may overwrite `standby`.
   - Deleting is also refused for assets with maintenance plans or condition rules and for assets in the fixed asset register.
   - Readings keep 2 decimals (Laravel 3) and share `eam_asset_meter_readings` (new columns `delta` and `external_reference`).
-  - The asset summary (reliability figures) is left to T1-150.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new table and columns.
 
@@ -3008,7 +3007,7 @@ Not ported:
 
 - `cmms` part 2 of 4 (slice T1-148, 14 endpoints): maintenance plans and spare parts. Gaps and differences:
   - Plans are the shared maintenance plans, so plans of the asset and quality modules appear too, and the daily quality and maintenance scheduler also
-    raises work orders for CMMS plans when both modules are used. Plans are only evaluated on request and on meter readings until T1-150.
+    raises work orders for CMMS plans when both modules are used. Plans are also evaluated by the daily CMMS run.
   - A completion recorded by another module advances the next date by an approximate number of days (30 per month, 365 per year).
   - Work orders are numbered `MWO-...` (Laravel `WO-year-sequence`); `normal` and `emergency` priorities are stored as `medium` and `critical`, and an
     emergency one stops the asset. The answer of `generate` and `evaluate` is a reduced work order (read the full one on `work-orders/{id}`).
@@ -3017,6 +3016,17 @@ Not ported:
   - Plan and spare part lists do not offer the Laravel column sorting beyond the grid columns declared here.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new tables.
+
+- `cmms` part 4 of 4 (slice T1-150, 10 endpoints): reorder requests, reliability and cost reports, asset summary and the daily run. The module is
+  complete. Gaps and differences:
+  - Reorder notifications are only logged (no server notification store); Laravel notifies the managers.
+  - Stock movements of other modules do not trigger the reorder check; the daily run, `reorder-requests/evaluate` and work order consumption do.
+  - Requests are numbered `RR-date-random` (Laravel `RR-year-sequence`); one pending request per product is not enforced by an index, so
+    simultaneous checks could raise two.
+  - The daily run evaluates only the plans that have CMMS data; `plans/evaluate` and meter readings still evaluate every maintenance plan.
+  - Reports are computed in memory from the shared work orders; disposed and retired assets are left out, periods are in UTC.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the new table.
 
 - `projects` part 4 of 10 (slice T1-154, 15 endpoints): budget with baseline, approval and rejection, job costs, expenses, change orders and
   financial summary; booked costs block project and task deletion and freeze the recognition method. Gaps and differences against Laravel:
@@ -3037,7 +3047,7 @@ Not ported:
   - A corrective order takes the asset out of service in the register from its creation (drafts excepted), as in the asset module; the CMMS status
     becomes `in_maintenance` while an order is in progress.
   - Consuming a part issues stock through the asset module at the current cost price of the product, not the price stored when the part was planned.
-    The reorder check after a consumption arrives with T1-150.
+    A consumption runs the reorder check of the product.
   - `failure_mode` is limited to 60 characters (Laravel 255), `description`, `symptom` and notes to 5000.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new table and columns.

@@ -59,7 +59,18 @@
     "problems.cmms_work_order_task_not_found": "Checklist step not found.",
     "problems.cmms_task_result_required": "The result of the step is required.",
     "problems.cmms_work_order_part_not_found": "Planned part not found.",
-    "problems.cmms_part_quantity_invalid": "Give the quantity to consume."
+    "problems.cmms_part_quantity_invalid": "Give the quantity to consume.",
+    "cmms.message.reorders": "Reorder requests",
+    "cmms.message.reorder_saved": "Reorder request saved",
+    "cmms.message.reorders_evaluated": "Spare parts checked",
+    "cmms.message.reorder_approved": "Reorder request approved",
+    "cmms.message.reorder_rejected": "Reorder request rejected",
+    "cmms.message.report": "Report",
+    "problems.cmms_reorder_not_found": "Reorder request not found.",
+    "problems.cmms_reorder_already_pending": "A reorder request of this product is already pending.",
+    "problems.cmms_reorder_not_pending": "The reorder request is not pending.",
+    "problems.cmms_reorder_spare_part_invalid": "The selected spare part is invalid.",
+    "problems.cmms_report_asset_invalid": "The selected asset is invalid."
   },
   "it-CH": {
     "cmms.message.assets": "Impianti",
@@ -121,7 +132,18 @@
     "problems.cmms_work_order_task_not_found": "Passo della checklist non trovato.",
     "problems.cmms_task_result_required": "Il risultato del passo è obbligatorio.",
     "problems.cmms_work_order_part_not_found": "Ricambio pianificato non trovato.",
-    "problems.cmms_part_quantity_invalid": "Indicare la quantità da consumare."
+    "problems.cmms_part_quantity_invalid": "Indicare la quantità da consumare.",
+    "cmms.message.reorders": "Richieste di riordino",
+    "cmms.message.reorder_saved": "Richiesta di riordino salvata",
+    "cmms.message.reorders_evaluated": "Ricambi controllati",
+    "cmms.message.reorder_approved": "Richiesta di riordino approvata",
+    "cmms.message.reorder_rejected": "Richiesta di riordino rifiutata",
+    "cmms.message.report": "Report",
+    "problems.cmms_reorder_not_found": "Richiesta di riordino non trovata.",
+    "problems.cmms_reorder_already_pending": "Esiste già una richiesta di riordino in attesa per questo prodotto.",
+    "problems.cmms_reorder_not_pending": "La richiesta di riordino non è in attesa.",
+    "problems.cmms_reorder_spare_part_invalid": "Il ricambio selezionato non è valido.",
+    "problems.cmms_report_asset_invalid": "Il cespite selezionato non è valido."
   },
   "de-CH": {
     "cmms.message.assets": "Anlagen",
@@ -183,7 +205,18 @@
     "problems.cmms_work_order_task_not_found": "Checklistenschritt nicht gefunden.",
     "problems.cmms_task_result_required": "Das Ergebnis des Schritts ist erforderlich.",
     "problems.cmms_work_order_part_not_found": "Eingeplantes Ersatzteil nicht gefunden.",
-    "problems.cmms_part_quantity_invalid": "Geben Sie die Verbrauchsmenge an."
+    "problems.cmms_part_quantity_invalid": "Geben Sie die Verbrauchsmenge an.",
+    "cmms.message.reorders": "Nachbestellungen",
+    "cmms.message.reorder_saved": "Nachbestellung gespeichert",
+    "cmms.message.reorders_evaluated": "Ersatzteile geprüft",
+    "cmms.message.reorder_approved": "Nachbestellung genehmigt",
+    "cmms.message.reorder_rejected": "Nachbestellung abgelehnt",
+    "cmms.message.report": "Bericht",
+    "problems.cmms_reorder_not_found": "Nachbestellung nicht gefunden.",
+    "problems.cmms_reorder_already_pending": "Für dieses Produkt ist bereits eine Nachbestellung offen.",
+    "problems.cmms_reorder_not_pending": "Die Nachbestellung ist nicht offen.",
+    "problems.cmms_reorder_spare_part_invalid": "Das gewählte Ersatzteil ist ungültig.",
+    "problems.cmms_report_asset_invalid": "Die gewählte Anlage ist ungültig."
   },
   "fr-CH": {
     "cmms.message.assets": "Équipements",
@@ -245,7 +278,18 @@
     "problems.cmms_work_order_task_not_found": "Étape de la liste de contrôle introuvable.",
     "problems.cmms_task_result_required": "Le résultat de l'étape est obligatoire.",
     "problems.cmms_work_order_part_not_found": "Pièce planifiée introuvable.",
-    "problems.cmms_part_quantity_invalid": "Indiquez la quantité à consommer."
+    "problems.cmms_part_quantity_invalid": "Indiquez la quantité à consommer.",
+    "cmms.message.reorders": "Demandes de réapprovisionnement",
+    "cmms.message.reorder_saved": "Demande de réapprovisionnement enregistrée",
+    "cmms.message.reorders_evaluated": "Pièces de rechange contrôlées",
+    "cmms.message.reorder_approved": "Demande de réapprovisionnement approuvée",
+    "cmms.message.reorder_rejected": "Demande de réapprovisionnement refusée",
+    "cmms.message.report": "Rapport",
+    "problems.cmms_reorder_not_found": "Demande de réapprovisionnement introuvable.",
+    "problems.cmms_reorder_already_pending": "Une demande de réapprovisionnement de ce produit est déjà en attente.",
+    "problems.cmms_reorder_not_pending": "La demande de réapprovisionnement n'est pas en attente.",
+    "problems.cmms_reorder_spare_part_invalid": "La pièce de rechange sélectionnée n'est pas valide.",
+    "problems.cmms_report_asset_invalid": "L'équipement sélectionné n'est pas valide."
   },
   "it-IT": {
     "cmms.message.assets": "Impianti",
@@ -307,6 +351,17 @@
     "problems.cmms_work_order_task_not_found": "Passo della checklist non trovato.",
     "problems.cmms_task_result_required": "Il risultato del passo è obbligatorio.",
     "problems.cmms_work_order_part_not_found": "Ricambio pianificato non trovato.",
-    "problems.cmms_part_quantity_invalid": "Indicare la quantità da consumare."
+    "problems.cmms_part_quantity_invalid": "Indicare la quantità da consumare.",
+    "cmms.message.reorders": "Richieste di riordino",
+    "cmms.message.reorder_saved": "Richiesta di riordino salvata",
+    "cmms.message.reorders_evaluated": "Ricambi controllati",
+    "cmms.message.reorder_approved": "Richiesta di riordino approvata",
+    "cmms.message.reorder_rejected": "Richiesta di riordino rifiutata",
+    "cmms.message.report": "Report",
+    "problems.cmms_reorder_not_found": "Richiesta di riordino non trovata.",
+    "problems.cmms_reorder_already_pending": "Esiste già una richiesta di riordino in attesa per questo prodotto.",
+    "problems.cmms_reorder_not_pending": "La richiesta di riordino non è in attesa.",
+    "problems.cmms_reorder_spare_part_invalid": "Il ricambio selezionato non è valido.",
+    "problems.cmms_report_asset_invalid": "Il cespite selezionato non è valido."
   }
 }
