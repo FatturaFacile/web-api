@@ -191,7 +191,18 @@
     "problems.mfg_mes_lot_required": "Item :code is lot-tracked: scan or enter its lot.",
     "problems.mfg_mes_lot_unknown": "Lot :lot does not exist for item :code.",
     "problems.mfg_mes_lot_quarantined": "Lot :lot is quarantined.",
-    "problems.mfg_job_card_status": "Job card :number is :status."
+    "problems.mfg_job_card_status": "Job card :number is :status.",
+    "manufacturingApi.message.gateways": "Edge gateways",
+    "manufacturingApi.message.gateway_saved": "Edge gateway registered",
+    "manufacturingApi.message.signal_maps": "Signal mappings",
+    "manufacturingApi.message.signal_map_saved": "Signal mapping saved",
+    "manufacturingApi.message.telemetry": "Telemetry received",
+    "problems.mfg_gateway_signature": "Invalid gateway or signature.",
+    "problems.mfg_signal_map_not_found": "Signal mapping not found.",
+    "problems.mfg_mes_signature": "Invalid MES signature.",
+    "problems.mfg_mes_tenant_missing": "The tenant header is required.",
+    "problems.mfg_mes_tenant_forbidden": "The signing key may not address this tenant.",
+    "problems.mfg_mes_cursor_gone": "The cursor can no longer be served: pull the resource again."
   },
   "it-CH": {
     "manufacturingApi.message.items": "Articoli di produzione",
@@ -385,7 +396,18 @@
     "problems.mfg_mes_lot_required": "L'articolo :code è gestito a lotti: scansiona o inserisci il lotto.",
     "problems.mfg_mes_lot_unknown": "Il lotto :lot non esiste per l'articolo :code.",
     "problems.mfg_mes_lot_quarantined": "Il lotto :lot è in quarantena.",
-    "problems.mfg_job_card_status": "La scheda di lavorazione :number è :status."
+    "problems.mfg_job_card_status": "La scheda di lavorazione :number è :status.",
+    "manufacturingApi.message.gateways": "Gateway edge",
+    "manufacturingApi.message.gateway_saved": "Gateway edge registrato",
+    "manufacturingApi.message.signal_maps": "Mappature dei segnali",
+    "manufacturingApi.message.signal_map_saved": "Mappatura del segnale salvata",
+    "manufacturingApi.message.telemetry": "Telemetria ricevuta",
+    "problems.mfg_gateway_signature": "Gateway o firma non validi.",
+    "problems.mfg_signal_map_not_found": "Mappatura del segnale non trovata.",
+    "problems.mfg_mes_signature": "Firma MES non valida.",
+    "problems.mfg_mes_tenant_missing": "L'intestazione del tenant è obbligatoria.",
+    "problems.mfg_mes_tenant_forbidden": "La chiave di firma non può accedere a questo tenant.",
+    "problems.mfg_mes_cursor_gone": "Il cursore non è più valido: rileggere la risorsa."
   },
   "de-CH": {
     "manufacturingApi.message.items": "Fertigungsartikel",
@@ -579,7 +601,18 @@
     "problems.mfg_mes_lot_required": "Artikel :code ist chargengeführt: Charge scannen oder eingeben.",
     "problems.mfg_mes_lot_unknown": "Charge :lot existiert für Artikel :code nicht.",
     "problems.mfg_mes_lot_quarantined": "Charge :lot ist in Quarantäne.",
-    "problems.mfg_job_card_status": "Arbeitskarte :number hat den Status :status."
+    "problems.mfg_job_card_status": "Arbeitskarte :number hat den Status :status.",
+    "manufacturingApi.message.gateways": "Edge-Gateways",
+    "manufacturingApi.message.gateway_saved": "Edge-Gateway registriert",
+    "manufacturingApi.message.signal_maps": "Signalzuordnungen",
+    "manufacturingApi.message.signal_map_saved": "Signalzuordnung gespeichert",
+    "manufacturingApi.message.telemetry": "Telemetrie empfangen",
+    "problems.mfg_gateway_signature": "Ungültiges Gateway oder ungültige Signatur.",
+    "problems.mfg_signal_map_not_found": "Signalzuordnung nicht gefunden.",
+    "problems.mfg_mes_signature": "Ungültige MES-Signatur.",
+    "problems.mfg_mes_tenant_missing": "Der Mandanten-Header ist erforderlich.",
+    "problems.mfg_mes_tenant_forbidden": "Der Signaturschlüssel darf nicht auf diesen Mandanten zugreifen.",
+    "problems.mfg_mes_cursor_gone": "Der Cursor ist nicht mehr gültig: Ressource neu abrufen."
   },
   "fr-CH": {
     "manufacturingApi.message.items": "Articles de fabrication",
@@ -773,7 +806,18 @@
     "problems.mfg_mes_lot_required": "L'article :code est géré par lots : scannez ou saisissez le lot.",
     "problems.mfg_mes_lot_unknown": "Le lot :lot n'existe pas pour l'article :code.",
     "problems.mfg_mes_lot_quarantined": "Le lot :lot est en quarantaine.",
-    "problems.mfg_job_card_status": "La fiche de travail :number est :status."
+    "problems.mfg_job_card_status": "La fiche de travail :number est :status.",
+    "manufacturingApi.message.gateways": "Passerelles edge",
+    "manufacturingApi.message.gateway_saved": "Passerelle edge enregistrée",
+    "manufacturingApi.message.signal_maps": "Correspondances de signaux",
+    "manufacturingApi.message.signal_map_saved": "Correspondance de signal enregistrée",
+    "manufacturingApi.message.telemetry": "Télémétrie reçue",
+    "problems.mfg_gateway_signature": "Passerelle ou signature non valide.",
+    "problems.mfg_signal_map_not_found": "Correspondance de signal introuvable.",
+    "problems.mfg_mes_signature": "Signature MES non valide.",
+    "problems.mfg_mes_tenant_missing": "L'en-tête du locataire est obligatoire.",
+    "problems.mfg_mes_tenant_forbidden": "La clé de signature ne peut pas accéder à ce locataire.",
+    "problems.mfg_mes_cursor_gone": "Le curseur n'est plus valide : relire la ressource."
   },
   "it-IT": {
     "manufacturingApi.message.items": "Articoli di produzione",
@@ -967,6 +1011,17 @@
     "problems.mfg_mes_lot_required": "L'articolo :code è gestito a lotti: scansiona o inserisci il lotto.",
     "problems.mfg_mes_lot_unknown": "Il lotto :lot non esiste per l'articolo :code.",
     "problems.mfg_mes_lot_quarantined": "Il lotto :lot è in quarantena.",
-    "problems.mfg_job_card_status": "La scheda di lavorazione :number è :status."
+    "problems.mfg_job_card_status": "La scheda di lavorazione :number è :status.",
+    "manufacturingApi.message.gateways": "Gateway edge",
+    "manufacturingApi.message.gateway_saved": "Gateway edge registrato",
+    "manufacturingApi.message.signal_maps": "Mappature dei segnali",
+    "manufacturingApi.message.signal_map_saved": "Mappatura del segnale salvata",
+    "manufacturingApi.message.telemetry": "Telemetria ricevuta",
+    "problems.mfg_gateway_signature": "Gateway o firma non validi.",
+    "problems.mfg_signal_map_not_found": "Mappatura del segnale non trovata.",
+    "problems.mfg_mes_signature": "Firma MES non valida.",
+    "problems.mfg_mes_tenant_missing": "L'intestazione del tenant è obbligatoria.",
+    "problems.mfg_mes_tenant_forbidden": "La chiave di firma non può accedere a questo tenant.",
+    "problems.mfg_mes_cursor_gone": "Il cursore non è più valido: rileggere la risorsa."
   }
 }

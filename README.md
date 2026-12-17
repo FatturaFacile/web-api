@@ -266,7 +266,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - No domain events (`SubcontractOrderReceived`, `QualityInspectionCompleted`, `NonConformanceDetected`); these non-conformances are not linked to the QMS `quality` module.
   - Serialized components are moved to and from a subcontractor without their serial numbers.
   - Routing `quality_plan_id` and `linked_quality_control_point_id` are still not wired to the inspection plans.
-  - OEE uses the working calendar of the work center only (no HR or company holiday overrides); the edge gateway machine state is T1-127.
+  - OEE uses the working calendar of the work center only (no HR or company holiday overrides) and does not read the edge gateway states.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
 - `manufacturing` part 8 of 9 (slice T1-126, 14 endpoints): the MES operator board under `/manufacturing/mes` (take-over, setup, run, suspension,
   declarations, lot consumption, close, traceability) and the job cards under `/manufacturing/shop-floor/executions`. New tables `mfg_mes_phases`,
@@ -276,6 +276,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - No HSE clearance check of the operator (the HSE module has no dispatch guard yet), no labour time log per job card, no MES events.
   - The production genealogy still lists operation confirmations, not job cards or machine data.
   - Unit and HTTP tests are written but have not been run with `dotnet test` (CI only); the HTTP scenarios were exercised by an in-process smoke run.
+- `manufacturing` part 9 of 9 (slice T1-127, 12 endpoints): edge gateways (`GET|POST edge/gateways`), signed gateway calls
+  (`POST edge/telemetry|gateway-messages`), signal mappings (`machine-signal-maps`) and the MES Core routes
+  (`GET mes-sync/{resource}[/manifest]`, `POST mes-feedback/events`, `POST mes-events`). New tables `mfg_edge_gateways`,
+  `mfg_machine_signal_maps`, `mfg_machine_state_events`, `mfg_machine_readings`, `mfg_mes_sync_entries`, `mfg_mes_inbox`,
+  `mfg_mes_oee_snapshots`. The MES keys are configured in `Manufacturing:Mes:Keys:{kid}` (`Secret`, `Tenants`); the shifts in
+  `Manufacturing:Mes` (`ShiftTimeZone`, `ShiftStartTime`, `ShiftHorizonDays`, `Breaks`). Differences from Laravel: the change feed is
+  brought up to date when a resource is pulled (`updated_since` and tombstones refer to the detection time; nothing is pruned).
+  Gaps:
+  - No push of reference events to the MES Core; no planned maintenance holes in shifts; reason codes are the fixed suspension and
+    defect reasons without classification or translated labels.
+  - The MES snapshots and counts are stored but post no machine time to work in progress (`machine_time_source = mes` has no effect)
+    and propose no quantities on the operator board; alarms are only acknowledged.
+  - Edge states are stored but are not the machine state of the cockpit and OEE screens (only the last-seen time is updated).
+  - Unit and HTTP tests are written but `dotnet test` has not been run (CI only); the two HTTP scenarios were run once in-process.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,

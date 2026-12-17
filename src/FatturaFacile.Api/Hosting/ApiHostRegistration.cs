@@ -19,6 +19,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
+using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.SwissEbill.Common;
@@ -61,6 +62,7 @@ public static class ApiHostRegistration
 
         _ = services.AddApplication(options => configuration.GetSection("Application").Bind(options));
         _ = services.AddInfrastructure(configuration);
+        _ = services.Configure<MesIntegrationOptions>(configuration.GetSection(MesIntegrationOptions.SectionName));
         _ = services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.SectionName));
         _ = services.Configure<FiscalEngineOptions>(configuration.GetSection(FiscalEngineOptions.SectionName));
         var production = builder.Environment.IsProduction();
@@ -244,6 +246,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ecommerce-webhook:" + ClientAddress(context), _ => Window(settings.EcommerceWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.ManufacturingMachinePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("manufacturing-machine:" + ClientAddress(context), _ => Window(settings.ManufacturingMachinePermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.WmsVlmCallbackPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("wms-vlm-callback:" + ClientAddress(context), _ => Window(settings.WmsVlmCallbackPermitsPerMinute)));
         });
