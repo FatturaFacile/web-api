@@ -102,6 +102,9 @@ public sealed class PrjProject : BaseEnterpriseEntity, ITenantEntity, ICompanyEn
     /// <summary>Gets or sets the baseline end.</summary>
     public DateOnly? BaselineEndDate { get; set; }
 
+    /// <summary>Gets or sets when the schedule baseline was frozen.</summary>
+    public DateTime? BaselinedAt { get; set; }
+
     /// <summary>Gets or sets when the project was closed.</summary>
     public DateTime? ClosedAt { get; set; }
 

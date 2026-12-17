@@ -97,6 +97,9 @@ public sealed record ProjectDto
     /// <summary>Gets the baseline end.</summary>
     public DateOnly? BaselineEndDate { get; init; }
 
+    /// <summary>Gets when the schedule baseline was frozen.</summary>
+    public DateTime? BaselinedAt { get; init; }
+
     /// <summary>Gets when the project was closed.</summary>
     public DateTime? ClosedAt { get; init; }
 
