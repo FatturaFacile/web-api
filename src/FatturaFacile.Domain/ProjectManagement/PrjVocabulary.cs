@@ -43,6 +43,21 @@ public static class PrjVocabulary
     /// <summary>The status of a phase not started.</summary>
     public const string PhasePending = "pending";
 
+    /// <summary>The WBS node without duration.</summary>
+    public const string WbsMilestone = "milestone";
+
+    /// <summary>The WBS status of finished work.</summary>
+    public const string WbsDone = "done";
+
+    /// <summary>Gets the types of link between tasks; the first is the default.</summary>
+    public static IReadOnlyList<string> TaskDependencyTypes { get; } = ["finish_to_start", "start_to_start", "finish_to_finish", "start_to_finish"];
+
+    /// <summary>Gets the kinds of WBS node.</summary>
+    public static IReadOnlyList<string> WbsNodeTypes { get; } = ["phase", "deliverable", "work_package", WbsMilestone];
+
+    /// <summary>Gets the statuses of a WBS node.</summary>
+    public static IReadOnlyList<string> WbsStatuses { get; } = [TaskBacklog, "todo", TaskInProgress, "review", WbsDone, "blocked"];
+
     /// <summary>Gets the statuses in which the project no longer accepts changes.</summary>
     public static IReadOnlyList<string> FinalStatuses { get; } = [Closed, Cancelled];
 

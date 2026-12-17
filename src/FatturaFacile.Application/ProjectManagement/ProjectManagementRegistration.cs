@@ -3,8 +3,11 @@
 // </copyright>
 
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
+using FatturaFacile.Application.ProjectManagement.Wbs;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.ProjectManagement;
@@ -23,6 +26,9 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<ProjectRules>();
         _ = services.AddScoped<ProjectLifecycle>();
         _ = services.AddScoped<TaskBook>();
+        _ = services.AddScoped<MilestoneBook>();
+        _ = services.AddScoped<TaskNetwork>();
+        _ = services.AddScoped<WbsBook>();
         return services;
     }
 }

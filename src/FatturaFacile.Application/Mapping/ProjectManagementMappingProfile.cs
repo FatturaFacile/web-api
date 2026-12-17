@@ -5,6 +5,7 @@
 using AutoMapper;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Tasks;
+using FatturaFacile.Application.ProjectManagement.Wbs;
 using FatturaFacile.Domain.ProjectManagement;
 
 namespace FatturaFacile.Application.Mapping;
@@ -26,5 +27,6 @@ public sealed class ProjectManagementMappingProfile : Profile
             .ForMember(d => d.Dependencies, o => o.Ignore());
         _ = CreateMap<PrjTaskAssignment, TaskAssignmentDto>();
         _ = CreateMap<PrjTaskDependency, TaskDependencyDto>();
+        _ = CreateMap<PrjWbsNode, WbsNodeDto>();
     }
 }
