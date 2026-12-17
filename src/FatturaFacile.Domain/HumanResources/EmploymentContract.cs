@@ -60,6 +60,48 @@ public sealed class EmploymentContract : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets a value indicating whether this is the contract in force.</summary>
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Gets or sets the name of the collective agreement.</summary>
+    public string? CollectiveAgreement { get; set; }
+
+    /// <summary>Gets or sets the level of the collective agreement.</summary>
+    public string? LevelCode { get; set; }
+
+    /// <summary>Gets or sets the contract that replaced this one.</summary>
+    public Guid? SupersededByContractId { get; set; }
+
+    /// <summary>Gets or sets the free terms as JSON.</summary>
+    public string? Terms { get; set; }
+
+    /// <summary>Gets or sets the notes.</summary>
+    public string? Notes { get; set; }
+
+    /// <summary>Gets or sets the notice period used when no party specific one is stated.</summary>
+    public int? NoticePeriodValue { get; set; }
+
+    /// <summary>Gets or sets the unit of the notice period: months, weeks or days.</summary>
+    public string? NoticePeriodUnit { get; set; }
+
+    /// <summary>Gets or sets the notice period of the employer.</summary>
+    public int? NoticePeriodEmployerValue { get; set; }
+
+    /// <summary>Gets or sets the unit of the employer notice period.</summary>
+    public string? NoticePeriodEmployerUnit { get; set; }
+
+    /// <summary>Gets or sets the notice period of the employee.</summary>
+    public int? NoticePeriodEmployeeValue { get; set; }
+
+    /// <summary>Gets or sets the unit of the employee notice period.</summary>
+    public string? NoticePeriodEmployeeUnit { get; set; }
+
+    /// <summary>Gets or sets the legal basis of the notice period.</summary>
+    public string? NoticePeriodBasis { get; set; }
+
+    /// <summary>Gets or sets the end of the notice after a termination.</summary>
+    public DateOnly? NoticeEndDate { get; set; }
+
+    /// <summary>Gets or sets the salary installments per year.</summary>
+    public int InstallmentsPerYear { get; set; } = 12;
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

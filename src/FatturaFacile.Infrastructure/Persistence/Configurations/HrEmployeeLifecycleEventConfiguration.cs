@@ -21,12 +21,16 @@ public sealed class HrEmployeeLifecycleEventConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.EventType).HasMaxLength(40).IsRequired();
         _ = builder.Property(e => e.FromStatus).HasMaxLength(40);
         _ = builder.Property(e => e.ToStatus).HasMaxLength(40).IsRequired();
-        _ = builder.Property(e => e.Reason).HasMaxLength(500);
+        _ = builder.Property(e => e.Reason).HasMaxLength(1000);
         _ = builder.Property(e => e.FromSalary).HasPrecision(18, 2);
         _ = builder.Property(e => e.ToSalary).HasPrecision(18, 2);
         _ = builder.Property(e => e.EmployeeId);
         _ = builder.Property(e => e.EffectiveDate);
         _ = builder.Property(e => e.ToDepartmentId);
+        _ = builder.Property(e => e.FromDepartmentId);
+        _ = builder.Property(e => e.FromPositionId);
+        _ = builder.Property(e => e.FromJobGradeId);
+        _ = builder.Property(e => e.Snapshot);
         _ = builder.Property(e => e.ToPositionId);
         _ = builder.Property(e => e.ToJobGradeId);
         _ = builder.Property(e => e.InitiatedByUserId);

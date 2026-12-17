@@ -34,6 +34,20 @@ public sealed class HrEmploymentContractConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.EndDate);
         _ = builder.Property(e => e.ProbationEndDate);
         _ = builder.Property(e => e.IsActive);
+        _ = builder.Property(e => e.CollectiveAgreement).HasMaxLength(120);
+        _ = builder.Property(e => e.LevelCode).HasMaxLength(40);
+        _ = builder.Property(e => e.SupersededByContractId);
+        _ = builder.Property(e => e.Terms);
+        _ = builder.Property(e => e.Notes).HasMaxLength(5000);
+        _ = builder.Property(e => e.NoticePeriodValue);
+        _ = builder.Property(e => e.NoticePeriodUnit).HasMaxLength(8);
+        _ = builder.Property(e => e.NoticePeriodEmployerValue);
+        _ = builder.Property(e => e.NoticePeriodEmployerUnit).HasMaxLength(8);
+        _ = builder.Property(e => e.NoticePeriodEmployeeValue);
+        _ = builder.Property(e => e.NoticePeriodEmployeeUnit).HasMaxLength(8);
+        _ = builder.Property(e => e.NoticePeriodBasis).HasMaxLength(24);
+        _ = builder.Property(e => e.NoticeEndDate);
+        _ = builder.Property(e => e.InstallmentsPerYear);
         _ = builder.HasIndex(e => new { e.TenantId, e.ContractNumber }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.EmployeeId });
     }

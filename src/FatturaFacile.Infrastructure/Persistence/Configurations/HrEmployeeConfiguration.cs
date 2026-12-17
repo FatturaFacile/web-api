@@ -18,6 +18,8 @@ public sealed class HrEmployeeConfiguration : IEntityTypeConfiguration<Employee>
         _ = builder.ToTable("hr_employees");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.TenantId);
+        _ = builder.Property(e => e.TerminationReason).HasMaxLength(1000);
+        _ = builder.Property(e => e.RehireDate);
         _ = builder.Property(e => e.EmployeeNumber).HasMaxLength(60).IsRequired();
         _ = builder.Property(e => e.FirstName).HasMaxLength(100).IsRequired();
         _ = builder.Property(e => e.LastName).HasMaxLength(100).IsRequired();

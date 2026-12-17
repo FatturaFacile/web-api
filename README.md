@@ -216,6 +216,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Human resources lifecycle and contracts (T1-166, `human-resources 2/17`, 14 routes):
+  - Termination does not start an offboarding checklist (`start_offboarding` only selects the event type) and `offboarding_template_id` is always refused; approval workflows and employee cost events are not raised.
+  - `collective_agreement_id` and `collective_agreement_level_id` are refused: the agreement tables exist only in the desktop database. Salary components do not feed any payroll run yet (PROGRESS.md T1-181b).
+  - Stricter than Laravel: rehire needs a terminated employee, departed employees get no new contract, and promotion and transfer check that the referenced records exist.
+  - The new tests have not been run.
 - Human resources (T1-165, `human-resources 1/17`: employee master data and organisation structure, 15 routes; split of the other parts in PROGRESS.md):
   - The new `hr_employees` model is separate from the legacy `HrEmployee` used by the payroll engines and the desktop client; nothing synchronises them.
   - The employee answer omits `emergency_contacts`, `residence_permits` and `swiss_permit` (T1-167) and `equipment_assigned` (no asset assignment writes it).

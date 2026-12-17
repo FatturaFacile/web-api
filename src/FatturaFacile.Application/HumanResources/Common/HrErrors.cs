@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.HumanResources.Common;
@@ -59,4 +60,71 @@ public static class HrErrors
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException PositionSelfReporting() =>
         new("hr_position_self_reporting", "reports_to_position_id", "A position cannot report to itself.");
+
+    /// <summary>This change is not possible for an employee who is in this status.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EmployeeDeparted(string status) => new(
+        "hr_employee_departed",
+        "employment_status",
+        $"This change is not possible for an employee who is {status}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The employee is already terminated.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EmployeeAlreadyTerminated() =>
+        new("hr_employee_already_terminated", "employment_status", "The employee is already terminated.");
+
+    /// <summary>Only a terminated employee can be rehired.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EmployeeNotTerminated() =>
+        new("hr_employee_not_terminated", "employment_status", "Only a terminated employee can be rehired.");
+
+    /// <summary>The same promotion is already recorded on this date.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PromotionDuplicate() =>
+        new("hr_promotion_duplicate", "effective_date", "The same promotion is already recorded on this date.");
+
+    /// <summary>Another contract already uses this number.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ContractNumberExists() =>
+        new("hr_contract_number_exists", "contract_number", "Another contract already uses this number.");
+
+    /// <summary>A replaced or ended contract stays in the history and cannot be changed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ContractNotActive() =>
+        new("hr_contract_not_active", "contract", "A replaced or ended contract stays in the history and cannot be changed.");
+
+    /// <summary>A status period cannot start or end from the current status.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The requested status.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException StatusTransition(string from, string to) => new(
+        "hr_status_transition",
+        "employment_status",
+        $"The status cannot change from {from} to {to}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = to });
+
+    /// <summary>A status period cannot end before it starts.</summary>
+    /// <param name="field">The request field.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException StatusEndBeforeStart(string field) =>
+        new("hr_status_end_before_start", field, "The end of the period cannot precede its start.");
+
+    /// <summary>A new contract must start after the active one.</summary>
+    /// <param name="start">The first day of the active contract.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ContractStartNotAfter(DateOnly start) => new(
+        "hr_contract_start_not_after",
+        "start_date",
+        string.Create(CultureInfo.InvariantCulture, $"The new contract must start after the active one ({start:yyyy-MM-dd})."),
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+
+    /// <summary>The contract does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ContractNotFound() => new("hr_contract_not_found", "Contract not found.", parameters: null);
+
+    /// <summary>The salary component does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException SalaryComponentNotFound() => new("hr_salary_component_not_found", "Salary component not found.", parameters: null);
 }

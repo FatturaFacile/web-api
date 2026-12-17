@@ -78,6 +78,12 @@ public sealed class Employee : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the termination date.</summary>
     public DateOnly? TerminationDate { get; set; }
 
+    /// <summary>Gets or sets the reason of the termination.</summary>
+    public string? TerminationReason { get; set; }
+
+    /// <summary>Gets or sets the date of the last rehire.</summary>
+    public DateOnly? RehireDate { get; set; }
+
     /// <summary>Gets or sets the gross annual salary.</summary>
     public decimal BaseAnnualSalary { get; set; }
 
