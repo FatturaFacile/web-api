@@ -1,0 +1,122 @@
+// <copyright file="Employee.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Primitives;
+
+namespace FatturaFacile.Domain.HumanResources;
+
+/// <summary>A person employed by the tenant: master data of the personnel file.</summary>
+public sealed class Employee : BaseEnterpriseEntity, ITenantEntity
+{
+    /// <inheritdoc/>
+    public Guid? TenantId { get; private set; }
+
+    /// <summary>Gets or sets the linked platform user.</summary>
+    public Guid? UserId { get; set; }
+
+    /// <summary>Gets or sets the employee number, unique within the tenant.</summary>
+    public string EmployeeNumber { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the first name.</summary>
+    public string FirstName { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the last name.</summary>
+    public string LastName { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the display name.</summary>
+    public string FullName { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the work e-mail address.</summary>
+    public string WorkEmail { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the private e-mail address, encrypted.</summary>
+    public string? PersonalEmail { get; set; }
+
+    /// <summary>Gets or sets the telephone number, encrypted.</summary>
+    public string? Phone { get; set; }
+
+    /// <summary>Gets or sets the nationality as a country code.</summary>
+    public string Nationality { get; set; } = "IT";
+
+    /// <summary>Gets or sets the department.</summary>
+    public Guid? DepartmentId { get; set; }
+
+    /// <summary>Gets or sets the team.</summary>
+    public Guid? TeamId { get; set; }
+
+    /// <summary>Gets or sets the business unit.</summary>
+    public Guid? BusinessUnitId { get; set; }
+
+    /// <summary>Gets or sets the cost center.</summary>
+    public Guid? CostCenterId { get; set; }
+
+    /// <summary>Gets or sets the position held.</summary>
+    public Guid? PositionId { get; set; }
+
+    /// <summary>Gets or sets the job grade.</summary>
+    public Guid? JobGradeId { get; set; }
+
+    /// <summary>Gets or sets the manager, another employee.</summary>
+    public Guid? ManagerId { get; set; }
+
+    /// <summary>Gets or sets the employment status, see <see cref="EmploymentStatuses"/>.</summary>
+    public string EmploymentStatus { get; set; } = EmploymentStatuses.Onboarding;
+
+    /// <summary>Gets or sets the employment type.</summary>
+    public string EmploymentType { get; set; } = "full_time";
+
+    /// <summary>Gets or sets the hiring date.</summary>
+    public DateOnly HireDate { get; set; }
+
+    /// <summary>Gets or sets the end of the probation period.</summary>
+    public DateOnly? ProbationEndDate { get; set; }
+
+    /// <summary>Gets or sets the date the probation period was confirmed.</summary>
+    public DateOnly? ConfirmationDate { get; set; }
+
+    /// <summary>Gets or sets the termination date.</summary>
+    public DateOnly? TerminationDate { get; set; }
+
+    /// <summary>Gets or sets the gross annual salary.</summary>
+    public decimal BaseAnnualSalary { get; set; }
+
+    /// <summary>Gets or sets the hourly cost including employer contributions.</summary>
+    public decimal HourlyCostRate { get; set; }
+
+    /// <summary>Gets or sets the salary currency.</summary>
+    public string Currency { get; set; } = "EUR";
+
+    /// <summary>Gets or sets the full-time equivalent ratio.</summary>
+    public decimal FteRatio { get; set; } = 1m;
+
+    /// <summary>Gets or sets the approval status.</summary>
+    public string ApprovalStatus { get; set; } = "approved";
+
+    /// <summary>Gets or sets a value indicating whether a workflow locks the record.</summary>
+    public bool IsLocked { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the person is an EU, EEA or Swiss citizen.</summary>
+    public bool? IsEuEeaChCitizen { get; set; }
+
+    /// <summary>Gets or sets the start of the current status period.</summary>
+    public DateOnly? StatusStartedOn { get; set; }
+
+    /// <summary>Gets or sets the planned end of the current status period.</summary>
+    public DateOnly? StatusEndsOn { get; set; }
+
+    /// <summary>Gets or sets the reason of the current status period.</summary>
+    public string? StatusReason { get; set; }
+
+    /// <summary>Gets or sets the status held before the current status period.</summary>
+    public string? StatusPrevious { get; set; }
+
+    /// <summary>Gets or sets the emergency contact as JSON.</summary>
+    public string? EmergencyContact { get; set; }
+
+    /// <summary>Gets or sets the free metadata as a JSON object.</summary>
+    public string? Metadata { get; set; }
+
+    /// <inheritdoc/>
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+}

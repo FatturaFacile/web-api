@@ -1,0 +1,27 @@
+// <copyright file="HumanResourcesRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.HumanResources.Common;
+using FatturaFacile.Application.HumanResources.Employees;
+using FatturaFacile.Application.HumanResources.Organization;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.HumanResources;
+
+/// <summary>Registers the services of the human resources module.</summary>
+public static class HumanResourcesRegistration
+{
+    /// <summary>Adds the human resources services.</summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddHumanResources(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<HrAudit>();
+        _ = services.AddScoped<HrReferences>();
+        _ = services.AddScoped<EmployeeValidation>();
+        _ = services.AddScoped<OrganizationRules>();
+        return services;
+    }
+}
