@@ -25,9 +25,12 @@ public sealed class AssetMeterReadingConfiguration : IEntityTypeConfiguration<As
         _ = builder.Property(e => e.ReadAt);
         _ = builder.Property(e => e.Source).HasMaxLength(30).IsRequired();
         _ = builder.Property(e => e.RecordedByUserId);
-        _ = builder.Property(e => e.Notes).HasMaxLength(1000);
+        _ = builder.Property(e => e.Notes).HasMaxLength(2000);
+        _ = builder.Property(e => e.Delta).HasPrecision(15, 2);
+        _ = builder.Property(e => e.ExternalReference).HasMaxLength(120);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<ManagedAsset>().WithMany().HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.AssetId, e.MeterCode, e.ReadAt });
+        _ = builder.HasIndex(e => new { e.TenantId, e.AssetId, e.ExternalReference }).IsUnique().HasFilter("external_reference IS NOT NULL AND deleted_at IS NULL");
     }
 }
