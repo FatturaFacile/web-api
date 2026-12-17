@@ -84,6 +84,9 @@ public sealed class ManufacturingWorkCenter : BaseEnterpriseEntity, ITenantEntit
     /// <summary>Gets or sets the alternate work centers.</summary>
     public IList<Guid> AlternateWorkCenterIds { get; set; } = [];
 
+    /// <summary>Gets or sets the working calendar that schedules the operations.</summary>
+    public Guid? WorkingCalendarId { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

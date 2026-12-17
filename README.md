@@ -227,9 +227,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `manufacturing` part 2 of 9 (slice T1-120, 15 endpoints): routings, work center calendar, capacity, hierarchy and deletion, item cost rollup,
   where-used and implosion. Gaps against Laravel:
   - Routing deletion does not check production versions (not migrated).
-  - Operations reject `machine_center_id`, `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist
-    (machines T1-123, quality T1-125), and the hierarchy lists no machines.
-  - The lead time with a start instant is projected in clock time until the working calendars of T1-123.
+  - Operations reject `quality_plan_id`, `linked_quality_control_point_id` and `work_instruction_doc_id` until those records exist (quality T1-125).
   - No domain events are published (`ProductionRoutingDefined`, `WorkCenterUpdated`, `StandardCostChanged`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get the new tables.
@@ -238,7 +236,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
   - Subcontract orders (T1-125) and lots registered on the MES board (T1-126) are not considered by completion and backflush;
     a subcontracted operation cannot be confirmed by hand.
-  - Ledger accounts are the Laravel defaults (1200, 1210, 2010, 5810-5940) until the accounting settings of T1-123.
   - No domain events are published, and there is no order lock flag (`is_locked`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
     on a temporary SQLite database. An existing development SQLite database must be recreated to get the new tables.
@@ -252,6 +249,17 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Production orders do not record component scrap per line, so costing settlement reports no material scrap variance per line.
   - Co-products and by-products of serial-tracked stock items cannot be received by costing postings or settlement (serial numbers are required).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run on a temporary SQLite database.
+- `manufacturing` part 5 of 9 (slice T1-123, 15 endpoints): working calendars with day preview, machines with telemetry ping, the accounts of the
+  manufacturing postings and the production KPIs. Work centers gain `working_calendar_id`, routing operations `machine_center_id`; both drive the lead
+  time. New tables `mfg_working_calendars`, `mfg_working_calendar_shifts`, `mfg_working_calendar_closures`, `mfg_machine_centers`, `mfg_oee_logs`
+  and `mfg_accounting_settings` (an existing database must be recreated). Gaps against Laravel:
+  - `inherit_holiday_calendar_id` is rejected (no HR holiday calendar table), and company holiday overrides are not applied to the computed
+    Swiss and Italian holidays.
+  - KPI downtime does not include open job cards until the shop floor executions of T1-126.
+  - A telemetry ping with a period writes `mfg_oee_logs`; reading them (OEE) is T1-125, and the edge gateway machine state is T1-127.
+  - The telemetry endpoint key is stored as a SHA-256 hash (Laravel stores it in clear text).
+  - No domain or MES events are published (machine, shift calendar).
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with in-process smoke requests on a temporary database.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,

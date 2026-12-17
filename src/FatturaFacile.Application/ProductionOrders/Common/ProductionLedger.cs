@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.ManufacturingCosting.Common;
+using FatturaFacile.Application.ProductionMasterData.Accounting;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
@@ -13,11 +14,13 @@ namespace FatturaFacile.Application.ProductionOrders.Common;
 /// <summary>Posts production to the general ledger and keeps the work in progress ledger.</summary>
 /// <param name="poster">The journal poster.</param>
 /// <param name="accounts">The posting accounts.</param>
+/// <param name="manufacturing">The accounts the company chose for manufacturing.</param>
 /// <param name="periods">The fiscal periods.</param>
 /// <param name="wip">The work in progress ledger.</param>
 public sealed class ProductionLedger(
     LedgerSourcePoster poster,
     LedgerDefaultAccounts accounts,
+    ManufacturingAccounts manufacturing,
     FiscalPeriodResolver periods,
     IRepository<ProductionWipTransaction> wip)
 {
@@ -107,21 +110,22 @@ public sealed class ProductionLedger(
         return PostCapitalizationCoreAsync(order, amount, date, cancellationToken);
     }
 
-    private static (string Code, string Name) VarianceAccount(string element) => element switch
-    {
-        "material" => ("5910", "Production material variance"),
-        "labor" => ("5920", "Production labour variance"),
-        "overhead" => ("5930", "Production overhead variance"),
-        _ => ("5940", "Production subcontracting variance"),
-    };
-
     private static JournalPostingLine Line(Guid account, decimal debit, decimal credit, string description) =>
         new() { AccountId = account, DebitAmount = debit, CreditAmount = credit, Description = description };
 
-    private Task<Guid> InventoryAsync(CancellationToken cancellationToken) => accounts.InventoryAsync(cancellationToken);
+    private Task<Guid> AbsorbedAccountAsync(string entryType, string name, CancellationToken cancellationToken)
+    {
+        if (string.Equals(entryType, LedgerContract.MachineTime, StringComparison.Ordinal))
+        {
+            return accounts.ByCodeAsync("5830", name, LedgerAccountTypes.Expense, NormalBalances.Credit, cancellationToken);
+        }
+
+        var role = string.Equals(entryType, LedgerContract.LaborTime, StringComparison.Ordinal) ? ManufacturingAccounts.LaborAbsorbed : ManufacturingAccounts.OverheadAbsorbed;
+        return manufacturing.IdAsync(role, cancellationToken);
+    }
 
     private Task<Guid> WipAccountAsync(CancellationToken cancellationToken) =>
-        accounts.ByCodeAsync("1210", "Work in progress (production)", LedgerAccountTypes.Asset, NormalBalances.Debit, cancellationToken);
+        manufacturing.IdAsync(ManufacturingAccounts.Wip, cancellationToken);
 
     private async Task<Guid?> PostAsync(
         ManufacturingProductionOrder order,
@@ -163,7 +167,7 @@ public sealed class ProductionLedger(
         }
 
         var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
-        var raw = await InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var raw = await manufacturing.IdAsync(ManufacturingAccounts.RawMaterial, cancellationToken).ConfigureAwait(false);
         JournalPostingLine[] lines =
         [
             Line(work, value, 0m, $"WIP ({order.OrderNumber})"),
@@ -183,13 +187,13 @@ public sealed class ProductionLedger(
         var lines = new List<JournalPostingLine> { Line(await WipAccountAsync(cancellationToken).ConfigureAwait(false), total, 0m, $"WIP ({order.OrderNumber})") };
         if (confirmation.LaborCost > 0m)
         {
-            var labor = await accounts.ByCodeAsync("5810", "Production labour absorbed", LedgerAccountTypes.Expense, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+            var labor = await manufacturing.IdAsync(ManufacturingAccounts.LaborAbsorbed, cancellationToken).ConfigureAwait(false);
             lines.Add(Line(labor, 0m, confirmation.LaborCost, $"Labour absorbed ({order.OrderNumber})"));
         }
 
         if (confirmation.OverheadCost > 0m)
         {
-            var overhead = await accounts.ByCodeAsync("5820", "Production overhead absorbed", LedgerAccountTypes.Expense, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+            var overhead = await manufacturing.IdAsync(ManufacturingAccounts.OverheadAbsorbed, cancellationToken).ConfigureAwait(false);
             lines.Add(Line(overhead, 0m, confirmation.OverheadCost, $"Overhead absorbed ({order.OrderNumber})"));
         }
 
@@ -203,7 +207,7 @@ public sealed class ProductionLedger(
             return null;
         }
 
-        var goods = await InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var goods = await manufacturing.IdAsync(ManufacturingAccounts.FinishedGoods, cancellationToken).ConfigureAwait(false);
         var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
         JournalPostingLine[] lines =
         [
@@ -215,14 +219,14 @@ public sealed class ProductionLedger(
 
     private async Task<Guid?> PostAbsorptionCoreAsync(ManufacturingProductionOrder order, string entryType, decimal amount, DateOnly date, string description, CancellationToken cancellationToken)
     {
-        var (code, name) = entryType switch
+        var name = entryType switch
         {
-            LedgerContract.LaborTime => ("5810", "Production labour absorbed"),
-            LedgerContract.MachineTime => ("5830", "Production machine time absorbed"),
-            _ => ("5820", "Production overhead absorbed"),
+            LedgerContract.LaborTime => "Production labour absorbed",
+            LedgerContract.MachineTime => "Production machine time absorbed",
+            _ => "Production overhead absorbed",
         };
         var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
-        var absorbed = await accounts.ByCodeAsync(code, name, LedgerAccountTypes.Expense, NormalBalances.Credit, cancellationToken).ConfigureAwait(false);
+        var absorbed = await AbsorbedAccountAsync(entryType, name, cancellationToken).ConfigureAwait(false);
         JournalPostingLine[] lines =
         [
             Line(work, amount, 0m, $"WIP ({order.OrderNumber})"),
@@ -238,7 +242,7 @@ public sealed class ProductionLedger(
             return null;
         }
 
-        var goods = await InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var goods = await manufacturing.IdAsync(ManufacturingAccounts.FinishedGoods, cancellationToken).ConfigureAwait(false);
         var work = await WipAccountAsync(cancellationToken).ConfigureAwait(false);
         JournalPostingLine[] lines =
         [
@@ -254,8 +258,8 @@ public sealed class ProductionLedger(
         var net = 0m;
         foreach (var variance in variances.Where(v => v.Variance != 0m))
         {
-            var (code, name) = VarianceAccount(variance.CostType);
-            var account = await accounts.ByCodeAsync(code, name, LedgerAccountTypes.Expense, NormalBalances.Debit, cancellationToken).ConfigureAwait(false);
+            var element = variance.CostType switch { "material" => "material", "labor" => "labor", "overhead" => "overhead", _ => "subcontract" };
+            var account = await manufacturing.IdAsync(element + "_variance", cancellationToken).ConfigureAwait(false);
             lines.Add(Line(account, Math.Max(0m, variance.Variance), Math.Max(0m, -variance.Variance), $"{variance.CostType} variance ({order.OrderNumber})"));
             net += variance.Variance;
         }

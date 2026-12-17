@@ -12,12 +12,14 @@ namespace FatturaFacile.Application.ProductionMasterData.WorkCenters;
 /// <summary>Deletes a work center and its calendar.</summary>
 /// <param name="centers">The work centers.</param>
 /// <param name="operations">The routing operations.</param>
+/// <param name="machines">The machines.</param>
 /// <param name="shifts">The weekly calendar.</param>
 /// <param name="exceptions">The dated exceptions.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteWorkCenterCommandHandler(
     IRepository<ManufacturingWorkCenter> centers,
     IRepository<ManufacturingOperation> operations,
+    IRepository<ManufacturingMachine> machines,
     IRepository<ManufacturingWorkCenterShift> shifts,
     IRepository<ManufacturingCalendarDay> exceptions,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteWorkCenterCommand, Unit>
@@ -34,6 +36,7 @@ public sealed class DeleteWorkCenterCommandHandler(
         var center = await centers.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw MasterDataErrors.WorkCenterNotFound();
         var id = center.Id;
         if (await centers.AnyAsync(c => c.ParentWorkCenterId == id, cancellationToken).ConfigureAwait(false)
+            || await machines.AnyAsync(m => m.WorkCenterId == id, cancellationToken).ConfigureAwait(false)
             || await operations.AnyAsync(o => o.WorkCenterId == id, cancellationToken).ConfigureAwait(false))
         {
             throw MasterDataErrors.WorkCenterInUse();

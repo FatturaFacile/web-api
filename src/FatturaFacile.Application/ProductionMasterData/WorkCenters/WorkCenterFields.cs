@@ -63,6 +63,9 @@ public abstract record WorkCenterFields
     /// <summary>Gets the cost center.</summary>
     public Optional<Guid?> CostCenterId { get; init; }
 
+    /// <summary>Gets the working calendar.</summary>
+    public Optional<Guid?> WorkingCalendarId { get; init; }
+
     /// <summary>Gets the parent.</summary>
     public Optional<Guid?> ParentWorkCenterId { get; init; }
 

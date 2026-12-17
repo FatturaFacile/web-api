@@ -23,7 +23,16 @@ public sealed class ManufacturingApprovalAccess(IRepository<TenantMembership> me
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
     /// <exception cref="ForbiddenAccessException">The user does not manage manufacturing.</exception>
-    public async Task EnsureAllowedAsync(CancellationToken cancellationToken)
+    public Task EnsureAllowedAsync(CancellationToken cancellationToken) => EnsureAsync(Roles, Grants, cancellationToken);
+
+    /// <summary>Fails unless the user owns or administers the company.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="ForbiddenAccessException">The user is neither owner nor administrator.</exception>
+    public Task EnsureAdministratorAsync(CancellationToken cancellationToken) =>
+        EnsureAsync([TenantRoles.Owner, TenantRoles.Admin], [TenantRoles.Wildcard], cancellationToken);
+
+    private async Task EnsureAsync(string[] roles, string[] grants, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
         {
@@ -32,7 +41,7 @@ public sealed class ManufacturingApprovalAccess(IRepository<TenantMembership> me
 
         var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
         if (!rows.Any(m => !m.IsSuspended
-            && (Roles.Contains(m.Role, StringComparer.Ordinal) || m.Permissions.Any(p => Grants.Contains(p, StringComparer.Ordinal)))))
+            && (roles.Contains(m.Role, StringComparer.Ordinal) || m.Permissions.Any(p => grants.Contains(p, StringComparer.Ordinal)))))
         {
             throw new ForbiddenAccessException();
         }
