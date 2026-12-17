@@ -2710,3 +2710,13 @@ Deviations and unported behaviour:
 - Without an approved budget the currency is the company default; an order in another currency is converted with its own exchange rate, a requisition is not.
 - New tables `budget_spend_rules`, `budget_spend_checks`, `budget_commitments`, `budget_overrides` (`EnsureCreated`, so an existing database must be recreated).
 - An API smoke run was done; the unit and HTTP tests are written but were not run.
+- `quality` part 1 of 6 (slice T1-133, 11 endpoints, module `quality`): non-conformities under `/api/v1/quality/nonconformities`; the route split of the
+  other five parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
+  - `production_order_id`, `inspection_plan_id` and `mfg_non_conformance_id` are refused until manufacturing ports those records.
+  - The detail returns actions and timeline, without root cause analyses and evidence (T1-134, T1-135); closing does not close audit findings (T1-135).
+  - `qms_capa_actions` exists and drives the verification and closure rules, but its routes come with T1-134: until then a major or critical
+    non-conformity cannot be closed through the API.
+  - The report is a plain text PDF. The audit ledger records the domain events, not every created or updated row.
+  - The goods receiving "NCR-" reports and the supplier rating source are not linked to these records.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get the new tables.

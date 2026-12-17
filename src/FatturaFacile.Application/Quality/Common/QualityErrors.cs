@@ -1,0 +1,72 @@
+// <copyright file="QualityErrors.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Exceptions;
+
+namespace FatturaFacile.Application.Quality.Common;
+
+/// <summary>The errors of the quality module.</summary>
+public static class QualityErrors
+{
+    /// <summary>The non-conformity does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException NotFound() => new("quality_nonconformity_not_found", "Non-conformity not found.", parameters: null);
+
+    /// <summary>A closed or cancelled non-conformity cannot change.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException Locked(string status) =>
+        new("quality_nc_locked", "status", $"The non-conformity is {status} and cannot be changed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The operation needs another status.</summary>
+    /// <param name="status">The status.</param>
+    /// <param name="expected">The expected.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException StatusExpected(string status, string expected) =>
+        new("quality_nc_status_expected", "status", $"The non-conformity is {status}: expected {expected}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status, ["expected"] = expected });
+
+    /// <summary>The workflow does not allow the move.</summary>
+    /// <param name="from">The from.</param>
+    /// <param name="to">The to.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TransitionNotAllowed(string from, string to) =>
+        new("quality_nc_transition_not_allowed", "to", $"A non-conformity in {from} cannot move to {to}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = to });
+
+    /// <summary>Verification needs every action implemented.</summary>
+    /// <param name="numbers">The numbers.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ActionsNotImplemented(string numbers) =>
+        new("quality_nc_actions_not_implemented", "to", $"Actions must be completed before verification: {numbers}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["numbers"] = numbers });
+
+    /// <summary>Closing needs every action settled.</summary>
+    /// <param name="numbers">The numbers.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ActionsUnsettled(string numbers) =>
+        new("quality_nc_actions_unsettled", "status", $"Every corrective and preventive action must be verified or cancelled before closing: {numbers}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["numbers"] = numbers });
+
+    /// <summary>A serious non-conformity needs a root cause.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RootCauseRequired() =>
+        new("quality_nc_root_cause_required", "root_cause", "A major or critical non-conformity needs a root cause before it is closed.");
+
+    /// <summary>A serious non-conformity needs a verified corrective action.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException VerifiedActionRequired() =>
+        new("quality_nc_verified_action_required", "status", "A major or critical non-conformity needs at least one verified corrective action before it is closed.");
+
+    /// <summary>There is no containment to complete.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ContainmentMissing() =>
+        new("quality_nc_containment_missing", "containment_action", "Enter the containment type or action before completing it.");
+
+    /// <summary>A manufacturing reference needs the source manufacturing.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException MfgReferenceSource() =>
+        new("quality_nc_mfg_reference_source", "mfg_non_conformance_id", "A manufacturing reference is accepted only for the source manufacturing.");
+
+    /// <summary>The manufacturing non-conformance does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException MfgReferenceNotFound() =>
+        new("quality_nc_mfg_not_found", "mfg_non_conformance_id", "The manufacturing non-conformance does not exist in this company.");
+}

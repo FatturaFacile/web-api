@@ -243,12 +243,12 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-130: `plm 1/3`
 - [ ] T1-131: `plm 2/3`
 - [ ] T1-132: `plm 3/3`
-- [ ] T1-133: `quality 1/6`
-- [ ] T1-134: `quality 2/6`
-- [ ] T1-135: `quality 3/6`
-- [ ] T1-136: `quality 4/6`
-- [ ] T1-137: `quality 5/6`
-- [ ] T1-138: `quality 6/6`
+- [x] T1-133: `quality 1/6` (11 of the 80 routes of the Laravel module `40_Quality` under `/api/v1/quality`, module "quality": `GET|POST nonconformities`, `GET|PUT nonconformities/{id}`, `POST nonconformities/{id}/investigate|close|cancel|transition|complete-containment`, `GET nonconformities/{id}/timeline|report`. New tables `qms_nonconformities`, `qms_nonconformity_events`, `qms_capa_actions` (the last one already read by the closure and verification rules; its routes come with T1-134). See README Known gaps; tests written, not run. Split of the remaining routes, 69 in total (the modules `quality-inspection` and `quality-maintenance` have their own slices): T1-134 (15), T1-135 (15), T1-136 (11), T1-137 (13), T1-138 (15), as listed on their lines)
+- [ ] T1-134: `quality 2/6` (15 routes: `GET|POST nonconformities/{id}/analyses`, `GET|PUT|DELETE analyses/{analysisId}`, `POST analyses/{analysisId}/conclude`, `GET|POST capa-actions`, `GET|PUT capa-actions/{id}`, `POST capa-actions/{id}/start|complete|verify-effectiveness|schedule-verification|cancel`; the entity `QualityCapaAction` exists; add the analyses to the non-conformity detail and report)
+- [ ] T1-135: `quality 3/6` (15 routes: `GET|POST nonconformities/{id}/evidence`, `POST capa-actions/{id}/evidence`, `GET evidence/{evidenceId}/file`, `PUT|DELETE evidence/{evidenceId}`, `GET|POST audits`, `GET|PUT audits/{id}`, `POST audits/{id}/start|complete|cancel`, `PUT audits/{id}/checklist/{itemId}`, `POST audits/{id}/findings`; add the evidence to the detail and report, and close the audit findings when their non-conformity is closed)
+- [ ] T1-136: `quality 4/6` (11 routes: `GET|POST complaints`, `GET|PUT complaints/{id}`, `POST complaints/{id}/investigate|root-cause|raise-nonconformity|link|reply|reject|close`)
+- [ ] T1-137: `quality 5/6` (13 routes: `GET|POST instruments`, `GET|PUT instruments/{id}`, `POST instruments/{id}/retire`, `GET|POST instruments/{id}/calibrations`, `GET calibrations/{id}/impact`, `GET|POST spc/characteristics`, `GET|PUT|DELETE spc/characteristics/{id}`)
+- [ ] T1-138: `quality 6/6` (15 routes: `GET spc/characteristics/{id}/chart`, `GET|POST spc/characteristics/{id}/samples`, `DELETE spc/samples/{id}`, `GET|POST procedures`, `GET|PUT procedures/{id}`, `POST procedures/{id}/submit|approve|reject|revise|obsolete`, `GET kpis`, `GET area10/dashboard`)
 - [ ] T1-139: `quality-inspection 1/3`
 - [ ] T1-140: `quality-inspection 2/3`
 - [ ] T1-141: `quality-inspection 3/3`
