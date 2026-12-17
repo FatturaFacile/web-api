@@ -34,6 +34,11 @@ public sealed class SaveCoProductRuleCommandHandler(IRepository<CoProductAllocat
         {
             await rules.AddAsync(rule, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            // Lists are not tracked.
+            rules.Update(rule);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<CoProductRuleDto>(rule);

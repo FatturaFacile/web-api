@@ -237,12 +237,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
-  `co_product_cost_allocation_rules` (`EnsureCreated`, so an existing database must be recreated). Left for T1-118: order cost ledgers, settlement and reports (11 routes).
+  `co_product_cost_allocation_rules` (`EnsureCreated`, so an existing database must be recreated). Order cost ledgers, settlement and reports are in T1-118.
   Limits and deviations:
   - The manufacturing module is not migrated: the default `IProductionStructureSource` has no items, so on a real host a rollup is empty (it cannot be frozen),
     `item_ids` are refused and no co-product rule can be created. T1-119 and later must implement the source, including the update of the item standard
     costs and the standard-cost-changed event when a version is frozen.
   - Item code and name are stored on each item summary at calculation time; deletes answer 204; the currency of a version defaults to the accounting currency.
+- `manufacturing-costing` part 2 of 2 (slice T1-118, 11 endpoints): `orders`, `orders/{orderId}`, `.../entries`, `.../variances`, `.../ledger`,
+  `.../settlement/preview`, `.../settle` and `reports/variance-analysis|wip-valuation|export`. New tables `production_order_cost_ledgers`,
+  `production_cost_ledger_entries`, `production_cost_variance_breakdowns` (`EnsureCreated`, so an existing database must be recreated).
+  Limits and deviations:
+  - The default `IProductionOrderSource` has no orders, so on a real host every order is 404 and the reports are empty. The manufacturing slices
+    (T1-119 and later) must implement it: order reads, general ledger posting of manual movements, by-product and co-product stock receipts,
+    standard-cost close, FIFO/weighted average revaluation under actual cost, order close and its events.
+  - The automatic postings of material issues, operation confirmations and subcontract receipts into the cost ledger (a listener in Laravel) are
+    not ported; settlement aligns the actual figures with the order.
+  - The ledger stores the order number and item code/name at opening; exports use the built-in PDF writer (plain lines, not a table);
+    the 8% excluded non-production rate and the statutory valuation rules are assumptions to confirm with the controller.
 - `controlling` part 1 of 3 (slice T1-108, 15 endpoints, module `controlling`, write level for the mutating routes): `GET|POST /api/v1/controlling/cost-centers` (`view=tree` with `fiscal_year`, `from_month`, `to_month`),
   `GET|PUT|DELETE cost-centers/{id}`, `GET|POST jobs`, `GET|PUT|DELETE jobs/{id}`, `GET jobs/{id}/pnl`, `GET|POST analytical-ledger`, `GET /api/v1/analytics/financial-kpis` and `POST .../snapshots`. New tables
   `analytical_cost_centers`, `analytical_jobs`, `analytical_ledger_entries`, `bi_financial_snapshots`, `bi_sales_margin_facts` (`EnsureCreated`, so an existing database must be recreated). Left for T1-109 and T1-110:

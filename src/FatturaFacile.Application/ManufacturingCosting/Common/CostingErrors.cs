@@ -20,6 +20,43 @@ public static class CostingErrors
     public static EntityNotFoundException RuleNotFound() =>
         new("costing_rule_not_found", "Allocation rule not found.", parameters: null);
 
+    /// <summary>The production order does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException OrderNotFound() =>
+        new("costing_order_not_found", "Production order not found.", parameters: null);
+
+    /// <summary>A settled ledger takes no more changes.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException LedgerSettled() =>
+        new("costing_ledger_settled", "The cost ledger of the order is already settled.", new Dictionary<string, object?>(StringComparer.Ordinal));
+
+    /// <summary>The order is already settled and closed.</summary>
+    /// <param name="order">The order number.</param>
+    /// <returns>The exception.</returns>
+    public static ConflictException OrderAlreadySettled(string order) =>
+        new("costing_order_already_settled", $"Order {order} is already settled and closed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["order"] = order });
+
+    /// <summary>Postings need a released order.</summary>
+    /// <param name="status">The order status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderNotOpen(string status) =>
+        new(
+            "costing_order_not_open",
+            "request",
+            $"The order is {status}: release it before posting to WIP.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Only a completed order can be settled.</summary>
+    /// <param name="order">The order number.</param>
+    /// <param name="status">The order status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OrderNotCompleted(string order, string status) =>
+        new(
+            "costing_order_not_completed",
+            "request",
+            $"Order {order} must be completed before it is settled (status: {status}).",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["order"] = order, ["status"] = status });
+
     /// <summary>A version that is no longer simulated cannot be changed or deleted.</summary>
     /// <param name="code">The version code.</param>
     /// <returns>The exception.</returns>
