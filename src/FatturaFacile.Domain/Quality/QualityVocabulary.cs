@@ -124,6 +124,27 @@ public static class QualityVocabulary
     /// <summary>The kind of a document evidence.</summary>
     public const string Document = "document";
 
+    /// <summary>A complaint that has just been registered.</summary>
+    public const string Received = "received";
+
+    /// <summary>A complaint answered to the customer.</summary>
+    public const string Replied = "replied";
+
+    /// <summary>A complaint refused as not justified.</summary>
+    public const string Rejected = "rejected";
+
+    /// <summary>The default complaint channel.</summary>
+    public const string EmailChannel = "email";
+
+    /// <summary>The non-conformity source of complaints.</summary>
+    public const string CustomerComplaint = "customer_complaint";
+
+    /// <summary>Gets the complaint channels.</summary>
+    public static IReadOnlyList<string> ComplaintChannels { get; } = [EmailChannel, "phone", "letter", "web", "in_person", "other"];
+
+    /// <summary>Gets the states of a complaint that can still change.</summary>
+    public static IReadOnlyList<string> OpenComplaintStatuses { get; } = [Received, Investigating, Replied];
+
     /// <summary>Gets the audit types.</summary>
     public static IReadOnlyList<string> AuditTypes { get; } = [InternalAudit, "process", "supplier"];
 
@@ -152,7 +173,7 @@ public static class QualityVocabulary
     public static IReadOnlyList<string> MeasureTypes { get; } = ["fmea", "control_plan", "sop", "training", "other"];
 
     /// <summary>Gets the sources.</summary>
-    public static IReadOnlyList<string> Sources { get; } = ["supplier", "customer_complaint", "internal", "audit", Manufacturing];
+    public static IReadOnlyList<string> Sources { get; } = ["supplier", CustomerComplaint, "internal", "audit", Manufacturing];
 
     /// <summary>Gets the severities.</summary>
     public static IReadOnlyList<string> Severities { get; } = [Minor, Major, Critical];
