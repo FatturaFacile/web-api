@@ -4,8 +4,10 @@
 
 using FatturaFacile.Application.HumanResources.Common;
 using FatturaFacile.Application.HumanResources.Contracts;
+using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
+using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,6 +30,8 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<LifecycleValidation>();
         _ = services.AddScoped<ContractReferences>();
         _ = services.AddScoped<ContractAccess>();
+        _ = services.AddScoped<MasterDataAccess>();
+        _ = services.AddScoped<DocumentAccess>();
         return services;
     }
 }

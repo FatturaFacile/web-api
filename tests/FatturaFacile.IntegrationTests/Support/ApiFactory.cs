@@ -67,6 +67,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["RateLimiting:PermitsPerMinute"] = "100000",
             ["RateLimiting:AuthPermitsPerMinute"] = "100000",
             ["RateLimiting:RfqPortalPermitsPerMinute"] = "100000",
+            ["HrDocumentStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-hr-documents", Guid.NewGuid().ToString("N")),
             ["RfqStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-rfq", Guid.NewGuid().ToString("N")),
             ["SafetySheetStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-safety-sheets", Guid.NewGuid().ToString("N")),
             ["SdiStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-sdi", Guid.NewGuid().ToString("N")),
