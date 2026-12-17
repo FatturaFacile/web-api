@@ -8,6 +8,7 @@ using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Resources;
 using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
+using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Application.ProjectManagement.Wbs;
 using FatturaFacile.Domain.ProjectManagement;
 
@@ -24,6 +25,9 @@ public sealed class ProjectManagementMappingProfile : Profile
             .ForMember(d => d.Phases, o => o.Ignore())
             .ForMember(d => d.Milestones, o => o.Ignore());
         _ = CreateMap<PrjPhase, ProjectPhaseDto>();
+        _ = CreateMap<PrjTimesheetPeriod, TimesheetPeriodDto>()
+            .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.EmployeeUserId))
+            .ForMember(d => d.IsEditable, o => o.MapFrom(s => s.Status == PrjTimesheetVocabulary.Draft || s.Status == PrjTimesheetVocabulary.Rejected));
         _ = CreateMap<PrjMilestone, ProjectMilestoneDto>();
         _ = CreateMap<PrjTask, TaskDto>()
             .ForMember(d => d.Assignments, o => o.Ignore())

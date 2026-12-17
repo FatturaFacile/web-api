@@ -3041,3 +3041,16 @@ Not ported:
   - `failure_mode` is limited to 60 characters (Laravel 255), `description`, `symptom` and notes to 5000.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new table and columns.
+
+- `projects` part 5 of 10 (slice T1-155, 15 endpoints under `/api/v1/projects/timesheets`): pickers, weekly grid (read, save, copy previous week),
+  submission, line manager and project manager approvals, rejection, lock, attendance reconciliation, billing queue and approval inbox. A week approved
+  on both levels books the labour cost of every entry. Gaps and differences against Laravel:
+  - No service desk tickets yet: a row naming `ticket_id` is refused and the pickers list none.
+  - Expense reports arrive with T1-157: the approval inbox and the billing queue hold hours only.
+  - Rate cards are read (table `prj_rate_cards`) but have no routes until T1-156 and T1-157; until then rates come from human resources and project resources.
+  - No approval workflow routing, domain events or discrepancy notification to human resources.
+  - The time clock is not on the server model yet (T1-171 to T1-173): `IAttendanceHoursSource` reports no attendance, so every logged day is
+    `MissingAttendance` and submitting needs `acknowledge_discrepancy`. The working time regime and public holidays follow the company country
+    (no canton per person).
+  - Concurrent decisions on the same week are not locked.
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the three new tables.

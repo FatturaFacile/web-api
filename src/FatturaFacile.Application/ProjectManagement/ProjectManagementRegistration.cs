@@ -9,6 +9,7 @@ using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
 using FatturaFacile.Application.ProjectManagement.Templates;
+using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Application.ProjectManagement.Wbs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +38,14 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<CostEntryReader>();
         _ = services.AddScoped<BudgetBook>();
         _ = services.AddScoped<ChangeOrderApplication>();
+        _ = services.AddScoped<TimesheetStaff>();
+        _ = services.AddScoped<TimesheetAccess>();
+        _ = services.AddScoped<TimesheetRates>();
+        _ = services.AddScoped<IAttendanceHoursSource, NoAttendanceHoursSource>();
+        _ = services.AddScoped<AttendanceReconciliation>();
+        _ = services.AddScoped<WeeklyTimesheets>();
+        _ = services.AddScoped<TimesheetDecisions>();
+        _ = services.AddScoped<MatrixReader>();
         return services;
     }
 }

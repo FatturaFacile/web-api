@@ -20,6 +20,7 @@ namespace FatturaFacile.Application.ProjectManagement.Common;
 public sealed class PrjAccess(IRepository<TenantMembership> memberships, ICurrentUserService currentUser, ITenantProvider tenants)
 {
     private static readonly string[] ManagerRoles = [TenantRoles.Owner, TenantRoles.Admin, "project_manager"];
+    private static readonly string[] SelfApprovalRoles = [TenantRoles.Owner, TenantRoles.Admin];
 
     /// <summary>Refuses a caller who is not a manager of the company.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -43,7 +44,17 @@ public sealed class PrjAccess(IRepository<TenantMembership> memberships, ICurren
         return ManageAsync(project, cancellationToken);
     }
 
-    private async Task<bool> IsManagerAsync(CancellationToken cancellationToken)
+    /// <summary>Tells whether the caller may also approve their own work.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether the caller owns or administers the company.</returns>
+    public Task<bool> CanApproveOwnWorkAsync(CancellationToken cancellationToken) => HasRoleAsync(SelfApprovalRoles, cancellationToken);
+
+    /// <summary>Tells whether the caller manages projects.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether the caller is a manager.</returns>
+    public Task<bool> IsManagerAsync(CancellationToken cancellationToken) => HasRoleAsync(ManagerRoles, cancellationToken);
+
+    private async Task<bool> HasRoleAsync(string[] roles, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
         {
@@ -51,7 +62,7 @@ public sealed class PrjAccess(IRepository<TenantMembership> memberships, ICurren
         }
 
         var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
-        return rows.Any(m => !m.IsSuspended && ManagerRoles.Contains(m.Role, StringComparer.Ordinal));
+        return rows.Any(m => !m.IsSuspended && roles.Contains(m.Role, StringComparer.Ordinal));
     }
 
     private async Task ManageAsync(PrjProject project, CancellationToken cancellationToken)
