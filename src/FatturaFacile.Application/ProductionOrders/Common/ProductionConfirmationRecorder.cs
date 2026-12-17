@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Manufacturing;
 using FatturaFacile.Domain.Repositories;
@@ -14,14 +15,17 @@ namespace FatturaFacile.Application.ProductionOrders.Common;
 /// <param name="confirmations">The confirmations.</param>
 /// <param name="consumer">The consumer.</param>
 /// <param name="ledger">The ledger.</param>
+/// <param name="inspections">The production inspections.</param>
 /// <param name="currentUser">The currentUser.</param>
 /// <param name="clock">The clock.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class ProductionConfirmationRecorder(
     ProductionOrderStore store,
     IRepository<ProductionOrderOperation> operations,
     IRepository<ProductionOperationConfirmation> confirmations,
     ProductionMaterialConsumer consumer,
     ProductionLedger ledger,
+    ProductionInspections inspections,
     ICurrentUserService currentUser,
     IDateTimeProvider clock)
 {
@@ -82,6 +86,7 @@ public sealed class ProductionConfirmationRecorder(
             await consumer.BackflushAsync(order, processed, l => l.OperationSequence == operation.Sequence, confirmation.PostingDate, cancellationToken).ConfigureAwait(false);
         }
 
+        await inspections.OnOperationAsync(order, operation.Id, confirmation.GoodQuantity, cancellationToken).ConfigureAwait(false);
         return confirmation;
     }
 

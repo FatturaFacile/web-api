@@ -26,6 +26,7 @@ public static class ProductionOrderRegistration
         _ = services.AddScoped<ProductionLedger>();
         _ = services.AddScoped<ProductionMaterialConsumer>();
         _ = services.AddScoped<ProductionConfirmationRecorder>();
+        _ = services.AddScoped<ProductionInspections>();
         _ = services.AddScoped<ProductionReleaser>();
         _ = services.AddScoped<ProductionCapacityGuard>();
         _ = services.AddScoped<ProductionReservations>();

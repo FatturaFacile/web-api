@@ -35,6 +35,7 @@ using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
 using FatturaFacile.Application.Inventory;
+using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.Ledger;
@@ -64,6 +65,7 @@ using FatturaFacile.Application.ProductionPlanning;
 using FatturaFacile.Application.ProjectManagement;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Quality;
+using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.QualityMaintenance;
 using FatturaFacile.Application.Quoting;
 using FatturaFacile.Application.Rebates;
@@ -83,6 +85,7 @@ using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Application.Treasury;
 using FatturaFacile.Application.Wms;
 using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application;
@@ -278,6 +281,7 @@ public static class ApplicationLayerRegistration
             _ = cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(RequestValidationBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(IdempotencyBehavior<,>));
+            _ = cfg.AddBehavior<IPipelineBehavior<ShipPickListCommand, ShipPickListResultDto>, PreShipmentReleaseBehavior>();
             _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
         });
 

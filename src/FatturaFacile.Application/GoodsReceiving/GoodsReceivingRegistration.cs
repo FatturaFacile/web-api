@@ -26,6 +26,7 @@ public static class GoodsReceivingRegistration
         _ = services.AddScoped<GoodsReceivingAccess>();
         _ = services.AddScoped<ToleranceResolver>();
         _ = services.AddScoped<QualityGate>();
+        _ = services.AddScoped<InboundInspections>();
         _ = services.AddScoped<TrackingValidator>();
         _ = services.AddScoped<OrderLineItemIndex>();
         _ = services.AddScoped<WarehouseLocations>();

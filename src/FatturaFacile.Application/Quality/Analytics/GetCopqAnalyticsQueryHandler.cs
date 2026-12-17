@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Domain.Quality;
+using FatturaFacile.Domain.QualityMaintenance;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -12,11 +13,11 @@ namespace FatturaFacile.Application.Quality.Analytics;
 /// <summary>Handles <see cref="GetCopqAnalyticsQuery"/>.</summary>
 /// <param name="records">The non-conformities.</param>
 /// <param name="inspections">The inspections.</param>
-/// <param name="analyses">The root cause analyses.</param>
+/// <param name="investigationReports">The 8D reports.</param>
 public sealed class GetCopqAnalyticsQueryHandler(
     IRepository<QualityNonconformity> records,
     IRepository<QualityInspection> inspections,
-    IRepository<QualityRootCauseAnalysis> analyses) : IRequestHandler<GetCopqAnalyticsQuery, CopqAnalyticsDto>
+    IRepository<QmcEightDReport> investigationReports) : IRequestHandler<GetCopqAnalyticsQuery, CopqAnalyticsDto>
 {
     private const int Top = 10;
 
@@ -58,7 +59,8 @@ public sealed class GetCopqAnalyticsQueryHandler(
         var completed = (await inspections.ListAsync(i => i.Status == QualityInspectionVocabulary.Completed, cancellationToken).ConfigureAwait(false))
             .Where(i => Within(Day(i.CompletedAt), from, to) && Matches(productId, i.ProductId))
             .ToList();
-        var investigations = await analyses.CountAsync(a => a.Method == QualityVocabulary.EightD && a.Status == QualityVocabulary.Draft, cancellationToken).ConfigureAwait(false);
+        var active = QmcVocabulary.ActiveEightDStatuses;
+        var investigations = await investigationReports.CountAsync(a => active.Contains(a.Status), cancellationToken).ConfigureAwait(false);
         var passed = completed.Count(i => string.Equals(i.Result, QualityInspectionVocabulary.Pass, StringComparison.Ordinal));
 
         var kpis = new CopqKpisDto(
