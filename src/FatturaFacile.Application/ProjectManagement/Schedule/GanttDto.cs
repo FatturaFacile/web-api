@@ -4,11 +4,25 @@
 
 using FatturaFacile.Application.ProjectManagement.Projects;
 
+using FatturaFacile.Application.ProjectManagement.Wbs;
+
 namespace FatturaFacile.Application.ProjectManagement.Schedule;
 
 /// <summary>The Gantt chart of a project.</summary>
 public sealed record GanttDto
 {
+    /// <summary>Gets the WBS nodes, depth first.</summary>
+    public IReadOnlyList<GanttNodeDto> Nodes { get; init; } = [];
+
+    /// <summary>Gets the links between WBS nodes.</summary>
+    public IReadOnlyList<WbsDependencyDto> Dependencies { get; init; } = [];
+
+    /// <summary>Gets the critical path of the WBS.</summary>
+    public WbsCpmDto? Cpm { get; init; }
+
+    /// <summary>Gets the requested baseline comparison.</summary>
+    public GanttBaselineDto? Baseline { get; init; }
+
     /// <summary>Gets the project.</summary>
     public Guid ProjectId { get; init; }
 

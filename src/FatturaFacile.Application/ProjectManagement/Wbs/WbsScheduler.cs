@@ -2,8 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
-using System.Text.Json;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.Projects;
 using FatturaFacile.Domain.Entities;
@@ -52,8 +50,7 @@ public static class WbsScheduler
 
     private static void Schedule(PrjProject project, IReadOnlyList<PrjWbsNode> nodes, IReadOnlyList<PrjWbsDependency> links)
     {
-        var holidays = project.NonWorkingDates is null ? [] : JsonSerializer.Deserialize<string[]>(project.NonWorkingDates) ?? [];
-        var calendar = new WorkingDays(project.WorkingDaysMask, holidays.Select(d => DateOnly.TryParse(d, CultureInfo.InvariantCulture, out var date) ? date : default));
+        var calendar = WorkingDays.For(project);
         var parents = nodes.Where(n => n.ParentNodeId.HasValue).Select(n => n.ParentNodeId!.Value).ToHashSet();
         var start = calendar.SnapForward(project.PlannedStartDate);
         var earliest = nodes.Where(n => !parents.Contains(n.Id) && n.StartDate < start).Min(n => n.StartDate);

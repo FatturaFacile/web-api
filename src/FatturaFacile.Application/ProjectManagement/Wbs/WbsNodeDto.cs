@@ -5,7 +5,7 @@
 namespace FatturaFacile.Application.ProjectManagement.Wbs;
 
 /// <summary>A node of the multilevel WBS with its computed schedule.</summary>
-public sealed record WbsNodeDto
+public record WbsNodeDto
 {
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }

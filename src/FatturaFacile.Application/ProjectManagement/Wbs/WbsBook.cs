@@ -41,6 +41,20 @@ public sealed class WbsBook(
         return new WbsTree(project, [.. found.OrderBy(n => n.SortOrder).ThenBy(n => n.WbsCode, StringComparer.Ordinal)], links);
     }
 
+    /// <summary>Recomputes codes, schedule and roll-up of the loaded tree and marks the nodes as changed.</summary>
+    /// <param name="tree">The tree.</param>
+    /// <param name="links">The links that remain.</param>
+    /// <returns>The number of leaves whose start moved.</returns>
+    public int Reschedule(WbsTree tree, IReadOnlyList<PrjWbsDependency> links)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        var all = tree.Nodes.ToList();
+        var leaves = WbsOutline.Leaves(all).Select(n => (Node: n, Start: n.StartDate)).ToList();
+        WbsScheduler.Refresh(tree.Project, all, links);
+        all.ForEach(nodes.Update);
+        return leaves.Count(x => x.Node.StartDate != x.Start);
+    }
+
     /// <summary>Refuses a responsible person who is not a member of the company.</summary>
     /// <param name="fields">The fields.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

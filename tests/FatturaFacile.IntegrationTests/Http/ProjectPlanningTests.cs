@@ -150,6 +150,7 @@ public sealed class ProjectPlanningTests(ApiFactory factory) : IClassFixture<Api
         name = "Project " + number,
         project_type = "consulting",
         billing_method = "fixed_price",
+        contract_value = 1000,
         planned_start_date = "2026-01-01",
         planned_end_date = "2026-12-31",
         project_manager_user_id = world.Owner,

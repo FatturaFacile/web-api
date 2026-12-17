@@ -7,6 +7,7 @@ using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
+using FatturaFacile.Application.ProjectManagement.Templates;
 using FatturaFacile.Application.ProjectManagement.Wbs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,6 +30,8 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<MilestoneBook>();
         _ = services.AddScoped<TaskNetwork>();
         _ = services.AddScoped<WbsBook>();
+        _ = services.AddScoped<ProjectFactory>();
+        _ = services.AddScoped<TemplateInstantiator>();
         return services;
     }
 }

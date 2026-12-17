@@ -8,4 +8,5 @@ namespace FatturaFacile.Application.ProjectManagement.Schedule;
 
 /// <summary>Builds the Gantt chart of a project.</summary>
 /// <param name="ProjectId">The project.</param>
-public sealed record GetGanttQuery(Guid ProjectId) : IRequest<GanttDto>;
+/// <param name="BaselineId">The WBS baseline to compare with.</param>
+public sealed record GetGanttQuery(Guid ProjectId, Guid? BaselineId = null) : IRequest<GanttDto>;
