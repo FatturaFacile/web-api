@@ -1,7 +1,10 @@
 name: Enterprise ERP CI Pipeline
 
 # Linter (dotnet format + the analyzer suite as errors), build and tests with the coverage gate.
-# The coverage threshold (90% line and branch) is enforced by coverlet.msbuild (tests/Directory.Build.props).
+# The unit tests are gated by coverlet.msbuild (90% line and branch, tests/Directory.Build.props). The integration tests
+# start one WebApplicationFactory host per test class (hundreds, ~30 MB retained each): they run sharded over parallel
+# jobs, each shard collects coverage without a threshold, and the final job merges the shards and applies the same 90%
+# line and branch gate. The final job keeps the historical name of the single job.
 on:
   # First link of the main chain: CI -> Qodana + deploy (workflow_run)
   push:
@@ -23,10 +26,11 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   # FatturaFacile.Infrastructure.Desktop targets Windows: allow restore and build of the whole solution on Linux runners
   EnableWindowsTargeting: true
+  COVERAGE_THRESHOLD: 90
 
 jobs:
-  build-and-test:
-    name: Build, Format & Test (Coverlet >= 90%)
+  build:
+    name: Format & Build
     runs-on: ubuntu-24.04
 
     steps:
@@ -62,15 +66,181 @@ jobs:
       - name: Build (TreatWarningsAsErrors)
         run: dotnet build FatturaFacile.Api.slnx --no-restore -c Release
 
+  unit-tests:
+    name: Unit tests (Coverlet >= 90%)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet Packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # The analyzers are enforced by the build job: skip them here
+      - name: Build
+        run: dotnet build tests/FatturaFacile.UnitTests -c Release -p:RunAnalyzers=false
+
       # Coverage is collected and gated by coverlet.msbuild: the step fails below the threshold
       - name: Run Tests with Coverage Gate
-        run: dotnet test FatturaFacile.Api.slnx --no-build -c Release --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload Test & Coverage Results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-unit
+          path: tests/FatturaFacile.UnitTests/TestResults/
+          retention-days: 30
+
+  integration-tests:
+    name: Integration tests (shard ${{ matrix.shard }}/6)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1, 2, 3, 4, 5, 6 ]
+    env:
+      SHARD_COUNT: 6
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet Packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # The analyzers are enforced by the build job: skip them here
+      - name: Build
+        run: dotnet build tests/FatturaFacile.IntegrationTests -c Release -p:RunAnalyzers=false
+
+      # Every shard lists all the test classes, sorts them and keeps those whose index modulo SHARD_COUNT is its own: the
+      # split is deterministic and cannot miss a class. The class and test counts are recorded for the final check.
+      - name: Select the test classes of this shard
+        run: |
+          set -euo pipefail
+          mkdir -p shard
+          dotnet test tests/FatturaFacile.IntegrationTests --no-build -c Release -p:CollectCoverage=false --list-tests \
+            | sed -n 's/^ \{4\}\(FatturaFacile\..*\)$/\1/p' | sed -E 's/\(.*$//' > shard/all-tests.txt
+          sed -E 's/\.[^.]+$//' shard/all-tests.txt | sort -u > shard/all-classes.txt
+          awk -v n="$SHARD_COUNT" -v s="${{ matrix.shard }}" '(NR - 1) % n == s - 1' shard/all-classes.txt > shard/classes.txt
+          test -s shard/classes.txt
+          sed 's/^/FullyQualifiedName~/; s/$/./' shard/classes.txt | paste -sd'|' > shard/filter.txt
+          awk 'NR == FNR { c[$0]; next } { k = $0; sub(/\.[^.]+$/, "", k); if (k in c) n++ } END { print n + 0 }' \
+            shard/classes.txt shard/all-tests.txt > shard/expected-tests.txt
+          {
+            echo "total_classes=$(wc -l < shard/all-classes.txt)"
+            echo "total_tests=$(wc -l < shard/all-tests.txt)"
+            echo "shard_classes=$(wc -l < shard/classes.txt)"
+            echo "shard_tests=$(cat shard/expected-tests.txt)"
+          } | tee shard/counts.env
+
+      # Threshold=0: the 90% gate is applied to the merged coverage of all the shards by the final job
+      - name: Run Tests of this shard
+        run: |
+          dotnet test tests/FatturaFacile.IntegrationTests --no-build -c Release -p:Threshold=0 \
+            --filter "$(cat shard/filter.txt)" --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload Test & Coverage Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-integration-${{ matrix.shard }}
           path: |
-            tests/**/TestResults/
+            tests/FatturaFacile.IntegrationTests/TestResults/
+            shard/counts.env
+            shard/classes.txt
+          retention-days: 30
+
+  # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
+  # gate and checks that the shards together ran every test exactly once.
+  tests-gate:
+    name: Build, Format & Test (Coverlet >= 90%)
+    runs-on: ubuntu-24.04
+    needs: [ build, unit-tests, integration-tests ]
+    if: always()
+
+    steps:
+      - name: Require the previous jobs to succeed
+        env:
+          RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }}
+        run: |
+          echo "build / unit-tests / integration-tests: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then echo "::error::A previous job did not succeed"; exit 1; fi
+          done
+
+      - name: Download the shard results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-integration-*
+          path: shards
+
+      - name: Check that the shards ran every test exactly once
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          expected=0; classes=0; total_tests=""; total_classes=""
+          n_shards=0
+          for f in shards/*/shard/counts.env; do
+            # shellcheck source=/dev/null
+            source "$f"
+            expected=$((expected + shard_tests)); classes=$((classes + shard_classes)); n_shards=$((n_shards + 1))
+          done
+          [ "$n_shards" -eq 6 ] || { echo "::error::Expected 6 shard results, found $n_shards"; exit 1; }
+          echo "classes in shards: $classes / $total_classes; tests expected in shards: $expected / $total_tests"
+          [ "$classes" -eq "$total_classes" ] || { echo "::error::The shards do not cover every test class"; exit 1; }
+          [ "$expected" -eq "$total_tests" ] || { echo "::error::The shards do not cover every test"; exit 1; }
+          executed=0
+          for t in shards/*/tests/FatturaFacile.IntegrationTests/TestResults/test-results.trx; do
+            n=$(grep -o '<Counters [^>]*' "$t" | sed -n 's/.*executed="\([0-9]*\)".*/\1/p')
+            executed=$((executed + n))
+          done
+          echo "tests executed by the shards: $executed"
+          [ "$executed" -eq "$total_tests" ] || { echo "::error::Executed tests ($executed) differ from the discovered ones ($total_tests)"; exit 1; }
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install ReportGenerator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.3
+
+      - name: Merge the coverage of the shards and apply the gate
+        run: |
+          set -euo pipefail
+          reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
+            "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
+          cat coverage-merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          line=$(sed -n 's/.*"linecoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
+          branch=$(sed -n 's/.*"branchcoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
+          echo "merged integration coverage: line ${line}%, branch ${branch}% (threshold ${COVERAGE_THRESHOLD}%)"
+          awk -v l="$line" -v b="$branch" -v t="$COVERAGE_THRESHOLD" 'BEGIN { exit !(l >= t && b >= t) }' \
+            || { echo "::error::Merged coverage is below ${COVERAGE_THRESHOLD}%"; exit 1; }
+
+      - name: Upload merged coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: coverage-merged/
           retention-days: 30

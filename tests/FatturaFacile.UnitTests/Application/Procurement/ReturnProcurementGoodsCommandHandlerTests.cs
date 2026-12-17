@@ -1,4 +1,4 @@
-﻿// <copyright file="ReturnProcurementGoodsCommandHandlerTests.cs" company="Fattura Facile">
+// <copyright file="ReturnProcurementGoodsCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

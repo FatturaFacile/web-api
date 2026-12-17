@@ -39,11 +39,11 @@ public sealed class ListBomsQueryHandler(IRepository<BillOfMaterials> boms, IRep
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-        #pragma warning disable CA1304, CA1311, CA1862, MA0011 // Translated to LOWER in SQL.
+#pragma warning disable CA1304, CA1311, CA1862, MA0011 // Translated to LOWER in SQL.
             var term = request.Search.Trim().ToLowerInvariant();
             var matching = items.Query().Where(i => i.ItemCode.ToLower().Contains(term) || i.Name.ToLower().Contains(term)).Select(i => i.Id);
             selection = selection.Where(b => b.BomNumber.ToLower().Contains(term) || b.Name.ToLower().Contains(term) || matching.Contains(b.ItemId));
-        #pragma warning restore CA1304, CA1311, CA1862, MA0011
+#pragma warning restore CA1304, CA1311, CA1862, MA0011
         }
 
         var ordered = selection.OrderBy(b => b.BomNumber).ThenByDescending(b => b.Version);

@@ -1,4 +1,4 @@
-﻿// <copyright file="ContractTemplateHandlerTests.cs" company="Fattura Facile">
+// <copyright file="ContractTemplateHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

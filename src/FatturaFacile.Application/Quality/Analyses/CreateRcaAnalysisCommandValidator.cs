@@ -15,11 +15,11 @@ public sealed class CreateRcaAnalysisCommandValidator : AbstractValidator<Create
     /// <summary>Initializes a new instance of the <see cref="CreateRcaAnalysisCommandValidator"/> class.</summary>
     public CreateRcaAnalysisCommandValidator()
     {
-            this.Check((command, failures) =>
-            {
-                ContractRules.OneOf(failures, "method", command.Method, Presence.Required, QualityVocabulary.RcaMethods);
-                RcaAnalysisRules.Check(failures, command, creating: true);
-                RcaContentValidation.Check(failures, command.Method.Value ?? string.Empty, command.Content.Value);
-            });
+        this.Check((command, failures) =>
+        {
+            ContractRules.OneOf(failures, "method", command.Method, Presence.Required, QualityVocabulary.RcaMethods);
+            RcaAnalysisRules.Check(failures, command, creating: true);
+            RcaContentValidation.Check(failures, command.Method.Value ?? string.Empty, command.Content.Value);
+        });
     }
 }

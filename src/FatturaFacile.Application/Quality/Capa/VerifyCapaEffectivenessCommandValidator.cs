@@ -15,10 +15,10 @@ public sealed class VerifyCapaEffectivenessCommandValidator : AbstractValidator<
     /// <summary>Initializes a new instance of the <see cref="VerifyCapaEffectivenessCommandValidator"/> class.</summary>
     public VerifyCapaEffectivenessCommandValidator()
     {
-            this.Check((command, failures) =>
-            {
-                ContractRules.OneOf(failures, "result", command.Result, Presence.Required, QualityVocabulary.EffectivenessResults);
-                ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, 4000);
-            });
+        this.Check((command, failures) =>
+        {
+            ContractRules.OneOf(failures, "result", command.Result, Presence.Required, QualityVocabulary.EffectivenessResults);
+            ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, 4000);
+        });
     }
 }

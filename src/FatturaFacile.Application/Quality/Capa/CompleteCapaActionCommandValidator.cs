@@ -14,6 +14,6 @@ public sealed class CompleteCapaActionCommandValidator : AbstractValidator<Compl
     /// <summary>Initializes a new instance of the <see cref="CompleteCapaActionCommandValidator"/> class.</summary>
     public CompleteCapaActionCommandValidator()
     {
-            this.Check((command, failures) => ContractRules.Text(failures, "implementation_notes", command.ImplementationNotes, Presence.Optional, 4000));
+        this.Check((command, failures) => ContractRules.Text(failures, "implementation_notes", command.ImplementationNotes, Presence.Optional, 4000));
     }
 }
