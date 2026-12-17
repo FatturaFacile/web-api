@@ -93,4 +93,7 @@ public sealed record NcrDto
 
     /// <summary>Gets the time of closure.</summary>
     public DateTime? ClosedAt { get; init; }
+
+    /// <summary>Gets the 8D investigations of the NCR; only the detail lists them.</summary>
+    public IReadOnlyList<NcrEightDDto>? EightD { get; init; }
 }

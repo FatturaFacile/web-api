@@ -8,6 +8,7 @@ using FatturaFacile.Application.Quality.Capa;
 using FatturaFacile.Application.Quality.Certificates;
 using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.ControlPlans;
+using FatturaFacile.Application.Quality.EightD;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.Quality.Instruments;
@@ -56,6 +57,10 @@ public static class QualityRegistration
         _ = services.AddScoped<NcrHolds>();
         _ = services.AddScoped<NcrDocuments>();
         _ = services.AddScoped<CertificateRenderer>();
+        _ = services.AddScoped<InspectionOpener>();
+        _ = services.AddScoped<AutomaticInspections>();
+        _ = services.AddScoped<QualityEightDBook>();
+        _ = services.AddScoped<QualityEightDContentRules>();
         return services;
     }
 }

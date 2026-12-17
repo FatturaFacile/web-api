@@ -15,12 +15,14 @@ namespace FatturaFacile.Application.ProductionOrders;
 /// <param name="reservations">The reservations.</param>
 /// <param name="subcontracts">The subcontract orders.</param>
 /// <param name="reader">The reader.</param>
+/// <param name="inspections">The production inspections.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class CompleteProductionOrderCommandHandler(
     ProductionOrderStore store,
     ProductionReservations reservations,
     IRepository<ManufacturingSubcontractOrder> subcontracts,
     ProductionOrderReader reader,
+    ProductionInspections inspections,
     IUnitOfWork unitOfWork) : IRequestHandler<CompleteProductionOrderCommand, ProductionOrderDto>
 {
     /// <inheritdoc/>
@@ -44,6 +46,7 @@ public sealed class CompleteProductionOrderCommandHandler(
         store.Transition(order, ManufacturingProductionOrder.Completed);
         await reservations.ReleaseAllAsync(order.Id, cancellationToken).ConfigureAwait(false);
         store.Save(order);
+        await inspections.OnCompletionAsync(order, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.DescribeAsync(order, cancellationToken).ConfigureAwait(false);
     }

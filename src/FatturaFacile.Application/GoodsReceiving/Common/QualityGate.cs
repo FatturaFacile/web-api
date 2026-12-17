@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Domain.GoodsReceiving;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.GoodsReceiving.Common;
@@ -14,7 +16,8 @@ namespace FatturaFacile.Application.GoodsReceiving.Common;
 /// mandatory control plans of the quality module are not ported yet). One instance reads the protocols of the tenant once.
 /// </summary>
 /// <param name="rules">The quality-control protocols.</param>
-public sealed class QualityGate(IRepository<GoodsReceivingQcRule> rules)
+/// <param name="inspections">The control plans that apply.</param>
+public sealed class QualityGate(IRepository<GoodsReceivingQcRule> rules, InspectionOpener inspections)
 {
     private IReadOnlyList<GoodsReceivingQcRule>? _rules;
 
@@ -51,6 +54,13 @@ public sealed class QualityGate(IRepository<GoodsReceivingQcRule> rules)
             }
         }
 
-        return false;
+        // Without a rule, a mandatory inbound control plan of the product asks for the inspection.
+        if (item.ProductId is not { } productId)
+        {
+            return false;
+        }
+
+        var plans = await inspections.ApplicableAsync(QualityInspectionVocabulary.InboundGoodsReceipt, productId, cancellationToken).ConfigureAwait(false);
+        return plans.Any(p => p.IsMandatory);
     }
 }

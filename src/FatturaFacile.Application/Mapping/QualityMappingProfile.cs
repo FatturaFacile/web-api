@@ -38,6 +38,7 @@ public sealed class QualityMappingProfile : Profile
             .ForMember(d => d.HasAttachment, o => o.MapFrom(s => s.AttachmentPath != null));
         _ = CreateMap<QualityCertificate, CertificateDto>();
         _ = CreateMap<QualityNonconformity, NcrDto>()
+            .ForMember(d => d.EightD, o => o.Ignore())
             .ForMember(d => d.SourceType, o => o.MapFrom(s => NcrVocabulary.SourceTypeOf(s.Source)))
             .ForMember(d => d.Status, o => o.MapFrom(s => NcrVocabulary.StatusOf(s.Status, s.Disposition)))
             .ForMember(d => d.LotId, o => o.MapFrom(s => s.StockLotId))

@@ -112,7 +112,7 @@ public static class InspectionErrors
 
     /// <summary>A critical NCR needs a concluded 8D analysis before it is closed.</summary>
     /// <returns>The exception.</returns>
-    public static FieldRuleViolationException CriticalNcrRequiresEightD() => new("quality_critical_ncr_requires_8d", "status", "A critical NCR needs a concluded 8D analysis before it is closed.");
+    public static FieldRuleViolationException CriticalNcrRequiresEightD() => new("quality_critical_ncr_requires_8d", "status", "A critical NCR needs a closed 8D investigation before it is closed.");
 
     /// <summary>Enter the affected quantity of the NCR.</summary>
     /// <returns>The exception.</returns>

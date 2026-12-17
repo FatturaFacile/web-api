@@ -2,12 +2,15 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.GoodsReceiving.Common;
 using FatturaFacile.Application.GoodsReceiving.Receipts;
 using FatturaFacile.Application.Procurement.Fulfilment;
 using FatturaFacile.Domain.GoodsReceiving;
+using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.GoodsReceiving.Posting;
 
@@ -24,6 +27,10 @@ namespace FatturaFacile.Application.GoodsReceiving.Posting;
 /// <param name="purchaseReceipts">The procurement receipts.</param>
 /// <param name="stock">The stock booker.</param>
 /// <param name="context">The caller and the clock.</param>
+/// <param name="inspections">The inbound inspections.</param>
+/// <param name="procurementReceipts">The booked procurement receipts.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class GoodsReceiptPoster(
     GoodsReceiptBook book,
     ReceiptReferences references,
@@ -31,7 +38,10 @@ public sealed class GoodsReceiptPoster(
     ReceiptAssessor assessor,
     PurchaseReceiptBooker purchaseReceipts,
     ReceiptStockBooker stock,
-    FulfilmentContext context)
+    FulfilmentContext context,
+    InboundInspections inspections,
+    IRepository<PurchaseReceipt> procurementReceipts,
+    IUnitOfWork unitOfWork)
 {
     /// <summary>
     /// Posts a draft receipt, or holds it for a buyer when a line is out of tolerance.
@@ -45,6 +55,11 @@ public sealed class GoodsReceiptPoster(
         ArgumentNullException.ThrowIfNull(receipt);
         return PostCoreAsync(receipt, cancellationToken);
     }
+
+    private static IEnumerable<(PurchaseOrderLine Line, decimal Quantity, string? LotCode)> Goods(ReceivedLine entry) =>
+        entry.Tracking.Any(t => t.LotNumber is not null)
+            ? entry.Tracking.Select(t => (entry.OrderLine, t.Quantity, t.LotNumber))
+            : [(entry.OrderLine, entry.Line.ReceivedQuantity - entry.Line.RejectedQuantity, null)];
 
     private async Task PostCoreAsync(GoodsReceivingReceipt receipt, CancellationToken cancellationToken)
     {
@@ -104,6 +119,14 @@ public sealed class GoodsReceiptPoster(
         {
             var place = bookings[entry.Line.Id];
             entry.Line.RecordBooking(JsonSerializer.Serialize(booked.GetValueOrDefault(entry.Line.PurchaseOrderLineId) ?? []), place.Destination, place.Quarantine);
+        }
+
+        // The lots must be stored before the inspections can hold them.
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var group in received.GroupBy(r => receiptOfLine[r.Line.Id]))
+        {
+            var booking = await procurementReceipts.GetByIdAsync(group.Key, cancellationToken).ConfigureAwait(false);
+            await inspections.OpenAsync(order, booking!, [.. group.SelectMany(Goods)], cancellationToken).ConfigureAwait(false);
         }
 
         receipt.MarkPosted(received.Exists(r => r.Line.RequiresQualityControl), user, context.UtcNow, JsonSerializer.Serialize(ids));
