@@ -33,6 +33,7 @@ using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
 using FatturaFacile.Application.Inventory;
@@ -157,6 +158,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
         "FatturaFacile.Application.Pricing",
+        "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.ProjectManagement",
@@ -272,6 +274,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<QualityMaintenanceMappingProfile>();
             cfg.AddProfile<CmmsMappingProfile>();
             cfg.AddProfile<ProjectManagementMappingProfile>();
+            cfg.AddProfile<HumanResourcesMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -361,6 +364,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddQualityMaintenance();
         _ = services.AddCmms();
         _ = services.AddProjectManagement();
+        _ = services.AddHumanResources();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
         _ = services.AddLeaseAccounting();
