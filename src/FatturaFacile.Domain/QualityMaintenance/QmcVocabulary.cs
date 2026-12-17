@@ -58,6 +58,18 @@ public static class QmcVocabulary
     /// <summary>The most serious severity.</summary>
     public const string Critical = "critical";
 
+    /// <summary>Under investigation.</summary>
+    public const string UnderInvestigation = "under_investigation";
+
+    /// <summary>Containment applied.</summary>
+    public const string ContainmentApplied = "containment_applied";
+
+    /// <summary>Open.</summary>
+    public const string Open = "open";
+
+    /// <summary>Cancelled.</summary>
+    public const string Cancelled = "cancelled";
+
     /// <summary>Gets the plan scopes, also the inspection types.</summary>
     public static IReadOnlyList<string> Scopes { get; } = ["incoming", "in_process", "final", "periodic"];
 
@@ -81,4 +93,31 @@ public static class QmcVocabulary
 
     /// <summary>Gets the verdicts of a qualitative characteristic.</summary>
     public static IReadOnlyList<string> Verdicts { get; } = [Pass, Fail];
+
+    /// <summary>Gets what can be done with non-conforming goods.</summary>
+    public static IReadOnlyList<string> Dispositions { get; } = ["quarantine", "rework", "scrap", "use_as_is", "return_to_supplier"];
+
+    /// <summary>Gets the extended statuses of a new non-conformity.</summary>
+    public static IReadOnlyList<string> InitialNcrStatuses { get; } = [Draft, Open];
+
+    /// <summary>Gets the extended statuses that can be set by hand.</summary>
+    public static IReadOnlyList<string> SettableNcrStatuses { get; } = [Draft, Open, UnderInvestigation, ContainmentApplied, "verification"];
+
+    /// <summary>Gets the origins of an 8D report.</summary>
+    public static IReadOnlyList<string> EightDOrigins { get; } = ["ncr", "audit", "compliance", "other"];
+
+    /// <summary>Gets the kinds of an 8D report.</summary>
+    public static IReadOnlyList<string> EightDKinds { get; } = ["corrective", "preventive", "both"];
+
+    /// <summary>Gets the statuses of an 8D report that can be changed.</summary>
+    public static IReadOnlyList<string> ActiveEightDStatuses { get; } = [Open, InProgress];
+
+    /// <summary>Gets the types of an 8D action.</summary>
+    public static IReadOnlyList<string> EightDActionTypes { get; } = ["corrective", "preventive", "containment"];
+
+    /// <summary>Gets the disciplines that carry actions.</summary>
+    public static IReadOnlyList<int> ActionDisciplines { get; } = [3, 5, 6, 7];
+
+    /// <summary>Gets the statuses of an 8D action that can still change.</summary>
+    public static IReadOnlyList<string> PendingActionStatuses { get; } = [Open, InProgress];
 }

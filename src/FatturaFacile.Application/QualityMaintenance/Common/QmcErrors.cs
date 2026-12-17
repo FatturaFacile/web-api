@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.QualityMaintenance.Common;
@@ -86,6 +87,74 @@ public static class QmcErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException InstrumentNotCalibrated(string code, string status) =>
         new("qmc_instrument_not_calibrated", "instrument_id", $"The instrument {code} is {status} and cannot be used.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code, ["status"] = status });
+
+    /// <summary>Not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException EightDNotFound() => new("qmc_eight_d_not_found", "8D report not found.", parameters: null);
+
+    /// <summary>Not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException EightDActionNotFound() => new("qmc_eight_d_action_not_found", "8D action not found.", parameters: null);
+
+    /// <summary>NcrDraftOnlyOpen.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NcrDraftOnlyOpen(string status) =>
+        new("qmc_ncr_draft_only_open", "status", $"Only an open non-conformity can go back to draft: this one is {status}.", StatusValues(status));
+
+    /// <summary>NcrVerificationNeedsCapa.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NcrVerificationNeedsCapa(string status) =>
+        new("qmc_ncr_verification_needs_capa", "status", $"Verification needs CAPA actions: the non-conformity is {status}.", StatusValues(status));
+
+    /// <summary>EightDNotActive.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDNotActive(string status) =>
+        new("qmc_eight_d_not_active", "status", $"The 8D report is {status} and cannot be changed.", StatusValues(status));
+
+    /// <summary>EightDNcrRequired.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDNcrRequired() => new("qmc_eight_d_ncr_required", "ncr_ids", "An 8D report opened from a non-conformity needs at least one.");
+
+    /// <summary>EightDNcrNotFound.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDNcrNotFound() => new("qmc_eight_d_ncr_not_found", "ncr_ids", "A non-conformity does not exist.");
+
+    /// <summary>EightDLastDiscipline.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDLastDiscipline() => new("qmc_eight_d_last_discipline", "discipline", "The report is at the last discipline.");
+
+    /// <summary>EightDActionClosed.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDActionClosed(string status) =>
+        new("qmc_eight_d_action_closed", "status", $"The action is {status} and cannot be changed.", StatusValues(status));
+
+    /// <summary>EightDActionNeedsOwner.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDActionNeedsOwner() => new("qmc_eight_d_action_needs_owner", "assignee_id", "The action needs an assignee or a team leader.");
+
+    /// <summary>The discipline is not reached yet.</summary>
+    /// <param name="discipline">The wanted discipline.</param>
+    /// <param name="current">The current one.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDDisciplineNotReached(int discipline, int current) =>
+        new("qmc_eight_d_discipline_not_reached", "discipline", string.Create(CultureInfo.InvariantCulture, $"Discipline D{discipline} is not reached yet: the report is at D{current}."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["discipline"] = discipline, ["current"] = current });
+
+    /// <summary>The type does not fit the discipline.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="discipline">The discipline.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDActionTypeDiscipline(string type, int discipline) =>
+        new("qmc_eight_d_action_type_discipline", "type", string.Create(CultureInfo.InvariantCulture, $"A {type} action does not fit discipline D{discipline}."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["type"] = type, ["discipline"] = discipline });
+
+    /// <summary>The discipline lacks data.</summary>
+    /// <param name="discipline">The discipline.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EightDDisciplineIncomplete(int discipline) =>
+        new("qmc_eight_d_discipline_incomplete", "discipline", string.Create(CultureInfo.InvariantCulture, $"Complete discipline D{discipline} first."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["discipline"] = discipline });
 
     private static Dictionary<string, object?> StatusValues(string value) => new(StringComparer.Ordinal) { ["status"] = value };
 }

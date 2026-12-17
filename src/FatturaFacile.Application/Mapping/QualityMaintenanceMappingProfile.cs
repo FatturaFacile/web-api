@@ -3,8 +3,11 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
+using FatturaFacile.Application.QualityMaintenance.Ncrs;
 using FatturaFacile.Application.QualityMaintenance.Plans;
+using FatturaFacile.Domain.Quality;
 using FatturaFacile.Domain.QualityMaintenance;
 
 namespace FatturaFacile.Application.Mapping;
@@ -26,5 +29,37 @@ public sealed class QualityMaintenanceMappingProfile : Profile
             .ForMember(d => d.PlanName, o => o.Ignore())
             .ForMember(d => d.Summary, o => o.Ignore())
             .ForMember(d => d.Results, o => o.Ignore());
+        _ = CreateMap<QualityNonconformity, QmcNcrDto>()
+            .ForMember(d => d.EffectiveStatus, o => o.Ignore())
+            .ForMember(d => d.ExtendedStatus, o => o.Ignore())
+            .ForMember(d => d.QuantityAffected, o => o.Ignore())
+            .ForMember(d => d.QuantityDefective, o => o.Ignore())
+            .ForMember(d => d.DefectCode, o => o.Ignore())
+            .ForMember(d => d.ContainmentDisposition, o => o.Ignore())
+            .ForMember(d => d.ContainmentAppliedAt, o => o.Ignore())
+            .ForMember(d => d.EstimatedCost, o => o.Ignore())
+            .ForMember(d => d.ActualCost, o => o.Ignore())
+            .ForMember(d => d.IsOverdue, o => o.Ignore())
+            .ForMember(d => d.InspectionId, o => o.Ignore())
+            .ForMember(d => d.InspectionNumber, o => o.Ignore())
+            .ForMember(d => d.CapaActions, o => o.Ignore())
+            .ForMember(d => d.EightDReports, o => o.Ignore());
+        _ = CreateMap<QmcEightDReport, QmcEightDRefDto>();
+        _ = CreateMap<QmcEightDReport, EightDDto>()
+            .ForMember(d => d.IsOverdue, o => o.Ignore())
+            .ForMember(d => d.D1Team, o => o.Ignore())
+            .ForMember(d => d.D2Problem, o => o.Ignore())
+            .ForMember(d => d.D3Containment, o => o.Ignore())
+            .ForMember(d => d.D4RootCause, o => o.Ignore())
+            .ForMember(d => d.D5Notes, o => o.Ignore())
+            .ForMember(d => d.D6Notes, o => o.Ignore())
+            .ForMember(d => d.D7Prevention, o => o.Ignore())
+            .ForMember(d => d.D8Closure, o => o.Ignore())
+            .ForMember(d => d.ActionsCount, o => o.Ignore())
+            .ForMember(d => d.Actions, o => o.Ignore())
+            .ForMember(d => d.Ncrs, o => o.Ignore());
+        _ = CreateMap<QmcEightDAction, EightDActionDto>()
+            .ForMember(d => d.IsOverdue, o => o.Ignore());
+        _ = CreateMap<QualityNonconformity, EightDNcrDto>();
     }
 }

@@ -27,6 +27,24 @@ public sealed class QmcNcrDetail : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the defective quantity.</summary>
     public decimal QuantityDefective { get; set; }
 
+    /// <summary>Gets or sets the defect code.</summary>
+    public string? DefectCode { get; set; }
+
+    /// <summary>Gets or sets what is done with the affected goods.</summary>
+    public string? ContainmentDisposition { get; set; }
+
+    /// <summary>Gets or sets when the containment was applied.</summary>
+    public DateTime? ContainmentAppliedAt { get; set; }
+
+    /// <summary>Gets or sets the estimated cost.</summary>
+    public decimal EstimatedCost { get; set; }
+
+    /// <summary>Gets or sets the actual cost.</summary>
+    public decimal ActualCost { get; set; }
+
+    /// <summary>Gets or sets the due date.</summary>
+    public DateOnly? DueDate { get; set; }
+
     /// <summary>Gets or sets the status of the production workflow.</summary>
     public string ExtendedStatus { get; set; } = "open";
 
