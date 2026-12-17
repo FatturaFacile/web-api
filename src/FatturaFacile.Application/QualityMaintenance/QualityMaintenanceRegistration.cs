@@ -3,11 +3,14 @@
 // </copyright>
 
 using FatturaFacile.Application.QualityMaintenance.Assets;
+using FatturaFacile.Application.QualityMaintenance.Conditions;
 using FatturaFacile.Application.QualityMaintenance.EightD;
 using FatturaFacile.Application.QualityMaintenance.Inspections;
+using FatturaFacile.Application.QualityMaintenance.Kpis;
 using FatturaFacile.Application.QualityMaintenance.MaintenancePlans;
 using FatturaFacile.Application.QualityMaintenance.Ncrs;
 using FatturaFacile.Application.QualityMaintenance.Plans;
+using FatturaFacile.Application.QualityMaintenance.Schedules;
 using FatturaFacile.Application.QualityMaintenance.WorkOrders;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +40,14 @@ public static class QualityMaintenanceRegistration
         _ = services.AddScoped<PlantAssetBook>();
         _ = services.AddScoped<PlantAssetSelection>();
         _ = services.AddScoped<ConditionReadingBook>();
+        _ = services.AddScoped<QmcPlanWorkOrderRaiser>();
+        _ = services.AddScoped<ConditionRuleBook>();
+        _ = services.AddScoped<ConditionWorkOrderRaiser>();
+        _ = services.AddScoped<QmcOverdueCounter>();
+        _ = services.AddScoped<QmsKpiCalculator>();
+        _ = services.AddScoped<CmmsKpiCalculator>();
+        _ = services.AddScoped<QmcAlertCollector>();
+        _ = services.AddScoped<DueMaintenancePlanFinder>();
         _ = services.AddScoped<PlantStatusRefresher>();
         _ = services.AddScoped<QmcWorkOrderDesk>();
         _ = services.AddScoped<QmcWorkOrderSelection>();
