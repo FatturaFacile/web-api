@@ -1,0 +1,25 @@
+// <copyright file="QualityRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Quality.Nonconformities;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.Quality;
+
+/// <summary>Registers the services of the quality module.</summary>
+public static class QualityRegistration
+{
+    /// <summary>Adds the quality services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same collection, for chaining.</returns>
+    public static IServiceCollection AddQuality(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<NonconformityBook>();
+        _ = services.AddScoped<NonconformityJournal>();
+        _ = services.AddScoped<NonconformityReferences>();
+        _ = services.AddScoped<NonconformityReportRenderer>();
+        return services;
+    }
+}

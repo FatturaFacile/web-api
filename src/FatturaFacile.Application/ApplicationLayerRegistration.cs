@@ -55,6 +55,7 @@ using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.ProductionMasterData;
 using FatturaFacile.Application.ProductionOrders;
 using FatturaFacile.Application.Purchases;
+using FatturaFacile.Application.Quality;
 using FatturaFacile.Application.Quoting;
 using FatturaFacile.Application.Rebates;
 using FatturaFacile.Application.RecurringContracts;
@@ -136,6 +137,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
+        "FatturaFacile.Application.Quality",
         "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.Rebates",
         "FatturaFacile.Application.RecurringContracts",
@@ -235,6 +237,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<LeaseAccountingMappingProfile>();
             cfg.AddProfile<BudgetingMappingProfile>();
             cfg.AddProfile<IndustrialCostingMappingProfile>();
+            cfg.AddProfile<QualityMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -313,6 +316,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProductionMasterData();
         _ = services.AddPlm();
         _ = services.AddProductionOrders();
+        _ = services.AddQuality();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
         _ = services.AddLeaseAccounting();
