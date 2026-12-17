@@ -261,16 +261,16 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-148: `cmms 2/4`
 - [ ] T1-149: `cmms 3/4`
 - [ ] T1-150: `cmms 4/4`
-- [ ] T1-151: `projects 1/10`
-- [ ] T1-152: `projects 2/10`
-- [ ] T1-153: `projects 3/10`
-- [ ] T1-154: `projects 4/10`
-- [ ] T1-155: `projects 5/10`
-- [ ] T1-156: `projects 6/10`
-- [ ] T1-157: `projects 7/10`
-- [ ] T1-158: `projects 8/10`
-- [ ] T1-159: `projects 9/10`
-- [ ] T1-160: `projects 10/10`
+- [x] T1-151: `projects 1/10` (15 routes under `/api/v1/projects`, module "projects": `GET|POST /`, `GET|PUT|DELETE {id}`, `POST {id}/start|pause|resume|complete`, `PATCH {id}/status`, `GET {id}/audit-trail`, `GET|POST {id}/tasks`, `PUT|DELETE tasks/{taskId}`. New tables `prj_projects`, `prj_phases`, `prj_milestones`, `prj_tasks`, `prj_task_assignments`, `prj_task_dependencies`, `prj_status_history`, `prj_audit_entries`. Gaps in README Known gaps; API smoke run done, tests written, not run)
+- [ ] T1-152: `projects 2/10` (15 routes: `POST tasks/{taskId}/dependencies`, `DELETE task-dependencies/{id}`, `POST tasks/{taskId}/assignments`, `DELETE task-assignments/{id}`, `GET|POST {id}/milestones`, `PUT milestones/{id}`, `POST milestones/{id}/complete`, `GET {id}/gantt`, `GET {id}/critical-path`, `POST {id}/schedule/baseline`, `POST {id}/wbs-nodes`, `PATCH {id}/wbs-nodes/reorder`, `PUT|DELETE {id}/wbs-nodes/{nodeId}`)
+- [ ] T1-153: `projects 3/10` (15 routes: `POST {id}/dependencies`, `PUT|DELETE {id}/dependencies/{depId}`, `POST {id}/cpm/recalculate`, `GET {id}/kanban`, `GET|POST {id}/baselines`, `GET {id}/baselines/{baselineId}/variance`, `GET portfolio`, `POST from-template`, `GET|POST templates`, `DELETE templates/{id}`, `GET resources`, `PUT resources/{userId}`; the gantt of part 2 gains the WBS nodes)
+- [ ] T1-154: `projects 4/10` (15 routes: `GET|POST {id}/budget`, `POST {id}/budget/baseline|approve|reject`, `GET|POST {id}/costs`, `POST {id}/expenses`, `POST expenses/{id}/approve|reject`, `GET|POST {id}/change-orders`, `POST change-orders/{id}/approve|reject`, `GET {id}/financial-summary`; guard project and task deletion and the recognition method once costs exist)
+- [ ] T1-155: `projects 5/10` (15 routes under `timesheets/`: `GET options`, `GET|PUT matrix`, `POST matrix/copy-previous`, `POST periods/submit|approve`, `POST periods/{id}/approve|reject|lock`, `POST entries/pm-approve`, `POST entries/{id}/pm-approve|pm-reject`, `GET reconciliation`, `GET unbilled`, `GET approvals/inbox`)
+- [ ] T1-156: `projects 6/10` (15 routes: `GET|POST {id}/timesheets`, `PUT|DELETE timesheets/{id}`, `POST timesheets/{id}/submit|approve|reject`, `GET|DELETE timesheets/timer`, `POST timesheets/timer/start|pause|resume|stop`, `GET|POST rate-cards`; guard deletions once time exists)
+- [ ] T1-157: `projects 7/10` (15 routes: the 11 routes of `expenses/reports`, `DELETE rate-cards/{id}`, `GET resource-capacity`, `POST {id}/recalculate-evm`, `GET {id}/evm-snapshots`)
+- [ ] T1-158: `projects 8/10` (15 routes: `GET evm/scurve`, `POST evm/overhead-allocations`, `POST {id}/evm/compute`, `GET {id}/evm/snapshots|wbs-breakdown|waterfall|ledger`, `PUT {id}/evm/etc`, `GET {id}/control-tower`, `GET {id}/evm/s-curve`, `POST {id}/evm/wip-valuation`, `POST {id}/po-budget-check`, `POST {id}/derogations/{derogationId}/approve|convert-change-order`, `PATCH {id}/wbs-lines/{lineId}/etc`)
+- [ ] T1-159: `projects 9/10` (15 routes: `GET|PUT {id}/billing-contract`, `POST {id}/billing-contract/status`, `GET {id}/billing/unbilled-summary`, `GET|POST {id}/billing/contract/time-and-materials`, `POST {id}/billing/contract/milestones/{milestoneId}`, `GET|POST {id}/sal-certificates`, `POST {id}/sal-certificates/{salId}/submit|approve-and-invoice|cancel`, `GET {id}/retention`, `POST {id}/retention/release`, `GET {id}/billing-events`)
+- [ ] T1-160: `projects 10/10` (14 routes: `GET {id}/retainer`, `POST {id}/retainer/top-up|consume`, `GET|POST wip-valuations`, `POST {id}/wip-valuations`, `POST {id}/billing/milestones/{milestoneId}`, `POST {id}/billing/time-and-materials`, `GET|POST {id}/revenue-recognitions`, `GET {id}/forecast`, `GET {id}/profitability`, `GET {id}/closure-checks`, `POST {id}/close`)
 - [ ] T1-161: `project-portfolio 1/2`
 - [ ] T1-162: `project-portfolio 2/2`
 - [ ] T1-163: `resource-planning 1/2`

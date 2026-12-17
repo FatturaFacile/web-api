@@ -1,0 +1,28 @@
+// <copyright file="ProjectManagementRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.ProjectManagement;
+
+/// <summary>Registers the services of the projects module.</summary>
+public static class ProjectManagementRegistration
+{
+    /// <summary>Adds the services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same services.</returns>
+    public static IServiceCollection AddProjectManagement(this IServiceCollection services)
+    {
+        _ = services.AddScoped<PrjAccess>();
+        _ = services.AddScoped<PrjJournal>();
+        _ = services.AddScoped<ProjectBook>();
+        _ = services.AddScoped<ProjectRules>();
+        _ = services.AddScoped<ProjectLifecycle>();
+        _ = services.AddScoped<TaskBook>();
+        return services;
+    }
+}
