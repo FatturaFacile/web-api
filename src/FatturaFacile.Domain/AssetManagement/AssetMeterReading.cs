@@ -33,6 +33,12 @@ public sealed class AssetMeterReading : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the notes.</summary>
     public string? Notes { get; set; }
 
+    /// <summary>Gets or sets the increase over the previous reading.</summary>
+    public decimal Delta { get; set; }
+
+    /// <summary>Gets or sets the reference of the sender, which makes a retried message change nothing.</summary>
+    public string? ExternalReference { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -2949,3 +2949,17 @@ Not ported:
   - The offline desktop portfolio (`Domain.Entities.Project`) is separate from these tables and unchanged.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the `prj_` tables.
+- `cmms` part 1 of 4 (slice T1-147, 11 endpoints, module `cmms`): asset registry, meters and telemetry under `/api/v1/cmms/assets` and
+  `/api/v1/cmms/telemetry`. Gaps and differences:
+  - There is no second asset table: the registry is the managed assets of the asset module with the plant profile of quality and maintenance plus
+    `cmms_asset_details`, so capitalized assets appear too and disposed, sold, retired and closed ones are left out. Assets registered here get the
+    automatically created `CMMS` asset category and are not depreciable.
+  - `path` and `depth` are computed from the parent links; lists are ordered by code, not by path.
+  - `operational_status` and `criticality` share the plant profile: `degraded` shows as `active`, `breakdown` as `in_maintenance`, and maintenance
+    work orders may overwrite `standby`.
+  - Deleting is also refused for assets with maintenance plans or condition rules and for assets in the fixed asset register.
+  - Readings keep 2 decimals (Laravel 3), share `eam_asset_meter_readings` (new columns `delta` and `external_reference`) and do not yet trigger the
+    meter based maintenance plans (T1-148).
+  - The asset summary (reliability figures) and the spare parts of an asset are left to T1-150 and T1-148.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the new table and columns.

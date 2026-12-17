@@ -18,6 +18,7 @@ using FatturaFacile.Application.Budgeting;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Clm;
+using FatturaFacile.Application.Cmms;
 using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
@@ -148,6 +149,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ManufacturingEdge",
         "FatturaFacile.Application.ManufacturingMes",
         "FatturaFacile.Application.Clm",
+        "FatturaFacile.Application.Cmms",
         "FatturaFacile.Application.ContractAuthoring",
         "FatturaFacile.Application.ContractRegister",
         "FatturaFacile.Application.Mobile",
@@ -268,6 +270,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<IndustrialCostingMappingProfile>();
             cfg.AddProfile<QualityMappingProfile>();
             cfg.AddProfile<QualityMaintenanceMappingProfile>();
+            cfg.AddProfile<CmmsMappingProfile>();
             cfg.AddProfile<ProjectManagementMappingProfile>();
         });
 
@@ -356,6 +359,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddManufacturingEdge();
         _ = services.AddQuality();
         _ = services.AddQualityMaintenance();
+        _ = services.AddCmms();
         _ = services.AddProjectManagement();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
