@@ -41,6 +41,8 @@ using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.MasterSchedule;
+using FatturaFacile.Application.MasterSchedule.Common;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.MrpPlanning;
 using FatturaFacile.Application.MrpPlanning.Common;
@@ -132,6 +134,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Plm",
         "FatturaFacile.Application.ProductionOrders",
         "FatturaFacile.Application.MrpPlanning",
+        "FatturaFacile.Application.MasterSchedule",
         "FatturaFacile.Application.ProductionPlanning",
         "FatturaFacile.Application.ShopControl",
         "FatturaFacile.Application.Clm",
@@ -209,6 +212,7 @@ public static class ApplicationLayerRegistration
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<MrpMapping>();
+            cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
             cfg.AddProfile<BillsPortfolioMappingProfile>();
             cfg.AddProfile<CollectionRemittancesMappingProfile>();
@@ -328,6 +332,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProductionMasterData();
         _ = services.AddPlm();
         _ = services.AddProductionOrders();
+        _ = services.AddMasterSchedule();
         _ = services.AddMrpPlanning();
         _ = services.AddProductionPlanning();
         _ = services.AddShopControl();
