@@ -4,6 +4,8 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Quality.Analyses;
+using FatturaFacile.Application.Quality.Audits;
+using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Nonconformities;
 using FatturaFacile.Domain.Quality;
 
@@ -19,7 +21,16 @@ public sealed class QualityMappingProfile : Profile
             .ForMember(d => d.IsOverdue, o => o.Ignore())
             .ForMember(d => d.CapaActions, o => o.Ignore())
             .ForMember(d => d.Events, o => o.Ignore())
-            .ForMember(d => d.RcaAnalyses, o => o.Ignore());
+            .ForMember(d => d.RcaAnalyses, o => o.Ignore())
+            .ForMember(d => d.Evidence, o => o.Ignore());
+        _ = CreateMap<QualityEvidence, EvidenceDto>()
+            .ForMember(d => d.IsImage, o => o.MapFrom(s => s.Kind == QualityVocabulary.Photo))
+            .ForMember(d => d.FileUrl, o => o.MapFrom(s => "/api/v1/quality/evidence/" + s.Id + "/file"));
+        _ = CreateMap<QualityAudit, AuditDto>()
+            .ForMember(d => d.Checklist, o => o.Ignore())
+            .ForMember(d => d.Findings, o => o.Ignore());
+        _ = CreateMap<QualityAuditChecklistItem, AuditChecklistItemDto>();
+        _ = CreateMap<QualityAuditFinding, AuditFindingDto>();
         _ = CreateMap<QualityRootCauseAnalysis, RcaAnalysisDto>()
             .ForMember(d => d.Content, o => o.Ignore());
         _ = CreateMap<QualityCapaAction, CapaActionDto>()

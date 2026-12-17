@@ -111,4 +111,45 @@ public static class QualityErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException AnalysisInUse() =>
         new("quality_rca_in_use", "id", "The analysis is referenced by a corrective or preventive action.");
+
+    /// <summary>Evidence not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException EvidenceNotFound() => new("quality_evidence_not_found", "Evidence not found.", parameters: null);
+
+    /// <summary>Audit not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException AuditNotFound() => new("quality_audit_not_found", "Audit not found.", parameters: null);
+
+    /// <summary>Checklist item not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException AuditItemNotFound() => new("quality_audit_item_not_found", "Checklist item not found.", parameters: null);
+
+    /// <summary>Only a planned audit can be changed.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AuditOnlyPlanned(string status) =>
+        new("quality_audit_only_planned", "status", $"Only a planned audit can be changed: this one is {status}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The audit is not in the expected status.</summary>
+    /// <param name="status">The current status.</param>
+    /// <param name="expected">The expected statuses.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AuditStatusExpected(string status, string expected) =>
+        new("quality_audit_status_expected", "status", $"The audit is {status}: expected {expected}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status, ["expected"] = expected });
+
+    /// <summary>The checklist has items without a result.</summary>
+    /// <param name="count">The number of items.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AuditChecklistPending(int count) =>
+        new("quality_audit_checklist_pending", "status", $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} checklist items still have no result.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+
+    /// <summary>Results are recorded only while the audit runs.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AuditResultsNotOpen() =>
+        new("quality_audit_results_in_progress_only", "status", "Results can be recorded only while the audit is in progress.");
+
+    /// <summary>Findings are raised only while the audit runs.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AuditFindingsNotOpen() =>
+        new("quality_audit_findings_in_progress_only", "status", "Findings can be raised only while the audit is in progress.");
 }

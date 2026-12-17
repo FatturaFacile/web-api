@@ -85,6 +85,54 @@ public static class QualityVocabulary
     /// <summary>The 8D report method.</summary>
     public const string EightD = "eight_d";
 
+    /// <summary>The status of a planned audit.</summary>
+    public const string Planned = "planned";
+
+    /// <summary>The result of a checklist item not yet assessed.</summary>
+    public const string Pending = "pending";
+
+    /// <summary>The result of a conforming checklist item.</summary>
+    public const string Conforming = "conforming";
+
+    /// <summary>The result of a non-conforming checklist item.</summary>
+    public const string Nonconforming = "nonconforming";
+
+    /// <summary>The result of a checklist item that does not apply.</summary>
+    public const string NotApplicable = "not_applicable";
+
+    /// <summary>The observation classification and result.</summary>
+    public const string Observation = "observation";
+
+    /// <summary>The opportunity for improvement classification.</summary>
+    public const string Opportunity = "opportunity";
+
+    /// <summary>The major non-conformity classification.</summary>
+    public const string MajorNc = "major_nc";
+
+    /// <summary>The minor non-conformity classification.</summary>
+    public const string MinorNc = "minor_nc";
+
+    /// <summary>The internal audit type.</summary>
+    public const string InternalAudit = "internal";
+
+    /// <summary>The source of a non-conformity raised by an audit finding.</summary>
+    public const string AuditSource = "audit";
+
+    /// <summary>The kind of an image evidence.</summary>
+    public const string Photo = "photo";
+
+    /// <summary>The kind of a document evidence.</summary>
+    public const string Document = "document";
+
+    /// <summary>Gets the audit types.</summary>
+    public static IReadOnlyList<string> AuditTypes { get; } = [InternalAudit, "process", "supplier"];
+
+    /// <summary>Gets the checklist results.</summary>
+    public static IReadOnlyList<string> ChecklistResults { get; } = [Pending, Conforming, Nonconforming, Observation, NotApplicable];
+
+    /// <summary>Gets the finding classifications.</summary>
+    public static IReadOnlyList<string> FindingClassifications { get; } = [MajorNc, MinorNc, Observation, Opportunity];
+
     /// <summary>Gets the action types.</summary>
     public static IReadOnlyList<string> ActionTypes { get; } = [Corrective, Preventive];
 

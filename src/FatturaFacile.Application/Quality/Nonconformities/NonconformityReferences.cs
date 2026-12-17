@@ -52,24 +52,36 @@ public sealed class NonconformityReferences(
     public Task CheckOwnerAsync(ICollection<ValidationFailure> failures, Guid? ownerId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(failures);
-        return CheckOwnerCoreAsync(failures, ownerId, cancellationToken);
+        return CheckMemberCoreAsync(failures, "owner_id", ownerId, cancellationToken);
+    }
+
+    /// <summary>Checks that a user belongs to the company.</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field of the user.</param>
+    /// <param name="userId">The user.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task CheckMemberAsync(ICollection<ValidationFailure> failures, string field, Guid? userId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        return CheckMemberCoreAsync(failures, field, userId, cancellationToken);
     }
 
     private static void Invalid(ICollection<ValidationFailure> failures, string field) =>
         ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
 
-    private async Task CheckOwnerCoreAsync(ICollection<ValidationFailure> failures, Guid? ownerId, CancellationToken cancellationToken)
+    private async Task CheckMemberCoreAsync(ICollection<ValidationFailure> failures, string field, Guid? ownerId, CancellationToken cancellationToken)
     {
         if (ownerId is { } user
             && !(tenants.TenantId is { } tenant && await memberships.AnyAsync(m => m.TenantId == tenant && m.UserId == user, cancellationToken).ConfigureAwait(false)))
         {
-            Invalid(failures, "owner_id");
+            Invalid(failures, field);
         }
     }
 
     private async Task CheckCoreAsync(ICollection<ValidationFailure> failures, NonconformityFields body, CancellationToken cancellationToken)
     {
-        await CheckOwnerCoreAsync(failures, body.OwnerId.Value, cancellationToken).ConfigureAwait(false);
+        await CheckMemberCoreAsync(failures, "owner_id", body.OwnerId.Value, cancellationToken).ConfigureAwait(false);
 
         if (body.ContactId.Value is { } contactId && !await contacts.AnyAsync(x => x.Id == contactId, cancellationToken).ConfigureAwait(false))
         {
