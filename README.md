@@ -218,10 +218,9 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 - `manufacturing` part 1 of 9 (slice T1-119, 15 endpoints, module `manufacturing`): items, work centers and bills of materials under `/api/v1/manufacturing`; the
   route split of the other eight parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
-  - `IProductionStructureSource` returns no BOM co-product outputs until T1-122.
   - Items accept no `product_id` (there is no server product table; it is copied from the linked stock item), and work centers accept no `working_calendar_id`
     until T1-123 adds the calendars.
-  - Revising a BOM does not copy co-products (T1-122). No domain events are published (`BOMCreated`, `BOMRevised`, `WorkCenterCreated`).
+  - No domain events are published (`BOMCreated`, `BOMRevised`, `WorkCenterCreated`).
   - The desktop (WPF) `Mfg*` entities are separate and unchanged.
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
     An existing development SQLite database must be recreated to get the new tables.
@@ -236,7 +235,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     An existing development SQLite database must be recreated to get the new tables.
 - `manufacturing` part 3 of 9 (slice T1-121, 15 endpoints): production orders, component issues, operation confirmations, output
   receipts, GS1-128 label, transactions and cost report, on the inventory ledger and the general ledger. Gaps against Laravel:
-  - `IProductionOrderSource` (manufacturing costing, T1-118) is not implemented over the production orders yet.
   - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
   - Subcontract orders (T1-125) and lots registered on the MES board (T1-126) are not considered by completion and backflush;
     a subcontracted operation cannot be confirmed by hand.
@@ -244,22 +242,29 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - No domain events are published, and there is no order lock flag (`is_locked`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
     on a temporary SQLite database. An existing development SQLite database must be recreated to get the new tables.
+- `manufacturing` part 4 of 9 (slice T1-122, 15 endpoints): BOM drafts and revisions with engineering change, mass replacement, import, multi-level
+  explosion, diff, co/by-products, cost allocation, EUR.1 origin test and engineering changes. New tables `mfg_bom_co_products` and
+  `mfg_engineering_change_orders` (`EnsureCreated`, so an existing database must be recreated). Gaps against Laravel:
+  - Engineering changes are not registered in the approval workflow engine (no `approval_workflow_id`); they are approved or rejected on their own
+    endpoints by a manufacturing manager other than the requester. No domain events are published (`BomEcoSubmitted`, `EngineeringChangeImplemented`,
+    `BomComponentReplaced`).
+  - A change whose component value is sent as null keeps the current value (an operation link cannot be cleared through a change).
+  - Production orders do not record component scrap per line, so costing settlement reports no material scrap variance per line.
+  - Co-products and by-products of serial-tracked stock items cannot be received by costing postings or settlement (serial numbers are required).
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run on a temporary SQLite database.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
   `co_product_cost_allocation_rules` (`EnsureCreated`, so an existing database must be recreated). Order cost ledgers, settlement and reports are in T1-118.
   Limits and deviations:
-  - The manufacturing module is not migrated: the default `IProductionStructureSource` has no items, so on a real host a rollup is empty (it cannot be frozen),
-    `item_ids` are refused and no co-product rule can be created. T1-119 and later must implement the source, including the update of the item standard
-    costs and the standard-cost-changed event when a version is frozen.
+  - `IProductionStructureSource` reads the manufacturing items, BOMs, co-products and routings; no standard-cost-changed event is published when a
+    version is frozen.
   - Item code and name are stored on each item summary at calculation time; deletes answer 204; the currency of a version defaults to the accounting currency.
 - `manufacturing-costing` part 2 of 2 (slice T1-118, 11 endpoints): `orders`, `orders/{orderId}`, `.../entries`, `.../variances`, `.../ledger`,
   `.../settlement/preview`, `.../settle` and `reports/variance-analysis|wip-valuation|export`. New tables `production_order_cost_ledgers`,
   `production_cost_ledger_entries`, `production_cost_variance_breakdowns` (`EnsureCreated`, so an existing database must be recreated).
   Limits and deviations:
-  - The default `IProductionOrderSource` has no orders, so on a real host every order is 404 and the reports are empty. The manufacturing slices
-    (T1-119 and later) must implement it: order reads, general ledger posting of manual movements, by-product and co-product stock receipts,
-    standard-cost close, FIFO/weighted average revaluation under actual cost, order close and its events.
+  - `IProductionOrderSource` is implemented over the manufacturing production orders (T1-122); the order close events are not published.
   - The automatic postings of material issues, operation confirmations and subcontract receipts into the cost ledger (a listener in Laravel) are
     not ported; settlement aligns the actual figures with the order.
   - The ledger stores the order number and item code/name at opening; exports use the built-in PDF writer (plain lines, not a table);

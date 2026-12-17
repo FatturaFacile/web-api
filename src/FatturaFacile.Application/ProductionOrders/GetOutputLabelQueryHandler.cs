@@ -49,8 +49,10 @@ public sealed class GetOutputLabelQueryHandler(
 
     private async Task<OutputLabelDto> HandleCoreAsync(GetOutputLabelQuery request, CancellationToken cancellationToken)
     {
-        var id = (await store.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false)).Id;
-        var receipts = await movements.ListAsync(m => m.ProductionOrderId == id && m.MovementType == ProductionMaterialMovement.Receipt && m.LotId != null, cancellationToken).ConfigureAwait(false);
+        var order = await store.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        var id = order.Id;
+        var producedItemId = order.ItemId;
+        var receipts = await movements.ListAsync(m => m.ProductionOrderId == id && m.ItemId == producedItemId && m.MovementType == ProductionMaterialMovement.Receipt && m.LotId != null, cancellationToken).ConfigureAwait(false);
         var latest = receipts.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).FirstOrDefault() ?? throw ProductionOrderErrors.LabelWithoutLot();
         var lot = await lots.GetByIdAsync(latest.LotId!.Value, cancellationToken).ConfigureAwait(false) ?? throw ProductionOrderErrors.LabelWithoutLot();
         var stockItem = await stockItems.GetByIdAsync(lot.StockItemId, cancellationToken).ConfigureAwait(false);

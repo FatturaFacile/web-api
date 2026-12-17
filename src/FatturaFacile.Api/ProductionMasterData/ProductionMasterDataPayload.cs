@@ -229,7 +229,11 @@ public static class ProductionMasterDataPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
-    private static Optional<IReadOnlyList<BomComponentInput>?> Lines(JsonFieldReader reader, JsonElement body)
+    /// <summary>Reads the component lines.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The lines, when sent.</returns>
+    internal static Optional<IReadOnlyList<BomComponentInput>?> Lines(JsonFieldReader reader, JsonElement body)
     {
         var array = reader.ReadArray(body, "components");
         if (!array.HasValue)
