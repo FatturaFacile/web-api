@@ -27,6 +27,18 @@ public sealed class EmployeeLifecycleEvent : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the status after the event.</summary>
     public string ToStatus { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the department before the event.</summary>
+    public Guid? FromDepartmentId { get; set; }
+
+    /// <summary>Gets or sets the position before the event.</summary>
+    public Guid? FromPositionId { get; set; }
+
+    /// <summary>Gets or sets the job grade before the event.</summary>
+    public Guid? FromJobGradeId { get; set; }
+
+    /// <summary>Gets or sets further facts of the event as a JSON object.</summary>
+    public string? Snapshot { get; set; }
+
     /// <summary>Gets or sets the department after the event.</summary>
     public Guid? ToDepartmentId { get; set; }
 
