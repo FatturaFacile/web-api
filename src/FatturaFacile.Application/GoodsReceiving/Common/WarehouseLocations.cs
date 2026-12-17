@@ -43,7 +43,16 @@ public sealed class WarehouseLocations(
     public Task<IReadOnlyList<Guid>> BelongingAsync(Guid warehouseId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ids);
-        return executor.ToListAsync(Query(warehouseId).Where(l => ids.Contains(l.Id)).Select(l => l.Id), cancellationToken);
+
+        // Filtered on the bin itself: EF cannot filter on a member of the constructed location.
+        var belonging =
+            from bin in bins.Query()
+            join rack in racks.Query() on bin.WarehouseRackId equals rack.Id
+            join aisle in aisles.Query() on rack.WarehouseAisleId equals aisle.Id
+            join zone in zones.Query() on aisle.WarehouseZoneId equals zone.Id
+            where zone.WarehouseId == warehouseId && ids.Contains(bin.Id)
+            select bin.Id;
+        return executor.ToListAsync(belonging, cancellationToken);
     }
 
     private IQueryable<WarehouseLocation> Query(Guid warehouseId) =>

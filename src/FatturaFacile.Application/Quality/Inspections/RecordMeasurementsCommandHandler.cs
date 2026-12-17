@@ -154,6 +154,10 @@ public sealed class RecordMeasurementsCommandHandler(
                 StockLotId = inspection.LotId,
                 LotNumber = inspection.LotCode,
                 AffectedQuantity = inspection.LotQuantity,
+                InspectionId = inspection.Id,
+                SupplierId = inspection.SupplierId,
+                CustomerId = inspection.CustomerId,
+                SerialNumber = inspection.SerialNumber,
             };
             record.EnsureIdentity();
             await records.RegisterAsync(record, cancellationToken).ConfigureAwait(false);

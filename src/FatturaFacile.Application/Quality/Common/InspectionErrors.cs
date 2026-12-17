@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
+using FluentValidation.Results;
 
 namespace FatturaFacile.Application.Quality.Common;
 
@@ -91,4 +93,63 @@ public static class InspectionErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException MeasurementsIncomplete(string names) =>
         new("quality_measurements_incomplete", "complete", $"Some parameters have no measurement: {names}.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["parameters"] = names });
+
+    /// <summary>This check takes no file.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ParameterTakesNoFile() => new("quality_parameter_takes_no_file", "parameter_id", "This check takes no file.");
+
+    /// <summary>Only a passed or conceded inspection gets a certificate.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException InspectionNotReleased() => new("quality_inspection_not_released", "status", "Only a passed or conceded inspection gets a certificate.");
+
+    /// <summary>The NCR already has a disposition or is closed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NcrAlreadyDispositioned() => new("quality_ncr_already_dispositioned", "disposition", "The NCR already has a disposition or is closed.");
+
+    /// <summary>Decide the disposition before closing the NCR.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NcrNotDispositioned() => new("quality_ncr_not_dispositioned", "status", "Decide the disposition before closing the NCR.");
+
+    /// <summary>A critical NCR needs a concluded 8D analysis before it is closed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException CriticalNcrRequiresEightD() => new("quality_critical_ncr_requires_8d", "status", "A critical NCR needs a concluded 8D analysis before it is closed.");
+
+    /// <summary>Enter the affected quantity of the NCR.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException DispositionQuantityRequired() => new("quality_disposition_quantity_required", "quantity", "Enter the affected quantity of the NCR.");
+
+    /// <summary>A rework needs the product of the NCR.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReworkProductMissing() => new("quality_rework_product_missing", "disposition", "A rework needs the product of the NCR.");
+
+    /// <summary>The product is not a manufactured item.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ReworkItemNotManufactured() => new("quality_rework_item_not_manufactured", "disposition", "The product is not a manufactured item.");
+
+    /// <summary>A write-off needs the lot and the bin of the goods.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ScrapStockUnresolved() => new("quality_scrap_stock_unresolved", "disposition", "A write-off needs the lot and the bin of the goods.");
+
+    /// <summary>No goods receipt line can be found for this return.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SupplierReturnSourceMissing() => new("quality_supplier_return_source_missing", "disposition", "No goods receipt line can be found for this return.");
+
+    /// <summary>A control chart needs a quantitative parameter.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ParameterNotQuantitative() => new("quality_parameter_not_quantitative", "parameter_id", "A control chart needs a quantitative parameter.");
+
+    /// <summary>Certificate not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException CertificateNotFound() => new("quality_certificate_not_found", "Certificate not found.", parameters: null);
+
+    /// <summary>Parameter not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ParameterNotFound() => new("quality_parameter_not_found", "Parameter not found.", parameters: null);
+
+    /// <summary>The answer to references that do not exist.</summary>
+    /// <param name="failures">The failures by field.</param>
+    /// <returns>The exception.</returns>
+    public static RequestValidationException InvalidReferences(IEnumerable<ValidationFailure> failures) =>
+        new(failures.GroupBy(f => f.PropertyName, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(f => f.ErrorMessage)], StringComparer.Ordinal));
 }

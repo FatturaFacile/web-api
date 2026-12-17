@@ -5,12 +5,14 @@
 using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
 using FatturaFacile.Application.Quality.Capa;
+using FatturaFacile.Application.Quality.Certificates;
 using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.ControlPlans;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.Quality.Instruments;
 using FatturaFacile.Application.Quality.Kpis;
+using FatturaFacile.Application.Quality.Ncrs;
 using FatturaFacile.Application.Quality.Nonconformities;
 using FatturaFacile.Application.Quality.Procedures;
 using FatturaFacile.Application.Quality.Spc;
@@ -49,6 +51,10 @@ public static class QualityRegistration
         _ = services.AddScoped<ControlPlanBook>();
         _ = services.AddScoped<InspectionBook>();
         _ = services.AddScoped<InspectionLotHolds>();
+        _ = services.AddScoped<NcrBook>();
+        _ = services.AddScoped<NcrHolds>();
+        _ = services.AddScoped<NcrDocuments>();
+        _ = services.AddScoped<CertificateRenderer>();
         return services;
     }
 }

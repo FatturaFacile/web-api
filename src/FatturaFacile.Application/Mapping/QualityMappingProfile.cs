@@ -5,11 +5,13 @@
 using AutoMapper;
 using FatturaFacile.Application.Quality.Analyses;
 using FatturaFacile.Application.Quality.Audits;
+using FatturaFacile.Application.Quality.Certificates;
 using FatturaFacile.Application.Quality.Complaints;
 using FatturaFacile.Application.Quality.ControlPlans;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Quality.Inspections;
 using FatturaFacile.Application.Quality.Instruments;
+using FatturaFacile.Application.Quality.Ncrs;
 using FatturaFacile.Application.Quality.Nonconformities;
 using FatturaFacile.Application.Quality.Procedures;
 using FatturaFacile.Application.Quality.Spc;
@@ -34,6 +36,18 @@ public sealed class QualityMappingProfile : Profile
             .ForMember(d => d.Measurements, o => o.Ignore());
         _ = CreateMap<QualityInspectionMeasurement, InspectionMeasurementDto>()
             .ForMember(d => d.HasAttachment, o => o.MapFrom(s => s.AttachmentPath != null));
+        _ = CreateMap<QualityCertificate, CertificateDto>();
+        _ = CreateMap<QualityNonconformity, NcrDto>()
+            .ForMember(d => d.SourceType, o => o.MapFrom(s => NcrVocabulary.SourceTypeOf(s.Source)))
+            .ForMember(d => d.Status, o => o.MapFrom(s => NcrVocabulary.StatusOf(s.Status, s.Disposition)))
+            .ForMember(d => d.LotId, o => o.MapFrom(s => s.StockLotId))
+            .ForMember(d => d.LotCode, o => o.MapFrom(s => s.LotNumber))
+            .ForMember(d => d.SupplierId, o => o.MapFrom(s => s.SupplierId ?? (s.Source == NcrVocabulary.SupplierSource ? s.ContactId : null)))
+            .ForMember(d => d.Quantity, o => o.MapFrom(s => s.AffectedQuantity ?? 0m))
+            .ForMember(d => d.Currency, o => o.MapFrom(s => s.CostCurrency))
+            .ForMember(d => d.Copq, o => o.MapFrom(s => new NcrCopqDto(s.ScrapCost, s.ReworkLaborCost, s.ReworkMaterialCost, s.AdminCost, s.ReturnCost, s.NonQualityCost ?? 0m)))
+            .ForMember(d => d.Documents, o => o.MapFrom(s => new NcrDocumentsDto(s.ReworkOrderId, s.ScrapWriteoffId, s.SupplierReturnId)))
+            .ForMember(d => d.OpenedAt, o => o.MapFrom(s => s.DetectedAt));
         _ = CreateMap<QualityNonconformity, NonconformityDto>()
             .ForMember(d => d.IsOverdue, o => o.Ignore())
             .ForMember(d => d.CapaActions, o => o.Ignore())

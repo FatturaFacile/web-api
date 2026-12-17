@@ -25,15 +25,16 @@ public sealed class QualityInspectionTests(ApiFactory factory) : IClassFixture<A
     {
         var world = await factory.SeedGoodsReceivingWorldAsync("QiPlan");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var checkedPart = await factory.AddQualityProductAsync(world.Tenant);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
-        var plan = await client.CreateAsync(Plans, Plan("P-1", world.PlainCatalog));
+        var plan = await client.CreateAsync(Plans, Plan("P-1", checkedPart));
         var id = plan.Id();
         using var invalid = await client.PostAsJsonAsync(Plans, new { aql = 3, product_id = "x" });
-        using var duplicate = await client.PostAsJsonAsync(Plans, Plan("P-1", world.PlainCatalog));
+        using var duplicate = await client.PostAsJsonAsync(Plans, Plan("P-1", checkedPart));
         using var unscoped = await client.PostAsJsonAsync(Plans, new { code = "P-2", name = "x", trigger_stage = "pre_shipment", sampling_method = "every_unit" });
         using var unknown = await client.PostAsJsonAsync(Plans, Plan("P-3", Guid.NewGuid()));
-        using var denied = await reader.PostAsJsonAsync(Plans, Plan("P-4", world.PlainCatalog));
+        using var denied = await reader.PostAsJsonAsync(Plans, Plan("P-4", checkedPart));
         using var inverted = await client.PutAsJsonAsync($"{Plans}/{id}", new { parameters = new[] { new { name = "d", check_type = "quantitative_measurement", lower_limit = 2, upper_limit = 1 } } });
         using var changed = await client.PutAsJsonAsync($"{Plans}/{id}", new { name = "Changed" });
         using var version = await client.PostAtAsync($"{Plans}/{id}/new-version");
@@ -69,6 +70,7 @@ public sealed class QualityInspectionTests(ApiFactory factory) : IClassFixture<A
     {
         var world = await factory.SeedGoodsReceivingWorldAsync("QiInspection");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var checkedPart = await factory.AddQualityProductAsync(world.Tenant);
         var lot = await factory.InGlobalScopeAsync(async ctx =>
         {
             var row = new StockLot(world.LotItem, "QI-LOT");
@@ -77,11 +79,11 @@ public sealed class QualityInspectionTests(ApiFactory factory) : IClassFixture<A
             _ = await ctx.SaveChangesAsync();
             return row.Id;
         });
-        var plan = await client.CreateAsync(Plans, Plan("IN-1", world.LotCatalog));
+        var plan = await client.CreateAsync(Plans, Plan("IN-1", checkedPart));
         var parameters = plan.GetProperty("parameters");
         var (diameter, visual) = (parameters[0].Id(), parameters[1].Id());
         var source = Guid.NewGuid();
-        object trigger = new { trigger_stage = "inbound_goods_receipt", product_id = world.LotCatalog, quantity = 2, lot_id = lot, source_type = "purchase_receipt", source_id = source, supplier_id = world.Supplier };
+        object trigger = new { trigger_stage = "inbound_goods_receipt", product_id = checkedPart, quantity = 2, lot_id = lot, source_type = "purchase_receipt", source_id = source, supplier_id = world.Supplier };
 
         using var opened = await client.PostAsJsonAsync(Inspections, trigger);
         using var again = await client.PostAsJsonAsync(Inspections, trigger);
