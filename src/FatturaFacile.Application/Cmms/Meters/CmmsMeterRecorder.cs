@@ -2,10 +2,12 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AssetManagement.Common;
 using FatturaFacile.Application.Cmms.Assets;
 using FatturaFacile.Application.Cmms.Common;
+using FatturaFacile.Application.Cmms.Plans;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Cmms;
 using FatturaFacile.Domain.QualityMaintenance;
@@ -22,7 +24,9 @@ namespace FatturaFacile.Application.Cmms.Meters;
 /// <param name="details">The CMMS details.</param>
 /// <param name="user">The current user.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="plans">The maintenance plan evaluator.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class CmmsMeterRecorder(
     CmmsAssetBook book,
     IRepository<AssetMeterReading> readings,
@@ -30,6 +34,7 @@ public sealed class CmmsMeterRecorder(
     IRepository<CmmsAssetDetail> details,
     ICurrentUserService user,
     IDateTimeProvider clock,
+    CmmsPlanEvaluator plans,
     IUnitOfWork unitOfWork)
 {
     private const int ToleranceMinutes = 5;
@@ -110,6 +115,7 @@ public sealed class CmmsMeterRecorder(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await plans.EvaluateAsync(assetId, cancellationToken).ConfigureAwait(false);
         return reading;
     }
 

@@ -2975,8 +2975,19 @@ Not ported:
   - `operational_status` and `criticality` share the plant profile: `degraded` shows as `active`, `breakdown` as `in_maintenance`, and maintenance
     work orders may overwrite `standby`.
   - Deleting is also refused for assets with maintenance plans or condition rules and for assets in the fixed asset register.
-  - Readings keep 2 decimals (Laravel 3), share `eam_asset_meter_readings` (new columns `delta` and `external_reference`) and do not yet trigger the
-    meter based maintenance plans (T1-148).
-  - The asset summary (reliability figures) and the spare parts of an asset are left to T1-150 and T1-148.
+  - Readings keep 2 decimals (Laravel 3) and share `eam_asset_meter_readings` (new columns `delta` and `external_reference`).
+  - The asset summary (reliability figures) is left to T1-150.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new table and columns.
+
+- `cmms` part 2 of 4 (slice T1-148, 14 endpoints): maintenance plans and spare parts. Gaps and differences:
+  - Plans are the shared maintenance plans, so plans of the asset and quality modules appear too, and the daily quality and maintenance scheduler also
+    raises work orders for CMMS plans when both modules are used. Plans are only evaluated on request and on meter readings until T1-150.
+  - A completion recorded by another module advances the next date by an approximate number of days (30 per month, 365 per year).
+  - Work orders are numbered `MWO-...` (Laravel `WO-year-sequence`); `normal` and `emergency` priorities are stored as `medium` and `critical`, and an
+    emergency one stops the asset. The answer of `generate` and `evaluate` is a reduced work order until T1-149.
+  - A cycle whose work order was cancelled is not generated again by the evaluation; `generate` still works.
+  - Spare part stock is the warehouse stock of the stock items linked to the product; the `health` filter reads every part before paging.
+  - Plan and spare part lists do not offer the Laravel column sorting beyond the grid columns declared here.
+  - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
+    recreated to get the new tables.
