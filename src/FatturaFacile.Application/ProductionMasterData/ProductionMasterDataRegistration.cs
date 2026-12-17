@@ -6,6 +6,7 @@ using FatturaFacile.Application.ManufacturingCosting.Structure;
 using FatturaFacile.Application.ProductionMasterData.Boms;
 using FatturaFacile.Application.ProductionMasterData.Common;
 using FatturaFacile.Application.ProductionMasterData.Items;
+using FatturaFacile.Application.ProductionMasterData.Routings;
 using FatturaFacile.Application.ProductionMasterData.Structure;
 using FatturaFacile.Application.ProductionMasterData.WorkCenters;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,12 @@ public static class ProductionMasterDataRegistration
         _ = services.AddScoped<BomExploder>();
         _ = services.AddScoped<BomWriter>();
         _ = services.AddScoped<BomReader>();
+        _ = services.AddScoped<RoutingReferences>();
+        _ = services.AddScoped<RoutingReader>();
+        _ = services.AddScoped<RoutingWriter>();
+        _ = services.AddScoped<RoutingCatalog>();
+        _ = services.AddScoped<ItemCostRollup>();
+        _ = services.AddScoped<WorkCenterCapacityPlanner>();
         _ = services.Replace(ServiceDescriptor.Scoped<IProductionStructureSource, ManufacturingStructureSource>());
         return services;
     }

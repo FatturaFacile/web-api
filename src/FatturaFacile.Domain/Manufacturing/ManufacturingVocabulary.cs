@@ -34,6 +34,12 @@ public static class ManufacturingVocabulary
     /// <summary>The status of a revision replaced by a later one.</summary>
     public const string Superseded = "superseded";
 
+    /// <summary>The internal machining operation type.</summary>
+    public const string InternalMachining = "internal_machining";
+
+    /// <summary>The bought operation type.</summary>
+    public const string ExternalSubcontracting = "external_subcontracting";
+
     /// <summary>Gets the item types.</summary>
     public static IReadOnlyList<string> ItemTypes { get; } = [RawMaterial, "subassembly", "finished_good", Phantom];
 
@@ -51,4 +57,10 @@ public static class ManufacturingVocabulary
 
     /// <summary>Gets the work center statuses.</summary>
     public static IReadOnlyList<string> WorkCenterStatuses { get; } = [Active, "maintenance", "inactive", "decommissioned"];
+
+    /// <summary>Gets the operation types.</summary>
+    public static IReadOnlyList<string> OperationTypes { get; } = [InternalMachining, "manual_assembly", ExternalSubcontracting];
+
+    /// <summary>Gets the routing statuses.</summary>
+    public static IReadOnlyList<string> RoutingStatuses { get; } = [Draft, Active, "obsolete"];
 }

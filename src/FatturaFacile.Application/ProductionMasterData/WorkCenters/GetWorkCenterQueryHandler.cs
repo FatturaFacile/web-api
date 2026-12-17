@@ -12,8 +12,9 @@ namespace FatturaFacile.Application.ProductionMasterData.WorkCenters;
 
 /// <summary>Reads a work center.</summary>
 /// <param name="centers">The centers.</param>
+/// <param name="shifts">The weekly calendar.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class GetWorkCenterQueryHandler(IRepository<ManufacturingWorkCenter> centers, IMapper mapper)
+public sealed class GetWorkCenterQueryHandler(IRepository<ManufacturingWorkCenter> centers, IRepository<ManufacturingWorkCenterShift> shifts, IMapper mapper)
     : IRequestHandler<GetWorkCenterQuery, WorkCenterDto>
 {
     /// <inheritdoc/>
@@ -26,6 +27,7 @@ public sealed class GetWorkCenterQueryHandler(IRepository<ManufacturingWorkCente
     private async Task<WorkCenterDto> HandleCoreAsync(GetWorkCenterQuery request, CancellationToken cancellationToken)
     {
         var center = await centers.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw MasterDataErrors.WorkCenterNotFound();
-        return mapper.Map<WorkCenterDto>(center);
+        var week = await shifts.ListAsync(s => s.WorkCenterId == center.Id, cancellationToken).ConfigureAwait(false);
+        return mapper.Map<WorkCenterDto>(center) with { Shifts = [.. week.OrderBy(s => s.Weekday).Select(mapper.Map<WorkCenterShiftDto>)] };
     }
 }
