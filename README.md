@@ -268,6 +268,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `IProductionStructureSource` reads the manufacturing items, BOMs, co-products and routings; no standard-cost-changed event is published when a
     version is frozen.
   - Item code and name are stored on each item summary at calculation time; deletes answer 204; the currency of a version defaults to the accounting currency.
+- `manufacturing` part 6 of 9 (slice T1-124, 15 endpoints): `mrp/runs`, `mrp/runs/{id}`, `mrp/planned-orders` (`.../convert|reschedule|procurement-link`),
+  `mrp/purchase-suggestions`, `mrp/shortages`, `mrp/forecasts` (`/{id}`), `cockpit`, `machines/stream` and `production-orders/{id}/genealogy`. New tables `mfg_mrp_runs`,
+  `mfg_mrp_planned_orders`, `mfg_mrp_peggings`, `mfg_mrp_shortages`, `mfg_demand_forecasts` (`EnsureCreated`, so an existing database must be recreated).
+  Limits and deviations:
+  - The run is synchronous in one transaction with no lock against a concurrent run, loads its data in memory, and publishes no run-completed or forecast events.
+  - Open purchase orders are those `sent`, `confirmed` or `partially_received` (Laravel: `sent`); purchase suggestions are only linked, Procurement does not convert them by itself.
+  - Machine states derive from the machine status and last telemetry (`SETUP` is never reported) until the edge signals are ported (T1-127).
+  - Cockpit strategy is MTO for orders with a sales order, MTS otherwise (orders carry no `production_strategy`, so `ATO` is always 0).
+  - Genealogy lists operation confirmations instead of shop floor executions and has no machine or machine events (T1-126, T1-127).
+  - Unit and HTTP tests are written but have not been run (CI only).
 - `manufacturing-costing` part 2 of 2 (slice T1-118, 11 endpoints): `orders`, `orders/{orderId}`, `.../entries`, `.../variances`, `.../ledger`,
   `.../settlement/preview`, `.../settle` and `reports/variance-analysis|wip-valuation|export`. New tables `production_order_cost_ledgers`,
   `production_cost_ledger_entries`, `production_cost_variance_breakdowns` (`EnsureCreated`, so an existing database must be recreated).
