@@ -3007,3 +3007,14 @@ Not ported:
   - Plan and spare part lists do not offer the Laravel column sorting beyond the grid columns declared here.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the new tables.
+
+- `projects` part 4 of 10 (slice T1-154, 15 endpoints): budget with baseline, approval and rejection, job costs, expenses, change orders and
+  financial summary; booked costs block project and task deletion and freeze the recognition method. Gaps and differences against Laravel:
+  - No approval workflow routing (budget, change order and expense never become `pending_approval`) and no domain events (budget exceeded,
+    expense approved).
+  - Purchase orders and sales invoices carry no project yet: commitments and invoiced revenue stay zero (T1-160b, T1-159).
+  - Approvals post to the general ledger synchronously (expense 5200/2100, work in progress 1250/5900 when a recognition method is set) dated on
+    the incurred date, so they are refused without an open fiscal period.
+  - Concurrent decisions of the same budget, expense or change order are not locked.
+  - Money is returned as numbers; only a draft budget can be approved or rejected.
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the eight new tables.

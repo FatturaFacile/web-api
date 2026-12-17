@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Resources;
 using FatturaFacile.Application.ProjectManagement.Schedule;
@@ -37,5 +38,17 @@ public sealed class ProjectManagementMappingProfile : Profile
         _ = CreateMap<PrjWbsNode, KanbanItemDto>();
         _ = CreateMap<PrjWbsDependency, WbsDependencyDto>();
         _ = CreateMap<PrjResource, PersonResourceDto>();
+        _ = CreateMap<PrjBudget, BudgetDto>()
+            .ForMember(d => d.Categories, o => o.Ignore())
+            .ForMember(d => d.Lines, o => o.Ignore())
+            .ForMember(d => d.Versions, o => o.Ignore())
+            .ForMember(d => d.CategoryReport, o => o.Ignore());
+        _ = CreateMap<PrjBudgetLine, BudgetLineDto>();
+        _ = CreateMap<PrjBudgetVersion, BudgetVersionDto>();
+        _ = CreateMap<PrjCostEntry, CostEntryDto>().ForMember(d => d.Allocations, o => o.Ignore());
+        _ = CreateMap<PrjCostAllocation, CostAllocationDto>();
+        _ = CreateMap<PrjChangeOrder, ChangeOrderDto>().ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<PrjChangeOrderLine, ChangeOrderLineDto>();
+        _ = CreateMap<PrjFinancialSummary, FinancialSummaryDto>();
     }
 }
