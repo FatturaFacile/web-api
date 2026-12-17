@@ -1,4 +1,4 @@
-﻿// <copyright file="DropshipOrderWriterTests.cs" company="Fattura Facile">
+// <copyright file="DropshipOrderWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

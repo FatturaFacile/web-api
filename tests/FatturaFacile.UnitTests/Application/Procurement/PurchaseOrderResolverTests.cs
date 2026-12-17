@@ -1,4 +1,4 @@
-﻿// <copyright file="PurchaseOrderResolverTests.cs" company="Fattura Facile">
+// <copyright file="PurchaseOrderResolverTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

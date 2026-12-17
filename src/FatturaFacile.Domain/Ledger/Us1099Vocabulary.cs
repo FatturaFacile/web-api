@@ -1,4 +1,4 @@
-﻿// <copyright file="Us1099Vocabulary.cs" company="Fattura Facile">
+// <copyright file="Us1099Vocabulary.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
