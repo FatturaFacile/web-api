@@ -3061,7 +3061,7 @@ Not ported:
   financial summary; booked costs block project and task deletion and freeze the recognition method. Gaps and differences against Laravel:
   - No approval workflow routing (budget, change order and expense never become `pending_approval`) and no domain events (budget exceeded,
     expense approved).
-  - Purchase orders and sales invoices carry no project yet: commitments and invoiced revenue stay zero (T1-160b, T1-159).
+  - Purchase orders carry no project yet: commitments stay zero (T1-160b). Sales invoices carry the project since T1-159 (`project_id`, `project_milestone_id`): the invoiced revenue of the financial summary is fed by the billing engine (see the `projects` part 9 section).
   - Approvals post to the general ledger synchronously (expense 5200/2100, work in progress 1250/5900 when a recognition method is set) dated on
     the incurred date, so they are refused without an open fiscal period.
   - Concurrent decisions of the same budget, expense or change order are not locked.
@@ -3219,3 +3219,45 @@ Not ported:
   - Smoke run done on SQLite (OpenAPI, dependency injection validation and the main flows); not covered: the foreign currency conversion of the ledger, the
     purchase order commitments (covered by the HTTP tests only) and the alerts of a node.
   - Tests are written but not run (CI only).
+
+- `projects` part 9 of 10 (slice T1-159, 15 endpoints, module "projects"): billing engine of Mod 081 (`GET|PUT {id}/billing-contract`, `POST {id}/billing-contract/status`,
+  `GET {id}/billing/unbilled-summary`, `GET|POST {id}/billing/contract/time-and-materials`, `POST {id}/billing/contract/milestones/{milestoneId}`,
+  `GET|POST {id}/sal-certificates`, `POST {id}/sal-certificates/{salId}/submit|approve-and-invoice|cancel`, `GET {id}/retention`, `POST {id}/retention/release`,
+  `GET {id}/billing-events`). New tables `prj_billing_contracts`, `prj_sal_certificates`, `prj_billing_events`, `prj_retention_ledger_entries` and two columns of the
+  sales invoice (`ProjectId`, `ProjectMilestoneId`, set by `Invoice.LinkProject`, no foreign key to keep the sales module independent of projects; an existing
+  development database must be recreated, no EF migration is generated). Gaps and differences against Laravel:
+  - Every write needs a manager of the company or the project manager (as `authorize('manage')`). A project has at most one contract: `PUT` creates it as a draft,
+    an update must send `expected_version` (409 `prj_billing_version_conflict` otherwise) and a closed contract is frozen; fields not sent keep their value, null clears
+    them, except the currency, jurisdiction and value which fall back to the existing contract and then to the project. Statuses move draft -> active -> on_hold /
+    completed -> closed (a completed contract can be reopened); a contract billed by progress cannot be activated without a value.
+  - Invoices are issued by the sales invoice engine (`InvoiceIssuer`, as the recurring contracts and the billing plans do), so they are numbered and posted at once
+    (status `posted`, dated today on the calendar of the company, due after 30 days) instead of being left as drafts as in Laravel; there is no delete of a draft that
+    would release the hours (an invoice is cancelled with a credit note). The invoice takes the jurisdiction of the contract (no split payment, no reverse charge) and an
+    Italian one with a contract reference, CIG or CUP carries them in the contract block (`DatiContratto`). Not ported: the `DatiSAL` block (`RiferimentoFase`) and the
+    chunked `Causale` of Laravel (`sdi_extra`), so the SAL number is only in the notes and the progress line. The wording is Italian for Italian contracts (always
+    it-IT) and follows the request language for Swiss ones (translation keys `prj.billing.*`, English fallback).
+  - Time and materials: the sources are the hours of the billing queue of T1-155 (`BillingStatus` ReadyToBill, billable, not invoiced) and the approved billable costs other
+    than labour (which include the approved lines of expense reports of T1-157), up to `up_to_date` (default today). Hours are grouped by person and rate, at the rate card of
+    the contract when it has one, costs carry the markup, the cap cuts the lines in order and what it cuts is waived (the sources of a cut line count as billed). Sources
+    are marked invoiced (`Billed`) and a `time_and_materials` billing event is recorded. Laravel counted a source as unbilled again when its invoice was deleted: here
+    invoices are not deleted.
+  - Prepaid retainer (bank of hours, top-ups, consumption, balance and low balance alert; routes `retainer`, not in this slice) is not ported: the models `prepaid_retainer`
+    and `hybrid` are accepted and bill like time and materials, `retainer_covered_hours` is always 0.
+  - Milestones: the contract must bill milestones (`fixed_milestone`, `hybrid`); the amount is the billing amount of the milestone, else its percentage of the contract value
+    of the project; the invoice is in the currency of the project (as Laravel) and the retention of the contract is withheld on its net amount. The milestone routes of
+    `ProjectBillingController` without contract (`billing/milestones/{id}`, `billing/time-and-materials`) are not part of this slice.
+  - SAL certificates: one is open at a time (draft, pending approval or approved), the previous figures are those of the last live certificate, so the number of a certificate
+    that follows a cancelled one repeats the number of the cancelled one (as Laravel). `approve-and-invoice` works on a draft too. The advance is recouped in proportion and
+    entirely by the final certificate (100%, which completes the contract), the retention is the stated one or 0.5 % for an Italian contract with a CIG (art. 11 c. 6 D.Lgs.
+    36/2023), withheld at invoicing (`prj_retention_ledger_entries`). The retention ledger posts nothing to the general ledger and publishes no event
+    (`ProjectRetentionPostingReady`, `ProjectRetentionReleased`, `ProjectBillingReady` have no consumer here): moving the amount between trade receivable and retention
+    receivable is not done. Release follows the rule of the contract (`on_acceptance` needs `acceptance_confirmed`, `on_warranty_expiry` a date on or after the end of the
+    warranty, `on_milestone` a completed milestone of the project named in `milestone_id`) and records a settled event, no invoice.
+  - `billing/unbilled-summary`: `latest_wip_run` is the latest valuation of T1-158 (`as_of_date`, `poc_pct`, accrued asset, deferred revenue, standard, nature), because the
+    WIP run table of Laravel (`recognized_revenue_to_date`, `billed_to_date`) does not exist here. Billed revenue is the net amount of the posted invoices of the project
+    less its credit notes; `draft_billing` is the net of the invoices still in draft (none are created by this engine). Since T1-159 the rollup of the financial summary (cost
+    bookings and every billing of this slice) also stores this amount as `total_invoiced_revenue`; invoices of the sales module are linked to a project only by this engine
+    (no sales route sets `project_id`).
+  - A project that has a billing contract cannot be deleted (409 `prj_project_has_billing`). Money is returned as numbers. There are no row locks: the contract has its version,
+    the certificates, the retention and the billing queue do not (two concurrent billings of the same hours are not excluded).
+  - Smoke run done on SQLite (schema creation, dependency injection validation, OpenAPI and the main flows); tests are written but not run (CI only).
