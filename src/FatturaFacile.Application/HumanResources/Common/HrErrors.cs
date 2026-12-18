@@ -192,6 +192,51 @@ public static class HrErrors
     public static FieldRuleViolationException PayslipPageNotPending() =>
         new("hr_payslip_page_not_pending", "page", "The page is not waiting to be assigned.");
 
+    /// <summary>The user of a working time request is not a member of the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException TimeUserNotFound() => new("hr_time_user_not_found", "User not found.", parameters: null);
+
+    /// <summary>The clock event does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException TimeEventNotFound() => new("hr_time_event_not_found", "Clock event not found.", parameters: null);
+
+    /// <summary>The caller can reach only the own working time records.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException TimeForbidden() =>
+        new("hr_time_forbidden", "Only the own working time records can be reached, unless you manage the working time.");
+
+    /// <summary>The event is not allowed in the current state of the clock.</summary>
+    /// <param name="state">The state (Off, Working or OnBreak).</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TimeInvalidInState(string state) => new(
+        "hr_time_invalid_in_state",
+        "event_type",
+        $"This event is not allowed while the state is {state}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["state"] = state });
+
+    /// <summary>A deleted or already replaced event cannot be corrected.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TimeEventVoided() =>
+        new("hr_time_event_voided", "id", "A deleted event cannot be corrected.");
+
+    /// <summary>Changing a record of a day needs a reason.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TimeCorrectionReasonRequired() =>
+        new("hr_time_correction_reason_required", "reason", "The day is already recorded: a reason is required to correct it.");
+
+    /// <summary>The month of the record is closed.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException TimePeriodClosed(int year, int month) => new(
+        "hr_time_period_closed",
+        string.Create(CultureInfo.InvariantCulture, $"The month {month:00}/{year} is closed."),
+        new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["year"] = year.ToString(CultureInfo.InvariantCulture),
+            ["month"] = month.ToString("00", CultureInfo.InvariantCulture),
+        });
+
     /// <summary>The user has no employee record in the company.</summary>
     /// <returns>The exception to throw.</returns>
     public static ForbiddenAccessException NoOwnEmployee() =>

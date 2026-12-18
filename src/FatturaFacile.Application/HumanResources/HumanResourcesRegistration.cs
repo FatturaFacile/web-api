@@ -16,6 +16,7 @@ using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.SelfService;
+using FatturaFacile.Application.HumanResources.WorkingTime;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.HumanResources;
@@ -54,6 +55,11 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<LeaveAccrualPolicyWriter>();
         _ = services.AddScoped<LeaveBook>();
         _ = services.AddScoped<LeaveViews>();
+        _ = services.AddScoped<TimeActors>();
+        _ = services.AddScoped<TimePeriods>();
+        _ = services.AddScoped<TimeHistory>();
+        _ = services.AddScoped<TimeRecorder>();
+        _ = services.AddScoped<TimeViews>();
         return services;
     }
 }
