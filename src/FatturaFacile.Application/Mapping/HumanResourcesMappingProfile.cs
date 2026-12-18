@@ -4,14 +4,18 @@
 
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.HumanResources.ChangeRequests;
 using FatturaFacile.Application.HumanResources.Contracts;
 using FatturaFacile.Application.HumanResources.CrossBorder;
+using FatturaFacile.Application.HumanResources.Deliveries;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
+using FatturaFacile.Application.HumanResources.Payslips;
+using FatturaFacile.Application.HumanResources.SelfService;
 using FatturaFacile.Domain.HumanResources;
 
 namespace FatturaFacile.Application.Mapping;
@@ -63,6 +67,14 @@ public sealed class HumanResourcesMappingProfile : Profile
             .ForMember(d => d.PreviousSnapshot, o => o.Ignore())
             .ForMember(d => d.NewSnapshot, o => o.Ignore());
         _ = CreateMap<DocumentDelivery, DocumentDeliveryDto>();
+        _ = CreateMap<DocumentAccessLog, DocumentAccessLogDto>();
+        _ = CreateMap<PayslipSplitBatch, PayslipBatchDto>()
+            .ForMember(d => d.UnmatchedPagesReport, o => o.Ignore())
+            .ForMember(d => d.Deliveries, o => o.Ignore());
+        _ = CreateMap<ProfileChangeRequest, ProfileChangeRequestDto>()
+            .ForMember(d => d.EmployeeName, o => o.Ignore())
+            .ForMember(d => d.ProposedPayload, o => o.Ignore());
+        _ = CreateMap<Employee, OwnProfileDto>();
         _ = CreateMap<RemoteWorkLog, RemoteWorkLogDto>();
         _ = CreateMap<BorderMunicipality, BorderMunicipalityDto>();
     }

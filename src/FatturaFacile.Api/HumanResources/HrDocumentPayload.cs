@@ -61,13 +61,11 @@ public static class HrDocumentPayload
         return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
     }
 
-    private static JsonElement ToJson(IFormCollection form)
-    {
-        ArgumentNullException.ThrowIfNull(form);
-        return JsonSerializer.SerializeToElement(form.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.Ordinal));
-    }
-
-    private static async Task<EmployeeDocumentUpload?> ReadFileAsync(IFormFile? file, CancellationToken cancellationToken)
+    /// <summary>Reads an uploaded file into memory, never more than one byte past the size limit.</summary>
+    /// <param name="file">The uploaded file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The upload, or <see langword="null"/> when nothing was sent.</returns>
+    public static async Task<EmployeeDocumentUpload?> ReadFileAsync(IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null)
         {
@@ -83,5 +81,11 @@ public static class HrDocumentPayload
         }
 
         return new EmployeeDocumentUpload(file.FileName, buffer);
+    }
+
+    private static JsonElement ToJson(IFormCollection form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        return JsonSerializer.SerializeToElement(form.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.Ordinal));
     }
 }

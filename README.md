@@ -216,9 +216,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Human resources payslips and self-service (T1-169, `human-resources 5/17`, 15 routes under `/api/v1/hcm` and `/api/v1/hr/me`):
+  - Splitting uses PdfPig 0.1.16 (new dependency). It has only been tried on simple generated PDFs, not on exports of payroll software; scanned pages have no text and stay unmatched (no OCR), and it is not verified that resources shared between pages of a real export never carry over into another employee's file.
+  - Unlike Laravel: a page naming two employees is left unmatched; employee numbers are recognised when at least five characters with a letter; assigning a page takes `page` (not a client-chosen `file_path`) and extracts it from the kept source PDF.
+  - Payslip batches, change requests and other people's documents need sensitive access; `view` and `download` are open to the employee without the module, and only their own access counts as proof of receipt.
+  - A change request may only propose name, nationality, marital status, children, tax residency, domicile and bank data; the decision has to be sent; nobody is stopped from reviewing their own request.
+  - The source PDF and the split files are stored unencrypted on the local disk and never purged; publishing sends no notification.
+  - The new tests have not been run.
 - Human resources digital dossier (T1-168, `human-resources 4/17`, 14 routes under `/api/v1/hcm`):
   - `hr_border_municipalities` has no seed: the official list has to be loaded, otherwise the 20 km flag is only set when sent explicitly.
-  - No route fills document deliveries or change requests yet (T1-169); no blind index is kept for AHV number, tax code or IBAN, so matching has to decrypt.
+  - No blind index is kept for AHV number, tax code or IBAN, so matching a payroll PDF decrypts every employee of the company.
   - Sensitive access comes from the owner or admin role, or the permissions `hcm.dossier.view_sensitive`, `hcm.dossier.manage`, `hcm.*`, `*`.
   - Unlike Laravel: hidden salaries are null (not the mask), history snapshots are shown only with access to personal data and never hold medical or disciplinary notes, writing those notes needs sensitive access, an amendment carries over the values not sent, remote work is capped at one day per date and counted only for the current year, deletion answers 204.
   - The yearly remote work counter is not reset at the turn of the year.

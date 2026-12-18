@@ -164,4 +164,36 @@ public static class HrErrors
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException DocumentFileMissing() =>
         new("hr_document_file_missing", "file", "The file of the document is not available.");
+
+    /// <summary>The delivered document does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException DeliveryNotFound() => new("hr_delivery_not_found", "Document not found.", parameters: null);
+
+    /// <summary>The payslip batch does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException PayslipBatchNotFound() => new("hr_payslip_batch_not_found", "Payslip batch not found.", parameters: null);
+
+    /// <summary>The change request does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ChangeRequestNotFound() => new("hr_change_request_not_found", "Change request not found.", parameters: null);
+
+    /// <summary>Only a pending request can be reviewed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ChangeRequestAlreadyReviewed() =>
+        new("hr_change_request_reviewed", "status", "The change request was already reviewed.");
+
+    /// <summary>The payroll PDF cannot be used.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PayslipUnreadable() =>
+        new("hr_payslip_unreadable", "file", "The PDF cannot be read or has too many pages.");
+
+    /// <summary>The page was already delivered or does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PayslipPageNotPending() =>
+        new("hr_payslip_page_not_pending", "page", "The page is not waiting to be assigned.");
+
+    /// <summary>The user has no employee record in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException NoOwnEmployee() =>
+        new("hr_no_own_employee", "No employee record is linked to your user in this company.");
 }
