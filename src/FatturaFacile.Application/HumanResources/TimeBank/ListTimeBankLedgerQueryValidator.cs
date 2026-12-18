@@ -3,7 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Clm.Common;
-using FatturaFacile.Application.HumanResources.TimeReports;
+using FatturaFacile.Application.RecurringContracts.Common;
 using FluentValidation;
 
 namespace FatturaFacile.Application.HumanResources.TimeBank;
@@ -14,6 +14,12 @@ public sealed class ListTimeBankLedgerQueryValidator : AbstractValidator<ListTim
     /// <summary>Initializes a new instance of the <see cref="ListTimeBankLedgerQueryValidator"/> class.</summary>
     public ListTimeBankLedgerQueryValidator()
     {
-        this.Check<ListTimeBankLedgerQuery>((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: false));
+        this.Check<ListTimeBankLedgerQuery>((query, failures) =>
+        {
+            if (query.From is { } first && query.To is { } last && last < first)
+            {
+                ContractRules.Add(failures, "to", "The to field must be a date after or equal to from.");
+            }
+        });
     }
 }
