@@ -191,6 +191,10 @@ jobs:
     if: always()
 
     steps:
+      # First step: checking out later would clean the downloaded results from the workspace
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+
       - name: Require the previous jobs to succeed
         env:
           RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }}
