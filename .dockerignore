@@ -17,3 +17,4 @@
 **/Dockerfile*
 **/docker-compose*
 **/README.md
+!README.md
