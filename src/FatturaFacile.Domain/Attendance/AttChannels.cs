@@ -41,4 +41,16 @@ public static class AttChannels
         Correction => ClockSources.Manual,
         _ => ClockSources.Web,
     };
+
+    /// <summary>Maps the source of a clock event of the working time back to the channel.</summary>
+    /// <param name="source">The source, one of the clock sources.</param>
+    /// <returns>The channel, the web for an unknown source.</returns>
+    public static string FromSource(string? source) => source switch
+    {
+        ClockSources.Mobile => MobileApp,
+        ClockSources.Badge => Kiosk,
+        ClockSources.Terminal => Terminal,
+        ClockSources.Manual => Correction,
+        _ => Web,
+    };
 }

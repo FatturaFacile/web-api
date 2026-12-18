@@ -48,6 +48,19 @@ public sealed class AttendancePunches(
     public static IReadOnlyList<string> SplitSsids(string? stored) =>
         string.IsNullOrWhiteSpace(stored) ? [] : [.. stored.Split(SsidSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
 
+    /// <summary>Computes the digest that makes a repeated punch recognizable.</summary>
+    /// <param name="userId">The person.</param>
+    /// <param name="kind">The punch kind.</param>
+    /// <param name="at">The instant, cut to the minute.</param>
+    /// <param name="channel">The channel.</param>
+    /// <param name="device">The badge or device.</param>
+    /// <returns>The digest.</returns>
+    public static string Digest(Guid userId, string kind, DateTime at, string channel, string? device)
+    {
+        var text = string.Create(CultureInfo.InvariantCulture, $"{userId:D}|{kind}|{at:yyyy-MM-ddTHH:mm}|{channel}|{device}");
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    }
+
     /// <summary>Records a punch of the caller.</summary>
     /// <param name="command">The punch.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -56,12 +69,6 @@ public sealed class AttendancePunches(
     {
         ArgumentNullException.ThrowIfNull(command);
         return RecordCoreAsync(command, cancellationToken);
-    }
-
-    private static string Digest(Guid userId, string kind, DateTime at, string channel, string? device)
-    {
-        var text = string.Create(CultureInfo.InvariantCulture, $"{userId:D}|{kind}|{at:yyyy-MM-ddTHH:mm}|{channel}|{device}");
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 
     private static GeofenceMatch? Match(RecordPunchCommand command, IReadOnlyList<AttGeofenceSite> active)

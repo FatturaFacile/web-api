@@ -32,6 +32,9 @@ public sealed class AttClockDetailConfiguration : IEntityTypeConfiguration<AttCl
         _ = builder.Property(e => e.PayloadHash).HasMaxLength(64).IsRequired();
         _ = builder.Property(e => e.IpAddress).HasMaxLength(45);
         _ = builder.Property(e => e.DeviceInfo).HasMaxLength(255);
+        _ = builder.Property(e => e.IsManualCorrection);
+        _ = builder.Property(e => e.CorrectionRequestId);
+        _ = builder.Property(e => e.AnomalyReason).HasMaxLength(60);
         _ = builder.HasIndex(e => new { e.TenantId, e.PayloadHash }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.ClockEventId });
         _ = builder.HasIndex(e => new { e.TenantId, e.UserId, e.WorkDate });

@@ -18,6 +18,7 @@ namespace FatturaFacile.Application.Attendance;
 /// <param name="actors">The caller.</param>
 /// <param name="profiles">The regime of the employees.</param>
 /// <param name="recorder">The writer of the working time.</param>
+/// <param name="evaluation">The evaluation of the day against the labour law.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="clock">The clock.</param>
@@ -26,6 +27,7 @@ public sealed class RecordSimplifiedDayCommandHandler(
     TimeActors actors,
     AttendanceProfiles profiles,
     TimeRecorder recorder,
+    AttendanceEvaluation evaluation,
     IUnitOfWork unitOfWork,
     IMapper mapper,
     TimeProvider clock) : IRequestHandler<RecordSimplifiedDayCommand, DailyTimeRecordDto>
@@ -59,6 +61,7 @@ public sealed class RecordSimplifiedDayCommandHandler(
         var values = new DailyValues(request.DurationMinutes.Value!.Value, StartTime: null, EndTime: null, Note: null, location, default);
         var record = await recorder.SaveDayAsync(userId, day, values, Reason, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await evaluation.EvaluateAsync(userId, day, cascade: true, cancellationToken).ConfigureAwait(false);
         return mapper.Map<DailyTimeRecordDto>(record);
     }
 }

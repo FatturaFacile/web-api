@@ -54,6 +54,15 @@ public sealed class AttClockDetail : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the description of the device.</summary>
     public string? DeviceInfo { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the punch was entered or approved by the personnel office.</summary>
+    public bool IsManualCorrection { get; set; }
+
+    /// <summary>Gets or sets the correction request that produced the punch.</summary>
+    public Guid? CorrectionRequestId { get; set; }
+
+    /// <summary>Gets or sets why the punch was entered by hand.</summary>
+    public string? AnomalyReason { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

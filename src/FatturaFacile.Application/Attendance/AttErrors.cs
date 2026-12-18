@@ -55,4 +55,57 @@ public static class AttErrors
             ["site_id"] = siteId?.ToString("D"),
             ["distance_meters"] = distanceMeters,
         });
+
+    /// <summary>The instant of a punch is in the future.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EventInFuture() => new("att_event_in_future", "occurred_at", "A punch in the future cannot be recorded.");
+
+    /// <summary>The month of the day is closed for payroll.</summary>
+    /// <param name="day">The local day.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PeriodClosed(DateOnly day) => new(
+        "att_period_closed",
+        "The day is closed for payroll.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["work_date"] = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) });
+
+    /// <summary>The timesheet does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException TimesheetNotFound() => new("att_timesheet_not_found", "Timesheet not found.", parameters: null);
+
+    /// <summary>The correction request does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException CorrectionNotFound() => new("att_correction_not_found", "Correction request not found.", parameters: null);
+
+    /// <summary>The correction request was already decided.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException CorrectionAlreadyReviewed() => new("att_correction_already_reviewed", "The correction request was already decided.");
+
+    /// <summary>The same correction is already waiting.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException CorrectionAlreadyPending() => new("att_correction_already_pending", "The same correction request is already waiting for a decision.");
+
+    /// <summary>Nobody decides a request about the own time.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException SelfReviewForbidden() => new("att_self_review_forbidden", "Nobody decides or enters punches about the own time.");
+
+    /// <summary>The requested instant is not on the day of the correction.</summary>
+    /// <param name="day">The local day.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TimestampOutsideDay(DateOnly day) => new(
+        "att_timestamp_outside_day",
+        "requested_timestamp",
+        "The requested time must fall on the day of the correction or on the day after it.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["work_date"] = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) });
+
+    /// <summary>The same punch was already recorded.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PunchAlreadyRecorded() => new("att_punch_already_recorded", "A punch of the same kind was already recorded for this minute.");
+
+    /// <summary>A manual posting needs a reason.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AdjustmentReasonRequired() => new("att_adjustment_reason_required", "reason", "The adjustment needs a reason.");
+
+    /// <summary>The employee of a request is not known.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException EmployeeNotFound() => new("att_employee_not_found", "Employee not found.", parameters: null);
 }
