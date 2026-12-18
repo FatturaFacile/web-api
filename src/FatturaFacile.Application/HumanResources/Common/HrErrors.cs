@@ -196,4 +196,74 @@ public static class HrErrors
     /// <returns>The exception to throw.</returns>
     public static ForbiddenAccessException NoOwnEmployee() =>
         new("hr_no_own_employee", "No employee record is linked to your user in this company.");
+
+    /// <summary>The leave type does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LeaveTypeNotFound() => new("hr_leave_type_not_found", "Leave type not found.", parameters: null);
+
+    /// <summary>The accrual policy does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LeavePolicyNotFound() => new("hr_leave_policy_not_found", "Accrual policy not found.", parameters: null);
+
+    /// <summary>The leave request does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LeaveRequestNotFound() => new("hr_leave_request_not_found", "Leave request not found.", parameters: null);
+
+    /// <summary>The leave type code is taken.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveTypeCodeExists() => new("hr_leave_type_code_exists", "code", "Another leave type already uses this code.");
+
+    /// <summary>The accrual policy code is taken.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeavePolicyCodeExists() => new("hr_leave_policy_code_exists", "code", "Another accrual policy already uses this code.");
+
+    /// <summary>The sent leave type is not one of the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveTypeUnknown() => new("hr_leave_type_unknown", "leave_type_id", "The selected leave type is invalid.");
+
+    /// <summary>The leave type is no longer in use.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveTypeInactive() => new("hr_leave_type_inactive", "leave_type_id", "This leave type is no longer in use.");
+
+    /// <summary>The validity of a policy ends before it starts.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeavePolicyPeriod() => new("hr_leave_policy_period", "valid_to", "The validity cannot end before it starts.");
+
+    /// <summary>Another request covers some of these days.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveOverlap() => new("hr_leave_overlap", "start_date", "Another leave request already covers some of these days.");
+
+    /// <summary>The balance of the request is missing.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveBalanceMissing() => new("hr_leave_balance_missing", "leave_type_id", "The leave balance of the request is missing.");
+
+    /// <summary>A workflow decides the request.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException LeaveDecidedByWorkflow() => new("hr_leave_in_workflow", "The leave request is being approved through its workflow: decide it there.");
+
+    /// <summary>The request can no longer be cancelled.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException LeaveNotCancellable() => new("hr_leave_not_cancellable", "Only a pending request or an approved request that has not started yet can be cancelled.");
+
+    /// <summary>The request was already decided or withdrawn.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException LeaveNotDecidable(string status) => new(
+        "hr_leave_not_decidable",
+        $"A {status} leave request cannot be decided.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>More hours are requested than the balance holds.</summary>
+    /// <param name="available">The available hours.</param>
+    /// <param name="requested">The requested hours.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LeaveBalanceInsufficient(decimal available, decimal requested) => new(
+        "hr_leave_balance_insufficient",
+        "total_hours",
+        string.Create(CultureInfo.InvariantCulture, $"Insufficient leave balance. Available: {available:0.##}h, requested: {requested:0.##}h."),
+        new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["available"] = available.ToString("0.##", CultureInfo.InvariantCulture),
+            ["requested"] = requested.ToString("0.##", CultureInfo.InvariantCulture),
+        });
 }
