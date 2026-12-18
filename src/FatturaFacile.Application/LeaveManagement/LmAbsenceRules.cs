@@ -109,17 +109,13 @@ public static class LmAbsenceRules
 
     private static string ComportoStatus(decimal sick, int maxDays, decimal utilization)
     {
-        if (sick >= maxDays)
+        return utilization switch
         {
-            return "exceeded";
-        }
-
-        if (utilization >= 90m)
-        {
-            return "critical_90";
-        }
-
-        return utilization >= 75m ? "warning_75" : "ok";
+            _ when sick >= maxDays => "exceeded",
+            >= 90m => "critical_90",
+            >= 75m => "warning_75",
+            _ => "ok",
+        };
     }
 
     private static string? MetadataCountry(string? metadata)

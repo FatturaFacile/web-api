@@ -88,7 +88,7 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
         using var values = await owner.GetAtAsync($"{Chains}?grid_values=leave_type");
         var chains = (await listed.ReadJsonAsync()).GetProperty("data").EnumerateArray().ToArray();
         Assert.Equal(3, chains.Length);
-        Assert.Equal(3, chains.First(x => x.Id() == id).GetProperty("steps").GetArrayLength());
+        Assert.Equal(3, chains.First(x => string.Equals(x.Id(), id, StringComparison.Ordinal)).GetProperty("steps").GetArrayLength());
         Assert.Equal(HttpStatusCode.OK, sorted.StatusCode);
         Assert.Equal(HttpStatusCode.OK, values.StatusCode);
 
@@ -230,13 +230,15 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
 
         var delegation = await owner.CreateAsync(Delegations, new { delegate_user_id = memberId, valid_from = Day(today.AddDays(-1)), valid_to = Day(today.AddDays(1)) });
         var asSubstitute = await PendingStepsAsync(member);
-        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember, ownerNamed, ownerRole), [.. asSubstitute.Select(x => x.GetProperty("leave_request_id").GetString()!).Order(StringComparer.Ordinal)]);
+        var expectedAsSubstitute = Sorted(named, secondStep, lineManagerOfMember, ownerNamed, ownerRole);
+        string[] actualAsSubstitute = [.. asSubstitute.Select(x => x.GetProperty("leave_request_id").GetString()!).Order(StringComparer.Ordinal)];
+        Assert.Equal(expectedAsSubstitute, actualAsSubstitute);
 
         using var revoked = await owner.DeleteAtAsync($"{Delegations}/{delegation.Id()}");
         Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
         Assert.Equal(Sorted(named, secondStep, lineManagerOfMember), await PendingOfAsync(member));
 
-        var ownStep = (await PendingStepsAsync(member)).First(x => x.GetProperty("leave_request_id").GetString() == secondStep.ToString());
+        var ownStep = (await PendingStepsAsync(member)).First(x => string.Equals(x.GetProperty("leave_request_id").GetString(), secondStep.ToString(), StringComparison.Ordinal));
         Assert.Equal(2, ownStep.GetProperty("step_order").GetInt32());
         Assert.Equal("pending", ownStep.GetProperty("decision").GetString());
         Assert.Equal(JsonValueKind.Null, ownStep.GetProperty("decided_by_user_id").ValueKind);
@@ -251,7 +253,7 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
         steps = new object[] { new { approver_kind = "line_manager" } },
     };
 
-    private static string Day(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string Day(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static string[] Sorted(params Guid[] ids) => [.. ids.Select(x => x.ToString()).Order(StringComparer.Ordinal)];
 

@@ -68,6 +68,7 @@ public sealed class LeaveManagementApprovalRulesTests
     }
 
     /// <summary>The chain validator follows the Laravel rules.</summary>
+    /// <returns>A task that completes when the checks are done.</returns>
     [Fact]
     public async Task ChainValidator_FollowsTheLaravelRules()
     {
@@ -91,24 +92,25 @@ public sealed class LeaveManagementApprovalRulesTests
         });
         var valid = await validator.ValidateAsync(Chain([new LmChainStepInput { ApproverKind = LmApproverKinds.Role, ApproverRole = LmApproverRoles.Hr }]));
 
-        Assert.Contains(empty.Errors, e => e.PropertyName == "name");
-        Assert.Contains(empty.Errors, e => e.PropertyName == "leave_type");
-        Assert.Contains(empty.Errors, e => e.PropertyName == "steps");
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "name", StringComparison.Ordinal));
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "leave_type", StringComparison.Ordinal));
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "steps", StringComparison.Ordinal));
         Assert.Contains(tooMany.Errors, e => e.ErrorMessage.Contains("more than 3", StringComparison.Ordinal));
         Assert.Contains(none.Errors, e => e.ErrorMessage.Contains("at least 1", StringComparison.Ordinal));
-        Assert.Contains(broken.Errors, e => e.PropertyName == "name");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "leave_type");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "country");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.0.approver_kind");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.0.approver_role");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.0.label");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.1.approver_role");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.2.approver_user_id");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "steps.3.approver_kind");
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "name", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "leave_type", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "country", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.0.approver_kind", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.0.approver_role", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.0.label", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.1.approver_role", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.2.approver_user_id", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "steps.3.approver_kind", StringComparison.Ordinal));
         Assert.True(valid.IsValid);
     }
 
     /// <summary>The delegation validator needs the delegate, both days, an ordered period and a short reason.</summary>
+    /// <returns>A task that completes when the checks are done.</returns>
     [Fact]
     public async Task DelegationValidator_FollowsTheLaravelRules()
     {
@@ -124,15 +126,16 @@ public sealed class LeaveManagementApprovalRulesTests
         });
         var valid = await validator.ValidateAsync(new CreateDelegationCommand { DelegateUserId = Guid.NewGuid(), ValidFrom = Today, ValidTo = Today });
 
-        Assert.Contains(empty.Errors, e => e.PropertyName == "delegate_user_id");
-        Assert.Contains(empty.Errors, e => e.PropertyName == "valid_from");
-        Assert.Contains(empty.Errors, e => e.PropertyName == "valid_to");
-        Assert.Contains(reversed.Errors, e => e.PropertyName == "valid_to");
-        Assert.Contains(reversed.Errors, e => e.PropertyName == "reason");
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "delegate_user_id", StringComparison.Ordinal));
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "valid_from", StringComparison.Ordinal));
+        Assert.Contains(empty.Errors, e => string.Equals(e.PropertyName, "valid_to", StringComparison.Ordinal));
+        Assert.Contains(reversed.Errors, e => string.Equals(e.PropertyName, "valid_to", StringComparison.Ordinal));
+        Assert.Contains(reversed.Errors, e => string.Equals(e.PropertyName, "reason", StringComparison.Ordinal));
         Assert.True(valid.IsValid);
     }
 
     /// <summary>The department calendar validator checks the days, the period and the country.</summary>
+    /// <returns>A task that completes when the checks are done.</returns>
     [Fact]
     public async Task DepartmentCalendarValidator_ChecksDaysPeriodAndCountry()
     {
@@ -144,14 +147,15 @@ public sealed class LeaveManagementApprovalRulesTests
         var tooLong = await validator.ValidateAsync(new GetDepartmentCalendarQuery("2027-01-01", "2028-06-01", null, "IT", null));
 
         Assert.True(empty.IsValid);
-        Assert.Contains(garbage.Errors, e => e.PropertyName == "from");
-        Assert.Contains(garbage.Errors, e => e.PropertyName == "to");
-        Assert.Contains(garbage.Errors, e => e.PropertyName == "country");
+        Assert.Contains(garbage.Errors, e => string.Equals(e.PropertyName, "from", StringComparison.Ordinal));
+        Assert.Contains(garbage.Errors, e => string.Equals(e.PropertyName, "to", StringComparison.Ordinal));
+        Assert.Contains(garbage.Errors, e => string.Equals(e.PropertyName, "country", StringComparison.Ordinal));
         Assert.Single(reversed.Errors);
         Assert.Single(tooLong.Errors);
     }
 
     /// <summary>The comporto validator needs the employee and a sane year and country.</summary>
+    /// <returns>A task that completes when the checks are done.</returns>
     [Fact]
     public async Task ComportoValidator_ChecksEmployeeYearAndCountry()
     {
@@ -162,12 +166,15 @@ public sealed class LeaveManagementApprovalRulesTests
         var valid = await validator.ValidateAsync(new EvaluateComportoQuery("x", 2027, "ch", ApplyCurtailment: true));
 
         Assert.Equal("employee_id", Assert.Single(empty.Errors).PropertyName);
-        Assert.Contains(broken.Errors, e => e.PropertyName == "fiscal_year");
-        Assert.Contains(broken.Errors, e => e.PropertyName == "country");
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "fiscal_year", StringComparison.Ordinal));
+        Assert.Contains(broken.Errors, e => string.Equals(e.PropertyName, "country", StringComparison.Ordinal));
         Assert.True(valid.IsValid);
     }
 
     /// <summary>The comporto grows with the sick days of the window and turns critical, then exceeded.</summary>
+    /// <param name="days">The days of the case.</param>
+    /// <param name="status">The status of the case.</param>
+    /// <param name="percent">The percent of the case.</param>
     [Theory]
     [InlineData(0, "ok", 0.0)]
     [InlineData(134, "ok", 74.44)]

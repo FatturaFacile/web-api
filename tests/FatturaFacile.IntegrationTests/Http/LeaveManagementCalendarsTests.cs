@@ -140,10 +140,10 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         var sick = (await owner.CreateAsync(Types, new { code = "SICK", name = "Sick", category = "sick", annual_entitlement_hours = 0, accrual_frequency = "none", requires_approval = false, is_paid = false })).Id();
         var military = (await owner.CreateAsync(Types, new { code = "MIL", name = "Military", category = "military", annual_entitlement_hours = 0, accrual_frequency = "none" })).Id();
         var illness = await owner.CreateAsync(Requests, new { employee_id = sickEmployee, leave_type_id = sick, start_date = Day(today.AddDays(-20)), end_date = Day(today.AddDays(-16)), total_hours = 40 });
-        var service = await owner.CreateAsync(Requests, new { employee_id = armyEmployee, leave_type_id = military, start_date = $"{year}-01-01", end_date = $"{year}-04-10", total_hours = 800 });
+        var service = await owner.CreateAsync(Requests, new { employee_id = armyEmployee, leave_type_id = military, start_date = $"{year.ToString(CultureInfo.InvariantCulture)}-01-01", end_date = $"{year.ToString(CultureInfo.InvariantCulture)}-04-10", total_hours = 800 });
         var sickDays = illness.GetProperty("total_days").AsDecimal();
 
-        var italian = await EvaluateAsync(owner, $"employee_id={sickEmployee}&fiscal_year={year}");
+        var italian = await EvaluateAsync(owner, $"employee_id={sickEmployee}&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}");
         var comporto = italian.GetProperty("italian_comporto");
         Assert.Equal("IT", italian.GetProperty("country").GetString());
         Assert.Equal("Ada Rossi", italian.GetProperty("employee_name").GetString());
@@ -159,11 +159,11 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         Assert.True(swiss.GetProperty("swiss_curtailment").GetProperty("applicable").GetBoolean());
         Assert.Equal(year, swiss.GetProperty("fiscal_year").GetInt32());
 
-        var beforeApproval = await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year}");
+        var beforeApproval = await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}");
         Assert.Equal(0m, beforeApproval.GetProperty("swiss_curtailment").GetProperty("qualifying_absence_days").AsDecimal());
         using var approved = await owner.PostAtAsync($"{Requests}/{service.Id()}/approve");
         Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
-        var curtailed = (await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year}")).GetProperty("swiss_curtailment");
+        var curtailed = (await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}")).GetProperty("swiss_curtailment");
         var served = DateTime.IsLeapYear(year) ? 101m : 100m;
         Assert.Equal(served, curtailed.GetProperty("qualifying_absence_days").AsDecimal());
         Assert.Equal(3, curtailed.GetProperty("full_absence_months").GetInt32());
@@ -174,7 +174,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         Assert.Equal(16.67m, curtailed.GetProperty("net_entitlement_days").AsDecimal());
         Assert.False(curtailed.GetProperty("applied_to_ledger").GetBoolean());
 
-        var applied = (await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year}&apply_curtailment=true")).GetProperty("swiss_curtailment");
+        var applied = (await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}&apply_curtailment=true")).GetProperty("swiss_curtailment");
         Assert.False(applied.GetProperty("applied_to_ledger").GetBoolean());
 
         var own = await EvaluateAsync(member, $"employee_id={sickEmployee}");
@@ -245,7 +245,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         Assert.Equal(HttpStatusCode.OK, values.StatusCode);
     }
 
-    private static string Day(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string Day(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task<JsonElement> EvaluateAsync(HttpClient client, string query)
     {

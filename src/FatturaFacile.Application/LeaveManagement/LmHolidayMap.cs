@@ -27,35 +27,10 @@ public sealed class LmHolidayMap(IRepository<LmHolidayCalendar> calendars)
     /// <param name="canton">The canton or province, or null.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The holidays by day (yyyy-MM-dd).</returns>
-    public async Task<IReadOnlyDictionary<string, LmHolidayEntryDto>> ForPeriodAsync(DateOnly from, DateOnly to, string country, string? canton, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<string, LmHolidayEntryDto>> ForPeriodAsync(DateOnly from, DateOnly to, string country, string? canton, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(country);
-        var upper = country.ToUpperInvariant();
-        var code = string.IsNullOrEmpty(canton) ? null : canton.ToUpperInvariant();
-        int[] years = [.. new[] { from.Year, to.Year }.Distinct()];
-        var stored = (await calendars.ListAsync(x => x.IsActive && x.Country == upper && years.Contains(x.Year), cancellationToken).ConfigureAwait(false))
-            .Where(x => code is null || string.Equals(x.CantonOrProvinceCode, code, StringComparison.Ordinal));
-        var map = new Dictionary<string, LmHolidayEntryDto>(StringComparer.Ordinal);
-        foreach (var calendar in stored)
-        {
-            foreach (var entry in LmHolidayJson.Holidays(calendar.HolidaysJson))
-            {
-                map[entry.Date] = entry;
-            }
-        }
-
-        if (map.Count == 0)
-        {
-            foreach (var year in years)
-            {
-                foreach (var entry in Statutory(upper, year, code))
-                {
-                    map[entry.Date] = entry;
-                }
-            }
-        }
-
-        return map;
+        return ForPeriodCoreAsync(from, to, country, canton, cancellationToken);
     }
 
     private static IEnumerable<LmHolidayEntryDto> Statutory(string country, int year, string? canton)
@@ -85,7 +60,10 @@ public sealed class LmHolidayMap(IRepository<LmHolidayCalendar> calendars)
         return days.Select(d => Entry(d.Date, d.Name, "national"));
     }
 
-    // The days every canton keeps: New Year, Ascension, the national day and Christmas.
+    /// <summary>Tells whether the day is kept by every canton: New Year, Ascension, the national day and Christmas.</summary>
+    /// <param name="day">The day.</param>
+    /// <param name="year">The year of the day.</param>
+    /// <returns>True when every canton keeps the day.</returns>
     private static bool IsFederal(DateTime day, int year) =>
         day.Date == SwissHolidayCalendar.EasterSunday(year).AddDays(AscensionOffset).Date
         || (day.Month, day.Day) is (1, 1) or (8, 1) or (12, 25);
@@ -97,4 +75,34 @@ public sealed class LmHolidayMap(IRepository<LmHolidayCalendar> calendars)
         Scope = scope,
         IsSunday = date.DayOfWeek == DayOfWeek.Sunday,
     };
+
+    private async Task<IReadOnlyDictionary<string, LmHolidayEntryDto>> ForPeriodCoreAsync(DateOnly from, DateOnly to, string country, string? canton, CancellationToken cancellationToken)
+    {
+        var upper = country.ToUpperInvariant();
+        var code = string.IsNullOrEmpty(canton) ? null : canton.ToUpperInvariant();
+        int[] years = [.. new[] { from.Year, to.Year }.Distinct()];
+        var stored = (await calendars.ListAsync(x => x.IsActive && x.Country == upper && years.Contains(x.Year), cancellationToken).ConfigureAwait(false))
+            .Where(x => code is null || string.Equals(x.CantonOrProvinceCode, code, StringComparison.Ordinal));
+        var map = new Dictionary<string, LmHolidayEntryDto>(StringComparer.Ordinal);
+        foreach (var calendar in stored)
+        {
+            foreach (var entry in LmHolidayJson.Holidays(calendar.HolidaysJson))
+            {
+                map[entry.Date] = entry;
+            }
+        }
+
+        if (map.Count == 0)
+        {
+            foreach (var year in years)
+            {
+                foreach (var entry in Statutory(upper, year, code))
+                {
+                    map[entry.Date] = entry;
+                }
+            }
+        }
+
+        return map;
+    }
 }

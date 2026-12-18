@@ -32,20 +32,15 @@ public sealed class LmApprovalAuthority(IRepository<LmApprovalDelegation> delega
         return AuthoriseCoreAsync(step, userId, role, cancellationToken);
     }
 
-    private static bool IsDirect(LmRequestApprovalStep step, Guid userId, string? role)
-    {
-        if (string.Equals(step.ApproverKind, LmApproverKinds.Role, StringComparison.Ordinal))
-        {
-            return role is not null && string.Equals(role, step.ApproverRole, StringComparison.Ordinal);
-        }
+    private static bool IsDirect(LmRequestApprovalStep step, Guid userId, string? role) =>
+        string.Equals(step.ApproverKind, LmApproverKinds.Role, StringComparison.Ordinal)
+            ? role is not null && string.Equals(role, step.ApproverRole, StringComparison.Ordinal)
+            : IsDirectUser(step, userId, role);
 
-        if (step.ApproverUserId is { } approver)
-        {
-            return approver == userId;
-        }
-
-        return string.Equals(step.ApproverKind, LmApproverKinds.LineManager, StringComparison.Ordinal) && role is not null && ManagerFallbackRoles.Contains(role, StringComparer.Ordinal);
-    }
+    private static bool IsDirectUser(LmRequestApprovalStep step, Guid userId, string? role) =>
+        step.ApproverUserId is { } approver
+            ? approver == userId
+            : string.Equals(step.ApproverKind, LmApproverKinds.LineManager, StringComparison.Ordinal) && role is not null && ManagerFallbackRoles.Contains(role, StringComparer.Ordinal);
 
     private async Task<LmStepAuthority> AuthoriseCoreAsync(LmRequestApprovalStep step, Guid userId, string? role, CancellationToken cancellationToken)
     {

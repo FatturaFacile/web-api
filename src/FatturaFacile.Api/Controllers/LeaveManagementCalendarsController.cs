@@ -39,10 +39,10 @@ public sealed class LeaveManagementCalendarsController(ISender mediator, Resourc
     public async Task<IActionResult> Comporto(CancellationToken cancellationToken)
     {
         var query = new EvaluateComportoQuery(
-            Request.Query["employee_id"].ToString(),
-            FiscalYear(Request.Query["fiscal_year"].ToString()),
-            Request.Query["country"].ToString(),
-            QueryFlags.Parse(Request.Query["apply_curtailment"].ToString()) ?? false);
+            Raw(Request.Query, "employee_id"),
+            FiscalYear(Raw(Request.Query, "fiscal_year")),
+            Raw(Request.Query, "country"),
+            QueryFlags.Parse(Raw(Request.Query, "apply_curtailment")) ?? false);
         var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("lm.message.comporto_curtailment", "Comporto and curtailment evaluation", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
@@ -59,11 +59,11 @@ public sealed class LeaveManagementCalendarsController(ISender mediator, Resourc
     public async Task<IActionResult> DepartmentCalendar(CancellationToken cancellationToken)
     {
         var query = new GetDepartmentCalendarQuery(
-            Request.Query["from"].ToString(),
-            Request.Query["to"].ToString(),
-            QueryGuids.Read(Request.Query["department_id"].ToString()),
-            Request.Query["country"].ToString(),
-            Request.Query["canton_or_province_code"].ToString());
+            Raw(Request.Query, "from"),
+            Raw(Request.Query, "to"),
+            QueryGuids.Read(Raw(Request.Query, "department_id")),
+            Raw(Request.Query, "country"),
+            Raw(Request.Query, "canton_or_province_code"));
         var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("lm.message.department_calendar", "Department absence calendar", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
@@ -78,13 +78,13 @@ public sealed class LeaveManagementCalendarsController(ISender mediator, Resourc
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> HolidayCalendars(CancellationToken cancellationToken)
     {
-        var year = Request.Query["year"].ToString();
+        var year = Raw(Request.Query, "year");
         int? parsedYear = int.TryParse(year, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
         var query = new ListHolidayCalendarsQuery(
             GridRequestReader.Read(Request.Query),
-            Request.Query["country"].ToString(),
+            Raw(Request.Query, "country"),
             parsedYear,
-            Request.Query["canton_or_province_code"].ToString());
+            Raw(Request.Query, "canton_or_province_code"));
         var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         if (result.IsValues)
         {
@@ -95,14 +95,21 @@ public sealed class LeaveManagementCalendarsController(ISender mediator, Resourc
         return Ok(ApiResponse.Paged(result.Page!, message));
     }
 
-    // A year that is not a number is 0 (Laravel's integer cast), which the validation refuses.
-    private static int? FiscalYear(string raw)
-    {
-        if (raw.Length == 0)
-        {
-            return null;
-        }
+    /// <summary>Reads a query value as text.</summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="key">The name.</param>
+    /// <returns>The text, empty when missing.</returns>
+    private static string Raw(IQueryCollection query, string key) => query[key].ToString();
 
-        return int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
-    }
+    /// <summary>Reads the fiscal year; a year that is not a number is 0 (Laravel's integer cast), which the validation refuses.</summary>
+    /// <param name="raw">The text.</param>
+    /// <returns>The year, null when empty.</returns>
+    private static int? FiscalYear(string raw) =>
+        raw.Length == 0 ? null : ParseOrZero(raw);
+
+    /// <summary>Parses a whole number, 0 when the text is not one.</summary>
+    /// <param name="raw">The text.</param>
+    /// <returns>The number.</returns>
+    private static int ParseOrZero(string raw) =>
+        int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
 }
