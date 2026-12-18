@@ -39,4 +39,15 @@ public static class AttWorkModes
         BusinessTrip => WorkLocations.Field,
         _ => WorkLocations.Office,
     };
+
+    /// <summary>Maps a work location of the working time back to the work mode.</summary>
+    /// <param name="location">The work location, one of <see cref="WorkLocations"/>.</param>
+    /// <returns>The work mode, the office for an unknown location.</returns>
+    public static string FromLocation(string? location) => location switch
+    {
+        WorkLocations.SmartWorking or WorkLocations.Remote => RemoteSmartWorking,
+        WorkLocations.ClientSite => FieldClientSite,
+        WorkLocations.Field => BusinessTrip,
+        _ => OnSiteOffice,
+    };
 }

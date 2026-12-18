@@ -326,6 +326,16 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public DateTime? EbillLastEventAt { get; private set; }
 
     /// <summary>
+    /// Gets the project the invoice bills (written by the project billing engine), or <see langword="null"/>.
+    /// </summary>
+    public Guid? ProjectId { get; private set; }
+
+    /// <summary>
+    /// Gets the project milestone the invoice bills, or <see langword="null"/>.
+    /// </summary>
+    public Guid? ProjectMilestoneId { get; private set; }
+
+    /// <summary>
     /// Gets the CIG of the public administration (written by the school bookings of the adventure parks; the rest of the public administration module is not ported yet).
     /// </summary>
     public string? PaCig { get; private set; }
@@ -707,6 +717,17 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         PaReferenceDate = referenceDate;
         PaCup = CatalogText.Optional(cup, ShortTextMaxLength, nameof(cup));
         PaCig = CatalogText.Optional(cig, ShortTextMaxLength, nameof(cig));
+    }
+
+    /// <summary>
+    /// Links the invoice to the project it bills (the project billing engine of the projects module).
+    /// </summary>
+    /// <param name="projectId">The project.</param>
+    /// <param name="milestoneId">The milestone billed, or <see langword="null"/>.</param>
+    public void LinkProject(Guid projectId, Guid? milestoneId)
+    {
+        ProjectId = projectId;
+        ProjectMilestoneId = milestoneId;
     }
 
     /// <summary>

@@ -60,6 +60,18 @@ public sealed record AttStatusDto
     /// <summary>Gets the active sites.</summary>
     public IReadOnlyList<AttSiteDto> Sites { get; init; } = [];
 
+    /// <summary>Gets the computed day.</summary>
+    public AttTimesheetDto? Timesheet { get; init; }
+
+    /// <summary>Gets the balances of the time bank.</summary>
+    public AttTimeBankLedgerDto TimeBank { get; init; } = new();
+
+    /// <summary>Gets the meal vouchers of the month.</summary>
+    public int MealVouchersMonth { get; init; }
+
+    /// <summary>Gets the telework quota of the year.</summary>
+    public AttTeleworkDto Telework { get; init; } = new();
+
     /// <summary>Gets the server time.</summary>
     public string ServerTime { get; init; } = string.Empty;
 

@@ -53,6 +53,7 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         _ = builder.HasIndex(i => i.DeliveryNoteId);
         _ = builder.HasIndex(i => i.ProformaId);
         _ = builder.HasIndex(i => i.RelatedInvoiceId);
+        _ = builder.HasIndex(i => i.ProjectId);
         _ = builder.HasIndex(i => new { i.TenantId, i.DueDate });
         _ = builder.HasIndex(i => new { i.TenantId, i.Date });
     }
@@ -119,6 +120,8 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         _ = builder.Property(i => i.DeliveryNoteId);
         _ = builder.Property(i => i.QuoteId);
         _ = builder.Property(i => i.RelatedInvoiceId);
+        _ = builder.Property(i => i.ProjectId);
+        _ = builder.Property(i => i.ProjectMilestoneId);
         _ = builder.Property(i => i.FreeTradeAgreementId);
         _ = builder.Property(i => i.OriginDeclarationText);
         _ = builder.Property(i => i.DutyExemptionEligible);

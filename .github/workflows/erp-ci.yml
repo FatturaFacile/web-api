@@ -168,6 +168,7 @@ jobs:
             tests/FatturaFacile.IntegrationTests/TestResults/
             shard/counts.env
             shard/classes.txt
+            shard/all-classes.txt
           retention-days: 30
 
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
@@ -194,28 +195,34 @@ jobs:
           pattern: test-results-integration-*
           path: shards
 
-      - name: Check that the shards ran every test exactly once
+      # Each shard records the sorted list of all the test classes and the classes it selected. The check requires that the
+      # selections are disjoint and together equal the full list, and that the classes seen in the trx files of a shard are
+      # exactly the selected ones: so every test class runs in one shard, and in one only.
+      - name: Check that the shards ran every test class exactly once
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          expected=0; classes=0; total_tests=""; total_classes=""
-          n_shards=0
-          for f in shards/*/shard/counts.env; do
-            # shellcheck source=/dev/null
-            source "$f"
-            expected=$((expected + shard_tests)); classes=$((classes + shard_classes)); n_shards=$((n_shards + 1))
-          done
-          [ "$n_shards" -eq 6 ] || { echo "::error::Expected 6 shard results, found $n_shards"; exit 1; }
-          echo "classes in shards: $classes / $total_classes; tests expected in shards: $expected / $total_tests"
-          [ "$classes" -eq "$total_classes" ] || { echo "::error::The shards do not cover every test class"; exit 1; }
-          [ "$expected" -eq "$total_tests" ] || { echo "::error::The shards do not cover every test"; exit 1; }
-          executed=0
-          for t in shards/*/tests/FatturaFacile.IntegrationTests/TestResults/test-results.trx; do
-            n=$(grep -o '<Counters [^>]*' "$t" | sed -n 's/.*executed="\([0-9]*\)".*/\1/p')
-            executed=$((executed + n))
-          done
-          echo "tests executed by the shards: $executed"
-          [ "$executed" -eq "$total_tests" ] || { echo "::error::Executed tests ($executed) differ from the discovered ones ($total_tests)"; exit 1; }
+          python3 - <<'PY'
+          import glob, re, sys
+          shards = sorted(glob.glob("shards/*/shard/classes.txt"))
+          if len(shards) != 6:
+              sys.exit(f"::error::Expected 6 shard results, found {len(shards)}")
+          everything = set(open(shards[0].replace("classes.txt", "all-classes.txt")).read().split())
+          seen, executed_total = set(), 0
+          for path in shards:
+              root = path[: -len("shard/classes.txt")]
+              selected = set(open(path).read().split())
+              trx = open(root + "tests/FatturaFacile.IntegrationTests/TestResults/test-results.trx", encoding="utf-8-sig").read()
+              names = re.findall(r'<UnitTestResult [^>]*?testName="([^"]*)"', trx)
+              executed = {re.sub(r"\(.*$", "", n, flags=re.S).rsplit(".", 1)[0] for n in names}
+              executed_total += len(names)
+              if executed != selected:
+                  sys.exit(f"::error::{root}: classes run differ from the selected ones: {sorted(executed ^ selected)[:5]}")
+              if seen & selected:
+                  sys.exit(f"::error::Classes in more than one shard: {sorted(seen & selected)[:5]}")
+              seen |= selected
+          if seen != everything:
+              sys.exit(f"::error::Classes in no shard: {sorted(everything - seen)[:5]}")
+          print(f"{len(seen)} test classes and {executed_total} tests ran, each class in exactly one shard")
+          PY
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6

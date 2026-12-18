@@ -19,4 +19,23 @@ public static class AttListing
         .Add("radius_meters", x => x.RadiusMeters)
         .Add("is_active", x => x.IsActive)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the postings of the time bank.</summary>
+    public static GridColumnMap<AttTimeBankTransaction> Postings { get; } = new GridColumnMap<AttTimeBankTransaction>()
+        .Add("id", x => x.Id)
+        .Add("bucket", x => x.Bucket)
+        .Add("type", x => x.Type)
+        .Add("minutes", x => x.Minutes)
+        .Add("effective_date", x => x.EffectiveDate)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the correction requests.</summary>
+    public static GridColumnMap<AttCorrection> Corrections { get; } = new GridColumnMap<AttCorrection>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.UserId)
+        .Add("work_date", x => x.WorkDate)
+        .Add("status", x => x.Status)
+        .Add("reason_code", x => x.ReasonCode)
+        .Add("requested_event_type", x => x.RequestedEventType)
+        .Add("created_at", x => x.CreatedAt);
 }

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ProjectManagement.Billing;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Evm;
@@ -60,6 +61,11 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<EvmAlerts>();
         _ = services.AddScoped<FinancialSnapshots>();
         _ = services.AddScoped<OverheadAllocator>();
+        _ = services.AddScoped<BillingBook>();
+        _ = services.AddScoped<SalBook>();
+        _ = services.AddScoped<BillingWording>();
+        _ = services.AddScoped<BillingInvoicer>();
+        _ = services.AddScoped<TimeAndMaterialsPlanner>();
         return services;
     }
 }

@@ -21,6 +21,13 @@ public static class AttendanceRegistration
         _ = services.AddScoped<AttendancePunches>();
         _ = services.AddScoped<AttendanceViews>();
         _ = services.AddScoped<GeofenceSiteBook>();
+        _ = services.AddScoped<AttendanceDirectory>();
+        _ = services.AddScoped<AttendanceHolidays>();
+        _ = services.AddScoped<AttendanceAbsences>();
+        _ = services.AddScoped<AttendanceTimeBank>();
+        _ = services.AddScoped<AttendanceSummary>();
+        _ = services.AddScoped<AttendanceEvaluation>();
+        _ = services.AddScoped<AttendanceManualPunches>();
         _ = services.AddScoped<IAttendanceHoursSource, AttendanceClockHoursSource>();
         return services;
     }

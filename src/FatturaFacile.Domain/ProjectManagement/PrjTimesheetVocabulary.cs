@@ -43,6 +43,9 @@ public static class PrjTimesheetVocabulary
     /// <summary>Waiting for invoicing.</summary>
     public const string ReadyToBill = "ReadyToBill";
 
+    /// <summary>Invoiced.</summary>
+    public const string Billed = "Billed";
+
     /// <summary>The activity of rows that name none.</summary>
     public const string DefaultActivity = "GENERAL";
 
