@@ -74,6 +74,7 @@ using FatturaFacile.Application.Quoting;
 using FatturaFacile.Application.Rebates;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
+using FatturaFacile.Application.ResourceCapacity;
 using FatturaFacile.Application.Returns;
 using FatturaFacile.Application.RmaEngine;
 using FatturaFacile.Application.Sales;
@@ -169,6 +170,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.Rebates",
         "FatturaFacile.Application.RecurringContracts",
+        "FatturaFacile.Application.ResourceCapacity",
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.Returns",
         "FatturaFacile.Application.RmaEngine",
@@ -277,6 +279,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ProjectManagementMappingProfile>();
             cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
+            cfg.AddProfile<ResourceCapacityMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -368,6 +371,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProjectManagement();
         _ = services.AddProjectPortfolioPlans();
         _ = services.AddHumanResources();
+        _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
         _ = services.AddLeaseAccounting();

@@ -3099,3 +3099,15 @@ Not ported:
   - The critical path counts day offsets from the durations (not from the dates) and takes parent nodes into account like any other node.
   - Concurrent changes of one plan are not serialized (two opposite links sent at the same time could both be stored).
   - Tests are written but not run (CI only).
+
+- `resource-planning` part 1 of 2 (slice T1-163, 15 of the 26 routes under `/api/v1/resource-planning`, module `resource_planning`, write level for mutating routes): the skill taxonomy
+  (`GET|POST skills`, `PUT|DELETE skills/{id}`), the skill matrix (`GET|POST employee-skill-profiles`, `PUT|DELETE employee-skill-profiles/{id}`), `GET resources`, `GET|PUT utilization-targets`,
+  `GET holidays` and `GET|POST local-holidays`, `DELETE local-holidays/{id}`. The other 11 (allocations, candidate search, capacity heatmap and snapshots, billable utilization) are T1-164.
+  New tables `rp_skills`, `rp_employee_skill_profiles`, `rp_local_holidays`, `rp_utilization_targets` (EF model, `EnsureCreated`; no migration). Differences against Laravel and limits:
+  - The certificate a skill requires is not read from a register (the HSE module and the HR training register are not migrated): a profile of such a skill reports `certification_status` `missing`, any other `not_required`.
+  - The Swiss holidays come from the built-in calendar and the recorded local holidays only; the `time_public_holidays` overrides of the time tracking module are not read. The Italian calendar adds the province patron and the municipal patron saints of 24 larger municipalities.
+  - The working location of a resource comes from `metadata.work_location` of the employee, else the tenant country (Ticino for Switzerland); the time recording profile canton is not read. The weekdays come from `terms.work_weekdays` of the contract, else Monday to Friday.
+  - `GET resources` exposes `hourly_cost` to every reader of the module, as Laravel does.
+  - Lists are paged (200 rows by default, `page` and `per_page`) instead of unbounded; deletes answer 204 as in Laravel. A deleted skill or profile frees its unique key by soft deletion, so recreating it gives a new identifier instead of restoring the old row.
+  - Local holidays of a day that does not exist in the month (30 February) are stored and ignored; the unique check of a skill name is exact (case sensitive). Concurrent writes of the same skill or target pair are not serialized (the unique index refuses the second skill).
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the four new tables.
