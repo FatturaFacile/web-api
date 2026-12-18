@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.ProjectManagement;
@@ -19,8 +20,10 @@ namespace FatturaFacile.Application.ProjectManagement.Projects;
 /// <param name="costs">The cost entries.</param>
 /// <param name="time">The logged hours.</param>
 /// <param name="timers">The running timers.</param>
+/// <param name="expenses">The expense report lines.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IRepository<PrjCostEntry> costs, IRepository<PrjTimeEntry> time, IRepository<PrjActiveTimer> timers, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
+public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IRepository<PrjCostEntry> costs, IRepository<PrjTimeEntry> time, IRepository<PrjActiveTimer> timers, IRepository<PrjExpenseItem> expenses, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
 {
     /// <inheritdoc/>
     public Task<Unit> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
@@ -41,6 +44,11 @@ public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook bo
         if (await time.AnyAsync(t => t.ProjectId == project.Id && t.HoursWorked > 0m, cancellationToken).ConfigureAwait(false))
         {
             throw TimesheetErrors.ProjectHasTime();
+        }
+
+        if (await expenses.AnyAsync(e => e.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw ExpenseErrors.ProjectHasExpenses();
         }
 
         if (await costs.AnyAsync(c => c.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))

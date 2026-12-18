@@ -3070,8 +3070,8 @@ Not ported:
   submission, line manager and project manager approvals, rejection, lock, attendance reconciliation, billing queue and approval inbox. A week approved
   on both levels books the labour cost of every entry. Gaps and differences against Laravel:
   - No service desk tickets yet: a row naming `ticket_id` is refused and the pickers list none.
-  - Expense reports arrive with T1-157: the approval inbox and the billing queue hold hours only.
-  - Rate cards can be listed and created since T1-156; `DELETE rate-cards/{id}` arrives with T1-157.
+  - Expense reports reach the approval inbox and the billing queue since T1-157.
+  - Rate cards can be listed and created since T1-156 and deleted since T1-157.
   - No approval workflow routing, domain events or discrepancy notification to human resources.
   - The time clock is not on the server model yet (T1-171 to T1-173): `IAttendanceHoursSource` reports no attendance, so every logged day is
     `MissingAttendance` and submitting needs `acknowledge_discrepancy`. The working time regime and public holidays follow the company country
@@ -3113,3 +3113,30 @@ Not ported:
   - No domain event on approval; concurrent starts of a timer are stopped only by the unique index.
   - Tests are written but not run (CI only); an existing development database must be recreated (new table `prj_active_timers`, new column
     `prj_timesheets.overtime_hours`).
+
+- `projects` part 7 of 10 (slice T1-157, 15 endpoints): expense reports (`expenses/reports`: list, create, show, update, delete, submit, approve, reject,
+  mark-paid, receipt upload and download), `DELETE rate-cards/{id}`, `GET resource-capacity`, `POST {id}/recalculate-evm` and `GET {id}/evm-snapshots`.
+  Approving a report books every line as an approved `expense` cost of its project (company currency, source `project_expense_item`), posts the
+  reimbursable lines to 5200 / 2100 like the single expenses of T1-154, and releases the billable lines (`billing_status` `ReadyToBill`): they appear in
+  `timesheets/unbilled` (`expense_amount` per group, `totals.expenses`, entries of `type` `expense`) until the invoice of their cost entry exists, and the
+  submitted reports of the people a line manager manages are in `approvals/inbox` (`line_manager.expense_reports`). Gaps and differences against Laravel:
+  - No approval workflow routing and no domain events (`ExpenseReportApproved`, `ProjectBillableHoursReady`, `ProjectMarginCalculated`,
+    `ProjectEvmSnapshotComputed`); reports are decided only through the approve and reject routes.
+  - A report that is not the caller's gets 403 as in Laravel, but an own report that is submitted, approved or paid answers 409 to update, upload and submit
+    (Laravel answered 403 from the policy); delete answers 409 unless the report is a draft.
+  - A line in another currency than its report must state its `exchange_rate` (Laravel silently used 1). Approval converts the report currency to the
+    company currency with the latest reference rate on or before the day of each line, direct or inverse; without one the approval is refused with 422.
+  - Report totals and the billing queue add up amounts in the currency of the report without converting between reports; as in Laravel the billing queue
+    does not look at the currency of the project.
+  - Receipts (jpg, png, webp or pdf up to 10 MB, checked by content) are kept on the local disk (`ProjectExpenseReceiptStorage:Directory`, default
+    `App_Data/project-expense-receipts`; no S3 disk) and the storage path is not returned (`receipt_name` and `receipt_url` are).
+  - Deleting a project or a WBS node refuses while expense lines point at it, drafts included.
+  - `resource-capacity` spreads the hours over Monday to Friday between the planned dates of open tasks (no project calendar or public holidays), orders
+    people by name and is readable by every member with read access to the module, as in Laravel.
+  - `recalculate-evm` computes BAC (approved budget, else the latest baseline), PV, EV, AC, CPI, SPI, EAC, ETC and VAC, updates the financial summary and the
+    health of the project and keeps one snapshot per day in the new table `prj_evm_snapshots`. The WBS breakdown, manual ETC, alerts and the financial
+    snapshots of Mod 082 belong to T1-158.
+  - Not covered by the smoke run: the line manager path (needs employee records), the foreign currency approval and the rights of plain members (covered
+    by the HTTP tests only).
+  - Tests are written but not run (CI only); an existing development database must be recreated (new tables `prj_expense_reports`, `prj_expense_items`
+    and `prj_evm_snapshots`).

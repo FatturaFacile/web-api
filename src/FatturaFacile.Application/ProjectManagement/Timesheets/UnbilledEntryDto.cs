@@ -7,8 +7,14 @@ namespace FatturaFacile.Application.ProjectManagement.Timesheets;
 /// <summary>An entry waiting for invoicing.</summary>
 public sealed record UnbilledEntryDto
 {
-    /// <summary>Gets the time entry.</summary>
+    /// <summary>Gets what the entry is: timesheet or expense.</summary>
+    public string Type { get; init; } = "timesheet";
+
+    /// <summary>Gets the time entry or expense line.</summary>
     public Guid Id { get; init; }
+
+    /// <summary>Gets the category of an expense line.</summary>
+    public string? CategoryCode { get; init; }
 
     /// <summary>Gets the person.</summary>
     public Guid EmployeeId { get; init; }

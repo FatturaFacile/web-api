@@ -12,4 +12,7 @@ public sealed record UnbilledTotalsDto
 
     /// <summary>Gets the amount.</summary>
     public decimal Amount { get; init; }
+
+    /// <summary>Gets the expenses.</summary>
+    public decimal Expenses { get; init; }
 }

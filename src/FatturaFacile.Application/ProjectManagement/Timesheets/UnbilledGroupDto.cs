@@ -31,6 +31,9 @@ public sealed record UnbilledGroupDto
     /// <summary>Gets the amount.</summary>
     public decimal Amount { get; init; }
 
+    /// <summary>Gets the approved billable expenses, in the currency of their reports.</summary>
+    public decimal ExpenseAmount { get; init; }
+
     /// <summary>Gets the entries.</summary>
     public IReadOnlyList<UnbilledEntryDto> Entries { get; init; } = [];
 }

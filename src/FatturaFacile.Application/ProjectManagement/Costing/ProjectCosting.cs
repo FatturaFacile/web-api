@@ -79,6 +79,16 @@ public sealed class ProjectCosting(
             StringComparer.Ordinal);
     }
 
+    /// <summary>Posts the amount an employee is owed for an approved expense: expense account against the reimbursement payable.</summary>
+    /// <param name="entry">The approved cost entry of the expense.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task PostReimbursementAsync(PrjCostEntry entry, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.TotalCost == 0m ? Task.CompletedTask : PostReimbursementCoreAsync(entry, cancellationToken);
+    }
+
     /// <summary>Rebuilds the financial summary from the approved costs. The changes are saved by the caller.</summary>
     /// <param name="project">The project.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -180,10 +190,15 @@ public sealed class ProjectCosting(
         await OnApprovedAsync(project, entry, cancellationToken).ConfigureAwait(false);
         if (string.Equals(entry.CostSourceType, PrjCostVocabulary.ExpenseSource, StringComparison.Ordinal))
         {
-            var expense = await accounts.ByCodeAsync("5200", "Project Travel & Direct Expenses", "expense", "debit", cancellationToken).ConfigureAwait(false);
-            var payable = await accounts.ByCodeAsync("2100", "Employee Expense Reimbursement Payable", "liability", "credit", cancellationToken).ConfigureAwait(false);
-            await PostAsync(entry, PrjCostVocabulary.ExpenseSource, "PRJ-EXP", "Project Expense Posting: ", expense, payable, cancellationToken).ConfigureAwait(false);
+            await PostReimbursementCoreAsync(entry, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private async Task PostReimbursementCoreAsync(PrjCostEntry entry, CancellationToken cancellationToken)
+    {
+        var expense = await accounts.ByCodeAsync("5200", "Project Travel & Direct Expenses", "expense", "debit", cancellationToken).ConfigureAwait(false);
+        var payable = await accounts.ByCodeAsync("2100", "Employee Expense Reimbursement Payable", "liability", "credit", cancellationToken).ConfigureAwait(false);
+        await PostAsync(entry, PrjCostVocabulary.ExpenseSource, "PRJ-EXP", "Project Expense Posting: ", expense, payable, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task OnApprovedAsync(PrjProject project, PrjCostEntry entry, CancellationToken cancellationToken)
