@@ -5,6 +5,14 @@
 using System.Reflection;
 using FatturaFacile.Api.Hosting;
 using FatturaFacile.Infrastructure;
+using FatturaFacile.Infrastructure.Persistence.Seeding;
+
+// Build-time export of the seeded UI dictionaries (docs/i18n/{it,en,de,fr}.json, read by the Angular specs): nothing is hosted.
+if (args is ["--export-i18n", var exportDirectory])
+{
+    _ = SeededDictionaryExporter.Export(exportDirectory);
+    return 0;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddApiHost();
@@ -20,3 +28,5 @@ if (!string.Equals(Assembly.GetEntryAssembly()?.GetName().Name, "GetDocument.Ins
 }
 
 await app.RunAsync().ConfigureAwait(false);
+
+return 0;

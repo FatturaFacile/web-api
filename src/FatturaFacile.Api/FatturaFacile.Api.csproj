@@ -54,6 +54,14 @@
     </ItemGroup>
 
     <!--
+      Release builds also export the seeded UI dictionaries of the four languages to docs/i18n/{it,en,de,fr}.json (committed; the Angular
+      specs read them and CI fails when they are stale). The freshly built host exports them and exits: nothing listens, no database is touched.
+    -->
+    <Target Name="ExportI18nDictionaries" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(OpenApiGenerateDocuments)' == 'true'">
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; --export-i18n &quot;$(MSBuildThisFileDirectory)..\..\docs\i18n&quot;" />
+    </Target>
+
+    <!--
       The OpenAPI XML comment generator emits every comment from one method. With the XML files of the referenced
       projects its stack frame overflows a thread pool thread, so GET /openapi/v1.json killed the process: only the
       comments of this assembly are documented.

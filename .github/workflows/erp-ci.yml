@@ -70,6 +70,11 @@ jobs:
       - name: Check the OpenAPI document is up to date
         run: git diff --exit-code -- docs/api/openapi.json
 
+      # The Release build of FatturaFacile.Api also exports the seeded UI dictionaries (it, en, de, fr) to docs/i18n/*.json, which
+      # the Angular specs read; a diff means they were not committed.
+      - name: Check the i18n dictionaries are up to date
+        run: git diff --exit-code -- docs/i18n
+
   unit-tests:
     name: Unit tests (Coverlet >= 90%)
     runs-on: ubuntu-24.04
