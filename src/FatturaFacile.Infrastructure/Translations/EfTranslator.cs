@@ -7,13 +7,15 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure.Persistence;
+using FatturaFacile.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.Infrastructure.Translations;
 
 /// <summary>
 /// <see cref="ITranslator"/> over the "translations" table. The tenant query filter adds the overrides of the active
-/// tenant to the global entries; tenant entries win over global ones and the requested locale wins over its fallbacks.
+/// tenant to the global entries; tenant entries win over global ones and the requested locale wins over its fallbacks. The built-in
+/// <see cref="FrontendTranslationCatalog"/> (Angular dictionaries) completes every bundle below the rows of the table.
 /// Bundles are cached for the lifetime of the instance (one request).
 /// </summary>
 /// <param name="context">The context.</param>
@@ -122,10 +124,20 @@ public sealed class EfTranslator(ApplicationDbContext context) : ITranslator
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // Per locale of the chain: the tenant overrides, the global rows, then the built-in frontend dictionary as the lowest layer.
         var bundle = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var row in rows.OrderBy(r => codes.IndexOf(r.Locale)).ThenBy(r => r.IsGlobal))
+        var rowsByLocale = rows.ToLookup(r => r.Locale, StringComparer.Ordinal);
+        foreach (var chained in chain)
         {
-            _ = bundle.TryAdd(row.Group + "." + row.Key, row.Value);
+            foreach (var row in rowsByLocale[chained.Value].OrderBy(r => r.IsGlobal))
+            {
+                _ = bundle.TryAdd(row.Group + "." + row.Key, row.Value);
+            }
+
+            foreach (var (key, value) in FrontendTranslationCatalog.Entries(chained, group))
+            {
+                _ = bundle.TryAdd(key, value);
+            }
         }
 
         var result = bundle.AsReadOnly();

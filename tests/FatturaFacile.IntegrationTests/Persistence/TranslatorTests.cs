@@ -6,6 +6,7 @@ using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.ValueObjects;
+using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Translations;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -98,5 +99,32 @@ public sealed class TranslatorTests
         {
             CultureInfo.CurrentUICulture = previous;
         }
+    }
+
+    [Fact]
+    public async Task GetBundle_ServesTheBuiltInFrontendDictionaryBelowTheDatabaseRows()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var (key, expected) = FrontendTranslationCatalog.Entries(LocaleCode.GermanSwitzerland).First();
+        var group = key[..key.IndexOf('.', StringComparison.Ordinal)];
+        await db.InGlobalScopeAsync(async ctx =>
+        {
+            ctx.Translations.Add(new TranslationEntry(LocaleCode.English, group, key[(group.Length + 1)..], "English row"));
+            await ctx.SaveChangesAsync();
+        });
+
+        var (german, english, grouped) = await db.InTenantAsync(tenantId: null, async (_, sp) =>
+        {
+            var translator = sp.GetRequiredService<ITranslator>();
+            return (
+                await translator.GetBundleAsync(LocaleCode.GermanSwitzerland),
+                await translator.GetBundleAsync(LocaleCode.English, group),
+                await translator.GetBundleAsync(LocaleCode.FrenchSwitzerland, group));
+        });
+
+        Assert.Equal(expected, german[key]);
+        Assert.Equal("English row", english[key]);
+        Assert.All(grouped.Keys, k => Assert.StartsWith(group + ".", k, StringComparison.Ordinal));
+        Assert.True(german.Count > 70000);
     }
 }

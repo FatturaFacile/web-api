@@ -41,6 +41,10 @@
   - `IT`: `EUR`, 0.01 `AwayFromZero` rounding, FatturaPA v1.2 XML (`FatturaPaXmlBuilder`, FPR12/FPA12, split payment, reverse charge, ritenuta, bollo > €77.47), Italian payroll preview.
 - Never overstate regulatory certification; check [COMPLIANCE.md](COMPLIANCE.md).
 
+## Frontend i18n dictionaries (source of truth)
+- The Angular UI strings (it, en, de, fr; ~74k keys each) live in `src/FatturaFacile.Infrastructure/Persistence/Seeding/Data/frontend/{it,en,de,fr}.json` (embedded, flat `GROUP.KEY` -> text, identical keys and placeholders across languages) and are read by `FrontendTranslationCatalog`; `EfTranslator` serves them below the rows of the `translations` table (it-CH/it-IT <- it, de-CH <- de with ss, fr-CH <- fr).
+- A Release build of `FatturaFacile.Api` exports the served dictionaries (catalog + core/slice seeds) to `docs/i18n/{it,en,de,fr}.json` (`FatturaFacile.Api.dll --export-i18n <dir>`, `SeededDictionaryExporter`); commit them. CI (`git diff --exit-code -- docs/i18n`) and `CommittedExport_IsUpToDate` fail when stale. The Angular specs read these files.
+
 ## Multi-Tenancy, SQLite & Security
 - Tenant-private entities: `ITenantScopedEntity` (`Guid TenantId`); shared defaults: `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps: `IBaseEntity`.
 - Never bypass `TenantSaveChangesInterceptor` (blocks modifying/deleting `TenantId == null` with `InvalidOperationException`, auto-sets `TenantId`, stamps UTC `CreatedAt`/`UpdatedAt`). Verify with `MultiTenantSecurityTests`.
