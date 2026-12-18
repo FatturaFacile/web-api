@@ -40,6 +40,7 @@ public sealed class BudgetDimensions(IRepository<LedgerAccount> accounts, IRepos
     /// <param name="ids">The ids.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The projects by id (the project number is the code).</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S4457:Parameter validation in \"async\"/\"await\" methods should be done in non-async methods", Justification = "Awaited inline.")]
     public async Task<IReadOnlyDictionary<Guid, BudgetDimension>> ProjectsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ids);

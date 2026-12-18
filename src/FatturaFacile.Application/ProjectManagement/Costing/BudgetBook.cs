@@ -128,7 +128,7 @@ public sealed class BudgetBook(
         Category = category,
         Budget = planned,
 
-        // ponytail: purchase orders have no project reference yet (T1-160b), so nothing is committed.
+        // Purchase orders carry no cost category, so the commitments are reported by the profitability report and not by category.
         Committed = 0m,
         Actual = actual,
         Available = planned - actual,

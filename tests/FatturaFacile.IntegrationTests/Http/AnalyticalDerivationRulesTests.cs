@@ -28,7 +28,11 @@ public sealed class AnalyticalDerivationRulesTests(ApiFactory factory) : IClassF
         using var empty = await reader.GetAtAsync(Root);
         using var rent = await client.PostAsJsonAsync(Root, new { name = "Rent", priority = 20, journal_type = "GL", accounting_cause_id = cause, counterparty_type = "supplier", cost_center_id = cost, profit_center_id = profit, cost_element_type = "FIXED_DIRECT", valid_from = "2027-01-01", valid_to = "2027-12-31" });
         using var sales = await client.PostAsJsonAsync(Root, new { name = "Sales", priority = 10, is_active = false, product_id = Guid.NewGuid(), profit_center_id = profit });
-        using var tie = await client.PostAsJsonAsync(Root, new { name = "Another", priority = 10, account_id = Guid.NewGuid(), project_id = Guid.NewGuid() });
+        var project = await client.CreateProjectAsync(world, "AN-RULE-P1");
+        using var tie = await client.PostAsJsonAsync(Root, new { name = "Another", priority = 10, account_id = Guid.NewGuid(), project_id = project });
+        using var unknownProject = await client.PostAsJsonAsync(Root, new { name = "Ghost", priority = 11, account_id = Guid.NewGuid(), project_id = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownProject.StatusCode);
+        (await unknownProject.ReadJsonAsync()).AssertErrors("project_id");
         var item = (await rent.ReadJsonAsync()).GetProperty("data");
         var path = $"{Root}/{item.Id()}";
         using var shown = await reader.GetAtAsync(path);
@@ -38,7 +42,7 @@ public sealed class AnalyticalDerivationRulesTests(ApiFactory factory) : IClassF
         using var afterDelete = await reader.GetAtAsync(Root);
         using var deletedAgain = await client.DeleteAtAsync(path);
         using var missingShow = await reader.GetAtAsync(path);
-        using var missingChange = await client.PutAsJsonAsync(path, new { name = "Gone", priority = 1, journal_type = "GL", project_id = Guid.NewGuid() });
+        using var missingChange = await client.PutAsJsonAsync(path, new { name = "Gone", priority = 1, journal_type = "GL", project_id = project });
 
         Assert.Empty((await empty.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal(HttpStatusCode.Created, rent.StatusCode);
@@ -93,7 +97,7 @@ public sealed class AnalyticalDerivationRulesTests(ApiFactory factory) : IClassF
         using var empty = await client.PostAsJsonAsync(Root, new { });
         using var noMatch = await client.PostAsJsonAsync(Root, new { name = "N", priority = 1 });
         using var invalid = await client.PostAsJsonAsync(Root, new { name = new string('n', 161), priority = 100_001, journal_type = new string('j', 41), counterparty_type = "partner", cost_element_type = "MISC", valid_from = "2027-05-01", valid_to = "2027-04-01" });
-        using var negative = await client.PostAsJsonAsync(Root, new { name = "N", priority = -1, journal_type = "GL", project_id = Guid.NewGuid() });
+        using var negative = await client.PostAsJsonAsync(Root, new { name = "N", priority = -1, journal_type = "GL", project_id = await client.CreateProjectAsync(world, "AN-RULE-P2") });
         using var wrongTypes = await client.PostAsJsonAsync(Root, new { name = 5, priority = "high", is_active = "perhaps", product_id = "nope", valid_from = "01/05/2027" });
         using var unknownCenters = await client.PostAsJsonAsync(Root, new { name = "N", priority = 1, journal_type = "GL", cost_center_id = Guid.NewGuid(), profit_center_id = Guid.NewGuid() });
         using var readerWrites = await reader.PostAsJsonAsync(Root, RuleBody());

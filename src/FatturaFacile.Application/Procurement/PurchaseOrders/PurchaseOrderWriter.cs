@@ -26,6 +26,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="journal">The numbering and the event log of the purchase orders.</param>
 /// <param name="projects">The projects.</param>
 /// <param name="tenants">The tenant of the request.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one writer, injected.")]
 public sealed class PurchaseOrderWriter(
     IRepository<PurchaseOrder> orders,
     SupplierAccess suppliers,

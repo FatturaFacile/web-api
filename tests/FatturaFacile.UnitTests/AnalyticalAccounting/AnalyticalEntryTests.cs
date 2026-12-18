@@ -14,6 +14,7 @@ using FatturaFacile.Application.Messaging;
 using FatturaFacile.Domain.AnalyticalAccounting;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.UnitTests.TestDoubles;
 using FluentValidation.Results;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -281,7 +282,7 @@ public sealed class AnalyticalEntryTests
         var unknown = Guid.NewGuid();
         var centers = new Mock<IRepository<AnalyticalCenter>>();
         _ = centers.Setup(r => r.AnyAsync(It.IsAny<Expression<Func<AnalyticalCenter, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        var lookups = new CenterLookups(centers.Object);
+        var lookups = new CenterLookups(centers.Object, new StubProjectLookup());
         var body = new PostEntryCommand
         {
             Lines = new Optional<IReadOnlyList<EntryLineInput>?>([Line(1m) with { CostCenterId = unknown, ProfitCenterId = unknown, Vectors = [new EntryVectorInput(new Optional<Guid?>(unknown), new Optional<Guid?>(known), default, default, default, null, 1m)] }]),

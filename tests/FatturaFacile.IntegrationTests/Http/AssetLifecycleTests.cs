@@ -97,7 +97,11 @@ public sealed class AssetLifecycleTests(ApiFactory factory) : IClassFixture<ApiF
 
         using var empty = await scene.Client.PostAsJsonAsync($"{Assets}/{asset}/transfer", new { });
         using var unknown = await scene.Client.PostAsJsonAsync($"{Assets}/{asset}/transfer", new { to_location_id = Guid.NewGuid() });
-        using var moved = await scene.Client.PostIdempotentAsync($"{Assets}/{asset}/transfer", new { to_location_id = location.Id(), to_project_id = Guid.NewGuid(), transfer_date = "2026-05-02", reason = "Reorganization" }, "eam-transfer-1");
+        var project = await scene.Client.CreateProjectAsync(scene.World, "EAM-LIFE-P1");
+        using var unknownProject = await scene.Client.PostAsJsonAsync($"{Assets}/{asset}/transfer", new { to_location_id = location.Id(), to_project_id = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownProject.StatusCode);
+        (await unknownProject.ReadJsonAsync()).AssertErrors("to_project_id");
+        using var moved = await scene.Client.PostIdempotentAsync($"{Assets}/{asset}/transfer", new { to_location_id = location.Id(), to_project_id = project, transfer_date = "2026-05-02", reason = "Reorganization" }, "eam-transfer-1");
         using var history = await scene.Client.GetAtAsync($"{Assets}/{asset}/history");
         using var missing = await scene.Client.PostAsJsonAsync($"{Assets}/{Guid.NewGuid()}/transfer", new { to_location_id = location.Id() });
         using var forbidden = await scene.Reader.PostAsJsonAsync($"{Assets}/{asset}/transfer", new { to_location_id = location.Id() });
@@ -318,13 +322,16 @@ public sealed class AssetLifecycleTests(ApiFactory factory) : IClassFixture<ApiF
     /// <summary>A tenant with an open ledger, a category and the invoice lines the assets are registered from.</summary>
     private sealed class Scene : IAsyncDisposable
     {
-        private Scene(HttpClient client, HttpClient reader, string category, IReadOnlyList<Guid> lines)
+        private Scene(PurchasesWorld world, HttpClient client, HttpClient reader, string category, IReadOnlyList<Guid> lines)
         {
+            World = world;
             Client = client;
             Reader = reader;
             Category = category;
             Lines = lines;
         }
+
+        public PurchasesWorld World { get; }
 
         public HttpClient Client { get; }
 
@@ -342,7 +349,7 @@ public sealed class AssetLifecycleTests(ApiFactory factory) : IClassFixture<ApiF
             var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
             var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
             var category = await client.CreateAsync(Root + "/categories", new { code = "LIFE", name = "Lifecycle", useful_life_years = 5, statutory_rate_percent = 20m, salvage_value_percent = 10m });
-            return new Scene(client, reader, category.Id(), invoice.LineIds);
+            return new Scene(world, client, reader, category.Id(), invoice.LineIds);
         }
 
         public async Task<(HttpStatusCode Status, string Asset)> AcquireAsync(Guid line, bool capitalize)

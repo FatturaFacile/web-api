@@ -14,6 +14,7 @@ using FatturaFacile.Application.Messaging;
 using FatturaFacile.Domain.AnalyticalAccounting;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.UnitTests.TestDoubles;
 using FluentValidation.Results;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -218,12 +219,12 @@ public sealed class AnalyticalApportionmentTests
         var step = new ScheduleStepInput(1, Guid.NewGuid(), "CUSTOM", Guid.NewGuid(), null, null, null);
         var failures = new List<ValidationFailure>();
 
-        await ScheduleRules.CheckLookupsAsync(failures, new CreateScheduleCommand { Name = Text("Taken"), Steps = new Optional<IReadOnlyList<ScheduleStepInput>?>([step, new ScheduleStepInput(null, null, null, null, null, null, null)]) }, null, lookups, new CenterLookups(centers.Object), CancellationToken.None);
-        await ScheduleRules.CheckLookupsAsync(failures, new CreateScheduleCommand(), null, lookups, new CenterLookups(centers.Object), CancellationToken.None);
+        await ScheduleRules.CheckLookupsAsync(failures, new CreateScheduleCommand { Name = Text("Taken"), Steps = new Optional<IReadOnlyList<ScheduleStepInput>?>([step, new ScheduleStepInput(null, null, null, null, null, null, null)]) }, null, lookups, new CenterLookups(centers.Object, new StubProjectLookup()), CancellationToken.None);
+        await ScheduleRules.CheckLookupsAsync(failures, new CreateScheduleCommand(), null, lookups, new CenterLookups(centers.Object, new StubProjectLookup()), CancellationToken.None);
 
         Assert.Equal(["name", "steps.0.source_center_id", "steps.0.allocation_driver_id"], failures.Select(f => f.PropertyName));
         Assert.True(await lookups.ScheduleExistsAsync(Guid.NewGuid(), CancellationToken.None));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => ScheduleRules.CheckLookupsAsync(failures, null!, null, lookups, new CenterLookups(centers.Object), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => ScheduleRules.CheckLookupsAsync(failures, null!, null, lookups, new CenterLookups(centers.Object, new StubProjectLookup()), CancellationToken.None));
     }
 
     [Fact]
@@ -243,9 +244,9 @@ public sealed class AnalyticalApportionmentTests
         var centers = new Mock<IRepository<AnalyticalCenter>>();
         _ = centers.Setup(r => r.AnyAsync(It.IsAny<Expression<Func<AnalyticalCenter, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
         failures.Clear();
-        await ReportFilterRules.CheckLookupsAsync(failures, new ReportFilter(CostCenterId: Guid.NewGuid().ToString(), ProfitCenterId: "bad", CenterId: Guid.NewGuid().ToString()), new CenterLookups(centers.Object), CancellationToken.None);
+        await ReportFilterRules.CheckLookupsAsync(failures, new ReportFilter(CostCenterId: Guid.NewGuid().ToString(), ProfitCenterId: "bad", CenterId: Guid.NewGuid().ToString()), new CenterLookups(centers.Object, new StubProjectLookup()), CancellationToken.None);
         Assert.Equal(["cost_center_id", "center_id"], failures.Select(f => f.PropertyName));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => ReportFilterRules.CheckLookupsAsync(failures, null!, new CenterLookups(centers.Object), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => ReportFilterRules.CheckLookupsAsync(failures, null!, new CenterLookups(centers.Object, new StubProjectLookup()), CancellationToken.None));
 
         var id = Guid.NewGuid();
         var scope = ReportScope.Of(new ReportFilter("2027-03-01", "bad", id.ToString(), "bad", IncludeDescendants: "True", GroupBy: "project"));

@@ -33,6 +33,7 @@ public static class ProjectManagementRegistration
     {
         _ = services.AddScoped<PrjAccess>();
         _ = services.AddScoped<IProjectLookup, ProjectLookup>();
+        _ = services.AddScoped<ProjectCommitments>();
         _ = services.AddScoped<PrjJournal>();
         _ = services.AddScoped<ProjectBook>();
         _ = services.AddScoped<ProjectRules>();

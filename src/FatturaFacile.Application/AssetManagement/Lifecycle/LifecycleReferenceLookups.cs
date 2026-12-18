@@ -29,6 +29,7 @@ namespace FatturaFacile.Application.AssetManagement.Lifecycle;
 /// <param name="invoices">The sales invoices.</param>
 /// <param name="projects">The projects.</param>
 /// <param name="tenants">The active tenant.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one lookup, injected.")]
 public sealed class LifecycleReferenceLookups(
     IRepository<AssetLocation> locations,
     IRepository<TenantMembership> memberships,

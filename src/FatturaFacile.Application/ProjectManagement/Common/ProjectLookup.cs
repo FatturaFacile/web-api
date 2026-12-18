@@ -16,6 +16,7 @@ public sealed class ProjectLookup(IRepository<PrjProject> projects) : IProjectLo
         projects.AnyAsync(p => p.Id == projectId, cancellationToken);
 
     /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S4457:Parameter validation in \"async\"/\"await\" methods should be done in non-async methods", Justification = "Awaited inline.")]
     public async Task<IReadOnlyDictionary<Guid, ProjectLabel>> LabelsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(projectIds);
@@ -30,6 +31,7 @@ public sealed class ProjectLookup(IRepository<PrjProject> projects) : IProjectLo
     }
 
     /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S4457:Parameter validation in \"async\"/\"await\" methods should be done in non-async methods", Justification = "Awaited inline.")]
     public async Task<IReadOnlyDictionary<string, Guid>> IdsByNumberAsync(IEnumerable<string> numbers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(numbers);

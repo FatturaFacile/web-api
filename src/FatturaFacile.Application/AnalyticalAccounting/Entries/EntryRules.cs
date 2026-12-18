@@ -72,13 +72,23 @@ public static class EntryRules
             var key = "lines." + index.ToString(CultureInfo.InvariantCulture);
             await CheckCenterAsync(failures, key + ".cost_center_id", lines[index].CostCenterId, lookups, known, cancellationToken).ConfigureAwait(false);
             await CheckCenterAsync(failures, key + ".profit_center_id", lines[index].ProfitCenterId, lookups, known, cancellationToken).ConfigureAwait(false);
+            await CheckProjectAsync(failures, key + ".project_id", lines[index].ProjectId, lookups, cancellationToken).ConfigureAwait(false);
             var vectors = lines[index].Vectors ?? [];
             for (var position = 0; position < vectors.Count; position++)
             {
                 var vectorKey = key + ".vectors." + position.ToString(CultureInfo.InvariantCulture);
                 await CheckCenterAsync(failures, vectorKey + ".cost_center_id", vectors[position].CostCenterId.Value, lookups, known, cancellationToken).ConfigureAwait(false);
                 await CheckCenterAsync(failures, vectorKey + ".profit_center_id", vectors[position].ProfitCenterId.Value, lookups, known, cancellationToken).ConfigureAwait(false);
+                await CheckProjectAsync(failures, vectorKey + ".project_id", vectors[position].ProjectId.Value, lookups, cancellationToken).ConfigureAwait(false);
             }
+        }
+    }
+
+    private static async Task CheckProjectAsync(ICollection<ValidationFailure> failures, string field, Guid? id, CenterLookups lookups, CancellationToken cancellationToken)
+    {
+        if (id is { } project && !await lookups.ProjectExistsAsync(project, cancellationToken).ConfigureAwait(false))
+        {
+            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
         }
     }
 

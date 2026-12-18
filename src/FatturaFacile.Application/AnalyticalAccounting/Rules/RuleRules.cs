@@ -78,6 +78,11 @@ public static class RuleRules
         {
             ContractRules.Add(failures, "profit_center_id", "The selected profit center id is invalid.");
         }
+
+        if (body.ProjectId.Value is { } project && !await lookups.ProjectExistsAsync(project, cancellationToken).ConfigureAwait(false))
+        {
+            ContractRules.Add(failures, "project_id", "The selected project id is invalid.");
+        }
     }
 
     private static bool HasCriterion(RuleFields body) =>

@@ -25,11 +25,12 @@ public sealed class AnalyticalDerivationTestTests(ApiFactory factory) : IClassFi
         var rulesProfit = await Center(client, AnalyticalCentersTests.Body("RP", type: "PROFIT_CENTER", category: "PROFIT"));
         var cost = await Center(client, new { code = "CC", name = "CC", center_type = "COST_CENTER", category = "STRUCTURAL", default_profit_center_id = fallbackProfit, default_cost_element_type = "NON_OPERATING" });
         var account = Guid.NewGuid();
-        var project = Guid.NewGuid();
+        var project = await client.CreateProjectAsync(world, "AN-DER-P1");
+        var other = await client.CreateProjectAsync(world, "AN-DER-P2");
         var first = await Rule(client, new { name = "First", priority = 10, account_id = account, cost_center_id = cost, cost_element_type = "FIXED_DIRECT" });
         var second = await Rule(client, new { name = "Second", priority = 20, account_id = account, counterparty_type = "supplier", profit_center_id = rulesProfit, project_id = project });
-        _ = await Rule(client, new { name = "Old", priority = 1, account_id = account, project_id = Guid.NewGuid(), valid_to = "2026-12-31" });
-        _ = await Rule(client, new { name = "Off", priority = 2, account_id = account, project_id = Guid.NewGuid(), is_active = false });
+        _ = await Rule(client, new { name = "Old", priority = 1, account_id = account, project_id = other, valid_to = "2026-12-31" });
+        _ = await Rule(client, new { name = "Off", priority = 2, account_id = account, project_id = other, is_active = false });
 
         using var viaRule = await client.PostAsJsonAsync(Test, new { account_id = account, date = "2027-03-01" });
         using var manual = await client.PostAsJsonAsync(Test, new { account_id = account, date = "2027-03-01", @explicit = new { cost_element_type = "VARIABLE_DIRECT" } });

@@ -192,6 +192,26 @@ public sealed class ProjectProfitabilityTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("0.0000", Text(draft, "committed_amount"));
     }
 
+    /// <summary>The open purchase orders of a project are its commitments in the profitability report, the forecast and the closure warnings.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task OpenOrders_AreTheCommitmentsOfTheReportsAndWarnAtClosure()
+    {
+        var world = await factory.SeedPurchasesWorldAsync("PrjFinCommit");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var project = await ProjectAsync(client, world, "F-COM");
+        await SeedOrderAsync(world, project, "PO-COM-1", PurchaseOrderStatus.Approved, received: 3m);
+        await SeedOrderAsync(world, project, "PO-COM-2", PurchaseOrderStatus.Draft, received: 0m);
+
+        using var profitability = await client.GetAtAsync($"{Projects}/{project}/profitability");
+        using var forecast = await client.GetAtAsync($"{Projects}/{project}/forecast");
+        using var checks = await client.GetAtAsync($"{Projects}/{project}/closure-checks");
+
+        Assert.Equal(14m, (await DataAsync(profitability)).GetProperty("cost").GetProperty("committed").GetDecimal());
+        Assert.Equal(14m, (await DataAsync(forecast)).GetProperty("outflows").GetProperty("open_commitments").GetDecimal());
+        Assert.Contains("open_commitments", (await DataAsync(checks)).GetProperty("warnings").EnumerateArray().Select(b => Text(b, "code")));
+    }
+
     /// <summary>The portfolio S-curve adds up the latest snapshot of each project at the end of every period.</summary>
     /// <returns>A task.</returns>
     [Fact]

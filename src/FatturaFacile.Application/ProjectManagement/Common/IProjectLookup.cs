@@ -14,17 +14,17 @@ public interface IProjectLookup
     /// <param name="projectId">The project.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Whether the project exists.</returns>
-    Task<bool> ExistsAsync(Guid projectId, CancellationToken cancellationToken);
+    public Task<bool> ExistsAsync(Guid projectId, CancellationToken cancellationToken);
 
     /// <summary>Reads the number and name of the projects.</summary>
     /// <param name="projectIds">The projects.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The labels of the projects that exist, by identifier.</returns>
-    Task<IReadOnlyDictionary<Guid, ProjectLabel>> LabelsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken);
+    public Task<IReadOnlyDictionary<Guid, ProjectLabel>> LabelsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken);
 
     /// <summary>Resolves project numbers.</summary>
     /// <param name="numbers">The project numbers.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The identifiers of the projects found, by number.</returns>
-    Task<IReadOnlyDictionary<string, Guid>> IdsByNumberAsync(IEnumerable<string> numbers, CancellationToken cancellationToken);
+    public Task<IReadOnlyDictionary<string, Guid>> IdsByNumberAsync(IEnumerable<string> numbers, CancellationToken cancellationToken);
 }
