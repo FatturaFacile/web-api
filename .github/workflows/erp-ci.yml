@@ -284,6 +284,12 @@ jobs:
       - name: Merge the coverage of the shards and apply the gate
         run: |
           set -euo pipefail
+          # TEMPORARY: make blocking again when #714 is closed. coverlet.msbuild writes no report when a test run fails,
+          # so while the tests are non-blocking the shards can legitimately have no coverage to merge
+          if [ "$TESTS_BLOCKING" != "true" ] && ! compgen -G "shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" > /dev/null; then
+            echo "::warning::No coverage reports to merge (failed test runs write none): coverage gate skipped. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
+            exit 0
+          fi
           reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
             "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
           cat coverage-merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
