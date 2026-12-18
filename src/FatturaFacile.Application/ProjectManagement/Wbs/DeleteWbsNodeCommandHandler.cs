@@ -15,12 +15,14 @@ namespace FatturaFacile.Application.ProjectManagement.Wbs;
 /// <param name="nodes">The nodes.</param>
 /// <param name="dependencies">The links.</param>
 /// <param name="journal">The audit trail.</param>
+/// <param name="time">The time entries.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteWbsNodeCommandHandler(
     WbsBook book,
     IRepository<PrjWbsNode> nodes,
     IRepository<PrjWbsDependency> dependencies,
     PrjJournal journal,
+    IRepository<PrjTimeEntry> time,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteWbsNodeCommand, Unit>
 {
     /// <inheritdoc/>
@@ -37,6 +39,12 @@ public sealed class DeleteWbsNodeCommandHandler(
         var subtree = tree.Subtree(node.Id);
         var parents = tree.Nodes.Where(n => n.ParentNodeId.HasValue).Select(n => n.ParentNodeId!.Value).ToHashSet();
         if (tree.Nodes.Any(n => subtree.Contains(n.Id) && !parents.Contains(n.Id) && (n.ActualHours > 0m || n.ActualCost > 0m)))
+        {
+            throw PrjErrors.WbsNodeHasActuals();
+        }
+
+        var removedIds = subtree.ToList();
+        if (await time.AnyAsync(t => t.WbsNodeId != null && removedIds.Contains(t.WbsNodeId.Value) && t.HoursWorked > 0m, cancellationToken).ConfigureAwait(false))
         {
             throw PrjErrors.WbsNodeHasActuals();
         }

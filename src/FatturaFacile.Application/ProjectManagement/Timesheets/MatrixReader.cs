@@ -55,7 +55,7 @@ public sealed class MatrixReader(
                 ActivityTypeCode = row.Key.ActivityTypeCode,
                 IsBillable = row.Key.IsBillable,
                 TotalHours = row.Sum(e => e.HoursWorked),
-                Cells = row.GroupBy(e => Text(e.WorkDate), StringComparer.Ordinal).ToDictionary(g => g.Key, g => Cell(g.First(), editable), StringComparer.Ordinal),
+                Cells = row.GroupBy(e => Text(e.WorkDate), StringComparer.Ordinal).ToDictionary(g => g.Key, g => Cell([.. g], editable), StringComparer.Ordinal),
             };
         }).OrderBy(r => r.ProjectNumber, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
 
@@ -85,15 +85,20 @@ public sealed class MatrixReader(
 
     private static string Text(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static MatrixCellDto Cell(PrjTimeEntry entry, bool weekEditable) => new()
+    private static MatrixCellDto Cell(IReadOnlyList<PrjTimeEntry> found, bool weekEditable)
     {
-        EntryId = entry.Id,
-        Hours = entry.HoursWorked,
-        Description = entry.WorkSummary,
-        ApprovalStatus = entry.ApprovalStatus,
-        BillingStatus = entry.BillingStatus,
-        InternalCostRate = entry.CostRate,
-        ExternalBillingRate = entry.ChargeRate,
-        IsEditable = weekEditable && PrjTimesheetVocabulary.IsEditable(entry.Status),
-    };
+        // The editable entry, if any, stands for the cell; the hours are those of all its entries.
+        var entry = found.OrderByDescending(e => PrjTimesheetVocabulary.IsEditable(e.Status)).First();
+        return new()
+        {
+            EntryId = entry.Id,
+            Hours = found.Sum(e => e.HoursWorked),
+            Description = entry.WorkSummary,
+            ApprovalStatus = entry.ApprovalStatus,
+            BillingStatus = entry.BillingStatus,
+            InternalCostRate = entry.CostRate,
+            ExternalBillingRate = entry.ChargeRate,
+            IsEditable = weekEditable && PrjTimesheetVocabulary.IsEditable(entry.Status),
+        };
+    }
 }

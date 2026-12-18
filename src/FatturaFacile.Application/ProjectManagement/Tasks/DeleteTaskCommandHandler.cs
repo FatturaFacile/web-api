@@ -5,6 +5,7 @@
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.ProjectManagement.Tasks;
 /// <param name="dependencies">The dependencies.</param>
 /// <param name="costs">The cost entries.</param>
 /// <param name="allocations">The allocations.</param>
+/// <param name="time">The time entries.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteTaskCommandHandler(
     PrjAccess access,
@@ -30,6 +32,7 @@ public sealed class DeleteTaskCommandHandler(
     IRepository<PrjTaskDependency> dependencies,
     IRepository<PrjCostEntry> costs,
     IRepository<PrjCostAllocation> allocations,
+    IRepository<PrjTimeEntry> time,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteTaskCommand, Unit>
 {
     /// <inheritdoc/>
@@ -45,7 +48,11 @@ public sealed class DeleteTaskCommandHandler(
         var project = await projects.RequireAsync(task.ProjectId, cancellationToken).ConfigureAwait(false);
         await access.EnsureCanManageAsync(project, cancellationToken).ConfigureAwait(false);
 
-        // ponytail: time cannot be booked on a task yet (T1-156 must refuse the delete once it can).
+        if (await time.AnyAsync(t => t.TaskId == task.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw TimesheetErrors.TaskHasTime();
+        }
+
         if (await costs.AnyAsync(c => c.TaskId == task.Id, cancellationToken).ConfigureAwait(false)
             || await allocations.AnyAsync(a => a.TaskId == task.Id, cancellationToken).ConfigureAwait(false))
         {

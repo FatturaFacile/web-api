@@ -84,8 +84,19 @@ public sealed class WeeklyTimesheets(
         return period;
     }
 
-    /// <summary>Reads the entries of a period.</summary>
-    /// <param name="periodId">The period.</param>
+    /// <summary>Lists the entries of a week that are not part of the weekly sheet.</summary>
+    /// <param name="userId">The person.</param>
+    /// <param name="week">The week.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The entries.</returns>
+    public Task<IReadOnlyList<PrjTimeEntry>> OutsideAsync(Guid userId, IsoWeek week, CancellationToken cancellationToken)
+    {
+        var (start, end) = (week.Start, week.End);
+        return entries.ListAsync(e => e.UserId == userId && e.TimesheetPeriodId == null && e.WorkDate >= start && e.WorkDate <= end, cancellationToken);
+    }
+
+    /// <summary>Lists the entries of a week.</summary>
+    /// <param name="periodId">The week.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entries.</returns>
     public Task<IReadOnlyList<PrjTimeEntry>> EntriesAsync(Guid periodId, CancellationToken cancellationToken) =>
@@ -193,6 +204,7 @@ public sealed class WeeklyTimesheets(
         }
 
         entry.HoursWorked = hours;
+        entry.OvertimeHours = Math.Min(entry.OvertimeHours, hours);
         entry.WorkSummary = description;
         entry.Role = rate.Role;
         entry.CostRate = rate.Cost;

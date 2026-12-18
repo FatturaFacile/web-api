@@ -25,6 +25,7 @@ public sealed class PrjTimeEntryConfiguration : IEntityTypeConfiguration<PrjTime
         _ = builder.Property(e => e.Role).HasMaxLength(100);
         _ = builder.Property(e => e.WorkDate);
         _ = builder.Property(e => e.HoursWorked).HasPrecision(9, 2);
+        _ = builder.Property(e => e.OvertimeHours).HasPrecision(9, 2);
         _ = builder.Property(e => e.IsBillable);
         _ = builder.Property(e => e.CostRate).HasPrecision(18, 2);
         _ = builder.Property(e => e.ChargeRate).HasPrecision(18, 2);

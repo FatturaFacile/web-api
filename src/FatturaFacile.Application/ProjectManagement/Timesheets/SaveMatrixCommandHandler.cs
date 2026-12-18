@@ -73,13 +73,35 @@ public sealed class SaveMatrixCommandHandler(TimesheetAccess access, WeeklyTimes
             }
         }
 
+        // Hours submitted or approved one by one are part of the cell but not of the sheet.
+        var apart = await sheets.OutsideAsync(me, week, cancellationToken).ConfigureAwait(false);
         foreach (var (key, (project, cells)) in rows)
         {
             var filled = cells.Where(c => c.Value.Hours.Value > 0m).ToList();
             foreach (var (date, cell) in filled)
             {
+                var fixedOnes = apart.Where(e => e.WorkDate == date && TimesheetRowKey.Of(e) == key).ToList();
+                var hours = cell.Hours.Value!.Value - fixedOnes.Sum(e => e.HoursWorked);
+                if (hours < 0m)
+                {
+                    throw TimesheetErrors.EntryLocked(fixedOnes[0].Status);
+                }
+
+                if (hours == 0m)
+                {
+                    continue;
+                }
+
+                // Several entries of one cell whose sum is unchanged are kept as they are.
+                var same = existing.Where(e => e.WorkDate == date && TimesheetRowKey.Of(e) == key).ToList();
+                if (same.Count > 1 && same.Sum(e => e.HoursWorked) == hours)
+                {
+                    kept.UnionWith(same.Select(e => e.Id));
+                    continue;
+                }
+
                 var description = string.IsNullOrEmpty(cell.Description.Value) ? null : cell.Description.Value;
-                _ = kept.Add(await sheets.UpsertAsync(period, project, key, date, cell.Hours.Value!.Value, description, existing, cancellationToken).ConfigureAwait(false));
+                _ = kept.Add(await sheets.UpsertAsync(period, project, key, date, hours, description, existing, cancellationToken).ConfigureAwait(false));
             }
 
             // A row without hours is remembered by an empty cell on Monday, dropped at submission.
