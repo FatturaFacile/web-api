@@ -216,6 +216,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Human resources leave (T1-170, `human-resources 6/17`, 15 routes under `/api/v1/hr`):
+  - Requests are approved by an HR user with write access; the `HR_LEAVE_APPROVAL` workflow is not started (no generic workflow engine exists in the Web API yet): `is_locked` is returned and respected but nothing sets it. Nobody is stopped from approving their own request.
+  - Leave events (requested, approved, liability for the accrual) are not published, and no monthly job runs the accrual: `POST hr/leave-balances/accrue` has to be called (once per month; the journal makes a repeated call a no-op). Carry-over to the next year is not performed (`carryover_hours` stays 0; the carry-over limits are only stored).
+  - Unlike Laravel: a balance is opened with the whole yearly entitlement as accrued hours, so the accrual never adds more than the yearly entitlement (Laravel added a twelfth on top of it every month); a request for an inactive leave type is refused with 422; the reason and the certificate reference are encrypted at rest, the certificate reference is never returned, and the audit ledger records neither; the request number uses a cryptographic random suffix.
+  - Concurrency uses an optimistic version on the balance (409 `concurrent_update` when two changes collide) instead of row locks; the balance of a year is opened on the first request, and a request that crosses a year boundary draws from the balance of its first day.
+  - The new tests have not been run (CI only); the routes were checked with smoke requests against a temporary SQLite database, which must be recreated to get the new tables.
 - Human resources payslips and self-service (T1-169, `human-resources 5/17`, 15 routes under `/api/v1/hcm` and `/api/v1/hr/me`):
   - Splitting uses PdfPig 0.1.16 (new dependency). It has only been tried on simple generated PDFs, not on exports of payroll software; scanned pages have no text and stay unmatched (no OCR), and it is not verified that resources shared between pages of a real export never carry over into another employee's file.
   - Unlike Laravel: a page naming two employees is left unmatched; employee numbers are recognised when at least five characters with a letter; assigning a page takes `page` (not a client-chosen `file_path`) and extracts it from the kept source PDF.

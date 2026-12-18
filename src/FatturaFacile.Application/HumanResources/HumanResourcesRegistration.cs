@@ -10,6 +10,7 @@ using FatturaFacile.Application.HumanResources.Deliveries;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
+using FatturaFacile.Application.HumanResources.Leave;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
@@ -50,6 +51,9 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<DeliveryAccess>();
         _ = services.AddScoped<ChangeRequestViews>();
         _ = services.AddScoped<OwnEmployee>();
+        _ = services.AddScoped<LeaveAccrualPolicyWriter>();
+        _ = services.AddScoped<LeaveBook>();
+        _ = services.AddScoped<LeaveViews>();
         return services;
     }
 }

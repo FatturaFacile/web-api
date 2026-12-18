@@ -11,6 +11,7 @@ using FatturaFacile.Application.HumanResources.Deliveries;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
+using FatturaFacile.Application.HumanResources.Leave;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
@@ -34,6 +35,14 @@ public sealed class HumanResourcesMappingProfile : Profile
             .ForMember(d => d.Terms, o => o.MapFrom(s => Parse(s.Terms)))
             .ForMember(d => d.SalaryComponents, o => o.Ignore());
         _ = CreateMap<Department, DepartmentDto>();
+        _ = CreateMap<LeaveType, LeaveTypeDto>();
+        _ = CreateMap<LeaveAccrualPolicy, LeaveAccrualPolicyDto>();
+        _ = CreateMap<LeaveBalance, LeaveBalanceDto>()
+            .ForMember(d => d.EmployeeName, o => o.Ignore());
+        _ = CreateMap<LeaveRequest, LeaveRequestDto>()
+            .ForMember(d => d.EmployeeName, o => o.Ignore())
+            .ForMember(d => d.LeaveTypeName, o => o.Ignore())
+            .ForMember(d => d.Reason, o => o.Ignore());
         _ = CreateMap<Position, PositionDto>();
         _ = CreateMap<EmergencyContact, EmergencyContactDto>()
             .ForMember(d => d.Phone, o => o.Ignore())
