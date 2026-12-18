@@ -3071,7 +3071,7 @@ Not ported:
   on both levels books the labour cost of every entry. Gaps and differences against Laravel:
   - No service desk tickets yet: a row naming `ticket_id` is refused and the pickers list none.
   - Expense reports arrive with T1-157: the approval inbox and the billing queue hold hours only.
-  - Rate cards are read (table `prj_rate_cards`) but have no routes until T1-156 and T1-157; until then rates come from human resources and project resources.
+  - Rate cards can be listed and created since T1-156; `DELETE rate-cards/{id}` arrives with T1-157.
   - No approval workflow routing, domain events or discrepancy notification to human resources.
   - The time clock is not on the server model yet (T1-171 to T1-173): `IAttendanceHoursSource` reports no attendance, so every logged day is
     `MissingAttendance` and submitting needs `acknowledge_discrepancy`. The working time regime and public holidays follow the company country
@@ -3099,3 +3099,17 @@ Not ported:
   - The critical path counts day offsets from the durations (not from the dates) and takes parent nodes into account like any other node.
   - Concurrent changes of one plan are not serialized (two opposite links sent at the same time could both be stored).
   - Tests are written but not run (CI only).
+
+- `projects` part 6 of 10 (slice T1-156, 15 endpoints): hours logged one by one (`{id}/timesheets`, `timesheets/{id}` with submit, approve, reject), the
+  live timer (`timesheets/timer`) and `rate-cards` (list, create). Projects, tasks and WBS nodes with logged hours can no longer be deleted.
+  Gaps and differences against Laravel:
+  - A submitted, approved or locked week takes no new or changed hours, also through these routes and the timer (Laravel checked only the grid).
+  - An entry submitted on its own leaves the weekly sheet and is decided only by the single-entry routes (it is not in the approval inbox); an entry
+    submitted with its week can only be decided in the weekly approvals. The grid cell shows the sum of both and cannot go below the separate hours.
+  - A single entry rejected after its week was submitted stays blocked until the week is open again.
+  - No service desk tickets yet: a timer naming `ticket_id` is refused.
+  - The timer day is the UTC date of the stop; a timer running past midnight is booked on the day it is stopped.
+  - As in Laravel, rate cards (with cost rates) and project hours are readable by every member with read access to the module.
+  - No domain event on approval; concurrent starts of a timer are stopped only by the unique index.
+  - Tests are written but not run (CI only); an existing development database must be recreated (new table `prj_active_timers`, new column
+    `prj_timesheets.overtime_hours`).

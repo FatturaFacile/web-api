@@ -60,6 +60,16 @@ public sealed class TimesheetDecisions(
         return ReturnCoreAsync(period, reason, flaggedEntryId, cancellationToken);
     }
 
+    /// <summary>Books the labour cost of an entry, locks it and adds its hours to the task and WBS node.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task BookAsync(PrjTimeEntry entry, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return BookCoreAsync(entry, cancellationToken);
+    }
+
     private async Task FinalizeCoreAsync(PrjTimesheetPeriod period, CancellationToken cancellationToken)
     {
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -122,7 +132,7 @@ public sealed class TimesheetDecisions(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task BookAsync(PrjTimeEntry entry, CancellationToken cancellationToken)
+    private async Task BookCoreAsync(PrjTimeEntry entry, CancellationToken cancellationToken)
     {
         var project = await sheets.ProjectForTimeAsync(entry.ProjectId, "entry_ids", cancellationToken).ConfigureAwait(false);
         var date = entry.WorkDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

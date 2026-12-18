@@ -29,6 +29,17 @@ public sealed class ProjectManagementMappingProfile : Profile
             .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.EmployeeUserId))
             .ForMember(d => d.IsEditable, o => o.MapFrom(s => s.Status == PrjTimesheetVocabulary.Draft || s.Status == PrjTimesheetVocabulary.Rejected));
         _ = CreateMap<PrjMilestone, ProjectMilestoneDto>();
+        _ = CreateMap<PrjTimeEntry, TimeEntryDto>()
+            .ForMember(d => d.ProjectTaskId, o => o.MapFrom(s => s.TaskId))
+            .ForMember(d => d.IsLocked, o => o.MapFrom(s => s.Status != PrjTimesheetVocabulary.EntryDraft && s.Status != PrjTimesheetVocabulary.EntryRejected));
+        _ = CreateMap<PrjActiveTimer, TimerDto>()
+            .ForMember(d => d.ProjectName, o => o.Ignore())
+            .ForMember(d => d.ProjectNumber, o => o.Ignore())
+            .ForMember(d => d.WbsName, o => o.Ignore())
+            .ForMember(d => d.ElapsedSeconds, o => o.Ignore())
+            .ForMember(d => d.ServerTime, o => o.Ignore())
+            .ForMember(d => d.StoppedEntry, o => o.Ignore());
+        _ = CreateMap<PrjRateCard, RateCardDto>();
         _ = CreateMap<PrjTask, TaskDto>()
             .ForMember(d => d.Assignments, o => o.Ignore())
             .ForMember(d => d.Dependencies, o => o.Ignore());

@@ -31,7 +31,8 @@ public sealed class CopyPreviousWeekCommandHandler(TimesheetAccess access, Weekl
         var week = IsoWeek.Parse(request.WeekIso.Value);
         var period = await sheets.OpenAsync(me, week, cancellationToken).ConfigureAwait(false);
         var existing = await sheets.EntriesAsync(period.Id, cancellationToken).ConfigureAwait(false);
-        var present = existing.Select(TimesheetRowKey.Of).ToHashSet();
+        var apart = await sheets.OutsideAsync(me, week, cancellationToken).ConfigureAwait(false);
+        var present = existing.Concat(apart).Select(TimesheetRowKey.Of).ToHashSet();
         var (start, end) = (week.Previous().Start, week.Previous().End);
         var source = await entries.ListAsync(e => e.UserId == me && e.WorkDate >= start && e.WorkDate <= end, cancellationToken).ConfigureAwait(false);
 

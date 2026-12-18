@@ -103,4 +103,37 @@ public static class TimesheetErrors
     /// <summary>A day cannot hold more than 24 hours.</summary>
     /// <returns>The failure.</returns>
     public static FieldRuleViolationException DayExceeds24() => new("prj_time_day_exceeds_24", "rows", "A day cannot hold more than 24 hours.");
+
+    /// <summary>Refuses a change to an entry already sent or approved.</summary>
+    /// <param name="status">The status of the entry.</param>
+    /// <returns>The exception.</returns>
+    public static ConflictException EntryLocked(string status) => new("prj_time_entry_locked", "Only draft or rejected entries can be changed.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Refuses a single decision on an entry of a weekly sheet.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException EntryInWeek() => new("prj_time_entry_in_week", "The entry belongs to a weekly timesheet: decide it in the weekly approvals.");
+
+    /// <summary>Refuses more overtime than hours.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException OvertimeRange() => new("prj_time_overtime_range", "overtime_hours", "The overtime cannot exceed the hours worked.");
+
+    /// <summary>Refuses a timer action without a timer.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException NoTimer() => new("prj_timer_none_running", "No timer is running.");
+
+    /// <summary>Refuses a second pause.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException AlreadyPaused() => new("prj_timer_already_paused", "The timer is already paused.");
+
+    /// <summary>Refuses to resume a running timer.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException NotPaused() => new("prj_timer_not_paused", "The timer is not paused.");
+
+    /// <summary>Refuses a second rate card for the same target and days.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException RateCardOverlaps() => new("prj_rate_card_overlaps", "valid_from", "A rate card already covers these days.");
+
+    /// <summary>Refuses to delete a task with logged hours.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException TaskHasTime() => new("prj_task_has_time", "Hours are logged on the task.");
 }

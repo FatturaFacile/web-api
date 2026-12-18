@@ -18,8 +18,9 @@ namespace FatturaFacile.Application.ProjectManagement.Projects;
 /// <param name="projects">The projects.</param>
 /// <param name="costs">The cost entries.</param>
 /// <param name="time">The logged hours.</param>
+/// <param name="timers">The running timers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IRepository<PrjCostEntry> costs, IRepository<PrjTimeEntry> time, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
+public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook book, IRepository<PrjProject> projects, IRepository<PrjCostEntry> costs, IRepository<PrjTimeEntry> time, IRepository<PrjActiveTimer> timers, IUnitOfWork unitOfWork) : IRequestHandler<DeleteProjectCommand, Unit>
 {
     /// <inheritdoc/>
     public Task<Unit> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
@@ -45,6 +46,11 @@ public sealed class DeleteProjectCommandHandler(PrjAccess access, ProjectBook bo
         if (await costs.AnyAsync(c => c.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))
         {
             throw CostingErrors.ProjectHasCosts();
+        }
+
+        foreach (var timer in await timers.ListAsync(t => t.ProjectId == project.Id, cancellationToken).ConfigureAwait(false))
+        {
+            timers.Remove(timer);
         }
 
         projects.Remove(project);

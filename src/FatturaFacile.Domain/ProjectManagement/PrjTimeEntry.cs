@@ -33,6 +33,9 @@ public sealed class PrjTimeEntry : BaseEnterpriseEntity, ITenantEntity, ICompany
     /// <summary>Gets or sets the hours.</summary>
     public decimal HoursWorked { get; set; }
 
+    /// <summary>Gets or sets the overtime part of the hours; no surcharge is assumed.</summary>
+    public decimal OvertimeHours { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the hours are billed to the customer.</summary>
     public bool IsBillable { get; set; }
 

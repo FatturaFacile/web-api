@@ -46,6 +46,9 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<WeeklyTimesheets>();
         _ = services.AddScoped<TimesheetDecisions>();
         _ = services.AddScoped<MatrixReader>();
+        _ = services.AddScoped<TimeEntryBook>();
+        _ = services.AddScoped<TimeEntryPricing>();
+        _ = services.AddScoped<TimerBook>();
         return services;
     }
 }
