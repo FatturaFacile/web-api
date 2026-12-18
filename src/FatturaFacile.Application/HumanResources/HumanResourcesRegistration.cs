@@ -2,15 +2,19 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.HumanResources.ChangeRequests;
 using FatturaFacile.Application.HumanResources.Common;
 using FatturaFacile.Application.HumanResources.Contracts;
 using FatturaFacile.Application.HumanResources.CrossBorder;
+using FatturaFacile.Application.HumanResources.Deliveries;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
+using FatturaFacile.Application.HumanResources.Payslips;
+using FatturaFacile.Application.HumanResources.SelfService;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.HumanResources;
@@ -41,6 +45,11 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<DossierWriter>();
         _ = services.AddScoped<DossierLookups>();
         _ = services.AddScoped<PermitProfileViews>();
+        _ = services.AddScoped<PayslipAccess>();
+        _ = services.AddScoped<PayslipPublisher>();
+        _ = services.AddScoped<DeliveryAccess>();
+        _ = services.AddScoped<ChangeRequestViews>();
+        _ = services.AddScoped<OwnEmployee>();
         return services;
     }
 }

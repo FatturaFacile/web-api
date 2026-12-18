@@ -21,6 +21,7 @@ using FatturaFacile.Application.Crm.Portal;
 using FatturaFacile.Application.DebtCollection.Dispatch;
 using FatturaFacile.Application.DebtCollection.Dossiers;
 using FatturaFacile.Application.HumanResources.Documents;
+using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.Iam.Challenge;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Factors;
@@ -231,6 +232,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
         _ = services.AddOptions<HrDocumentStorageOptions>().Bind(configuration.GetSection(HrDocumentStorageOptions.SectionName));
         services.TryAddScoped<IHrDocumentFileStore, FileSystemHrDocumentFileStore>();
+        services.TryAddSingleton<IPayslipPdfSplitter, PdfPigPayslipSplitter>();
         _ = services.AddOptions<PlmDocumentStorageOptions>().Bind(configuration.GetSection(PlmDocumentStorageOptions.SectionName));
         services.TryAddScoped<IPlmDocumentStore, FileSystemPlmDocumentStore>();
         _ = services.AddOptions<QualityEvidenceStorageOptions>().Bind(configuration.GetSection(QualityEvidenceStorageOptions.SectionName));

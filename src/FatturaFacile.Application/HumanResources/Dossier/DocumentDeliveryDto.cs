@@ -10,6 +10,9 @@ public sealed record DocumentDeliveryDto
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }
 
+    /// <summary>Gets the employee.</summary>
+    public Guid EmployeeId { get; init; }
+
     /// <summary>Gets the batch.</summary>
     public Guid? BatchId { get; init; }
 
