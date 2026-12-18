@@ -33,6 +33,8 @@ public sealed class HrTimeProfileConfiguration : IEntityTypeConfiguration<TimePr
         _ = builder.Property(e => e.CollectiveAgreementReference).HasMaxLength(120);
         _ = builder.Property(e => e.AnnualGrossSalaryProtected);
         _ = builder.Property(e => e.IsRegularNightWorker);
+        _ = builder.Property(e => e.TimeBankCapMinutes);
+        _ = builder.Property(e => e.TimeBankExpiryMonths);
         _ = builder.Property(e => e.HireDate);
         _ = builder.Property(e => e.TerminationDate);
         _ = builder.Property(e => e.GeolocationEnabled);

@@ -31,6 +31,14 @@ public sealed class TimePeriods(IRepository<TimePeriodClosing> closings)
     public Task AssertDayOpenAsync(DateOnly day, CancellationToken cancellationToken) =>
         AssertMonthOpenAsync(day.Year, day.Month, cancellationToken);
 
+    /// <summary>Tells whether a month is closed.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True when the month is closed.</returns>
+    public Task<bool> IsClosedAsync(int year, int month, CancellationToken cancellationToken) =>
+        closings.AnyAsync(x => x.Year == year && x.Month == month && x.Status == TimePeriodClosing.StatusClosed, cancellationToken);
+
     private async Task AssertMonthOpenAsync(int year, int month, CancellationToken cancellationToken)
     {
         if (await closings.AnyAsync(x => x.Year == year && x.Month == month && x.Status == TimePeriodClosing.StatusClosed, cancellationToken).ConfigureAwait(false))

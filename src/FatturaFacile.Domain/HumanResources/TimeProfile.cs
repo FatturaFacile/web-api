@@ -57,6 +57,12 @@ public sealed class TimeProfile : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets a value indicating whether the employee regularly works at night.</summary>
     public bool IsRegularNightWorker { get; set; }
 
+    /// <summary>Gets or sets the most minutes the time bank of the user can hold; none means no cap.</summary>
+    public int? TimeBankCapMinutes { get; set; }
+
+    /// <summary>Gets or sets the months a time bank credit stays usable; none means it never expires.</summary>
+    public int? TimeBankExpiryMonths { get; set; }
+
     /// <summary>Gets or sets the hire date, when it differs from the employee record.</summary>
     public DateOnly? HireDate { get; set; }
 
