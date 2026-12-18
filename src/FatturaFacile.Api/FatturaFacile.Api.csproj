@@ -16,12 +16,24 @@
         <UserSecretsId>c1858621-946b-40a0-926f-9e97d0394df8</UserSecretsId>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <DockerfileContext>..\..</DockerfileContext>
+
+        <!--
+      Release builds write the OpenAPI document of the API to docs/api/openapi.json (committed; the Angular client reads it
+      and CI fails when it is stale). The document is generated from the in-process host (nothing listens, no database is touched).
+    -->
+        <OpenApiGenerateDocuments Condition="'$(Configuration)' == 'Release'">true</OpenApiGenerateDocuments>
+        <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)..\..\docs\api</OpenApiDocumentsDirectory>
+        <OpenApiGenerateDocumentsOptions>--file-name openapi --document-name v1</OpenApiGenerateDocumentsOptions>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="Asp.Versioning.Mvc" />
         <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+        <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
