@@ -254,6 +254,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("ecommerce-webhook:" + ClientAddress(context), _ => Window(settings.EcommerceWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.ManufacturingMachinePolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("manufacturing-machine:" + ClientAddress(context), _ => Window(settings.ManufacturingMachinePermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.AttendanceTerminalPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("attendance-terminal:" + ClientAddress(context), _ => Window(settings.AttendanceTerminalPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.WmsVlmCallbackPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("wms-vlm-callback:" + ClientAddress(context), _ => Window(settings.WmsVlmCallbackPermitsPerMinute)));
         });

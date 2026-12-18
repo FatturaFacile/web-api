@@ -28,6 +28,10 @@ public static class AttendanceRegistration
         _ = services.AddScoped<AttendanceSummary>();
         _ = services.AddScoped<AttendanceEvaluation>();
         _ = services.AddScoped<AttendanceManualPunches>();
+        _ = services.AddScoped<AttendanceProfileWriter>();
+        _ = services.AddScoped<AttendanceReports>();
+        _ = services.AddScoped<AttReportRenderer>();
+        _ = services.AddScoped<AttendanceTerminals>();
         _ = services.AddScoped<IAttendanceHoursSource, AttendanceClockHoursSource>();
         return services;
     }

@@ -39,4 +39,13 @@ public sealed record AttAuditLogDto
 
     /// <summary>Gets the browser of the caller.</summary>
     public string? UserAgent { get; init; }
+
+    /// <summary>Gets the name of who acted.</summary>
+    public string? PerformedByName { get; init; }
+
+    /// <summary>Gets the kind of record the entry is about.</summary>
+    public string EntityType { get; init; } = string.Empty;
+
+    /// <summary>Gets the person the entry is about.</summary>
+    public AttEmployeeDto? Employee { get; init; }
 }

@@ -45,6 +45,11 @@ public sealed class RateLimitingSettings
     public const string ManufacturingMachinePolicy = "manufacturing-machine";
 
     /// <summary>
+    /// The policy of the attendance kiosks and badge terminals, which carry the token of their site and no user.
+    /// </summary>
+    public const string AttendanceTerminalPolicy = "attendance-terminal";
+
+    /// <summary>
     /// The policy of the anonymous vertical lift gateway callback.
     /// </summary>
     public const string WmsVlmCallbackPolicy = "wms-vlm-callback";
@@ -108,6 +113,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EcommerceWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the kiosk and badge terminal calls per minute and client address (Laravel "throttle:240,1").
+    /// </summary>
+    public int AttendanceTerminalPermitsPerMinute { get; set; } = 240;
 
     /// <summary>
     /// Gets or sets the vertical lift gateway callbacks per minute and client address (Laravel "throttle:600,1").

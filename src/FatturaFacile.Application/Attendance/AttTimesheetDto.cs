@@ -90,4 +90,7 @@ public sealed record AttTimesheetDto
 
     /// <summary>Gets the instant the month was closed.</summary>
     public string? ClosedAt { get; init; }
+
+    /// <summary>Gets the employee, when the response lists the days of several people.</summary>
+    public AttEmployeeDto? Employee { get; init; }
 }

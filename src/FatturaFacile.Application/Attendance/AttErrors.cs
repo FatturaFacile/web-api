@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Attendance;
@@ -108,4 +109,42 @@ public static class AttErrors
     /// <summary>The employee of a request is not known.</summary>
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException EmployeeNotFound() => new("att_employee_not_found", "Employee not found.", parameters: null);
+
+    /// <summary>The terminal token is missing, unknown, revoked or wrong.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static UnauthenticatedException TerminalUnauthorized() => new("att_terminal_unauthorized", "The terminal token is not valid.");
+
+    /// <summary>The badge belongs to nobody.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException BadgeUnknown() => new("att_badge_unknown", "badge_identifier", "The badge is not assigned to any employee.");
+
+    /// <summary>The punch is older than the last one of the employee.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EventOutOfOrder() => new("att_event_out_of_order", "occurred_at", "A punch older than the last one of the employee cannot be recorded.");
+
+    /// <summary>Another employee already carries the badge.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException BadgeTaken() => new("att_badge_taken", "badge_identifier", "Another employee already carries this badge.");
+
+    /// <summary>The waiver of the recording needs a salary above the threshold and a signed waiver.</summary>
+    /// <param name="minimumSalary">The lowest salary (exclusive), in francs.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException WaiverRequirementsNotMet(decimal minimumSalary) => new(
+        "att_waiver_requirements_not_met",
+        "swiss_seco_regime",
+        "The waiver of the time recording needs an annual gross salary above the threshold and a signed individual waiver.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["minimum_salary"] = minimumSalary });
+
+    /// <summary>The last day of a report is before the first one.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException RangeInvalid() => new("att_range_invalid", "to", "The end of the period must not be before its start.");
+
+    /// <summary>A report covers more days than allowed.</summary>
+    /// <param name="maximumDays">The longest period.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException RangeTooLong(int maximumDays) => new(
+        "att_range_too_long",
+        "to",
+        "The period is longer than the maximum allowed.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["maximum_days"] = maximumDays });
 }

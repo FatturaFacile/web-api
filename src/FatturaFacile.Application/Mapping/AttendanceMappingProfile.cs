@@ -24,6 +24,7 @@ public sealed class AttendanceMappingProfile : Profile
             .ForMember(d => d.IsDefault, o => o.Ignore());
         _ = CreateMap<AttTimesheet, AttTimesheetDto>()
             .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.UserId))
+            .ForMember(d => d.Employee, o => o.Ignore())
             .ForMember(d => d.WorkDate, o => o.MapFrom(s => AttendanceMappingHelpers.Day(s.WorkDate)))
             .ForMember(d => d.FirstClockInAt, o => o.MapFrom(s => AttendanceMappingHelpers.Instant(s.FirstClockInAt)))
             .ForMember(d => d.LastClockOutAt, o => o.MapFrom(s => AttendanceMappingHelpers.Instant(s.LastClockOutAt)))

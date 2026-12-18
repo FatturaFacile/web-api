@@ -30,6 +30,28 @@ public sealed class AttendanceManualPunches(
     private const int LookBackDays = 2;
     private const string ManualDevice = "manual";
 
+    /// <summary>Reads the state of the shift after the last punch.</summary>
+    /// <param name="last">The last punch, null when there is none.</param>
+    /// <returns>Off, Working or OnBreak.</returns>
+    public static string StateOf(ClockEvent? last) => last switch
+    {
+        null => "Off",
+        _ when ClockEventTypes.StartsWork(last.EventType) => "Working",
+        _ when string.Equals(last.EventType, ClockEventTypes.BreakStart, StringComparison.Ordinal) => "OnBreak",
+        _ => "Off",
+    };
+
+    /// <summary>Tells whether a punch fits the state of the shift.</summary>
+    /// <param name="state">The state, Off, Working or OnBreak.</param>
+    /// <param name="eventType">The event type of the working time.</param>
+    /// <returns>True when the punch may follow.</returns>
+    public static bool IsAllowed(string state, string eventType) => state switch
+    {
+        "Off" => string.Equals(eventType, ClockEventTypes.In, StringComparison.Ordinal),
+        "Working" => string.Equals(eventType, ClockEventTypes.Out, StringComparison.Ordinal) || string.Equals(eventType, ClockEventTypes.BreakStart, StringComparison.Ordinal),
+        _ => string.Equals(eventType, ClockEventTypes.BreakEnd, StringComparison.Ordinal) || string.Equals(eventType, ClockEventTypes.Out, StringComparison.Ordinal),
+    };
+
     /// <summary>Writes a manual punch.</summary>
     /// <param name="userId">The person the punch belongs to.</param>
     /// <param name="kind">The punch kind.</param>
@@ -103,21 +125,6 @@ public sealed class AttendanceManualPunches(
             throw AttErrors.PeriodClosed(day);
         }
     }
-
-    private static string StateOf(ClockEvent? last) => last switch
-    {
-        null => "Off",
-        _ when ClockEventTypes.StartsWork(last.EventType) => "Working",
-        _ when string.Equals(last.EventType, ClockEventTypes.BreakStart, StringComparison.Ordinal) => "OnBreak",
-        _ => "Off",
-    };
-
-    private static bool IsAllowed(string state, string eventType) => state switch
-    {
-        "Off" => string.Equals(eventType, ClockEventTypes.In, StringComparison.Ordinal),
-        "Working" => string.Equals(eventType, ClockEventTypes.Out, StringComparison.Ordinal) || string.Equals(eventType, ClockEventTypes.BreakStart, StringComparison.Ordinal),
-        _ => string.Equals(eventType, ClockEventTypes.BreakEnd, StringComparison.Ordinal) || string.Equals(eventType, ClockEventTypes.Out, StringComparison.Ordinal),
-    };
 
     private async Task EnsureFitsAsync(Guid userId, string kind, DateTime at, CancellationToken cancellationToken)
     {
