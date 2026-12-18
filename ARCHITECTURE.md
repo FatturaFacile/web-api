@@ -288,6 +288,10 @@ FatturaFacile runs completely offline without requiring an external database ser
 
 ---
 
+### Realtime channel
+
+Server-to-client push uses one SignalR hub (`/api/v1/realtime`, cookie auth, groups `tenant:{id}` and `user:{id}`). Application code publishes through the `IRealtimePublisher` port and stays free of ASP.NET references; the Api project implements it with `IHubContext<RealtimeHub>`. See the "Realtime (SignalR)" section of the README for the event contract, CSRF and origin handling, and the backplane extension point.
+
 ## 📜 8. Architectural Decision History (ADR Log)
 
 | ADR # | Date | Title | Status | Summary |

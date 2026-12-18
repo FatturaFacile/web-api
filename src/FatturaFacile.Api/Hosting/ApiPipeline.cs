@@ -6,10 +6,12 @@ using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Middleware;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Infrastructure.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -49,6 +51,7 @@ public static class ApiPipeline
         _ = app.UseHttpsRedirection();
         _ = app.UseRouting();
         _ = app.UseCors(CorsSettings.PolicyName);
+        _ = app.UseMiddleware<RealtimeOriginMiddleware>();
         _ = app.UseAuthentication();
         _ = app.UseMiddleware<SessionValidationMiddleware>();
         _ = app.UseRequestLocalization();
@@ -85,6 +88,13 @@ public static class ApiPipeline
             .MapIdentityApi<ApplicationUser>();
 
         _ = app.MapControllers();
+
+        // Authenticated by the session cookie; the tenant is resolved by TenantContextMiddleware from the query string
+        // (tenant_id) because the WebSocket upgrade cannot carry custom headers.
+        _ = app.MapHub<RealtimeHub>(RealtimeHubSettings.Path, options =>
+                options.Transports = HttpTransportType.WebSockets | HttpTransportType.ServerSentEvents | HttpTransportType.LongPolling)
+            .WithName(RealtimeHubSettings.EndpointName)
+            .WithMetadata(new RequireTenantContextAttribute());
 
         _ = app.MapHealthChecks("/health/live", new HealthCheckOptions
         {

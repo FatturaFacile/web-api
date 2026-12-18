@@ -2,7 +2,6 @@
 
 ## Workspace Paths
 - **Active .NET 11 API repository**: `C:\dev\fattura-facile\web-api` (solution `FatturaFacile.Api.slnx`, organized with `src/`, `tests/`, `docs/`, `.github/`, `Directory.Build.props`, `Directory.Packages.props`).
-- **Legacy PHP/Laravel reference (read-only)**: `C:\dev\fattura-facile\_web-api_laravel`
 - **Angular 22 frontend**: `C:\dev\fattura-facile\web-frontend`
 
 ## Stack & Clean Architecture

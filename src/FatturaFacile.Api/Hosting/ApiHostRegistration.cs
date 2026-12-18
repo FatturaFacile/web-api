@@ -15,6 +15,7 @@ using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.QualityMaintenance;
+using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
@@ -24,6 +25,7 @@ using FatturaFacile.Application.Iam.Saml;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Realtime;
 using FatturaFacile.Application.SwissEbill.Common;
 using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure;
@@ -77,6 +79,7 @@ public static class ApiHostRegistration
         AddErrorHandling(services);
         AddWebApi(services);
         AddCrossOrigin(services, configuration);
+        AddRealtime(services);
         AddRateLimiting(services, configuration);
         AddLocalization(services);
         AddForwardedHeaders(services, configuration);
@@ -191,9 +194,23 @@ public static class ApiHostRegistration
         _ = services.AddOpenApi("v1");
     }
 
+    private static void AddRealtime(IServiceCollection services)
+    {
+        // Scale-out extension point: chain a backplane (for example AddStackExchangeRedis) on this builder when running several instances.
+        _ = services.AddSignalR()
+            .AddJsonProtocol(options =>
+            {
+                // The hub contract is camelCase (the REST API itself is snake_case); dictionary keys are sent as-is.
+                options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                options.PayloadSerializerOptions.DictionaryKeyPolicy = null;
+            });
+        _ = services.AddSingleton<IRealtimePublisher, SignalRRealtimePublisher>();
+    }
+
     private static void AddCrossOrigin(IServiceCollection services, IConfiguration configuration)
     {
         var settings = configuration.GetSection(CorsSettings.SectionName).Get<CorsSettings>() ?? new CorsSettings();
+        _ = services.Configure<CorsSettings>(configuration.GetSection(CorsSettings.SectionName));
         _ = services.AddCors(options => options.AddPolicy(CorsSettings.PolicyName, policy => policy
             .WithOrigins([.. settings.AllowedOrigins])
             .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")

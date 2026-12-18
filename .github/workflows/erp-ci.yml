@@ -66,6 +66,10 @@ jobs:
       - name: Build (TreatWarningsAsErrors)
         run: dotnet build FatturaFacile.Api.slnx --no-restore -c Release
 
+      # The Release build regenerates docs/api/openapi.json (Microsoft.Extensions.ApiDescription.Server); a diff means it was not committed.
+      - name: Check the OpenAPI document is up to date
+        run: git diff --exit-code -- docs/api/openapi.json
+
   unit-tests:
     name: Unit tests (Coverlet >= 90%)
     runs-on: ubuntu-24.04

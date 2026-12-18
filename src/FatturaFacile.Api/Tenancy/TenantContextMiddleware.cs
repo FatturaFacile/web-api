@@ -29,7 +29,8 @@ public sealed class TenantContextMiddleware(RequestDelegate next)
         ArgumentNullException.ThrowIfNull(options);
         var name = endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName
             ?? endpoint.Metadata.GetMetadata<IRouteNameMetadata>()?.RouteName;
-        return name is not null && options.ReadOnlySafeRoutes.Contains(name, StringComparer.Ordinal);
+        return name is not null
+            && (string.Equals(name, Realtime.RealtimeHubSettings.EndpointName, StringComparison.Ordinal) || options.ReadOnlySafeRoutes.Contains(name, StringComparer.Ordinal));
     }
 
     /// <summary>
