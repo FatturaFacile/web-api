@@ -16,6 +16,8 @@ public static class PflRegistration
     {
         _ = services.AddScoped<PflProjectBook>();
         _ = services.AddScoped<PflProjectRules>();
+        _ = services.AddScoped<PflSchedule>();
+        _ = services.AddScoped<PflScheduleRules>();
         return services;
     }
 }

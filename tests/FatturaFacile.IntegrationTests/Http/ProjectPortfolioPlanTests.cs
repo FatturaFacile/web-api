@@ -4,9 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
-using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.IntegrationTests.Support;
-using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -72,7 +70,7 @@ public sealed class ProjectPortfolioPlanTests(ApiFactory factory) : IClassFixtur
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var template = await client.CreateAsync(Root, Body("T-1", new { is_template = true, template_name = "Standard", start_date = "2026-01-01", target_end_date = "2026-01-31" }));
         var plain = await client.CreateAsync(Root, Body("N-1"));
-        await SeedPlanAsync(Guid.Parse(template.Id()));
+        await PlanAsync(client, $"{Root}/{template.Id()}");
         var instantiate = $"{Root}/templates/{template.Id()}/instantiate";
 
         var project = await client.CreateAsync(instantiate, new { project_code = "C-1", start_date = "2026-03-01" });
@@ -129,26 +127,10 @@ public sealed class ProjectPortfolioPlanTests(ApiFactory factory) : IClassFixtur
         return body;
     }
 
-    private static PflWbsNode Node(PflProject project, int order, int duration)
+    private static async Task PlanAsync(HttpClient client, string project)
     {
-        var node = new PflWbsNode { ProjectId = project.Id, SortOrder = order, Title = "Step", DurationDays = duration, PlannedHours = 4m };
-        node.AssignTenant(project.TenantId);
-        node.AssignCompany(project.CompanyId);
-        return node;
+        var first = await client.CreateAsync($"{project}/wbs-nodes", new { title = "First", node_type = "WorkPackage", duration_days = 5, planned_hours = 4 });
+        var second = await client.CreateAsync($"{project}/wbs-nodes", new { title = "Second", node_type = "WorkPackage", duration_days = 3, planned_hours = 4 });
+        _ = await client.CreateAsync($"{project}/dependencies", new { predecessor_node_id = first.Id(), successor_node_id = second.Id() });
     }
-
-    /// <summary>Stores a plan: WBS nodes and links get their endpoints with the second half of the module.</summary>
-    /// <param name="templateId">The template.</param>
-    /// <returns>The rows written.</returns>
-    private Task<int> SeedPlanAsync(Guid templateId) => factory.InGlobalScopeAsync(async db =>
-    {
-        var template = await db.Set<PflProject>().IgnoreQueryFilters().SingleAsync(p => p.Id == templateId);
-        var first = Node(template, 1, 5);
-        var second = Node(template, 2, 3);
-        var link = new PflDependency { ProjectId = template.Id, PredecessorNodeId = first.Id, SuccessorNodeId = second.Id };
-        link.AssignTenant(template.TenantId);
-        link.AssignCompany(template.CompanyId);
-        db.AddRange(first, second, link);
-        return await db.SaveChangesAsync();
-    });
 }
