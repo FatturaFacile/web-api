@@ -88,6 +88,27 @@ public static class PrjBillingVocabulary
     /// <summary>A billing event settled without an invoice.</summary>
     public const string EventSettled = "settled";
 
+    /// <summary>A retainer movement that adds prepaid hours or amount.</summary>
+    public const string RetainerTopUp = "top_up";
+
+    /// <summary>A retainer movement that burns approved hours.</summary>
+    public const string RetainerConsumption = "consumption";
+
+    /// <summary>The source of a consumption: a time entry.</summary>
+    public const string RetainerSourceTimesheet = "timesheet";
+
+    /// <summary>Work in progress valued at cost to cost.</summary>
+    public const string WipCostToCost = "cost_to_cost_percentage_of_completion";
+
+    /// <summary>Work in progress valued when the contract is completed.</summary>
+    public const string WipCompletedContract = "completed_contract";
+
+    /// <summary>Work in progress valued by the milestones completed.</summary>
+    public const string WipMilestoneProgress = "milestone_progress";
+
+    /// <summary>A valuation run that was booked.</summary>
+    public const string WipPosted = "posted";
+
     /// <summary>The Italian jurisdiction.</summary>
     public const string JurisdictionItaly = "IT";
 
@@ -96,6 +117,9 @@ public static class PrjBillingVocabulary
 
     /// <summary>Gets the billing models.</summary>
     public static IReadOnlyList<string> Models { get; } = [TimeAndMaterials, FixedMilestone, PrepaidRetainer, SalProgress, Hybrid];
+
+    /// <summary>Gets the work in progress valuation methods.</summary>
+    public static IReadOnlyList<string> WipMethods { get; } = [WipCostToCost, WipCompletedContract, WipMilestoneProgress];
 
     /// <summary>Gets the statuses of a billing contract.</summary>
     public static IReadOnlyList<string> ContractStatuses { get; } = [ContractDraft, ContractActive, ContractOnHold, ContractCompleted, ContractClosed];
@@ -113,6 +137,11 @@ public static class PrjBillingVocabulary
     /// <param name="model">The billing model.</param>
     /// <returns>Whether time and materials can be billed.</returns>
     public static bool BillsTimeAndMaterials(string model) => Is(model, TimeAndMaterials, PrepaidRetainer, Hybrid);
+
+    /// <summary>Tells whether the model draws on the prepaid retainer.</summary>
+    /// <param name="model">The billing model.</param>
+    /// <returns>Whether hours are burned against the retainer.</returns>
+    public static bool UsesRetainer(string model) => Is(model, PrepaidRetainer, Hybrid);
 
     /// <summary>Tells whether the model bills milestones.</summary>
     /// <param name="model">The billing model.</param>

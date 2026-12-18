@@ -3305,3 +3305,26 @@ Not ported:
   - A project that has a billing contract cannot be deleted (409 `prj_project_has_billing`). Money is returned as numbers. There are no row locks: the contract has its version,
     the certificates, the retention and the billing queue do not (two concurrent billings of the same hours are not excluded).
   - Smoke run done on SQLite (schema creation, dependency injection validation, OpenAPI and the main flows); tests are written but not run (CI only).
+
+- `projects` part 10 of 10 (slice T1-160, 14 endpoints, module "projects"): prepaid retainer, work in progress, revenue recognition, contract-less billing, reports and closure
+  (`GET {id}/retainer`, `POST {id}/retainer/top-up|consume`, `GET|POST wip-valuations`, `POST {id}/wip-valuations`, `POST {id}/billing/milestones/{milestoneId}`,
+  `POST {id}/billing/time-and-materials`, `GET|POST {id}/revenue-recognitions`, `GET {id}/forecast`, `GET {id}/profitability`, `GET {id}/closure-checks`,
+  `POST {id}/close`). New tables `prj_retainer_ledger_entries`, `prj_revenue_recognitions`, `prj_wip_valuation_runs`; new columns
+  `prj_billing_contracts.low_balance_alerted_at` and `prj_projects.closed_by`. There is no EF migration: recreate the development database. Gaps and deviations:
+  - Retainer: top-up and consume need a `prepaid_retainer` or `hybrid` contract (409 `prj_billing_not_a_retainer_contract`); `GET retainer` answers for any contract.
+    Consumption burns the queued hours that are not consumed yet (idempotent per time entry); the hours it burns leave the unbilled value, the time and
+    materials preview and the closure check. T&M drafting on a retainer contract burns the bank first. The low balance alert is only recorded on the contract
+    (`low_balance_alerted_at`): no notification event or consumer exists. Consumption does not check that the project is open (as Laravel).
+  - Contract-less billing (`billing/milestones/{id}`, `billing/time-and-materials`): deviation, they answer 409 `prj_billing_contract_exists` when the project has a
+    billing contract (cap, retention and retainer apply only through the contract routes of T1-159); without a contract the wording follows the project currency.
+  - WIP valuation: cost to cost, completed contract and milestone progress (OIC 23 / Swiss GAAP FER 22 labels), idempotent per project and period end (a replay
+    returns the run and posts nothing); the expected-loss provision change is posted against the previous run. The batch route skips a project that cannot be
+    valued and reports it in `skipped` (the reason is the English exception message, not translated). The run needs an open fiscal period (422 otherwise).
+  - Revenue recognition: the date must not be in the future on `revenue-recognitions` only (not on the WIP run); the recognition posts to the ledger through
+    `ProjectLedgerPoster` (accounts 1150, 4000, 5000, 1250; provision 6860 and 2680), idempotent per source, so it also needs a fiscal period. The unbilled summary now
+    reads the WIP runs and the recognised revenue (`latest_wip_run` fields aligned with Laravel).
+  - Closure: the checks block on open or pending timesheets and expenses, unbilled time and materials or milestones, draft invoices and unbilled recognised revenue;
+    closing books the final settlement (release of the WIP and of the contract asset), sets `ClosedAt` and `ClosedBy` and writes the status history and the audit
+    entry. Not ported: the closure approval workflow (`pending_closure`) and the `ProjectClosedEvent` consumers. Open commitments are always 0 until T1-160b wires
+    the project reference of purchase orders. Forecast and profitability report commitments as 0 for the same reason.
+  - Retention ledger posting to the general ledger is still not done (see T1-159). Tests are written but not run (CI only). Smoke run done on SQLite (schema creation, dependency injection validation and the 14 routes); not covered: the ledger posting of a recognition, a WIP run and a closure with recognised revenue (the smoke database has no fiscal year) and a successful milestone invoice.

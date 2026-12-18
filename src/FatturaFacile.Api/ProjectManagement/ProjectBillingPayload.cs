@@ -98,6 +98,33 @@ public static class ProjectBillingPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the invoicing of a milestone of a project without billing contract.</summary>
+    /// <param name="id">The project.</param>
+    /// <param name="milestoneId">The milestone.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<BillProjectMilestoneCommand> ProjectMilestoneAsync(Guid id, Guid milestoneId, JsonElement body, IValidator<BillProjectMilestoneCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new BillProjectMilestoneCommand { ProjectId = id, MilestoneId = milestoneId, TaxRate = reader.ReadDecimal(body, "tax_rate") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the invoicing of the time and materials of a project without billing contract.</summary>
+    /// <param name="id">The project.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<BillProjectTimeAndMaterialsCommand> ProjectTimeAndMaterialsAsync(Guid id, JsonElement body, IValidator<BillProjectTimeAndMaterialsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new BillProjectTimeAndMaterialsCommand { ProjectId = id, TaxRate = reader.ReadDecimal(body, "tax_rate"), UpToDate = reader.ReadDateOnly(body, "up_to_date") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     /// <summary>Reads a SAL certificate to draft.</summary>
     /// <param name="id">The project.</param>
     /// <param name="body">The body.</param>

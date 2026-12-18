@@ -69,6 +69,9 @@ public sealed class PrjBillingContract : BaseEnterpriseEntity, ITenantEntity, IC
     /// <summary>Gets or sets the balance percentage that raises the low balance alert.</summary>
     public decimal LowBalanceAlertThresholdPercent { get; set; } = 10m;
 
+    /// <summary>Gets or sets when the low balance alert of the retainer was raised; null until then, and again after a top-up lifts the balance.</summary>
+    public DateTime? LowBalanceAlertedAt { get; set; }
+
     /// <summary>Gets or sets the CIG of a public contract.</summary>
     public string? Cig { get; set; }
 

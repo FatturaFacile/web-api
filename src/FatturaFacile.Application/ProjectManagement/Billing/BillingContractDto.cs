@@ -66,6 +66,9 @@ public sealed record BillingContractDto
     /// <summary>Gets the low balance alert threshold.</summary>
     public decimal LowBalanceAlertThresholdPercent { get; init; }
 
+    /// <summary>Gets when the low balance alert of the retainer was raised.</summary>
+    public DateTime? LowBalanceAlertedAt { get; init; }
+
     /// <summary>Gets the CIG.</summary>
     public string? Cig { get; init; }
 
@@ -111,6 +114,7 @@ public sealed record BillingContractDto
             PrepaidHoursAllowance = contract.PrepaidHoursAllowance,
             PrepaidAmountAllowance = contract.PrepaidAmountAllowance,
             LowBalanceAlertThresholdPercent = contract.LowBalanceAlertThresholdPercent,
+            LowBalanceAlertedAt = contract.LowBalanceAlertedAt,
             Cig = contract.Cig,
             Cup = contract.Cup,
             ContractReference = contract.ContractReference,

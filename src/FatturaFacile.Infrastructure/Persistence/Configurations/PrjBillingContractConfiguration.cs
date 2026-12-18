@@ -37,6 +37,7 @@ public sealed class PrjBillingContractConfiguration : IEntityTypeConfiguration<P
         _ = builder.Property(e => e.PrepaidHoursAllowance).HasPrecision(18, 4);
         _ = builder.Property(e => e.PrepaidAmountAllowance).HasPrecision(18, 4);
         _ = builder.Property(e => e.LowBalanceAlertThresholdPercent).HasPrecision(8, 4);
+        _ = builder.Property(e => e.LowBalanceAlertedAt);
         _ = builder.Property(e => e.Cig).HasMaxLength(10);
         _ = builder.Property(e => e.Cup).HasMaxLength(15);
         _ = builder.Property(e => e.ContractReference).HasMaxLength(100);

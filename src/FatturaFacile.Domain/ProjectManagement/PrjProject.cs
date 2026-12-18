@@ -108,6 +108,9 @@ public sealed class PrjProject : BaseEnterpriseEntity, ITenantEntity, ICompanyEn
     /// <summary>Gets or sets when the project was closed.</summary>
     public DateTime? ClosedAt { get; set; }
 
+    /// <summary>Gets or sets who closed the project.</summary>
+    public Guid? ClosedBy { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 

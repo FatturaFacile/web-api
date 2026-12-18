@@ -2,12 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
-using FatturaFacile.Domain.Sales;
 using MediatR;
 
 namespace FatturaFacile.Application.ProjectManagement.Billing;
@@ -15,27 +13,21 @@ namespace FatturaFacile.Application.ProjectManagement.Billing;
 /// <summary>
 /// Handles <see cref="GetUnbilledSummaryQuery"/>: the net amount of the issued invoices of the project less its credit notes, the
 /// invoices not issued, the hours and costs in the billing queue, the completed milestones not billed, the open SAL certificates,
-/// the guarantee retention and the latest valuation of the work in progress.
+/// the guarantee retention and the latest valuation run of the work in progress.
 /// </summary>
 /// <param name="projects">The projects.</param>
 /// <param name="book">The billing contracts.</param>
-/// <param name="invoices">The sales invoices.</param>
-/// <param name="entries">The time entries.</param>
-/// <param name="costs">The cost entries.</param>
-/// <param name="milestones">The milestones.</param>
+/// <param name="invoices">The invoices of the project.</param>
+/// <param name="queue">The billing queue.</param>
 /// <param name="certificates">The SAL certificates.</param>
-/// <param name="valuations">The work in progress valuations.</param>
-[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one read model, injected.")]
-[SuppressMessage("Major Code Smell", "S1067:Expressions should not be too complex", Justification = "Query predicates translated to SQL.")]
+/// <param name="runs">The work in progress valuation runs.</param>
 public sealed class GetUnbilledSummaryQueryHandler(
     ProjectBook projects,
     BillingBook book,
-    IRepository<Invoice> invoices,
-    IRepository<PrjTimeEntry> entries,
-    IRepository<PrjCostEntry> costs,
-    IRepository<PrjMilestone> milestones,
+    ProjectInvoiceReader invoices,
+    BillingQueueReader queue,
     IRepository<PrjSalCertificate> certificates,
-    IRepository<PrjWipValuation> valuations) : IRequestHandler<GetUnbilledSummaryQuery, UnbilledSummaryDto>
+    IRepository<PrjWipValuationRun> runs) : IRequestHandler<GetUnbilledSummaryQuery, UnbilledSummaryDto>
 {
     /// <inheritdoc/>
     public Task<UnbilledSummaryDto> Handle(GetUnbilledSummaryQuery request, CancellationToken cancellationToken)
@@ -44,48 +36,34 @@ public sealed class GetUnbilledSummaryQueryHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static LatestWipDto Describe(PrjWipValuation run) => new()
+    private static LatestWipDto Describe(PrjWipValuationRun run) => new()
     {
-        AsOfDate = run.AsOfDate,
-        PocPct = run.PocPct,
-        AccruedWipAssetAmount = run.AccruedWipAssetAmount,
-        DeferredRevenueLiabilityAmount = run.DeferredRevenueLiabilityAmount,
-        StandardApplied = run.StandardApplied,
-        Nature = run.DeferredRevenueLiabilityAmount > 0m ? "contract_liability" : "contract_asset",
+        PeriodEndDate = run.PeriodEndDate,
+        RecognizedRevenueToDate = CostFigures.Amount(run.RecognizedRevenueToDate),
+        BilledToDate = CostFigures.Amount(run.BilledToDate),
+        WipAssetOrDeferredRevenueDiff = CostFigures.Amount(run.WipAssetOrDeferredRevenueDiff),
+        Nature = run.WipAssetOrDeferredRevenueDiff < 0m ? "contract_liability" : "contract_asset",
     };
 
     private async Task<UnbilledSummaryDto> HandleCoreAsync(GetUnbilledSummaryQuery request, CancellationToken cancellationToken)
     {
         var project = await projects.RequireAsync(request.ProjectId, cancellationToken).ConfigureAwait(false);
         var contract = await book.FindAsync(project.Id, cancellationToken).ConfigureAwait(false);
-        var found = await invoices.ListAsync(i => i.ProjectId == project.Id, cancellationToken).ConfigureAwait(false);
-        var billed = found.Where(i => string.Equals(i.Status, InvoiceStatuses.Posted, StringComparison.Ordinal)).Sum(i => i.IsCreditNote ? -i.TotalNet : i.TotalNet);
-        var draft = found.Where(i => string.Equals(i.Status, InvoiceStatuses.Draft, StringComparison.Ordinal) && !i.IsCreditNote).Sum(i => i.TotalNet);
-        var hours = (await entries
-            .ListAsync(e => e.ProjectId == project.Id && e.BillingStatus == PrjTimesheetVocabulary.ReadyToBill && e.IsBillable && e.InvoiceId == null, cancellationToken)
-            .ConfigureAwait(false)).Sum(e => e.TotalCharge);
-        var recharges = (await costs
-            .ListAsync(
-                c => c.ProjectId == project.Id && c.ApprovalStatus == PrjCostVocabulary.Approved && c.IsBillable && c.CostSourceType != PrjCostVocabulary.TimesheetSource && c.InvoiceId == null,
-                cancellationToken).ConfigureAwait(false)).Sum(c => c.TotalCost);
-        var unbilledMilestones = await milestones
-            .CountAsync(m => m.ProjectId == project.Id && m.IsCompleted && !m.IsBilled && (m.BillingAmount > 0m || m.BillingPercentage > 0m), cancellationToken)
-            .ConfigureAwait(false);
         string[] openStatuses = [.. PrjBillingVocabulary.OpenSalStatuses];
         var open = await certificates
             .ListAsync(s => s.ProjectId == project.Id && openStatuses.Contains(s.Status), cancellationToken)
             .ConfigureAwait(false);
-        var latest = (await valuations.ListAsync(v => v.ProjectId == project.Id, cancellationToken).ConfigureAwait(false)).OrderByDescending(v => v.AsOfDate).ThenByDescending(v => v.CreatedAt).FirstOrDefault();
+        var latest = (await runs.ListAsync(v => v.ProjectId == project.Id, cancellationToken).ConfigureAwait(false)).OrderByDescending(v => v.PeriodEndDate).FirstOrDefault();
         return new UnbilledSummaryDto
         {
             ProjectId = project.Id,
             Currency = contract?.CurrencyCode ?? project.Currency,
             BillingModel = contract?.BillingModel,
             ContractValue = contract?.ContractTotalValue ?? project.ContractValue,
-            BilledToDate = CostFigures.Amount(billed),
-            DraftBilling = CostFigures.Amount(draft),
-            UnbilledTimeAndMaterials = CostFigures.Amount(hours + recharges),
-            UnbilledMilestones = unbilledMilestones,
+            BilledToDate = await invoices.BilledRevenueAsync(project.Id, cancellationToken).ConfigureAwait(false),
+            DraftBilling = await invoices.DraftBillingAsync(project.Id, cancellationToken).ConfigureAwait(false),
+            UnbilledTimeAndMaterials = await queue.UnbilledValueAsync(project.Id, contract, cancellationToken).ConfigureAwait(false),
+            UnbilledMilestones = await queue.UnbilledMilestonesAsync(project.Id, cancellationToken).ConfigureAwait(false),
             OpenSalCertificates = open.Count,
             OpenSalInvoiceAmount = CostFigures.Amount(open.Sum(s => s.InvoiceAmount)),
             Retention = contract is null ? null : await book.BalanceAsync(contract, cancellationToken).ConfigureAwait(false),

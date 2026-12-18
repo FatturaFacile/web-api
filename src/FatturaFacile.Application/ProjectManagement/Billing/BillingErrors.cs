@@ -122,6 +122,19 @@ public static class BillingErrors
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["balance"] = held });
     }
 
+    /// <summary>The contract has no prepaid retainer.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException NotARetainer() => new("prj_billing_not_a_retainer_contract", "The contract does not provide a prepaid hour bank.");
+
+    /// <summary>Nothing was topped up.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TopUpEmpty() => new("prj_billing_top_up_empty", "hours", "State the hours or the amount to top up.");
+
+    /// <summary>The project has a billing contract, so it is billed through the contract.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ContractExists() =>
+        new("prj_billing_contract_exists", "The project has a billing contract: bill it through the contract (cap, retention and retainer apply).");
+
     /// <summary>A project that has a billing contract cannot be deleted.</summary>
     /// <returns>The exception.</returns>
     public static ConflictException ProjectHasBilling() => new("prj_project_has_billing", "A billing contract is set up on the project.");

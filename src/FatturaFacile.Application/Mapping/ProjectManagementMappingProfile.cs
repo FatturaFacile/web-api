@@ -7,11 +7,14 @@ using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Recognition;
 using FatturaFacile.Application.ProjectManagement.Resources;
+using FatturaFacile.Application.ProjectManagement.Retainer;
 using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
 using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Application.ProjectManagement.Wbs;
+using FatturaFacile.Application.ProjectManagement.Wip;
 using FatturaFacile.Domain.ProjectManagement;
 
 namespace FatturaFacile.Application.Mapping;
@@ -27,6 +30,13 @@ public sealed class ProjectManagementMappingProfile : Profile
             .ForMember(d => d.Phases, o => o.Ignore())
             .ForMember(d => d.Milestones, o => o.Ignore());
         _ = CreateMap<PrjPhase, ProjectPhaseDto>();
+        _ = CreateMap<PrjRetainerLedgerEntry, RetainerEntryDto>();
+        _ = CreateMap<PrjRevenueRecognition, RevenueRecognitionDto>()
+            .ForMember(d => d.EstimatedTotalCost, o => o.MapFrom(s => s.EstimatedTotalCostEac))
+            .ForMember(d => d.CompletionPercentage, o => o.MapFrom(s => s.CostCompletionPercentage))
+            .ForMember(d => d.PeriodRevenue, o => o.MapFrom(s => s.PeriodRevenueAdjustment));
+        _ = CreateMap<PrjWipValuationRun, WipRunDto>();
+        _ = CreateMap<PrjWipValuationRun, WipRunOutcomeDto>().ForMember(d => d.Replayed, o => o.Ignore());
         _ = CreateMap<PrjTimesheetPeriod, TimesheetPeriodDto>()
             .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.EmployeeUserId))
             .ForMember(d => d.IsEditable, o => o.MapFrom(s => s.Status == PrjTimesheetVocabulary.Draft || s.Status == PrjTimesheetVocabulary.Rejected));
