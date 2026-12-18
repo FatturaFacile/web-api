@@ -87,4 +87,7 @@ public sealed record AttProfileDto
 
     /// <summary>Gets the badge.</summary>
     public string? BadgeIdentifier { get; init; }
+
+    /// <summary>Gets the employee, when the response lists or shows the profile of somebody.</summary>
+    public AttEmployeeDto? Employee { get; init; }
 }

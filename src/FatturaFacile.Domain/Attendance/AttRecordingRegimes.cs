@@ -16,6 +16,9 @@ public static class AttRecordingRegimes
     /// <summary>Waiver of the recording above CHF 120,000 and with high autonomy (art. 73a OLL 1).</summary>
     public const string WaiverArt73a = "waiver_art_73a";
 
+    /// <summary>Gets the regimes.</summary>
+    public static IReadOnlyList<string> All { get; } = [FullArt73, SimplifiedArt73b, WaiverArt73a];
+
     /// <summary>Maps the recording mode of the working time profile to the regime.</summary>
     /// <param name="jurisdiction">The labour regime, CH or IT.</param>
     /// <param name="mode">The recording mode of the working time profile (Detailed, Simplified or Waived).</param>

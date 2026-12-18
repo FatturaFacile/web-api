@@ -48,11 +48,13 @@ public sealed class AttendanceViews(IRepository<ClockEvent> events, TimeViews ti
             Id = row.Id,
             TimeEntryId = row.EntityId,
             EmployeeId = row.UserId,
-            Action = row.Action,
+            Action = AttAuditActions.FromRecord(row.Action),
+            EntityType = row.EntityType,
             OldValues = row.BeforeValues,
             NewValues = row.AfterValues,
             Reason = row.Reason,
             PerformedByUserId = row.ActorId,
+            PerformedByName = row.ActorName,
             PerformedAt = TimeClock.FormatUtc(row.OccurredAt),
         };
     }

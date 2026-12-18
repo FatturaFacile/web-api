@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Attendance;
+using FatturaFacile.Domain.HumanResources;
 
 namespace FatturaFacile.Application.Attendance;
 
@@ -38,4 +39,21 @@ public static class AttListing
         .Add("reason_code", x => x.ReasonCode)
         .Add("requested_event_type", x => x.RequestedEventType)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the working time profiles of the employees.</summary>
+    public static GridColumnMap<TimeProfile> Profiles { get; } = new GridColumnMap<TimeProfile>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.UserId)
+        .Add("jurisdiction", x => x.Jurisdiction)
+        .Add("mode", x => x.Mode)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the audit log.</summary>
+    public static GridColumnMap<TimeAuditRecord> AuditLogs { get; } = new GridColumnMap<TimeAuditRecord>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.UserId)
+        .Add("time_entry_id", x => x.EntityId)
+        .Add("entity_type", x => x.EntityType)
+        .Add("action", x => x.Action)
+        .Add("performed_at", x => x.OccurredAt);
 }
