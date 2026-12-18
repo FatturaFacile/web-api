@@ -17,8 +17,7 @@ namespace FatturaFacile.Application.ProjectManagement.Evm;
 /// <param name="access">The management rights.</param>
 /// <param name="book">The projects.</param>
 /// <param name="costing">The project costing.</param>
-/// <param name="budgets">The budgets.</param>
-/// <param name="versions">The budget versions.</param>
+/// <param name="budget">The budget at completion.</param>
 /// <param name="tasks">The tasks.</param>
 /// <param name="summaries">The financial summaries.</param>
 /// <param name="snapshots">The snapshots.</param>
@@ -31,8 +30,7 @@ public sealed class RecalculateEvmCommandHandler(
     PrjAccess access,
     ProjectBook book,
     ProjectCosting costing,
-    IRepository<PrjBudget> budgets,
-    IRepository<PrjBudgetVersion> versions,
+    BudgetAtCompletionReader budget,
     IRepository<PrjTask> tasks,
     IRepository<PrjFinancialSummary> summaries,
     IRepository<PrjEvmSnapshot> snapshots,
@@ -60,7 +58,7 @@ public sealed class RecalculateEvmCommandHandler(
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var found = await tasks.ListAsync(t => t.ProjectId == project.Id, cancellationToken).ConfigureAwait(false);
         var (actual, planned) = EarnedValue.Ratios(project, found, today);
-        var figures = EarnedValue.Compute(await BudgetAtCompletionAsync(project.Id, cancellationToken).ConfigureAwait(false), actual, planned, summary.TotalActualCost);
+        var figures = EarnedValue.Compute(await budget.ReadAsync(project.Id, cancellationToken).ConfigureAwait(false), actual, planned, summary.TotalActualCost);
 
         project.HealthStatus = figures.Health;
         summary.BudgetAtCompletion = figures.BudgetAtCompletion;
@@ -75,24 +73,6 @@ public sealed class RecalculateEvmCommandHandler(
         await KeepSnapshotAsync(project, today, figures, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<FinancialSummaryDto>(summary);
-    }
-
-    private async Task<decimal> BudgetAtCompletionAsync(Guid projectId, CancellationToken cancellationToken)
-    {
-        var found = await budgets.ListAsync(b => b.ProjectId == projectId, cancellationToken).ConfigureAwait(false);
-        if (found.Count == 0)
-        {
-            return 0m;
-        }
-
-        var budget = found[0];
-        if (string.Equals(budget.Status, PrjCostVocabulary.Approved, StringComparison.Ordinal))
-        {
-            return budget.TotalCostBudget;
-        }
-
-        var baseline = (await versions.ListAsync(v => v.BudgetId == budget.Id && v.IsBaseline, cancellationToken).ConfigureAwait(false)).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
-        return baseline?.TotalCostBudget ?? 0m;
     }
 
     private async Task KeepSnapshotAsync(PrjProject project, DateOnly day, EvmFigures figures, CancellationToken cancellationToken)

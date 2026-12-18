@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
+using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
@@ -54,6 +55,12 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<ExpenseReportBook>();
         _ = services.AddScoped<ExpenseLines>();
         _ = services.AddScoped<ExpenseBooking>();
+        _ = services.AddScoped<BudgetAtCompletionReader>();
+        _ = services.AddScoped<LedgerRates>();
+        _ = services.AddScoped<CostLedgerSync>();
+        _ = services.AddScoped<EvmAlerts>();
+        _ = services.AddScoped<FinancialSnapshots>();
+        _ = services.AddScoped<OverheadAllocator>();
         return services;
     }
 }

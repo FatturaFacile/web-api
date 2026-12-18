@@ -3158,3 +3158,42 @@ Not ported:
     by the HTTP tests only).
   - Tests are written but not run (CI only); an existing development database must be recreated (new tables `prj_expense_reports`, `prj_expense_items`
     and `prj_evm_snapshots`).
+
+- `projects` part 8 of 10 (slice T1-158, 15 endpoints): profitability and earned value of Mod 082 (`GET evm/scurve`, `POST evm/overhead-allocations`,
+  `POST {id}/evm/compute`, `GET {id}/evm/snapshots|wbs-breakdown|waterfall|ledger`, `PUT {id}/evm/etc`) and the control tower (`GET {id}/control-tower`,
+  `GET {id}/evm/s-curve`, `POST {id}/evm/wip-valuation`, `POST {id}/po-budget-check`, `POST {id}/derogations/{derogationId}/approve|convert-change-order`,
+  `PATCH {id}/wbs-lines/{lineId}/etc`). New tables `prj_cost_ledger_entries`, `prj_financial_snapshots`, `prj_etc_overrides`, `prj_evm_alert_states`,
+  `prj_baseline_budgets`, `prj_baseline_wbs_cost_lines`, `prj_cost_commitments`, `prj_wip_valuations` and `prj_po_budget_derogations` (`EnsureCreated`, so an
+  existing development database must be recreated). Two parallel earned value computations exist, as in Laravel: the simple one of T1-157
+  (`recalculate-evm`, `evm-snapshots`, health red below 0.85 and yellow below 0.95) and the Mod 082 snapshots of this slice (CPI or SPI below 0.90 raises an
+  alert, traffic lights green from 1.00, amber from 0.90). Differences against Laravel and gaps:
+  - The cost ledger is rebuilt on every `evm/compute`: every approved cost entry is one actual line on its task (source by cost category: labour is
+    `TimesheetLabor`, expense `EmployeeExpense`, material `WarehouseMaterialIssue`, the rest `VendorInvoice`) and every purchase order of the project is one
+    committed line holding the quantity still to receive (orders approved, sent, confirmed or partially received; zero for the others). Amounts are converted to
+    the company currency with the latest reference rate on or before the posting day, direct or inverse, and 1 when none is known (as Laravel). There is no
+    closed flag on order lines, so a line counts as open until fully received.
+  - The recognized revenue of the snapshots is read from the financial summary, which the .NET code does not feed yet (no revenue recognition and no billed
+    revenue), so the gross margin of a snapshot is minus the cost until those arrive; the statutory side of `reconciliation` (cumulative revenue and cost,
+    `cost_difference`, `is_reconciled`) is therefore 0.0000, null and false. `standard` is OIC 23 for Italy and Swiss GAAP FER 22 for Switzerland.
+  - Threshold alerts are stored (`prj_evm_alert_states`) and notified once per breach, but the notification only goes to the log
+    (`LoggingProjectEvmAlertNotifier`): there is no Notification Engine, no domain event (`ProjectEvmSnapshotComputed`) and no approval workflow.
+  - `evm/overhead-allocations` needs a manager of the company and a cost centre of the controlling module (`controlling/cost-centers`); `labor_hours` sums
+    the approved time entries of the period, `direct_cost` the approved cost entries; without `project_ids` the projects that are neither draft, closed nor
+    cancelled take part; each allocation recomputes the snapshot of its project. Candidates are ordered by project number, so the rounding difference goes to
+    the last one.
+  - `evm/scurve` accepts `project_ids` and `project_ids[]` (up to 200, each an existing project), `granularity` day, week (ending Sunday) or month and a
+    `from` / `to` window; the budget at completion and the forecast of the latest snapshots are added up.
+  - Control tower: no route creates baseline budgets, baseline WBS cost lines or cost commitments, in Laravel as here (they are fed by the budgeting and
+    purchasing modules, not migrated), so the tower is empty until another module writes them; `wbs_node_id` of those tables is a free identifier. The
+    estimate to complete of a line is its manual value, else the revised budget not yet exposed; the estimate at completion is exposure plus estimate.
+  - `po-budget-check` needs write access to the module (Laravel only a view right although it stores a derogation); a blocked order answers 422 with
+    `success` false and the derogation stays. Deviation: only a pending derogation can be approved (409 otherwise) and a derogation converts only once (409
+    otherwise), because converting twice would add the overrun twice to the budget. `convert-change-order` adds the overrun to the approved variations of the
+    baseline line and stores a new change order reference, but, as in Laravel, creates no change order (the change orders of T1-153 are not touched).
+  - `PATCH wbs-lines/{lineId}/etc` refuses a line of another project (Laravel only checked the tenant) and requires the `manual_etc_override` field
+    (Laravel answered 500 when it was missing); null clears it.
+  - `evm/wip-valuation` proposes the journal lines in `tax_schedule_payload` (preview, not certified: no Swissdec or tax filing) but posts nothing; the
+    default is a contract longer than a year. The SPI and CPI of the valuation are 1 while their divisor is zero.
+  - Smoke run done on SQLite (OpenAPI, dependency injection validation and the main flows); not covered: the foreign currency conversion of the ledger, the
+    purchase order commitments (covered by the HTTP tests only) and the alerts of a node.
+  - Tests are written but not run (CI only).
