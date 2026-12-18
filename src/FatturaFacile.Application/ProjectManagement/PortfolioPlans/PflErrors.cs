@@ -9,6 +9,19 @@ namespace FatturaFacile.Application.ProjectManagement.PortfolioPlans;
 /// <summary>The rule violations of the project portfolio.</summary>
 public static class PflErrors
 {
+    /// <summary>The WBS node does not exist in the project.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException NodeNotFound() => new("pfl_node_not_found", "WBS node not found.", parameters: null);
+
+    /// <summary>The link does not exist in the project.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException DependencyNotFound() => new("pfl_dependency_not_found", "Task dependency not found.", parameters: null);
+
+    /// <summary>The end date of a node is before its start date.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NodeEndBeforeStart() =>
+        new("pfl_node_end_before_start", "end_date", "The end date must be a date after or equal to the start date.");
+
     /// <summary>The project does not exist.</summary>
     /// <returns>The exception.</returns>
     public static EntityNotFoundException ProjectNotFound() => new("pfl_project_not_found", "Project not found.", parameters: null);

@@ -85,6 +85,15 @@ public static class PflVocabulary
     /// <summary>The value "SF".</summary>
     public const string StartToFinish = "SF";
 
+    /// <summary>Gets the WBS node types.</summary>
+    public static IReadOnlyList<string> NodeTypes { get; } = [Phase, Deliverable, WorkPackage, Milestone];
+
+    /// <summary>Gets the Kanban columns.</summary>
+    public static IReadOnlyList<string> KanbanStatuses { get; } = [Todo, InProgress, Review, Done];
+
+    /// <summary>Gets the link types.</summary>
+    public static IReadOnlyList<string> DependencyTypes { get; } = [FinishToStart, StartToStart, FinishToFinish, StartToFinish];
+
     /// <summary>Gets the project types.</summary>
     public static IReadOnlyList<string> ProjectTypes { get; } = [ClientBillable, InternalRAndD, CapexInvestment];
 

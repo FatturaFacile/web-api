@@ -13,7 +13,18 @@
     "problems.pfl_template_not_found": "Project template not found.",
     "problems.pfl_baseline_not_found": "Baseline not found.",
     "problems.pfl_end_before_start": "The target end date must be a date after or equal to the start date.",
-    "problems.pfl_dependency_cycle": "Cycle detected in project task dependencies."
+    "problems.pfl_dependency_cycle": "Cycle detected in project task dependencies.",
+    "pfl.message.cpm_recalculated": "Critical path recalculated.",
+    "pfl.message.node_created": "WBS node created.",
+    "pfl.message.node_updated": "WBS node updated.",
+    "pfl.message.node_moved": "WBS node moved.",
+    "pfl.message.node_deleted": "WBS node deleted.",
+    "pfl.message.dependency_linked": "Task dependency linked.",
+    "pfl.message.dependency_updated": "Task dependency updated.",
+    "pfl.message.dependency_unlinked": "Task dependency unlinked.",
+    "problems.pfl_node_not_found": "WBS node not found.",
+    "problems.pfl_dependency_not_found": "Task dependency not found.",
+    "problems.pfl_node_end_before_start": "The end date must be a date after or equal to the start date."
   },
   "de-CH": {
     "pfl.message.overview": "Portfolioübersicht geladen.",
@@ -29,7 +40,18 @@
     "problems.pfl_template_not_found": "Projektvorlage nicht gefunden.",
     "problems.pfl_baseline_not_found": "Basisplan nicht gefunden.",
     "problems.pfl_end_before_start": "Das Zielenddatum muss am oder nach dem Startdatum liegen.",
-    "problems.pfl_dependency_cycle": "Zyklus in den Abhängigkeiten der Projektaufgaben erkannt."
+    "problems.pfl_dependency_cycle": "Zyklus in den Abhängigkeiten der Projektaufgaben erkannt.",
+    "pfl.message.cpm_recalculated": "Kritischer Pfad neu berechnet.",
+    "pfl.message.node_created": "PSP-Element angelegt.",
+    "pfl.message.node_updated": "PSP-Element aktualisiert.",
+    "pfl.message.node_moved": "PSP-Element verschoben.",
+    "pfl.message.node_deleted": "PSP-Element gelöscht.",
+    "pfl.message.dependency_linked": "Abhängigkeit verknüpft.",
+    "pfl.message.dependency_updated": "Abhängigkeit aktualisiert.",
+    "pfl.message.dependency_unlinked": "Abhängigkeit entfernt.",
+    "problems.pfl_node_not_found": "PSP-Element nicht gefunden.",
+    "problems.pfl_dependency_not_found": "Abhängigkeit nicht gefunden.",
+    "problems.pfl_node_end_before_start": "Das Enddatum muss am oder nach dem Startdatum liegen."
   },
   "fr-CH": {
     "pfl.message.overview": "Vue du portefeuille chargée.",
@@ -45,7 +67,18 @@
     "problems.pfl_template_not_found": "Modèle de projet introuvable.",
     "problems.pfl_baseline_not_found": "Référence introuvable.",
     "problems.pfl_end_before_start": "La date de fin prévue doit être égale ou postérieure à la date de début.",
-    "problems.pfl_dependency_cycle": "Cycle détecté dans les dépendances des tâches du projet."
+    "problems.pfl_dependency_cycle": "Cycle détecté dans les dépendances des tâches du projet.",
+    "pfl.message.cpm_recalculated": "Chemin critique recalculé.",
+    "pfl.message.node_created": "Élément OTP créé.",
+    "pfl.message.node_updated": "Élément OTP mis à jour.",
+    "pfl.message.node_moved": "Élément OTP déplacé.",
+    "pfl.message.node_deleted": "Élément OTP supprimé.",
+    "pfl.message.dependency_linked": "Dépendance liée.",
+    "pfl.message.dependency_updated": "Dépendance mise à jour.",
+    "pfl.message.dependency_unlinked": "Dépendance supprimée.",
+    "problems.pfl_node_not_found": "Élément OTP introuvable.",
+    "problems.pfl_dependency_not_found": "Dépendance introuvable.",
+    "problems.pfl_node_end_before_start": "La date de fin doit être postérieure ou égale à la date de début."
   },
   "it-CH": {
     "pfl.message.overview": "Panoramica del portafoglio caricata.",
@@ -61,7 +94,18 @@
     "problems.pfl_template_not_found": "Modello di commessa non trovato.",
     "problems.pfl_baseline_not_found": "Baseline non trovata.",
     "problems.pfl_end_before_start": "La data di fine prevista deve essere uguale o successiva alla data di inizio.",
-    "problems.pfl_dependency_cycle": "Rilevato un ciclo nelle dipendenze delle attività della commessa."
+    "problems.pfl_dependency_cycle": "Rilevato un ciclo nelle dipendenze delle attività della commessa.",
+    "pfl.message.cpm_recalculated": "Percorso critico ricalcolato.",
+    "pfl.message.node_created": "Nodo WBS creato.",
+    "pfl.message.node_updated": "Nodo WBS aggiornato.",
+    "pfl.message.node_moved": "Nodo WBS spostato.",
+    "pfl.message.node_deleted": "Nodo WBS eliminato.",
+    "pfl.message.dependency_linked": "Dipendenza collegata.",
+    "pfl.message.dependency_updated": "Dipendenza aggiornata.",
+    "pfl.message.dependency_unlinked": "Dipendenza rimossa.",
+    "problems.pfl_node_not_found": "Nodo WBS non trovato.",
+    "problems.pfl_dependency_not_found": "Dipendenza non trovata.",
+    "problems.pfl_node_end_before_start": "La data di fine deve essere uguale o successiva alla data di inizio."
   },
   "it-IT": {
     "pfl.message.overview": "Panoramica del portafoglio caricata.",
@@ -77,6 +121,17 @@
     "problems.pfl_template_not_found": "Modello di commessa non trovato.",
     "problems.pfl_baseline_not_found": "Baseline non trovata.",
     "problems.pfl_end_before_start": "La data di fine prevista deve essere uguale o successiva alla data di inizio.",
-    "problems.pfl_dependency_cycle": "Rilevato un ciclo nelle dipendenze delle attività della commessa."
+    "problems.pfl_dependency_cycle": "Rilevato un ciclo nelle dipendenze delle attività della commessa.",
+    "pfl.message.cpm_recalculated": "Percorso critico ricalcolato.",
+    "pfl.message.node_created": "Nodo WBS creato.",
+    "pfl.message.node_updated": "Nodo WBS aggiornato.",
+    "pfl.message.node_moved": "Nodo WBS spostato.",
+    "pfl.message.node_deleted": "Nodo WBS eliminato.",
+    "pfl.message.dependency_linked": "Dipendenza collegata.",
+    "pfl.message.dependency_updated": "Dipendenza aggiornata.",
+    "pfl.message.dependency_unlinked": "Dipendenza rimossa.",
+    "problems.pfl_node_not_found": "Nodo WBS non trovato.",
+    "problems.pfl_dependency_not_found": "Dipendenza non trovata.",
+    "problems.pfl_node_end_before_start": "La data di fine deve essere uguale o successiva alla data di inizio."
   }
 }

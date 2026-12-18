@@ -3086,7 +3086,16 @@ Not ported:
   - The overview is paged (100 per page, figures over the whole filtered selection in `data.kpis`); so is the template list.
   - CUP and CIG are stored but not propagated to purchase orders or invoices (Laravel `PaCupCigPropagationService`): they carry no project link here.
   - The end date is checked against the stored start date also on a partial change. A deleted project frees its code.
-  - Until T1-162 there is no way to add WBS nodes or links over the API, so plans exist only on imported or seeded data.
   - The Angular client still calls `/api/v1/projects` for these screens; it must move to `/api/v1/project-portfolio`.
   - Concurrent baseline captures are not serialized (the unique number index refuses the second one).
   - Tests are written but not run (CI only); an existing development database must be recreated to get the four new tables.
+
+- `project-portfolio` part 2 of 2 (slice T1-162, 8 endpoints, which completes the 17 routes of the module): `POST {id}/wbs-nodes`,
+  `PUT|DELETE {id}/wbs-nodes/{nodeId}`, `POST {id}/wbs-nodes/{nodeId}/move`, `POST {id}/dependencies`, `PUT|DELETE {id}/dependencies/{dependencyId}`,
+  `POST {id}/recalculate-cpm`. Differences against Laravel and limits:
+  - A parent below the node itself, a second link between the same two nodes and an end date before the stored start date are refused with 422.
+  - A move without `parent_node_id` puts the node at the top level (as in Laravel); it rolls up but does not recalculate the critical path.
+  - Summed values of a parent are overwritten by the roll-up; a node that loses its last child keeps the last sums.
+  - The critical path counts day offsets from the durations (not from the dates) and takes parent nodes into account like any other node.
+  - Concurrent changes of one plan are not serialized (two opposite links sent at the same time could both be stored).
+  - Tests are written but not run (CI only).
