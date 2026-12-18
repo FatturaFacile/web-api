@@ -10,6 +10,7 @@ using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
 using FatturaFacile.Application.AssetManagement;
+using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
@@ -112,6 +113,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AiGovernance",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AssetManagement",
+        "FatturaFacile.Application.Attendance",
         "FatturaFacile.Application.AuditLedger",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
@@ -277,6 +279,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<QualityMaintenanceMappingProfile>();
             cfg.AddProfile<CmmsMappingProfile>();
             cfg.AddProfile<ProjectManagementMappingProfile>();
+            cfg.AddProfile<AttendanceMappingProfile>();
             cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
@@ -369,6 +372,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddQualityMaintenance();
         _ = services.AddCmms();
         _ = services.AddProjectManagement();
+        _ = services.AddAttendance();
         _ = services.AddProjectPortfolioPlans();
         _ = services.AddHumanResources();
         _ = services.AddResourceCapacity();

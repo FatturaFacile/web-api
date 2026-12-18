@@ -43,7 +43,6 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<TimesheetStaff>();
         _ = services.AddScoped<TimesheetAccess>();
         _ = services.AddScoped<TimesheetRates>();
-        _ = services.AddScoped<IAttendanceHoursSource, NoAttendanceHoursSource>();
         _ = services.AddScoped<AttendanceReconciliation>();
         _ = services.AddScoped<WeeklyTimesheets>();
         _ = services.AddScoped<TimesheetDecisions>();
