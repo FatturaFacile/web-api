@@ -284,6 +284,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<HumanResourcesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
+            cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
         });
 

@@ -15,7 +15,9 @@ using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
+using FatturaFacile.Application.HumanResources.Reconciliation;
 using FatturaFacile.Application.HumanResources.SelfService;
+using FatturaFacile.Application.HumanResources.TimeBank;
 using FatturaFacile.Application.HumanResources.TimeClockDetails;
 using FatturaFacile.Application.HumanResources.TimeReports;
 using FatturaFacile.Application.HumanResources.TimeRules;
@@ -76,6 +78,10 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<NightWorkCompensation>();
         _ = services.AddScoped<PayrollTimeTransfer>();
         _ = services.AddScoped<TimeClosingAudit>();
+        _ = services.AddScoped<TimeBankBook>();
+        _ = services.AddScoped<ReconciliationSources>();
+        _ = services.AddScoped<PayrollReconciliationChecker>();
+        _ = services.AddScoped<ReconciliationExporter>();
         return services;
     }
 }
