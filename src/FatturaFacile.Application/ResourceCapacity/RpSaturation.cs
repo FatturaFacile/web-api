@@ -42,7 +42,7 @@ public static class RpSaturation
         return (netHours, bookedHours) switch
         {
             (_, <= 0m) => 0m,
-            ( <= 0m, _) => LoadCap,
+            (decimal and <= 0m, _) => LoadCap,
             _ => Round(Math.Min(LoadCap, bookedHours / netHours * 100m)),
         };
     }
