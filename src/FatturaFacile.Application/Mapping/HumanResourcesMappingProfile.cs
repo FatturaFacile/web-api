@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.HumanResources.ChangeRequests;
@@ -17,6 +18,7 @@ using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.SelfService;
+using FatturaFacile.Application.HumanResources.WorkingTime;
 using FatturaFacile.Domain.HumanResources;
 
 namespace FatturaFacile.Application.Mapping;
@@ -43,6 +45,19 @@ public sealed class HumanResourcesMappingProfile : Profile
             .ForMember(d => d.EmployeeName, o => o.Ignore())
             .ForMember(d => d.LeaveTypeName, o => o.Ignore())
             .ForMember(d => d.Reason, o => o.Ignore());
+        _ = CreateMap<LeaveType, OwnLeaveTypeDto>();
+        _ = CreateMap<ClockEvent, ClockEventDto>()
+            .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.UserId))
+            .ForMember(d => d.OccurredAt, o => o.MapFrom(s => TimeClock.Format(s.OccurredAt)))
+            .ForMember(d => d.DeletedAt, o => o.MapFrom(s => s.VoidedAt == null ? null : TimeClock.FormatUtc(s.VoidedAt.Value)))
+            .ForMember(d => d.DeletedBy, o => o.MapFrom(s => s.VoidedByUserId))
+            .ForMember(d => d.DeletionReason, o => o.MapFrom(s => s.VoidReason))
+            .ForMember(d => d.HasGps, o => o.MapFrom(s => s.GpsLat != null));
+        _ = CreateMap<DailyTimeRecord, DailyTimeRecordDto>()
+            .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.UserId))
+            .ForMember(d => d.WorkDate, o => o.MapFrom(s => s.WorkDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)))
+            .ForMember(d => d.StartTime, o => o.MapFrom(s => s.StartTime == null ? null : TimeClock.Format(s.StartTime.Value)))
+            .ForMember(d => d.EndTime, o => o.MapFrom(s => s.EndTime == null ? null : TimeClock.Format(s.EndTime.Value)));
         _ = CreateMap<Position, PositionDto>();
         _ = CreateMap<EmergencyContact, EmergencyContactDto>()
             .ForMember(d => d.Phone, o => o.Ignore())
