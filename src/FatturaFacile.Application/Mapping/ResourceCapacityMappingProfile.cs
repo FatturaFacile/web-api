@@ -33,5 +33,11 @@ public sealed class ResourceCapacityMappingProfile : Profile
         _ = CreateMap<RpUtilizationTarget, RpTargetDto>();
         _ = CreateMap<RpLocalHoliday, RpLocalHolidayDto>()
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<RpResourceAllocation, RpAllocationDto>()
+            .ForMember(d => d.ProjectName, o => o.Ignore())
+            .ForMember(d => d.WbsNodeTitle, o => o.Ignore())
+            .ForMember(d => d.EmployeeName, o => o.Ignore())
+            .ForMember(d => d.CrmOpportunityName, o => o.Ignore());
+        _ = CreateMap<RpCapacitySnapshot, RpSnapshotDto>();
     }
 }
