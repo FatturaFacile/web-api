@@ -10,8 +10,9 @@ namespace FatturaFacile.Application.Attendance;
 /// <summary>Handles <see cref="RecordPunchCommand"/>.</summary>
 /// <param name="punches">The recorder of the punches.</param>
 /// <param name="views">The views.</param>
+/// <param name="evaluation">The evaluation of the day against the labour law.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class RecordPunchCommandHandler(AttendancePunches punches, AttendanceViews views, IUnitOfWork unitOfWork)
+public sealed class RecordPunchCommandHandler(AttendancePunches punches, AttendanceViews views, AttendanceEvaluation evaluation, IUnitOfWork unitOfWork)
     : IRequestHandler<RecordPunchCommand, AttPunchResultDto>
 {
     /// <inheritdoc/>
@@ -27,6 +28,7 @@ public sealed class RecordPunchCommandHandler(AttendancePunches punches, Attenda
         if (!recorded.Duplicate)
         {
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            _ = await evaluation.EvaluateAsync(recorded.Detail.UserId, recorded.Detail.WorkDate, cascade: true, cancellationToken).ConfigureAwait(false);
         }
 
         return await views.PunchAsync(recorded, cancellationToken).ConfigureAwait(false);

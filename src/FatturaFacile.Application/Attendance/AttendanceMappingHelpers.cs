@@ -18,4 +18,23 @@ public static class AttendanceMappingHelpers
         ArgumentNullException.ThrowIfNull(site);
         return site.KioskTokenIssuedAt is { } issued ? TimeClock.FormatUtc(issued) : null;
     }
+
+    /// <summary>Formats a local day.</summary>
+    /// <param name="value">The day.</param>
+    /// <returns>The day as yyyy-MM-dd.</returns>
+    public static string Day(DateOnly value) => value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Formats an instant in UTC.</summary>
+    /// <param name="utc">The instant, in UTC.</param>
+    /// <returns>The instant as ISO 8601, or null.</returns>
+    public static string? Instant(DateTime? utc) => utc is { } value ? TimeClock.FormatUtc(value) : null;
+
+    /// <summary>Reads the findings of a timesheet.</summary>
+    /// <param name="sheet">The timesheet.</param>
+    /// <returns>The findings.</returns>
+    public static IReadOnlyList<AttAnomalyDto> Anomalies(AttTimesheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        return AttAnomalyJson.Read(sheet.ComplianceAnomalies);
+    }
 }

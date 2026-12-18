@@ -9,12 +9,25 @@ using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Attendance;
 
-/// <summary>The labour regime of the employees and their consent to the position check, on top of the working time profile.</summary>
+/// <summary>
+/// Reads the labour regime of an employee from the working time profile of human resources, the attendance rules and the defaults of the
+/// company, so a company can start punching before it configures anybody.
+/// </summary>
 /// <param name="profiles">The working time profiles.</param>
-/// <param name="settings">The company configuration.</param>
+/// <param name="extras">The attendance rules of the employees.</param>
+/// <param name="employees">The employees.</param>
+/// <param name="settings">The attendance configuration.</param>
 /// <param name="clock">The clock.</param>
-public sealed class AttendanceProfiles(IRepository<TimeProfile> profiles, AttendanceSettings settings, TimeProvider clock)
+public sealed class AttendanceProfiles(
+    IRepository<TimeProfile> profiles,
+    IRepository<AttEmployeeProfile> extras,
+    IRepository<Employee> employees,
+    AttendanceSettings settings,
+    TimeProvider clock)
 {
+    private const int MinutesPerHour = 60;
+    private const string Chf = "CHF";
+
     /// <summary>Reads the regime of an employee.</summary>
     /// <param name="userId">The employee.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -28,6 +41,44 @@ public sealed class AttendanceProfiles(IRepository<TimeProfile> profiles, Attend
             profile?.Mode ?? TimeRecordingMode.Detailed,
             profile?.GeolocationEnabled ?? false,
             profile?.PrivacyNoticeAcknowledgedAt);
+    }
+
+    /// <summary>Reads the whole set of labour rules of an employee.</summary>
+    /// <param name="userId">The employee.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rules.</returns>
+    public async Task<AttEmployeeRules> RulesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var profile = await FindAsync(userId, cancellationToken).ConfigureAwait(false);
+        var stored = (await extras.ListAsync(p => p.UserId == userId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var setting = await settings.GetAsync(cancellationToken).ConfigureAwait(false);
+        var employee = (await employees.ListAsync(e => e.UserId == userId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var fte = employee is { FteRatio: > 0 } ? employee.FteRatio : 1m;
+        var jurisdiction = profile?.Jurisdiction ?? setting.DefaultCountryRegime;
+        var mode = profile?.Mode ?? TimeRecordingMode.Detailed;
+        var weekly = profile is null
+            ? (int)Math.Round(setting.StandardWeeklyMinutes * fte, MidpointRounding.AwayFromZero)
+            : (int)Math.Round(profile.WeeklyHours * MinutesPerHour, MidpointRounding.AwayFromZero);
+        var daily = profile is null
+            ? (int)Math.Round(setting.StandardDailyMinutes * fte, MidpointRounding.AwayFromZero)
+            : (int)Math.Round(weekly / (double)Math.Max(1, profile.WorkDaysPerWeek), MidpointRounding.AwayFromZero);
+        var salary = employee is not null && string.Equals(employee.Currency, Chf, StringComparison.OrdinalIgnoreCase) ? employee.BaseAnnualSalary : (decimal?)null;
+        return new AttEmployeeRules(
+            userId,
+            stored?.Id,
+            IsDefault: profile is null && stored is null,
+            jurisdiction,
+            mode,
+            AttRecordingRegimes.FromMode(jurisdiction, mode),
+            profile?.Canton,
+            weekly,
+            daily,
+            (profile?.LegalMaxWeeklyHours ?? 45) * MinutesPerHour,
+            stored ?? new AttEmployeeProfile { UserId = userId },
+            profile?.GeolocationEnabled ?? false,
+            profile?.PrivacyNoticeAcknowledgedAt,
+            profile?.AgreementDate,
+            salary);
     }
 
     /// <summary>Records the consent of the employee to the position check at the punch.</summary>

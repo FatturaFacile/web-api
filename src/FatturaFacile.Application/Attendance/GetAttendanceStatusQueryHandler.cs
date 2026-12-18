@@ -24,6 +24,9 @@ namespace FatturaFacile.Application.Attendance;
 /// <param name="profiles">The regime of the employees.</param>
 /// <param name="settings">The company configuration.</param>
 /// <param name="views">The views.</param>
+/// <param name="summary">The meal vouchers and the telework quota.</param>
+/// <param name="bank">The time bank.</param>
+/// <param name="sheets">The timesheets.</param>
 /// <param name="clock">The clock.</param>
 public sealed class GetAttendanceStatusQueryHandler(
     OwnEmployee own,
@@ -35,6 +38,9 @@ public sealed class GetAttendanceStatusQueryHandler(
     AttendanceProfiles profiles,
     AttendanceSettings settings,
     AttendanceViews views,
+    AttendanceSummary summary,
+    AttendanceTimeBank bank,
+    IRepository<AttTimesheet> sheets,
     TimeProvider clock) : IRequestHandler<GetAttendanceStatusQuery, AttStatusDto>
 {
     /// <inheritdoc/>
@@ -72,7 +78,8 @@ public sealed class GetAttendanceStatusQueryHandler(
         var day = open?.Day ?? today;
         var current = open ?? figures.FirstOrDefault(f => f.Day == day);
         var state = open?.State ?? AttendanceDays.ClockedOut;
-        var regime = await profiles.RegimeAsync(userId, cancellationToken).ConfigureAwait(false);
+        var rules = await profiles.RulesAsync(userId, cancellationToken).ConfigureAwait(false);
+        var regime = new AttRegime(rules.Jurisdiction, rules.RecordingMode, rules.GeolocationEnabled, rules.PrivacyNoticeAcknowledgedAt);
         var punches = string.Equals(regime.RecordingMode, TimeRecordingMode.Detailed, StringComparison.Ordinal);
         var setting = await settings.GetAsync(cancellationToken).ConfigureAwait(false);
         var stored = await settings.ExistsAsync(setting, cancellationToken).ConfigureAwait(false);
@@ -86,17 +93,12 @@ public sealed class GetAttendanceStatusQueryHandler(
         var live = closedWorked + (open is { IsWorking: true, IntervalStartedAt: { } since } ? AttendanceDays.Minutes(since, now) : 0);
         var required = AttendanceDays.RequiredBreakMinutes(regime.Jurisdiction, live);
         var breaks = current?.BreakMinutes ?? 0;
+        var ledger = await bank.PeekAsync(userId, cancellationToken).ConfigureAwait(false);
+        var sheet = (await sheets.ListAsync(s => s.UserId == userId && s.WorkDate == day, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         return new AttStatusDto
         {
             Employee = new AttEmployeeDto { Id = employee.Id, EmployeeNumber = employee.EmployeeNumber, FullName = employee.FullName, DepartmentId = employee.DepartmentId },
-            Profile = new AttProfileDto
-            {
-                Jurisdiction = regime.Jurisdiction,
-                RecordingMode = regime.RecordingMode,
-                GeolocationEnabled = regime.GeolocationEnabled,
-                GpsConsentAcceptedAt = regime.PrivacyNoticeAcknowledgedAt is { } accepted ? TimeClock.FormatUtc(accepted) : null,
-                Timezone = TimeClock.ZoneId,
-            },
+            Profile = AttendanceViews.Profile(rules),
             Settings = views.Setting(setting, !stored),
             State = state,
             WorkMode = open is null ? null : mode,
@@ -112,6 +114,10 @@ public sealed class GetAttendanceStatusQueryHandler(
             SimplifiedEntry = !punches,
             Events = [.. dayEvents.Select(views.Event)],
             Sites = [.. active.OrderBy(s => s.Name, StringComparer.Ordinal).Select(views.Site)],
+            Timesheet = sheet is null ? null : views.Timesheet(sheet),
+            TimeBank = views.Ledger(ledger),
+            MealVouchersMonth = await summary.MealVouchersThisMonthAsync(userId, cancellationToken).ConfigureAwait(false),
+            Telework = summary.Telework(rules, ledger),
             ServerTime = TimeClock.FormatUtc(now),
             Timezone = TimeClock.ZoneId,
         };
