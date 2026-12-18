@@ -70,4 +70,20 @@ public sealed class ProjectRateCardsController(ISender mediator, ResourceMessage
         var message = await messages.TranslateAsync("prj.message.rate_card_created", "Rate card created", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
+
+    /// <summary>Removes a rate card (managers; the project manager for a card of the project). Logged hours keep their rates.</summary>
+    /// <param name="rateCardId">The rate card.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpDelete("{rateCardId:guid}", Name = "projects.rate-cards.destroy")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Destroy(Guid rateCardId, CancellationToken cancellationToken)
+    {
+        _ = await mediator.Send(new DeleteRateCardCommand(rateCardId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("prj.message.rate_card_deleted", "Rate card deleted", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success<object?>(data: null, message));
+    }
 }

@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Schedule;
@@ -49,6 +50,10 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<TimeEntryBook>();
         _ = services.AddScoped<TimeEntryPricing>();
         _ = services.AddScoped<TimerBook>();
+        _ = services.AddScoped<ExpenseReportAccess>();
+        _ = services.AddScoped<ExpenseReportBook>();
+        _ = services.AddScoped<ExpenseLines>();
+        _ = services.AddScoped<ExpenseBooking>();
         return services;
     }
 }

@@ -133,6 +133,10 @@ public static class TimesheetErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException RateCardOverlaps() => new("prj_rate_card_overlaps", "valid_from", "A rate card already covers these days.");
 
+    /// <summary>Rate card not found.</summary>
+    /// <returns>The failure.</returns>
+    public static EntityNotFoundException RateCardNotFound() => new("prj_rate_card_not_found", "Rate card not found.", parameters: null);
+
     /// <summary>Refuses to delete a task with logged hours.</summary>
     /// <returns>The exception.</returns>
     public static ConflictException TaskHasTime() => new("prj_task_has_time", "Hours are logged on the task.");

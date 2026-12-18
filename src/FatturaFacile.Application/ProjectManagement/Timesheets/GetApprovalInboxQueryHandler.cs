@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -18,8 +19,11 @@ namespace FatturaFacile.Application.ProjectManagement.Timesheets;
 /// <param name="projects">The projects.</param>
 /// <param name="nodes">The nodes.</param>
 /// <param name="staff">The staff.</param>
+/// <param name="reports">The expense reports.</param>
+/// <param name="expenses">The expense report reader.</param>
 [SuppressMessage("Major Code Smell", "S1067:Expressions should not be too complex", Justification = "Query predicates translated to SQL.")]
-public sealed class GetApprovalInboxQueryHandler(TimesheetAccess access, PrjAccess rights, IRepository<PrjTimeEntry> entries, IRepository<PrjTimesheetPeriod> periods, IRepository<PrjProject> projects, IRepository<PrjWbsNode> nodes, TimesheetStaff staff)
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
+public sealed class GetApprovalInboxQueryHandler(TimesheetAccess access, PrjAccess rights, IRepository<PrjTimeEntry> entries, IRepository<PrjTimesheetPeriod> periods, IRepository<PrjProject> projects, IRepository<PrjWbsNode> nodes, TimesheetStaff staff, IRepository<PrjExpenseReport> reports, ExpenseReportBook expenses)
     : IRequestHandler<GetApprovalInboxQuery, ApprovalInboxDto>
 {
     /// <inheritdoc/>
@@ -63,6 +67,7 @@ public sealed class GetApprovalInboxQueryHandler(TimesheetAccess access, PrjAcce
                 .ConfigureAwait(false);
         }
 
+        var submittedReports = await SubmittedReportsAsync(request, me, manager, ownWork, cancellationToken).ConfigureAwait(false);
         var weekIds = weeks.Select(p => (Guid?)p.Id).ToList();
         var open = (await entries.ListAsync(e => weekIds.Contains(e.TimesheetPeriodId) && e.ApprovalStatus != PrjTimesheetVocabulary.Approved, cancellationToken).ConfigureAwait(false))
             .ToLookup(e => e.TimesheetPeriodId);
@@ -116,7 +121,30 @@ public sealed class GetApprovalInboxQueryHandler(TimesheetAccess access, PrjAcce
                     DiscrepancyNote = p.DiscrepancyNote,
                     PendingPmEntries = open[p.Id].Count(),
                 }).ToList(),
+                ExpenseReports = await expenses.DescribeManyAsync(submittedReports, cancellationToken).ConfigureAwait(false),
             },
         };
+    }
+
+    private async Task<IReadOnlyList<PrjExpenseReport>> SubmittedReportsAsync(GetApprovalInboxQuery request, Guid me, bool manager, bool ownWork, CancellationToken cancellationToken)
+    {
+        if (string.Equals(request.Scope, "pm", StringComparison.Ordinal))
+        {
+            return [];
+        }
+
+        var waiting = (await reports.ListAsync(r => r.Status == PrjExpenseVocabulary.Submitted && (ownWork || r.EmployeeUserId != me), cancellationToken).ConfigureAwait(false))
+            .OrderBy(r => r.SubmittedAt)
+            .ToList();
+        var visible = new List<PrjExpenseReport>();
+        foreach (var report in waiting)
+        {
+            if (manager || await staff.LineManagerAsync(report.EmployeeUserId, cancellationToken).ConfigureAwait(false) == me)
+            {
+                visible.Add(report);
+            }
+        }
+
+        return visible;
     }
 }

@@ -45,15 +45,15 @@ public sealed class GetTimesheetOptionsQueryHandler(IRepository<PrjProject> proj
                 WbsNodes = tree[p.Id].OrderBy(n => n.WbsCode, StringComparer.Ordinal).Select(n => new OptionNodeDto { Id = n.Id, Code = n.WbsCode, Name = n.Title }).ToList(),
             }),
             ActivityTypes = PrjTimesheetVocabulary.ActivityTypes.Select(code => new CodeOptionDto { Code = code, LabelKey = "PROJECT_TIMESHEETS.ACTIVITY_" + code }).ToList(),
-            Currencies = ["CHF", "EUR"],
-            ExpenseCategories = new[] { "TRAVEL", "MEALS", "LODGING", "MILEAGE", "MATERIALS", "OTHER" }.Select(code => new CodeOptionDto
+            Currencies = [.. PrjExpenseVocabulary.Currencies],
+            ExpenseCategories = PrjExpenseVocabulary.Categories.Select(code => new CodeOptionDto
             {
                 Code = code,
                 LabelKey = "PROJECT_TIMESHEETS.CATEGORY_" + code,
-                IsMileage = string.Equals(code, "MILEAGE", StringComparison.Ordinal),
+                IsMileage = string.Equals(code, PrjExpenseVocabulary.Mileage, StringComparison.Ordinal),
             }).ToList(),
-            DefaultMileageRate = 0.70m,
-            DefaultMileageRates = new Dictionary<string, decimal>(StringComparer.Ordinal) { ["CHF"] = 0.70m, ["EUR"] = 0.45m },
+            DefaultMileageRate = PrjExpenseVocabulary.DefaultMileageRates["CHF"],
+            DefaultMileageRates = PrjExpenseVocabulary.DefaultMileageRates,
         };
     }
 }

@@ -4,6 +4,8 @@
 
 using AutoMapper;
 using FatturaFacile.Application.ProjectManagement.Costing;
+using FatturaFacile.Application.ProjectManagement.Evm;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Projects;
 using FatturaFacile.Application.ProjectManagement.Resources;
 using FatturaFacile.Application.ProjectManagement.Schedule;
@@ -40,6 +42,15 @@ public sealed class ProjectManagementMappingProfile : Profile
             .ForMember(d => d.ServerTime, o => o.Ignore())
             .ForMember(d => d.StoppedEntry, o => o.Ignore());
         _ = CreateMap<PrjRateCard, RateCardDto>();
+        _ = CreateMap<PrjExpenseReport, ExpenseReportDto>()
+            .ForMember(d => d.EmployeeId, o => o.MapFrom(s => s.EmployeeUserId))
+            .ForMember(d => d.IsEditable, o => o.MapFrom(s => PrjExpenseVocabulary.IsEditable(s.Status)))
+            .ForMember(d => d.EmployeeName, o => o.Ignore())
+            .ForMember(d => d.Items, o => o.Ignore());
+        _ = CreateMap<PrjExpenseItem, ExpenseItemDto>()
+            .ForMember(d => d.ReceiptName, o => o.MapFrom(s => s.ReceiptOriginalName))
+            .ForMember(d => d.ReceiptUrl, o => o.MapFrom(s => s.ReceiptPath == null ? null : "/api/v1/projects/expenses/reports/" + s.ExpenseReportId.ToString("D") + "/items/" + s.Id.ToString("D") + "/receipt"));
+        _ = CreateMap<PrjEvmSnapshot, EvmSnapshotDto>();
         _ = CreateMap<PrjTask, TaskDto>()
             .ForMember(d => d.Assignments, o => o.Ignore())
             .ForMember(d => d.Dependencies, o => o.Ignore());
