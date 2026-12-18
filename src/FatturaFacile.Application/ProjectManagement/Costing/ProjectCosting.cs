@@ -9,6 +9,7 @@ using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.ProjectManagement.Costing;
 
@@ -16,6 +17,7 @@ namespace FatturaFacile.Application.ProjectManagement.Costing;
 /// <param name="entries">The cost entries.</param>
 /// <param name="allocations">The allocations.</param>
 /// <param name="summaries">The financial summaries.</param>
+/// <param name="invoices">The sales invoices.</param>
 /// <param name="tasks">The tasks.</param>
 /// <param name="phases">The phases.</param>
 /// <param name="journal">The audit journal.</param>
@@ -29,6 +31,7 @@ public sealed class ProjectCosting(
     IRepository<PrjCostEntry> entries,
     IRepository<PrjCostAllocation> allocations,
     IRepository<PrjFinancialSummary> summaries,
+    IRepository<Invoice> invoices,
     IRepository<PrjTask> tasks,
     IRepository<PrjPhase> phases,
     PrjJournal journal,
@@ -245,7 +248,9 @@ public sealed class ProjectCosting(
 
         var actual = await ActualByCategoryAsync(project.Id, cancellationToken).ConfigureAwait(false);
         var total = actual.Values.Sum();
+        var billed = await invoices.ListAsync(i => i.ProjectId == project.Id && i.Status == InvoiceStatuses.Posted, cancellationToken).ConfigureAwait(false);
         summary.TotalContractRevenue = project.ContractValue;
+        summary.TotalInvoicedRevenue = CostFigures.Amount(billed.Sum(i => i.IsCreditNote ? -i.TotalNet : i.TotalNet));
         summary.ActualMaterialCost = actual["material"];
         summary.ActualLabourCost = actual["labour"];
         summary.ActualSupplierCost = actual["supplier"];
