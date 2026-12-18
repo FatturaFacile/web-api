@@ -36,6 +36,27 @@ public sealed class TimeProfile : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the date the agreement on the recording was signed.</summary>
     public DateOnly? AgreementDate { get; set; }
 
+    /// <summary>Gets or sets the first day the agreement on the recording is in force.</summary>
+    public DateOnly? AgreementValidFrom { get; set; }
+
+    /// <summary>Gets or sets the last day the agreement on the recording is in force.</summary>
+    public DateOnly? AgreementValidTo { get; set; }
+
+    /// <summary>Gets or sets who agreed to the simplified recording: "collective" or "individual".</summary>
+    public string? AgreementBasis { get; set; }
+
+    /// <summary>Gets or sets the share of the working time the employee organizes freely, in percent.</summary>
+    public int? AutonomyPercent { get; set; }
+
+    /// <summary>Gets or sets the reference of the collective agreement that allows the waiver.</summary>
+    public string? CollectiveAgreementReference { get; set; }
+
+    /// <summary>Gets or sets the annual gross salary of the waiver, protected: it is never returned.</summary>
+    public string? AnnualGrossSalaryProtected { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the employee regularly works at night.</summary>
+    public bool IsRegularNightWorker { get; set; }
+
     /// <summary>Gets or sets the hire date, when it differs from the employee record.</summary>
     public DateOnly? HireDate { get; set; }
 

@@ -279,6 +279,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ProjectManagementMappingProfile>();
             cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
+            cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
         });
 

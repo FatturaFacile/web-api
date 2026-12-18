@@ -16,6 +16,9 @@ using FatturaFacile.Application.HumanResources.MasterData;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.SelfService;
+using FatturaFacile.Application.HumanResources.TimeClockDetails;
+using FatturaFacile.Application.HumanResources.TimeReports;
+using FatturaFacile.Application.HumanResources.Timesheets;
 using FatturaFacile.Application.HumanResources.WorkingTime;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -60,6 +63,13 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<TimeHistory>();
         _ = services.AddScoped<TimeRecorder>();
         _ = services.AddScoped<TimeViews>();
+        _ = services.AddScoped<TimeNames>();
+        _ = services.AddScoped<TimeHolidayCalendar>();
+        _ = services.AddScoped<TimeAbsences>();
+        _ = services.AddScoped<TimeReportCalculator>();
+        _ = services.AddScoped<WorkLocationSummary>();
+        _ = services.AddScoped<TimesheetViews>();
+        _ = services.AddScoped<MealBooker>();
         return services;
     }
 }
