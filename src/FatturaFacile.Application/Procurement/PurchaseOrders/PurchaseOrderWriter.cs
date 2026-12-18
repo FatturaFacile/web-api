@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Suppliers;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="eligibility">The supplier eligibility check.</param>
 /// <param name="lineWriter">The writer of the order lines.</param>
 /// <param name="journal">The numbering and the event log of the purchase orders.</param>
+/// <param name="projects">The projects.</param>
 /// <param name="tenants">The tenant of the request.</param>
 public sealed class PurchaseOrderWriter(
     IRepository<PurchaseOrder> orders,
@@ -31,6 +33,7 @@ public sealed class PurchaseOrderWriter(
     SupplierOrderEligibility eligibility,
     PurchaseOrderLineWriter lineWriter,
     PurchaseOrderJournal journal,
+    IProjectLookup projects,
     ITenantProvider tenants)
 {
     private const string EmptyList = "[]";
@@ -107,8 +110,17 @@ public sealed class PurchaseOrderWriter(
             input.Incoterms.HasValue ? ProcurementInputs.Text(input.Incoterms.Value) : order.Incoterms,
             input.ShippingAddress.HasValue ? input.ShippingAddress.Value ?? EmptyList : order.ShippingAddress);
 
+    private async Task EnsureProjectAsync(Guid? projectId, CancellationToken cancellationToken)
+    {
+        if (projectId is { } id && !await projects.ExistsAsync(id, cancellationToken).ConfigureAwait(false))
+        {
+            throw ProcurementErrors.RuleViolation("project_id", "The project does not exist in the active company.");
+        }
+    }
+
     private async Task<PurchaseOrder> CreateCoreAsync(PurchaseOrderInput input, CancellationToken cancellationToken)
     {
+        await EnsureProjectAsync(input.ProjectId.Value, cancellationToken).ConfigureAwait(false);
         var supplier = await suppliers.RequireAsync(input.SupplierId.Value!.Value, cancellationToken).ConfigureAwait(false);
         await eligibility.RequireAsync(supplier, cancellationToken).ConfigureAwait(false);
         var orderDate = input.OrderDate.Value!.Value;
@@ -152,6 +164,7 @@ public sealed class PurchaseOrderWriter(
 
     private async Task UpdateCoreAsync(PurchaseOrder order, PurchaseOrderInput input, CancellationToken cancellationToken)
     {
+        await EnsureProjectAsync(input.ProjectId.HasValue ? input.ProjectId.Value : null, cancellationToken).ConfigureAwait(false);
         if (input.OrderDate.Value is { } orderDate)
         {
             order.ChangeDate(orderDate);

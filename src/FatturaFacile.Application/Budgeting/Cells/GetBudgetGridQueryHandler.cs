@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Budgeting.Common;
 using FatturaFacile.Application.Budgeting.Lines;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
@@ -18,11 +19,13 @@ namespace FatturaFacile.Application.Budgeting.Cells;
 /// <param name="lines">The lines.</param>
 /// <param name="accounts">The accounts.</param>
 /// <param name="costCenters">The cost centers.</param>
+/// <param name="projects">The projects.</param>
 public sealed class GetBudgetGridQueryHandler(
     IRepository<BudgetVersion> versions,
     IRepository<BudgetLine> lines,
     IRepository<LedgerAccount> accounts,
-    IRepository<CostCenter> costCenters) : IRequestHandler<GetBudgetGridQuery, BudgetGridDto>
+    IRepository<CostCenter> costCenters,
+    IProjectLookup projects) : IRequestHandler<GetBudgetGridQuery, BudgetGridDto>
 {
     private const int KeyLength = 32;
 
@@ -56,10 +59,13 @@ public sealed class GetBudgetGridQueryHandler(
         var accountNames = (await accounts.ListAsync(a => accountIds.Contains(a.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(a => a.Id);
         var centerNames = (await costCenters.ListAsync(c => centerIds.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id);
 
+        var projectLabels = await projects.LabelsAsync(all.Where(l => l.ProjectId is not null).Select(l => l.ProjectId!.Value), cancellationToken).ConfigureAwait(false);
+
         var rows = all.GroupBy(l => new BudgetLineKey(l.AccountId, l.CostCenterId, l.ProjectId)).Select(g =>
         {
             var account = accountNames.GetValueOrDefault(g.Key.AccountId);
             var center = g.Key.CostCenterId is { } centerId ? centerNames.GetValueOrDefault(centerId) : null;
+            var project = g.Key.ProjectId is { } projectId ? projectLabels.GetValueOrDefault(projectId) : null;
             return new BudgetGridRowDto
             {
                 Key = KeyOf(g.Key),
@@ -70,6 +76,8 @@ public sealed class GetBudgetGridQueryHandler(
                 CostCenterCode = center?.Code,
                 CostCenterName = center?.Name,
                 ProjectId = g.Key.ProjectId,
+                ProjectCode = project?.Number,
+                ProjectName = project?.Name,
                 Cells = g.GroupBy(l => ((l.Period - 1) / size) + 1).OrderBy(c => c.Key).ToDictionary(c => c.Key, c => CellOf([.. c])),
                 Total = BudgetNumbers.Amount(g.Sum(l => l.Amount)),
             };

@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.SupplierContracts;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="eligibility">The supplier eligibility check.</param>
 /// <param name="journal">The numbering and the event log of the purchase orders.</param>
+/// <param name="projects">The projects.</param>
 /// <param name="tenants">The tenant of the request.</param>
 public sealed class PurchaseOrderCallOffWriter(
     IRepository<PurchaseOrder> orders,
@@ -29,6 +31,7 @@ public sealed class PurchaseOrderCallOffWriter(
     IRepository<Supplier> suppliers,
     SupplierOrderEligibility eligibility,
     PurchaseOrderJournal journal,
+    IProjectLookup projects,
     ITenantProvider tenants) : ICallOffOrderWriter
 {
     /// <inheritdoc/>
@@ -65,6 +68,11 @@ public sealed class PurchaseOrderCallOffWriter(
         var supplier = await suppliers.GetByIdAsync(draft.SupplierId, cancellationToken).ConfigureAwait(false)
             ?? throw ProcurementErrors.RuleViolation("supplier_id", "The supplier does not exist in the active company.");
         await eligibility.RequireAsync(supplier, cancellationToken).ConfigureAwait(false);
+        if (draft.ProjectId is { } projectId && !await projects.ExistsAsync(projectId, cancellationToken).ConfigureAwait(false))
+        {
+            throw ProcurementErrors.RuleViolation("project_id", "The project does not exist in the active company.");
+        }
+
         var number = await journal.NextNumberAsync(draft.OrderDate, cancellationToken).ConfigureAwait(false);
         var order = new PurchaseOrder(supplier.Id, number, draft.OrderDate, draft.Currency);
         order.AssignTenant(tenants.TenantId);

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Procurement.Catalogs;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -25,13 +26,15 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="contractLines">The agreement lines.</param>
 /// <param name="contracts">The agreements.</param>
 /// <param name="consumption">The release of the agreement consumption.</param>
+/// <param name="projects">The projects.</param>
 public sealed class PurchaseOrderLineWriter(
     IRepository<PurchaseOrderLine> lines,
     IRepository<SupplierCatalog> catalogs,
     IRepository<SupplierPriceList> prices,
     IRepository<SupplierContractLine> contractLines,
     IRepository<SupplierContract> contracts,
-    PurchaseOrderContractConsumption consumption)
+    PurchaseOrderContractConsumption consumption,
+    IProjectLookup projects)
 {
     private const string ContractField = "supplier_contract_id";
     private const string DefaultDescription = "Item";
@@ -173,6 +176,11 @@ public sealed class PurchaseOrderLineWriter(
         line.AssignTenant(order.TenantId);
         line.LinkSources(catalog?.Id, contractLine?.Id);
         line.SetExpectedDelivery(input.ExpectedDeliveryDate);
+        if (input.ProjectId is { } projectId && !await projects.ExistsAsync(projectId, cancellationToken).ConfigureAwait(false))
+        {
+            throw ProcurementErrors.RuleViolation(Field(index, "project_id"), "The project does not exist in the active company.");
+        }
+
         if (input.CostCenterId is not null || input.ProjectId is not null || input.SalesOrderLineId is not null)
         {
             line.SetOrigin(input.CostCenterId, input.ProjectId, input.SalesOrderLineId, input.SalesOrderLineId);

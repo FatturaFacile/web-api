@@ -58,6 +58,7 @@ public sealed class CreateProductionOrderCommandHandler(
             ItemId = item.Id,
             BomId = bom.Id,
             RoutingId = routing?.Id,
+            ProjectId = request.ProjectId.Value,
             SalesOrderId = request.SalesOrderId.Value,
             WarehouseId = request.WarehouseId.Value ?? item.DefaultWarehouseId,
             ReceiptWarehouseId = request.ReceiptWarehouseId.Value ?? request.WarehouseId.Value ?? item.DefaultWarehouseId,

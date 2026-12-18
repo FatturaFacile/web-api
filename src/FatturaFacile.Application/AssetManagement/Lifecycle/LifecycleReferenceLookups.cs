@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Crm;
@@ -17,8 +18,8 @@ namespace FatturaFacile.Application.AssetManagement.Lifecycle;
 
 /// <summary>
 /// Checks that the identifiers of the lifecycle forms belong to the company (Laravel "tenantOwns", "tenantMember" and "tenantExists"
-/// rules): a record of another company reads as an invalid selection. The projects module is not ported, so a project is only checked
-/// as an identifier.
+/// rules): a record of another company reads as an invalid selection. A project must be a project of the
+/// company.
 /// </summary>
 /// <param name="locations">The locations.</param>
 /// <param name="memberships">The memberships.</param>
@@ -26,6 +27,7 @@ namespace FatturaFacile.Application.AssetManagement.Lifecycle;
 /// <param name="contacts">The contacts.</param>
 /// <param name="passiveInvoices">The supplier invoices.</param>
 /// <param name="invoices">The sales invoices.</param>
+/// <param name="projects">The projects.</param>
 /// <param name="tenants">The active tenant.</param>
 public sealed class LifecycleReferenceLookups(
     IRepository<AssetLocation> locations,
@@ -34,6 +36,7 @@ public sealed class LifecycleReferenceLookups(
     IRepository<Contact> contacts,
     IRepository<PassiveInvoice> passiveInvoices,
     IRepository<Invoice> invoices,
+    IProjectLookup projects,
     ITenantProvider tenants)
 {
     /// <summary>Checks the references of a transfer.</summary>
@@ -85,6 +88,11 @@ public sealed class LifecycleReferenceLookups(
         if (command.ToCustodianId.Value is { } user && !(tenants.TenantId is { } tenantId && await memberships.AnyAsync(m => m.TenantId == tenantId && m.UserId == user, cancellationToken).ConfigureAwait(false)))
         {
             Invalid(failures, "to_custodian_id");
+        }
+
+        if (command.ToProjectId.Value is { } project && !await projects.ExistsAsync(project, cancellationToken).ConfigureAwait(false))
+        {
+            Invalid(failures, "to_project_id");
         }
 
         if (command.ToCostCenterId.Value is { } costCenter && !await costCenters.AnyAsync(c => c.Id == costCenter, cancellationToken).ConfigureAwait(false))

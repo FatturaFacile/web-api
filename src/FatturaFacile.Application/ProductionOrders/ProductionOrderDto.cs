@@ -28,6 +28,9 @@ public sealed record ProductionOrderDto
     /// <summary>Gets the routing.</summary>
     public Guid? RoutingId { get; init; }
 
+    /// <summary>Gets the project.</summary>
+    public Guid? ProjectId { get; init; }
+
     /// <summary>Gets the sales order.</summary>
     public Guid? SalesOrderId { get; init; }
 

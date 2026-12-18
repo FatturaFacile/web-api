@@ -46,7 +46,7 @@ public sealed class RequestBudgetOverrideCommandHandler(
 
         var scope = request.Scope.Value ?? BudgetOverrideScopes.Document;
         var document = string.Equals(scope, BudgetOverrideScopes.Document, StringComparison.Ordinal);
-        await dimensions.EnsureAsync(request.AccountId.Value, request.CostCenterId.Value, cancellationToken).ConfigureAwait(false);
+        await dimensions.EnsureAsync(request.AccountId.Value, request.CostCenterId.Value, request.ProjectId.Value, cancellationToken).ConfigureAwait(false);
         var sourceType = request.SourceType.Value;
         var sourceId = request.SourceId.Value;
         if (document && await overrides.AnyAsync(

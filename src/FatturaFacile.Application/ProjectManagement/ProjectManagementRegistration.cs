@@ -32,6 +32,7 @@ public static class ProjectManagementRegistration
     public static IServiceCollection AddProjectManagement(this IServiceCollection services)
     {
         _ = services.AddScoped<PrjAccess>();
+        _ = services.AddScoped<IProjectLookup, ProjectLookup>();
         _ = services.AddScoped<PrjJournal>();
         _ = services.AddScoped<ProjectBook>();
         _ = services.AddScoped<ProjectRules>();

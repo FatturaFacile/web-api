@@ -28,7 +28,7 @@ public sealed class BudgetGroupLabels(BudgetDimensions dimensions)
         };
     }
 
-    /// <summary>The names of the groups; periods have none, and projects are not a table yet.</summary>
+    /// <summary>The names of the groups; periods have none, and projects read their number and name.</summary>
     /// <param name="groupBy">The grouping.</param>
     /// <param name="keys">The group keys.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -46,15 +46,11 @@ public sealed class BudgetGroupLabels(BudgetDimensions dimensions)
             return keys.ToDictionary(k => k, k => new BudgetDimension(string.Empty, k), StringComparer.Ordinal);
         }
 
-        if (string.Equals(groupBy, BudgetVarianceGroupings.Project, StringComparison.Ordinal))
-        {
-            return new Dictionary<string, BudgetDimension>(StringComparer.Ordinal);
-        }
-
         Guid[] ids = [.. keys.Where(k => k.Length > 0).Select(k => Guid.Parse(k, CultureInfo.InvariantCulture))];
         var found = groupBy switch
         {
             BudgetVarianceGroupings.CostCenter => await dimensions.CostCentersAsync(ids, cancellationToken).ConfigureAwait(false),
+            BudgetVarianceGroupings.Project => await dimensions.ProjectsAsync(ids, cancellationToken).ConfigureAwait(false),
             _ => await dimensions.AccountsAsync(ids, cancellationToken).ConfigureAwait(false),
         };
         return found.ToDictionary(p => p.Key.ToString(), p => p.Value, StringComparer.Ordinal);

@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Budgeting.Common;
 using FatturaFacile.Application.Budgeting.Versions;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
@@ -13,19 +14,21 @@ namespace FatturaFacile.Application.Budgeting.Lines;
 
 /// <summary>
 /// The lines of draft versions. A line is identified by account, cost center, project and period. Every change also raises the
-/// lock version of the budget version, so a concurrent submission or change is refused instead of interleaving. The projects
-/// module is not ported, so a project is only checked as an identifier.
+/// lock version of the budget version, so a concurrent submission or change is refused instead of interleaving. The project
+/// of a line must be a project of the company.
 /// </summary>
 /// <param name="versions">The versions.</param>
 /// <param name="lines">The lines.</param>
 /// <param name="accounts">The chart of accounts.</param>
 /// <param name="costCenters">The cost centers.</param>
+/// <param name="projects">The projects.</param>
 /// <param name="executor">The query executor.</param>
 public sealed class BudgetLineStore(
     IRepository<BudgetVersion> versions,
     IRepository<BudgetLine> lines,
     IRepository<LedgerAccount> accounts,
     IRepository<CostCenter> costCenters,
+    IProjectLookup projects,
     IQueryExecutor executor)
 {
     /// <summary>Loads a draft version that is about to be changed.</summary>
@@ -41,7 +44,7 @@ public sealed class BudgetLineStore(
         return version;
     }
 
-    /// <summary>Refuses an account or cost center the company does not have.</summary>
+    /// <summary>Refuses an account, cost center or project the company does not have.</summary>
     /// <param name="key">The combination.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The task of the check.</returns>
@@ -76,6 +79,11 @@ public sealed class BudgetLineStore(
         if (key.CostCenterId is { } costCenterId && !await costCenters.AnyAsync(c => c.Id == costCenterId, cancellationToken).ConfigureAwait(false))
         {
             throw BudgetErrors.CostCenterMissing();
+        }
+
+        if (key.ProjectId is { } projectId && !await projects.ExistsAsync(projectId, cancellationToken).ConfigureAwait(false))
+        {
+            throw BudgetErrors.ProjectMissing();
         }
     }
 }

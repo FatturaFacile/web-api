@@ -24,6 +24,7 @@ public sealed class ProductionOrderConfiguration : IEntityTypeConfiguration<Manu
         _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.HasIndex(e => new { e.TenantId, e.OrderNumber }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.ItemId });
+        _ = builder.Property(e => e.ProjectId);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
     }
 }
