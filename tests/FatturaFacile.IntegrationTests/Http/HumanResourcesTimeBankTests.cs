@@ -381,7 +381,7 @@ public sealed class HumanResourcesTimeBankTests(ApiFactory factory) : IClassFixt
         var linked = await SeedStaffAsync(world.Tenant, memberId);
         _ = await factory.InGlobalScopeAsync(async db =>
         {
-            var early = new ShiftType { Code = "EARLY", Name = "Early", Category = "work", StartTime = new TimeOnly(6, 0), EndTime = new TimeOnly(14, 0), BreakMinutes = 30 };
+            var early = new ShiftType { Code = "EARLY", Name = "Early", Category = ShiftCategories.Working, StartTime = new TimeOnly(6, 0), EndTime = new TimeOnly(14, 0), BreakMinutes = 30 };
             early.AssignTenant(world.Tenant);
             db.Add(early);
             await db.SaveChangesAsync();
