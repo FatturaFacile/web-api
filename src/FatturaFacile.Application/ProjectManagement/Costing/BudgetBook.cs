@@ -91,6 +91,28 @@ public sealed class BudgetBook(
         return DescribeCoreAsync(budget, includeReport, cancellationToken);
     }
 
+    /// <summary>Reports the budget of a project against its actual cost by category; a project without a budget has a zero budget.</summary>
+    /// <param name="projectId">The project.</param>
+    /// <param name="budget">The budget of the project, or <see langword="null"/>.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The report.</returns>
+    public async Task<BudgetReportDto> ReportAsync(Guid projectId, PrjBudget? budget, CancellationToken cancellationToken)
+    {
+        var actual = await costing.ActualByCategoryAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var rows = PrjCostVocabulary.BudgetCategories
+            .Select(category => Row(
+                category,
+                budget is null ? 0m : Planned(budget, category),
+                category switch
+                {
+                    "fleet" => actual["fleet"] + actual["equipment"],
+                    "contingency" => 0m,
+                    _ => actual[category],
+                }))
+            .ToList();
+        return new BudgetReportDto { Categories = rows, Totals = Row(category: null, rows.Sum(r => r.Budget), rows.Sum(r => r.Actual)) };
+    }
+
     private static decimal Planned(PrjBudget budget, string category) => category switch
     {
         "labour" => budget.LabourBudget,
@@ -152,23 +174,7 @@ public sealed class BudgetBook(
     {
         var foundLines = await lines.ListAsync(l => l.BudgetId == budget.Id, cancellationToken).ConfigureAwait(false);
         var foundVersions = await versions.ListAsync(v => v.BudgetId == budget.Id, cancellationToken).ConfigureAwait(false);
-        BudgetReportDto? report = null;
-        if (includeReport)
-        {
-            var actual = await costing.ActualByCategoryAsync(budget.ProjectId, cancellationToken).ConfigureAwait(false);
-            var rows = PrjCostVocabulary.BudgetCategories
-                .Select(category => Row(
-                    category,
-                    Planned(budget, category),
-                    category switch
-                    {
-                        "fleet" => actual["fleet"] + actual["equipment"],
-                        "contingency" => 0m,
-                        _ => actual[category],
-                    }))
-                .ToList();
-            report = new BudgetReportDto { Categories = rows, Totals = Row(category: null, rows.Sum(r => r.Budget), rows.Sum(r => r.Actual)) };
-        }
+        var report = includeReport ? await ReportAsync(budget.ProjectId, budget, cancellationToken).ConfigureAwait(false) : null;
 
         return mapper.Map<BudgetDto>(budget) with
         {

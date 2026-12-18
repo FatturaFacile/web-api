@@ -29,7 +29,7 @@ public sealed class BillingWording(ITranslator translator)
     {
         ArgumentNullException.ThrowIfNull(contract);
         ArgumentNullException.ThrowIfNull(sal);
-        return TextAsync(contract, ProgressKey(contract, sal), ProgressFallback(contract, sal), SalValues(sal, projectLabel), cancellationToken);
+        return TextAsync(BillingRules.IsItalian(contract), ProgressKey(contract, sal), ProgressFallback(contract, sal), SalValues(sal, projectLabel), cancellationToken);
     }
 
     /// <summary>Gets the description of the advance deduction line of a certificate.</summary>
@@ -43,8 +43,8 @@ public sealed class BillingWording(ITranslator translator)
         ArgumentNullException.ThrowIfNull(sal);
         var values = Values(("number", sal.SalNumber));
         return BillingRules.IsItalian(contract)
-            ? TextAsync(contract, "advance_line_it", "Advance payment deduction (SAL no. :number)", values, cancellationToken)
-            : TextAsync(contract, "advance_line_ch", "Deduction of advance payments (statement no. :number)", values, cancellationToken);
+            ? TextAsync(BillingRules.IsItalian(contract), "advance_line_it", "Advance payment deduction (SAL no. :number)", values, cancellationToken)
+            : TextAsync(BillingRules.IsItalian(contract), "advance_line_ch", "Deduction of advance payments (statement no. :number)", values, cancellationToken);
     }
 
     /// <summary>Gets the notes of the invoice of a certificate: the progress, the retention and, in Switzerland, the contract reference.</summary>
@@ -67,19 +67,37 @@ public sealed class BillingWording(ITranslator translator)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The notes.</returns>
     public Task<string> TimeAndMaterialsNotesAsync(PrjBillingContract contract, string projectNumber, DateOnly date, CancellationToken cancellationToken) =>
-        TextAsync(contract, "tm_notes", "Project :number: time and materials up to :date", Values(("number", projectNumber), ("date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))), cancellationToken);
+        TextAsync(BillingRules.IsItalian(contract), "tm_notes", "Project :number: time and materials up to :date", Values(("number", projectNumber), ("date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))), cancellationToken);
+
+    /// <summary>Gets the notes of a time and materials invoice of a project without contract; an invoice in euros is worded in Italian.</summary>
+    /// <param name="currency">The currency of the invoice.</param>
+    /// <param name="projectNumber">The project number.</param>
+    /// <param name="date">The date billed up to.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The notes.</returns>
+    public Task<string> TimeAndMaterialsNotesAsync(string currency, string projectNumber, DateOnly date, CancellationToken cancellationToken) =>
+        TextAsync(IsItalian(currency), "tm_notes", "Project :number: time and materials up to :date", Values(("number", projectNumber), ("date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))), cancellationToken);
+
+    /// <summary>Gets the label of a person the name of whom is unknown, for a project without contract.</summary>
+    /// <param name="currency">The currency of the invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The label.</returns>
+    public Task<string> StaffAsync(string currency, CancellationToken cancellationToken) => TextAsync(IsItalian(currency), "staff", "staff", values: null, cancellationToken);
 
     /// <summary>Gets the label of a person the name of whom is unknown.</summary>
     /// <param name="contract">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The label.</returns>
-    public Task<string> StaffAsync(PrjBillingContract contract, CancellationToken cancellationToken) => TextAsync(contract, "staff", "staff", values: null, cancellationToken);
+    public Task<string> StaffAsync(PrjBillingContract contract, CancellationToken cancellationToken) => TextAsync(BillingRules.IsItalian(contract), "staff", "staff", values: null, cancellationToken);
 
     /// <summary>Gets the mark of a line cut by the cap.</summary>
     /// <param name="contract">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The mark.</returns>
-    public Task<string> CappedAsync(PrjBillingContract contract, CancellationToken cancellationToken) => TextAsync(contract, "capped", "limited by the cap", values: null, cancellationToken);
+    public Task<string> CappedAsync(PrjBillingContract contract, CancellationToken cancellationToken) => TextAsync(BillingRules.IsItalian(contract), "capped", "limited by the cap", values: null, cancellationToken);
+
+    private static bool IsItalian(string currency) =>
+        string.Equals(BillingRules.DefaultJurisdiction(currency), PrjBillingVocabulary.JurisdictionItaly, StringComparison.Ordinal);
 
     private static string ProgressKey(PrjBillingContract contract, PrjSalCertificate sal)
     {
@@ -137,20 +155,20 @@ public sealed class BillingWording(ITranslator translator)
         {
             var (key, fallback) = RetentionPhrase(contract);
             var values = Values(("percent", Number(BillingRules.EffectiveRetentionPercent(contract))), ("amount", Number(sal.GuaranteeRetentionWithheld)));
-            notes.Add(await TextAsync(contract, key, fallback, values, cancellationToken).ConfigureAwait(false));
+            notes.Add(await TextAsync(BillingRules.IsItalian(contract), key, fallback, values, cancellationToken).ConfigureAwait(false));
         }
 
         if (!BillingRules.IsItalian(contract) && contract.ContractReference is { } reference)
         {
-            notes.Add(await TextAsync(contract, "contract_reference_ch", "Contract :reference.", Values(("reference", reference)), cancellationToken).ConfigureAwait(false));
+            notes.Add(await TextAsync(BillingRules.IsItalian(contract), "contract_reference_ch", "Contract :reference.", Values(("reference", reference)), cancellationToken).ConfigureAwait(false));
         }
 
         return string.Join(' ', notes);
     }
 
-    private async Task<string> TextAsync(PrjBillingContract contract, string key, string fallback, IReadOnlyDictionary<string, object?>? values, CancellationToken cancellationToken)
+    private async Task<string> TextAsync(bool italian, string key, string fallback, IReadOnlyDictionary<string, object?>? values, CancellationToken cancellationToken)
     {
-        var locale = BillingRules.IsItalian(contract) ? LocaleCode.ItalianItaly : null;
+        var locale = italian ? LocaleCode.ItalianItaly : null;
         var text = await translator.TranslateAsync("prj.billing." + key, locale, values, cancellationToken).ConfigureAwait(false);
         return text ?? Fill(fallback, values);
     }

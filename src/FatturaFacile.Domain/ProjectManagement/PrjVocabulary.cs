@@ -31,6 +31,12 @@ public static class PrjVocabulary
     /// <summary>A closed project.</summary>
     public const string Closed = "closed";
 
+    /// <summary>Revenue recognised by the percentage of completion.</summary>
+    public const string RecognitionPercentage = "percentage_of_completion";
+
+    /// <summary>Revenue recognised when the contract is completed.</summary>
+    public const string RecognitionCompleted = "completed_contract";
+
     /// <summary>The status of a new task.</summary>
     public const string TaskBacklog = "backlog";
 
@@ -73,7 +79,7 @@ public static class PrjVocabulary
         ["fixed_price", "time_and_materials", "time_material", "cost_plus", "internal", "milestone_based", "percentage_of_completion", "milestone"];
 
     /// <summary>Gets the revenue recognition methods.</summary>
-    public static IReadOnlyList<string> RecognitionMethods { get; } = ["percentage_of_completion", "completed_contract"];
+    public static IReadOnlyList<string> RecognitionMethods { get; } = [RecognitionPercentage, RecognitionCompleted];
 
     /// <summary>Gets the industries a project belongs to.</summary>
     public static IReadOnlyList<string> SectorTypes { get; } = ["epc", "software", "professional_firm", "shipbuilding_construction", "general"];

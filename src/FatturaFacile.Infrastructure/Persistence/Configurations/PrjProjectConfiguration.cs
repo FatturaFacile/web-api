@@ -50,6 +50,7 @@ public sealed class PrjProjectConfiguration : IEntityTypeConfiguration<PrjProjec
         _ = builder.Property(e => e.BaselineEndDate);
         _ = builder.Property(e => e.BaselinedAt);
         _ = builder.Property(e => e.ClosedAt);
+        _ = builder.Property(e => e.ClosedBy);
         _ = builder.HasIndex(e => new { e.TenantId, e.CompanyId, e.ProjectNumber }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
         _ = builder.HasIndex(e => new { e.TenantId, e.ContactId });

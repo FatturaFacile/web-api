@@ -3,17 +3,22 @@
 // </copyright>
 
 using FatturaFacile.Application.ProjectManagement.Billing;
+using FatturaFacile.Application.ProjectManagement.Closing;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.ProjectManagement.Milestones;
 using FatturaFacile.Application.ProjectManagement.Projects;
+using FatturaFacile.Application.ProjectManagement.Recognition;
+using FatturaFacile.Application.ProjectManagement.Reports;
+using FatturaFacile.Application.ProjectManagement.Retainer;
 using FatturaFacile.Application.ProjectManagement.Schedule;
 using FatturaFacile.Application.ProjectManagement.Tasks;
 using FatturaFacile.Application.ProjectManagement.Templates;
 using FatturaFacile.Application.ProjectManagement.Timesheets;
 using FatturaFacile.Application.ProjectManagement.Wbs;
+using FatturaFacile.Application.ProjectManagement.Wip;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.ProjectManagement;
@@ -66,6 +71,16 @@ public static class ProjectManagementRegistration
         _ = services.AddScoped<BillingWording>();
         _ = services.AddScoped<BillingInvoicer>();
         _ = services.AddScoped<TimeAndMaterialsPlanner>();
+        _ = services.AddScoped<TimeAndMaterialsBiller>();
+        _ = services.AddScoped<ProjectInvoiceReader>();
+        _ = services.AddScoped<BillingQueueReader>();
+        _ = services.AddScoped<RetainerBook>();
+        _ = services.AddScoped<ProjectLedgerPoster>();
+        _ = services.AddScoped<RevenueRecognizer>();
+        _ = services.AddScoped<WipRunner>();
+        _ = services.AddScoped<ClosureWording>();
+        _ = services.AddScoped<ProjectClosing>();
+        _ = services.AddScoped<ProfitabilityReader>();
         return services;
     }
 }
