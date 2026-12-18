@@ -199,6 +199,47 @@ public sealed class JsonFieldReader
     }
 
     /// <summary>
+    /// Reads a JSON array of UUIDs in which an item may be null; an item that is not a UUID is reported as "name.index".
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="name">The field name.</param>
+    /// <returns>The optional identifiers (null items stay null).</returns>
+    public Optional<IReadOnlyList<Guid?>?> ReadNullableGuidList(JsonElement body, string name)
+    {
+        var array = ReadArray(body, name);
+        if (!array.HasValue)
+        {
+            return default;
+        }
+
+        if (array.Value is null)
+        {
+            return new Optional<IReadOnlyList<Guid?>?>(value: null);
+        }
+
+        var items = new List<Guid?>(array.Value.Count);
+        for (var index = 0; index < array.Value.Count; index++)
+        {
+            var item = array.Value[index];
+            if (item.ValueKind == JsonValueKind.Null)
+            {
+                items.Add(null);
+            }
+            else if (item.ValueKind == JsonValueKind.String && Guid.TryParseExact(item.GetString()!.Trim(), "D", out var id))
+            {
+                items.Add(id);
+            }
+            else
+            {
+                var key = $"{name}.{index.ToString(CultureInfo.InvariantCulture)}";
+                AddError(key, $"The {Label(key)} field must be a valid UUID.");
+            }
+        }
+
+        return new Optional<IReadOnlyList<Guid?>?>(items);
+    }
+
+    /// <summary>
     /// Reads a JSON array of numbers (numbers or numeric strings); an item of another type is reported as "name.index".
     /// </summary>
     /// <param name="body">The JSON body.</param>

@@ -79,7 +79,10 @@ public static class TimeClock
         return true;
     }
 
-    private static DateTime ToUtc(DateTime local)
+    /// <summary>Converts a local wall time of the records to UTC; a time inside the spring gap moves to the first instant after it.</summary>
+    /// <param name="local">The local wall time.</param>
+    /// <returns>The instant in UTC.</returns>
+    public static DateTime ToUtc(DateTime local)
     {
         var unspecified = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
 

@@ -25,22 +25,6 @@ public sealed class GetMyShiftsQueryHandler(TimeActors actors, IRepository<HrEmp
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static ShiftCellDto Cell(Shift shift, ShiftType? type) => new()
-    {
-        Id = shift.Id,
-        WorkDate = shift.WorkDate,
-        ShiftTypeId = shift.ShiftTypeId,
-        Code = type?.Code,
-        Name = type?.Name,
-        Category = type?.Category,
-        StartsAt = shift.StartsAt is { } start ? TimeClock.Format(start) : null,
-        EndsAt = shift.EndsAt is { } end ? TimeClock.Format(end) : null,
-        BreakMinutes = shift.BreakMinutes,
-        PlannedMinutes = shift.PlannedMinutes,
-        Status = shift.Status,
-        Source = shift.Source,
-    };
-
     private async Task<IReadOnlyList<ShiftCellDto>> HandleCoreAsync(GetMyShiftsQuery request, CancellationToken cancellationToken)
     {
         var userId = actors.RequireUserId();
@@ -53,6 +37,6 @@ public sealed class GetMyShiftsQueryHandler(TimeActors actors, IRepository<HrEmp
 
         var found = await shifts.ListAsync(x => x.Status == ShiftStatuses.Published && mine.Contains(x.EmployeeId) && x.WorkDate >= from && x.WorkDate <= to, cancellationToken).ConfigureAwait(false);
         var kinds = (await types.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(x => x.Id);
-        return [.. found.OrderBy(x => x.WorkDate).ThenBy(x => x.StartsAt).ThenBy(x => x.Id).Select(x => Cell(x, kinds.GetValueOrDefault(x.ShiftTypeId)))];
+        return [.. found.OrderBy(x => x.WorkDate).ThenBy(x => x.StartsAt).ThenBy(x => x.Id).Select(x => ShiftViews.Cell(x, kinds.GetValueOrDefault(x.ShiftTypeId)))];
     }
 }

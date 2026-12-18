@@ -8,9 +8,9 @@ namespace FatturaFacile.Domain.HumanResources;
 
 /// <summary>
 /// A kind of shift (early, late, night, off, ...). The times are local to the company time zone. A type without a tenant is a
-/// shared default.
+/// shared default that the companies read and cannot change.
 /// </summary>
-public sealed class ShiftType : BaseEnterpriseEntity, ITenantEntity
+public sealed class ShiftType : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -21,8 +21,8 @@ public sealed class ShiftType : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the name.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the category (work, off, absence, ...).</summary>
-    public string Category { get; set; } = "work";
+    /// <summary>Gets or sets the category (see <see cref="ShiftCategories"/>).</summary>
+    public string Category { get; set; } = ShiftCategories.Working;
 
     /// <summary>Gets or sets the local start time.</summary>
     public TimeOnly? StartTime { get; set; }

@@ -42,8 +42,8 @@ public sealed class Shift : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the status (see <see cref="ShiftStatuses"/>).</summary>
     public string Status { get; set; } = ShiftStatuses.Draft;
 
-    /// <summary>Gets or sets where the shift came from (manual, sequence or exception).</summary>
-    public string Source { get; set; } = "manual";
+    /// <summary>Gets or sets where the shift came from (see <see cref="ShiftSources"/>).</summary>
+    public string Source { get; set; } = ShiftSources.Manual;
 
     /// <summary>Gets or sets the publication that made the shift visible.</summary>
     public Guid? ShiftPublicationId { get; set; }
