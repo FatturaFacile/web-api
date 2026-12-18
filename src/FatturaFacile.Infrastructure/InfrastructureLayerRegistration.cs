@@ -41,6 +41,7 @@ using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm.Documents;
+using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
@@ -236,6 +237,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IHrDocumentFileStore, FileSystemHrDocumentFileStore>();
         _ = services.AddOptions<ExpenseReceiptStorageOptions>().Bind(configuration.GetSection(ExpenseReceiptStorageOptions.SectionName));
         services.TryAddScoped<IExpenseReceiptStore, FileSystemExpenseReceiptStore>();
+        services.TryAddScoped<IProjectEvmAlertNotifier, LoggingProjectEvmAlertNotifier>();
         services.TryAddSingleton<IPayslipPdfSplitter, PdfPigPayslipSplitter>();
         _ = services.AddOptions<PlmDocumentStorageOptions>().Bind(configuration.GetSection(PlmDocumentStorageOptions.SectionName));
         services.TryAddScoped<IPlmDocumentStore, FileSystemPlmDocumentStore>();
