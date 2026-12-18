@@ -18,6 +18,7 @@ using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.SelfService;
 using FatturaFacile.Application.HumanResources.TimeClockDetails;
 using FatturaFacile.Application.HumanResources.TimeReports;
+using FatturaFacile.Application.HumanResources.TimeRules;
 using FatturaFacile.Application.HumanResources.Timesheets;
 using FatturaFacile.Application.HumanResources.WorkingTime;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,6 +71,11 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<WorkLocationSummary>();
         _ = services.AddScoped<TimesheetViews>();
         _ = services.AddScoped<MealBooker>();
+        _ = services.AddScoped<OvertimeRuleWriter>();
+        _ = services.AddScoped<OvertimeCalculator>();
+        _ = services.AddScoped<NightWorkCompensation>();
+        _ = services.AddScoped<PayrollTimeTransfer>();
+        _ = services.AddScoped<TimeClosingAudit>();
         return services;
     }
 }
