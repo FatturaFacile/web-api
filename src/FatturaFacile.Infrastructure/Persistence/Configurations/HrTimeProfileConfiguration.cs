@@ -26,6 +26,13 @@ public sealed class HrTimeProfileConfiguration : IEntityTypeConfiguration<TimePr
         _ = builder.Property(e => e.WeeklyHours).HasPrecision(5, 2);
         _ = builder.Property(e => e.WorkDaysPerWeek);
         _ = builder.Property(e => e.AgreementDate);
+        _ = builder.Property(e => e.AgreementValidFrom);
+        _ = builder.Property(e => e.AgreementValidTo);
+        _ = builder.Property(e => e.AgreementBasis).HasMaxLength(20);
+        _ = builder.Property(e => e.AutonomyPercent);
+        _ = builder.Property(e => e.CollectiveAgreementReference).HasMaxLength(120);
+        _ = builder.Property(e => e.AnnualGrossSalaryProtected);
+        _ = builder.Property(e => e.IsRegularNightWorker);
         _ = builder.Property(e => e.HireDate);
         _ = builder.Property(e => e.TerminationDate);
         _ = builder.Property(e => e.GeolocationEnabled);
