@@ -39,11 +39,8 @@ public static class ShiftTimes
     public static int PlannedMinutes(ShiftType type, (DateTime Start, DateTime End)? instants)
     {
         ArgumentNullException.ThrowIfNull(type);
-        if (!string.Equals(type.Category, ShiftCategories.Working, StringComparison.Ordinal) || instants is not { } span)
-        {
-            return 0;
-        }
-
-        return Math.Max(0, (int)Math.Round((span.End - span.Start).TotalMinutes) - type.BreakMinutes);
+        return string.Equals(type.Category, ShiftCategories.Working, StringComparison.Ordinal) && instants is { } span
+            ? Math.Max(0, (int)Math.Round((span.End - span.Start).TotalMinutes, MidpointRounding.AwayFromZero) - type.BreakMinutes)
+            : 0;
     }
 }

@@ -17,6 +17,7 @@ using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.Reconciliation;
 using FatturaFacile.Application.HumanResources.SelfService;
+using FatturaFacile.Application.HumanResources.Shifts;
 using FatturaFacile.Application.HumanResources.TimeBank;
 using FatturaFacile.Application.HumanResources.TimeClockDetails;
 using FatturaFacile.Application.HumanResources.TimeReports;
@@ -82,6 +83,13 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<ReconciliationSources>();
         _ = services.AddScoped<PayrollReconciliationChecker>();
         _ = services.AddScoped<ReconciliationExporter>();
+        _ = services.AddScoped<ShiftReferences>();
+        _ = services.AddScoped<ShiftTypeWriter>();
+        _ = services.AddScoped<ShiftWriter>();
+        _ = services.AddScoped<ShiftPlanSources>();
+        _ = services.AddScoped<ShiftPlanner>();
+        _ = services.AddScoped<ShiftRuleChecker>();
+        _ = services.AddScoped<ShiftCalendar>();
         return services;
     }
 }

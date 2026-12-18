@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Domain.Primitives;
 
 namespace FatturaFacile.Domain.HumanResources;
@@ -10,6 +11,7 @@ namespace FatturaFacile.Domain.HumanResources;
 /// A day that departs from the sequences: for one employee, a department or the whole company. Without a shift type the day
 /// stays free.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S2166:Classes named like \"Exception\" should extend \"Exception\" or a subclass", Justification = "A shift exception is a day that departs from the plan (an entity), not a .NET exception.")]
 public sealed class ShiftException : BaseEnterpriseEntity, ITenantEntity
 {
     /// <inheritdoc/>

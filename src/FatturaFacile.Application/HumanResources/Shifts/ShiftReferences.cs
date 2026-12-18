@@ -22,13 +22,10 @@ public sealed class ShiftReferences(IRepository<ShiftType> types, IRepository<Sh
     /// <param name="value">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task ShiftTypeAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
+    public Task ShiftTypeAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(failures);
-        if (value.Or(fallback: null) is { } id && !await types.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
-        {
-            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
-        }
+        return ShiftTypeCoreAsync(failures, field, value, cancellationToken);
     }
 
     /// <summary>Checks a shift sequence.</summary>
@@ -37,13 +34,10 @@ public sealed class ShiftReferences(IRepository<ShiftType> types, IRepository<Sh
     /// <param name="value">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task SequenceAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
+    public Task SequenceAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(failures);
-        if (value.Or(fallback: null) is { } id && !await sequences.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
-        {
-            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
-        }
+        return SequenceCoreAsync(failures, field, value, cancellationToken);
     }
 
     /// <summary>Checks the shift types of the steps of a sequence.</summary>
@@ -52,9 +46,30 @@ public sealed class ShiftReferences(IRepository<ShiftType> types, IRepository<Sh
     /// <param name="steps">The steps.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task StepsAsync(ICollection<ValidationFailure> failures, string field, Optional<IReadOnlyList<Guid?>?> steps, CancellationToken cancellationToken)
+    public Task StepsAsync(ICollection<ValidationFailure> failures, string field, Optional<IReadOnlyList<Guid?>?> steps, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(failures);
+        return StepsCoreAsync(failures, field, steps, cancellationToken);
+    }
+
+    private async Task ShiftTypeCoreAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
+    {
+        if (value.Or(fallback: null) is { } id && !await types.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
+        {
+            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
+        }
+    }
+
+    private async Task SequenceCoreAsync(ICollection<ValidationFailure> failures, string field, Optional<Guid?> value, CancellationToken cancellationToken)
+    {
+        if (value.Or(fallback: null) is { } id && !await sequences.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
+        {
+            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
+        }
+    }
+
+    private async Task StepsCoreAsync(ICollection<ValidationFailure> failures, string field, Optional<IReadOnlyList<Guid?>?> steps, CancellationToken cancellationToken)
+    {
         if (steps.Or(fallback: null) is not { } list)
         {
             return;
