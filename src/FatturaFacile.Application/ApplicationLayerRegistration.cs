@@ -41,6 +41,7 @@ using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.LeaseAccounting;
+using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.ManufacturingCosting;
@@ -163,6 +164,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Platform",
         "FatturaFacile.Application.Pricing",
         "FatturaFacile.Application.HumanResources",
+        "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.ProjectManagement",
@@ -282,6 +284,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AttendanceMappingProfile>();
             cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
+            cfg.AddProfile<LeaveManagementMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
@@ -377,6 +380,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAttendance();
         _ = services.AddProjectPortfolioPlans();
         _ = services.AddHumanResources();
+        _ = services.AddLeaveManagement();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
