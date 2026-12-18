@@ -3096,6 +3096,19 @@ Not ported:
   - Concurrent baseline captures are not serialized (the unique number index refuses the second one).
   - Tests are written but not run (CI only); an existing development database must be recreated to get the four new tables.
 
+- `resource-planning` part 2 of 2 (slice T1-164, the other 11 routes under `/api/v1/resource-planning`, module `resource_planning`, write level for mutating routes): `GET|POST allocations`, `DELETE allocations/{id}`, `GET allocations/{id}/actuals`,
+  `POST allocations/{id}/convert-to-hard`, `POST allocations/{id}/rebalance`, `POST candidates/search`, `GET capacity/heatmap`, `GET capacity/snapshots`, `POST capacity/snapshots/recalculate` and `GET reports/billable-utilization`.
+  New tables `rp_resource_allocations` and `rp_resource_capacity_snapshots` (EF model, `EnsureCreated`; no migration). The capacity engine (`RpCapacityCalculator`, `RpLoadGrid`, `RpSaturation`) is pure decimal arithmetic; the
+  overload flags of the allocations and the weekly snapshots are refreshed after every write, as in Laravel. Differences against Laravel and limits:
+  - The approved leave is not read (the HR leave requests and the leave management module are not migrated): nobody is on leave until an `IRpLeaveSource` implementation replaces `RpNoLeaveSource`. The calculator already spreads whole-day and hourly leave.
+  - The CRM opportunities are not migrated: `crm_opportunity_id` is stored as sent, without checking that the opportunity exists or is open, and `crm_opportunity_name` is always null.
+  - Safety certificates (HSE, HR training register) are not migrated: a skill that requires a certificate blocks a candidate with `certificate_missing` unless `require_valid_certificates` is false, and raises a `certificate_missing` warning when booked.
+  - Timesheet actuals read the project time entries (`prj_timesheets`) of the user linked to the employee, matched on the project and on the node (`wbs_node_id` or `task_id`); rejected entries are excluded. An employee without a user account has no actuals. The WBS node of an allocation is a task of the project.
+  - Business rule failures answer 422 with the stable code in `code` (`rp_overload`, `rp_no_working_days`, `rp_project_not_allocatable`, `rp_wbs_node_not_in_project`, `rp_already_hard_committed`, ...) translated through the problem catalogue; the warnings and blockers of a booking or a candidate keep the Laravel codes (`skill_missing`, `proficiency_too_low`, `skill_expired`, `certificate_missing`, `insufficient_availability`).
+  - The allocation and snapshot lists are paged (200 rows by default) and accept several `employee_id` values (Laravel used the first); the heatmap, snapshots, report and candidate search refuse a window longer than 1100 days. The billable utilization target (75 %) and tolerance (5 points) are constants, not configuration.
+  - Reading the billable utilization report refreshes the snapshots of the window, as in Laravel, although the route needs only read access. Concurrent writes on the same employee are not serialized.
+  - Tests are written but not run (CI only); an existing development database must be recreated to get the two new tables.
+
 - `project-portfolio` part 2 of 2 (slice T1-162, 8 endpoints, which completes the 17 routes of the module): `POST {id}/wbs-nodes`,
   `PUT|DELETE {id}/wbs-nodes/{nodeId}`, `POST {id}/wbs-nodes/{nodeId}/move`, `POST {id}/dependencies`, `PUT|DELETE {id}/dependencies/{dependencyId}`,
   `POST {id}/recalculate-cpm`. Differences against Laravel and limits:

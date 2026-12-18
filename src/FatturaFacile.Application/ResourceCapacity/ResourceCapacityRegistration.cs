@@ -17,6 +17,14 @@ public static class ResourceCapacityRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<RpResourceDirectory>();
         _ = services.AddScoped<RpProfileViews>();
+        _ = services.AddScoped<RpCapacityLoader>();
+        _ = services.AddScoped<RpAllocationReader>();
+        _ = services.AddScoped<RpOverloadService>();
+        _ = services.AddScoped<RpSnapshotService>();
+        _ = services.AddScoped<RpPlanner>();
+        _ = services.AddScoped<RpSkillCompliance>();
+        _ = services.AddScoped<RpAllocationViews>();
+        _ = services.AddScoped<IRpLeaveSource, RpNoLeaveSource>();
         return services;
     }
 }

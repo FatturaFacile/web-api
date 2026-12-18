@@ -32,11 +32,21 @@ public sealed class RpResourceDirectory(
     /// <param name="day">The day the contract must cover.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resources.</returns>
-    public async Task<IReadOnlyList<RpResource>> ResourcesAsync(Guid? departmentId, DateOnly day, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RpResource>> ResourcesAsync(Guid? departmentId, DateOnly day, CancellationToken cancellationToken) =>
+        ResourcesAsync(employeeIds: null, departmentId, day, cancellationToken);
+
+    /// <summary>The employees with a contract that covers the day, optionally restricted to some employees, ordered by name.</summary>
+    /// <param name="employeeIds">The employees, or null for all.</param>
+    /// <param name="departmentId">The department, or null for all.</param>
+    /// <param name="day">The day the contract must cover.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resources.</returns>
+    public async Task<IReadOnlyList<RpResource>> ResourcesAsync(IReadOnlyCollection<Guid>? employeeIds, Guid? departmentId, DateOnly day, CancellationToken cancellationToken)
     {
-        var active = await contracts
+        var covering = await contracts
             .ListAsync(c => c.IsActive && c.StartDate <= day && (c.EndDate == null || c.EndDate >= day), cancellationToken)
             .ConfigureAwait(false);
+        var active = employeeIds is null ? covering : [.. covering.Where(c => employeeIds.Contains(c.EmployeeId))];
         if (active.Count == 0)
         {
             return [];
