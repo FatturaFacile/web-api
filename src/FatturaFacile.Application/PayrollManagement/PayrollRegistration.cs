@@ -36,6 +36,10 @@ public static class PayrollRegistration
         _ = services.AddScoped<SalaryDeclarations>();
         _ = services.AddScoped<ConstructionHours>();
         _ = services.AddScoped<PayrollFilings>();
+        _ = services.AddScoped<PayrollInputWriter>();
+        _ = services.AddScoped<PayrollPayslipPresenter>();
+        _ = services.AddScoped<PayslipLabels>();
+        _ = services.AddScoped<PayslipDocuments>();
         return services;
     }
 }

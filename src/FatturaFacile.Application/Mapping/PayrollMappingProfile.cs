@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.PayrollManagement;
+using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.PayrollManagement;
 
 namespace FatturaFacile.Application.Mapping;
@@ -40,6 +41,37 @@ public sealed class PayrollMappingProfile : Profile
         _ = CreateMap<PayrollConstructionParameter, PayrollConstructionParameterDto>()
             .ForMember(d => d.AnnualHours, o => o.MapFrom(s => FrontierDecimals.Money(s.AnnualHours)))
             .ForMember(d => d.MinimumWages, o => o.MapFrom(s => ConstructionMinimumWages.Read(s.MinimumWages)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollTimeInput, PayrollInputDto>()
+            .ForMember(d => d.Quantity, o => o.MapFrom(s => PayrollFigures.Fixed(s.Quantity, 4)))
+            .ForMember(d => d.Rate, o => o.MapFrom(s => PayrollFigures.Fixed(s.Rate, 4)))
+            .ForMember(d => d.Amount, o => o.MapFrom(s => FrontierDecimals.Money(s.Amount)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollLegalParameter, PayrollLegalParameterDto>()
+            .ForMember(d => d.Parameters, o => o.MapFrom(s => PayrollAnnualParameterJson.Read(s.Parameters)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollPayslipLine, PayrollPayslipLineDto>()
+            .ForMember(d => d.Quantity, o => o.MapFrom(s => PayrollFigures.Fixed(s.Quantity, 4)))
+            .ForMember(d => d.Rate, o => o.MapFrom(s => PayrollFigures.Fixed(s.Rate, 4)))
+            .ForMember(d => d.Amount, o => o.MapFrom(s => FrontierDecimals.Money(s.Amount)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollPayslip, PayrollPayslipDto>()
+            .ForMember(d => d.PaidDays, o => o.MapFrom(s => FrontierDecimals.Money(s.PaidDays)))
+            .ForMember(d => d.Currency, o => o.Ignore())
+            .ForMember(d => d.GrossSalary, o => o.MapFrom(s => FrontierDecimals.Money(s.GrossSalary)))
+            .ForMember(d => d.AhvBasis, o => o.MapFrom(s => FrontierDecimals.Money(s.AhvBasis)))
+            .ForMember(d => d.AlvBasis, o => o.MapFrom(s => FrontierDecimals.Money(s.AlvBasis)))
+            .ForMember(d => d.UvgBasis, o => o.MapFrom(s => FrontierDecimals.Money(s.UvgBasis)))
+            .ForMember(d => d.KtgBasis, o => o.MapFrom(s => FrontierDecimals.Money(s.KtgBasis)))
+            .ForMember(d => d.BvgInsuredSalary, o => o.MapFrom(s => FrontierDecimals.Money(s.BvgInsuredSalary)))
+            .ForMember(d => d.WithholdingTaxBasis, o => o.MapFrom(s => FrontierDecimals.Money(s.WithholdingTaxBasis)))
+            .ForMember(d => d.WithholdingTaxRatePercent, o => o.MapFrom(s => PayrollFigures.Fixed(s.WithholdingTaxRatePercent, 4)))
+            .ForMember(d => d.EmployeeDeductions, o => o.MapFrom(s => FrontierDecimals.Money(s.EmployeeDeductions)))
+            .ForMember(d => d.NetSalary, o => o.MapFrom(s => FrontierDecimals.Money(s.NetSalary)))
+            .ForMember(d => d.PayoutAmount, o => o.MapFrom(s => FrontierDecimals.Money(s.PayoutAmount)))
+            .ForMember(d => d.EmployerContributions, o => o.MapFrom(s => FrontierDecimals.Money(s.EmployerContributions)))
+            .ForMember(d => d.Warnings, o => o.MapFrom(s => PayrollPayslipWarnings.Read(s.Warnings)))
+            .ForMember(d => d.Lines, o => o.Ignore())
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
         _ = CreateMap<PayrollEmployeeProfile, PayrollEmployeeProfileDto>()
             .ForMember(d => d.IbanWarnings, o => o.MapFrom(s => PayrollProfileFigures.IbanWarnings(s.Iban)))

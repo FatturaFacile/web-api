@@ -22,6 +22,11 @@ public sealed class PayrollPayslipLineConfiguration : IEntityTypeConfiguration<P
         _ = builder.Property(e => e.WageTypeCode).HasMaxLength(30);
         _ = builder.Property(e => e.Description).HasMaxLength(255);
         _ = builder.Property(e => e.Amount).HasPrecision(18, 2);
+        _ = builder.Property(e => e.Kind).HasMaxLength(20);
+        _ = builder.Property(e => e.Quantity).HasPrecision(18, 4);
+        _ = builder.Property(e => e.Rate).HasPrecision(18, 4);
+        _ = builder.Property(e => e.CertificateBox).HasMaxLength(10);
+        _ = builder.Property(e => e.SortOrder);
         _ = builder.HasIndex(e => new { e.TenantId, e.PayslipId });
     }
 }

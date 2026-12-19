@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.PayrollManagement;
 
 namespace FatturaFacile.Application.PayrollManagement;
@@ -49,6 +50,33 @@ public static class PayrollListing
         .Add("valid_from", x => x.ValidFrom)
         .Add("child_allowance", x => x.ChildAllowance)
         .Add("education_allowance", x => x.EducationAllowance);
+
+    /// <summary>Gets the columns of the variable payroll inputs.</summary>
+    public static GridColumnMap<PayrollTimeInput> Inputs { get; } = new GridColumnMap<PayrollTimeInput>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("year", x => x.Year)
+        .Add("month", x => x.Month)
+        .Add("wage_type_code", x => x.WageTypeCode)
+        .Add("amount", x => x.Amount);
+
+    /// <summary>Gets the columns of the legal parameters.</summary>
+    public static GridColumnMap<PayrollLegalParameter> LegalParameters { get; } = new GridColumnMap<PayrollLegalParameter>()
+        .Add("id", x => x.Id)
+        .Add("topic", x => x.Topic)
+        .Add("year", x => x.Year)
+        .Add("source", x => x.Source);
+
+    /// <summary>Gets the columns of the payslips.</summary>
+    public static GridColumnMap<PayrollPayslip> Payslips { get; } = new GridColumnMap<PayrollPayslip>()
+        .Add("id", x => x.Id)
+        .Add("payroll_run_id", x => x.PayrollRunId)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("year", x => x.Year)
+        .Add("month", x => x.Month)
+        .Add("employee_name", x => x.EmployeeName)
+        .Add("gross_salary", x => x.GrossSalary)
+        .Add("net_salary", x => x.NetSalary);
 
     /// <summary>Gets the columns of the payroll profiles of the employees.</summary>
     public static GridColumnMap<PayrollEmployeeProfile> EmployeeProfiles { get; } = new GridColumnMap<PayrollEmployeeProfile>()
