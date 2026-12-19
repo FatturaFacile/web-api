@@ -19,6 +19,10 @@ public sealed class DmsDocumentMappingProfile : Profile
             .ForMember(d => d.InVault, o => o.MapFrom(s => s.BlobId != null))
             .ForMember(d => d.CaptureMetadata, o => o.Ignore())
             .ForMember(d => d.OcrStatus, o => o.Ignore());
+        _ = CreateMap<DmsOcrJob, DmsOcrJobDto>();
+        _ = CreateMap<DmsExtraction, DmsExtractionDto>()
+            .ForMember(d => d.ProposedFields, o => o.Ignore())
+            .ForMember(d => d.ConfirmedFields, o => o.Ignore());
         _ = CreateMap<DmsDocument, DmsDocumentDto>()
             .ForMember(d => d.FolderName, o => o.Ignore())
             .ForMember(d => d.Signature, o => o.Ignore())

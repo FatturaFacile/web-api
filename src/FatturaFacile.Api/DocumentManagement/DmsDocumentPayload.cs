@@ -129,6 +129,50 @@ public static class DmsDocumentPayload
         return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Reads the form of <see cref="AddDocumentVersionCommand"/>.</summary>
+    /// <param name="id">The document.</param>
+    /// <param name="upload">The uploaded file.</param>
+    /// <param name="form">The form fields.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static async Task<AddDocumentVersionCommand> AddVersionAsync(Guid id, IFormFile? upload, IFormCollection form, IValidator<AddDocumentVersionCommand> validator, CancellationToken cancellationToken)
+    {
+        var body = DmsFormJson.ToJson(form);
+        var reader = new JsonFieldReader();
+        var command = new AddDocumentVersionCommand(
+            id,
+            await ReadFileAsync(upload, cancellationToken).ConfigureAwait(false),
+            reader.ReadString(body, "comment").Value);
+        return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads the body of <see cref="PlaceLegalHoldCommand"/>.</summary>
+    /// <param name="id">The document.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PlaceLegalHoldCommand> LegalHoldAsync(Guid id, JsonElement body, IValidator<PlaceLegalHoldCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PlaceLegalHoldCommand(id, reader.ReadString(body, "reason").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="AddDocumentLinkCommand"/>.</summary>
+    /// <param name="id">The document.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AddDocumentLinkCommand> LinkAsync(Guid id, JsonElement body, IValidator<AddDocumentLinkCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AddDocumentLinkCommand(id, reader.ReadString(body, "linkable_type").Value, reader.ReadGuid(body, "linkable_id").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     /// <summary>Reads an uploaded file into memory, never more than one byte past the size limit.</summary>
     /// <param name="file">The uploaded file.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

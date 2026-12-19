@@ -13,11 +13,17 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <summary>Builds the views of documents.</summary>
 /// <param name="folders">The folders.</param>
 /// <param name="versions">The versions.</param>
+/// <param name="links">The links.</param>
+/// <param name="ocrJobs">The OCR jobs.</param>
+/// <param name="targets">The records a document can be linked to.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="clock">The clock.</param>
 public sealed class DmsDocumentPresenter(
     IRepository<DmsFolder> folders,
     IRepository<DmsDocumentVersion> versions,
+    IRepository<DmsDocumentLink> links,
+    IRepository<DmsOcrJob> ocrJobs,
+    DmsLinkTargets targets,
     IMapper mapper,
     IDateTimeProvider clock)
 {
@@ -67,12 +73,38 @@ public sealed class DmsDocumentPresenter(
             ? []
             : (await folders.ListAsync(f => folderIds.Contains(f.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(f => f.Id, f => f.Name);
         var rows = await versions.ListAsync(v => ids.Contains(v.DocumentId), cancellationToken).ConfigureAwait(false);
+        var linkRows = await links.ListAsync(l => ids.Contains(l.DocumentId), cancellationToken).ConfigureAwait(false);
+        var jobRows = await ocrJobs.ListAsync(j => ids.Contains(j.DocumentId), cancellationToken).ConfigureAwait(false);
+        var statuses = jobRows.GroupBy(j => j.DocumentVersionId).ToDictionary(g => g.Key, g => g.First().Status);
         var now = clock.UtcNow;
-        return [.. documents.Select(document => Present(document, names, [.. rows.Where(v => v.DocumentId == document.Id)], withVersions, now))];
+        var result = new List<DmsDocumentDto>(documents.Count);
+        foreach (var document in documents)
+        {
+            var own = linkRows.Where(l => l.DocumentId == document.Id).OrderBy(l => l.CreatedAt).ToList();
+            var labels = withVersions ? await LabelsAsync(own, cancellationToken).ConfigureAwait(false) : null;
+            result.Add(Present(document, new DmsPresentation(names, [.. rows.Where(v => v.DocumentId == document.Id)], own, labels, statuses), withVersions, now));
+        }
+
+        return result;
     }
 
-    private DmsDocumentDto Present(DmsDocument document, Dictionary<Guid, string> names, List<DmsDocumentVersion> own, bool withVersions, DateTime now)
+    private async Task<IReadOnlyList<string>> LabelsAsync(List<DmsDocumentLink> own, CancellationToken cancellationToken)
     {
+        var labels = new List<string>(own.Count);
+        foreach (var link in own)
+        {
+            labels.Add(await targets.FindLabelAsync(link.LinkableType, link.LinkableId, cancellationToken).ConfigureAwait(false) ?? link.LinkableType);
+        }
+
+        return labels;
+    }
+
+    private DmsDocumentVersionDto MapVersion(DmsDocumentVersion version, Dictionary<Guid, string> statuses) =>
+        mapper.Map<DmsDocumentVersionDto>(version) with { CaptureMetadata = ReadCapture(version), OcrStatus = statuses.GetValueOrDefault(version.Id) };
+
+    private DmsDocumentDto Present(DmsDocument document, DmsPresentation data, bool withVersions, DateTime now)
+    {
+        var (names, own, ownLinks, labels, statuses) = data;
         var latest = own.FirstOrDefault(v => v.VersionNumber == document.CurrentVersion);
         return mapper.Map<DmsDocumentDto>(document) with
         {
@@ -80,9 +112,11 @@ public sealed class DmsDocumentPresenter(
             AccessRoles = DmsJson.ReadRoles(document.AccessRolesJson),
             Metadata = ReadMetadata(document.MetadataJson),
             IsCheckedOut = document.CheckedOutBy is not null && (document.LockExpiresAt is null || document.LockExpiresAt > now),
-            LatestVersion = latest is null ? null : mapper.Map<DmsDocumentVersionDto>(latest) with { CaptureMetadata = ReadCapture(latest) },
+            Links = [.. ownLinks.Select(l => new DmsLinkDto(l.Id.ToString("D"), l.LinkableType, l.LinkableId.ToString("D")))],
+            LinkLabels = labels,
+            LatestVersion = latest is null ? null : MapVersion(latest, statuses),
             Versions = withVersions
-                ? [.. own.OrderByDescending(v => v.VersionNumber).Select(v => mapper.Map<DmsDocumentVersionDto>(v) with { CaptureMetadata = ReadCapture(v) })]
+                ? [.. own.OrderByDescending(v => v.VersionNumber).Select(v => MapVersion(v, statuses))]
                 : null,
         };
     }

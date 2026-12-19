@@ -16,6 +16,8 @@ public static class DmsFileRules
     private static readonly byte[] Ole = [0xD0, 0xCF, 0x11, 0xE0];
     private static readonly byte[] Zip = [0x50, 0x4B];
 
+    private static readonly HashSet<string> Previewable = new(["application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text/plain"], StringComparer.Ordinal);
+
     /// <summary>Gets the extensions of the files the library accepts.</summary>
     public static IReadOnlyList<string> Library { get; } =
         ["pdf", "jpg", "jpeg", "png", "gif", "tif", "tiff", "doc", "docx", "xls", "xlsx", "csv", "txt", "xml", "zip", "eml", "msg"];
@@ -74,6 +76,11 @@ public static class DmsFileRules
             _ => null,
         };
     }
+
+    /// <summary>Tells whether a browser can show a content type inline without running anything.</summary>
+    /// <param name="contentType">The content type.</param>
+    /// <returns>True for PDF files, pictures and plain text.</returns>
+    public static bool IsPreviewable(string contentType) => Previewable.Contains(contentType);
 
     private static bool IsText(ReadOnlySpan<byte> content) => content.Length > 0 && !content.Contains((byte)0);
 }
