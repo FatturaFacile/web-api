@@ -23,9 +23,26 @@ public sealed class ExpenseMileageService(ExpenseStrategyRegistry strategies, Ex
         return QuoteCoreAsync(request, cancellationToken);
     }
 
+    /// <summary>Quotes a journey under the rules of a jurisdiction.</summary>
+    /// <param name="request">The journey.</param>
+    /// <param name="jurisdiction">The fiscal jurisdiction.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The quote.</returns>
+    public Task<ExpenseMileageQuoteDto> QuoteAsync(QuoteMileageQuery request, string jurisdiction, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(jurisdiction);
+        return QuoteInAsync(request, jurisdiction, cancellationToken);
+    }
+
     private async Task<ExpenseMileageQuoteDto> QuoteCoreAsync(QuoteMileageQuery request, CancellationToken cancellationToken)
     {
         var jurisdiction = await tenantContext.JurisdictionAsync(cancellationToken).ConfigureAwait(false);
+        return await QuoteInAsync(request, jurisdiction, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<ExpenseMileageQuoteDto> QuoteInAsync(QuoteMileageQuery request, string jurisdiction, CancellationToken cancellationToken)
+    {
         var policy = await policies.PolicyForAsync(jurisdiction, cancellationToken).ConfigureAwait(false);
         var onDate = request.ExpenseDate ?? request.OnDate ?? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var rate = await strategies.For(jurisdiction).ResolveMileageRateAsync(

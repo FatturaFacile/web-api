@@ -65,6 +65,18 @@ public sealed class ExpenseReportAccess(IRepository<ExpenseReport> reports)
         return RequireCoreAsync(id, viewer, cancellationToken);
     }
 
+    /// <summary>Finds a report the viewer may see and change (draft or rejected).</summary>
+    /// <param name="id">The identifier of the report.</param>
+    /// <param name="viewer">Who asks.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The report.</returns>
+    public async Task<ExpenseReport> RequireEditableAsync(Guid id, ExpenseViewer viewer, CancellationToken cancellationToken)
+    {
+        var report = await RequireAsync(id, viewer, cancellationToken).ConfigureAwait(false);
+        EnsureEditable(report);
+        return report;
+    }
+
     private async Task<ExpenseReport> RequireCoreAsync(Guid id, ExpenseViewer viewer, CancellationToken cancellationToken)
     {
         var report = await reports.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ExpenseErrors.ReportNotFound();

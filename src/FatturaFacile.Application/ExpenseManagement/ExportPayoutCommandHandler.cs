@@ -3,7 +3,10 @@
 // </copyright>
 
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FatturaFacile.Domain.ExpenseManagement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -16,6 +19,8 @@ namespace FatturaFacile.Application.ExpenseManagement;
 /// <param name="actors">The actors.</param>
 /// <param name="access">The report access.</param>
 /// <param name="audit">The history.</param>
+/// <param name="store">The file store.</param>
+/// <param name="tenants">The current company.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="clock">The clock.</param>
@@ -25,6 +30,8 @@ public sealed class ExportPayoutCommandHandler(
     ExpenseActors actors,
     ExpenseReportAccess access,
     ExpenseAudit audit,
+    IExpenseReceiptStore store,
+    ITenantProvider tenants,
     IUnitOfWork unitOfWork,
     AutoMapper.IMapper mapper,
     TimeProvider clock)
@@ -77,6 +84,7 @@ public sealed class ExportPayoutCommandHandler(
             Currency = report.Currency,
             ExecutionDate = request.ExecutionDate ?? DateOnly.FromDateTime(now),
             FileName = $"{report.ReportNumber}-{channel}.json",
+            Disk = "local",
             PayloadJson = JsonSerializer.Serialize(new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["report_number"] = report.ReportNumber,
@@ -86,6 +94,8 @@ public sealed class ExportPayoutCommandHandler(
                 ["currency"] = report.Currency,
             }),
         };
+        payout.Path = $"{tenants.TenantId ?? Guid.Empty:N}/expense-management/payouts/{payout.Id:N}.json";
+        await store.SaveAsync(payout.Path, Encoding.UTF8.GetBytes(payout.PayloadJson), cancellationToken).ConfigureAwait(false);
         await payouts.AddAsync(payout, cancellationToken).ConfigureAwait(false);
         var payload = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
@@ -93,7 +103,16 @@ public sealed class ExportPayoutCommandHandler(
             ["amount"] = ExpenseMoney.Text(amount),
         };
         await audit.WriteAsync(report, new ExpenseAuditEntry("payout_exported", viewer.UserId, Payload: payload), cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            await store.DeleteAsync(payout.Path).ConfigureAwait(false);
+            throw;
+        }
+
         return mapper.Map<ExpenseClaimPayoutDto>(payout);
     }
 }

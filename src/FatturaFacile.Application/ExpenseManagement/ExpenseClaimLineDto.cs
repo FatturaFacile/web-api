@@ -90,4 +90,7 @@ public sealed record ExpenseClaimLineDto
 
     /// <summary>Gets a value indicating whether a receipt is attached.</summary>
     public bool HasReceipt { get; init; }
+
+    /// <summary>Gets the journey when the line is a mileage claim.</summary>
+    public ExpenseClaimMileageDto? Mileage { get; init; }
 }

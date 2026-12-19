@@ -19,7 +19,10 @@ public sealed class ExpenseMappingProfile : Profile
         _ = CreateMap<ExpenseLine, ExpenseClaimLineDto>()
             .ForMember(d => d.Category, o => o.Ignore())
             .ForMember(d => d.PolicyViolations, o => o.MapFrom(s => ExpenseViolations.Parse(s.PolicyViolationsJson)))
+            .ForMember(d => d.Mileage, o => o.Ignore())
             .ForMember(d => d.HasReceipt, o => o.MapFrom(s => s.ReceiptId != null));
+        _ = CreateMap<ExpenseMileageClaim, ExpenseClaimMileageDto>()
+            .ForMember(d => d.WaypointAddresses, o => o.MapFrom(s => ExpenseJson.Addresses(s.WaypointAddressesJson)));
         _ = CreateMap<ExpensePerDiem, ExpenseClaimPerDiemDto>()
             .ForMember(d => d.Warnings, o => o.MapFrom(s => ExpenseJson.Warnings(s.WarningsJson)));
         _ = CreateMap<ExpenseAuditLog, ExpenseClaimAuditDto>()

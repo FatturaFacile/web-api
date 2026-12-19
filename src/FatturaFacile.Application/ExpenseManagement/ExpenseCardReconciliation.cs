@@ -73,6 +73,16 @@ public sealed class ExpenseCardReconciliation(
         return MarkCoreAsync(transaction, status, cancellationToken);
     }
 
+    /// <summary>Recomputes the matched amount and the status of a card transaction from the lines that still point to it.</summary>
+    /// <param name="transaction">The transaction.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The transaction with its new matched amount and status.</returns>
+    public Task<ExpenseCardTransaction> SyncAsync(ExpenseCardTransaction transaction, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+        return RefreshAsync(transaction, cancellationToken);
+    }
+
     private static decimal AmountOf(IEnumerable<ExpenseLine> matched) => matched.Sum(l => l.AmountInBaseCurrency);
 
     private static void AssertEditable(ExpenseReport report)
