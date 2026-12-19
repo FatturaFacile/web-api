@@ -3067,7 +3067,7 @@ Not ported:
     returned), budget lines, actual volumes, rules and overrides, import rows (`project_number`), asset transfers, assignments and allocations, purchase
     requisitions (header and lines), purchase orders (header, lines and call-offs), analytical centers, derivation rules and entry lines, and journal
     lines. An unknown project (or one of another company) is refused with a 422. Asset maintenance and the recurring journal templates carry no project in
-    Laravel, so nothing was wired there.
+    the previous implementation, so nothing was wired there.
   - The offline desktop portfolio (`Domain.Entities.Project`) is separate from these tables and unchanged.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the `prj_` tables.
