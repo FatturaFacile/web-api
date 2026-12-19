@@ -12,6 +12,9 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <summary>Handles <see cref="DeleteDocumentCommand"/>.</summary>
 /// <param name="documents">The documents.</param>
 /// <param name="versions">The versions.</param>
+/// <param name="links">The links.</param>
+/// <param name="ocrJobs">The OCR jobs.</param>
+/// <param name="extractions">The extractions.</param>
 /// <param name="access">The access rules.</param>
 /// <param name="finder">The document finder.</param>
 /// <param name="audit">The audit writer.</param>
@@ -20,6 +23,9 @@ namespace FatturaFacile.Application.DocumentManagement;
 public sealed class DeleteDocumentCommandHandler(
     IRepository<DmsDocument> documents,
     IRepository<DmsDocumentVersion> versions,
+    IRepository<DmsDocumentLink> links,
+    IRepository<DmsOcrJob> ocrJobs,
+    IRepository<DmsExtraction> extractions,
     DmsAccess access,
     DmsDocumentFinder finder,
     DmsAudit audit,
@@ -57,6 +63,21 @@ public sealed class DeleteDocumentCommandHandler(
         foreach (var version in await versions.ListAsync(v => v.DocumentId == document.Id, cancellationToken).ConfigureAwait(false))
         {
             versions.Remove(version);
+        }
+
+        foreach (var link in await links.ListAsync(l => l.DocumentId == document.Id, cancellationToken).ConfigureAwait(false))
+        {
+            links.Remove(link);
+        }
+
+        foreach (var job in await ocrJobs.ListAsync(j => j.DocumentId == document.Id, cancellationToken).ConfigureAwait(false))
+        {
+            ocrJobs.Remove(job);
+        }
+
+        foreach (var extraction in await extractions.ListAsync(e => e.DocumentId == document.Id, cancellationToken).ConfigureAwait(false))
+        {
+            extractions.Remove(extraction);
         }
 
         documents.Remove(document);

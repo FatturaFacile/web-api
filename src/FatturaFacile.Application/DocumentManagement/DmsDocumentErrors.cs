@@ -84,4 +84,44 @@ public static class DmsDocumentErrors
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException RetentionActive() =>
         new("dms_retention_active", "id", "The retention period of this document has not ended.");
+
+    /// <summary>The document has no file yet.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException NoFile() =>
+        new("dms_no_file", "id", "The document has no file.");
+
+    /// <summary>The type of the record to link is not one the document manager knows.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LinkTypeInvalid() =>
+        new("dms_link_type_invalid", "linkable_type", "The selected linkable type is invalid.");
+
+    /// <summary>The record to link does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LinkTargetNotFound() =>
+        new("dms_link_target_not_found", "linkable_id", "The record to link does not exist.");
+
+    /// <summary>The type of the file cannot be shown in the browser.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PreviewUnavailable() =>
+        new("dms_preview_unavailable", "version_id", "This type of file cannot be previewed; download it instead.");
+
+    /// <summary>The version does not exist on the document.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException VersionNotFound() =>
+        new("dms_version_not_found", "Version not found.", parameters: null);
+
+    /// <summary>The link does not exist on the document.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LinkNotFound() =>
+        new("dms_link_not_found", "Link not found.", parameters: null);
+
+    /// <summary>The text of the document was never read.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException OcrNotFound() =>
+        new("dms_ocr_not_found", "The document has no OCR job yet.", parameters: null);
+
+    /// <summary>The version has no file in the vault.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException FileNotFound() =>
+        new("dms_file_not_found", "The file of this version is not in the vault.", parameters: null);
 }

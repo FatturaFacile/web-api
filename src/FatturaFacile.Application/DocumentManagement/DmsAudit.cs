@@ -44,6 +44,33 @@ public sealed class DmsAudit(IAuditLedger ledger)
     /// <summary>An approval was requested.</summary>
     public const string ApprovalRequested = "DMS_APPROVAL_REQUESTED";
 
+    /// <summary>A version was added.</summary>
+    public const string VersionAdded = "DMS_VERSION_ADDED";
+
+    /// <summary>The file of a version was downloaded.</summary>
+    public const string VersionDownloaded = "DMS_VERSION_DOWNLOADED";
+
+    /// <summary>The file of a version was shown in the browser.</summary>
+    public const string VersionPreviewed = "DMS_VERSION_PREVIEWED";
+
+    /// <summary>A legal hold was placed.</summary>
+    public const string LegalHoldPlaced = "DMS_LEGAL_HOLD_PLACED";
+
+    /// <summary>A legal hold was released.</summary>
+    public const string LegalHoldReleased = "DMS_LEGAL_HOLD_RELEASED";
+
+    /// <summary>A document was linked to a record.</summary>
+    public const string Linked = "DMS_DOCUMENT_LINKED";
+
+    /// <summary>A link was removed.</summary>
+    public const string Unlinked = "DMS_DOCUMENT_UNLINKED";
+
+    /// <summary>The text of a document was read.</summary>
+    public const string OcrRun = "DMS_OCR_RUN";
+
+    /// <summary>Fields were proposed for a document.</summary>
+    public const string ExtractionProposed = "DMS_EXTRACTION_PROPOSED";
+
     /// <summary>Records an event of a document.</summary>
     /// <param name="action">The action.</param>
     /// <param name="document">The document.</param>

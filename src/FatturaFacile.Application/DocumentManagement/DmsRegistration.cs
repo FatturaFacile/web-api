@@ -26,6 +26,17 @@ public static class DmsRegistration
         _ = services.AddScoped<DmsDocumentPresenter>();
         _ = services.AddScoped<DmsDocumentWriter>();
         _ = services.AddScoped<DmsAttachmentImporter>();
+        _ = services.AddScoped<DmsFileReader>();
+        _ = services.AddScoped<DmsVersionFinder>();
+        _ = services.AddScoped<DmsOcrRunner>();
+        _ = services.AddScoped<DmsLinkTargets>();
+        _ = services.AddScoped<DmsLinkWriter>();
+        _ = services.AddScoped<IDmsLinkTarget, DmsDocumentLinkTarget>();
+        _ = services.AddScoped<IDmsLinkTarget, DmsContactLinkTarget>();
+        _ = services.AddScoped<IDmsLinkTarget, DmsInvoiceLinkTarget>();
+        _ = services.AddScoped<IDmsLinkTarget, DmsRfqLinkTarget>();
+        _ = services.AddSingleton<IDmsOcrEngine, DmsPlainTextOcrEngine>();
+        _ = services.AddSingleton<IDmsExtractionDriver, DmsRuleExtractionDriver>();
         return services;
     }
 }

@@ -152,6 +152,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedPurchasesWorldAsync("DmsDocCapture");
         var folder = await factory.SeedFolderAsync(world.Tenant, "Scans");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var annex = await factory.SeedDocumentAsync(world.Tenant, "Annex");
         using var form = DmsDocumentTestSupport.Form(
             "page.png",
             DmsDocumentTestSupport.Png("capture-one"),
@@ -174,8 +175,8 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
             ("capture[corners][3][x]", "0"),
             ("capture[corners][3][y]", "150"),
             ("tag_ids[]", Guid.NewGuid().ToString()),
-            ("linkable_type", "invoice"),
-            ("linkable_id", Guid.NewGuid().ToString()));
+            ("linkable_type", "document"),
+            ("linkable_id", annex.ToString()));
 
         using var response = await owner.PostAsync(new Uri(Route + "/capture", UriKind.Relative), form);
         var data = (await response.ReadJsonAsync()).GetProperty("data");
