@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.LeaveManagement;
 
 namespace FatturaFacile.Application.LeaveManagement;
@@ -35,6 +36,40 @@ public static class LmViews
                     ApproverUserId = x.ApproverUserId,
                 }),
             ],
+        };
+    }
+
+    /// <summary>Builds the view of an accrual ledger.</summary>
+    /// <param name="source">The ledger.</param>
+    /// <param name="employee">The employee of the ledger, or null when unknown.</param>
+    /// <returns>The view.</returns>
+    public static LmLedgerDto Ledger(LmAccrualLedger source, Employee? employee)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return new LmLedgerDto
+        {
+            Id = source.Id,
+            EmployeeId = source.EmployeeId,
+            EmployeeName = employee?.FullName,
+            EmployeeNumber = employee?.EmployeeNumber,
+            PolicyId = source.PolicyId,
+            FiscalYear = source.FiscalYear,
+            Country = source.Country,
+            LeaveType = source.LeaveType,
+            UnitMode = source.UnitMode,
+            PriorYearCarryOver = source.PriorYearCarryOver,
+            AccruedYtd = source.AccruedYtd,
+            CurtailmentReductionYtd = source.CurtailmentReductionYtd,
+            TakenYtd = source.TakenYtd,
+            PlannedApprovedFuture = source.PlannedApprovedFuture,
+            PendingApprovalAmount = source.PendingApprovalAmount,
+            ProjectedYearEndBalance = source.ProjectedYearEndBalance,
+            AnnualEntitlementTarget = source.AnnualEntitlementTarget,
+            ExpirationDeadlineDate = source.ExpirationDeadlineDate is { } deadline ? LmDates.Text(deadline) : null,
+            ExpiringCarryOverAmount = source.ExpiringCarryOverAmount,
+            DeadlineAlertLevel = source.DeadlineAlertLevel,
+            LastAccruedPeriod = source.LastAccruedPeriod,
+            AccrualJournal = LmLedgerJson.Journal(source.AccrualJournalJson),
         };
     }
 

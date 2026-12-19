@@ -53,6 +53,102 @@ public static class LeaveManagementPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="SaveHolidayCalendarCommand"/>.</summary>
+    /// <param name="id">The calendar to replace, or null to create one.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveHolidayCalendarCommand> HolidayCalendarAsync(Guid? id, JsonElement body, IValidator<SaveHolidayCalendarCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var holidays = reader.ReadArray(body, "holidays").Value;
+        var command = new SaveHolidayCalendarCommand
+        {
+            Id = id,
+            Code = reader.ReadString(body, "code").Value,
+            Name = reader.ReadString(body, "name").Value,
+            Country = reader.ReadString(body, "country").Value,
+            CantonOrProvinceCode = reader.ReadString(body, "canton_or_province_code").Value,
+            MunicipalityName = reader.ReadString(body, "municipality_name").Value,
+            MunicipalityPatronSaintDate = reader.ReadString(body, "municipality_patron_saint_date").Value,
+            MunicipalityPatronSaintName = reader.ReadString(body, "municipality_patron_saint_name").Value,
+            Year = reader.ReadInt(body, "year").Value,
+            SundayHolidayRule = reader.ReadString(body, "sunday_holiday_rule").Value,
+            HolidaysJson = holidays is null ? null : JsonSerializer.Serialize(holidays),
+            WorkingDays = reader.ReadStringList(body, "working_days").Value,
+            IsActive = reader.ReadBoolean(body, "is_active").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SavePolicyCommand"/>.</summary>
+    /// <param name="id">The policy to replace, or null to create one.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SavePolicyCommand> PolicyAsync(Guid? id, JsonElement body, IValidator<SavePolicyCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var metadata = reader.ReadObject(body, "metadata").Value;
+        var command = new SavePolicyCommand
+        {
+            Id = id,
+            Code = reader.ReadString(body, "code").Value,
+            Name = reader.ReadString(body, "name").Value,
+            Country = reader.ReadString(body, "country").Value,
+            LeaveType = reader.ReadString(body, "leave_type").Value,
+            CcnlOrContractRef = reader.ReadString(body, "ccnl_or_contract_ref").Value,
+            UnitMode = reader.ReadString(body, "unit_mode").Value,
+            AnnualEntitlement = reader.ReadDecimal(body, "annual_entitlement").Value,
+            AnnualEntitlementUnder20 = reader.ReadDecimal(body, "annual_entitlement_under_20").Value,
+            AnnualEntitlementOver50 = reader.ReadDecimal(body, "annual_entitlement_over_50").Value,
+            HoursPerWorkday = reader.ReadDecimal(body, "hours_per_workday").Value,
+            AccrualFrequency = reader.ReadString(body, "accrual_frequency").Value,
+            ProrateByFte = reader.ReadBoolean(body, "prorate_by_fte").Value,
+            ProrateHireTermination = reader.ReadBoolean(body, "prorate_hire_termination").Value,
+            MinDaysWorkedInMonthForAccrual = reader.ReadInt(body, "min_days_worked_in_month_for_accrual").Value,
+            MaxCarryOver = reader.ReadDecimal(body, "max_carry_over").Value,
+            ExpirationMonths = reader.ReadInt(body, "expiration_months").Value,
+            Inps18MonthAlertEnabled = reader.ReadBoolean(body, "inps_18_month_alert_enabled").Value,
+            RequiresApproval = reader.ReadBoolean(body, "requires_approval").Value,
+            RequiresMedicalCertificate = reader.ReadBoolean(body, "requires_medical_certificate").Value,
+            RequiresInpsPuc = reader.ReadBoolean(body, "requires_inps_puc").Value,
+            WaitingPeriodDays = reader.ReadInt(body, "waiting_period_days").Value,
+            EmployerIndemnityPercent = reader.ReadDecimal(body, "employer_indemnity_percent").Value,
+            InsurerIndemnityPercent = reader.ReadDecimal(body, "insurer_indemnity_percent").Value,
+            InsurerIndemnityPercentTier2 = reader.ReadDecimal(body, "insurer_indemnity_percent_tier2").Value,
+            ComportoMaxDays = reader.ReadInt(body, "comporto_max_days").Value,
+            ComportoWindowMonths = reader.ReadInt(body, "comporto_window_months").Value,
+            ChCurtailmentGraceMonths = reader.ReadInt(body, "ch_curtailment_grace_months").Value,
+            ChCurtailmentEnabled = reader.ReadBoolean(body, "ch_curtailment_enabled").Value,
+            Legge104MonthlyDaysLimit = reader.ReadDecimal(body, "legge_104_monthly_days_limit").Value,
+            IsPaid = reader.ReadBoolean(body, "is_paid").Value,
+            IsActive = reader.ReadBoolean(body, "is_active").Value,
+            MetadataJson = metadata is null ? null : JsonSerializer.Serialize(metadata),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="CalculateMonthlyAccrualsCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CalculateMonthlyAccrualsCommand> MonthlyAccrualsAsync(JsonElement body, IValidator<CalculateMonthlyAccrualsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CalculateMonthlyAccrualsCommand
+        {
+            FiscalYear = reader.ReadInt(body, "fiscal_year").Value,
+            Month = reader.ReadInt(body, "month").Value,
+            EmployeeId = reader.ReadGuid(body, "employee_id").Value,
+            Country = reader.ReadString(body, "country").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static LmChainStepInput Step(JsonFieldReader reader, JsonElement item, int index)
     {
         var path = string.Create(CultureInfo.InvariantCulture, $"steps.{index}");

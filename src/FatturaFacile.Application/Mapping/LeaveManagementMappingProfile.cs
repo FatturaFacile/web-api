@@ -17,6 +17,7 @@ public sealed class LeaveManagementMappingProfile : Profile
         _ = CreateMap<LmApprovalDelegation, LmDelegationDto>()
             .ForMember(d => d.IsActive, o => o.Ignore());
         _ = CreateMap<LmRequestApprovalStep, LmApprovalStepDto>();
+        _ = CreateMap<LmEntitlementPolicy, LmPolicyDto>();
         _ = CreateMap<LmHolidayCalendar, LmHolidayCalendarDto>()
             .ForMember(d => d.Holidays, o => o.MapFrom(s => LmHolidayJson.Holidays(s.HolidaysJson)))
             .ForMember(d => d.WorkingDays, o => o.MapFrom(s => LmHolidayJson.WorkingDays(s.WorkingDaysJson)));

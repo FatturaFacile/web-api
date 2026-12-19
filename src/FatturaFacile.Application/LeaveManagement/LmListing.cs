@@ -35,4 +35,23 @@ public static class LmListing
         .Add("canton_or_province_code", x => x.CantonOrProvinceCode)
         .Add("year", x => x.Year)
         .Add("is_active", x => x.IsActive);
+
+    /// <summary>Gets the entitlement policy columns.</summary>
+    public static GridColumnMap<LmEntitlementPolicy> Policies { get; } = new GridColumnMap<LmEntitlementPolicy>()
+        .Add("id", x => x.Id)
+        .Add("code", x => x.Code)
+        .Add("name", x => x.Name)
+        .Add("country", x => x.Country)
+        .Add("leave_type", x => x.LeaveType)
+        .Add("accrual_frequency", x => x.AccrualFrequency)
+        .Add("is_active", x => x.IsActive);
+
+    /// <summary>Gets the accrual ledger columns.</summary>
+    public static GridColumnMap<LmAccrualLedger> Ledgers { get; } = new GridColumnMap<LmAccrualLedger>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("fiscal_year", x => x.FiscalYear)
+        .Add("country", x => x.Country)
+        .Add("leave_type", x => x.LeaveType)
+        .Add("deadline_alert_level", x => x.DeadlineAlertLevel);
 }
