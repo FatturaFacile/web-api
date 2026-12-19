@@ -75,4 +75,56 @@ public static class PayrollErrors
         "payroll_frontier_exchange_rate_missing",
         "exchange_rate",
         "The exchange rate is missing: send it with the request or set the average rate of the year in the legal parameters.");
+
+    /// <summary>The payroll run is not found.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException RunNotFound() => new("payroll_run_not_found", "Payroll run not found.", parameters: null);
+
+    /// <summary>The run can no longer be calculated because it was approved or closed.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException RunLocked() => new("payroll_run_locked", "The payroll run is approved or closed and cannot be recalculated.");
+
+    /// <summary>The run cannot be approved because it is not calculated.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException RunNotCalculated() => new("payroll_run_not_calculated", "Only a calculated payroll run can be approved.");
+
+    /// <summary>The run cannot be closed because it is not approved.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException RunNotApproved() => new("payroll_run_not_approved", "Only an approved payroll run can be closed.");
+
+    /// <summary>The run cannot be used because it is not closed.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException RunNotFinal() => new("payroll_run_not_final", "The payroll run must be closed first.");
+
+    /// <summary>The run cannot be reopened because it is neither approved nor closed.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException RunNotReopenable() => new("payroll_run_not_reopenable", "Only an approved or closed payroll run can be reopened.");
+
+    /// <summary>No employee is employed in the month.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NoEmployeesInMonth() => new("payroll_run_no_employees", "month", "No employee is employed in the month.");
+
+    /// <summary>The employee is not employed in the month.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException EmployeeNotEmployed() => new("payroll_employee_not_employed", "employee_id", "The employee is not employed in the month.");
+
+    /// <summary>The bank account of an allocation is unknown.</summary>
+    /// <param name="index">The position of the allocation.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AllocationBankAccountInvalid(int index) => new(
+        "payroll_allocation_bank_account_invalid",
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"allocations.{index}.bank_account_id"),
+        "The selected bank account is invalid.");
+
+    /// <summary>An employee of an allocation is unknown.</summary>
+    /// <param name="index">The position of the allocation.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException AllocationEmployeeInvalid(int index) => new(
+        "payroll_allocation_employee_invalid",
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"allocations.{index}.employee_ids"),
+        "The selected employee is invalid.");
+
+    /// <summary>No payslip of the run can be paid by the allocations.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException NothingToPay() => new("payroll_nothing_to_pay", "allocations", "No payslip with an amount to pay and an IBAN matches the allocations.");
 }

@@ -22,6 +22,17 @@ public sealed class PayrollRunRecordConfiguration : IEntityTypeConfiguration<Pay
         _ = builder.Property(e => e.Month);
         _ = builder.Property(e => e.Status).HasMaxLength(20);
         _ = builder.Property(e => e.Currency).HasMaxLength(3);
+        _ = builder.Property(e => e.Country).HasMaxLength(2);
+        _ = builder.Property(e => e.PaymentDate);
+        _ = builder.Property(e => e.CalculatedAt);
+        _ = builder.Property(e => e.ApprovedAt);
+        _ = builder.Property(e => e.ApprovedBy);
+        _ = builder.Property(e => e.FinalizedAt);
+        _ = builder.Property(e => e.FinalizedBy);
+        _ = builder.Property(e => e.ReopenedAt);
+        _ = builder.Property(e => e.ReopenedBy);
+        _ = builder.Property(e => e.ReopenReason).HasMaxLength(1000);
+        _ = builder.Property(e => e.ReopenCount);
         _ = builder.HasIndex(e => new { e.TenantId, e.Year, e.Month });
     }
 }

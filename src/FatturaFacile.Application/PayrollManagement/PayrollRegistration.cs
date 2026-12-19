@@ -40,6 +40,10 @@ public static class PayrollRegistration
         _ = services.AddScoped<PayrollPayslipPresenter>();
         _ = services.AddScoped<PayslipLabels>();
         _ = services.AddScoped<PayslipDocuments>();
+        _ = services.AddScoped<PayrollRuns>();
+        _ = services.AddScoped<PayrollMonthBases>();
+        _ = services.AddScoped<PayrollRunPresenter>();
+        _ = services.AddScoped<PayrollSimulations>();
         return services;
     }
 }

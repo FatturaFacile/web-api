@@ -24,6 +24,8 @@ public sealed class PayslipLabels(ITranslator translator)
         ["payout"] = "Payout",
         ["employer"] = "Employer contributions",
         ["currency"] = "Currency",
+        ["col_employee"] = "Employee",
+        ["labour_book"] = "Labour book",
     };
 
     /// <summary>Gets a label in the language of the request.</summary>
