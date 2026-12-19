@@ -10,6 +10,7 @@ using FatturaFacile.Application.HumanResources.Deliveries;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Dossier;
 using FatturaFacile.Application.HumanResources.Employees;
+using FatturaFacile.Application.HumanResources.Goals;
 using FatturaFacile.Application.HumanResources.Leave;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
@@ -90,6 +91,10 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<ShiftPlanner>();
         _ = services.AddScoped<ShiftRuleChecker>();
         _ = services.AddScoped<ShiftCalendar>();
+        _ = services.AddScoped<GoalReferences>();
+        _ = services.AddScoped<GoalCycleGuard>();
+        _ = services.AddScoped<GoalHierarchy>();
+        _ = services.AddScoped<GoalProgressBook>();
         return services;
     }
 }
