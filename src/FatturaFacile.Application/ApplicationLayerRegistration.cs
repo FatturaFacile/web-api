@@ -299,6 +299,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<LeaveManagementMappingProfile>();
             cfg.AddProfile<TravelMappingProfile>();
             cfg.AddProfile<DmsMappingProfile>();
+            cfg.AddProfile<DmsDocumentMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();

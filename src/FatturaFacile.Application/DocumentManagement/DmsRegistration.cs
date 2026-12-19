@@ -19,6 +19,13 @@ public static class DmsRegistration
         _ = services.AddScoped<DmsApprovalFinder>();
         _ = services.AddScoped<DmsApprovalPresenter>();
         _ = services.AddScoped<DmsTemplateWriter>();
+        _ = services.AddScoped<DmsAudit>();
+        _ = services.AddScoped<DmsQuota>();
+        _ = services.AddScoped<DmsLibrary>();
+        _ = services.AddScoped<DmsDocumentFinder>();
+        _ = services.AddScoped<DmsDocumentPresenter>();
+        _ = services.AddScoped<DmsDocumentWriter>();
+        _ = services.AddScoped<DmsAttachmentImporter>();
         return services;
     }
 }
