@@ -79,7 +79,7 @@ public sealed class CreateTripCommandHandler(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var names = await presenter.NamesAsync([employee], cancellationToken).ConfigureAwait(false);
-        return presenter.Present(trip, names, detail: false);
+        return presenter.Present(trip, names);
     }
 
     private async Task<string> TenantJurisdictionAsync(CancellationToken cancellationToken)

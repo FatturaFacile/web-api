@@ -9,10 +9,11 @@ using MediatR;
 namespace FatturaFacile.Application.Travel;
 
 /// <summary>Handles <see cref="GetTripQuery"/>.</summary>
-/// <param name="trips">The trips.</param>
-/// <param name="actors">The actors.</param>
+/// <param name="legs">The legs.</param>
+/// <param name="claims">The mileage claims.</param>
+/// <param name="access">The trip access.</param>
 /// <param name="presenter">The presenter.</param>
-public sealed class GetTripQueryHandler(IRepository<TravelTrip> trips, TravelActors actors, TravelTripPresenter presenter)
+public sealed class GetTripQueryHandler(IRepository<TravelLeg> legs, IRepository<TravelMileageClaim> claims, TravelTripAccess access, TravelTripPresenter presenter)
     : IRequestHandler<GetTripQuery, TravelTripDto>
 {
     /// <inheritdoc/>
@@ -24,14 +25,10 @@ public sealed class GetTripQueryHandler(IRepository<TravelTrip> trips, TravelAct
 
     private async Task<TravelTripDto> HandleCoreAsync(GetTripQuery request, CancellationToken cancellationToken)
     {
-        await actors.EnsureMemberAsync(cancellationToken).ConfigureAwait(false);
-        var trip = await trips.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw TravelErrors.TripNotFound();
-        if (trip.UserId != actors.RequireUserId() && !await actors.IsManagerAsync(cancellationToken).ConfigureAwait(false))
-        {
-            throw TravelErrors.Forbidden();
-        }
-
+        var trip = await access.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var names = await presenter.NamesAsync([trip.UserId], cancellationToken).ConfigureAwait(false);
-        return presenter.Present(trip, names, detail: true);
+        var tripLegs = await legs.ListAsync(l => l.TripId == trip.Id, cancellationToken).ConfigureAwait(false);
+        var tripClaims = await claims.ListAsync(c => c.TripId == trip.Id, cancellationToken).ConfigureAwait(false);
+        return presenter.PresentDetail(trip, names, tripLegs, tripClaims);
     }
 }

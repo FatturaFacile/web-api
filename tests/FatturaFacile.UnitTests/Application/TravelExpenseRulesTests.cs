@@ -45,8 +45,8 @@ public sealed class TravelExpenseRulesTests
         var presenter = new TravelTripPresenter(configuration.CreateMapper(), new KnownUserDirectory());
         var trip = new TravelTrip { UserId = Guid.NewGuid() };
 
-        var unknown = presenter.Present(trip, new Dictionary<Guid, string>(), detail: false);
-        var known = presenter.Present(trip, new Dictionary<Guid, string> { [trip.UserId] = "Ada" }, detail: true);
+        var unknown = presenter.Present(trip, new Dictionary<Guid, string>());
+        var known = presenter.PresentDetail(trip, new Dictionary<Guid, string> { [trip.UserId] = "Ada" }, [], []);
 
         Assert.Null(unknown.Employee);
         Assert.Null(unknown.Legs);

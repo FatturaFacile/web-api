@@ -23,20 +23,36 @@ public sealed class TravelTripPresenter(IMapper mapper, IUserDirectory users)
         return NamesCoreAsync(userIds, cancellationToken);
     }
 
-    /// <summary>Builds the representation of a trip.</summary>
+    /// <summary>Builds the representation of a trip, without the itinerary, the per-diem days and the mileage claims.</summary>
     /// <param name="trip">The trip.</param>
     /// <param name="names">The names of the employees.</param>
-    /// <param name="detail">True to add the itinerary, the per-diem days and the mileage claims.</param>
     /// <returns>The view of the trip.</returns>
-    public TravelTripDto Present(TravelTrip trip, IReadOnlyDictionary<Guid, string> names, bool detail)
+    public TravelTripDto Present(TravelTrip trip, IReadOnlyDictionary<Guid, string> names)
     {
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(names);
-        var dto = mapper.Map<TravelTripDto>(trip) with
+        return mapper.Map<TravelTripDto>(trip) with
         {
             Employee = names.TryGetValue(trip.UserId, out var name) ? new TravelEmployeeDto(trip.UserId, name) : null,
         };
-        return detail ? dto with { Legs = [], PerDiemDays = [], MileageClaims = [] } : dto;
+    }
+
+    /// <summary>Builds the representation of a single trip with its itinerary, per-diem days and mileage claims.</summary>
+    /// <param name="trip">The trip.</param>
+    /// <param name="names">The names of the employees.</param>
+    /// <param name="legs">The legs of the trip.</param>
+    /// <param name="claims">The mileage claims of the trip.</param>
+    /// <returns>The view of the trip.</returns>
+    public TravelTripDto PresentDetail(TravelTrip trip, IReadOnlyDictionary<Guid, string> names, IEnumerable<TravelLeg> legs, IEnumerable<TravelMileageClaim> claims)
+    {
+        ArgumentNullException.ThrowIfNull(legs);
+        ArgumentNullException.ThrowIfNull(claims);
+        return Present(trip, names) with
+        {
+            Legs = [.. legs.OrderBy(l => l.Sequence).ThenBy(l => l.Id).Select(mapper.Map<TravelLegDto>)],
+            PerDiemDays = [],
+            MileageClaims = [.. claims.OrderBy(c => c.TravelDate).ThenBy(c => c.Id).Select(mapper.Map<TravelMileageClaimDto>)],
+        };
     }
 
     private async Task<IReadOnlyDictionary<Guid, string>> NamesCoreAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)

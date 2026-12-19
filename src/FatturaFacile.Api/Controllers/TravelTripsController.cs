@@ -91,6 +91,42 @@ public sealed class TravelTripsController(ISender mediator, ResourceMessages mes
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Replaces the request of a draft trip; the employee of the trip never changes.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("{id:guid}", Name = "travel.trips.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<TravelTripDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Update(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<UpdateTripCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await TravelPayload.TripUpdateAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("travel.message.trip_updated", "Trip updated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Deletes a draft trip.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>No content.</returns>
+    [HttpDelete("{id:guid}", Name = "travel.trips.destroy")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Destroy(Guid id, CancellationToken cancellationToken)
+    {
+        _ = await mediator.Send(new DeleteTripCommand(id), cancellationToken).ConfigureAwait(false);
+        return NoContent();
+    }
+
     private static DateOnly? Day(string raw) =>
         DateOnly.TryParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
 
