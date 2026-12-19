@@ -206,6 +206,44 @@ public sealed class SignatureEnvelopesController(ISender mediator, ResourceMessa
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Voids an envelope that has not been completed: the signing links stop working and the recipients who were asked are told.</summary>
+    /// <param name="id">The envelope.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("envelopes/{id:guid}/void", Name = "signatures.envelopes.void")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SignatureEnvelopeDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> VoidEnvelope(Guid id, [FromServices] IValidator<VoidSignatureEnvelopeCommand> validator, CancellationToken cancellationToken)
+    {
+        var body = await SignatureRequestBody.ReadAsync(Request, cancellationToken).ConfigureAwait(false);
+        var command = await SignatureConfigPayload.VoidAsync(id, body.Fields, Ip(), UserAgent(), validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("signatures.message.voided", "The envelope has been voided.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Renders a business document the way it would be sent for signature, so that it can be read first. The sender needs the right to send.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("preview", Name = "signatures.preview")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Preview(CancellationToken cancellationToken)
+    {
+        var query = new QueryReader(Request.Query);
+        var request = new PreviewSignableDocumentQuery(query.ReadText("signable_type"), query.ReadGuid("signable_id"), query.ReadText("locale"));
+        var file = await mediator.Send(request, cancellationToken).ConfigureAwait(false);
+        return SignatureDownload.Inline(this, file);
+    }
+
     private string? Ip() => HttpContext.Connection.RemoteIpAddress?.ToString();
 
     private string? UserAgent() => Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null;

@@ -30,6 +30,10 @@ public static class SignatureRegistration
         _ = services.AddScoped<SignatureVerifier>();
         _ = services.AddScoped<SignatureCertificateWriter>();
         _ = services.AddScoped<SignatureBiometricVault>();
+        _ = services.AddScoped<SignatureCredentialVault>();
+        _ = services.AddScoped<SignatureProviderPresenter>();
+        _ = services.AddScoped<SignaturePolicyResolver>();
+        _ = services.AddScoped<SignatureProviderResolver>();
         return services;
     }
 }

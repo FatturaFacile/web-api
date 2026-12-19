@@ -31,6 +31,16 @@ public static class SignatureJson
     /// <returns>The JSON.</returns>
     public static string Write(IReadOnlyDictionary<string, string> values) => JsonSerializer.Serialize(values, Options);
 
+    /// <summary>Writes the settings of a provider configuration.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <returns>The JSON.</returns>
+    public static string Write(SignatureProviderSettingsDto settings) => JsonSerializer.Serialize(settings, Options);
+
+    /// <summary>Reads the settings of a provider configuration.</summary>
+    /// <param name="json">The JSON, or <see langword="null"/>.</param>
+    /// <returns>The settings, or <see langword="null"/> when there are none.</returns>
+    public static SignatureProviderSettingsDto? ReadSettings(string? json) => Read<SignatureProviderSettingsDto>(json);
+
     /// <summary>Reads the metadata of an envelope.</summary>
     /// <param name="json">The JSON, or <see langword="null"/>.</param>
     /// <returns>The metadata, empty when there is none or it cannot be read.</returns>

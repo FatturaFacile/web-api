@@ -11,6 +11,9 @@ namespace FatturaFacile.Api.ElectronicSignature;
 /// <param name="File">The uploaded file named "file", if any.</param>
 public sealed record SignatureRequestBody(JsonElement Fields, IFormFile? File)
 {
+    /// <summary>Gets the uploaded file named "certificate" (a PKCS#12 certificate of a provider configuration), if any.</summary>
+    public IFormFile? Certificate { get; init; }
+
     /// <summary>Reads the body of a request.</summary>
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -26,7 +29,7 @@ public sealed record SignatureRequestBody(JsonElement Fields, IFormFile? File)
         if (request.HasFormContentType)
         {
             var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
-            return new SignatureRequestBody(SignatureFormJson.Build(form), form.Files.GetFile("file"));
+            return new SignatureRequestBody(SignatureFormJson.Build(form), form.Files.GetFile("file")) { Certificate = form.Files.GetFile("certificate") };
         }
 
         try
