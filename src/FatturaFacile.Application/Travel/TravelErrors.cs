@@ -226,4 +226,61 @@ public static class TravelErrors
         "travel_expense_already_linked",
         "expense_id",
         "The expense is already linked to a trip.");
+
+    /// <summary>A trip that is not a draft is submitted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException SubmitOnlyDraft() => new(
+        "travel_trip_submit_only_draft",
+        "status",
+        "Only a draft trip can be submitted.");
+
+    /// <summary>The employee already has another active trip in the dates of the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException OverlapsAnother() => new(
+        "travel_trip_overlaps_another",
+        "start_date",
+        "The employee already has a submitted, approved or completed trip in these dates.");
+
+    /// <summary>A trip that is not completed is reconciled.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ReconcileOnlyCompleted() => new(
+        "travel_trip_reconcile_only_completed",
+        "status",
+        "Only a completed trip can be reconciled.");
+
+    /// <summary>Linked expenses are still waiting for approval.</summary>
+    /// <param name="count">The number of expenses.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PendingExpenses(int count) => new(
+        "travel_trip_pending_expenses",
+        "expenses",
+        $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} linked expense(s) are still waiting for approval: approve or unlink them first.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+
+    /// <summary>A per-diem day is outside the dates of the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PerDiemDayOutsideTrip() => new(
+        "travel_per_diem_day_outside_trip",
+        "days",
+        "A day is outside the dates of the trip.");
+
+    /// <summary>The company has no per-diem rate for a day of the trip.</summary>
+    /// <param name="jurisdiction">The jurisdiction of the trip.</param>
+    /// <param name="year">The year of the day.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PerDiemRateMissing(string jurisdiction, int year) => new(
+        "travel_per_diem_rate_missing",
+        "rate",
+        $"No per-diem rate for {jurisdiction} in {year.ToString(System.Globalization.CultureInfo.InvariantCulture)}: add it to the rate table.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["jurisdiction"] = jurisdiction, ["year"] = year });
+
+    /// <summary>The per-diem rate is in another currency than the trip.</summary>
+    /// <param name="rate">The currency of the rate.</param>
+    /// <param name="trip">The currency of the trip.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PerDiemCurrencyMismatch(string rate, string trip) => new(
+        "travel_per_diem_currency_mismatch",
+        "currency",
+        $"The per-diem rate is in {rate} but the trip is in {trip}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["rate"] = rate, ["trip"] = trip });
 }

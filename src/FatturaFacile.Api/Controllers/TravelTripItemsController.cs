@@ -14,6 +14,7 @@ using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -154,9 +155,93 @@ public sealed class TravelTripItemsController(ISender mediator, ResourceMessages
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> MileageClaimsStore(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<CreateMileageClaimCommand> validator, CancellationToken cancellationToken)
     {
-        var command = await TravelPayload.MileageClaimAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var command = await TravelPayload.MileageClaimAsync(id, claimId: null, body, validator, cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("travel.message.mileage_claimed", "Mileage claimed", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
+
+    /// <summary>Replaces a mileage claim; the amount is calculated again with the rate in force.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="itemId">The claim.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("mileage-claims/{itemId:guid}", Name = "travel.mileage-claims.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<TravelMileageClaimDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> MileageClaimsUpdate(Guid id, Guid itemId, [FromBody] JsonElement body, [FromServices] IValidator<CreateMileageClaimCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await TravelPayload.MileageClaimAsync(id, itemId, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("travel.message.mileage_updated", "Mileage claim updated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Removes a mileage claim.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="itemId">The claim.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>No content.</returns>
+    [HttpDelete("mileage-claims/{itemId:guid}", Name = "travel.mileage-claims.destroy")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> MileageClaimsDestroy(Guid id, Guid itemId, CancellationToken cancellationToken)
+    {
+        _ = await mediator.Send(new DeleteMileageClaimCommand(id, itemId), cancellationToken).ConfigureAwait(false);
+        return NoContent();
+    }
+
+    /// <summary>Lists the calculated per-diem days of the trip; the totals are in the meta.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("per-diem", Name = "travel.per-diem.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<TravelPerDiemDayDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PerDiemIndex(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetPerDiemQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("travel.message.per_diem_days", "Per-diem days", cancellationToken).ConfigureAwait(false);
+        return Ok(PerDiemEnvelope(result, message));
+    }
+
+    /// <summary>Calculates the per-diem days of the trip from the rate table, replacing the days already calculated.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The optional request body with the meals and lodging provided by day.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("per-diem", Name = "travel.per-diem.calculate")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<TravelPerDiemDayDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> PerDiemCalculate(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        [FromServices] IValidator<CalculatePerDiemCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var command = await TravelPayload.PerDiemAsync(id, JsonBody.OrEmpty(body), validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("travel.message.per_diem_calculated", "Per-diem days calculated", cancellationToken).ConfigureAwait(false);
+        return Ok(PerDiemEnvelope(result, message));
+    }
+
+    private static ApiResponse<IReadOnlyList<TravelPerDiemDayDto>> PerDiemEnvelope(TravelPerDiemResultDto result, string message) =>
+        ApiResponse.Success(
+            result.Days,
+            message,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["totals"] = result.Totals });
 }

@@ -19,6 +19,8 @@ public static class TravelRegistration
         _ = services.AddScoped<TravelNumbers>();
         _ = services.AddScoped<TravelTripAccess>();
         _ = services.AddScoped<TravelTripPresenter>();
+        _ = services.AddScoped<TravelPerDiemService>();
+        _ = services.AddScoped<TravelReconciliationService>();
         return services;
     }
 }

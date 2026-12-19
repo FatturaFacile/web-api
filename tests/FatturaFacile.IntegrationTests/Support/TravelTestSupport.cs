@@ -54,6 +54,22 @@ public static class TravelTestSupport
         });
     }
 
+    /// <summary>Changes the advance of a trip directly in the database.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="id">The trip.</param>
+    /// <param name="advance">The new advance.</param>
+    /// <returns>A task.</returns>
+    public static Task SetTripAdvanceAsync(this ApiFactory factory, string id, decimal advance)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var trip = await db.Set<TravelTrip>().IgnoreQueryFilters().FirstAsync(x => x.Id == Guid.Parse(id));
+            trip.AdvanceAmount = advance;
+            return await db.SaveChangesAsync();
+        });
+    }
+
     /// <summary>Reads the identifier of a user.</summary>
     /// <param name="factory">The API factory.</param>
     /// <param name="email">The e-mail of the user.</param>
@@ -87,6 +103,7 @@ public static class TravelTestSupport
         TravelLeg leg => leg.TripId,
         TravelMileageClaim claim => claim.TripId,
         TravelTripExpense link => link.TripId,
+        TravelPerDiemDay day => day.TripId,
         _ => Guid.Empty,
     };
 }

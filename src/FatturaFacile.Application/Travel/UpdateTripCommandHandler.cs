@@ -11,9 +11,10 @@ namespace FatturaFacile.Application.Travel;
 /// <summary>Handles <see cref="UpdateTripCommand"/>.</summary>
 /// <param name="trips">The trips.</param>
 /// <param name="access">The trip access.</param>
+/// <param name="perDiem">The per-diem service.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class UpdateTripCommandHandler(IRepository<TravelTrip> trips, TravelTripAccess access, TravelTripPresenter presenter, IUnitOfWork unitOfWork)
+public sealed class UpdateTripCommandHandler(IRepository<TravelTrip> trips, TravelTripAccess access, TravelPerDiemService perDiem, TravelTripPresenter presenter, IUnitOfWork unitOfWork)
     : IRequestHandler<UpdateTripCommand, TravelTripDto>
 {
     /// <inheritdoc/>
@@ -39,6 +40,7 @@ public sealed class UpdateTripCommandHandler(IRepository<TravelTrip> trips, Trav
             throw TravelErrors.AdvanceExceedsBudget();
         }
 
+        var before = (trip.StartDate, trip.EndDate, trip.DepartureTime, trip.ReturnTime, trip.DestinationCountry, trip.RateJurisdiction, trip.Currency);
         trip.Purpose = fields.Purpose!.Trim();
         trip.DestinationCity = fields.DestinationCity!.Trim();
         trip.DestinationCountry = fields.DestinationCountry!.Trim().ToUpperInvariant();
@@ -50,6 +52,13 @@ public sealed class UpdateTripCommandHandler(IRepository<TravelTrip> trips, Trav
         trip.RateJurisdiction = fields.RateJurisdiction ?? trip.RateJurisdiction;
         trip.EstimatedBudget = budget;
         trip.AdvanceAmount = advance;
+        var after = (trip.StartDate, trip.EndDate, trip.DepartureTime, trip.ReturnTime, trip.DestinationCountry, trip.RateJurisdiction, trip.Currency);
+        if (before != after)
+        {
+            // The calculated per-diem days depend on these fields: they are calculated again on request.
+            await perDiem.ClearAsync(trip.Id, cancellationToken).ConfigureAwait(false);
+        }
+
         trips.Update(trip);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
