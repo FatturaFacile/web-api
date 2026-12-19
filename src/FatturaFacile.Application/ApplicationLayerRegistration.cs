@@ -63,6 +63,7 @@ using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm;
 using FatturaFacile.Application.Pricing;
+using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.Privacy.Compliance;
 using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
@@ -173,6 +174,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
         "FatturaFacile.Application.Pricing",
+        "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -302,6 +304,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<DmsDocumentMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<SignatureMappingProfile>();
+            cfg.AddProfile<PrintDesignerMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
@@ -405,6 +408,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDocumentManagement();
         _ = services.AddExpenseManagement();
         _ = services.AddElectronicSignature();
+        _ = services.AddPrintDesigner();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

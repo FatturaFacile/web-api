@@ -302,6 +302,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, FiscalDepreciationRateSeeder>();
         _ = services.AddScoped<IDataSeeder, ExpenseManagementReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, PayrollReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;

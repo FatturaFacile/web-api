@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
+using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.AdventureParks;
@@ -65,6 +66,10 @@ public static class ProblemMapper
             {
                 Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [park.Code] = [park.Message] },
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["context"] = park.Parameters },
+            },
+            PrintLayoutNotCompliantException layout => FromDomain(layout, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["violations"] = layout.Violations },
             },
             RosterComplianceException roster => FromDomain(roster, StatusCodes.Status422UnprocessableEntity) with
             {
