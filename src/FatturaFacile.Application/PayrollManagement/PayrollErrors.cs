@@ -17,6 +17,18 @@ public static class PayrollErrors
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException PayslipNotFound() => new("payroll_payslip_not_found", "Payslip not found.", parameters: null);
 
+    /// <summary>The absence does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AbsenceNotFound() => new("payroll_absence_not_found", "Absence not found.", parameters: null);
+
+    /// <summary>The child does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ChildNotFound() => new("payroll_child_not_found", "Child not found.", parameters: null);
+
+    /// <summary>The employee a request refers to by its body does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException EmployeeReferenceInvalid() => new("payroll_employee_reference_invalid", "employee_id", "The selected employee id is invalid.");
+
     /// <summary>The statement needs an exchange rate and neither the request nor the parameters of the year give one.</summary>
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException ExchangeRateMissing() => new(

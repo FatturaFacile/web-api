@@ -17,5 +17,13 @@ public sealed class PayrollMappingProfile : Profile
         _ = CreateMap<PayrollFrontierMunicipality, FrontierMunicipalityDto>()
             .ForMember(d => d.DistanceKm, o => o.MapFrom(s => s.DistanceKm == null ? (double?)null : (double)s.DistanceKm.Value))
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollAbsence, PayrollAbsenceDto>()
+            .ForMember(d => d.Percent, o => o.MapFrom(s => FrontierDecimals.Money(s.Percent)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollEmployeeChild, PayrollEmployeeChildDto>()
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollAnnualParameter, PayrollAnnualParameterDto>()
+            .ForMember(d => d.Parameters, o => o.MapFrom(s => PayrollAnnualParameterJson.Read(s.Parameters)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
     }
 }

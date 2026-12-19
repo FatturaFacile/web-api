@@ -297,6 +297,119 @@ public sealed class PayrollFrontierController(ISender mediator, ResourceMessages
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
 
+    /// <summary>Downloads the PDF of the annual Art. 165 TUIR statement, in the language of the user.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The PDF.</returns>
+    [HttpGet("frontier-workers/{employeeId:guid}/tax-statement-art165/pdf", Name = "payroll.frontier.statement.pdf")]
+    [ModuleAccess(Module)]
+    [Produces("application/pdf")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> StatementPdf(Guid employeeId, [FromServices] IValidator<GetArt165StatementPdfQuery> validator, CancellationToken cancellationToken)
+    {
+        var query = await FrontierPayload.StatementAsync(Request, options => new GetArt165StatementPdfQuery(employeeId, options), validator, cancellationToken).ConfigureAwait(false);
+        return Download(await mediator.Send(query, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>Gets the days a worker logged in a year (Switzerland, remote from Italy, trips, leave) with the teleworking position they lead to.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("frontier-workers/{employeeId:guid}/telework-logs", Name = "payroll.frontier.telework.logs.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<FrontierTeleworkLogsDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Logs(Guid employeeId, [FromServices] IValidator<GetTeleworkLogsQuery> validator, CancellationToken cancellationToken)
+    {
+        var query = await FrontierPayload.FilteredAsync(Request.Query, filter => new GetTeleworkLogsQuery(employeeId, filter), validator, cancellationToken).ConfigureAwait(false);
+        return await ListedAsync(query, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Saves the days a worker worked in Switzerland, in Italy or elsewhere: a day that is logged is replaced, the other days stay.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("frontier-workers/{employeeId:guid}/telework-logs", Name = "payroll.frontier.telework.logs.save")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FrontierTeleworkLogsDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SaveLogs(Guid employeeId, [FromBody] JsonElement body, [FromServices] IValidator<SaveTeleworkLogsCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await FrontierPayload.TeleworkLogsAsync(employeeId, body, validator, cancellationToken).ConfigureAwait(false);
+        return await SavedAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Imports the days a worker clocked in, and the remote days of the human resources module, into the work location ledger of a year; the days typed in by a user are kept.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("frontier-workers/{employeeId:guid}/telework-logs/import-attendance", Name = "payroll.frontier.telework.logs.import-attendance")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FrontierImportResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ImportAttendance(Guid employeeId, [FromServices] IValidator<ImportTeleworkAttendanceCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await FrontierPayload.YearAsync(Request, filter => new ImportTeleworkAttendanceCommand(employeeId, filter), validator, cancellationToken).ConfigureAwait(false);
+        return await SavedAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Records a notice to a worker whose teleworking ratio reached the warning level of the year; a worker below it gets none ("sent" is false). The delivery channels are not part of the module yet.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("frontier-workers/{employeeId:guid}/telework-notices", Name = "payroll.frontier.telework.notices.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FrontierNoticeDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SendNotice(Guid employeeId, [FromBody] JsonElement body, [FromServices] IValidator<SendTeleworkNoticeCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await FrontierPayload.NoticeAsync(employeeId, body, validator, cancellationToken).ConfigureAwait(false);
+        return await SavedAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Checks a planned period of teleworking from Italy against the 25 % threshold of the year; nothing is saved.</summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("frontier-workers/{employeeId:guid}/telework-requests/validate", Name = "payroll.frontier.telework.requests.validate")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<FrontierTeleworkRequestCheckDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ValidateRequest(Guid employeeId, [FromBody] JsonElement body, [FromServices] IValidator<ValidateTeleworkRequestQuery> validator, CancellationToken cancellationToken)
+    {
+        var query = await FrontierPayload.TeleworkRequestAsync(employeeId, body, validator, cancellationToken).ConfigureAwait(false);
+        return await ListedAsync(query, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> SavedAsync<TResult>(IRequest<TResult> request, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(request, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync(SavedKey, SavedText, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     private async Task<IActionResult> ListedAsync<TResult>(IRequest<TResult> request, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(request, cancellationToken).ConfigureAwait(false);
