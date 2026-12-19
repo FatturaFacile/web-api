@@ -75,6 +75,16 @@ public sealed class RateLimitingSettings
     public const string QuoteSignaturePolicy = "quote-signature";
 
     /// <summary>
+    /// The policy of the anonymous electronic signature portal (Laravel "electronic-signature-portal").
+    /// </summary>
+    public const string ElectronicSignaturePortalPolicy = "electronic-signature-portal";
+
+    /// <summary>
+    /// The policy of the identity check and the signature of the portal (Laravel "electronic-signature-challenge"), which guess-proofs the one-time code.
+    /// </summary>
+    public const string ElectronicSignatureChallengePolicy = "electronic-signature-challenge";
+
+    /// <summary>
     /// The policy of the anonymous open and click tracking and unsubscribe routes of the scheduled report mails.
     /// </summary>
     public const string ReportTrackingPolicy = "report-tracking";
@@ -148,6 +158,16 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public quote signature requests per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int QuoteSignaturePermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the electronic signature portal requests per minute and client address (Laravel "throttle:electronic-signature-portal").
+    /// </summary>
+    public int ElectronicSignaturePortalPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the identity check and signature requests of the electronic signature portal per minute and client address.
+    /// </summary>
+    public int ElectronicSignatureChallengePermitsPerMinute { get; set; } = 5;
 
     /// <summary>
     /// Gets or sets the scheduled report tracking requests per minute and client address (Laravel "throttle:120,1").
