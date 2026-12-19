@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.HumanResources.Analytics;
 using FatturaFacile.Application.HumanResources.ChangeRequests;
 using FatturaFacile.Application.HumanResources.Common;
 using FatturaFacile.Application.HumanResources.Contracts;
@@ -14,6 +15,7 @@ using FatturaFacile.Application.HumanResources.Goals;
 using FatturaFacile.Application.HumanResources.Leave;
 using FatturaFacile.Application.HumanResources.Lifecycle;
 using FatturaFacile.Application.HumanResources.MasterData;
+using FatturaFacile.Application.HumanResources.Offboarding;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.Reconciliation;
@@ -95,6 +97,11 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<GoalCycleGuard>();
         _ = services.AddScoped<GoalHierarchy>();
         _ = services.AddScoped<GoalProgressBook>();
+        _ = services.AddScoped<OffboardingEmployees>();
+        _ = services.AddScoped<OffboardingChecklistReader>();
+        _ = services.AddScoped<OffboardingTaskBook>();
+        _ = services.AddScoped<OffboardingTaskPlanner>();
+        _ = services.AddScoped<HrAnalyticsRoster>();
         return services;
     }
 }

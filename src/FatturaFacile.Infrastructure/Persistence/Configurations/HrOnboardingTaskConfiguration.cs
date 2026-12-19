@@ -20,6 +20,7 @@ public sealed class HrOnboardingTaskConfiguration : IEntityTypeConfiguration<Onb
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.OnboardingChecklistId);
         _ = builder.Property(e => e.Title).HasMaxLength(180).IsRequired();
+        _ = builder.Property(e => e.Code).HasMaxLength(40);
         _ = builder.Property(e => e.DueOn);
         _ = builder.Property(e => e.SortOrder);
         _ = builder.Property(e => e.CompletedAt);

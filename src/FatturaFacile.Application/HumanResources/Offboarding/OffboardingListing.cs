@@ -15,4 +15,21 @@ public static class OffboardingListing
         .Add("id", x => x.Id)
         .Add("name", x => x.Name)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the checklists.</summary>
+    public static GridColumnMap<OnboardingChecklist> Checklists { get; } = new GridColumnMap<OnboardingChecklist>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("reference_date", x => x.ReferenceDate)
+        .Add("completed_at", x => x.CompletedAt)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the exit interviews.</summary>
+    public static GridColumnMap<ExitInterview> Interviews { get; } = new GridColumnMap<ExitInterview>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("conducted_on", x => x.ConductedOn)
+        .Add("reason_code", x => x.ReasonCode)
+        .Add("satisfaction_rating", x => x.SatisfactionRating)
+        .Add("created_at", x => x.CreatedAt);
 }
