@@ -33,4 +33,7 @@ public static class ApplicationStages
 
     /// <summary>Gets the stages a company can switch off.</summary>
     public static IReadOnlyList<string> Configurable { get; } = [HrScreening, TechnicalInterview, ManagerInterview, OfferExtended];
+
+    /// <summary>Gets the stages in which an interview takes place and a scorecard can be filled in.</summary>
+    public static IReadOnlyList<string> Interview { get; } = [HrScreening, TechnicalInterview, ManagerInterview];
 }

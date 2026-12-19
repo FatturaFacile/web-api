@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Globalization;
-using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -15,13 +14,13 @@ namespace FatturaFacile.Application.HumanResources.Recruiting;
 /// <param name="applications">The candidate applications.</param>
 /// <param name="loader">Builds the opening view.</param>
 /// <param name="reader">Reads the stage switches.</param>
-/// <param name="protector">The protector the personal data were stored with.</param>
+/// <param name="candidates">Shows the applications as cards.</param>
 public sealed class GetJobOpeningBoardQueryHandler(
     IRepository<JobOpening> openings,
     IRepository<CandidateApplication> applications,
     JobOpeningLoader loader,
     RecruitingConfigurationReader reader,
-    ISecretProtector protector) : IRequestHandler<GetJobOpeningBoardQuery, JobOpeningBoardDto>
+    CandidateLoader candidates) : IRequestHandler<GetJobOpeningBoardQuery, JobOpeningBoardDto>
 {
     /// <inheritdoc/>
     public Task<JobOpeningBoardDto> Handle(GetJobOpeningBoardQuery request, CancellationToken cancellationToken)
@@ -40,14 +39,12 @@ public sealed class GetJobOpeningBoardQueryHandler(
     {
         var opening = await openings.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw RecruitingOpeningErrors.OpeningNotFound();
         var locale = RecruitingTexts.LocaleOf(CultureInfo.CurrentUICulture.Name);
-        var title = JobOpeningTexts.Localized(opening, locale).Texts.Title;
         var configuration = await reader.ViewAsync(await reader.RowAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-        var cards = (await applications.ListAsync(x => x.JobOpeningId == opening.Id, cancellationToken).ConfigureAwait(false))
+        var ordered = (await applications.ListAsync(x => x.JobOpeningId == opening.Id, cancellationToken).ConfigureAwait(false))
             .OrderBy(x => x.BoardPosition)
             .ThenBy(x => x.CreatedAt)
-            .Select(x => CandidateViews.CardOf(x, title, protector))
-            .Where(x => Matches(x, request.Search))
             .ToList();
+        var cards = (await candidates.CardsAsync(ordered, cancellationToken).ConfigureAwait(false)).Where(x => Matches(x, request.Search)).ToList();
         var stages = configuration.Pipeline.Stages.Select(setting => new BoardStageDto
         {
             Stage = setting.Stage,

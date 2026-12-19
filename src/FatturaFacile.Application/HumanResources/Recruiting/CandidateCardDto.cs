@@ -5,7 +5,7 @@
 namespace FatturaFacile.Application.HumanResources.Recruiting;
 
 /// <summary>A candidate application as a card of the recruiting board.</summary>
-public sealed record CandidateCardDto
+public record CandidateCardDto
 {
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }

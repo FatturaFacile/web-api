@@ -2,8 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
-using System.Security.Cryptography;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.Iam.Common;
@@ -22,6 +20,8 @@ namespace FatturaFacile.Application.HumanResources.Recruiting;
 /// <param name="resolver">Finds the company of the slug.</param>
 /// <param name="feed">Reads the published openings.</param>
 /// <param name="applications">The candidate applications.</param>
+/// <param name="intake">The reference and duplicate rules of new applications.</param>
+/// <param name="stages">Keeps the stage history.</param>
 /// <param name="files">Stores the CV.</param>
 /// <param name="protector">Protects the personal data.</param>
 /// <param name="tenants">The tenant provider.</param>
@@ -31,14 +31,14 @@ public sealed class ApplyToJobCommandHandler(
     CareersTenantResolver resolver,
     JobFeedBuilder feed,
     IRepository<CandidateApplication> applications,
+    CandidateIntake intake,
+    CandidateStages stages,
     IHrDocumentFileStore files,
     ISecretProtector protector,
     ITenantProvider tenants,
     TimeProvider clock,
     IUnitOfWork unitOfWork) : IRequestHandler<ApplyToJobCommand, ApplicationReceivedDto>
 {
-    private const string ReferenceAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
     /// <inheritdoc/>
     public Task<ApplicationReceivedDto> Handle(ApplyToJobCommand request, CancellationToken cancellationToken)
     {
@@ -56,12 +56,12 @@ public sealed class ApplyToJobCommandHandler(
         }
 
         var email = request.Email.Value!.Trim().ToLowerInvariant();
-        await EnsureNotDuplicateAsync(opening.Id, email, cancellationToken).ConfigureAwait(false);
+        await intake.EnsureNotDuplicateAsync(opening.Id, email, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow().UtcDateTime;
         var cv = request.Cv!;
         var application = new CandidateApplication
         {
-            Reference = await NextReferenceAsync(now, cancellationToken).ConfigureAwait(false),
+            Reference = await intake.NextReferenceAsync(now, cancellationToken).ConfigureAwait(false),
             JobOpeningId = opening.Id,
             FirstName = protector.Protect(request.FirstName.Value!.Trim()),
             LastName = protector.Protect(request.LastName.Value!.Trim()),
@@ -72,7 +72,7 @@ public sealed class ApplyToJobCommandHandler(
             Source = ApplicationSources.CareersPage,
             Stage = ApplicationStages.Applied,
             StageEnteredAt = now,
-            BoardPosition = await NextBoardPositionAsync(opening.Id, cancellationToken).ConfigureAwait(false),
+            BoardPosition = await stages.NextPositionAsync(opening.Id, ApplicationStages.Applied, cancellationToken).ConfigureAwait(false),
             CvStorageKey = $"recruiting/{tenants.TenantId:N}/{Guid.CreateVersion7():N}.{DocumentFileRules.ExtensionOf(cv.FileName)}",
             CvOriginalName = DocumentFileRules.NameOf(cv.FileName),
             CvMimeType = CandidateCvRules.ContentTypeOf(cv),
@@ -87,6 +87,7 @@ public sealed class ApplyToJobCommandHandler(
         try
         {
             await applications.AddAsync(application, cancellationToken).ConfigureAwait(false);
+            await stages.OpenAsync(application, note: null, cancellationToken).ConfigureAwait(false);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
         catch
@@ -96,32 +97,5 @@ public sealed class ApplyToJobCommandHandler(
         }
 
         return new ApplicationReceivedDto { Reference = application.Reference, Message = RecruitingTexts.ApplicationReceived(application.Locale) };
-    }
-
-    private async Task EnsureNotDuplicateAsync(Guid openingId, string email, CancellationToken cancellationToken)
-    {
-        var open = await applications.ListAsync(x => x.JobOpeningId == openingId && x.Stage != ApplicationStages.Rejected, cancellationToken).ConfigureAwait(false);
-        if (open.Any(x => x.AnonymizedAt == null && x.Email != null && string.Equals(protector.Unprotect(x.Email), email, StringComparison.OrdinalIgnoreCase)))
-        {
-            throw RecruitingOpeningErrors.DuplicateApplication();
-        }
-    }
-
-    private async Task<int> NextBoardPositionAsync(Guid openingId, CancellationToken cancellationToken)
-    {
-        var column = await applications.ListAsync(x => x.JobOpeningId == openingId && x.Stage == ApplicationStages.Applied, cancellationToken).ConfigureAwait(false);
-        return column.Count == 0 ? 0 : column.Max(x => x.BoardPosition) + 1;
-    }
-
-    private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)
-    {
-        while (true)
-        {
-            var reference = $"APP-{now.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetString(ReferenceAlphabet, 6)}";
-            if (!await applications.AnyAsync(x => x.Reference == reference, cancellationToken).ConfigureAwait(false))
-            {
-                return reference;
-            }
-        }
     }
 }
