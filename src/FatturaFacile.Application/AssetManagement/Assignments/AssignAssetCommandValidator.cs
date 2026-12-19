@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Clm.Common;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Repositories;
@@ -11,8 +12,8 @@ using FluentValidation;
 namespace FatturaFacile.Application.AssetManagement.Assignments;
 
 /// <summary>
-/// Validates <see cref="AssignAssetCommand"/> (Laravel "AssignAssetRequest"). The projects and HR departments modules are not ported, so
-/// those two identifiers are only checked as identifiers.
+/// Validates <see cref="AssignAssetCommand"/> (Laravel "AssignAssetRequest"). The project must be a project of the company; the HR
+/// departments module is not ported, so the department is only checked as an identifier.
 /// </summary>
 public sealed class AssignAssetCommandValidator : AbstractValidator<AssignAssetCommand>
 {
@@ -23,9 +24,11 @@ public sealed class AssignAssetCommandValidator : AbstractValidator<AssignAssetC
 
     /// <summary>Initializes a new instance of the <see cref="AssignAssetCommandValidator"/> class.</summary>
     /// <param name="locations">The locations.</param>
-    public AssignAssetCommandValidator(IRepository<AssetLocation> locations)
+    /// <param name="projects">The projects.</param>
+    public AssignAssetCommandValidator(IRepository<AssetLocation> locations, IProjectLookup projects)
     {
         ArgumentNullException.ThrowIfNull(locations);
+        ArgumentNullException.ThrowIfNull(projects);
         this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "assignee_type", command.AssigneeType, Presence.Required, AssigneeTypes);
@@ -41,6 +44,11 @@ public sealed class AssignAssetCommandValidator : AbstractValidator<AssignAssetC
             if (command.LocationId.Value is { } location && !await locations.AnyAsync(l => l.Id == location, cancellationToken).ConfigureAwait(false))
             {
                 ContractRules.Add(failures, "location_id", "The selected location id is invalid.");
+            }
+
+            if (command.ProjectId.Value is { } project && !await projects.ExistsAsync(project, cancellationToken).ConfigureAwait(false))
+            {
+                ContractRules.Add(failures, "project_id", "The selected project id is invalid.");
             }
         });
     }

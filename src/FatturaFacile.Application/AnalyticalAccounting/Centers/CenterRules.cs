@@ -137,6 +137,11 @@ public static class CenterRules
         {
             ContractRules.Add(failures, "default_profit_center_id", "The selected default profit center id is invalid.");
         }
+
+        if (body.DefaultProjectId.Value is { } project && !await lookups.ProjectExistsAsync(project, cancellationToken).ConfigureAwait(false))
+        {
+            ContractRules.Add(failures, "default_project_id", "The selected default project id is invalid.");
+        }
     }
 
     private static void ApplyDefaults(AnalyticalCenter center, CenterFields body)

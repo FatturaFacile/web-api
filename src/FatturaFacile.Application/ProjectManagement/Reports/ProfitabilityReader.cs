@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.ProjectManagement.Billing;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.ProjectManagement.Costing;
 using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.Sales.Documents;
@@ -27,6 +28,7 @@ namespace FatturaFacile.Application.ProjectManagement.Reports;
 /// <param name="tasks">The tasks.</param>
 /// <param name="entries">The time entries.</param>
 /// <param name="milestones">The milestones.</param>
+/// <param name="commitments">The open purchase commitments.</param>
 /// <param name="calendar">The calendar of the company.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one read model, injected.")]
 public sealed class ProfitabilityReader(
@@ -40,6 +42,7 @@ public sealed class ProfitabilityReader(
     IRepository<PrjTask> tasks,
     IRepository<PrjTimeEntry> entries,
     IRepository<PrjMilestone> milestones,
+    ProjectCommitments commitments,
     ITenantCalendar calendar)
 {
     /// <summary>Builds the profitability report of a project.</summary>
@@ -115,9 +118,7 @@ public sealed class ProfitabilityReader(
             {
                 ByCategory = byCategory.ToDictionary(c => c.Key, c => Amount(c.Value), StringComparer.Ordinal),
                 Actual = Amount(actualCost),
-
-                // ponytail: purchase orders carry no project yet (T1-160b), so nothing is committed.
-                Committed = 0m,
+                Committed = await commitments.OpenAsync(project, cancellationToken).ConfigureAwait(false),
                 WorkInProgress = recognises ? Amount(actualCost - (last?.CumulativeCostOfRevenue ?? 0m)) : 0m,
             },
             Margin = new ProjectProfitabilityDto.MarginFigures { GrossMargin = Amount(grossMargin), GrossMarginPercentage = CostFigures.Percent(grossMargin, recognised) },
@@ -174,9 +175,7 @@ public sealed class ProfitabilityReader(
                     }),
                 ],
             },
-
-            // ponytail: purchase orders carry no project yet (T1-160b), so nothing is committed.
-            Outflows = new ProjectForecastDto.OutflowFigures { OpenCommitments = 0m, EstimateToComplete = evm.EstimateToComplete },
+            Outflows = new ProjectForecastDto.OutflowFigures { OpenCommitments = await commitments.OpenAsync(project, cancellationToken).ConfigureAwait(false), EstimateToComplete = evm.EstimateToComplete },
         };
     }
 }

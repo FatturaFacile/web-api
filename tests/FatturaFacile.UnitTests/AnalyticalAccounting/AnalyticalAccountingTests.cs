@@ -12,6 +12,7 @@ using FatturaFacile.Application.Mapping;
 using FatturaFacile.Domain.AnalyticalAccounting;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -255,7 +256,7 @@ public sealed class AnalyticalAccountingTests
     {
         var centers = new Mock<IRepository<AnalyticalCenter>>();
         centers.Setup(r => r.AnyAsync(It.IsAny<System.Linq.Expressions.Expression<Func<AnalyticalCenter, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var lookups = new CenterLookups(centers.Object);
+        var lookups = new CenterLookups(centers.Object, new StubProjectLookup());
 
         Assert.True(await lookups.ExistsAsync(Guid.CreateVersion7(), CancellationToken.None));
         Assert.True(await lookups.CodeTakenAsync("A", exceptId: null, CancellationToken.None));

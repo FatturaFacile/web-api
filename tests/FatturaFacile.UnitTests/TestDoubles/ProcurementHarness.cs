@@ -22,6 +22,7 @@ using FatturaFacile.Application.Procurement.LandedCosts;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Procurement.SupplierContracts;
 using FatturaFacile.Application.Procurement.Suppliers;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Crm;
@@ -92,6 +93,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton<IGridQuery, GridQuery>();
         _ = services.AddScoped<ISupplierDirectory, InMemorySupplierDirectory>();
         _ = services.AddSingleton(Products.Object);
+        _ = services.AddSingleton<IProjectLookup>(Projects);
         _ = services.AddSingleton(Budget.Object);
         _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = services.AddSingleton<IRfqNotifier>(Notifier);
@@ -161,6 +163,9 @@ public sealed class ProcurementHarness : IDisposable
     public Mock<IDocumentSequence> Sequence { get; } = new();
 
     public Mock<IProductLookup> Products { get; } = new();
+
+    /// <summary>Gets the projects of the company; every project exists until <see cref="StubProjectLookup.AcceptAll"/> is turned off.</summary>
+    public StubProjectLookup Projects { get; } = new();
 
     public Mock<IRequisitionBudgetGateway> Budget { get; } = new();
 

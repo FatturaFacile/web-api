@@ -27,7 +27,7 @@ public sealed record CreateProductionOrderCommand : ICommand<ProductionOrderDto>
     /// <summary>Gets the routing.</summary>
     public Optional<Guid?> RoutingId { get; init; }
 
-    /// <summary>Gets the project, not supported yet.</summary>
+    /// <summary>Gets the project.</summary>
     public Optional<Guid?> ProjectId { get; init; }
 
     /// <summary>Gets the sales order.</summary>

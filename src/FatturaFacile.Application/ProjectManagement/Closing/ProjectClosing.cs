@@ -31,6 +31,7 @@ namespace FatturaFacile.Application.ProjectManagement.Closing;
 /// <param name="costing">The costs of the projects.</param>
 /// <param name="ledger">The ledger poster.</param>
 /// <param name="wording">The wording of the checks.</param>
+/// <param name="commitments">The open purchase commitments.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="calendar">The calendar of the company.</param>
 /// <param name="journal">The audit trail.</param>
@@ -50,6 +51,7 @@ public sealed class ProjectClosing(
     ProjectCosting costing,
     ProjectLedgerPoster ledger,
     ClosureWording wording,
+    ProjectCommitments commitments,
     ICurrentUserService currentUser,
     ITenantCalendar calendar,
     PrjJournal journal,
@@ -125,9 +127,8 @@ public sealed class ProjectClosing(
         var milestones = await queue.UnbilledMilestonesAsync(project.Id, cancellationToken).ConfigureAwait(false);
         var drafts = await invoices.DraftCountAsync(project.Id, cancellationToken).ConfigureAwait(false);
 
-        // ponytail: purchase orders carry no project yet (T1-160b), so no commitment is ever open.
-        const decimal OpenCommitments = 0m;
-        return new ClosureFigures(open, pending, bills, unbilled, milestones, drafts, recognises, CostFigures.Amount(unbilledRevenue), OpenCommitments);
+        var openCommitments = await commitments.OpenAsync(project, cancellationToken).ConfigureAwait(false);
+        return new ClosureFigures(open, pending, bills, unbilled, milestones, drafts, recognises, CostFigures.Amount(unbilledRevenue), openCommitments);
     }
 
     private async Task CloseCoreAsync(PrjProject project, string? reason, CancellationToken cancellationToken)

@@ -50,7 +50,7 @@ public sealed class BudgetSpendRuleWriter(BudgetSpendDimensions dimensions, Budg
 
     private async Task ApplyCoreAsync(BudgetSpendRule rule, BudgetSpendRuleFields fields, CancellationToken cancellationToken)
     {
-        await dimensions.EnsureAsync(fields.AccountId.Value, fields.CostCenterId.Value, cancellationToken).ConfigureAwait(false);
+        await dimensions.EnsureAsync(fields.AccountId.Value, fields.CostCenterId.Value, fields.ProjectId.Value, cancellationToken).ConfigureAwait(false);
         rule.Name = fields.Name.Value ?? rule.Name;
         rule.AccountId = fields.AccountId.HasValue ? fields.AccountId.Value : rule.AccountId;
         rule.CostCenterId = fields.CostCenterId.HasValue ? fields.CostCenterId.Value : rule.CostCenterId;

@@ -11,6 +11,7 @@ using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.AnalyticalAccounting;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.UnitTests.TestDoubles;
 using FluentValidation.Results;
 
 namespace FatturaFacile.UnitTests.AnalyticalAccounting;
@@ -298,7 +299,7 @@ public sealed class AnalyticalFormsTests
                 var matchesCode = predicate.Compile()(probe);
                 return Task.FromResult(matchesCode ? taken : exists);
             });
-        return new CenterLookups(centers.Object);
+        return new CenterLookups(centers.Object, new StubProjectLookup());
     }
 
     private static UpdateCenterCommand FullForm() => new()

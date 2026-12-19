@@ -108,5 +108,6 @@ public sealed class PurchaseOrderCallOffWriterTests : IDisposable
         _harness.Repository<Supplier>(),
         _harness.Service<SupplierOrderEligibility>(),
         _harness.Service<PurchaseOrderJournal>(),
+        _harness.Projects,
         _harness.TenantProvider.Object);
 }

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Ledger.Closing;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 using FluentValidation;
@@ -11,8 +12,8 @@ using FluentValidation;
 namespace FatturaFacile.Application.Ledger.Journals;
 
 /// <summary>
-/// Validates <see cref="CreateJournalCommand"/> with the rules of Laravel "StoreJournalEntryRequest". The batch and the project are not
-/// checked against their tables, which are not ported.
+/// Validates <see cref="CreateJournalCommand"/> with the rules of Laravel "StoreJournalEntryRequest". The batch is not checked against
+/// its table, which is not ported; the projects of the lines must be projects of the company.
 /// </summary>
 public sealed class CreateJournalCommandValidator : AbstractValidator<CreateJournalCommand>
 {
@@ -33,12 +34,15 @@ public sealed class CreateJournalCommandValidator : AbstractValidator<CreateJour
     /// <param name="accounts">The account repository.</param>
     /// <param name="costCenters">The cost center repository.</param>
     /// <param name="profitCenters">The profit center repository.</param>
+    /// <param name="projects">The projects.</param>
     public CreateJournalCommandValidator(
         IRepository<FiscalPeriod> periods,
         IRepository<LedgerAccount> accounts,
         IRepository<CostCenter> costCenters,
-        IRepository<ProfitCenter> profitCenters)
+        IRepository<ProfitCenter> profitCenters,
+        IProjectLookup projects)
     {
+        ArgumentNullException.ThrowIfNull(projects);
         ArgumentNullException.ThrowIfNull(periods);
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(costCenters);
@@ -79,12 +83,25 @@ public sealed class CreateJournalCommandValidator : AbstractValidator<CreateJour
             .Custom((books, context) => ValidateBooks(books, context));
         _ = RuleFor(c => c.Lines)
             .CustomAsync((lines, context, token) => JournalLineRules.ValidateAsync(lines, MinLines, maximum: null, withPartners: true, accounts, costCenters, profitCenters, context, token));
+        _ = RuleFor(c => c.Lines)
+            .CustomAsync((lines, context, token) => CheckProjectsAsync(lines, projects, context, token));
     }
 
     /// <summary>
     /// Gets the statuses a journal can be written with.
     /// </summary>
     public static IReadOnlyList<string> WriteStatuses { get; } = [JournalStatuses.Draft, JournalStatuses.Posted];
+
+    private static async Task CheckProjectsAsync(IReadOnlyList<JournalLineRequest>? lines, IProjectLookup projects, ValidationContext<CreateJournalCommand> context, CancellationToken cancellationToken)
+    {
+        for (var index = 0; lines is not null && index < lines.Count; index++)
+        {
+            if (lines[index].ProjectId is { } project && !await projects.ExistsAsync(project, cancellationToken).ConfigureAwait(false))
+            {
+                context.AddFailure("lines." + index.ToString(CultureInfo.InvariantCulture) + ".project_id", "The selected lines." + index.ToString(CultureInfo.InvariantCulture) + ".project id is invalid.");
+            }
+        }
+    }
 
     private static void ValidateBooks(IReadOnlyList<string>? books, ValidationContext<CreateJournalCommand> context)
     {

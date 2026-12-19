@@ -42,6 +42,9 @@ public sealed class ManufacturingProductionOrder : BaseEnterpriseEntity, ITenant
     /// <summary>Gets or sets the routing.</summary>
     public Guid? RoutingId { get; set; }
 
+    /// <summary>Gets or sets the project the order is produced for.</summary>
+    public Guid? ProjectId { get; set; }
+
     /// <summary>Gets or sets the sales order.</summary>
     public Guid? SalesOrderId { get; set; }
 

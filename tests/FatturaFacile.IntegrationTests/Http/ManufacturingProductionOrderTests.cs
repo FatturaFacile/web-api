@@ -82,6 +82,22 @@ public sealed class ManufacturingProductionOrderTests(ApiFactory factory) : ICla
     }
 
     [Fact]
+    public async Task Order_CanBeProducedForAProjectOfTheCompany()
+    {
+        var shop = await Shop.CreateAsync(factory, "MfgOrderProject");
+        var project = await shop.Client.CreateProjectAsync(shop.World, "MFG-P1");
+
+        var created = await Create(shop.Client, Orders, new { mfg_item_id = shop.Product, target_quantity = 3, planned_start_date = Today, planned_end_date = Today, project_id = project });
+        using var unknown = await shop.Client.PostAsJsonAsync(Orders, new { mfg_item_id = shop.Product, target_quantity = 3, planned_start_date = Today, planned_end_date = Today, project_id = Guid.NewGuid() });
+        var shown = await Read(shop.Client, $"{Orders}/{created.Id()}");
+
+        Assert.Equal(project.ToString(), created.GetProperty("project_id").GetString());
+        Assert.Equal(project.ToString(), shown.GetProperty("project_id").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.StatusCode);
+        (await unknown.ReadJsonAsync()).AssertErrors("project_id");
+    }
+
+    [Fact]
     public async Task Order_IsValidated_AndCancelledWhileUnmoved()
     {
         var shop = await Shop.CreateAsync(factory, "MfgOrderRules");
@@ -170,11 +186,11 @@ public sealed class ManufacturingProductionOrderTests(ApiFactory factory) : ICla
         return json.GetProperty("data").Clone();
     }
 
-    private sealed record Shop(HttpClient Client, string Raw, string Product, string Center)
+    private sealed record Shop(PurchasesWorld World, HttpClient Client, string Raw, string Product, string Center)
     {
         public static async Task<Shop> CreateAsync(ApiFactory factory, string label)
         {
-            var world = await factory.SeedInventoryWorldAsync(label);
+            var world = await factory.SeedPurchasesWorldAsync(label);
             var stock = await factory.SeedStockAsync(world.Tenant);
             var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
             var year = DateTime.UtcNow.Year;
@@ -188,7 +204,7 @@ public sealed class ManufacturingProductionOrderTests(ApiFactory factory) : ICla
             var bom = await Create(client, $"{Root}/boms", new { mfg_item_id = product, name = "Bill", effective_from = "2020-01-01", components = new[] { new { component_item_id = raw, quantity_per = 2 } } });
             _ = await Post(client, $"{Root}/boms/{bom.Id()}/activate", HttpStatusCode.OK);
             _ = await Create(client, $"{Root}/routings", new { mfg_item_id = product, name = "Route", operations = new[] { new { operation_code = "CUT", name = "Cut", work_center_id = center, setup_time_minutes = 30, run_time_minutes_per_unit = 6 } } });
-            return new Shop(client, raw, product, center);
+            return new Shop(world, client, raw, product, center);
         }
 
         public object OrderBody(decimal quantity) => new { mfg_item_id = Product, target_quantity = quantity, planned_start_date = Today, planned_end_date = Today };

@@ -108,6 +108,27 @@ public sealed class BudgetingTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
+    public async Task Lines_CanBeBudgetedPerProject_AndTheGridNamesTheProject()
+    {
+        await using var scene = await Scene.OpenAsync(factory, "BudgetProjects");
+        var id = (await scene.Client.CreateAsync(Versions, Version("Budget"))).Id();
+        var lines = $"{Versions}/{id}/lines";
+        var project = await scene.Client.CreateProjectAsync(scene.World, "BUD-P1");
+
+        var line = await scene.Client.CreateAsync(lines, new { account_id = scene.Account, project_id = project, period = 1, amount = 10 });
+        using var unknown = await scene.Client.PostAsJsonAsync(lines, new { account_id = scene.Account, project_id = Guid.NewGuid(), period = 1, amount = 1 });
+        using var byProject = await scene.Reader.GetAtAsync(lines + $"?project_id={project}");
+        using var grid = await scene.Reader.GetAtAsync($"{Versions}/{id}/grid");
+
+        Assert.Equal(project.ToString(), Text(line, "project_id"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.StatusCode);
+        (await unknown.ReadJsonAsync()).AssertErrors("project_id");
+        Assert.Equal(1, (await byProject.ReadJsonAsync()).GetProperty("data").GetArrayLength());
+        var row = (await grid.ReadJsonAsync()).GetProperty("data").GetProperty("rows")[0];
+        Assert.Equal(("BUD-P1", "Project BUD-P1"), (Text(row, "project_code"), Text(row, "project_name")));
+    }
+
+    [Fact]
     public async Task Lines_AreSavedSpreadListedChangedAndDeleted()
     {
         await using var scene = await Scene.OpenAsync(factory, "BudgetLines");
@@ -167,14 +188,17 @@ public sealed class BudgetingTests(ApiFactory factory) : IClassFixture<ApiFactor
 
     private sealed class Scene : IAsyncDisposable
     {
-        private Scene(HttpClient client, HttpClient member, HttpClient reader, Guid account, Guid costCenter)
+        private Scene(PurchasesWorld world, HttpClient client, HttpClient member, HttpClient reader, Guid account, Guid costCenter)
         {
+            World = world;
             Client = client;
             Member = member;
             Reader = reader;
             Account = account;
             CostCenter = costCenter;
         }
+
+        public PurchasesWorld World { get; }
 
         public HttpClient Client { get; }
 
@@ -202,6 +226,7 @@ public sealed class BudgetingTests(ApiFactory factory) : IClassFixture<ApiFactor
             });
             var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "budget-member", TenantRoles.Member);
             return new Scene(
+                world,
                 await factory.CreateBearerClientAsync(world.OwnerEmail),
                 await factory.CreateBearerClientAsync(memberEmail),
                 await factory.CreateBearerClientAsync(world.ReaderEmail),

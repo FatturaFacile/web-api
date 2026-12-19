@@ -152,6 +152,25 @@ public sealed class SaveRequisitionCommandValidatorTests : IDisposable
             errors.Keys.Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public async Task Validate_RefusesAProjectOfTheHeaderOrOfALineThatTheCompanyDoesNotHave()
+    {
+        var known = _harness.Projects.Add("P-1");
+        _harness.Projects.AcceptAll = false;
+        var line = RequisitionFixtures.LineInput() with { UnitOfMeasure = "PCS" };
+        var command = new SaveRequisitionCommand
+        {
+            ProjectId = new Optional<Guid?>(Guid.NewGuid()),
+            Lines = Lines(line with { ProjectId = known }, line with { ProjectId = Guid.NewGuid() }),
+        };
+
+        var errors = await _harness.ValidateAsync(command);
+        var accepted = await _harness.ValidateAsync(new SaveRequisitionCommand { ProjectId = new Optional<Guid?>(known), Lines = Lines(line with { ProjectId = known }) });
+
+        Assert.Equal(["lines.1.project_id", "project_id"], errors.Keys.Order(StringComparer.Ordinal));
+        Assert.Empty(accepted);
+    }
+
     private static SaveRequisitionCommand Create(bool legacy = false) =>
         new(Legacy: legacy)
         {

@@ -52,8 +52,13 @@ public sealed class AssetOperationsTests(ApiFactory factory) : IClassFixture<Api
         using var noCustodian = await scene.Client.PostAsJsonAsync(asset + "/custodians", new { });
         using var assignment = await scene.Client.PostAsJsonAsync(asset + "/assignments", new { assignee_type = "employee", assignee_name = "Anna" });
         using var noAssignee = await scene.Client.PostAsJsonAsync(asset + "/assignments", new { });
-        using var allocation = await scene.Client.PostAsJsonAsync(asset + "/project-allocations", new { project_id = Guid.NewGuid(), daily_rate = 80m, utilized_days = 2m });
-        using var reversed = await scene.Client.PostAsJsonAsync(asset + "/project-allocations", new { project_id = Guid.NewGuid(), allocated_from = "2026-05-02", allocated_to = "2026-05-01" });
+        var project = await scene.Client.CreateProjectAsync(scene.World, "EAM-OPS-P1");
+        using var unknownProject = await scene.Client.PostAsJsonAsync(asset + "/project-allocations", new { project_id = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownProject.StatusCode);
+        using var unknownAssignment = await scene.Client.PostAsJsonAsync(asset + "/assignments", new { assignee_type = "project", assignee_name = "Ghost", project_id = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownAssignment.StatusCode);
+        using var allocation = await scene.Client.PostAsJsonAsync(asset + "/project-allocations", new { project_id = project, daily_rate = 80m, utilized_days = 2m });
+        using var reversed = await scene.Client.PostAsJsonAsync(asset + "/project-allocations", new { project_id = project, allocated_from = "2026-05-02", allocated_to = "2026-05-01" });
         using var forbidden = await scene.Reader.PostAsJsonAsync(asset + "/assignments", new { assignee_name = "Nope" });
 
         Assert.Equal(HttpStatusCode.Created, custodian.StatusCode);
@@ -142,13 +147,16 @@ public sealed class AssetOperationsTests(ApiFactory factory) : IClassFixture<Api
     /// <summary>A tenant with an open ledger and one capitalized asset.</summary>
     private sealed class Scene : IAsyncDisposable
     {
-        private Scene(HttpClient client, HttpClient reader, Guid owner, string asset)
+        private Scene(PurchasesWorld world, HttpClient client, HttpClient reader, Guid owner, string asset)
         {
+            World = world;
             Client = client;
             Reader = reader;
             Owner = owner;
             Asset = asset;
         }
+
+        public PurchasesWorld World { get; }
 
         public HttpClient Client { get; }
 
@@ -168,7 +176,7 @@ public sealed class AssetOperationsTests(ApiFactory factory) : IClassFixture<Api
             var category = await client.CreateAsync(Root + "/categories", new { code = "OPS", name = "Operations", useful_life_years = 5, statutory_rate_percent = 20m });
             using var acquired = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = invoice.LineIds[0], category_id = category.Id(), capitalize = true, capitalization_date = "2026-03-01", in_service_date = "2026-03-01" });
             var body = (await acquired.ReadJsonAsync()).GetProperty("data");
-            return new Scene(client, reader, world.Owner, body.Id());
+            return new Scene(world, client, reader, world.Owner, body.Id());
         }
 
         public ValueTask DisposeAsync()

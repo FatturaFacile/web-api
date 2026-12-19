@@ -349,7 +349,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     An existing development SQLite database must be recreated to get the new tables.
 - `manufacturing` part 3 of 9 (slice T1-121, 15 endpoints): production orders, component issues, operation confirmations, output
   receipts, GS1-128 label, transactions and cost report, on the inventory ledger and the general ledger. Gaps against the previous implementation:
-  - `project_id` is rejected (no server project table) and `planned_order_id` does not exist until the MRP of T1-124.
+  - `project_id` must be a project of the company (T1-160b) and `planned_order_id` does not exist until the MRP of T1-124.
   - A subcontracted operation cannot be confirmed by hand.
   - No domain events are published, and there is no order lock flag (`is_locked`).
   - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with an in-process smoke run
@@ -707,8 +707,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The approval workflow of the previous implementation (pending approval, `403` for locked assets) is not ported: an asset locked by another process answers 422
     `asset_management_asset_locked`, and disposals and transfers complete at once.
   - The domain events, the outbox and the audit-ledger entries of the lifecycle are not written.
-  - `transfer` changes the custodian column of the asset; the custodian history and assignment rows belong to T1-102. `to_project_id` is only checked
-    as a UUID because the projects module is not ported.
+  - `transfer` changes the custodian column of the asset; the custodian history and assignment rows belong to T1-102. `to_project_id` must be a project of
+    the company since T1-160b.
   - `depreciation-schedules` stays empty until the depreciation runs of T1-102 write the rows (`eam_depreciation_schedules.run_id` has no foreign key
     yet); `depreciation-preview` and `parallel-schedules` are projections computed on the fly.
   - `dispose/preview` tolerates an unknown sales invoice, `dispose` answers 422 for it.
@@ -2830,7 +2830,7 @@ The 14 routes of the previous implementation `45_LeaseAccounting` are under `/ap
 revision, scenario, transfer, roll forward and audit (14); T1-113 variance, decomposition, compare, actual volumes, dashboard, import template, import, imports,
 executive pack and spend control settings (13); T1-114 spend control availability, check, commitments, checks, rules and overrides (15). Deviations and unported behaviour:
 
-- The projects module is not ported, so `project_id` is only checked as an identifier.
+- The `project_id` of a budget line must be a project of the company (T1-160b).
 - There are no row locks: the lock version of a budget version (raised by every change of it or of its lines) and a unique index on the approved budget of a fiscal
   year refuse concurrent changes with a 409.
 - A spread never gives a period more than what is left of the amount, so a tiny amount cannot leave the last period negative.
@@ -2843,9 +2843,9 @@ executive pack and spend control settings (13); T1-114 spend control availabilit
 
 14 more routes (29 of 57): reforecast, drivers, grid, revision, scenario, transfer, roll forward and audit trail. Deviations and unported behaviour:
 
-- Actuals use the functional-currency amounts of the posted and reversed journal lines when present.
-- The projects module is not ported: the grid returns `project_code` and `project_name` as null.
-- Grid row keys are a truncated SHA-256; the drivers and audit lists use the grid protocol.
+- Actuals use the functional-currency amounts of the posted and reversed journal lines when present (the previous implementation summed the transaction-currency columns).
+- The grid returns the project number as `project_code` and the project name as `project_name` (T1-160b).
+- Grid row keys are a truncated SHA-256 (previously MD5); the drivers and audit lists use the grid protocol.
 - A reforecast never gives a period more than what is left of the annual amount, and ignores negative base amounts when weighting the open periods.
 - The generated name of a revision is cut to 160 characters.
 - The HTTP and unit tests are written but were not run; a smoke run on SQLite covered the routes without posted journal entries, so no actuals figure was checked.
@@ -2882,8 +2882,8 @@ The other 13 routes are in the next section (T1-116). Deviations and limits:
 13 more routes (42 of 57): variance, volume and price decomposition, version comparison, actual volumes (list, save, delete), dashboard, import template, import,
 import history, executive pack and spend control settings (read, change). The 15 spend control routes followed in T1-114. Deviations and unported behaviour:
 
-- The projects module is not ported: an import row with a `project_number` is refused as unknown, project groups of the reports have no code or name, and the
-  `project_id` of an actual volume is not checked.
+- Since T1-160b an import row names its project by `project_number`, the project groups of the variance reports carry the project number and name, and the
+  `project_id` of an actual volume must be a project of the company.
 - `.xls` files are refused by the generic extension message; `.xlsx` and `.csv` are read by own readers (no OpenSpout), only the first sheet, at most 5000 rows.
 - Workbooks write inline strings, which Excel never evaluates as formulas, so no formula neutralisation is applied.
 - The settings are read and changed on the previous implementation `spend-control/settings` path; the lists use the grid protocol.
@@ -2897,7 +2897,7 @@ requests (list, create, show, approve, reject, cancel, history). Requisitions an
 commitments follow approval, sending, goods receipt, closing, reopening and cancellation. The executive pack has the rules, commitments and overrides sheets.
 Deviations and unported behaviour:
 
-- The projects module is not ported: the `project_id` of a rule or override is not checked, and the executive pack has no project column.
+- The `project_id` of a rule or override must be a project of the company (T1-160b); the executive pack still has no project column.
 - The commitment sync runs inside the purchasing handlers (no events) and there is no reconcile command: documents approved before this change have no
   commitment, and the other paths that change orders (goods receiving module posting, supplier portal amendments, supplier confirmations, requisition and
   RFQ conversions, call-offs) neither check the budget nor sync.
@@ -3062,11 +3062,12 @@ Not ported:
     (T1-154 and T1-156 must add the guards).
   - No domain events are published (created, started, paused, resumed) and CUP/CIG codes are not propagated to purchase orders (they have no such
     fields).
-  - Projects are not locked for concurrent changes.
-  - The new `prj_` tables can now back the project references that other modules still refuse or do not check: `project_id` of production orders
-    (refused), of budget lines, actual volumes, rules and overrides (unchecked; `project_code`/`project_name` are null and import rows with a
-    `project_number` are refused), of asset transfers, allocations and maintenance (`to_project_id`, `project_id`), of purchase requisitions and order
-    lines, and of analytical accounting and ledger postings. None of those modules is wired yet.
+  - Projects are not locked for concurrent changes (the previous implementation locked the rows).
+  - T1-160b wired the project references of the other modules to the `prj_` tables (`IProjectLookup`): `project_id` of production orders (now stored and
+    returned), budget lines, actual volumes, rules and overrides, import rows (`project_number`), asset transfers, assignments and allocations, purchase
+    requisitions (header and lines), purchase orders (header, lines and call-offs), analytical centers, derivation rules and entry lines, and journal
+    lines. An unknown project (or one of another company) is refused with a 422. Asset maintenance and the recurring journal templates carry no project in
+    Laravel, so nothing was wired there.
   - The offline desktop portfolio (`Domain.Entities.Project`) is separate from these tables and unchanged.
   - Tests are written but not run (CI only); smoke requests were made against a temporary SQLite database. An existing development database must be
     recreated to get the `prj_` tables.
@@ -3130,7 +3131,7 @@ Not ported:
   financial summary; booked costs block project and task deletion and freeze the recognition method. Gaps and differences against the previous implementation:
   - No approval workflow routing (budget, change order and expense never become `pending_approval`) and no domain events (budget exceeded,
     expense approved).
-  - Purchase orders carry no project yet: commitments stay zero (T1-160b). Sales invoices carry the project since T1-159 (`project_id`, `project_milestone_id`): the invoiced revenue of the financial summary is fed by the billing engine (see the `projects` part 9 section).
+  - Open purchase orders of the project (header `project_id`) are the commitments since T1-160b. Sales invoices carry the project since T1-159 (`project_id`, `project_milestone_id`): the invoiced revenue of the financial summary is fed by the billing engine (see the `projects` part 9 section).
   - Approvals post to the general ledger synchronously (expense 5200/2100, work in progress 1250/5900 when a recognition method is set) dated on
     the incurred date, so they are refused without an open fiscal period.
   - Concurrent decisions of the same budget, expense or change order are not locked.
@@ -3349,6 +3350,7 @@ Not ported:
     reads the WIP runs and the recognised revenue.
   - Closure: the checks block on open or pending timesheets and expenses, unbilled time and materials or milestones, draft invoices and unbilled recognised revenue;
     closing books the final settlement (release of the WIP and of the contract asset), sets `ClosedAt` and `ClosedBy` and writes the status history and the audit
-    entry. Not ported: the closure approval workflow (`pending_closure`) and the `ProjectClosedEvent` consumers. Open commitments are always 0 until T1-160b wires
-    the project reference of purchase orders. Forecast and profitability report commitments as 0 for the same reason.
+    entry. Not ported: the closure approval workflow (`pending_closure`) and the `ProjectClosedEvent` consumers. Open commitments are the value still to receive on the open
+    purchase orders of the project (T1-160b); the same figure feeds the forecast and the profitability report. The budget report by category keeps `committed` at 0
+    because purchase orders carry no cost category.
   - Retention ledger posting to the general ledger is still not done (see T1-159). Tests are written but not run (CI only). Smoke run done on SQLite (schema creation, dependency injection validation and the 14 routes); not covered: the ledger posting of a recognition, a WIP run and a closure with recognised revenue (the smoke database has no fiscal year) and a successful milestone invoice.

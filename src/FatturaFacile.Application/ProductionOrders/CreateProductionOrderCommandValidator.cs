@@ -7,6 +7,7 @@ using FatturaFacile.Application.ProductionMasterData.Common;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Manufacturing;
+using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using FluentValidation;
@@ -23,12 +24,14 @@ public sealed class CreateProductionOrderCommandValidator : AbstractValidator<Cr
     /// <param name="routings">The routings.</param>
     /// <param name="salesOrders">The sales orders.</param>
     /// <param name="warehouses">The warehouses.</param>
+    /// <param name="projects">The projects.</param>
     public CreateProductionOrderCommandValidator(
         IRepository<ManufacturingItem> items,
         IRepository<BillOfMaterials> boms,
         IRepository<ManufacturingRouting> routings,
         IRepository<SalesOrder> salesOrders,
-        IRepository<Warehouse> warehouses)
+        IRepository<Warehouse> warehouses,
+        IRepository<PrjProject> projects)
     {
         this.Check(Fields);
         this.CheckLookups(async (command, failures, cancellationToken) =>
@@ -36,6 +39,7 @@ public sealed class CreateProductionOrderCommandValidator : AbstractValidator<Cr
             await ExistsAsync(failures, "mfg_item_id", command.MfgItemId.Value, items.GetByIdAsync, cancellationToken).ConfigureAwait(false);
             await ExistsAsync(failures, "bom_id", command.BomId.Value, boms.GetByIdAsync, cancellationToken).ConfigureAwait(false);
             await ExistsAsync(failures, "routing_id", command.RoutingId.Value, routings.GetByIdAsync, cancellationToken).ConfigureAwait(false);
+            await ExistsAsync(failures, "project_id", command.ProjectId.Value, projects.GetByIdAsync, cancellationToken).ConfigureAwait(false);
             await ExistsAsync(failures, "sales_order_id", command.SalesOrderId.Value, salesOrders.GetByIdAsync, cancellationToken).ConfigureAwait(false);
             await ExistsAsync(failures, "warehouse_id", command.WarehouseId.Value, warehouses.GetByIdAsync, cancellationToken).ConfigureAwait(false);
             await ExistsAsync(failures, "receipt_warehouse_id", command.ReceiptWarehouseId.Value, warehouses.GetByIdAsync, cancellationToken).ConfigureAwait(false);
@@ -53,8 +57,6 @@ public sealed class CreateProductionOrderCommandValidator : AbstractValidator<Cr
             MasterDataRules.Invalid(failures, "planned_end_date");
         }
 
-        // ponytail: there is no server project table; reject the id instead of storing it unchecked.
-        MasterDataRules.Prohibited(failures, "project_id", command.ProjectId.Value is not null);
         ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, 5000);
     }
 

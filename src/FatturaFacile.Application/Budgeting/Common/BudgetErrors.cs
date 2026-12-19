@@ -46,6 +46,11 @@ public static class BudgetErrors
     public static FieldRuleViolationException CostCenterMissing() =>
         new("budget_line_cost_center_missing", "cost_center_id", "The cost center does not exist in this company.");
 
+    /// <summary>The project is not of the company.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ProjectMissing() =>
+        new("budget_line_project_missing", "project_id", "The project does not exist in this company.");
+
     /// <summary>The range of periods is not valid.</summary>
     /// <returns>The error.</returns>
     public static FieldRuleViolationException SpreadRange() =>

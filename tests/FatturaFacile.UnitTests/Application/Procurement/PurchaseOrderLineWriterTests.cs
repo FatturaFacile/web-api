@@ -85,6 +85,18 @@ public sealed class PurchaseOrderLineWriterTests : IDisposable
     }
 
     [Fact]
+    public async Task Write_RejectsAProjectTheCompanyDoesNotHave()
+    {
+        var (supplier, order) = Order();
+        _harness.Projects.AcceptAll = false;
+        var input = Line(1m, 1m) with { ProjectId = Guid.NewGuid() };
+
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => Writer().WriteAsync(order, supplier, contract: null, [input], CancellationToken.None));
+
+        Assert.Contains("lines.0.project_id", error.Errors.Keys);
+    }
+
+    [Fact]
     public async Task Write_PricesFromTheCatalogueListOfTheOrderCurrency()
     {
         var (supplier, order) = Order();

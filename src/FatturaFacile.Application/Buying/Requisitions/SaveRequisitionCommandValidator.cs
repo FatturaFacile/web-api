@@ -2,10 +2,13 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Clm.Common;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Buying;
 using FatturaFacile.Domain.Buying.Requisitions;
 using FluentValidation;
+using FluentValidation.Results;
 
 namespace FatturaFacile.Application.Buying.Requisitions;
 
@@ -25,9 +28,11 @@ public sealed class SaveRequisitionCommandValidator : OptionalFieldValidator<Sav
     /// Initializes a new instance of the <see cref="SaveRequisitionCommandValidator"/> class.
     /// </summary>
     /// <param name="clock">The clock (the legacy delivery date cannot be in the past).</param>
-    public SaveRequisitionCommandValidator(Abstractions.IDateTimeProvider clock)
+    /// <param name="projects">The projects (the project of the header and of the lines must be of the company).</param>
+    public SaveRequisitionCommandValidator(Abstractions.IDateTimeProvider clock, IProjectLookup projects)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(projects);
         Text(c => c.Title, "title", PurchaseRequisition.TitleMaxLength);
         Text(c => c.EconomicJustification, "economic_justification", PurchaseRequisition.TextMaxLength);
         Text(c => c.Notes, "notes", PurchaseRequisition.TextMaxLength);
@@ -63,6 +68,24 @@ public sealed class SaveRequisitionCommandValidator : OptionalFieldValidator<Sav
             .OverridePropertyName("lines");
         _ = When(c => c.Lines.Value is { Count: > 0 }, () =>
             RuleFor(c => c.Lines.Value).Custom((lines, context) => ValidateLines(lines!, context.InstanceToValidate.Legacy, context)));
+        this.CheckLookups((command, failures, cancellationToken) => CheckProjectsAsync(projects, command, failures, cancellationToken));
+    }
+
+    private static async Task CheckProjectsAsync(IProjectLookup projects, SaveRequisitionCommand command, ICollection<ValidationFailure> failures, CancellationToken cancellationToken)
+    {
+        if (command.ProjectId.Value is { } header && !await projects.ExistsAsync(header, cancellationToken).ConfigureAwait(false))
+        {
+            failures.Add(new ValidationFailure("project_id", "The selected project id is invalid."));
+        }
+
+        var lines = command.Lines.Value;
+        for (var index = 0; lines is not null && index < lines.Count; index++)
+        {
+            if (lines[index].ProjectId is { } project && !await projects.ExistsAsync(project, cancellationToken).ConfigureAwait(false))
+            {
+                failures.Add(new ValidationFailure("lines." + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".project_id", "The selected project id is invalid."));
+            }
+        }
     }
 
     private static void ValidateLines(IReadOnlyList<RequisitionLineInput> lines, bool legacy, ValidationContext<SaveRequisitionCommand> context)

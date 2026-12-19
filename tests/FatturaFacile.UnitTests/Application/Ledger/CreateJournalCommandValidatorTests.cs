@@ -13,11 +13,12 @@ public sealed class CreateJournalCommandValidatorTests
     private static readonly DateOnly March = new(2026, 3, 31);
 
     private readonly JournalHarness _harness = new();
+    private readonly StubProjectLookup _projects = new();
     private readonly CreateJournalCommandValidator _validator;
 
     public CreateJournalCommandValidatorTests()
     {
-        _validator = new CreateJournalCommandValidator(_harness.Ledger.FiscalPeriods, _harness.Ledger.Accounts, _harness.Ledger.CostCenters, _harness.Ledger.ProfitCenters);
+        _validator = new CreateJournalCommandValidator(_harness.Ledger.FiscalPeriods, _harness.Ledger.Accounts, _harness.Ledger.CostCenters, _harness.Ledger.ProfitCenters, _projects);
     }
 
     [Fact]
@@ -63,6 +64,20 @@ public sealed class CreateJournalCommandValidatorTests
         var result = await _validator.ValidateAsync(command);
 
         Assert.Equal(["description", "post_to_ledgers", "source_document_type"], Fields(result));
+    }
+
+    [Fact]
+    public async Task Validate_ChecksTheProjectOfEveryLine()
+    {
+        var known = _projects.Add("P-1");
+        _projects.AcceptAll = false;
+        var lines = Valid().Lines!;
+        var command = Valid() with { Lines = [lines[0] with { ProjectId = known }, lines[1] with { ProjectId = Guid.NewGuid() }] };
+
+        var result = await _validator.ValidateAsync(command);
+
+        Assert.Equal(["lines.1.project_id"], Fields(result));
+        Assert.True((await _validator.ValidateAsync(Valid() with { Lines = [lines[0] with { ProjectId = known }, lines[1]] })).IsValid);
     }
 
     [Fact]

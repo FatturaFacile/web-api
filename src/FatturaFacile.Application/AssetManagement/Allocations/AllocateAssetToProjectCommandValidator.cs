@@ -4,14 +4,15 @@
 
 using FatturaFacile.Application.AssetManagement.Common;
 using FatturaFacile.Application.Clm.Common;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FluentValidation;
 
 namespace FatturaFacile.Application.AssetManagement.Allocations;
 
 /// <summary>
-/// Validates <see cref="AllocateAssetToProjectCommand"/> (Laravel "AllocateProjectAssetRequest"). The projects module is not ported, so
-/// the project is only checked as an identifier.
+/// Validates <see cref="AllocateAssetToProjectCommand"/> (Laravel "AllocateProjectAssetRequest"). The project must be a project of the
+/// company.
 /// </summary>
 public sealed class AllocateAssetToProjectCommandValidator : AbstractValidator<AllocateAssetToProjectCommand>
 {
@@ -19,8 +20,10 @@ public sealed class AllocateAssetToProjectCommandValidator : AbstractValidator<A
     private const int NotesLimit = 2000;
 
     /// <summary>Initializes a new instance of the <see cref="AllocateAssetToProjectCommandValidator"/> class.</summary>
-    public AllocateAssetToProjectCommandValidator()
+    /// <param name="projects">The projects.</param>
+    public AllocateAssetToProjectCommandValidator(IProjectLookup projects)
     {
+        ArgumentNullException.ThrowIfNull(projects);
         this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "project_id", command.ProjectId, Presence.Required);
@@ -32,6 +35,13 @@ public sealed class AllocateAssetToProjectCommandValidator : AbstractValidator<A
             if (command.AllocatedFrom.Value is { } start && command.AllocatedTo.Value is { } end && end < start)
             {
                 ContractRules.Add(failures, "allocated_to", "The allocated to field must be a date after or equal to allocated from.");
+            }
+        });
+        this.CheckLookups(async (command, failures, cancellationToken) =>
+        {
+            if (command.ProjectId.Value is { } project && !await projects.ExistsAsync(project, cancellationToken).ConfigureAwait(false))
+            {
+                ContractRules.Add(failures, "project_id", "The selected project id is invalid.");
             }
         });
     }

@@ -8,6 +8,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Budgeting.Cells;
 using FatturaFacile.Application.Budgeting.Common;
 using FatturaFacile.Application.Budgeting.Lines;
+using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.Budgeting.Exchange;
 /// <param name="lines">The lines.</param>
 /// <param name="accounts">The accounts.</param>
 /// <param name="costCenters">The cost centers.</param>
+/// <param name="projects">The projects.</param>
 /// <param name="imports">The imports.</param>
 /// <param name="audit">The audit trail.</param>
 /// <param name="translator">The translator.</param>
@@ -31,6 +33,7 @@ public sealed class ImportBudgetCommandHandler(
     IRepository<BudgetLine> lines,
     IRepository<LedgerAccount> accounts,
     IRepository<CostCenter> costCenters,
+    IProjectLookup projects,
     IRepository<BudgetImport> imports,
     BudgetAuditTrail audit,
     ITranslator translator,
@@ -92,8 +95,7 @@ public sealed class ImportBudgetCommandHandler(
         return new BudgetImportCodes(
             ByCode(foundAccounts.Select(a => (a.AccountCode, a.Id))),
             ByCode(foundCenters.Select(c => (c.Code, c.Id))),
-            // Projects are not a table yet, so no project code is known.
-            ByCode([]));
+            await projects.IdsByNumberAsync(Used(BudgetImportFile.ProjectNumber), cancellationToken).ConfigureAwait(false));
     }
 
     private async Task WriteAsync(BudgetVersion version, IReadOnlyList<BudgetImportCell> cells, bool replace, CancellationToken cancellationToken)
