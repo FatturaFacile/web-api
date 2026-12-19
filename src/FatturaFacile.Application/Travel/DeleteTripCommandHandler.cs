@@ -13,6 +13,7 @@ namespace FatturaFacile.Application.Travel;
 /// <param name="legs">The legs.</param>
 /// <param name="claims">The mileage claims.</param>
 /// <param name="links">The expense links.</param>
+/// <param name="perDiem">The per-diem service.</param>
 /// <param name="access">The trip access.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteTripCommandHandler(
@@ -20,6 +21,7 @@ public sealed class DeleteTripCommandHandler(
     IRepository<TravelLeg> legs,
     IRepository<TravelMileageClaim> claims,
     IRepository<TravelTripExpense> links,
+    TravelPerDiemService perDiem,
     TravelTripAccess access,
     IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteTripCommand, Unit>
@@ -54,6 +56,7 @@ public sealed class DeleteTripCommandHandler(
             links.Remove(link);
         }
 
+        await perDiem.ClearAsync(trip.Id, cancellationToken).ConfigureAwait(false);
         trips.Remove(trip);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;

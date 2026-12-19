@@ -109,9 +109,9 @@ public sealed record TravelTripDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<TravelLegDto>? Legs { get; init; }
 
-    /// <summary>Gets the per-diem days; sent with the single trip only (empty until the per-diem routes of T1-192).</summary>
+    /// <summary>Gets the calculated per-diem days; sent with the single trip only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<object>? PerDiemDays { get; init; }
+    public IReadOnlyList<TravelPerDiemDayDto>? PerDiemDays { get; init; }
 
     /// <summary>Gets the mileage claims; sent with the single trip only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

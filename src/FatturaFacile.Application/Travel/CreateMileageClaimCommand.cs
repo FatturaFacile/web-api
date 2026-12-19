@@ -8,12 +8,16 @@ namespace FatturaFacile.Application.Travel;
 
 /// <summary>
 /// Claims the reimbursement of a journey with the own vehicle of the employee: the kilometres (doubled for a round trip) at the
-/// rate of the company for the jurisdiction of the trip, the year of the journey and the vehicle type.
+/// rate of the company for the jurisdiction of the trip, the year of the journey and the vehicle type. With a claim identifier it
+/// replaces that claim instead, calculating the amount again with the rate in force.
 /// </summary>
 public sealed record CreateMileageClaimCommand : ICommand<TravelMileageClaimDto>, ITransactionalRequest
 {
     /// <summary>Gets the trip.</summary>
     public Guid TripId { get; init; }
+
+    /// <summary>Gets the claim to replace, or null to create one.</summary>
+    public Guid? ClaimId { get; init; }
 
     /// <summary>Gets the day of the journey.</summary>
     public DateOnly? TravelDate { get; init; }

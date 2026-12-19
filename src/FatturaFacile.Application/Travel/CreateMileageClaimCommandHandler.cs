@@ -33,6 +33,16 @@ public sealed class CreateMileageClaimCommandHandler(
     private async Task<TravelMileageClaimDto> HandleCoreAsync(CreateMileageClaimCommand request, CancellationToken cancellationToken)
     {
         var trip = await access.RequireWorkingAsync(request.TripId, cancellationToken).ConfigureAwait(false);
+        TravelMileageClaim? existing = null;
+        if (request.ClaimId is { } claimId)
+        {
+            existing = await claims.GetByIdAsync(claimId, cancellationToken).ConfigureAwait(false);
+            if (existing is null || existing.TripId != trip.Id)
+            {
+                throw TravelErrors.MileageClaimNotFound();
+            }
+        }
+
         var date = request.TravelDate!.Value;
         if (date < trip.StartDate || date > trip.EndDate)
         {
@@ -49,21 +59,26 @@ public sealed class CreateMileageClaimCommandHandler(
 
         var roundTrip = request.RoundTrip ?? false;
         var distance = TravelRules.Money(request.DistanceKm!.Value);
-        var claim = new TravelMileageClaim
+        var claim = existing ?? new TravelMileageClaim { TripId = trip.Id };
+        claim.TravelDate = date;
+        claim.FromLocation = request.FromLocation!.Trim();
+        claim.ToLocation = request.ToLocation!.Trim();
+        claim.VehicleType = vehicle;
+        claim.RoundTrip = roundTrip;
+        claim.DistanceKm = distance;
+        claim.RatePerKm = rate.RatePerKm;
+        claim.Currency = rate.Currency;
+        claim.Amount = TravelRules.MileageAmount(distance, rate.RatePerKm, roundTrip);
+        claim.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
+        if (existing is null)
         {
-            TripId = trip.Id,
-            TravelDate = date,
-            FromLocation = request.FromLocation!.Trim(),
-            ToLocation = request.ToLocation!.Trim(),
-            VehicleType = vehicle,
-            RoundTrip = roundTrip,
-            DistanceKm = distance,
-            RatePerKm = rate.RatePerKm,
-            Currency = rate.Currency,
-            Amount = TravelRules.MileageAmount(distance, rate.RatePerKm, roundTrip),
-            Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
-        };
-        await claims.AddAsync(claim, cancellationToken).ConfigureAwait(false);
+            await claims.AddAsync(claim, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            claims.Update(claim);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<TravelMileageClaimDto>(claim);
     }
