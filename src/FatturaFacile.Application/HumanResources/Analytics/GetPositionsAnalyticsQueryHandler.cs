@@ -11,8 +11,9 @@ namespace FatturaFacile.Application.HumanResources.Analytics;
 /// <summary>Handles <see cref="GetPositionsAnalyticsQuery"/>.</summary>
 /// <param name="roster">The people and the departments.</param>
 /// <param name="positions">The positions.</param>
+/// <param name="postings">The job postings.</param>
 /// <param name="clock">The clock.</param>
-public sealed class GetPositionsAnalyticsQueryHandler(HrAnalyticsRoster roster, IRepository<Position> positions, TimeProvider clock)
+public sealed class GetPositionsAnalyticsQueryHandler(HrAnalyticsRoster roster, IRepository<Position> positions, IRepository<JobPosting> postings, TimeProvider clock)
     : IRequestHandler<GetPositionsAnalyticsQuery, PositionsAnalyticsDto>
 {
     /// <inheritdoc/>
@@ -30,6 +31,11 @@ public sealed class GetPositionsAnalyticsQueryHandler(HrAnalyticsRoster roster, 
             .Where(x => x.PositionId is not null && HrAnalyticsCalendar.IsEmployedOn(x, asOf))
             .GroupBy(x => x.PositionId!.Value)
             .ToDictionary(x => x.Key, x => x.Count());
+        var open = await postings.ListAsync(x => x.Status == JobPostingStatuses.Open, cancellationToken).ConfigureAwait(false);
+        var postingsByPosition = open
+            .Where(x => x.PositionId is not null)
+            .GroupBy(x => x.PositionId!.Value)
+            .ToDictionary(x => x.Key, x => x.Count());
         var rows = (await positions.ListAsync(x => x.IsActive, cancellationToken).ConfigureAwait(false))
             .OrderBy(x => x.Code, StringComparer.Ordinal)
             .Select(x => new PositionHeadcountDto
@@ -41,7 +47,7 @@ public sealed class GetPositionsAnalyticsQueryHandler(HrAnalyticsRoster roster, 
                 Budget = x.HeadcountBudget,
                 Filled = filled.GetValueOrDefault(x.Id),
                 Open = Math.Max(0, x.HeadcountBudget - filled.GetValueOrDefault(x.Id)),
-                OpenPostings = 0,
+                OpenPostings = postingsByPosition.GetValueOrDefault(x.Id),
             })
             .ToList();
         return new PositionsAnalyticsDto
@@ -50,7 +56,7 @@ public sealed class GetPositionsAnalyticsQueryHandler(HrAnalyticsRoster roster, 
             Budget = rows.Sum(x => x.Budget),
             Filled = rows.Sum(x => x.Filled),
             Open = rows.Sum(x => x.Open),
-            OpenJobPostings = 0,
+            OpenJobPostings = open.Count,
             Positions = rows,
         };
     }

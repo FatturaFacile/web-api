@@ -19,6 +19,7 @@ using FatturaFacile.Application.HumanResources.Offboarding;
 using FatturaFacile.Application.HumanResources.Organization;
 using FatturaFacile.Application.HumanResources.Payslips;
 using FatturaFacile.Application.HumanResources.Reconciliation;
+using FatturaFacile.Application.HumanResources.Recruiting;
 using FatturaFacile.Application.HumanResources.SelfService;
 using FatturaFacile.Application.HumanResources.Shifts;
 using FatturaFacile.Application.HumanResources.TimeBank;
@@ -102,6 +103,8 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<OffboardingTaskBook>();
         _ = services.AddScoped<OffboardingTaskPlanner>();
         _ = services.AddScoped<HrAnalyticsRoster>();
+        _ = services.AddScoped<RecruitingPipeline>();
+        _ = services.AddScoped<JobApplicationDecider>();
         return services;
     }
 }

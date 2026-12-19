@@ -65,6 +65,11 @@ public sealed class RateLimitingSettings
     public const string ParkWaiverPolicy = "park-waiver";
 
     /// <summary>
+    /// The policy of the anonymous careers page of the companies.
+    /// </summary>
+    public const string CareersPolicy = "careers";
+
+    /// <summary>
     /// The policy of the anonymous quote signature routes of the customers.
     /// </summary>
     public const string QuoteSignaturePolicy = "quote-signature";
@@ -133,6 +138,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public waiver requests of the adventure parks per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int ParkWaiverPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the public careers page requests per minute and client address (Laravel "throttle:60,1").
+    /// </summary>
+    public int CareersPermitsPerMinute { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets the public quote signature requests per minute and client address (Laravel "throttle:30,1").

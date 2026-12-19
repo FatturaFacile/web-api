@@ -63,7 +63,7 @@ public sealed class HumanResourcesRecruitingRulesTests
         Assert.False(stored.IsDefault);
         Assert.False(stored.IsEnabled);
         Assert.Equal("S", stored.Subject);
-        var fallback = RecruitingEmailTemplateViews.DefaultOf(ApplicationStages.Hired, RecruitingLocales.English);
+        var fallback = RecruitingEmailTemplateViews.DefaultOf(ApplicationStages.Hired, RecruitingLocales.English, isEnabled: true);
         Assert.True(fallback.IsDefault);
         Assert.True(fallback.IsEnabled);
         Assert.Throws<ArgumentNullException>(() => RecruitingEmailTemplateViews.StoredOf(null!));

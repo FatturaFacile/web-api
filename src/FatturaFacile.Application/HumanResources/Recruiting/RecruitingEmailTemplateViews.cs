@@ -29,10 +29,11 @@ public static class RecruitingEmailTemplateViews
     /// <summary>Shows the default template of a stage and a locale.</summary>
     /// <param name="stage">The stage.</param>
     /// <param name="locale">The locale.</param>
+    /// <param name="isEnabled">Whether the company has the stage switched on.</param>
     /// <returns>The default template.</returns>
-    public static RecruitingEmailTemplateDto DefaultOf(string stage, string locale)
+    public static RecruitingEmailTemplateDto DefaultOf(string stage, string locale, bool isEnabled)
     {
         var (subject, body) = RecruitingDefaults.EmailTemplate(stage, locale);
-        return new RecruitingEmailTemplateDto { Stage = stage, Locale = locale, Subject = subject, Body = body, IsEnabled = true, IsDefault = true };
+        return new RecruitingEmailTemplateDto { Stage = stage, Locale = locale, Subject = subject, Body = body, IsEnabled = isEnabled, IsDefault = true };
     }
 }

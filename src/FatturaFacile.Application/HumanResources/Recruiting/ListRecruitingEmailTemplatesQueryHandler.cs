@@ -10,7 +10,8 @@ namespace FatturaFacile.Application.HumanResources.Recruiting;
 
 /// <summary>Handles <see cref="ListRecruitingEmailTemplatesQuery"/>.</summary>
 /// <param name="templates">The templates.</param>
-public sealed class ListRecruitingEmailTemplatesQueryHandler(IRepository<RecruitingEmailTemplate> templates)
+/// <param name="settings">The settings of the company, which switch stages off.</param>
+public sealed class ListRecruitingEmailTemplatesQueryHandler(IRepository<RecruitingEmailTemplate> templates, IRepository<RecruitingCareersSettings> settings)
     : IRequestHandler<ListRecruitingEmailTemplatesQuery, IReadOnlyList<RecruitingEmailTemplateDto>>
 {
     /// <inheritdoc/>
@@ -27,6 +28,7 @@ public sealed class ListRecruitingEmailTemplatesQueryHandler(IRepository<Recruit
         var stored = (await templates.ListAsync(x => (stage == null || x.Stage == stage) && (locale == null || x.Locale == locale), cancellationToken).ConfigureAwait(false))
             .GroupBy(x => (x.Stage, x.Locale))
             .ToDictionary(x => x.Key, x => x.First());
+        var switches = (await settings.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).FirstOrDefault()?.Pipeline;
         var listed = new List<RecruitingEmailTemplateDto>();
         foreach (var candidateStage in ApplicationStages.All.Where(x => stage is null || string.Equals(x, stage, StringComparison.Ordinal)))
         {
@@ -34,7 +36,7 @@ public sealed class ListRecruitingEmailTemplatesQueryHandler(IRepository<Recruit
             {
                 listed.Add(stored.TryGetValue((candidateStage, candidateLocale), out var template)
                     ? RecruitingEmailTemplateViews.StoredOf(template)
-                    : RecruitingEmailTemplateViews.DefaultOf(candidateStage, candidateLocale));
+                    : RecruitingEmailTemplateViews.DefaultOf(candidateStage, candidateLocale, RecruitingStageSwitches.IsEnabled(switches, candidateStage)));
             }
         }
 
