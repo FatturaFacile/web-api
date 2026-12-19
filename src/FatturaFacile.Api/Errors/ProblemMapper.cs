@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
+using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.AdventureParks;
 using FatturaFacile.Domain.Exceptions;
@@ -64,6 +65,10 @@ public static class ProblemMapper
             {
                 Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [park.Code] = [park.Message] },
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["context"] = park.Parameters },
+            },
+            RosterComplianceException roster => FromDomain(roster, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["issues"] = roster.Issues },
             },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),

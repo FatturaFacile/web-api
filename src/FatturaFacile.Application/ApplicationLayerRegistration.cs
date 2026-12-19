@@ -82,6 +82,7 @@ using FatturaFacile.Application.RmaEngine;
 using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
+using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
@@ -205,6 +206,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Returns",
         "FatturaFacile.Application.Sdi",
         "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.ShiftPlanning",
         "FatturaFacile.Application.SubscriptionBilling",
         "FatturaFacile.Application.SwissEbill",
         "FatturaFacile.Application.SwissFiscal",
@@ -386,6 +388,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddHumanResources();
         _ = services.AddLeaveManagement();
         _ = services.AddTravelExpense();
+        _ = services.AddShiftPlanning();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
