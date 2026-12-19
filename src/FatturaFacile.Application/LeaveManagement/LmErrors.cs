@@ -53,6 +53,39 @@ public static class LmErrors
     public static FieldRuleViolationException EmployeeIdRequired() =>
         new("lm_employee_id_required", "employee_id", "The employee id field is required.");
 
+    /// <summary>The holiday calendar does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException CalendarNotFound() => new("lm_calendar_not_found", "Holiday calendar not found.", parameters: null);
+
+    /// <summary>Another holiday calendar has the code for the year.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException CalendarExists() =>
+        new("lm_calendar_exists", "A holiday calendar with this code already exists for the year.");
+
+    /// <summary>The entitlement policy does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException PolicyNotFound() => new("lm_policy_not_found", "Leave entitlement policy not found.", parameters: null);
+
+    /// <summary>Another entitlement policy has the code.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PolicyExists() =>
+        new("lm_policy_exists", "A leave entitlement policy with this code already exists.");
+
+    /// <summary>The country has no holiday catalog.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException UnsupportedCountry() =>
+        new("lm_unsupported_country", "country", "The selected country is invalid.");
+
+    /// <summary>The canton is not one of the 26 Swiss cantons.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException InvalidCanton() =>
+        new("lm_invalid_canton", "canton_or_province_code", "The selected canton or province code is invalid.");
+
+    /// <summary>The day of the patron saint does not exist in the year.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException InvalidPatronSaintDate() =>
+        new("lm_invalid_patron_saint_date", "municipality_patron_saint_date", "The municipality patron saint date is not a day of the year.");
+
     /// <summary>The employee does not exist.</summary>
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException EmployeeNotFound() => new("lm_employee_not_found", "Employee not found.", parameters: null);

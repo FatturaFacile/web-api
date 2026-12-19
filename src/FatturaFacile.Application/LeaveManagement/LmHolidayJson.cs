@@ -9,6 +9,8 @@ namespace FatturaFacile.Application.LeaveManagement;
 /// <summary>Reads the holidays and working days stored with a holiday calendar.</summary>
 public static class LmHolidayJson
 {
+    private static readonly JsonSerializerOptions SnakeCase = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
     /// <summary>Gets the working days of a calendar without any.</summary>
     public static IReadOnlyList<string> DefaultWorkingDays { get; } = ["MON", "TUE", "WED", "THU", "FRI"];
 
@@ -75,6 +77,24 @@ public static class LmHolidayJson
         {
             return DefaultWorkingDays;
         }
+    }
+
+    /// <summary>Writes holidays as the JSON array a calendar stores.</summary>
+    /// <param name="entries">The holidays.</param>
+    /// <returns>The JSON array.</returns>
+    public static string Serialize(IEnumerable<LmHolidayEntryDto> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        return JsonSerializer.Serialize(entries, SnakeCase);
+    }
+
+    /// <summary>Writes working days as the JSON array a calendar stores.</summary>
+    /// <param name="days">The working days.</param>
+    /// <returns>The JSON array.</returns>
+    public static string SerializeWorkingDays(IEnumerable<string> days)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        return JsonSerializer.Serialize(days);
     }
 
     private static string? Text(JsonElement item, string name) =>

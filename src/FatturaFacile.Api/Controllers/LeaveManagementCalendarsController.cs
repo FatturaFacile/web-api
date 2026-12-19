@@ -3,19 +3,23 @@
 // </copyright>
 
 using System.Globalization;
+using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
+using FatturaFacile.Api.LeaveManagement;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
-/// <summary>The department absence calendar, the comporto and curtailment evaluation and the holiday calendars.</summary>
+/// <summary>The department absence calendar, the comporto and curtailment evaluation, the holiday calendars and the holiday catalog.</summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
 [ApiController]
@@ -93,6 +97,84 @@ public sealed class LeaveManagementCalendarsController(ISender mediator, Resourc
 
         var message = await messages.TranslateAsync("lm.message.holiday_calendars", "Holiday calendars", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>Generates the statutory holidays of a country and year: the Swiss federal and cantonal days or the Italian national days and patron saint.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("holidays/catalog", Name = "leave-management.holidays.catalog")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<LmHolidayCatalogDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> HolidayCatalog(CancellationToken cancellationToken)
+    {
+        var year = Raw(Request.Query, "year");
+        var query = new GetHolidayCatalogQuery(
+            Raw(Request.Query, "country"),
+            FiscalYear(year),
+            Raw(Request.Query, "canton_or_province_code"),
+            Raw(Request.Query, "municipality_name"),
+            Raw(Request.Query, "municipality_patron_saint_date"),
+            Raw(Request.Query, "municipality_patron_saint_name"));
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("lm.message.holiday_catalog", "Holiday catalog", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Creates a holiday calendar; without holidays it gets the statutory holidays of its jurisdiction.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("holiday-calendars", Name = "leave-management.holiday-calendars.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LmHolidayCalendarDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> StoreHolidayCalendar([FromBody] JsonElement body, [FromServices] IValidator<SaveHolidayCalendarCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await LeaveManagementPayload.HolidayCalendarAsync(id: null, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("lm.message.calendar_created", "Holiday calendar created", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
+    }
+
+    /// <summary>Replaces a holiday calendar.</summary>
+    /// <param name="id">The calendar.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("holiday-calendars/{id:guid}", Name = "leave-management.holiday-calendars.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LmHolidayCalendarDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UpdateHolidayCalendar(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SaveHolidayCalendarCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await LeaveManagementPayload.HolidayCalendarAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("lm.message.calendar_updated", "Holiday calendar updated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Deletes a holiday calendar.</summary>
+    /// <param name="id">The calendar.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>No content.</returns>
+    [HttpDelete("holiday-calendars/{id:guid}", Name = "leave-management.holiday-calendars.destroy")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DestroyHolidayCalendar(Guid id, CancellationToken cancellationToken)
+    {
+        _ = await mediator.Send(new DeleteHolidayCalendarCommand(id), cancellationToken).ConfigureAwait(false);
+        return NoContent();
     }
 
     /// <summary>Reads a query value as text.</summary>
