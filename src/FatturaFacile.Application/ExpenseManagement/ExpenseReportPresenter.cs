@@ -12,17 +12,15 @@ namespace FatturaFacile.Application.ExpenseManagement;
 /// <summary>Builds the expense reports shown by the API: a summary for the lists and the whole report with its lines, allowances, history and payouts.</summary>
 /// <param name="lines">The expense lines.</param>
 /// <param name="categories">The expense categories.</param>
-/// <param name="perDiems">The per-diem allowances.</param>
+/// <param name="children">The allowances, payouts and mileage claims of a report.</param>
 /// <param name="logs">The history of the reports.</param>
-/// <param name="payouts">The payouts.</param>
 /// <param name="users">The users of the company.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class ExpenseReportPresenter(
     IRepository<ExpenseLine> lines,
     IRepository<ExpenseCategory> categories,
-    IRepository<ExpensePerDiem> perDiems,
+    ExpenseReportChildren children,
     IRepository<ExpenseAuditLog> logs,
-    IRepository<ExpensePayout> payouts,
     IUserDirectory users,
     IMapper mapper)
 {
@@ -65,6 +63,16 @@ public sealed class ExpenseReportPresenter(
         return DetailCoreAsync(report, viewer, cancellationToken);
     }
 
+    /// <summary>Shows a single line with its category and its journey.</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The line with its category and journey.</returns>
+    public Task<ExpenseClaimLineDto> LineAsync(ExpenseLine line, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return LineCoreAsync(line, cancellationToken);
+    }
+
     private static ExpenseClaimDto Build(ExpenseReport report, ExpenseViewer viewer, string? name, int violations, int blocking)
     {
         var editable = ExpenseReportAccess.CanEdit(report, viewer);
@@ -102,6 +110,20 @@ public sealed class ExpenseReportPresenter(
         };
     }
 
+    private ExpenseClaimLineDto Line(ExpenseLine row, ExpenseCategory? category, ExpenseMileageClaim? claim)
+    {
+        var dto = mapper.Map<ExpenseClaimLineDto>(row) with { Mileage = claim is null ? null : mapper.Map<ExpenseClaimMileageDto>(claim) };
+        return category is null ? dto : dto with { Category = new ExpenseClaimCategoryDto(category.Id, category.Code, "expenseManagement.category." + category.Code) };
+    }
+
+    private async Task<ExpenseClaimLineDto> LineCoreAsync(ExpenseLine line, CancellationToken cancellationToken)
+    {
+        var lineId = line.Id;
+        var category = await categories.GetByIdAsync(line.CategoryId, cancellationToken).ConfigureAwait(false);
+        var claim = await children.MileageOfLineAsync(lineId, cancellationToken).ConfigureAwait(false);
+        return Line(line, category, claim);
+    }
+
     private async Task<ExpenseReportListContext> LoadCoreAsync(IReadOnlyCollection<ExpenseReport> reports, ExpenseViewer viewer, CancellationToken cancellationToken)
     {
         var reportIds = reports.Select(r => r.Id).ToList();
@@ -125,16 +147,15 @@ public sealed class ExpenseReportPresenter(
         var known = categoryIds.Count == 0
             ? []
             : (await categories.ListAsync(c => categoryIds.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id);
-        var allowances = await perDiems.ListAsync(p => p.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false);
+        var allowances = await children.PerDiemsAsync(reportId, cancellationToken).ConfigureAwait(false);
         var history = await logs.ListAsync(a => a.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false);
-        var paid = await payouts.ListAsync(p => p.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false);
+        var paid = await children.PayoutsAsync(reportId, cancellationToken).ConfigureAwait(false);
         var names = await NamesAsync([report.UserId], cancellationToken).ConfigureAwait(false);
+        var claims = await children.MileageByLineAsync(reportId, cancellationToken).ConfigureAwait(false);
         List<ExpenseClaimLineDto> mapped = [];
         foreach (var line in rows)
         {
-            var dto = mapper.Map<ExpenseClaimLineDto>(line);
-            var category = known.GetValueOrDefault(line.CategoryId);
-            mapped.Add(category is null ? dto : dto with { Category = new ExpenseClaimCategoryDto(category.Id, category.Code, "expenseManagement.category." + category.Code) });
+            mapped.Add(Line(line, known.GetValueOrDefault(line.CategoryId), claims.GetValueOrDefault(line.Id)));
         }
 
         return Build(

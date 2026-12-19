@@ -34,7 +34,20 @@
     "expenseManagement.category.tolls_parking": "Tolls and parking",
     "expenseManagement.category.supplies": "Supplies",
     "expenseManagement.category.representation": "Representation",
-    "expenseManagement.category.other": "Other"
+    "expenseManagement.category.other": "Other",
+    "expense_management.message.submitted": "Expense report submitted.",
+    "expense_management.message.review_started": "Review started.",
+    "expense_management.message.rejected": "Expense report rejected.",
+    "problems.expense_per_diem_not_found": "Per-diem allowance not found.",
+    "problems.expense_mileage_claim_not_found": "Mileage claim not found.",
+    "problems.expense_payout_file_not_found": "Payout file not found.",
+    "problems.expense_line_is_mileage": "A mileage line cannot be edited, remove the claim and send it again.",
+    "problems.expense_exchange_rate_required": "The exchange rate is required when the currency differs from the one of the report.",
+    "problems.expense_receipt_invalid": "The receipt does not exist.",
+    "problems.expense_card_transaction_invalid": "The card transaction does not exist, is ignored or disputed, or is in another currency.",
+    "problems.expense_card_transaction_exceeded": "The lines exceed the card transaction (:amount).",
+    "problems.expense_report_empty": "The expense report has no lines or allowances.",
+    "problems.expense_report_blocking_violations": ":count line(s) of the expense report have a blocking policy violation."
   },
   "de-CH": {
     "expense_management.message.listed": "Spesendaten geladen.",
@@ -71,7 +84,20 @@
     "expenseManagement.category.tolls_parking": "Maut und Parkgebühren",
     "expenseManagement.category.supplies": "Verbrauchsmaterial",
     "expenseManagement.category.representation": "Repräsentationsspesen",
-    "expenseManagement.category.other": "Sonstiges"
+    "expenseManagement.category.other": "Sonstiges",
+    "expense_management.message.submitted": "Spesenabrechnung eingereicht.",
+    "expense_management.message.review_started": "Prüfung gestartet.",
+    "expense_management.message.rejected": "Spesenabrechnung abgelehnt.",
+    "problems.expense_per_diem_not_found": "Tagespauschale nicht gefunden.",
+    "problems.expense_mileage_claim_not_found": "Kilometerabrechnung nicht gefunden.",
+    "problems.expense_payout_file_not_found": "Auszahlungsdatei nicht gefunden.",
+    "problems.expense_line_is_mileage": "Eine Kilometerposition kann nicht bearbeitet werden; entfernen Sie die Abrechnung und senden Sie sie neu.",
+    "problems.expense_exchange_rate_required": "Der Wechselkurs ist erforderlich, wenn die Währung von jener der Abrechnung abweicht.",
+    "problems.expense_receipt_invalid": "Der Beleg existiert nicht.",
+    "problems.expense_card_transaction_invalid": "Die Kartentransaktion existiert nicht, ist ignoriert oder bestritten oder lautet auf eine andere Währung.",
+    "problems.expense_card_transaction_exceeded": "Die Positionen übersteigen die Kartentransaktion (:amount).",
+    "problems.expense_report_empty": "Die Spesenabrechnung enthält keine Positionen oder Pauschalen.",
+    "problems.expense_report_blocking_violations": ":count Position(en) der Spesenabrechnung verletzen eine blockierende Richtlinie."
   },
   "fr-CH": {
     "expense_management.message.listed": "Données des notes de frais chargées.",
@@ -108,7 +134,20 @@
     "expenseManagement.category.tolls_parking": "Péages et parkings",
     "expenseManagement.category.supplies": "Fournitures",
     "expenseManagement.category.representation": "Frais de représentation",
-    "expenseManagement.category.other": "Autres"
+    "expenseManagement.category.other": "Autres",
+    "expense_management.message.submitted": "Note de frais soumise.",
+    "expense_management.message.review_started": "Examen démarré.",
+    "expense_management.message.rejected": "Note de frais refusée.",
+    "problems.expense_per_diem_not_found": "Indemnité journalière introuvable.",
+    "problems.expense_mileage_claim_not_found": "Demande de kilométrage introuvable.",
+    "problems.expense_payout_file_not_found": "Fichier de paiement introuvable.",
+    "problems.expense_line_is_mileage": "Une ligne de kilométrage ne peut pas être modifiée ; supprimez la demande et renvoyez-la.",
+    "problems.expense_exchange_rate_required": "Le taux de change est requis lorsque la devise diffère de celle de la note de frais.",
+    "problems.expense_receipt_invalid": "Le justificatif n’existe pas.",
+    "problems.expense_card_transaction_invalid": "La transaction par carte n’existe pas, est ignorée ou contestée, ou est dans une autre devise.",
+    "problems.expense_card_transaction_exceeded": "Les lignes dépassent la transaction par carte (:amount).",
+    "problems.expense_report_empty": "La note de frais ne contient ni ligne ni indemnité.",
+    "problems.expense_report_blocking_violations": ":count ligne(s) de la note de frais enfreignent une politique bloquante."
   },
   "it-CH": {
     "expense_management.message.listed": "Dati delle note spese caricati.",
@@ -145,7 +184,20 @@
     "expenseManagement.category.tolls_parking": "Pedaggi e parcheggi",
     "expenseManagement.category.supplies": "Materiali di consumo",
     "expenseManagement.category.representation": "Spese di rappresentanza",
-    "expenseManagement.category.other": "Altro"
+    "expenseManagement.category.other": "Altro",
+    "expense_management.message.submitted": "Nota spese inviata.",
+    "expense_management.message.review_started": "Revisione avviata.",
+    "expense_management.message.rejected": "Nota spese respinta.",
+    "problems.expense_per_diem_not_found": "Diaria non trovata.",
+    "problems.expense_mileage_claim_not_found": "Rimborso chilometrico non trovato.",
+    "problems.expense_payout_file_not_found": "File del pagamento non trovato.",
+    "problems.expense_line_is_mileage": "Una riga chilometrica non può essere modificata: elimina il rimborso e invialo di nuovo.",
+    "problems.expense_exchange_rate_required": "Il tasso di cambio è obbligatorio quando la valuta è diversa da quella della nota spese.",
+    "problems.expense_receipt_invalid": "La ricevuta non esiste.",
+    "problems.expense_card_transaction_invalid": "La transazione della carta non esiste, è ignorata o contestata, o è in un’altra valuta.",
+    "problems.expense_card_transaction_exceeded": "Le righe superano la transazione della carta (:amount).",
+    "problems.expense_report_empty": "La nota spese non ha righe né diarie.",
+    "problems.expense_report_blocking_violations": ":count riga/righe della nota spese violano una policy bloccante."
   },
   "it-IT": {
     "expense_management.message.listed": "Dati delle note spese caricati.",
@@ -182,6 +234,19 @@
     "expenseManagement.category.tolls_parking": "Pedaggi e parcheggi",
     "expenseManagement.category.supplies": "Materiali di consumo",
     "expenseManagement.category.representation": "Spese di rappresentanza",
-    "expenseManagement.category.other": "Altro"
+    "expenseManagement.category.other": "Altro",
+    "expense_management.message.submitted": "Nota spese inviata.",
+    "expense_management.message.review_started": "Revisione avviata.",
+    "expense_management.message.rejected": "Nota spese respinta.",
+    "problems.expense_per_diem_not_found": "Diaria non trovata.",
+    "problems.expense_mileage_claim_not_found": "Rimborso chilometrico non trovato.",
+    "problems.expense_payout_file_not_found": "File del pagamento non trovato.",
+    "problems.expense_line_is_mileage": "Una riga chilometrica non può essere modificata: elimina il rimborso e invialo di nuovo.",
+    "problems.expense_exchange_rate_required": "Il tasso di cambio è obbligatorio quando la valuta è diversa da quella della nota spese.",
+    "problems.expense_receipt_invalid": "La ricevuta non esiste.",
+    "problems.expense_card_transaction_invalid": "La transazione della carta non esiste, è ignorata o contestata, o è in un’altra valuta.",
+    "problems.expense_card_transaction_exceeded": "Le righe superano la transazione della carta (:amount).",
+    "problems.expense_report_empty": "La nota spese non ha righe né diarie.",
+    "problems.expense_report_blocking_violations": ":count riga/righe della nota spese violano una policy bloccante."
   }
 }

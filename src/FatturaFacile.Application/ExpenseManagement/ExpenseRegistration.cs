@@ -25,8 +25,11 @@ public static class ExpenseRegistration
         _ = services.AddScoped<ExpenseDuplicateDetector>();
         _ = services.AddScoped<ExpenseLineAssessor>();
         _ = services.AddScoped<ExpenseReportTotals>();
+        _ = services.AddScoped<ExpenseReportChildren>();
         _ = services.AddScoped<ExpenseAudit>();
         _ = services.AddScoped<ExpenseCardReconciliation>();
+        _ = services.AddScoped<ExpenseCardRelease>();
+        _ = services.AddScoped<ExpenseLineWriter>();
         _ = services.AddScoped<ExpenseCardPresenter>();
         _ = services.AddScoped<ExpenseMileageService>();
         _ = services.AddScoped<ExpensePerDiemService>();

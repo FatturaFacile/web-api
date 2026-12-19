@@ -320,4 +320,72 @@ public static class ExpenseTestSupport
             return await db.SaveChangesAsync();
         });
     }
+
+    /// <summary>Stores a receipt row (without a file).</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="sha256">The hash of the file.</param>
+    /// <returns>The identifier.</returns>
+    public static Task<Guid> SeedReceiptAsync(this ApiFactory factory, Guid tenantId, string sha256 = "abc123")
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var receipt = new ExpenseReceipt { Sha256 = sha256, Path = "none/receipt.txt", OriginalName = "receipt.txt", MimeType = "text/plain", SizeBytes = 3, DocumentId = Guid.NewGuid() };
+            receipt.AssignTenant(tenantId);
+            _ = db.Set<ExpenseReceipt>().Add(receipt);
+            _ = await db.SaveChangesAsync();
+            return receipt.Id;
+        });
+    }
+
+    /// <summary>Reads a card transaction.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="id">The transaction.</param>
+    /// <returns>The stored card transaction.</returns>
+    public static Task<ExpenseCardTransaction> TransactionAsync(this ApiFactory factory, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db => await db.Set<ExpenseCardTransaction>().IgnoreQueryFilters().AsNoTracking().FirstAsync(t => t.Id == id));
+    }
+
+    /// <summary>Counts the mileage claims of a report that were not deleted.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="reportId">The report.</param>
+    /// <returns>The count.</returns>
+    public static Task<int> MileageCountAsync(this ApiFactory factory, Guid reportId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+            await db.Set<ExpenseMileageClaim>().IgnoreQueryFilters().CountAsync(m => m.ExpenseReportId == reportId && m.DeletedAt == null));
+    }
+
+    /// <summary>Counts the allowances of a report that were not deleted.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="reportId">The report.</param>
+    /// <returns>The count.</returns>
+    public static Task<int> PerDiemCountAsync(this ApiFactory factory, Guid reportId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+            await db.Set<ExpensePerDiem>().IgnoreQueryFilters().CountAsync(p => p.ExpenseReportId == reportId && p.DeletedAt == null));
+    }
+
+    /// <summary>Stores a payout without a file.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="reportId">The report.</param>
+    /// <returns>The identifier.</returns>
+    public static Task<Guid> SeedPayoutWithoutFileAsync(this ApiFactory factory, Guid tenantId, Guid reportId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var payout = new ExpensePayout { ExpenseReportId = reportId, Channel = "payroll", TotalAmount = 10m, FileName = "x.json" };
+            payout.AssignTenant(tenantId);
+            _ = db.Set<ExpensePayout>().Add(payout);
+            _ = await db.SaveChangesAsync();
+            return payout.Id;
+        });
+    }
 }

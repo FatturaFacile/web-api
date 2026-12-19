@@ -24,9 +24,26 @@ public sealed class ExpensePerDiemService(ExpenseStrategyRegistry strategies, Ex
         return PreviewCoreAsync(request, cancellationToken);
     }
 
+    /// <summary>Calculates an allowance under the rules of a jurisdiction.</summary>
+    /// <param name="request">The trip.</param>
+    /// <param name="jurisdiction">The fiscal jurisdiction.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The allowance.</returns>
+    public Task<ExpensePerDiemPreviewDto> PreviewAsync(PreviewPerDiemQuery request, string jurisdiction, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(jurisdiction);
+        return PreviewInAsync(request, jurisdiction, cancellationToken);
+    }
+
     private async Task<ExpensePerDiemPreviewDto> PreviewCoreAsync(PreviewPerDiemQuery request, CancellationToken cancellationToken)
     {
         var jurisdiction = await tenantContext.JurisdictionAsync(cancellationToken).ConfigureAwait(false);
+        return await PreviewInAsync(request, jurisdiction, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<ExpensePerDiemPreviewDto> PreviewInAsync(PreviewPerDiemQuery request, string jurisdiction, CancellationToken cancellationToken)
+    {
         var policy = await policies.PolicyForAsync(jurisdiction, cancellationToken).ConfigureAwait(false);
         var start = request.TripStartAt!.Value;
         var end = request.TripEndAt!.Value;

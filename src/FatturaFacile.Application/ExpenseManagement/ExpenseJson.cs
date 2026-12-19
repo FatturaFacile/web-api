@@ -9,6 +9,26 @@ namespace FatturaFacile.Application.ExpenseManagement;
 /// <summary>Reads the JSON columns of the expense tables.</summary>
 public static class ExpenseJson
 {
+    /// <summary>Reads the addresses of a JSON array.</summary>
+    /// <param name="json">The JSON.</param>
+    /// <returns>The addresses; none when the JSON is empty or malformed.</returns>
+    public static IReadOnlyList<string> Addresses(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<string>>(json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
     /// <summary>Reads the warnings of a per-diem allowance.</summary>
     /// <param name="json">The stored JSON.</param>
     /// <returns>The warnings.</returns>

@@ -14,12 +14,18 @@ namespace FatturaFacile.Application.ExpenseManagement;
 /// <param name="perDiems">The per-diem allowances.</param>
 /// <param name="actors">The actors.</param>
 /// <param name="access">The report access.</param>
+/// <param name="claims">The mileage claims.</param>
+/// <param name="release">The release of the card statement lines.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteReportCommandHandler(
     IRepository<ExpenseReport> reports,
     IRepository<ExpenseLine> lines,
     IRepository<ExpensePerDiem> perDiems,
     ExpenseActors actors,
-    ExpenseReportAccess access)
+    ExpenseReportAccess access,
+    IRepository<ExpenseMileageClaim> claims,
+    ExpenseCardRelease release,
+    IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteReportCommand, Unit>
 {
     /// <inheritdoc/>
@@ -39,9 +45,15 @@ public sealed class DeleteReportCommandHandler(
         }
 
         var reportId = report.Id;
-        foreach (var line in await lines.ListAsync(l => l.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false))
+        var removed = await lines.ListAsync(l => l.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false);
+        foreach (var line in removed)
         {
             lines.Remove(line);
+        }
+
+        foreach (var claim in await claims.ListAsync(c => c.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false))
+        {
+            claims.Remove(claim);
         }
 
         foreach (var allowance in await perDiems.ListAsync(p => p.ExpenseReportId == reportId, cancellationToken).ConfigureAwait(false))
@@ -50,6 +62,9 @@ public sealed class DeleteReportCommandHandler(
         }
 
         reports.Remove(report);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await release.SyncAsync(removed.Select(l => l.CorporateCardTransactionId), cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;
     }
 }

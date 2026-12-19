@@ -120,6 +120,62 @@ public static class ExpenseErrors
         "channel",
         "The expense report has no approved amount to pay.");
 
+    /// <summary>Creates the error of a per-diem allowance that is not in the report.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PerDiemNotFound() => new("expense_per_diem_not_found", "Per-diem allowance not found.", parameters: null);
+
+    /// <summary>Creates the error of a mileage claim that is not in the report.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException MileageClaimNotFound() => new("expense_mileage_claim_not_found", "Mileage claim not found.", parameters: null);
+
+    /// <summary>Creates the error of a payout that is not in the report or whose file is gone.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PayoutFileNotFound() => new("expense_payout_file_not_found", "Payout file not found.", parameters: null);
+
+    /// <summary>Creates the error of a mileage line that is edited as a plain line.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException LineIsMileage() => new("expense_line_is_mileage", "A mileage line cannot be edited, remove the claim and send it again.");
+
+    /// <summary>Creates the error of a line in another currency without its exchange rate.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ExchangeRateRequired() => new(
+        "expense_exchange_rate_required",
+        "exchange_rate",
+        "The exchange rate is required when the currency differs from the one of the report.");
+
+    /// <summary>Creates the error of a receipt that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReceiptInvalid() => new("expense_receipt_invalid", "receipt_id", "The receipt does not exist.");
+
+    /// <summary>Creates the error of a card transaction that cannot be linked to the line.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CardTransactionInvalid() => new(
+        "expense_card_transaction_invalid",
+        "corporate_card_transaction_id",
+        "The card transaction does not exist, is ignored or disputed, or is in another currency.");
+
+    /// <summary>Creates the error of a card transaction that is used up by other lines.</summary>
+    /// <param name="amount">The amount of the transaction.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CardTransactionExceeded(string amount) => new(
+        "expense_card_transaction_exceeded",
+        "corporate_card_transaction_id",
+        $"The lines exceed the card transaction ({amount}).",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = amount });
+
+    /// <summary>Creates the error of a report without lines and allowances.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReportEmpty() => new("expense_report_empty", "lines", "The expense report has no lines or allowances.");
+
+    /// <summary>Creates the error of a report with blocking violations.</summary>
+    /// <param name="count">The number of lines with a blocking violation.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BlockingViolations(int count) => new(
+        "expense_report_blocking_violations",
+        "lines",
+        $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} line(s) of the expense report have a blocking policy violation.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+
     /// <summary>Creates the error of a period that ends before it starts.</summary>
     /// <returns>The error.</returns>
     public static FieldRuleViolationException PeriodReversed() => new(
