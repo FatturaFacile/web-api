@@ -35,6 +35,11 @@ public static class RosterJson
     public static RosterSurcharges ReadSurcharges(string? json) =>
         Read<RosterSurcharges>(json) ?? RosterSurcharges.None();
 
+    /// <summary>Writes the name of a template per language.</summary>
+    /// <param name="names">The names by language code.</param>
+    /// <returns>The JSON object.</returns>
+    public static string WriteNames(IReadOnlyDictionary<string, string> names) => JsonSerializer.Serialize(names, Options);
+
     /// <summary>Reads the name of a template per language.</summary>
     /// <param name="json">The JSON object, or null.</param>
     /// <returns>The names by language code.</returns>

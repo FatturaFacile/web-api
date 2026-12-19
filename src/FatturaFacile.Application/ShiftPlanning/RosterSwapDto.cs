@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.ShiftPlanning;
 
 /// <summary>A swap request of a shift.</summary>
@@ -48,4 +50,8 @@ public sealed record RosterSwapDto
 
     /// <summary>Gets the moment the request was made.</summary>
     public DateTime? CreatedAt { get; init; }
+
+    /// <summary>Gets what the swap changes for the two employees; only the manager inbox shows it, for a swap waiting for the manager.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RosterSwapImpactDto? ComplianceImpact { get; init; }
 }

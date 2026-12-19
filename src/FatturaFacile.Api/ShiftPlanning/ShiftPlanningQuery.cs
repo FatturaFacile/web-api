@@ -12,7 +12,9 @@ namespace FatturaFacile.Api.ShiftPlanning;
 /// <param name="From">The first day, or null.</param>
 /// <param name="To">The last day, or null.</param>
 /// <param name="Status">The swap status to keep, or null.</param>
-public sealed record ShiftPlanningQuery(DateOnly? From, DateOnly? To, string? Status)
+/// <param name="PeriodType">The roster period type to keep, or null.</param>
+/// <param name="GroupBy">The grouping of the roster matrix, or null.</param>
+public sealed record ShiftPlanningQuery(DateOnly? From, DateOnly? To, string? Status, string? PeriodType = null, string? GroupBy = null)
 {
     private const string DateFormat = "yyyy-MM-dd";
 
@@ -34,13 +36,15 @@ public sealed record ShiftPlanningQuery(DateOnly? From, DateOnly? To, string? St
         OneOf(query, "group_by", ["employee", "role"], errors);
         OneOf(query, "period_type", RosterPeriodTypes.All, errors);
         OneOf(query, "status", RosterSwapStatuses.All, errors);
-        if (errors.Count > 0)
-        {
-            throw new RequestValidationException(errors);
-        }
+        return errors.Count > 0
+            ? throw new RequestValidationException(errors)
+            : new ShiftPlanningQuery(from, to, Text(query, "status"), Text(query, "period_type"), Text(query, "group_by"));
+    }
 
-        var status = query["status"].ToString();
-        return new ShiftPlanningQuery(from, to, status.Length == 0 ? null : status);
+    private static string? Text(IQueryCollection query, string key)
+    {
+        var raw = query[key].ToString();
+        return raw.Length == 0 ? null : raw;
     }
 
     private static DateOnly? Day(IQueryCollection query, string key, Dictionary<string, IReadOnlyList<string>> errors)

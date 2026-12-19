@@ -21,6 +21,7 @@ public static class ShiftPlanningRegistration
         _ = services.AddScoped<RosterComplianceValidator>();
         _ = services.AddScoped<RosterAssignmentWriter>();
         _ = services.AddScoped<RosterPresenter>();
+        _ = services.AddScoped<RosterSwapChecker>();
         return services;
     }
 }
