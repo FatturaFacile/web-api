@@ -16,6 +16,8 @@ public sealed class TravelMappingProfile : Profile
     {
         _ = CreateMap<TravelPerDiemRate, TravelPerDiemRateDto>();
         _ = CreateMap<TravelMileageRate, TravelMileageRateDto>();
+        _ = CreateMap<TravelLeg, TravelLegDto>();
+        _ = CreateMap<TravelMileageClaim, TravelMileageClaimDto>();
         _ = CreateMap<TravelTrip, TravelTripDto>()
             .ForMember(d => d.Employee, o => o.Ignore())
             .ForMember(d => d.Legs, o => o.Ignore())

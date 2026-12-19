@@ -105,17 +105,17 @@ public sealed record TravelTripDto
     /// <summary>Gets the direction of the balance.</summary>
     public string? ReconciledDirection { get; init; }
 
-    /// <summary>Gets the itinerary legs; sent with the single trip only (the routes that write them follow in T1-191).</summary>
+    /// <summary>Gets the itinerary legs; sent with the single trip only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<object>? Legs { get; init; }
+    public IReadOnlyList<TravelLegDto>? Legs { get; init; }
 
-    /// <summary>Gets the per-diem days; sent with the single trip only (the routes that write them follow in T1-191).</summary>
+    /// <summary>Gets the per-diem days; sent with the single trip only (empty until the per-diem routes of T1-192).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<object>? PerDiemDays { get; init; }
 
-    /// <summary>Gets the mileage claims; sent with the single trip only (the routes that write them follow in T1-191).</summary>
+    /// <summary>Gets the mileage claims; sent with the single trip only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<object>? MileageClaims { get; init; }
+    public IReadOnlyList<TravelMileageClaimDto>? MileageClaims { get; init; }
 
     /// <summary>Gets when the trip was created.</summary>
     public DateTime? CreatedAt { get; init; }

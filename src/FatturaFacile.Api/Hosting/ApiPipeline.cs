@@ -93,7 +93,7 @@ public static class ApiPipeline
         // (tenant_id) because the WebSocket upgrade cannot carry custom headers.
         _ = app.MapHub<RealtimeHub>(RealtimeHubSettings.Path, options =>
                 options.Transports = HttpTransportType.WebSockets | HttpTransportType.ServerSentEvents | HttpTransportType.LongPolling)
-            .WithName(RealtimeHubSettings.EndpointName)
+            .WithMetadata(new RouteNameMetadata(RealtimeHubSettings.EndpointName))
             .WithMetadata(new RequireTenantContextAttribute());
 
         _ = app.MapHealthChecks("/health/live", new HealthCheckOptions

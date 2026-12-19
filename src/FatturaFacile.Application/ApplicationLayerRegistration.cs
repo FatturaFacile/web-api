@@ -213,6 +213,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
         "FatturaFacile.Application.Translations",
+        "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.Treasury",
     ];

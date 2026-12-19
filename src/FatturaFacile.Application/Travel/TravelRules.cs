@@ -31,6 +31,14 @@ public static class TravelRules
     /// <returns>The rounded value.</returns>
     public static decimal Rate(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 
+    /// <summary>The reimbursement of a journey: the kilometres (doubled for a round trip) times the rate, rounded half up to the cent.</summary>
+    /// <param name="distanceKm">The one-way distance in kilometres.</param>
+    /// <param name="ratePerKm">The reimbursement per kilometre.</param>
+    /// <param name="roundTrip">True when the distance is travelled twice.</param>
+    /// <returns>The amount.</returns>
+    public static decimal MileageAmount(decimal distanceKm, decimal ratePerKm, bool roundTrip) =>
+        Money((roundTrip ? distanceKm * 2m : distanceKm) * ratePerKm);
+
     /// <summary>Tells whether a text is a two-letter country code.</summary>
     /// <param name="value">The text.</param>
     /// <returns>True for two ASCII letters.</returns>

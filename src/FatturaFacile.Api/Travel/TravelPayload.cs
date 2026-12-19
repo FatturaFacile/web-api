@@ -88,7 +88,118 @@ public static class TravelPayload
     public static Task<CreateTripCommand> TripAsync(JsonElement body, IValidator<CreateTripCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
-        var command = new CreateTripCommand
+        var command = ReadTrip(reader, body);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="UpdateTripCommand"/>.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateTripCommand> TripUpdateAsync(Guid id, JsonElement body, IValidator<UpdateTripCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateTripCommand(id, ReadTrip(reader, body));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="MarkAdvancePaidCommand"/>.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<MarkAdvancePaidCommand> AdvancePaidAsync(Guid id, JsonElement body, IValidator<MarkAdvancePaidCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new MarkAdvancePaidCommand(id, reader.ReadDateOnly(body, "paid_at").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ApproveTripCommand"/>.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ApproveTripCommand> ApproveAsync(Guid id, JsonElement body, IValidator<ApproveTripCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ApproveTripCommand(id, reader.ReadDecimal(body, "advance_amount").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="LinkTripExpenseCommand"/>.</summary>
+    /// <param name="id">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<LinkTripExpenseCommand> LinkExpenseAsync(Guid id, JsonElement body, IValidator<LinkTripExpenseCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new LinkTripExpenseCommand(id, reader.ReadGuid(body, "expense_id").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SaveLegCommand"/>.</summary>
+    /// <param name="tripId">The trip.</param>
+    /// <param name="legId">The leg to replace, or null to add one.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveLegCommand> LegAsync(Guid tripId, Guid? legId, JsonElement body, IValidator<SaveLegCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveLegCommand
+        {
+            TripId = tripId,
+            LegId = legId,
+            LegType = reader.ReadString(body, "leg_type").Value,
+            Sequence = reader.ReadInt(body, "sequence").Value,
+            FromLocation = reader.ReadString(body, "from_location").Value,
+            ToLocation = reader.ReadString(body, "to_location").Value,
+            DepartsAt = reader.ReadDate(body, "departs_at").Value,
+            ArrivesAt = reader.ReadDate(body, "arrives_at").Value,
+            Provider = reader.ReadString(body, "provider").Value,
+            BookingReference = reader.ReadString(body, "booking_reference").Value,
+            BookingStatus = reader.ReadString(body, "booking_status").Value,
+            BookedCost = reader.ReadDecimal(body, "booked_cost").Value,
+            Currency = reader.ReadString(body, "currency").Value,
+            Notes = reader.ReadString(body, "notes").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="CreateMileageClaimCommand"/>.</summary>
+    /// <param name="tripId">The trip.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateMileageClaimCommand> MileageClaimAsync(Guid tripId, JsonElement body, IValidator<CreateMileageClaimCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateMileageClaimCommand
+        {
+            TripId = tripId,
+            TravelDate = reader.ReadDateOnly(body, "travel_date").Value,
+            FromLocation = reader.ReadString(body, "from_location").Value,
+            ToLocation = reader.ReadString(body, "to_location").Value,
+            VehicleType = reader.ReadString(body, "vehicle_type").Value,
+            RoundTrip = reader.ReadBoolean(body, "round_trip").Value,
+            DistanceKm = reader.ReadDecimal(body, "distance_km").Value,
+            Notes = reader.ReadString(body, "notes").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static CreateTripCommand ReadTrip(JsonFieldReader reader, JsonElement body)
+    {
+        return new CreateTripCommand
         {
             UserId = reader.ReadGuid(body, "user_id").Value,
             Purpose = reader.ReadString(body, "purpose").Value,
@@ -103,6 +214,5 @@ public static class TravelPayload
             EstimatedBudget = reader.ReadDecimal(body, "estimated_budget").Value,
             AdvanceAmount = reader.ReadDecimal(body, "advance_amount").Value,
         };
-        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 }

@@ -27,4 +27,12 @@ public static class TravelTripStatuses
 
     /// <summary>Gets every accepted value.</summary>
     public static IReadOnlyList<string> All { get; } = [Draft, Submitted, Approved, Rejected, Completed, Reconciled];
+
+    /// <summary>Gets the statuses in which the itinerary, the mileage claims and the linked expenses are worked on.</summary>
+    public static IReadOnlyList<string> Working { get; } = [Draft, Approved, Completed];
+
+    /// <summary>Tells whether a trip in a status is being worked on.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>True for a draft, approved or completed trip.</returns>
+    public static bool IsWorking(string status) => Working.Contains(status, StringComparer.Ordinal);
 }
