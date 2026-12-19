@@ -127,4 +127,32 @@ public static class PayrollErrors
     /// <summary>No payslip of the run can be paid by the allocations.</summary>
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException NothingToPay() => new("payroll_nothing_to_pay", "allocations", "No payslip with an amount to pay and an IBAN matches the allocations.");
+
+    /// <summary>The salary certificate does not exist in the company.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException CertificateNotFound() => new("payroll_certificate_not_found", "Salary certificate not found.", parameters: null);
+
+    /// <summary>The short-time work case does not exist in the company.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ShortTimeCaseNotFound() => new("payroll_short_time_case_not_found", "Short-time work case not found.", parameters: null);
+
+    /// <summary>The short-time work claim does not exist in the company.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ShortTimeClaimNotFound() => new("payroll_short_time_claim_not_found", "Short-time work claim not found.", parameters: null);
+
+    /// <summary>The claim was already applied to the payroll.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ShortTimeClaimApplied() => new("payroll_short_time_claim_applied", "The short-time work claim was already applied to the payroll.");
+
+    /// <summary>The department of a short-time work case does not exist in the company.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException DepartmentReferenceInvalid() => new("payroll_department_reference_invalid", "department_id", "The selected department id is invalid.");
+
+    /// <summary>An employee of a short-time work claim does not exist in the company.</summary>
+    /// <param name="index">The position of the employee.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ShortTimeEmployeeInvalid(int index) => new(
+        "payroll_short_time_employee_invalid",
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"employees.{index}.employee_id"),
+        "The selected employee is invalid.");
 }
