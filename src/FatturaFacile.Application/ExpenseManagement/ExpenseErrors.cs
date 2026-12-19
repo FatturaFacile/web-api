@@ -79,4 +79,51 @@ public static class ExpenseErrors
         "vehicle_class_code",
         $"No cost-per-km rate found for vehicle {vehicle} on that date.",
         new Dictionary<string, object?>(StringComparer.Ordinal) { ["vehicle"] = vehicle });
+
+    /// <summary>Creates the error of an expense report that does not exist or belongs to another company.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ReportNotFound() => new("expense_report_not_found", "Expense report not found.", parameters: null);
+
+    /// <summary>Creates the error of a receipt that does not exist or whose file is gone.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ReceiptNotFound() => new("expense_receipt_not_found", "Receipt not found.", parameters: null);
+
+    /// <summary>Creates the error of an employee that does not belong to the company.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EmployeeNotFound() => new(
+        "expense_employee_not_found",
+        "employee_id",
+        "The employee does not belong to the company.");
+
+    /// <summary>Creates the error of a report that cannot take the requested status.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The requested status.</param>
+    /// <returns>The error.</returns>
+    public static ConflictException ReportInvalidTransition(string from, string to) => new(
+        "expense_report_invalid_transition",
+        $"The expense report cannot move from {from} to {to}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = to });
+
+    /// <summary>Creates the error of an approved amount above the total of the report.</summary>
+    /// <param name="total">The total of the report.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ApprovedAmountExceedsTotal(string total) => new(
+        "expense_approved_amount_exceeds_total",
+        "approved_amount",
+        $"The approved amount cannot exceed the total of the report ({total}).",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["total"] = total });
+
+    /// <summary>Creates the error of a report with nothing to pay.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NothingToPay() => new(
+        "expense_payout_nothing_to_pay",
+        "channel",
+        "The expense report has no approved amount to pay.");
+
+    /// <summary>Creates the error of a period that ends before it starts.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PeriodReversed() => new(
+        "expense_period_reversed",
+        "period_end",
+        "The period end field must be a date after or equal to period start.");
 }

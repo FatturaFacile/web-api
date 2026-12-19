@@ -31,6 +31,18 @@ public sealed class ExpenseActors(IRepository<TenantMembership> memberships, ICu
     /// <exception cref="Domain.Exceptions.ForbiddenAccessException">Nobody is signed in.</exception>
     public Guid RequireUserId() => currentUser.UserId ?? throw ExpenseErrors.Forbidden();
 
+    /// <summary>Loads who the current user is in expense management; fails unless the user is an active member of the company.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The viewer.</returns>
+    public async Task<ExpenseViewer> ViewerAsync(CancellationToken cancellationToken)
+    {
+        await EnsureMemberAsync(cancellationToken).ConfigureAwait(false);
+        return new ExpenseViewer(
+            RequireUserId(),
+            await IsManagerAsync(cancellationToken).ConfigureAwait(false),
+            await IsFinanceAsync(cancellationToken).ConfigureAwait(false));
+    }
+
     /// <summary>Requires the current user to be an active member of the company.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>

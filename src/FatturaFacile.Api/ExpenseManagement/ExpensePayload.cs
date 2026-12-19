@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.ExpenseManagement;
+using FatturaFacile.Application.ProjectManagement.Expenses;
 using FluentValidation;
 
 namespace FatturaFacile.Api.ExpenseManagement;
@@ -105,5 +106,105 @@ public static class ExpensePayload
             MealsReimbursed = reader.ReadBoolean(body, "meals_reimbursed").Value,
         };
         return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="CreateReportCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateReportCommand> CreateReportAsync(JsonElement body, IValidator<CreateReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateReportCommand(
+            reader.ReadString(body, "title").Value,
+            reader.ReadGuid(body, "employee_id").Value,
+            reader.ReadGuid(body, "cost_center_id").Value,
+            reader.ReadDateOnly(body, "period_start").Value,
+            reader.ReadDateOnly(body, "period_end").Value,
+            reader.ReadString(body, "currency").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="UpdateReportCommand"/>.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateReportCommand> UpdateReportAsync(Guid id, JsonElement body, IValidator<UpdateReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateReportCommand(
+            id,
+            reader.ReadString(body, "title").Value,
+            reader.ReadGuid(body, "employee_id").Value,
+            reader.ReadGuid(body, "cost_center_id").Value,
+            reader.ReadDateOnly(body, "period_start").Value,
+            reader.ReadDateOnly(body, "period_end").Value,
+            reader.ReadString(body, "currency").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ApproveReportCommand"/>.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ApproveReportCommand> ApproveAsync(Guid id, JsonElement body, IValidator<ApproveReportCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ApproveReportCommand(
+            id,
+            reader.ReadDecimal(body, "approved_amount").Value,
+            reader.ReadString(body, "comment").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ExportPayoutCommand"/>.</summary>
+    /// <param name="id">The report.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ExportPayoutCommand> ExportPayoutAsync(Guid id, JsonElement body, IValidator<ExportPayoutCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExportPayoutCommand(
+            id,
+            reader.ReadString(body, "channel").Value,
+            reader.ReadDateOnly(body, "execution_date").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the form of <see cref="ScanReceiptCommand"/>.</summary>
+    /// <param name="file">The uploaded file.</param>
+    /// <param name="ocrText">The text the client read from the receipt.</param>
+    /// <param name="reportId">The report, as sent.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static async Task<ScanReceiptCommand> ScanAsync(IFormFile? file, string? ocrText, string? reportId, CancellationToken cancellationToken)
+    {
+        ReceiptUpload? upload = null;
+        if (file is not null)
+        {
+            var buffer = new byte[(int)Math.Min(file.Length, (ExpenseReceiptRules.MaxKilobytes * 1024L) + 1L)];
+            var stream = file.OpenReadStream();
+            await using (stream.ConfigureAwait(false))
+            {
+                await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+            }
+
+            upload = new ReceiptUpload(file.FileName, buffer);
+        }
+
+        Guid? report = null;
+        if (!string.IsNullOrWhiteSpace(reportId))
+        {
+            report = Guid.TryParseExact(reportId.Trim(), "D", out var parsed) ? parsed : Guid.Empty;
+        }
+
+        return new ScanReceiptCommand(upload, string.IsNullOrWhiteSpace(ocrText) ? null : ocrText, report);
     }
 }

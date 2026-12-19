@@ -30,6 +30,9 @@ public static class ExpenseRegistration
         _ = services.AddScoped<ExpenseCardPresenter>();
         _ = services.AddScoped<ExpenseMileageService>();
         _ = services.AddScoped<ExpensePerDiemService>();
+        _ = services.AddScoped<ExpenseReportAccess>();
+        _ = services.AddScoped<ExpenseReportNumbering>();
+        _ = services.AddScoped<ExpenseReportPresenter>();
         return services;
     }
 }

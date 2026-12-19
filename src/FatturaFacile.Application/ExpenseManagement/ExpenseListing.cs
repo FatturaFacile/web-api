@@ -18,4 +18,16 @@ public static class ExpenseListing
         .Add("transaction_date", x => x.TransactionDate)
         .Add("currency", x => x.Currency)
         .Add("status", x => x.Status);
+
+    /// <summary>Gets the columns of the expense reports.</summary>
+    public static GridColumnMap<ExpenseReport> Reports { get; } = new GridColumnMap<ExpenseReport>()
+        .Add("id", x => x.Id)
+        .Add("report_number", x => x.ReportNumber)
+        .Add("title", x => x.Title)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("user_id", x => x.UserId)
+        .Add("status", x => x.Status)
+        .Add("period_start", x => x.PeriodStart)
+        .Add("period_end", x => x.PeriodEnd)
+        .Add("currency", x => x.Currency);
 }
