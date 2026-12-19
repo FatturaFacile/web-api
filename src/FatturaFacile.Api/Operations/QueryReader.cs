@@ -41,6 +41,15 @@ public sealed class QueryReader(IQueryCollection query)
         return Read<int>(key, raw => int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : null, $"The {key.Replace('_', ' ')} field must be an integer.");
     }
 
+    /// <summary>Reads a decimal number.</summary>
+    /// <param name="key">The parameter.</param>
+    /// <returns>The number, or <see langword="null"/> when the parameter is missing.</returns>
+    public decimal? ReadDecimal(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return Read<decimal>(key, raw => decimal.TryParse(raw, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) ? parsed : null, $"The {key.Replace('_', ' ')} field must be a number.");
+    }
+
     /// <summary>Reads a day, as yyyy-MM-dd.</summary>
     /// <param name="key">The parameter.</param>
     /// <returns>The day, or <see langword="null"/> when the parameter is missing.</returns>

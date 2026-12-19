@@ -21,6 +21,15 @@ public sealed class SignatureStorage(ISignatureFileStore store, ITenantProvider 
         return $"signatures/{tenantId:N}/{envelopeId:N}";
     }
 
+    /// <summary>Gets the path of the PKCS#12 certificate of a provider configuration.</summary>
+    /// <param name="configId">The provider configuration.</param>
+    /// <returns>The relative path.</returns>
+    public string CertificatePathOf(Guid configId)
+    {
+        var tenantId = tenants.TenantId ?? Guid.Empty;
+        return $"signatures/{tenantId:N}/providers/{configId:N}/certificate.p12";
+    }
+
     /// <summary>Saves a file.</summary>
     /// <param name="path">The relative path.</param>
     /// <param name="content">The content.</param>

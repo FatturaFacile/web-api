@@ -21,6 +21,8 @@ namespace FatturaFacile.Application.ElectronicSignature;
 /// <param name="factory">The recipient rules.</param>
 /// <param name="storage">The document storage.</param>
 /// <param name="audit">The audit trail.</param>
+/// <param name="policy">The policy resolver.</param>
+/// <param name="providers">The provider resolver.</param>
 /// <param name="sender">The sender of envelopes.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="currentUser">The current user.</param>
@@ -33,6 +35,8 @@ public sealed class CreateSignatureEnvelopeCommandHandler(
     SignatureRecipientFactory factory,
     SignatureStorage storage,
     SignatureAuditTrail audit,
+    SignaturePolicyResolver policy,
+    SignatureProviderResolver providers,
     SignatureEnvelopeSender sender,
     SignaturePresenter presenter,
     ICurrentUserService currentUser,
@@ -50,25 +54,28 @@ public sealed class CreateSignatureEnvelopeCommandHandler(
     private static string DefaultLocale(string? requested) =>
         (LocaleCode.ResolveBestMatch(requested) ?? LocaleCode.ResolveBestMatch(CultureInfo.CurrentUICulture.Name) ?? LocaleCode.Default).Value;
 
+    private static IReadOnlyList<int> ReminderDaysOf(CreateSignatureEnvelopeCommand request, SignatureTemplate? template)
+    {
+        if (request.ReminderDays is { Count: > 0 } requested)
+        {
+            return [.. requested];
+        }
+
+        var fromTemplate = SignatureJson.ReadNumbers(template?.ReminderDaysJson);
+        return fromTemplate.Count > 0 ? fromTemplate : SignatureDefaults.DefaultReminderDays;
+    }
+
     private async Task<SignatureEnvelopeDto> HandleCoreAsync(CreateSignatureEnvelopeCommand request, CancellationToken cancellationToken)
     {
         var type = request.SignableType!;
         var level = request.RequiredLevel!;
-        var routing = string.IsNullOrEmpty(request.RoutingMode) ? SignatureRoutingModes.Sequential : request.RoutingMode;
+        var template = request.TemplateId is { } templateId ? await policy.RequireAsync(templateId, type, cancellationToken).ConfigureAwait(false) : null;
+        var routing = string.IsNullOrEmpty(request.RoutingMode) ? template?.RoutingMode ?? SignatureRoutingModes.Sequential : request.RoutingMode;
         var locale = DefaultLocale(request.Locale);
-        if (request.ProviderConfigId is not null)
-        {
-            throw SignatureErrors.ProviderNotFound();
-        }
-
-        if (request.TemplateId is not null)
-        {
-            throw SignatureErrors.TemplateNotFound();
-        }
-
+        var config = await providers.ResolveAsync(request.ProviderConfigId ?? template?.ProviderConfigId, request.Jurisdiction!, cancellationToken).ConfigureAwait(false);
         var document = await ResolveDocumentAsync(request, type, locale, cancellationToken).ConfigureAwait(false);
         await EnsureNoOpenEnvelopeAsync(type, request.SignableId, cancellationToken).ConfigureAwait(false);
-        var minimum = SignaturePolicy.MinimumLevel(type, document.Amount);
+        var minimum = SignaturePolicyResolver.Stronger((await policy.ResolveAsync(type, document.Amount, cancellationToken).ConfigureAwait(false)).MinimumLevel, template?.RequiredLevel);
         if (!SignatureLevels.Satisfies(level, minimum))
         {
             throw SignatureErrors.LevelBelowPolicy(minimum);
@@ -85,7 +92,7 @@ public sealed class CreateSignatureEnvelopeCommandHandler(
         }
 
         var now = clock.GetUtcNow().UtcDateTime;
-        var days = Math.Clamp(request.ExpirationDays ?? SignatureDefaults.DefaultExpirationDays, 1, SignatureDefaults.MaxExpirationDays);
+        var days = Math.Clamp(request.ExpirationDays ?? template?.ExpirationDays ?? SignatureDefaults.DefaultExpirationDays, 1, SignatureDefaults.MaxExpirationDays);
         var envelope = new SignatureEnvelope
         {
             SignableType = type,
@@ -98,6 +105,7 @@ public sealed class CreateSignatureEnvelopeCommandHandler(
             Jurisdiction = request.Jurisdiction!,
             RoutingMode = routing,
             Status = SignatureEnvelopeStatuses.Draft,
+            ProviderConfigId = config?.Id,
             Provider = SignatureProviders.Native,
             Locale = locale,
             DocumentFormat = document.Format,
@@ -108,9 +116,11 @@ public sealed class CreateSignatureEnvelopeCommandHandler(
         var parts = factory.Build(envelope.Id, request.Recipients!, level, routing, document.Format);
         envelope.MetadataJson = SignatureJson.Write(new SignatureEnvelopeMetadata
         {
-            ReminderDays = request.ReminderDays is { Count: > 0 } reminders ? [.. reminders] : SignatureDefaults.DefaultReminderDays,
+            ReminderDays = ReminderDaysOf(request, template),
             Amount = document.Amount,
             Currency = document.Currency,
+            TemplateId = template?.Id,
+            Sandbox = config?.IsSandbox ?? false,
         });
         envelope.OriginalPath = storage.DirectoryOf(envelope.Id) + "/original." + SignatureDocuments.OriginalExtension(document.Format);
         await storage.PutAsync(envelope.OriginalPath, document.Content, cancellationToken).ConfigureAwait(false);

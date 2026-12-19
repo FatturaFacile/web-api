@@ -54,7 +54,19 @@
     "problems.signature_otp_locked": "Too many wrong codes, ask for a new one.",
     "problems.signature_decline_reason_required": "The reason is required.",
     "problems.signature_graphometric_not_required": "The recipient does not sign on a tablet.",
-    "problems.signature_graphometric_too_short": "The signature is too short."
+    "problems.signature_graphometric_too_short": "The signature is too short.",
+    "signatures.message.voided": "The envelope has been voided.",
+    "signatures.message.deleted": "Deleted.",
+    "signatures.message.testOk": "Connection successful.",
+    "signatures.message.testFailed": "Connection failed.",
+    "problems.signature_provider_in_use": "The provider configuration is used by an open envelope.",
+    "problems.signature_provider_inactive": "The signature provider configuration is not active.",
+    "problems.signature_provider_not_supported": "The :provider provider cannot run signatures on this platform yet.",
+    "problems.signature_provider_jurisdiction_mismatch": "The provider configuration does not cover the legal framework of the envelope.",
+    "problems.signature_default_provider_inactive": "An inactive configuration cannot be the default.",
+    "problems.signature_certificate_unreadable": "The PKCS#12 certificate cannot be read: check the file and the password.",
+    "problems.signature_template_type_mismatch": "The template is for another kind of document.",
+    "problems.signature_template_inactive": "The signature template is not active."
   },
   "de-CH": {
     "signatures.message.listed": "Signaturumschläge geladen.",
@@ -111,7 +123,19 @@
     "problems.signature_otp_locked": "Zu viele falsche Codes, fordern Sie einen neuen an.",
     "problems.signature_decline_reason_required": "Die Begründung ist erforderlich.",
     "problems.signature_graphometric_not_required": "Der Empfänger unterzeichnet nicht auf einem Tablet.",
-    "problems.signature_graphometric_too_short": "Die Unterschrift ist zu kurz."
+    "problems.signature_graphometric_too_short": "Die Unterschrift ist zu kurz.",
+    "signatures.message.voided": "Der Umschlag wurde annulliert.",
+    "signatures.message.deleted": "Gelöscht.",
+    "signatures.message.testOk": "Verbindung erfolgreich.",
+    "signatures.message.testFailed": "Verbindung fehlgeschlagen.",
+    "problems.signature_provider_in_use": "Die Konfiguration des Anbieters wird von einem offenen Umschlag verwendet.",
+    "problems.signature_provider_inactive": "Die Konfiguration des Signaturanbieters ist nicht aktiv.",
+    "problems.signature_provider_not_supported": "Der Anbieter :provider kann auf dieser Plattform noch keine Signaturen ausführen.",
+    "problems.signature_provider_jurisdiction_mismatch": "Die Konfiguration des Anbieters deckt den Rechtsrahmen des Umschlags nicht ab.",
+    "problems.signature_default_provider_inactive": "Eine inaktive Konfiguration kann nicht die Standardkonfiguration sein.",
+    "problems.signature_certificate_unreadable": "Das PKCS#12-Zertifikat kann nicht gelesen werden: Prüfen Sie die Datei und das Passwort.",
+    "problems.signature_template_type_mismatch": "Die Vorlage gilt für eine andere Dokumentart.",
+    "problems.signature_template_inactive": "Die Signaturvorlage ist nicht aktiv."
   },
   "fr-CH": {
     "signatures.message.listed": "Enveloppes de signature chargées.",
@@ -168,7 +192,19 @@
     "problems.signature_otp_locked": "Trop de codes erronés, demandez-en un nouveau.",
     "problems.signature_decline_reason_required": "Le motif est obligatoire.",
     "problems.signature_graphometric_not_required": "Le destinataire ne signe pas sur tablette.",
-    "problems.signature_graphometric_too_short": "La signature est trop courte."
+    "problems.signature_graphometric_too_short": "La signature est trop courte.",
+    "signatures.message.voided": "L'enveloppe a été annulée.",
+    "signatures.message.deleted": "Supprimé.",
+    "signatures.message.testOk": "Connexion réussie.",
+    "signatures.message.testFailed": "Échec de la connexion.",
+    "problems.signature_provider_in_use": "La configuration du fournisseur est utilisée par une enveloppe ouverte.",
+    "problems.signature_provider_inactive": "La configuration du fournisseur de signature n'est pas active.",
+    "problems.signature_provider_not_supported": "Le fournisseur :provider ne peut pas encore exécuter de signatures sur cette plateforme.",
+    "problems.signature_provider_jurisdiction_mismatch": "La configuration du fournisseur ne couvre pas le cadre juridique de l'enveloppe.",
+    "problems.signature_default_provider_inactive": "Une configuration inactive ne peut pas être la configuration par défaut.",
+    "problems.signature_certificate_unreadable": "Le certificat PKCS#12 est illisible : vérifiez le fichier et le mot de passe.",
+    "problems.signature_template_type_mismatch": "Le modèle est prévu pour un autre type de document.",
+    "problems.signature_template_inactive": "Le modèle de signature n'est pas actif."
   },
   "it-CH": {
     "signatures.message.listed": "Buste di firma caricate.",
@@ -225,7 +261,19 @@
     "problems.signature_otp_locked": "Troppi codici errati, richiedine uno nuovo.",
     "problems.signature_decline_reason_required": "Il motivo è obbligatorio.",
     "problems.signature_graphometric_not_required": "Il destinatario non firma su tablet.",
-    "problems.signature_graphometric_too_short": "La firma è troppo breve."
+    "problems.signature_graphometric_too_short": "La firma è troppo breve.",
+    "signatures.message.voided": "La busta è stata annullata.",
+    "signatures.message.deleted": "Eliminato.",
+    "signatures.message.testOk": "Connessione riuscita.",
+    "signatures.message.testFailed": "Connessione non riuscita.",
+    "problems.signature_provider_in_use": "La configurazione del provider è usata da una busta aperta.",
+    "problems.signature_provider_inactive": "La configurazione del provider di firma non è attiva.",
+    "problems.signature_provider_not_supported": "Il provider :provider non può ancora eseguire firme su questa piattaforma.",
+    "problems.signature_provider_jurisdiction_mismatch": "La configurazione del provider non copre il quadro giuridico della busta.",
+    "problems.signature_default_provider_inactive": "Una configurazione non attiva non può essere quella predefinita.",
+    "problems.signature_certificate_unreadable": "Il certificato PKCS#12 non è leggibile: controlla il file e la password.",
+    "problems.signature_template_type_mismatch": "Il modello è per un altro tipo di documento.",
+    "problems.signature_template_inactive": "Il modello di firma non è attivo."
   },
   "it-IT": {
     "signatures.message.listed": "Buste di firma caricate.",
@@ -282,6 +330,18 @@
     "problems.signature_otp_locked": "Troppi codici errati, richiedine uno nuovo.",
     "problems.signature_decline_reason_required": "Il motivo è obbligatorio.",
     "problems.signature_graphometric_not_required": "Il destinatario non firma su tablet.",
-    "problems.signature_graphometric_too_short": "La firma è troppo breve."
+    "problems.signature_graphometric_too_short": "La firma è troppo breve.",
+    "signatures.message.voided": "La busta è stata annullata.",
+    "signatures.message.deleted": "Eliminato.",
+    "signatures.message.testOk": "Connessione riuscita.",
+    "signatures.message.testFailed": "Connessione non riuscita.",
+    "problems.signature_provider_in_use": "La configurazione del provider è usata da una busta aperta.",
+    "problems.signature_provider_inactive": "La configurazione del provider di firma non è attiva.",
+    "problems.signature_provider_not_supported": "Il provider :provider non può ancora eseguire firme su questa piattaforma.",
+    "problems.signature_provider_jurisdiction_mismatch": "La configurazione del provider non copre il quadro giuridico della busta.",
+    "problems.signature_default_provider_inactive": "Una configurazione non attiva non può essere quella predefinita.",
+    "problems.signature_certificate_unreadable": "Il certificato PKCS#12 non è leggibile: controlla il file e la password.",
+    "problems.signature_template_type_mismatch": "Il modello è per un altro tipo di documento.",
+    "problems.signature_template_inactive": "Il modello di firma non è attivo."
   }
 }

@@ -18,10 +18,10 @@ public static class SignatureFormJson
     private static readonly HashSet<string> Numbers =
     [
         with(StringComparer.Ordinal),
-        "amount", "expiration_days", "reminder_days", "signing_order", "page", "x", "y", "width", "height",
+        "amount", "expiration_days", "reminder_days", "signing_order", "page", "x", "y", "width", "height", "min_amount",
     ];
 
-    private static readonly HashSet<string> Flags = [with(StringComparer.Ordinal), "send"];
+    private static readonly HashSet<string> Flags = [with(StringComparer.Ordinal), "send", "is_sandbox", "is_active", "is_default"];
 
     private static readonly HashSet<string> TrueValues = [with(StringComparer.Ordinal), "1", "true", "on", "yes"];
 

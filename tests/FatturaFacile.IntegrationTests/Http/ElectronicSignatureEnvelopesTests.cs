@@ -282,7 +282,7 @@ public sealed class ElectronicSignatureEnvelopesTests(SignatureFactory factory) 
     }
 
     [Fact]
-    public async Task Create_RefusesProvidersAndTemplates_ThatThisSliceDoesNotHave()
+    public async Task Create_RefusesProvidersAndTemplates_ThatDoNotExist()
     {
         var world = await factory.SeedPurchasesWorldAsync("SigProvider");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);

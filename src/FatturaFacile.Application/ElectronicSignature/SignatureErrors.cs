@@ -169,4 +169,52 @@ public static class SignatureErrors
     /// <summary>Creates the error of a capture that is too short to be a signature.</summary>
     /// <returns>The error.</returns>
     public static FieldRuleViolationException GraphometricTooShort() => new("signature_graphometric_too_short", "strokes", "The signature is too short.");
+
+    /// <summary>Creates the error of a provider configuration that is not in the company (a missing route resource).</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ProviderConfigNotFound() => new("signature_provider_not_found", "The signature provider configuration was not found.", parameters: null);
+
+    /// <summary>Creates the error of a template that is not in the company (a missing route resource).</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException TemplateRecordNotFound() => new("signature_template_not_found", "The signature template was not found.", parameters: null);
+
+    /// <summary>Creates the error of a provider configuration that is still used by an open envelope.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException ProviderInUse() => new("signature_provider_in_use", "The provider configuration is used by an open envelope.");
+
+    /// <summary>Creates the error of a provider configuration that cannot be used because it is switched off.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ProviderInactive() => new("signature_provider_inactive", "provider_config_id", "The signature provider configuration is not active.");
+
+    /// <summary>Creates the error of a provider whose adapter does not exist in this platform.</summary>
+    /// <param name="provider">The provider.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ProviderNotSupported(string provider) => new(
+        "signature_provider_not_supported",
+        "provider_config_id",
+        $"The {provider} provider cannot run signatures on this platform yet.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["provider"] = provider });
+
+    /// <summary>Creates the error of a provider configuration made for another legal framework.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ProviderJurisdictionMismatch() => new(
+        "signature_provider_jurisdiction_mismatch",
+        "provider_config_id",
+        "The provider configuration does not cover the legal framework of the envelope.");
+
+    /// <summary>Creates the error of a default configuration that is not active.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DefaultProviderInactive() => new("signature_default_provider_inactive", "is_default", "An inactive configuration cannot be the default.");
+
+    /// <summary>Creates the error of a PKCS#12 file that cannot be opened with the password.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CertificateUnreadable() => new("signature_certificate_unreadable", "certificate", "The PKCS#12 certificate cannot be read: check the file and the password.");
+
+    /// <summary>Creates the error of a template for another kind of document.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TemplateTypeMismatch() => new("signature_template_type_mismatch", "template_id", "The template is for another kind of document.");
+
+    /// <summary>Creates the error of a template that is switched off.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TemplateInactive() => new("signature_template_inactive", "template_id", "The signature template is not active.");
 }

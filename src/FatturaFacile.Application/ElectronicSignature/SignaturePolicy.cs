@@ -7,9 +7,10 @@ using FatturaFacile.Domain.ElectronicSignature;
 namespace FatturaFacile.Application.ElectronicSignature;
 
 /// <summary>
-/// The compliance policy that applies when a template does not define one: the lowest tier a document may be signed with, by kind
+/// The statutory floor of the compliance policy: the lowest tier a document may be signed with, by kind
 /// and amount (CHF and EUR are compared at par). A purchase order needs an advanced signature from 5000 and a qualified one from
 /// 25000; an employment contract always needs a qualified signature (CO art. 13 ff., c.c. art. 2125 for the non-compete covenant).
+/// A template of the company can tighten this floor, never relax it (see <see cref="SignaturePolicyResolver"/>).
 /// </summary>
 public static class SignaturePolicy
 {
