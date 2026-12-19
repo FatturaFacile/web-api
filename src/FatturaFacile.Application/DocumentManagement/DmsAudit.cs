@@ -1,0 +1,64 @@
+// <copyright file="DmsAudit.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.AuditLedger.Common;
+using FatturaFacile.Domain.DocumentManagement;
+
+namespace FatturaFacile.Application.DocumentManagement;
+
+/// <summary>Writes what happens to the documents in the audit ledger.</summary>
+/// <param name="ledger">The audit ledger.</param>
+public sealed class DmsAudit(IAuditLedger ledger)
+{
+    /// <summary>The module code of the entries.</summary>
+    public const string ModuleCode = "DOCUMENTS";
+
+    /// <summary>The resource type of the entries of a document.</summary>
+    public const string ResourceType = nameof(DmsDocument);
+
+    /// <summary>A document was uploaded.</summary>
+    public const string Created = "DMS_DOCUMENT_CREATED";
+
+    /// <summary>A document was scanned.</summary>
+    public const string Captured = "DMS_DOCUMENT_CAPTURED";
+
+    /// <summary>A document was imported from an attachment.</summary>
+    public const string Imported = "DMS_DOCUMENT_IMPORTED";
+
+    /// <summary>A document was changed.</summary>
+    public const string Updated = "DMS_DOCUMENT_UPDATED";
+
+    /// <summary>A document was deleted.</summary>
+    public const string Deleted = "DMS_DOCUMENT_DELETED";
+
+    /// <summary>A document was checked out.</summary>
+    public const string CheckedOut = "DMS_DOCUMENT_CHECKED_OUT";
+
+    /// <summary>A document was checked in.</summary>
+    public const string CheckedIn = "DMS_DOCUMENT_CHECKED_IN";
+
+    /// <summary>A check-out was cancelled.</summary>
+    public const string CheckOutCancelled = "DMS_DOCUMENT_CHECKOUT_CANCELLED";
+
+    /// <summary>An approval was requested.</summary>
+    public const string ApprovalRequested = "DMS_APPROVAL_REQUESTED";
+
+    /// <summary>Records an event of a document.</summary>
+    /// <param name="action">The action.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="before">The values before the change.</param>
+    /// <param name="after">The values after the change.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AppendAsync(
+        string action,
+        DmsDocument document,
+        IReadOnlyDictionary<string, object?>? before,
+        IReadOnlyDictionary<string, object?>? after,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, action, ResourceType, document.Id.ToString("D"), before, after), cancellationToken);
+    }
+}

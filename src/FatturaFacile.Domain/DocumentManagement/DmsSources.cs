@@ -1,0 +1,18 @@
+// <copyright file="DmsSources.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+namespace FatturaFacile.Domain.DocumentManagement;
+
+/// <summary>Where a document or a version came from.</summary>
+public static class DmsSources
+{
+    /// <summary>Uploaded through the web application.</summary>
+    public const string Web = "web";
+
+    /// <summary>Scanned with the camera of a device.</summary>
+    public const string Capture = "capture";
+
+    /// <summary>Imported from the attachment of another record.</summary>
+    public const string Attachment = "attachment";
+}
