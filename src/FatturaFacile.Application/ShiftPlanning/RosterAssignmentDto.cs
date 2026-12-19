@@ -55,4 +55,8 @@ public sealed record RosterAssignmentDto
     /// <summary>Gets what would be flagged when the employee claims the shift (open shifts only).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RosterIssue>? ClaimWarnings { get; init; }
+
+    /// <summary>Gets the name of the employee (cells of the roster matrix by role only).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EmployeeName { get; init; }
 }

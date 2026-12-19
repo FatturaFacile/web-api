@@ -196,6 +196,26 @@ public static class ShiftPlanningTestSupport
         return factory.InGlobalScopeAsync(db => db.Set<RosterShiftSwapRequest>().IgnoreQueryFilters().AsNoTracking().FirstAsync(x => x.Id == swap));
     }
 
+    /// <summary>Reads a stored roster period.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="period">The period.</param>
+    /// <returns>The stored row.</returns>
+    public static Task<RosterSchedulePeriod> ReadPeriodAsync(this ApiFactory factory, Guid period)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(db => db.Set<RosterSchedulePeriod>().IgnoreQueryFilters().AsNoTracking().FirstAsync(x => x.Id == period));
+    }
+
+    /// <summary>Counts the stored shifts of a roster period.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="period">The period.</param>
+    /// <returns>The number of shifts.</returns>
+    public static Task<int> CountShiftsAsync(this ApiFactory factory, Guid period)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(db => db.Set<RosterShiftAssignment>().IgnoreQueryFilters().CountAsync(x => x.RosterSchedulePeriodId == period));
+    }
+
     private static Employee Person(Guid tenant, string number, string first, string last, Guid? user, Guid? position)
     {
         var person = new Employee

@@ -108,6 +108,46 @@ public static class RosterErrors
         return new("roster_unknown_reference", field, "The selected " + field.Replace('_', ' ') + " is invalid.");
     }
 
+    /// <summary>Another roster already covers the dates and the location.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PeriodOverlap() =>
+        new("roster_period_overlap", "A roster period already exists for these dates and this location.");
+
+    /// <summary>The period does not span the days its type promises.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PeriodMalformed() =>
+        new("roster_period_malformed", "The roster period is not well formed: a week spans seven days, a month one calendar month.");
+
+    /// <summary>Only a draft roster can be published.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PeriodNotDraft() =>
+        new("roster_period_not_draft", "Only a draft roster can be published.");
+
+    /// <summary>Only a published roster can be locked.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PeriodNotPublished() =>
+        new("roster_period_not_published", "Only a published roster can be locked.");
+
+    /// <summary>A rotation pattern has nobody to rotate or nothing to rotate through.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PatternIncomplete() =>
+        new("roster_pattern_incomplete", "A rotation pattern needs at least one employee and one active shift template.");
+
+    /// <summary>The code of a template is already in use.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TemplateCodeTaken() =>
+        new("roster_template_code_taken", "code", "The code has already been taken.");
+
+    /// <summary>The swap is not waiting for the manager.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException SwapNotAwaitingManager() =>
+        new("roster_swap_not_awaiting_manager", "The swap is not waiting for the manager.");
+
+    /// <summary>A shift of the swap changed hands after the request.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException SwapChangedHands() =>
+        new("roster_swap_changed_hands", "A shift of the swap changed hands after the request.");
+
     /// <summary>The window of a query ends before it starts.</summary>
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException WindowReversed() =>
