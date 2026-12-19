@@ -66,7 +66,14 @@
     "problems.signature_default_provider_inactive": "An inactive configuration cannot be the default.",
     "problems.signature_certificate_unreadable": "The PKCS#12 certificate cannot be read: check the file and the password.",
     "problems.signature_template_type_mismatch": "The template is for another kind of document.",
-    "problems.signature_template_inactive": "The signature template is not active."
+    "problems.signature_template_inactive": "The signature template is not active.",
+    "signatures.message.trustListsSynced": "The trusted lists have been synchronised.",
+    "signatures.message.validated": "The signatures of the file have been validated.",
+    "signatures.message.callbackAccepted": "The callback has been accepted.",
+    "problems.signature_webhook_provider_unknown": "The signature provider is not known.",
+    "problems.signature_webhook_unauthorized": "The signature of the callback is not valid.",
+    "problems.signature_webhook_payload_invalid": "The callback must be a JSON object that names the envelope.",
+    "problems.signature_trust_list_sync_failed": "The trusted lists could not be read."
   },
   "de-CH": {
     "signatures.message.listed": "Signaturumschläge geladen.",
@@ -135,7 +142,14 @@
     "problems.signature_default_provider_inactive": "Eine inaktive Konfiguration kann nicht die Standardkonfiguration sein.",
     "problems.signature_certificate_unreadable": "Das PKCS#12-Zertifikat kann nicht gelesen werden: Prüfen Sie die Datei und das Passwort.",
     "problems.signature_template_type_mismatch": "Die Vorlage gilt für eine andere Dokumentart.",
-    "problems.signature_template_inactive": "Die Signaturvorlage ist nicht aktiv."
+    "problems.signature_template_inactive": "Die Signaturvorlage ist nicht aktiv.",
+    "signatures.message.trustListsSynced": "Die Vertrauenslisten wurden synchronisiert.",
+    "signatures.message.validated": "Die Signaturen der Datei wurden geprüft.",
+    "signatures.message.callbackAccepted": "Der Rückruf wurde angenommen.",
+    "problems.signature_webhook_provider_unknown": "Der Signaturanbieter ist nicht bekannt.",
+    "problems.signature_webhook_unauthorized": "Die Signatur des Rückrufs ist ungültig.",
+    "problems.signature_webhook_payload_invalid": "Der Rückruf muss ein JSON-Objekt sein, das den Umschlag nennt.",
+    "problems.signature_trust_list_sync_failed": "Die Vertrauenslisten konnten nicht gelesen werden."
   },
   "fr-CH": {
     "signatures.message.listed": "Enveloppes de signature chargées.",
@@ -204,7 +218,14 @@
     "problems.signature_default_provider_inactive": "Une configuration inactive ne peut pas être la configuration par défaut.",
     "problems.signature_certificate_unreadable": "Le certificat PKCS#12 est illisible : vérifiez le fichier et le mot de passe.",
     "problems.signature_template_type_mismatch": "Le modèle est prévu pour un autre type de document.",
-    "problems.signature_template_inactive": "Le modèle de signature n'est pas actif."
+    "problems.signature_template_inactive": "Le modèle de signature n'est pas actif.",
+    "signatures.message.trustListsSynced": "Les listes de confiance ont été synchronisées.",
+    "signatures.message.validated": "Les signatures du fichier ont été validées.",
+    "signatures.message.callbackAccepted": "Le rappel a été accepté.",
+    "problems.signature_webhook_provider_unknown": "Le fournisseur de signature est inconnu.",
+    "problems.signature_webhook_unauthorized": "La signature du rappel n'est pas valide.",
+    "problems.signature_webhook_payload_invalid": "Le rappel doit être un objet JSON qui désigne l'enveloppe.",
+    "problems.signature_trust_list_sync_failed": "Les listes de confiance n'ont pas pu être lues."
   },
   "it-CH": {
     "signatures.message.listed": "Buste di firma caricate.",
@@ -273,7 +294,14 @@
     "problems.signature_default_provider_inactive": "Una configurazione non attiva non può essere quella predefinita.",
     "problems.signature_certificate_unreadable": "Il certificato PKCS#12 non è leggibile: controlla il file e la password.",
     "problems.signature_template_type_mismatch": "Il modello è per un altro tipo di documento.",
-    "problems.signature_template_inactive": "Il modello di firma non è attivo."
+    "problems.signature_template_inactive": "Il modello di firma non è attivo.",
+    "signatures.message.trustListsSynced": "Le liste di fiducia sono state sincronizzate.",
+    "signatures.message.validated": "Le firme del file sono state validate.",
+    "signatures.message.callbackAccepted": "La callback è stata accettata.",
+    "problems.signature_webhook_provider_unknown": "Il fornitore di firma non è noto.",
+    "problems.signature_webhook_unauthorized": "La firma della callback non è valida.",
+    "problems.signature_webhook_payload_invalid": "La callback deve essere un oggetto JSON che indica la busta.",
+    "problems.signature_trust_list_sync_failed": "Non è stato possibile leggere le liste di fiducia."
   },
   "it-IT": {
     "signatures.message.listed": "Buste di firma caricate.",
@@ -342,6 +370,13 @@
     "problems.signature_default_provider_inactive": "Una configurazione non attiva non può essere quella predefinita.",
     "problems.signature_certificate_unreadable": "Il certificato PKCS#12 non è leggibile: controlla il file e la password.",
     "problems.signature_template_type_mismatch": "Il modello è per un altro tipo di documento.",
-    "problems.signature_template_inactive": "Il modello di firma non è attivo."
+    "problems.signature_template_inactive": "Il modello di firma non è attivo.",
+    "signatures.message.trustListsSynced": "Le liste di fiducia sono state sincronizzate.",
+    "signatures.message.validated": "Le firme del file sono state validate.",
+    "signatures.message.callbackAccepted": "La callback è stata accettata.",
+    "problems.signature_webhook_provider_unknown": "Il fornitore di firma non è noto.",
+    "problems.signature_webhook_unauthorized": "La firma della callback non è valida.",
+    "problems.signature_webhook_payload_invalid": "La callback deve essere un oggetto JSON che indica la busta.",
+    "problems.signature_trust_list_sync_failed": "Non è stato possibile leggere le liste di fiducia."
   }
 }

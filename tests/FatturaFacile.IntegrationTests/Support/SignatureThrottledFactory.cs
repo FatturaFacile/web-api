@@ -15,5 +15,6 @@ public sealed class SignatureThrottledFactory : SignatureFactory
         ArgumentNullException.ThrowIfNull(settings);
         settings["RateLimiting:ElectronicSignaturePortalPermitsPerMinute"] = "2";
         settings["RateLimiting:ElectronicSignatureChallengePermitsPerMinute"] = "2";
+        settings["RateLimiting:ElectronicSignatureWebhookPermitsPerMinute"] = "2";
     }
 }

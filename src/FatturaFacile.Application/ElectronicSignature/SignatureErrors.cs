@@ -210,6 +210,18 @@ public static class SignatureErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException CertificateUnreadable() => new("signature_certificate_unreadable", "certificate", "The PKCS#12 certificate cannot be read: check the file and the password.");
 
+    /// <summary>Creates the error of a callback for a provider that has no adapter on this platform (a missing route resource).</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException WebhookProviderUnknown() => new("signature_webhook_provider_unknown", "The provider is not known.", parameters: null);
+
+    /// <summary>Creates the error of a callback whose signature does not match.</summary>
+    /// <returns>The error.</returns>
+    public static UnauthenticatedException WebhookUnauthorized() => new("signature_webhook_unauthorized", "The signature of the callback is not valid.");
+
+    /// <summary>Creates the error of a callback that is not a JSON object with the identifier of the envelope.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException WebhookPayloadInvalid() => new("signature_webhook_payload_invalid", "body", "The callback must be a JSON object that names the envelope.");
+
     /// <summary>Creates the error of a template for another kind of document.</summary>
     /// <returns>The error.</returns>
     public static FieldRuleViolationException TemplateTypeMismatch() => new("signature_template_type_mismatch", "template_id", "The template is for another kind of document.");
