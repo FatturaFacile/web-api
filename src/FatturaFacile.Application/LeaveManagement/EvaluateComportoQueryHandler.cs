@@ -10,15 +10,14 @@ using MediatR;
 namespace FatturaFacile.Application.LeaveManagement;
 
 /// <summary>
-/// Handles <see cref="EvaluateComportoQuery"/>. The absences are the leave requests of human resources whose leave type is of the
-/// category sick (comporto) or sick, accident, military or unpaid (curtailment). The window and ceiling of the comporto come from the
+/// Handles <see cref="EvaluateComportoQuery"/>. The absences are the leave requests of leave management whose leave type is sick leave
+/// (comporto, pending and approved) or sick leave, accident, military or civil service and unpaid leave (curtailment, approved). The window and ceiling of the comporto come from the
 /// active sick leave policy of the country, the grace months and the vacation entitlement from its active annual vacation policy
 /// (the defaults of <see cref="LmAbsenceRules"/> when there is none); the vacation deadline alerts are read from the ledgers of the
 /// year, and "apply_curtailment" writes the reduction to the vacation ledger.
 /// </summary>
 /// <param name="employees">The employees.</param>
 /// <param name="requests">The leave requests.</param>
-/// <param name="types">The leave types.</param>
 /// <param name="policies">The entitlement policies.</param>
 /// <param name="ledgers">The accrual ledgers.</param>
 /// <param name="actors">The actors.</param>
@@ -26,8 +25,7 @@ namespace FatturaFacile.Application.LeaveManagement;
 /// <param name="clock">The clock.</param>
 public sealed class EvaluateComportoQueryHandler(
     IRepository<Employee> employees,
-    IRepository<LeaveRequest> requests,
-    IRepository<LeaveType> types,
+    IRepository<LmLeaveRequest> requests,
     IRepository<LmEntitlementPolicy> policies,
     IRepository<LmAccrualLedger> ledgers,
     LmActors actors,
@@ -35,10 +33,6 @@ public sealed class EvaluateComportoQueryHandler(
     TimeProvider clock)
     : IRequestHandler<EvaluateComportoQuery, LmComportoEvaluationDto>
 {
-    private const string SickCategory = "sick";
-
-    private static readonly string[] CurtailingCategories = ["sick", "accident", "military", "unpaid"];
-
     /// <inheritdoc/>
     public Task<LmComportoEvaluationDto> Handle(EvaluateComportoQuery request, CancellationToken cancellationToken)
     {
@@ -72,10 +66,10 @@ public sealed class EvaluateComportoQueryHandler(
         var windowMonths = sickPolicy?.ComportoWindowMonths ?? LmAbsenceRules.DefaultWindowMonths;
         var maxDays = sickPolicy?.ComportoMaxDays ?? LmAbsenceRules.DefaultMaxDays;
         var windowStart = today.AddMonths(-windowMonths);
-        var sick = await AbsencesAsync(employee.Id, [SickCategory], windowStart, DateOnly.MaxValue, approvedOnly: false, cancellationToken).ConfigureAwait(false);
+        var sick = await AbsencesAsync(employee.Id, comporto: true, windowStart, DateOnly.MaxValue, approvedOnly: false, cancellationToken).ConfigureAwait(false);
         var yearStart = new DateOnly(year, 1, 1);
         var yearEnd = new DateOnly(year, 12, 31);
-        var curtailing = await AbsencesAsync(employee.Id, CurtailingCategories, yearStart, yearEnd, approvedOnly: true, cancellationToken).ConfigureAwait(false);
+        var curtailing = await AbsencesAsync(employee.Id, comporto: false, yearStart, yearEnd, approvedOnly: true, cancellationToken).ConfigureAwait(false);
 
         var curtailment = LmAbsenceRules.Curtailment(
             curtailing.Select(x => (x.StartDate, x.EndDate)),
@@ -96,7 +90,7 @@ public sealed class EvaluateComportoQueryHandler(
             FiscalYear = year,
             Country = country,
             ItalianComporto = LmAbsenceRules.Comporto(
-                sick.Select(x => (x.StartDate, x.EndDate, x.TotalDays)),
+                sick.Select(x => (x.StartDate, x.EndDate, x.RequestedDays)),
                 windowStart,
                 windowMonths,
                 maxDays,
@@ -146,11 +140,10 @@ public sealed class EvaluateComportoQueryHandler(
         ];
     }
 
-    private async Task<IReadOnlyList<LeaveRequest>> AbsencesAsync(Guid employeeId, string[] categories, DateOnly from, DateOnly to, bool approvedOnly, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<LmLeaveRequest>> AbsencesAsync(Guid employeeId, bool comporto, DateOnly from, DateOnly to, bool approvedOnly, CancellationToken cancellationToken)
     {
-        var typeIds = (await types.ListAsync(x => categories.Contains(x.Category), cancellationToken).ConfigureAwait(false)).Select(x => x.Id).ToArray();
-        string[] statuses = approvedOnly ? [LeaveRequestStatuses.Approved] : [LeaveRequestStatuses.Approved, LeaveRequestStatuses.Pending];
-        var found = await requests.ListAsync(x => x.EmployeeId == employeeId && typeIds.Contains(x.LeaveTypeId) && statuses.Contains(x.Status), cancellationToken).ConfigureAwait(false);
-        return [.. found.Where(x => x.EndDate >= from && x.StartDate <= to)];
+        string[] statuses = approvedOnly ? [LmRequestStatuses.Approved] : [.. LmRequestStatuses.Active];
+        var found = await requests.ListAsync(x => x.EmployeeId == employeeId && statuses.Contains(x.Status), cancellationToken).ConfigureAwait(false);
+        return [.. found.Where(x => x.EndDate >= from && x.StartDate <= to && (comporto ? LmLeaveTypeCodes.CountsTowardComporto(x.LeaveType) : LmLeaveTypeCodes.CountsTowardCurtailment(x.LeaveType)))];
     }
 }

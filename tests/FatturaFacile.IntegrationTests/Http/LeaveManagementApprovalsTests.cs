@@ -189,7 +189,7 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
-    /// <summary>The pending approvals are the open steps the user decides directly or as a substitute with an active delegation.</summary>
+    /// <summary>The pending approvals are the open steps of the requests that wait for a decision (not locked by a workflow, not the own request) the user decides directly or as a substitute with an active delegation.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task PendingApprovals_FollowTheApproverAndTheDelegations()
@@ -200,14 +200,24 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var memberId = await UserIdAsync(world.MemberEmail);
         var today = DateTime.UtcNow.Date;
+        var ownEmployee = Guid.Parse((await owner.CreateAsync("/api/v1/hr/employees", new { first_name = "Ada", last_name = "Rossi", work_email = "ada.pending@example.test", base_annual_salary = 30000, user_id = memberId })).Id());
 
-        var roleHr = Guid.NewGuid();
-        var lineManager = Guid.NewGuid();
-        var named = Guid.NewGuid();
-        var ownerNamed = Guid.NewGuid();
-        var ownerRole = Guid.NewGuid();
-        var secondStep = Guid.NewGuid();
-        var lineManagerOfMember = Guid.NewGuid();
+        var ids = await SeedRequestsAsync(
+            world.Tenant,
+            Request(),
+            Request(),
+            Request(),
+            Request(),
+            Request(),
+            Request(),
+            Request(),
+            Request(status: LmRequestStatuses.Approved),
+            Request(locked: true),
+            Request(employee: ownEmployee),
+            Request(status: LmRequestStatuses.InApproval),
+            Request(status: LmRequestStatuses.Cancelled));
+        var (roleHr, lineManager, named, ownerNamed, ownerRole, secondStep, lineManagerOfMember) = (ids[0], ids[1], ids[2], ids[3], ids[4], ids[5], ids[6]);
+        var (decided, locked, own, inApproval, cancelled) = (ids[7], ids[8], ids[9], ids[10], ids[11]);
         await SeedStepsAsync(
             world.Tenant,
             Step(roleHr, 1, LmApproverKinds.Role, role: "hr"),
@@ -218,25 +228,30 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
             Step(ownerRole, 1, LmApproverKinds.Role, role: "owner"),
             Step(secondStep, 1, LmApproverKinds.LineManager, decision: LmApprovalDecisions.Approved),
             Step(secondStep, 2, LmApproverKinds.User, user: memberId),
-            Step(lineManagerOfMember, 1, LmApproverKinds.LineManager, user: memberId));
+            Step(lineManagerOfMember, 1, LmApproverKinds.LineManager, user: memberId),
+            Step(decided, 1, LmApproverKinds.User, user: memberId),
+            Step(locked, 1, LmApproverKinds.User, user: memberId),
+            Step(own, 1, LmApproverKinds.User, user: memberId),
+            Step(inApproval, 1, LmApproverKinds.User, user: memberId),
+            Step(cancelled, 1, LmApproverKinds.User, user: memberId));
 
-        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember), await PendingOfAsync(member));
+        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember, inApproval), await PendingOfAsync(member));
         Assert.Equal(Sorted(lineManager, ownerNamed, ownerRole), await PendingOfAsync(owner));
         Assert.Empty(await PendingOfAsync(reader));
 
         using var past = await owner.PostAsJsonAsync(Delegations, new { delegate_user_id = memberId, valid_from = Day(today.AddDays(-9)), valid_to = Day(today.AddDays(-2)) });
         Assert.Equal(HttpStatusCode.Created, past.StatusCode);
-        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember), await PendingOfAsync(member));
+        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember, inApproval), await PendingOfAsync(member));
 
         var delegation = await owner.CreateAsync(Delegations, new { delegate_user_id = memberId, valid_from = Day(today.AddDays(-1)), valid_to = Day(today.AddDays(1)) });
         var asSubstitute = await PendingStepsAsync(member);
-        var expectedAsSubstitute = Sorted(named, secondStep, lineManagerOfMember, ownerNamed, ownerRole);
+        var expectedAsSubstitute = Sorted(named, secondStep, lineManagerOfMember, inApproval, ownerNamed, ownerRole);
         string[] actualAsSubstitute = [.. asSubstitute.Select(x => x.GetProperty("leave_request_id").GetString()!).Order(StringComparer.Ordinal)];
         Assert.Equal(expectedAsSubstitute, actualAsSubstitute);
 
         using var revoked = await owner.DeleteAtAsync($"{Delegations}/{delegation.Id()}");
         Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
-        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember), await PendingOfAsync(member));
+        Assert.Equal(Sorted(named, secondStep, lineManagerOfMember, inApproval), await PendingOfAsync(member));
 
         var ownStep = (await PendingStepsAsync(member)).First(x => string.Equals(x.GetProperty("leave_request_id").GetString(), secondStep.ToString(), StringComparison.Ordinal));
         Assert.Equal(2, ownStep.GetProperty("step_order").GetInt32());
@@ -257,6 +272,20 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
 
     private static string[] Sorted(params Guid[] ids) => [.. ids.Select(x => x.ToString()).Order(StringComparer.Ordinal)];
 
+    private static LmLeaveRequest Request(string status = LmRequestStatuses.PendingApproval, bool locked = false, Guid? employee = null) => new()
+    {
+        EmployeeId = employee ?? Guid.NewGuid(),
+        RequestNumber = "LM-T-" + Guid.NewGuid().ToString("N")[..10],
+        Country = "CH",
+        LeaveType = "UnpaidLeave",
+        StartDate = new DateOnly(2027, 3, 1),
+        EndDate = new DateOnly(2027, 3, 1),
+        RequestedDays = 1m,
+        RequestedHours = 8m,
+        Status = status,
+        IsLocked = locked,
+    };
+
     private static LmRequestApprovalStep Step(Guid request, int order, string kind, string? role = null, Guid? user = null, string decision = LmApprovalDecisions.Pending) => new()
     {
         LeaveRequestId = request,
@@ -276,6 +305,21 @@ public sealed class LeaveManagementApprovalsTests(ApiFactory factory) : IClassFi
 
     private static async Task<string[]> PendingOfAsync(HttpClient client) =>
         [.. (await PendingStepsAsync(client)).Select(x => x.GetProperty("leave_request_id").GetString()!).Order(StringComparer.Ordinal)];
+
+    private async Task<Guid[]> SeedRequestsAsync(Guid tenant, params LmLeaveRequest[] rows)
+    {
+        _ = await factory.InGlobalScopeAsync(async db =>
+        {
+            foreach (var row in rows)
+            {
+                row.AssignTenant(tenant);
+                _ = db.Add(row);
+            }
+
+            return await db.SaveChangesAsync();
+        });
+        return [.. rows.Select(x => x.Id)];
+    }
 
     private Task SeedStepsAsync(Guid tenant, params LmRequestApprovalStep[] steps) =>
         factory.InGlobalScopeAsync(async db =>

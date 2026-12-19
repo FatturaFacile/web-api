@@ -2,11 +2,12 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.LeaveManagement;
+using FatturaFacile.Domain.Primitives;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,8 +23,6 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
     private const string Ledgers = Base + "/ledgers";
     private const string Accruals = Ledgers + "/calculate-monthly";
     private const string Employees = "/api/v1/hr/employees";
-    private const string Types = "/api/v1/hr/leave-types";
-    private const string Requests = "/api/v1/hr/leave-requests";
     private const string Vacation = "AnnualVacation_Ferie_Ferien";
 
     /// <summary>A policy is created with the Laravel defaults, listed, replaced and deleted; the rules, the code and the access are enforced.</summary>
@@ -483,19 +482,12 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         var ada = await HireAsync(owner, "Ada", "Rossi", null, e => e.Currency = "CHF");
         var bo = await HireAsync(owner, "Bo", "Neri", null, _ => { });
         var cy = await HireAsync(owner, "Cy", "Blu", null, e => e.Currency = "CHF");
-        var bank = (await owner.CreateAsync(Types, new { code = "BANK", name = "Hours bank", category = "other", annual_entitlement_hours = 0, accrual_frequency = "none" })).Id();
-        var first = await owner.CreateAsync(Requests, new { employee_id = ada, leave_type_id = bank, start_date = "2027-03-10", end_date = "2027-03-12", total_hours = 24 });
-        var second = await owner.CreateAsync(Requests, new { employee_id = ada, leave_type_id = bank, start_date = "2027-03-20", end_date = "2027-03-20", total_hours = 8 });
-        var italian = await owner.CreateAsync(Requests, new { employee_id = bo, leave_type_id = bank, start_date = "2027-03-15", end_date = "2027-03-15", total_hours = 8 });
-        _ = await owner.CreateAsync(Requests, new { employee_id = bo, leave_type_id = bank, start_date = "2027-03-16", end_date = "2027-03-16", total_hours = 8 });
-        foreach (var request in new[] { first, second, italian })
-        {
-            using var approved = await owner.PostAtAsync($"{Requests}/{request.Id()}/approve");
-            Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
-        }
-
         await SeedAsync(
             world.Tenant,
+            Absence(ada, "CH", "UnpaidLeave", new DateOnly(2027, 3, 10), new DateOnly(2027, 3, 12), 3m, 24m, LmRequestStatuses.Approved),
+            Absence(ada, "CH", "UnpaidLeave", new DateOnly(2027, 3, 20), new DateOnly(2027, 3, 20), 1m, 8m, LmRequestStatuses.Approved),
+            Absence(bo, "IT", "UnpaidLeave", new DateOnly(2027, 3, 15), new DateOnly(2027, 3, 15), 1m, 8m, LmRequestStatuses.Approved),
+            Absence(bo, "IT", "UnpaidLeave", new DateOnly(2027, 3, 16), new DateOnly(2027, 3, 16), 1m, 8m, LmRequestStatuses.PendingApproval),
             new LmAccrualLedger { EmployeeId = Guid.Parse(cy), FiscalYear = 2027, Country = "CH", LeaveType = Vacation, CurtailmentReductionYtd = 1.5m },
             new LmAccrualLedger { EmployeeId = Guid.Parse(ada), FiscalYear = 2027, Country = "CH", LeaveType = Vacation, CurtailmentReductionYtd = 0.5m },
             new LmAccrualLedger { EmployeeId = Guid.Parse(ada), FiscalYear = 2027, Country = "CH", LeaveType = LmLeaveTypeCodes.ItExFestivita, CurtailmentReductionYtd = 0.25m },
@@ -513,8 +505,8 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         Assert.Equal(2027, adaRow.GetProperty("year").GetInt32());
         Assert.Equal(3, adaRow.GetProperty("month").GetInt32());
         Assert.Equal(32m, adaRow.GetProperty("total_absence_hours").AsDecimal());
-        Assert.Equal(first.GetProperty("total_days").AsDecimal() + second.GetProperty("total_days").AsDecimal(), adaRow.GetProperty("total_absence_days").AsDecimal());
-        Assert.Equal(32m, adaRow.GetProperty("by_leave_type").GetProperty("BANK").AsDecimal());
+        Assert.Equal(4m, adaRow.GetProperty("total_absence_days").AsDecimal());
+        Assert.Equal(32m, adaRow.GetProperty("by_leave_type").GetProperty("UnpaidLeave").AsDecimal());
         Assert.Equal(0.75m, adaRow.GetProperty("curtailment_reduction_days").AsDecimal());
         Assert.Empty(adaRow.GetProperty("inps_puc_protocols").EnumerateArray());
         Assert.Empty(adaRow.GetProperty("suva_claims").EnumerateArray());
@@ -562,13 +554,11 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         _ = await owner.CreateAsync(Policies, new { code = "CH-VAC", name = "Ferien", country = "CH", leave_type = Vacation, unit_mode = "days", annual_entitlement = 25, accrual_frequency = "monthly", ch_curtailment_grace_months = 0, expiration_months = 1 });
         _ = await owner.CreateAsync(Policies, new { code = "IT-SICK", name = "Malattia", country = "IT", leave_type = "SickLeave_Malattia", unit_mode = "days", annual_entitlement = 0, accrual_frequency = "none", comporto_window_months = 6, comporto_max_days = 30 });
         _ = await owner.CreateAsync(Policies, new { code = "IT-SICK-OLD", name = "Old", country = "IT", leave_type = "SickLeave_Malattia", unit_mode = "days", annual_entitlement = 0, accrual_frequency = "none", comporto_max_days = 10, is_active = false });
-        var military = (await owner.CreateAsync(Types, new { code = "MIL", name = "Military", category = "military", annual_entitlement_hours = 0, accrual_frequency = "none" })).Id();
-        var sick = (await owner.CreateAsync(Types, new { code = "SICK", name = "Sick", category = "sick", annual_entitlement_hours = 0, accrual_frequency = "none", requires_approval = false, is_paid = false })).Id();
-        var service = await owner.CreateAsync(Requests, new { employee_id = ada, leave_type_id = military, start_date = "2027-01-01", end_date = "2027-04-10", total_hours = 800 });
         var today = DateTime.UtcNow.Date;
-        var illness = await owner.CreateAsync(Requests, new { employee_id = bo, leave_type_id = sick, start_date = Day(today.AddDays(-20)), end_date = Day(today.AddDays(-16)), total_hours = 40 });
-        using var approved = await owner.PostAtAsync($"{Requests}/{service.Id()}/approve");
-        Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
+        await SeedAsync(
+            world.Tenant,
+            Absence(ada, "CH", "CH_MilitaryCivilService_EO_APG", new DateOnly(2027, 1, 1), new DateOnly(2027, 4, 10), 70m, 800m, LmRequestStatuses.Approved),
+            Absence(bo, "IT", "SickLeave_Malattia", DateOnly.FromDateTime(today.AddDays(-20)), DateOnly.FromDateTime(today.AddDays(-16)), 5m, 40m, LmRequestStatuses.Approved));
 
         var before = (await EvaluateAsync(owner, $"employee_id={ada}&country=CH&fiscal_year=2027&apply_curtailment=true")).GetProperty("swiss_curtailment");
         Assert.Equal(0, before.GetProperty("grace_months").GetInt32());
@@ -606,7 +596,7 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         Assert.Empty(withoutAlerts.GetProperty("vacation_deadline_alerts").EnumerateArray());
 
         var comporto = (await EvaluateAsync(owner, $"employee_id={bo}")).GetProperty("italian_comporto");
-        var sickDays = illness.GetProperty("total_days").AsDecimal();
+        const decimal sickDays = 5m;
         Assert.True(comporto.GetProperty("applicable").GetBoolean());
         Assert.Equal(6, comporto.GetProperty("window_months").GetInt32());
         Assert.Equal(30, comporto.GetProperty("max_days").GetInt32());
@@ -622,8 +612,6 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         <= 90 => "warning",
         _ => "none",
     };
-
-    private static string Day(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static object Policy(string code, string country = "CH") => new
     {
@@ -655,6 +643,20 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         return (await response.ReadJsonAsync()).GetProperty("data").Clone();
     }
 
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "A flat test fixture builder.")]
+    private static LmLeaveRequest Absence(string employee, string country, string leaveType, DateOnly start, DateOnly end, decimal days, decimal hours, string status) => new()
+    {
+        EmployeeId = Guid.Parse(employee),
+        RequestNumber = "LM-T-" + Guid.NewGuid().ToString("N")[..10],
+        Country = country,
+        LeaveType = leaveType,
+        StartDate = start,
+        EndDate = end,
+        RequestedDays = days,
+        RequestedHours = hours,
+        Status = status,
+    };
+
     private async Task<string> HireAsync(HttpClient owner, string first, string last, Guid? userId, Action<Employee> change)
     {
         var email = $"{first}.{last}.{Guid.NewGuid():N}@example.test".ToLowerInvariant();
@@ -671,13 +673,13 @@ public sealed class LeaveManagementPoliciesTests(ApiFactory factory) : IClassFix
         return id.ToString();
     }
 
-    private Task SeedAsync(Guid tenant, params LmAccrualLedger[] rows) =>
+    private Task SeedAsync(Guid tenant, params ITenantEntity[] rows) =>
         factory.InGlobalScopeAsync(async db =>
         {
             foreach (var row in rows)
             {
                 row.AssignTenant(tenant);
-                _ = db.Add(row);
+                _ = db.Add((object)row);
             }
 
             return await db.SaveChangesAsync();

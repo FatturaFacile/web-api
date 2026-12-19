@@ -59,6 +59,50 @@ public static class LmAccrualRules
         return string.Equals(policy.Country, LmCountries.Italy, StringComparison.Ordinal) ? italianShare : LmDecimal.Div(active, total);
     }
 
+    /// <summary>
+    /// Opens the ledger of an employee for a year: the balance of the previous year of the same leave type is carried over (at most the
+    /// carry-over cap of the policy) and the entitlement of the year is set for the full-time share of the employee.
+    /// </summary>
+    /// <param name="employee">The employee.</param>
+    /// <param name="policy">The policy the ledger accrues by.</param>
+    /// <param name="year">The fiscal year.</param>
+    /// <param name="known">The ledgers already known, which may hold the previous year.</param>
+    /// <param name="today">The day the deadlines are judged on.</param>
+    /// <returns>The new ledger, not yet stored.</returns>
+    public static LmAccrualLedger OpenLedger(Employee employee, LmEntitlementPolicy policy, int year, IReadOnlyList<LmAccrualLedger> known, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(employee);
+        ArgumentNullException.ThrowIfNull(policy);
+        ArgumentNullException.ThrowIfNull(known);
+        var carry = 0m;
+        if (known.FirstOrDefault(x => x.EmployeeId == employee.Id && x.FiscalYear == year - 1 && string.Equals(x.LeaveType, policy.LeaveType, StringComparison.Ordinal)) is { } previous)
+        {
+            carry = Math.Max(0m, Available(previous));
+            if (policy.MaxCarryOver is { } cap)
+            {
+                carry = Math.Min(carry, cap);
+            }
+
+            carry = LmDecimal.Round2(carry);
+        }
+
+        var fte = policy.ProrateByFte ? FteRatio(employee) : 1m;
+        var ledger = new LmAccrualLedger
+        {
+            EmployeeId = employee.Id,
+            PolicyId = policy.Id,
+            FiscalYear = year,
+            Country = policy.Country,
+            LeaveType = policy.LeaveType,
+            UnitMode = policy.UnitMode,
+            PriorYearCarryOver = carry,
+            AnnualEntitlementTarget = LmDecimal.Round2(LmDecimal.Mul(policy.AnnualEntitlement, fte)),
+            DeadlineAlertLevel = LmDeadlineAlertLevels.None,
+        };
+        Refresh(ledger, policy, today);
+        return ledger;
+    }
+
     /// <summary>Gets the balance still available: carry-over and accrual, less the curtailment, the leave taken, planned and waiting.</summary>
     /// <param name="ledger">The ledger.</param>
     /// <returns>The balance.</returns>

@@ -38,37 +38,6 @@ public sealed class CalculateMonthlyAccrualsCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static LmAccrualLedger NewLedger(Employee employee, LmEntitlementPolicy policy, int year, IReadOnlyList<LmAccrualLedger> known, DateOnly today)
-    {
-        var carry = 0m;
-        if (known.FirstOrDefault(x => x.EmployeeId == employee.Id && x.FiscalYear == year - 1 && string.Equals(x.LeaveType, policy.LeaveType, StringComparison.Ordinal)) is { } previous)
-        {
-            carry = Math.Max(0m, LmAccrualRules.Available(previous));
-            if (policy.MaxCarryOver is { } cap)
-            {
-                carry = Math.Min(carry, cap);
-            }
-
-            carry = LmDecimal.Round2(carry);
-        }
-
-        var fte = policy.ProrateByFte ? LmAccrualRules.FteRatio(employee) : 1m;
-        var ledger = new LmAccrualLedger
-        {
-            EmployeeId = employee.Id,
-            PolicyId = policy.Id,
-            FiscalYear = year,
-            Country = policy.Country,
-            LeaveType = policy.LeaveType,
-            UnitMode = policy.UnitMode,
-            PriorYearCarryOver = carry,
-            AnnualEntitlementTarget = LmDecimal.Round2(LmDecimal.Mul(policy.AnnualEntitlement, fte)),
-            DeadlineAlertLevel = LmDeadlineAlertLevels.None,
-        };
-        LmAccrualRules.Refresh(ledger, policy, today);
-        return ledger;
-    }
-
     private static void Accrue(LmAccrualLedger ledger, Employee employee, LmEntitlementPolicy policy, Dictionary<string, LmJournalEntryDto> journal, (string Period, DateOnly Start, DateOnly End, DateTimeOffset Now) month)
     {
         var annual = policy.AnnualEntitlement;
@@ -123,7 +92,7 @@ public sealed class CalculateMonthlyAccrualsCommandHandler(
                 var ledger = known.FirstOrDefault(x => x.EmployeeId == employee.Id && x.FiscalYear == year && string.Equals(x.LeaveType, policy.LeaveType, StringComparison.Ordinal));
                 if (ledger is null)
                 {
-                    ledger = NewLedger(employee, policy, year, known, today);
+                    ledger = LmAccrualRules.OpenLedger(employee, policy, year, known, today);
                     await ledgers.AddAsync(ledger, cancellationToken).ConfigureAwait(false);
                     known = [.. known, ledger];
                 }

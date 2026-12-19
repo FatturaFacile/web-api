@@ -37,6 +37,32 @@ public static class LmLeaveTypeCodes
     /// <summary>The leave type UnpaidLeave.</summary>
     public const string UnpaidLeave = "UnpaidLeave";
 
+    private static readonly string[] BalanceConsumers = [AnnualVacation, ItPermessiRol, ItExFestivita];
+
+    private static readonly string[] Curtailing = [SickLeave, Accident, MilitaryCivilService, UnpaidLeave];
+
+    private static readonly string[] HourlyTypes = [ItPermessiRol, ItExFestivita, ItLegge104];
+
     /// <summary>Gets every accepted value.</summary>
     public static IReadOnlyList<string> All { get; } = [AnnualVacation, ItPermessiRol, ItExFestivita, SickLeave, Accident, MaternityPaternity, ItLegge104, MilitaryCivilService, PaidSpecialLeave, UnpaidLeave];
+
+    /// <summary>Tells whether a leave type draws from a balance: the vacation, the ROL hours and the former holidays.</summary>
+    /// <param name="code">The leave type code.</param>
+    /// <returns>True when the leave consumes a balance.</returns>
+    public static bool ConsumesBalance(string code) => BalanceConsumers.Contains(code, StringComparer.Ordinal);
+
+    /// <summary>Tells whether a leave type counts toward the Italian comporto.</summary>
+    /// <param name="code">The leave type code.</param>
+    /// <returns>True for sick leave.</returns>
+    public static bool CountsTowardComporto(string code) => string.Equals(code, SickLeave, StringComparison.Ordinal);
+
+    /// <summary>Tells whether a leave type counts toward the Swiss vacation curtailment of art. 329b CO.</summary>
+    /// <param name="code">The leave type code.</param>
+    /// <returns>True for sick leave, accident, military or civil service and unpaid leave.</returns>
+    public static bool CountsTowardCurtailment(string code) => Curtailing.Contains(code, StringComparer.Ordinal);
+
+    /// <summary>Gets the unit a leave type is requested in when nothing else is chosen.</summary>
+    /// <param name="code">The leave type code.</param>
+    /// <returns>Hours for the ROL hours, the former holidays and the Legge 104 permits, days otherwise.</returns>
+    public static string DefaultUnitMode(string code) => HourlyTypes.Contains(code, StringComparer.Ordinal) ? LmUnitModes.Hours : LmUnitModes.Days;
 }
