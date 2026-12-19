@@ -66,6 +66,6 @@ public sealed class ListTripsQueryHandler(IRepository<TravelTrip> trips, TravelA
         var names = result.Page is { } page
             ? await presenter.NamesAsync(page.Items.Select(t => t.UserId), cancellationToken).ConfigureAwait(false)
             : new Dictionary<Guid, string>();
-        return result.Map(trip => presenter.Present(trip, names, detail: false));
+        return result.Map(trip => presenter.Present(trip, names));
     }
 }

@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Travel;
 
 namespace FatturaFacile.Application.Travel;
 
@@ -21,6 +22,9 @@ public sealed class TravelActors(IRepository<TenantMembership> memberships, ICur
     private static readonly string[] ManagerRoles = [TenantRoles.Owner, TenantRoles.Admin, "hr", TenantRoles.Accountant];
     private static readonly string[] ManagerGrants = [TenantRoles.Wildcard, "travel.manage", "travel.*"];
     private static readonly string[] RateGrants = [TenantRoles.Wildcard, "travel.rates", "travel.*"];
+    private static readonly string[] ApproverGrants = [TenantRoles.Wildcard, "travel.approve", "travel.*"];
+    private static readonly string[] FinanceRoles = [TenantRoles.Owner, TenantRoles.Admin, TenantRoles.Accountant];
+    private static readonly string[] FinanceGrants = [TenantRoles.Wildcard, "travel.reconcile", "travel.*"];
 
     private TenantMembership? _membership;
     private bool _loaded;
@@ -52,6 +56,28 @@ public sealed class TravelActors(IRepository<TenantMembership> memberships, ICur
         return membership is not null && HasRoleOrGrant(membership, ManagerRoles, ManagerGrants);
     }
 
+    /// <summary>
+    /// Tells whether the current user approves a trip: owners, administrators, HR and accountants (or members granted
+    /// travel.approve) approve, but never their own trip, except for the owner of the company.
+    /// </summary>
+    /// <param name="trip">The trip.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True when the user may approve or reject the trip.</returns>
+    public Task<bool> CanApproveAsync(TravelTrip trip, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(trip);
+        return CanApproveCoreAsync(trip, cancellationToken);
+    }
+
+    /// <summary>Tells whether the current user settles advances and reconciles trips (owner, administrator, accountant or travel.reconcile).</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True for a finance user.</returns>
+    public async Task<bool> CanSettleAsync(CancellationToken cancellationToken)
+    {
+        var membership = await CurrentMembershipAsync(cancellationToken).ConfigureAwait(false);
+        return membership is not null && HasRoleOrGrant(membership, FinanceRoles, FinanceGrants);
+    }
+
     /// <summary>Requires the current user to maintain the rate tables.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
@@ -74,6 +100,14 @@ public sealed class TravelActors(IRepository<TenantMembership> memberships, ICur
 
     private static bool HasRoleOrGrant(TenantMembership membership, string[] roles, string[] grants) =>
         roles.Contains(membership.Role, StringComparer.Ordinal) || membership.Permissions.Any(p => grants.Contains(p, StringComparer.Ordinal));
+
+    private async Task<bool> CanApproveCoreAsync(TravelTrip trip, CancellationToken cancellationToken)
+    {
+        var membership = await CurrentMembershipAsync(cancellationToken).ConfigureAwait(false);
+        return membership is not null
+            && HasRoleOrGrant(membership, ManagerRoles, ApproverGrants)
+            && (trip.UserId != currentUser.UserId || string.Equals(membership.Role, TenantRoles.Owner, StringComparison.Ordinal));
+    }
 
     private async Task<TenantMembership?> CurrentMembershipAsync(CancellationToken cancellationToken)
     {

@@ -60,4 +60,170 @@ public static class TravelErrors
         "travel_advance_exceeds_budget",
         "advance_amount",
         "The advance cannot exceed the estimated budget.");
+
+    /// <summary>The leg does not exist on the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LegNotFound() => new("travel_leg_not_found", "Leg not found.", parameters: null);
+
+    /// <summary>The mileage claim does not exist on the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException MileageClaimNotFound() => new("travel_mileage_claim_not_found", "Mileage claim not found.", parameters: null);
+
+    /// <summary>The expense is not linked to the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ExpenseLinkNotFound() => new("travel_expense_link_not_found", "The expense is not linked to this trip.", parameters: null);
+
+    /// <summary>The itinerary, mileage claims or linked expenses of a trip that is not being worked on are changed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException TripNotEditable() => new(
+        "travel_trip_not_editable",
+        "status",
+        "The trip can no longer be changed in its current status.");
+
+    /// <summary>The request of a trip that is not a draft is changed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException OnlyDraftEditable() => new(
+        "travel_trip_only_draft_editable",
+        "status",
+        "Only a draft trip can be changed: withdraw it or reopen it first.");
+
+    /// <summary>A trip that is not a draft is deleted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException OnlyDraftDeletable() => new(
+        "travel_trip_only_draft_deletable",
+        "status",
+        "Only a draft trip can be deleted.");
+
+    /// <summary>The trip is not in a status that allows the transition.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The wanted status.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException InvalidTransition(string from, string to) => new(
+        "travel_trip_invalid_transition",
+        "status",
+        $"A trip that is {from} cannot become {to}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = to });
+
+    /// <summary>The trip is completed before its first day.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException NotStarted() => new(
+        "travel_trip_not_started",
+        "status",
+        "The trip has not started yet.");
+
+    /// <summary>The advance is recorded for a trip that is neither approved nor completed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AdvanceNotPayableNow() => new(
+        "travel_advance_not_payable_now",
+        "status",
+        "The advance can be recorded only for an approved or completed trip.");
+
+    /// <summary>The advance is recorded for a trip that asks for none.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AdvanceNone() => new(
+        "travel_advance_none",
+        "advance_amount",
+        "The trip has no advance.");
+
+    /// <summary>The advance is recorded twice.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AdvanceAlreadyPaid() => new(
+        "travel_advance_already_paid",
+        "paid_at",
+        "The advance has already been recorded as paid.");
+
+    /// <summary>The cost of a leg is in another currency than the trip.</summary>
+    /// <param name="trip">The currency of the trip.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LegCurrencyMismatch(string trip) => new(
+        "travel_leg_currency_mismatch",
+        "currency",
+        $"The cost of a leg must be in the currency of the trip ({trip}).",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["trip"] = trip });
+
+    /// <summary>A hotel leg has no check-in or check-out.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException LegHotelNeedsDates() => new(
+        "travel_leg_hotel_needs_dates",
+        "departs_at",
+        "A hotel stay needs check-in and check-out.");
+
+    /// <summary>A mileage claim is dated outside the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException MileageDateOutsideTrip() => new(
+        "travel_mileage_date_outside_trip",
+        "travel_date",
+        "The journey is outside the dates of the trip.");
+
+    /// <summary>The company has no mileage rate for the claim.</summary>
+    /// <param name="jurisdiction">The jurisdiction of the trip.</param>
+    /// <param name="year">The year of the journey.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException MileageRateMissing(string jurisdiction, int year) => new(
+        "travel_mileage_rate_missing",
+        "vehicle_type",
+        $"No mileage rate for {jurisdiction} in {year.ToString(System.Globalization.CultureInfo.InvariantCulture)} for this vehicle: add it to the rate table.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["jurisdiction"] = jurisdiction, ["year"] = year });
+
+    /// <summary>The mileage rate is in another currency than the trip.</summary>
+    /// <param name="rate">The currency of the rate.</param>
+    /// <param name="trip">The currency of the trip.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException MileageCurrencyMismatch(string rate, string trip) => new(
+        "travel_mileage_currency_mismatch",
+        "currency",
+        $"The mileage rate is in {rate} but the trip is in {trip}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["rate"] = rate, ["trip"] = trip });
+
+    /// <summary>The expense does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseNotFound() => new(
+        "travel_expense_not_found",
+        "expense_id",
+        "The selected expense id is invalid.");
+
+    /// <summary>The expense belongs to another employee than the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseOtherEmployee() => new(
+        "travel_expense_other_employee",
+        "expense_id",
+        "The expense belongs to another employee.");
+
+    /// <summary>The expense is not reimbursable.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseNotReimbursable() => new(
+        "travel_expense_not_reimbursable",
+        "expense_id",
+        "Only a reimbursable expense can be linked to a trip.");
+
+    /// <summary>The expense was rejected.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseRejected() => new(
+        "travel_expense_rejected",
+        "expense_id",
+        "A rejected expense cannot be linked to a trip.");
+
+    /// <summary>The expense is in another currency than the trip.</summary>
+    /// <param name="expense">The currency of the expense.</param>
+    /// <param name="trip">The currency of the trip.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseCurrencyMismatch(string expense, string trip) => new(
+        "travel_expense_currency_mismatch",
+        "expense_id",
+        $"The expense is in {expense} but the trip is in {trip}.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["expense"] = expense, ["trip"] = trip });
+
+    /// <summary>The expense is dated outside the window around the trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseDateOutsideTrip() => new(
+        "travel_expense_date_outside_trip",
+        "expense_id",
+        "The expense is dated too far from the trip.");
+
+    /// <summary>The expense settles another trip.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExpenseAlreadyLinked() => new(
+        "travel_expense_already_linked",
+        "expense_id",
+        "The expense is already linked to a trip.");
 }

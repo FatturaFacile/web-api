@@ -17,6 +17,7 @@ public static class TravelRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<TravelActors>();
         _ = services.AddScoped<TravelNumbers>();
+        _ = services.AddScoped<TravelTripAccess>();
         _ = services.AddScoped<TravelTripPresenter>();
         return services;
     }
