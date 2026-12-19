@@ -30,6 +30,7 @@ using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
+using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
@@ -134,6 +135,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
+        "FatturaFacile.Application.ExpenseManagement",
         "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.FxHedging",
         "FatturaFacile.Application.GoodsReceiving",
@@ -290,6 +292,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<HumanResourcesMappingProfile>();
             cfg.AddProfile<LeaveManagementMappingProfile>();
             cfg.AddProfile<TravelMappingProfile>();
+            cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
@@ -389,6 +392,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddLeaveManagement();
         _ = services.AddTravelExpense();
         _ = services.AddShiftPlanning();
+        _ = services.AddExpenseManagement();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
