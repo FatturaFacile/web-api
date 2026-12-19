@@ -88,4 +88,13 @@ public static class PayrollListing
         .Add("pay_type", x => x.PayType)
         .Add("collective_agreement_code", x => x.CollectiveAgreementCode)
         .Add("frontier_regime", x => x.FrontierRegime);
+
+    /// <summary>Gets the columns of the payroll runs a list can sort and filter by.</summary>
+    public static GridColumnMap<PayrollRunRecord> Runs { get; } = new GridColumnMap<PayrollRunRecord>()
+        .Add("id", x => x.Id)
+        .Add("year", x => x.Year)
+        .Add("month", x => x.Month)
+        .Add("status", x => x.Status)
+        .Add("currency", x => x.Currency)
+        .Add("payment_date", x => x.PaymentDate);
 }
