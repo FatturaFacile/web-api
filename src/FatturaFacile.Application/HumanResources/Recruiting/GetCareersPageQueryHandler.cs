@@ -2,23 +2,18 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.HumanResources;
-using FatturaFacile.Domain.Platform;
-using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.HumanResources.Recruiting;
 
 /// <summary>
-/// Handles <see cref="GetCareersPageQuery"/>: the public route knows only the careers slug, so only the settings are read across
-/// companies (by the slug, of a page that is switched on) and the request then runs in the company that owns them.
+/// Handles <see cref="GetCareersPageQuery"/>: the public route knows only the careers slug, so the company is found from it and the
+/// request then runs in that company. The languages offered are those the published openings are written in.
 /// </summary>
-/// <param name="settings">The cross-company settings reader.</param>
-/// <param name="tenantRecords">The companies.</param>
-/// <param name="tenants">The tenant provider.</param>
-public sealed class GetCareersPageQueryHandler(ICrossTenantReader<RecruitingCareersSettings> settings, IRepository<Tenant> tenantRecords, ITenantProvider tenants)
+/// <param name="resolver">Finds the company of the slug.</param>
+/// <param name="feed">Lists the published openings.</param>
+public sealed class GetCareersPageQueryHandler(CareersTenantResolver resolver, JobFeedBuilder feed)
     : IRequestHandler<GetCareersPageQuery, CareersPageDto>
 {
     /// <inheritdoc/>
@@ -30,25 +25,17 @@ public sealed class GetCareersPageQueryHandler(ICrossTenantReader<RecruitingCare
 
     private async Task<CareersPageDto> HandleCoreAsync(GetCareersPageQuery request, CancellationToken cancellationToken)
     {
-        var slug = request.Slug?.Trim().ToLowerInvariant();
-        if (string.IsNullOrEmpty(slug))
-        {
-            throw RecruitingErrors.CareersPageNotFound();
-        }
-
-        var found = (await settings.ListAsync(x => x.CareersEnabled && x.CareersSlug == slug, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw RecruitingErrors.CareersPageNotFound();
-        var tenantId = found.TenantId ?? throw RecruitingErrors.CareersPageNotFound();
-        tenants.SetTenant(tenantId);
-        var tenant = await tenantRecords.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false);
-        if (tenant is null || tenant.Status != TenantStatus.Active)
-        {
-            throw RecruitingErrors.CareersPageNotFound();
-        }
-
+        var (found, tenant) = await resolver.ResolveAsync(request.Slug, cancellationToken).ConfigureAwait(false);
         var locale = request.Locale is { } asked && RecruitingLocales.All.Contains(asked, StringComparer.Ordinal) ? asked : null;
-        var written = CareersTexts.Read(found.Intro).Keys.ToHashSet(StringComparer.Ordinal);
-        var available = RecruitingLocales.All.Where(written.Contains).ToList();
+        var used = (await feed.PublicListAsync(cancellationToken).ConfigureAwait(false))
+            .SelectMany(x => JobOpeningTexts.Languages(x.PublishedLanguages))
+            .ToHashSet(StringComparer.Ordinal);
+        if (used.Count == 0)
+        {
+            used = new HashSet<string>(CareersTexts.Read(found.Intro).Keys, StringComparer.Ordinal);
+        }
+
+        var available = RecruitingLocales.All.Where(used.Contains).ToList();
         return new CareersPageDto
         {
             CompanyName = string.IsNullOrWhiteSpace(found.CompanyName) ? tenant.Name : found.CompanyName.Trim(),

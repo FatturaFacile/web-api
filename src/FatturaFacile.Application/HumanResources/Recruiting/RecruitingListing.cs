@@ -29,4 +29,17 @@ public static class RecruitingListing
         .Add("source", x => x.Source)
         .Add("retention_until", x => x.RetentionUntil)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the job openings.</summary>
+    public static GridColumnMap<JobOpening> Openings { get; } = new GridColumnMap<JobOpening>()
+        .Add("id", x => x.Id)
+        .Add("reference", x => x.Reference)
+        .Add("status", x => x.Status)
+        .Add("employment_type", x => x.EmploymentType)
+        .Add("location_site", x => x.LocationSite)
+        .Add("department_id", x => x.DepartmentId)
+        .Add("position_id", x => x.PositionId)
+        .Add("published_at", x => x.PublishedAt)
+        .Add("closes_at", x => x.ClosesAt)
+        .Add("created_at", x => x.CreatedAt);
 }
