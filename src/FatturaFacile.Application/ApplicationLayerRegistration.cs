@@ -28,6 +28,7 @@ using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
+using FatturaFacile.Application.DocumentManagement;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.ExpenseManagement;
@@ -134,6 +135,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Dashboard",
+        "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.ExpenseManagement",
@@ -294,6 +296,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<HumanResourcesMappingProfile>();
             cfg.AddProfile<LeaveManagementMappingProfile>();
             cfg.AddProfile<TravelMappingProfile>();
+            cfg.AddProfile<DmsMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -395,6 +398,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddLeaveManagement();
         _ = services.AddTravelExpense();
         _ = services.AddShiftPlanning();
+        _ = services.AddDocumentManagement();
         _ = services.AddExpenseManagement();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
