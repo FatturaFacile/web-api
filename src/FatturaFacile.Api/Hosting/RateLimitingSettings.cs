@@ -85,6 +85,11 @@ public sealed class RateLimitingSettings
     public const string ElectronicSignatureChallengePolicy = "electronic-signature-challenge";
 
     /// <summary>
+    /// The policy of the anonymous callbacks of the signature providers (Laravel "throttle:120,1").
+    /// </summary>
+    public const string ElectronicSignatureWebhookPolicy = "electronic-signature-webhook";
+
+    /// <summary>
     /// The policy of the anonymous open and click tracking and unsubscribe routes of the scheduled report mails.
     /// </summary>
     public const string ReportTrackingPolicy = "report-tracking";
@@ -168,6 +173,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the identity check and signature requests of the electronic signature portal per minute and client address.
     /// </summary>
     public int ElectronicSignatureChallengePermitsPerMinute { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets the provider callbacks of the electronic signature module per minute and client address.
+    /// </summary>
+    public int ElectronicSignatureWebhookPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the scheduled report tracking requests per minute and client address (Laravel "throttle:120,1").

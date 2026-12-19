@@ -34,6 +34,7 @@ public static class SignatureRegistration
         _ = services.AddScoped<SignatureProviderPresenter>();
         _ = services.AddScoped<SignaturePolicyResolver>();
         _ = services.AddScoped<SignatureProviderResolver>();
+        _ = services.AddScoped<SignatureTrustLists>();
         return services;
     }
 }
