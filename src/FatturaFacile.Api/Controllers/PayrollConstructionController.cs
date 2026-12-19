@@ -73,6 +73,22 @@ public sealed class PayrollConstructionController(ISender mediator, ResourceMess
         return await LoadedAsync(await mediator.Send(query, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Saves the annual hours model and the minimum wages of a construction agreement from a date; the parameters of the same agreement and date are replaced.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("parameters", Name = "payroll.construction.parameters.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PayrollConstructionParameterDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> StoreParameters([FromBody] JsonElement body, [FromServices] IValidator<SaveConstructionParametersCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await PayrollProfilePayload.ConstructionParametersAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        return await SavedAsync(await mediator.Send(command, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+    }
+
     private ConstructionReportFields Fields()
     {
         var reader = new QueryReader(Request.Query);

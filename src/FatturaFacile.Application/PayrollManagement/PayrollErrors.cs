@@ -33,6 +33,14 @@ public static class PayrollErrors
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException AgreementLevelNotFound() => new("payroll_agreement_level_not_found", "Agreement level not found.", parameters: null);
 
+    /// <summary>The family allowance rate does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException FamilyAllowanceRateNotFound() => new("payroll_family_allowance_rate_not_found", "Family allowance rate not found.", parameters: null);
+
+    /// <summary>The employee has no payroll profile.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ProfileNotFound() => new("payroll_profile_not_found", "Payroll profile not found.", parameters: null);
+
     /// <summary>The row is shared by every company and cannot be changed.</summary>
     /// <returns>The exception to throw.</returns>
     public static ForbiddenAccessException SharedRowReadOnly() => new("payroll_shared_row_read_only", "A shared row cannot be changed.");

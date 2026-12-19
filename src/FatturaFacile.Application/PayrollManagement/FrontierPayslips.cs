@@ -63,7 +63,11 @@ public sealed class FrontierPayslips(
         return (payslip, own);
     }
 
-    private static FrontierWithholdingAmounts Total(IReadOnlyList<PayrollPayslip> group, ILookup<Guid, PayrollPayslipLine> linesBySlip)
+    /// <summary>Adds up the payslips of an employee.</summary>
+    /// <param name="group">The payslips.</param>
+    /// <param name="linesBySlip">The lines of the payslips.</param>
+    /// <returns>The amounts.</returns>
+    internal static FrontierWithholdingAmounts Total(IReadOnlyList<PayrollPayslip> group, ILookup<Guid, PayrollPayslipLine> linesBySlip)
     {
         var own = group.SelectMany(p => linesBySlip[p.Id]).ToList();
         return new FrontierWithholdingAmounts(

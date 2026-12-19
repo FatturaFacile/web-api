@@ -57,6 +57,132 @@ public sealed class PayrollEmployeeProfile : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the hourly wage of an employee paid by the hour (construction).</summary>
     public decimal? HourlyWage { get; set; }
 
+    /// <summary>Gets or sets the Swiss social security (AHV) number as the employee gave it.</summary>
+    public string? SocialSecurityNumber { get; set; }
+
+    /// <summary>Gets or sets the IBAN the salary is paid to.</summary>
+    public string? Iban { get; set; }
+
+    /// <summary>Gets or sets the QR-IBAN.</summary>
+    public string? QrIban { get; set; }
+
+    /// <summary>Gets or sets the street of the residence.</summary>
+    public string? Street { get; set; }
+
+    /// <summary>Gets or sets the house number.</summary>
+    public string? HouseNumber { get; set; }
+
+    /// <summary>Gets or sets the postal code.</summary>
+    public string? PostalCode { get; set; }
+
+    /// <summary>Gets or sets the city.</summary>
+    public string? City { get; set; }
+
+    /// <summary>Gets or sets the gender (M or F).</summary>
+    public string? Gender { get; set; }
+
+    /// <summary>Gets or sets the residence permit.</summary>
+    public string? ResidencePermit { get; set; }
+
+    /// <summary>Gets or sets the Swiss canton of residence.</summary>
+    public string? ResidenceCanton { get; set; }
+
+    /// <summary>Gets or sets the civil status.</summary>
+    public string? CivilStatus { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the employee pays church tax.</summary>
+    public bool ChurchTax { get; set; }
+
+    /// <summary>Gets or sets the way the employee is paid: monthly or hourly.</summary>
+    public string PayType { get; set; } = PayrollPayTypes.Monthly;
+
+    /// <summary>Gets or sets the number of salary installments per year.</summary>
+    public int SalaryInstallmentsPerYear { get; set; } = 12;
+
+    /// <summary>Gets or sets the weekly hours.</summary>
+    public decimal WeeklyHours { get; set; } = 40m;
+
+    /// <summary>Gets or sets the holiday weeks per year.</summary>
+    public int HolidayWeeks { get; set; } = 4;
+
+    /// <summary>Gets or sets a value indicating whether the contract is fixed term.</summary>
+    public bool IsFixedTermContract { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the employee is subject to withholding tax.</summary>
+    public bool IsWithholdingTaxSubject { get; set; }
+
+    /// <summary>Gets or sets the withholding tax rate in percent that replaces the table.</summary>
+    public decimal? WithholdingTaxRatePercent { get; set; }
+
+    /// <summary>Gets or sets the non-occupational accident insurance rate in percent.</summary>
+    public decimal? NonOccupationalAccidentRatePercent { get; set; }
+
+    /// <summary>Gets or sets the occupational accident insurance rate in percent.</summary>
+    public decimal? OccupationalAccidentRatePercent { get; set; }
+
+    /// <summary>Gets or sets the daily sickness allowance insurance rate in percent.</summary>
+    public decimal? DailySicknessRatePercent { get; set; }
+
+    /// <summary>Gets or sets the family allowance fund rate in percent.</summary>
+    public decimal? FamilyAllowanceFundRatePercent { get; set; }
+
+    /// <summary>Gets or sets the employee share of the pension fund in percent.</summary>
+    public decimal? PensionFundEmployeeRatePercent { get; set; }
+
+    /// <summary>Gets or sets the regional surcharge rate in percent.</summary>
+    public decimal? RegionalSurchargeRatePercent { get; set; }
+
+    /// <summary>Gets or sets the municipal surcharge rate in percent.</summary>
+    public decimal? MunicipalSurchargeRatePercent { get; set; }
+
+    /// <summary>Gets or sets the code of the collective agreement.</summary>
+    public string? CollectiveAgreementCode { get; set; }
+
+    /// <summary>Gets or sets the contract level.</summary>
+    public string? ContractLevel { get; set; }
+
+    /// <summary>Gets or sets the Italian social security (INPS) qualification.</summary>
+    public string? InpsQualification { get; set; }
+
+    /// <summary>Gets or sets the Italian region code.</summary>
+    public string? RegionCode { get; set; }
+
+    /// <summary>Gets or sets the Italian municipality code for the surcharges.</summary>
+    public string? MunicipalityCode { get; set; }
+
+    /// <summary>Gets or sets the place of birth.</summary>
+    public string? BirthPlace { get; set; }
+
+    /// <summary>Gets or sets the Italian tax code.</summary>
+    public string? ItalianTaxCode { get; set; }
+
+    /// <summary>Gets or sets the zone of the collective labour agreement.</summary>
+    public string? CclZone { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the retiree allowance is waived.</summary>
+    public bool WaiveRetireeAllowance { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the withholding tax basis is extrapolated to a full-time wage.</summary>
+    public bool ExtrapolateQstToFullTime { get; set; }
+
+    /// <summary>Gets or sets the share in percent of the full-time work done at other employers.</summary>
+    public decimal OtherEmploymentFtePercent { get; set; }
+
+    /// <summary>Gets or sets the percentage that determines the withholding tax rate.</summary>
+    public decimal? QstRateDeterminingPercent { get; set; }
+
+    /// <summary>Gets or sets the number of the Swiss permit.</summary>
+    public string? SwissPermitNumber { get; set; }
+
+    /// <summary>Gets or sets the work status of the spouse.</summary>
+    public string? SpouseWorkStatus { get; set; }
+
+    /// <summary>Gets or sets the religion code.</summary>
+    public string? ReligionCode { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the employee lives as a single parent in concubinage.</summary>
+    public bool SingleParentConcubinage { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

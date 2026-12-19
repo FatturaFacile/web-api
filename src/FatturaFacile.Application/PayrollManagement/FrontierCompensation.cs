@@ -24,6 +24,8 @@ public sealed class FrontierCompensation(
     PayrollEmployees employees,
     FrontierLabels labels)
 {
+    private static readonly string[] ExchangeHeader = ["worker", "tax_code", "istat", "municipality", "regime", "days_ch", "gross_chf", "withholding_tax_chf"];
+
     private static readonly string[] HeaderKeys = ["comp_istat", "comp_name", "comp_province", "comp_workers", "comp_days", "comp_gross", "comp_tax"];
 
     /// <summary>Builds the days worked in Switzerland, the gross pay and the withholding tax by municipality of residence, for the workers of a regime.</summary>
@@ -107,6 +109,57 @@ public sealed class FrontierCompensation(
             CsvDocument.ToBytes(lines),
             "Ristorno_comuni_" + year.ToString(CultureInfo.InvariantCulture) + ".csv",
             await labels.TextAsync("comp_note", cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>Writes the data exchanged with the Italian authorities as a CSV file: one line for each worker resident in Italy that the agreement covers.</summary>
+    /// <param name="year">The calendar year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    public async Task<PayrollDownloadFile> ExchangeFileAsync(int year, CancellationToken cancellationToken)
+    {
+        var rules = frontier.RulesOf(year);
+        var italians = await profiles.ListAsync(p => p.ResidenceCountry == "IT", cancellationToken).ConfigureAwait(false);
+        var ids = italians.Select(p => p.EmployeeId).ToList();
+        var people = await employees.ByIdAsync(ids, cancellationToken).ConfigureAwait(false);
+        var first = new DateOnly(year, 1, 1);
+        var last = new DateOnly(year, 12, 31);
+        var rows = await logs.ListAsync(l => ids.Contains(l.EmployeeId) && l.WorkDate >= first && l.WorkDate <= last, cancellationToken).ConfigureAwait(false);
+        var byEmployee = rows.ToLookup(l => l.EmployeeId);
+        var nights = await frontier.NightsAsync(year, cancellationToken).ConfigureAwait(false);
+        var codes = italians.Select(p => p.FrontierMunicipalityIstat).OfType<string>().Where(code => code.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        var places = await frontier.MunicipalitiesAsync(codes, cancellationToken).ConfigureAwait(false);
+        var amounts = await payslips.ClosedAmountsAsync(year, employeeId: null, cancellationToken).ConfigureAwait(false);
+
+        List<IReadOnlyList<string>> lines = [ExchangeHeader];
+        foreach (var profile in italians.Where(p => people.ContainsKey(p.EmployeeId)).OrderBy(p => people[p.EmployeeId].FullName, StringComparer.OrdinalIgnoreCase))
+        {
+            var istat = profile.FrontierMunicipalityIstat;
+            var place = istat is { Length: > 0 } && places.TryGetValue(istat, out var found) ? found : null;
+            var regime = FrontierProfiles.Classify(profile, nights.GetValueOrDefault(profile.EmployeeId), place, rules).EffectiveRegime;
+            if (string.Equals(regime, PayrollFrontierRegimes.NotCovered, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var paid = amounts.GetValueOrDefault(profile.EmployeeId, FrontierWithholdingAmounts.None);
+            var swissDays = byEmployee[profile.EmployeeId].Where(l => PayrollFrontierWorkLocations.IsSwissWork(l.Location)).Sum(l => l.DayFraction);
+            lines.Add(
+            [
+                people[profile.EmployeeId].FullName,
+                profile.ItalianTaxCode ?? string.Empty,
+                istat ?? string.Empty,
+                place?.Name ?? string.Empty,
+                regime,
+                FrontierDecimals.Days(swissDays),
+                FrontierDecimals.Money(paid.Gross),
+                FrontierDecimals.Money(paid.Tax),
+            ]);
+        }
+
+        return new PayrollDownloadFile(
+            string.Create(CultureInfo.InvariantCulture, $"Frontier_exchange_{year}.csv"),
+            "text/csv; charset=utf-8",
+            CsvDocument.ToBytes(lines));
     }
 
     private static bool Wanted(string regime, string regimeFilter)
