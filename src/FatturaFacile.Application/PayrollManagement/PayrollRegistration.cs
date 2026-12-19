@@ -35,6 +35,7 @@ public static class PayrollRegistration
         _ = services.AddScoped<PermitAudit>();
         _ = services.AddScoped<SalaryDeclarations>();
         _ = services.AddScoped<ConstructionHours>();
+        _ = services.AddScoped<PayrollFilings>();
         return services;
     }
 }

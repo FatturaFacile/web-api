@@ -1,0 +1,22 @@
+{
+  "en": {
+    "problems.payroll_family_allowance_rate_not_found": "Family allowance rate not found.",
+    "problems.payroll_profile_not_found": "Payroll profile not found."
+  },
+  "de-CH": {
+    "problems.payroll_family_allowance_rate_not_found": "Familienzulagenansatz nicht gefunden.",
+    "problems.payroll_profile_not_found": "Lohnprofil nicht gefunden."
+  },
+  "fr-CH": {
+    "problems.payroll_family_allowance_rate_not_found": "Taux d'allocations familiales introuvable.",
+    "problems.payroll_profile_not_found": "Profil de paie introuvable."
+  },
+  "it-CH": {
+    "problems.payroll_family_allowance_rate_not_found": "Aliquota degli assegni familiari non trovata.",
+    "problems.payroll_profile_not_found": "Profilo paga non trovato."
+  },
+  "it-IT": {
+    "problems.payroll_family_allowance_rate_not_found": "Aliquota degli assegni familiari non trovata.",
+    "problems.payroll_profile_not_found": "Profilo paga non trovato."
+  }
+}

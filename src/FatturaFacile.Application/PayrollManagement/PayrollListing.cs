@@ -41,4 +41,23 @@ public static class PayrollListing
         .Add("id", x => x.Id)
         .Add("country", x => x.Country)
         .Add("year", x => x.Year);
+
+    /// <summary>Gets the columns of the family allowance rates.</summary>
+    public static GridColumnMap<PayrollFamilyAllowanceRate> FamilyAllowanceRates { get; } = new GridColumnMap<PayrollFamilyAllowanceRate>()
+        .Add("id", x => x.Id)
+        .Add("canton", x => x.Canton)
+        .Add("valid_from", x => x.ValidFrom)
+        .Add("child_allowance", x => x.ChildAllowance)
+        .Add("education_allowance", x => x.EducationAllowance);
+
+    /// <summary>Gets the columns of the payroll profiles of the employees.</summary>
+    public static GridColumnMap<PayrollEmployeeProfile> EmployeeProfiles { get; } = new GridColumnMap<PayrollEmployeeProfile>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("residence_country", x => x.ResidenceCountry)
+        .Add("residence_canton", x => x.ResidenceCanton)
+        .Add("work_canton", x => x.WorkCanton)
+        .Add("pay_type", x => x.PayType)
+        .Add("collective_agreement_code", x => x.CollectiveAgreementCode)
+        .Add("frontier_regime", x => x.FrontierRegime);
 }
