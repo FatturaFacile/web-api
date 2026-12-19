@@ -44,6 +44,8 @@ public static class PayrollRegistration
         _ = services.AddScoped<PayrollMonthBases>();
         _ = services.AddScoped<PayrollRunPresenter>();
         _ = services.AddScoped<PayrollSimulations>();
+        _ = services.AddScoped<PayrollCertificateLabels>();
+        _ = services.AddScoped<ShortTimeClaims>();
         return services;
     }
 }

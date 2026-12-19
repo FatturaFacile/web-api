@@ -97,4 +97,23 @@ public static class PayrollListing
         .Add("status", x => x.Status)
         .Add("currency", x => x.Currency)
         .Add("payment_date", x => x.PaymentDate);
+
+    /// <summary>Gets the columns of the salary certificates.</summary>
+    public static GridColumnMap<PayrollSalaryCertificate> SalaryCertificates { get; } = new GridColumnMap<PayrollSalaryCertificate>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("year", x => x.Year)
+        .Add("period_from", x => x.PeriodFrom)
+        .Add("period_to", x => x.PeriodTo)
+        .Add("box8_gross", x => x.Box8Gross)
+        .Add("box11_net", x => x.Box11Net);
+
+    /// <summary>Gets the columns of the short-time work cases.</summary>
+    public static GridColumnMap<PayrollShortTimeCase> ShortTimeCases { get; } = new GridColumnMap<PayrollShortTimeCase>()
+        .Add("id", x => x.Id)
+        .Add("kind", x => x.Kind)
+        .Add("department_id", x => x.DepartmentId)
+        .Add("starts_on", x => x.StartsOn)
+        .Add("ends_on", x => x.EndsOn)
+        .Add("is_urgent", x => x.IsUrgent);
 }
