@@ -31,6 +31,7 @@ using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DocumentManagement;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
+using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
@@ -138,6 +139,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
+        "FatturaFacile.Application.ElectronicSignature",
         "FatturaFacile.Application.ExpenseManagement",
         "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.FxHedging",
@@ -298,6 +300,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<TravelMappingProfile>();
             cfg.AddProfile<DmsMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
+            cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
@@ -400,6 +403,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddShiftPlanning();
         _ = services.AddDocumentManagement();
         _ = services.AddExpenseManagement();
+        _ = services.AddElectronicSignature();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

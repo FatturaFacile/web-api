@@ -265,6 +265,12 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.QuoteSignaturePolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("quote-signature:" + ClientAddress(context), _ => Window(settings.QuoteSignaturePermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.ElectronicSignaturePortalPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("electronic-signature-portal:" + ClientAddress(context), _ => Window(settings.ElectronicSignaturePortalPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.ElectronicSignatureChallengePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("electronic-signature-challenge:" + ClientAddress(context), _ => Window(settings.ElectronicSignatureChallengePermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.ReportTrackingPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("report-tracking:" + ClientAddress(context), _ => Window(settings.ReportTrackingPermitsPerMinute)));
 
