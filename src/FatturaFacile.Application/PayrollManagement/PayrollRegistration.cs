@@ -1,0 +1,30 @@
+// <copyright file="PayrollRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.PayrollManagement;
+
+/// <summary>Registers the services of the payroll module.</summary>
+public static class PayrollRegistration
+{
+    /// <summary>Adds the services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same services.</returns>
+    public static IServiceCollection AddPayrollModule(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<IFrontierRulesProvider, StatutoryFrontierRulesProvider>();
+        _ = services.AddScoped<PayrollEmployees>();
+        _ = services.AddScoped<FrontierProfiles>();
+        _ = services.AddScoped<FrontierPayslips>();
+        _ = services.AddScoped<FrontierTelework>();
+        _ = services.AddScoped<FrontierStatements>();
+        _ = services.AddScoped<FrontierLabels>();
+        _ = services.AddScoped<FrontierCertificates>();
+        _ = services.AddScoped<FrontierAttestations>();
+        _ = services.AddScoped<FrontierCompensation>();
+        return services;
+    }
+}

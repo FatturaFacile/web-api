@@ -56,6 +56,7 @@ using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
+using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm;
@@ -144,6 +145,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ItalianVat",
         "FatturaFacile.Application.LeaseAccounting",
         "FatturaFacile.Application.Ledger",
+        "FatturaFacile.Application.PayrollManagement",
         "FatturaFacile.Application.LiquidityPlanning",
         "FatturaFacile.Application.AnalyticalAccounting",
         "FatturaFacile.Application.Controlling",
@@ -293,6 +295,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<LeaveManagementMappingProfile>();
             cfg.AddProfile<TravelMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
+            cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
@@ -393,6 +396,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTravelExpense();
         _ = services.AddShiftPlanning();
         _ = services.AddExpenseManagement();
+        _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
