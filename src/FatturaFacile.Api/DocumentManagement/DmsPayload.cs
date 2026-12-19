@@ -73,6 +73,65 @@ public static class DmsPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="RestoreDocumentVersionCommand"/>.</summary>
+    /// <param name="id">The document.</param>
+    /// <param name="versionId">The version to restore.</param>
+    /// <param name="body">The request body, which may be empty.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RestoreDocumentVersionCommand> RestoreVersionAsync(Guid id, Guid versionId, JsonElement body, IValidator<RestoreDocumentVersionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RestoreDocumentVersionCommand(id, versionId, reader.ReadString(body, "comment").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ConfirmExtractionCommand"/>.</summary>
+    /// <param name="id">The extraction.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ConfirmExtractionCommand> ConfirmExtractionAsync(Guid id, JsonElement body, IValidator<ConfirmExtractionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfirmExtractionCommand(id, reader.ReadStringMap(body, "fields").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="CreateFolderCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateFolderCommand> CreateFolderAsync(JsonElement body, IValidator<CreateFolderCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateFolderCommand(
+            reader.ReadString(body, "name").Value,
+            reader.ReadGuid(body, "parent_id").Value,
+            reader.ReadStringList(body, "access_roles").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="UpdateFolderCommand"/>.</summary>
+    /// <param name="id">The folder.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateFolderCommand> UpdateFolderAsync(Guid id, JsonElement body, IValidator<UpdateFolderCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateFolderCommand(
+            id,
+            reader.ReadString(body, "name").Value,
+            reader.ReadGuid(body, "parent_id"),
+            reader.ReadStringList(body, "access_roles"));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static List<DmsApprovalStepInput>? ReadSteps(JsonFieldReader reader, JsonElement body) =>
         reader.ReadArray(body, "steps").Value?.Select((item, index) =>
         {

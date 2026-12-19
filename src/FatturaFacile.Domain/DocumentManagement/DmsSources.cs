@@ -15,4 +15,7 @@ public static class DmsSources
 
     /// <summary>Imported from the attachment of another record.</summary>
     public const string Attachment = "attachment";
+
+    /// <summary>Created by restoring an earlier version.</summary>
+    public const string Restore = "restore";
 }

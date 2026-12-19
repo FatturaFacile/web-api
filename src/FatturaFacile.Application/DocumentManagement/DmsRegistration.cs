@@ -29,6 +29,10 @@ public static class DmsRegistration
         _ = services.AddScoped<DmsFileReader>();
         _ = services.AddScoped<DmsVersionFinder>();
         _ = services.AddScoped<DmsOcrRunner>();
+        _ = services.AddScoped<DmsFolderRules>();
+        _ = services.AddScoped<DmsOcrJobFinder>();
+        _ = services.AddScoped<DmsExtractionFinder>();
+        _ = services.AddScoped<DmsDossierFinder>();
         _ = services.AddScoped<DmsLinkTargets>();
         _ = services.AddScoped<DmsLinkWriter>();
         _ = services.AddScoped<IDmsLinkTarget, DmsDocumentLinkTarget>();

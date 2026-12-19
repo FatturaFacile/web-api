@@ -124,4 +124,29 @@ public static class DmsDocumentErrors
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException FileNotFound() =>
         new("dms_file_not_found", "The file of this version is not in the vault.", parameters: null);
+
+    /// <summary>The OCR job does not exist or belongs to a document the caller cannot see.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException OcrJobNotFound() =>
+        new("dms_ocr_job_not_found", "OCR job not found.", parameters: null);
+
+    /// <summary>The extraction does not exist or belongs to a document the caller cannot see.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ExtractionNotFound() =>
+        new("dms_extraction_not_found", "Extraction not found.", parameters: null);
+
+    /// <summary>The extraction is no longer waiting for a decision.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ExtractionNotPending() =>
+        new("dms_extraction_not_pending", "id", "This extraction was already decided or has no proposed fields.");
+
+    /// <summary>The type of the dossier is unknown or the record does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException DossierNotFound() =>
+        new("dms_dossier_not_found", "Dossier not found.", parameters: null);
+
+    /// <summary>The version to restore is already the current one.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException VersionIsCurrent() =>
+        new("dms_version_is_current", "The version is already the current one.");
 }

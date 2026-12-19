@@ -13,9 +13,10 @@ namespace FatturaFacile.Application.DocumentManagement;
 public static class DmsExtractionJson
 {
     /// <summary>Writes the fields as a JSON object.</summary>
+    /// <typeparam name="TValue">The type of the values: text, or nullable text.</typeparam>
     /// <param name="fields">The fields.</param>
     /// <returns>The JSON.</returns>
-    public static string Write(IReadOnlyDictionary<string, string> fields)
+    public static string Write<TValue>(IReadOnlyDictionary<string, TValue> fields)
     {
         ArgumentNullException.ThrowIfNull(fields);
         return JsonSerializer.Serialize(fields);
