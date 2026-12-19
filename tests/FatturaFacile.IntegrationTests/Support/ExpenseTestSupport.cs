@@ -107,6 +107,8 @@ public static class ExpenseTestSupport
     /// <param name="total">The total.</param>
     /// <param name="approved">The approved amount.</param>
     /// <param name="periodStart">The first day of the period.</param>
+    /// <param name="reimbursable">The reimbursable amount.</param>
+    /// <param name="taxable">The taxable amount.</param>
     /// <returns>The identifier.</returns>
     public static Task<Guid> SeedReportAsync(
         this ApiFactory factory,
@@ -117,7 +119,9 @@ public static class ExpenseTestSupport
         string number = "ER-2028-0001",
         decimal total = 0m,
         decimal approved = 0m,
-        DateOnly? periodStart = null)
+        DateOnly? periodStart = null,
+        decimal reimbursable = 0m,
+        decimal taxable = 0m)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async db =>
@@ -131,6 +135,8 @@ public static class ExpenseTestSupport
                 Currency = currency,
                 TotalAmount = total,
                 ApprovedAmount = approved,
+                ReimbursableAmount = reimbursable,
+                TaxableAmount = taxable,
                 PeriodStart = start,
                 PeriodEnd = start.AddDays(30),
                 Jurisdiction = "IT",
@@ -275,5 +281,43 @@ public static class ExpenseTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async db =>
             await db.Set<ExpenseCardTransaction>().IgnoreQueryFilters().CountAsync(t => t.CardAccountId == cardId));
+    }
+
+    /// <summary>Counts the payouts of a report.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="reportId">The report.</param>
+    /// <returns>The count.</returns>
+    public static Task<int> PayoutCountAsync(this ApiFactory factory, Guid reportId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+            await db.Set<ExpensePayout>().IgnoreQueryFilters().CountAsync(p => p.ExpenseReportId == reportId));
+    }
+
+    /// <summary>Counts the lines of a report that were not deleted.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="reportId">The report.</param>
+    /// <returns>The count.</returns>
+    public static Task<int> LiveLineCountAsync(this ApiFactory factory, Guid reportId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+            await db.Set<ExpenseLine>().IgnoreQueryFilters().CountAsync(l => l.ExpenseReportId == reportId && l.DeletedAt == null));
+    }
+
+    /// <summary>Sets the status and the amounts of a report straight in the database.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="reportId">The report.</param>
+    /// <param name="status">The status.</param>
+    /// <returns>A task.</returns>
+    public static Task SetStatusAsync(this ApiFactory factory, Guid reportId, string status)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var report = await db.Set<ExpenseReport>().IgnoreQueryFilters().FirstAsync(r => r.Id == reportId);
+            report.Status = status;
+            return await db.SaveChangesAsync();
+        });
     }
 }

@@ -16,5 +16,14 @@ public sealed class ExpenseMappingProfile : Profile
     {
         _ = CreateMap<ExpenseAciVehicleRate, ExpenseAciRateDto>();
         _ = CreateMap<ExpenseCardAccount, ExpenseCardAccountDto>();
+        _ = CreateMap<ExpenseLine, ExpenseClaimLineDto>()
+            .ForMember(d => d.Category, o => o.Ignore())
+            .ForMember(d => d.PolicyViolations, o => o.MapFrom(s => ExpenseViolations.Parse(s.PolicyViolationsJson)))
+            .ForMember(d => d.HasReceipt, o => o.MapFrom(s => s.ReceiptId != null));
+        _ = CreateMap<ExpensePerDiem, ExpenseClaimPerDiemDto>()
+            .ForMember(d => d.Warnings, o => o.MapFrom(s => ExpenseJson.Warnings(s.WarningsJson)));
+        _ = CreateMap<ExpenseAuditLog, ExpenseClaimAuditDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom(s => ExpenseJson.Payload(s.PayloadJson)));
+        _ = CreateMap<ExpensePayout, ExpenseClaimPayoutDto>();
     }
 }
