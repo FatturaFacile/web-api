@@ -54,6 +54,9 @@ public sealed class PayrollEmployeeProfile : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets a value indicating whether the Swiss share (80 %) was already applied to the tax basis.</summary>
     public bool FrontierApply80PercentBasis { get; set; }
 
+    /// <summary>Gets or sets the hourly wage of an employee paid by the hour (construction).</summary>
+    public decimal? HourlyWage { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

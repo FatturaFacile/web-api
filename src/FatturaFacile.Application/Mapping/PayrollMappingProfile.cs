@@ -22,6 +22,14 @@ public sealed class PayrollMappingProfile : Profile
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
         _ = CreateMap<PayrollEmployeeChild, PayrollEmployeeChildDto>()
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollCollectiveAgreement, PayrollCollectiveAgreementDto>()
+            .ForMember(d => d.WeeklyHours, o => o.MapFrom(s => FrontierDecimals.Money(s.WeeklyHours)))
+            .ForMember(d => d.EmployerInpsRatePercent, o => o.MapFrom(s => s.EmployerInpsRatePercent == null ? null : FrontierDecimals.Money(s.EmployerInpsRatePercent.Value)))
+            .ForMember(d => d.Levels, o => o.Ignore())
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollCollectiveAgreementLevel, PayrollCollectiveAgreementLevelDto>()
+            .ForMember(d => d.MonthlyMinimum, o => o.MapFrom(s => FrontierDecimals.Money(s.MonthlyMinimum)))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
         _ = CreateMap<PayrollAnnualParameter, PayrollAnnualParameterDto>()
             .ForMember(d => d.Parameters, o => o.MapFrom(s => PayrollAnnualParameterJson.Read(s.Parameters)))
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
