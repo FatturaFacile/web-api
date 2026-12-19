@@ -88,6 +88,7 @@ using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TenantBackups;
+using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
 using FatturaFacile.Application.Wms;
 using FluentValidation;
@@ -285,6 +286,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ProjectPortfolioMappingProfile>();
             cfg.AddProfile<HumanResourcesMappingProfile>();
             cfg.AddProfile<LeaveManagementMappingProfile>();
+            cfg.AddProfile<TravelMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
@@ -382,6 +384,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddProjectPortfolioPlans();
         _ = services.AddHumanResources();
         _ = services.AddLeaveManagement();
+        _ = services.AddTravelExpense();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
         _ = services.AddAssetManagement();
