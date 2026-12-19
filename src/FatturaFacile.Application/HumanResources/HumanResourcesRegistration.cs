@@ -105,6 +105,11 @@ public static class HumanResourcesRegistration
         _ = services.AddScoped<HrAnalyticsRoster>();
         _ = services.AddScoped<RecruitingPipeline>();
         _ = services.AddScoped<RecruitingVacancy>();
+        _ = services.AddScoped<CandidateIntake>();
+        _ = services.AddScoped<CandidateStages>();
+        _ = services.AddScoped<CandidateLoader>();
+        _ = services.AddScoped<CandidateFinder>();
+        _ = services.AddScoped<RecruitingOnboarding>();
         _ = services.AddScoped<CareersTenantResolver>();
         _ = services.AddScoped<JobOpeningLoader>();
         _ = services.AddScoped<JobFeedBuilder>();

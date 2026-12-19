@@ -29,6 +29,28 @@ public static class HrCareersPayload
         return ApplyCoreAsync(slug, jobId, cv, form, validator, cancellationToken);
     }
 
+    /// <summary>Reads an uploaded CV, at most one byte more than the size limit so that an oversized file fails the size rule without being held whole.</summary>
+    /// <param name="file">The uploaded file, or null.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The upload, or null when there is no file.</returns>
+    public static async Task<EmployeeDocumentUpload?> ReadCvAsync(IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (file is null)
+        {
+            return null;
+        }
+
+        // Only one byte more than the limit is read, so an oversized upload fails the size rule without being held whole.
+        var buffer = new byte[(int)Math.Min(file.Length, (CandidateCvRules.MaximumKilobytes * 1024L) + 1L)];
+        var stream = file.OpenReadStream();
+        await using (stream.ConfigureAwait(false))
+        {
+            await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+        }
+
+        return new EmployeeDocumentUpload(file.FileName, buffer);
+    }
+
     private static async Task<ApplyToJobCommand> ApplyCoreAsync(string slug, Guid jobId, IFormFile? cv, IFormCollection form, IValidator<ApplyToJobCommand> validator, CancellationToken cancellationToken)
     {
         var body = ToJson(form);
@@ -49,24 +71,6 @@ public static class HrCareersPayload
             Cv = await ReadCvAsync(cv, cancellationToken).ConfigureAwait(false),
         };
         return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task<EmployeeDocumentUpload?> ReadCvAsync(IFormFile? file, CancellationToken cancellationToken)
-    {
-        if (file is null)
-        {
-            return null;
-        }
-
-        // Only one byte more than the limit is read, so an oversized upload fails the size rule without being held whole.
-        var buffer = new byte[(int)Math.Min(file.Length, (CandidateCvRules.MaximumKilobytes * 1024L) + 1L)];
-        var stream = file.OpenReadStream();
-        await using (stream.ConfigureAwait(false))
-        {
-            await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
-        }
-
-        return new EmployeeDocumentUpload(file.FileName, buffer);
     }
 
     private static JsonElement ToJson(IFormCollection form) =>

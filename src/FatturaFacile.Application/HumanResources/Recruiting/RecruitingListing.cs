@@ -42,4 +42,14 @@ public static class RecruitingListing
         .Add("published_at", x => x.PublishedAt)
         .Add("closes_at", x => x.ClosesAt)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the candidate application list.</summary>
+    public static GridColumnMap<CandidateApplication> Candidates { get; } = new GridColumnMap<CandidateApplication>()
+        .Add("id", x => x.Id)
+        .Add("reference", x => x.Reference)
+        .Add("job_opening_id", x => x.JobOpeningId)
+        .Add("stage", x => x.Stage)
+        .Add("source", x => x.Source)
+        .Add("privacy_consent_expires_at", x => x.PrivacyConsentExpiresAt)
+        .Add("created_at", x => x.CreatedAt);
 }

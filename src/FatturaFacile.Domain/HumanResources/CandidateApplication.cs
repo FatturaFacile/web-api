@@ -81,6 +81,21 @@ public sealed class CandidateApplication : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the instant the personal data were erased.</summary>
     public DateTime? AnonymizedAt { get; set; }
 
+    /// <summary>Gets or sets the internal notes of the recruiters, protected before they are stored.</summary>
+    public string? Notes { get; set; }
+
+    /// <summary>Gets or sets why the candidate was rejected.</summary>
+    public string? RejectionReasonCode { get; set; }
+
+    /// <summary>Gets or sets the note of the rejection, protected before it is stored.</summary>
+    public string? RejectionNote { get; set; }
+
+    /// <summary>Gets or sets when the privacy consent was extended last.</summary>
+    public DateTime? ConsentExtendedAt { get; set; }
+
+    /// <summary>Gets or sets the employee the candidate became.</summary>
+    public Guid? HiredEmployeeId { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

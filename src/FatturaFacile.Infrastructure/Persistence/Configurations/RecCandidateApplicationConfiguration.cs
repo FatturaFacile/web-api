@@ -41,6 +41,11 @@ public sealed class RecCandidateApplicationConfiguration : IEntityTypeConfigurat
         _ = builder.Property(e => e.PrivacyConsentExpiresAt);
         _ = builder.Property(e => e.RetentionMonths);
         _ = builder.Property(e => e.AnonymizedAt);
+        _ = builder.Property(e => e.Notes);
+        _ = builder.Property(e => e.RejectionReasonCode).HasMaxLength(30);
+        _ = builder.Property(e => e.RejectionNote);
+        _ = builder.Property(e => e.ConsentExtendedAt);
+        _ = builder.Property(e => e.HiredEmployeeId);
         _ = builder.HasIndex(e => new { e.TenantId, e.Reference }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.JobOpeningId, e.Stage });
     }

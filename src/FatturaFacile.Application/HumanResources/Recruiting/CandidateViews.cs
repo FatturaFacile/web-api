@@ -15,8 +15,10 @@ public static class CandidateViews
     /// <param name="application">The application.</param>
     /// <param name="openingTitle">The title of the job opening in the language of the request.</param>
     /// <param name="protector">The protector the personal data were stored with.</param>
+    /// <param name="scorecardsCount">The number of interview scorecards.</param>
+    /// <param name="averageScore">The mean of the overall scores, or null without scorecards.</param>
     /// <returns>The card.</returns>
-    public static CandidateCardDto CardOf(CandidateApplication application, string? openingTitle, ISecretProtector protector)
+    public static CandidateCardDto CardOf(CandidateApplication application, string? openingTitle, ISecretProtector protector, int scorecardsCount = 0, decimal? averageScore = null)
     {
         ArgumentNullException.ThrowIfNull(application);
         ArgumentNullException.ThrowIfNull(protector);
@@ -39,8 +41,8 @@ public static class CandidateViews
             Source = application.Source,
             CvParseStatus = application.CvParseStatus,
             Skills = Skills(application.Skills),
-            AverageScore = null,
-            ScorecardsCount = 0,
+            AverageScore = averageScore,
+            ScorecardsCount = scorecardsCount,
             PrivacyConsentExpiresAt = application.PrivacyConsentExpiresAt,
             IsAnonymized = erased,
             CreatedAt = application.CreatedAt,
