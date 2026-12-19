@@ -1,0 +1,37 @@
+// <copyright file="PayrollListing.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Domain.PayrollManagement;
+
+namespace FatturaFacile.Application.PayrollManagement;
+
+/// <summary>The columns of the lists of the payroll module a grid can sort and filter by.</summary>
+public static class PayrollListing
+{
+    /// <summary>Gets the columns of the absences.</summary>
+    public static GridColumnMap<PayrollAbsence> Absences { get; } = new GridColumnMap<PayrollAbsence>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("absence_type", x => x.AbsenceType)
+        .Add("start_date", x => x.StartDate)
+        .Add("end_date", x => x.EndDate)
+        .Add("percent", x => x.Percent);
+
+    /// <summary>Gets the columns of the children of the employees.</summary>
+    public static GridColumnMap<PayrollEmployeeChild> Children { get; } = new GridColumnMap<PayrollEmployeeChild>()
+        .Add("id", x => x.Id)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("first_name", x => x.FirstName)
+        .Add("last_name", x => x.LastName)
+        .Add("date_of_birth", x => x.DateOfBirth)
+        .Add("in_education", x => x.InEducation)
+        .Add("allowance_eligible", x => x.AllowanceEligible);
+
+    /// <summary>Gets the columns of the annual legal parameters.</summary>
+    public static GridColumnMap<PayrollAnnualParameter> AnnualParameters { get; } = new GridColumnMap<PayrollAnnualParameter>()
+        .Add("id", x => x.Id)
+        .Add("country", x => x.Country)
+        .Add("year", x => x.Year);
+}

@@ -24,6 +24,11 @@ public static class PayrollRegistration
         _ = services.AddScoped<FrontierLabels>();
         _ = services.AddScoped<FrontierCertificates>();
         _ = services.AddScoped<FrontierAttestations>();
+        _ = services.AddScoped<FrontierStatementDocuments>();
+        _ = services.AddScoped<FrontierWorkLogs>();
+        _ = services.AddScoped<FrontierTeleworkPlanner>();
+        _ = services.AddScoped<PayrollAbsenceWriter>();
+        _ = services.AddScoped<PayrollEmployeeChildWriter>();
         _ = services.AddScoped<FrontierCompensation>();
         return services;
     }
