@@ -22,6 +22,7 @@ public sealed class PayrollEmployeeProfileConfiguration : IEntityTypeConfigurati
         _ = builder.Property(e => e.ResidenceCountry).HasMaxLength(2);
         _ = builder.Property(e => e.WorkCanton).HasMaxLength(2);
         _ = builder.Property(e => e.WithholdingTaxCode).HasMaxLength(20);
+        _ = builder.Property(e => e.HourlyWage).HasPrecision(12, 4);
         _ = builder.Property(e => e.SwissPermitType).HasMaxLength(10);
         _ = builder.Property(e => e.SwissPermitValidUntil);
         _ = builder.Property(e => e.FrontierRegime).HasMaxLength(20);

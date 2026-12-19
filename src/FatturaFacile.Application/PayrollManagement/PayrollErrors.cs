@@ -25,6 +25,26 @@ public static class PayrollErrors
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException ChildNotFound() => new("payroll_child_not_found", "Child not found.", parameters: null);
 
+    /// <summary>The collective agreement does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AgreementNotFound() => new("payroll_agreement_not_found", "Collective agreement not found.", parameters: null);
+
+    /// <summary>The level does not exist in the agreement.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AgreementLevelNotFound() => new("payroll_agreement_level_not_found", "Agreement level not found.", parameters: null);
+
+    /// <summary>The row is shared by every company and cannot be changed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException SharedRowReadOnly() => new("payroll_shared_row_read_only", "A shared row cannot be changed.");
+
+    /// <summary>Another agreement of the company has the code.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AgreementCodeTaken() => new("payroll_agreement_code_taken", "code", "The code has already been taken.");
+
+    /// <summary>Another level of the agreement has the code.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AgreementLevelTaken() => new("payroll_agreement_level_taken", "level", "The level has already been taken.");
+
     /// <summary>The employee a request refers to by its body does not exist in the company.</summary>
     /// <returns>The exception to throw.</returns>
     public static FieldRuleViolationException EmployeeReferenceInvalid() => new("payroll_employee_reference_invalid", "employee_id", "The selected employee id is invalid.");

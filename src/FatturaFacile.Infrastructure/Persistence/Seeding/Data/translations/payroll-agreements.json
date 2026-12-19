@@ -1,0 +1,37 @@
+{
+  "en": {
+    "problems.payroll_agreement_not_found": "Collective agreement not found.",
+    "problems.payroll_agreement_level_not_found": "Agreement level not found.",
+    "problems.payroll_shared_row_read_only": "A shared row cannot be changed.",
+    "problems.payroll_agreement_code_taken": "The code has already been taken.",
+    "problems.payroll_agreement_level_taken": "The level has already been taken."
+  },
+  "de-CH": {
+    "problems.payroll_agreement_not_found": "Gesamtarbeitsvertrag nicht gefunden.",
+    "problems.payroll_agreement_level_not_found": "Vertragsstufe nicht gefunden.",
+    "problems.payroll_shared_row_read_only": "Eine gemeinsame Zeile kann nicht geändert werden.",
+    "problems.payroll_agreement_code_taken": "Der Code ist bereits vergeben.",
+    "problems.payroll_agreement_level_taken": "Die Stufe ist bereits vergeben."
+  },
+  "fr-CH": {
+    "problems.payroll_agreement_not_found": "Convention collective introuvable.",
+    "problems.payroll_agreement_level_not_found": "Niveau de convention introuvable.",
+    "problems.payroll_shared_row_read_only": "Une ligne partagée ne peut pas être modifiée.",
+    "problems.payroll_agreement_code_taken": "Le code est déjà utilisé.",
+    "problems.payroll_agreement_level_taken": "Le niveau est déjà utilisé."
+  },
+  "it-CH": {
+    "problems.payroll_agreement_not_found": "Contratto collettivo non trovato.",
+    "problems.payroll_agreement_level_not_found": "Livello del contratto non trovato.",
+    "problems.payroll_shared_row_read_only": "Una riga condivisa non può essere modificata.",
+    "problems.payroll_agreement_code_taken": "Il codice è già in uso.",
+    "problems.payroll_agreement_level_taken": "Il livello è già in uso."
+  },
+  "it-IT": {
+    "problems.payroll_agreement_not_found": "Contratto collettivo non trovato.",
+    "problems.payroll_agreement_level_not_found": "Livello del contratto non trovato.",
+    "problems.payroll_shared_row_read_only": "Una riga condivisa non può essere modificata.",
+    "problems.payroll_agreement_code_taken": "Il codice è già in uso.",
+    "problems.payroll_agreement_level_taken": "Il livello è già in uso."
+  }
+}

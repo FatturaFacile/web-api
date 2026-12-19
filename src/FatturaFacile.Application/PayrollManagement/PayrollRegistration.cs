@@ -30,6 +30,11 @@ public static class PayrollRegistration
         _ = services.AddScoped<PayrollAbsenceWriter>();
         _ = services.AddScoped<PayrollEmployeeChildWriter>();
         _ = services.AddScoped<FrontierCompensation>();
+        _ = services.AddScoped<PayrollAgreements>();
+        _ = services.AddScoped<ChildAllowances>();
+        _ = services.AddScoped<PermitAudit>();
+        _ = services.AddScoped<SalaryDeclarations>();
+        _ = services.AddScoped<ConstructionHours>();
         return services;
     }
 }

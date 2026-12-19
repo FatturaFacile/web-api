@@ -29,6 +29,13 @@ public static class PayrollListing
         .Add("in_education", x => x.InEducation)
         .Add("allowance_eligible", x => x.AllowanceEligible);
 
+    /// <summary>Gets the columns of the collective agreements.</summary>
+    public static GridColumnMap<PayrollCollectiveAgreement> Agreements { get; } = new GridColumnMap<PayrollCollectiveAgreement>()
+        .Add("id", x => x.Id)
+        .Add("code", x => x.Code)
+        .Add("name", x => x.Name)
+        .Add("installments", x => x.Installments);
+
     /// <summary>Gets the columns of the annual legal parameters.</summary>
     public static GridColumnMap<PayrollAnnualParameter> AnnualParameters { get; } = new GridColumnMap<PayrollAnnualParameter>()
         .Add("id", x => x.Id)
