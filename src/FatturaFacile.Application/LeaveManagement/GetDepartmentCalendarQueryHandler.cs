@@ -10,21 +10,19 @@ using MediatR;
 namespace FatturaFacile.Application.LeaveManagement;
 
 /// <summary>
-/// Handles <see cref="GetDepartmentCalendarQuery"/>. The absences are the pending and approved leave requests of human resources
-/// (table hr_leave_requests); the holidays come from <see cref="LmHolidayMap"/>.
+/// Handles <see cref="GetDepartmentCalendarQuery"/>. The absences are the pending and approved leave requests of leave management
+/// (table lm_leave_requests); the holidays come from <see cref="LmHolidayMap"/>.
 /// </summary>
 /// <param name="employees">The employees.</param>
 /// <param name="departments">The departments.</param>
 /// <param name="requests">The leave requests.</param>
-/// <param name="types">The leave types.</param>
 /// <param name="thresholds">The staffing thresholds.</param>
 /// <param name="holidays">The holiday map.</param>
 /// <param name="clock">The clock.</param>
 public sealed class GetDepartmentCalendarQueryHandler(
     IRepository<Employee> employees,
     IRepository<Department> departments,
-    IRepository<LeaveRequest> requests,
-    IRepository<LeaveType> types,
+    IRepository<LmLeaveRequest> requests,
     IRepository<LmStaffingThreshold> thresholds,
     LmHolidayMap holidays,
     TimeProvider clock)
@@ -54,12 +52,10 @@ public sealed class GetDepartmentCalendarQueryHandler(
             x => x.EmploymentStatus != EmploymentStatuses.Terminated && (departmentId == null || x.DepartmentId == departmentId),
             cancellationToken).ConfigureAwait(false)).OrderBy(x => x.FullName, StringComparer.Ordinal).ThenBy(x => x.Id).ToList();
         Guid[] ids = [.. people.Select(x => x.Id)];
-        string[] occupying = [LeaveRequestStatuses.Pending, LeaveRequestStatuses.Approved];
+        string[] occupying = [.. LmRequestStatuses.Active];
         var found = (await requests.ListAsync(
             x => ids.Contains(x.EmployeeId) && occupying.Contains(x.Status) && x.StartDate <= to && x.EndDate >= from,
             cancellationToken).ConfigureAwait(false)).OrderBy(x => x.StartDate).ThenBy(x => x.RequestNumber, StringComparer.Ordinal).ToList();
-        Guid[] typeIds = [.. found.Select(x => x.LeaveTypeId).Distinct()];
-        var typeById = (await types.ListAsync(x => typeIds.Contains(x.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(x => x.Id);
         Guid[] departmentIds = [.. people.Where(x => x.DepartmentId is not null).Select(x => x.DepartmentId!.Value).Distinct()];
         var departmentById = (await departments.ListAsync(x => departmentIds.Contains(x.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(x => x.Id);
         var threshold = departmentId is { } scoped
@@ -127,12 +123,12 @@ public sealed class GetDepartmentCalendarQueryHandler(
                         {
                             Id = x.Id,
                             RequestNumber = x.RequestNumber,
-                            LeaveType = typeById.GetValueOrDefault(x.LeaveTypeId)?.Code,
+                            LeaveType = x.LeaveType,
                             StartDate = LmDates.Text(x.StartDate),
                             EndDate = LmDates.Text(x.EndDate),
-                            HalfDayOrHourlyDuration = null,
-                            RequestedDays = x.TotalDays,
-                            RequestedHours = x.TotalHours,
+                            HalfDayOrHourlyDuration = x.HalfDayOrHourlyDuration,
+                            RequestedDays = x.RequestedDays,
+                            RequestedHours = x.RequestedHours,
                             Status = x.Status,
                         }),
                     ],

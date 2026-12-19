@@ -22,7 +22,11 @@ public sealed class LmActors(IRepository<TenantMembership> memberships, ICurrent
 
     private static readonly string[] ManagerGrants = [TenantRoles.Wildcard, "leave_management.*", "leave_management.write", "hr.write"];
 
+    private static readonly string[] DeciderGrants = [TenantRoles.Wildcard, "leave_management.*", "leave_management.approve", "hr.write"];
+
     private bool? _manager;
+
+    private bool? _decider;
 
     /// <summary>Gets the current user.</summary>
     /// <returns>The identifier of the user.</returns>
@@ -43,6 +47,23 @@ public sealed class LmActors(IRepository<TenantMembership> memberships, ICurrent
             && await MembershipAsync(userId, cancellationToken).ConfigureAwait(false) is { } membership
             && (ManagerRoles.Contains(membership.Role, StringComparer.Ordinal) || membership.Permissions.Any(p => ManagerGrants.Contains(p, StringComparer.Ordinal)));
         _manager = found;
+        return found;
+    }
+
+    /// <summary>Tells whether the current user may decide any leave request: the managers' roles, or a member holding the approve grant.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True for a decider.</returns>
+    public async Task<bool> CanDecideAsync(CancellationToken cancellationToken)
+    {
+        if (_decider is { } known)
+        {
+            return known;
+        }
+
+        var found = currentUser.UserId is { } userId
+            && await MembershipAsync(userId, cancellationToken).ConfigureAwait(false) is { } membership
+            && (ManagerRoles.Contains(membership.Role, StringComparer.Ordinal) || membership.Permissions.Any(p => DeciderGrants.Contains(p, StringComparer.Ordinal)));
+        _decider = found;
         return found;
     }
 

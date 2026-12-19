@@ -88,6 +88,36 @@ public static class LmFieldRules
         }
     }
 
+    /// <summary>Checks that a value was sent.</summary>
+    /// <typeparam name="T">The validated type.</typeparam>
+    /// <param name="context">The validation context.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value, or null when it was not sent.</param>
+    public static void Required<T>(ValidationContext<T> context, string field, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (value is null)
+        {
+            context.AddFailure(field, $"The {Label(field)} field is required.");
+        }
+    }
+
+    /// <summary>Checks that a text matches a pattern, when it was sent.</summary>
+    /// <typeparam name="T">The validated type.</typeparam>
+    /// <param name="context">The validation context.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The text.</param>
+    /// <param name="pattern">The pattern the whole text must match.</param>
+    public static void Matches<T>(ValidationContext<T> context, string field, string? value, System.Text.RegularExpressions.Regex pattern)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(pattern);
+        if (!string.IsNullOrEmpty(value) && !pattern.IsMatch(value))
+        {
+            context.AddFailure(field, $"The {Label(field)} field format is invalid.");
+        }
+    }
+
     /// <summary>Gets the label of a field: the name with spaces.</summary>
     /// <param name="field">The field.</param>
     /// <returns>The label.</returns>

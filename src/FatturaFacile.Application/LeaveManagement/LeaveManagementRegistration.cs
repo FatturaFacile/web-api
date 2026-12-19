@@ -18,6 +18,11 @@ public static class LeaveManagementRegistration
         _ = services.AddScoped<LmActors>();
         _ = services.AddScoped<LmApprovalAuthority>();
         _ = services.AddScoped<LmHolidayMap>();
+        _ = services.AddScoped<LmSecrets>();
+        _ = services.AddScoped<LmStaffing>();
+        _ = services.AddScoped<LmRequestBook>();
+        _ = services.AddScoped<LmRequestViews>();
+        _ = services.AddScoped<LmApprovalDesk>();
         return services;
     }
 }

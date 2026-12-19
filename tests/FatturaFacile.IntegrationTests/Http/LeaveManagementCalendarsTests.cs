@@ -18,8 +18,6 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
 {
     private const string Base = "/api/v1/leave-management";
     private const string Employees = "/api/v1/hr/employees";
-    private const string Types = "/api/v1/hr/leave-types";
-    private const string Requests = "/api/v1/hr/leave-requests";
 
     /// <summary>The calendar counts the absences of the department day by day, marks holidays and weekends and the days below the minimum staffing.</summary>
     /// <returns>A task.</returns>
@@ -33,11 +31,11 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         var ada = (await owner.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = "ada.lm@example.test", base_annual_salary = 30000, department_id = department })).Id();
         var bo = (await owner.CreateAsync(Employees, new { first_name = "Bo", last_name = "Neri", work_email = "bo.lm@example.test", base_annual_salary = 30000, department_id = department })).Id();
         _ = await owner.CreateAsync(Employees, new { first_name = "Cy", last_name = "Blu", work_email = "cy.lm@example.test", base_annual_salary = 30000 });
-        var bank = (await owner.CreateAsync(Types, new { code = "BANK", name = "Hours bank", category = "other", annual_entitlement_hours = 0, accrual_frequency = "none" })).Id();
-        _ = await owner.CreateAsync(Requests, new { employee_id = ada, leave_type_id = bank, start_date = "2027-03-10", end_date = "2027-03-12", total_hours = 24 });
-        _ = await owner.CreateAsync(Requests, new { employee_id = bo, leave_type_id = bank, start_date = "2027-03-11", end_date = "2027-03-11", total_hours = 8 });
         await SeedAsync(
             world.Tenant,
+            Absence(ada, "UnpaidLeave", new DateOnly(2027, 3, 10), new DateOnly(2027, 3, 12), 3m, 24m, LmRequestStatuses.PendingApproval),
+            Absence(bo, "UnpaidLeave", new DateOnly(2027, 3, 11), new DateOnly(2027, 3, 11), 1m, 8m, LmRequestStatuses.Approved),
+            Absence(bo, "UnpaidLeave", new DateOnly(2027, 3, 8), new DateOnly(2027, 3, 8), 1m, 8m, LmRequestStatuses.Rejected),
             new LmStaffingThreshold { DepartmentId = Guid.Parse(department), MinPresentCount = 2, MinPresentPercent = 0m, EnforceHardBlock = true },
             new LmHolidayCalendar
             {
@@ -76,7 +74,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         Assert.Equal(["Ada Rossi", "Bo Neri"], rows.Select(x => x.GetProperty("employee_name").GetString()));
         Assert.Equal("Operations", rows[0].GetProperty("department_name").GetString());
         var absence = Assert.Single(rows[0].GetProperty("absences").EnumerateArray());
-        Assert.Equal("BANK", absence.GetProperty("leave_type").GetString());
+        Assert.Equal("UnpaidLeave", absence.GetProperty("leave_type").GetString());
         Assert.Equal("2027-03-10", absence.GetProperty("start_date").GetString());
         Assert.Equal(3m, absence.GetProperty("requested_days").AsDecimal());
         Assert.Equal(24m, absence.GetProperty("requested_hours").AsDecimal());
@@ -137,11 +135,10 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         var year = today.Year;
         var sickEmployee = (await owner.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = "ada.sick@example.test", base_annual_salary = 30000, user_id = memberId })).Id();
         var armyEmployee = (await owner.CreateAsync(Employees, new { first_name = "Bo", last_name = "Neri", work_email = "bo.army@example.test", base_annual_salary = 30000 })).Id();
-        var sick = (await owner.CreateAsync(Types, new { code = "SICK", name = "Sick", category = "sick", annual_entitlement_hours = 0, accrual_frequency = "none", requires_approval = false, is_paid = false })).Id();
-        var military = (await owner.CreateAsync(Types, new { code = "MIL", name = "Military", category = "military", annual_entitlement_hours = 0, accrual_frequency = "none" })).Id();
-        var illness = await owner.CreateAsync(Requests, new { employee_id = sickEmployee, leave_type_id = sick, start_date = Day(today.AddDays(-20)), end_date = Day(today.AddDays(-16)), total_hours = 40 });
-        var service = await owner.CreateAsync(Requests, new { employee_id = armyEmployee, leave_type_id = military, start_date = $"{year.ToString(CultureInfo.InvariantCulture)}-01-01", end_date = $"{year.ToString(CultureInfo.InvariantCulture)}-04-10", total_hours = 800 });
-        var sickDays = illness.GetProperty("total_days").AsDecimal();
+        var illness = Absence(sickEmployee, "SickLeave_Malattia", DateOnly.FromDateTime(today.AddDays(-20)), DateOnly.FromDateTime(today.AddDays(-16)), 5m, 40m, LmRequestStatuses.Approved);
+        var service = Absence(armyEmployee, "CH_MilitaryCivilService_EO_APG", new DateOnly(year, 1, 1), new DateOnly(year, 4, 10), 70m, 800m, LmRequestStatuses.PendingApproval);
+        await SeedAsync(world.Tenant, illness, service);
+        const decimal sickDays = 5m;
 
         var italian = await EvaluateAsync(owner, $"employee_id={sickEmployee}&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}");
         var comporto = italian.GetProperty("italian_comporto");
@@ -161,7 +158,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
 
         var beforeApproval = await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}");
         Assert.Equal(0m, beforeApproval.GetProperty("swiss_curtailment").GetProperty("qualifying_absence_days").AsDecimal());
-        using var approved = await owner.PostAtAsync($"{Requests}/{service.Id()}/approve");
+        using var approved = await owner.PostAtAsync($"{Base}/requests/{service.Id}/approve");
         Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
         var curtailed = (await EvaluateAsync(owner, $"employee_id={armyEmployee}&country=CH&fiscal_year={year.ToString(CultureInfo.InvariantCulture)}")).GetProperty("swiss_curtailment");
         var served = DateTime.IsLeapYear(year) ? 101m : 100m;
@@ -245,7 +242,18 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         Assert.Equal(HttpStatusCode.OK, values.StatusCode);
     }
 
-    private static string Day(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static LmLeaveRequest Absence(string employee, string leaveType, DateOnly start, DateOnly end, decimal days, decimal hours, string status) => new()
+    {
+        EmployeeId = Guid.Parse(employee),
+        RequestNumber = "LM-T-" + Guid.NewGuid().ToString("N")[..10],
+        Country = "IT",
+        LeaveType = leaveType,
+        StartDate = start,
+        EndDate = end,
+        RequestedDays = days,
+        RequestedHours = hours,
+        Status = status,
+    };
 
     private static async Task<JsonElement> EvaluateAsync(HttpClient client, string query)
     {

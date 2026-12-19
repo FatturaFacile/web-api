@@ -73,6 +73,28 @@ public static class LmViews
         };
     }
 
+    /// <summary>Builds the view of a staffing threshold.</summary>
+    /// <param name="source">The threshold.</param>
+    /// <param name="department">The department of the threshold, or null when unknown.</param>
+    /// <returns>The view.</returns>
+    public static LmStaffingThresholdDto Threshold(LmStaffingThreshold source, Department? department)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return new LmStaffingThresholdDto
+        {
+            Id = source.Id,
+            DepartmentId = source.DepartmentId,
+            DepartmentName = department?.Name,
+            MinPresentCount = source.MinPresentCount,
+            MinPresentPercent = source.MinPresentPercent,
+            EnforceHardBlock = source.EnforceHardBlock,
+            EffectiveFrom = source.EffectiveFrom is { } from ? LmDates.Text(from) : null,
+            EffectiveTo = source.EffectiveTo is { } to ? LmDates.Text(to) : null,
+            Notes = source.Notes,
+            IsActive = source.IsActive,
+        };
+    }
+
     /// <summary>Tells whether a delegation applies on a day.</summary>
     /// <param name="delegation">The delegation.</param>
     /// <param name="day">The day.</param>

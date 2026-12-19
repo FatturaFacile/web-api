@@ -54,4 +54,23 @@ public static class LmListing
         .Add("country", x => x.Country)
         .Add("leave_type", x => x.LeaveType)
         .Add("deadline_alert_level", x => x.DeadlineAlertLevel);
+
+    /// <summary>Gets the leave request columns.</summary>
+    public static GridColumnMap<LmLeaveRequest> Requests { get; } = new GridColumnMap<LmLeaveRequest>()
+        .Add("id", x => x.Id)
+        .Add("request_number", x => x.RequestNumber)
+        .Add("employee_id", x => x.EmployeeId)
+        .Add("department_id", x => x.DepartmentId)
+        .Add("country", x => x.Country)
+        .Add("leave_type", x => x.LeaveType)
+        .Add("start_date", x => x.StartDate)
+        .Add("end_date", x => x.EndDate)
+        .Add("status", x => x.Status);
+
+    /// <summary>Gets the staffing threshold columns.</summary>
+    public static GridColumnMap<LmStaffingThreshold> Thresholds { get; } = new GridColumnMap<LmStaffingThreshold>()
+        .Add("id", x => x.Id)
+        .Add("department_id", x => x.DepartmentId)
+        .Add("enforce_hard_block", x => x.EnforceHardBlock)
+        .Add("is_active", x => x.IsActive);
 }
