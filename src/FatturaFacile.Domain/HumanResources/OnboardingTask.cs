@@ -18,6 +18,9 @@ public sealed class OnboardingTask : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the title.</summary>
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the code of an offboarding task (see <see cref="OffboardingTaskCodes"/>); null for an onboarding task.</summary>
+    public string? Code { get; set; }
+
     /// <summary>Gets or sets the day the task is due.</summary>
     public DateOnly? DueOn { get; set; }
 

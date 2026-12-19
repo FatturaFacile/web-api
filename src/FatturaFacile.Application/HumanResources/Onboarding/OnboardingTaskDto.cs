@@ -16,6 +16,9 @@ public sealed record OnboardingTaskDto
     /// <summary>Gets the title.</summary>
     public string Title { get; init; } = string.Empty;
 
+    /// <summary>Gets the code of an offboarding task; null for an onboarding task.</summary>
+    public string? Code { get; init; }
+
     /// <summary>Gets the day the task is due.</summary>
     public DateOnly? DueOn { get; init; }
 
