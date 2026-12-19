@@ -13,7 +13,7 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <param name="FolderId">The folder.</param>
 /// <param name="IsConfidential">The classification; sending it needs a role that sees confidential documents.</param>
 /// <param name="AllowDuplicate">True to accept a picture already stored in another document.</param>
-/// <param name="TagIds">The tags to apply; checked but not stored until the tags arrive.</param>
+/// <param name="TagIds">The tags to apply; each must exist in the company.</param>
 /// <param name="LinkableType">The type of the record to link; checked but not stored until the links arrive.</param>
 /// <param name="LinkableId">The record to link; checked but not stored until the links arrive.</param>
 /// <param name="Capture">The corrections the device applied.</param>

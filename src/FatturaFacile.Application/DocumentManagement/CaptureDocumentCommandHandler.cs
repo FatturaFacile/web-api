@@ -40,7 +40,8 @@ public sealed class CaptureDocumentCommandHandler(DmsDocumentWriter writer, DmsL
                 upload,
                 DmsFileRules.ContentTypeOf(upload, DmsFileRules.Capture)!,
                 new DmsVersionInfo(Comment: null, DmsSources.Capture, AttachmentId: null, DmsCaptureJson.Write(request.Capture)),
-                DmsAudit.Captured),
+                DmsAudit.Captured,
+                request.TagIds?.Select(t => t!.Value).ToList()),
             cancellationToken).ConfigureAwait(false);
         if (link is null)
         {

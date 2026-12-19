@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Domain.DocumentManagement;
 using FatturaFacile.Domain.Repositories;
 
@@ -13,14 +14,17 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <param name="finder">The document finder.</param>
 /// <param name="library">The library of files.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="tagLinker">The tag checks.</param>
 /// <param name="audit">The audit writer.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one writer, injected.")]
 public sealed class DmsDocumentWriter(
     IRepository<DmsDocument> documents,
     DmsAccess access,
     DmsDocumentFinder finder,
     DmsLibrary library,
     DmsDocumentPresenter presenter,
+    DmsTagLinker tagLinker,
     DmsAudit audit,
     IUnitOfWork unitOfWork)
 {
@@ -43,6 +47,7 @@ public sealed class DmsDocumentWriter(
         }
 
         await finder.RequireFolderAsync(request.FolderId, viewer, cancellationToken).ConfigureAwait(false);
+        var tagIds = await tagLinker.RequireAsync(request.TagIds, cancellationToken).ConfigureAwait(false);
         var sha256 = DmsLibrary.Hash(request.Upload);
         if (!request.AllowDuplicate)
         {
@@ -61,6 +66,7 @@ public sealed class DmsDocumentWriter(
         {
             await documents.AddAsync(document, cancellationToken).ConfigureAwait(false);
             var version = await library.AddVersionAsync(document, request.Upload, request.ContentType, request.Info, cancellationToken).ConfigureAwait(false);
+            await tagLinker.AttachAsync(document.Id, tagIds, cancellationToken).ConfigureAwait(false);
             await audit.AppendAsync(
                 request.Action,
                 document,

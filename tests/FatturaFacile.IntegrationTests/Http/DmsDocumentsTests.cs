@@ -153,6 +153,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         var folder = await factory.SeedFolderAsync(world.Tenant, "Scans");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var annex = await factory.SeedDocumentAsync(world.Tenant, "Annex");
+        var tag = await factory.SeedTagAsync(world.Tenant, "Receipts");
         using var form = DmsDocumentTestSupport.Form(
             "page.png",
             DmsDocumentTestSupport.Png("capture-one"),
@@ -174,7 +175,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
             ("capture[corners][2][y]", "150"),
             ("capture[corners][3][x]", "0"),
             ("capture[corners][3][y]", "150"),
-            ("tag_ids[]", Guid.NewGuid().ToString()),
+            ("tag_ids[]", tag.ToString()),
             ("linkable_type", "document"),
             ("linkable_id", annex.ToString()));
 
@@ -186,6 +187,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal("capture", data.GetProperty("source").GetString());
         Assert.Equal("receipt", data.GetProperty("document_type").GetString());
+        Assert.Equal(["Receipts"], data.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("name").GetString()));
         Assert.Equal("Scans", data.GetProperty("folder_name").GetString());
         Assert.Equal("image/png", version.GetProperty("mime_type").GetString());
         Assert.Equal("capture", version.GetProperty("source").GetString());

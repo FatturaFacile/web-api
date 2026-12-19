@@ -25,6 +25,11 @@ public sealed class UploadDossierDocumentsCommandValidator : AbstractValidator<U
                 context.AddFailure("folder_id", "The folder id field must be a valid UUID.");
             }
 
+            if (command.TagIds?.Any(t => t is null || t == Guid.Empty) == true)
+            {
+                context.AddFailure("tag_ids", "The tag ids field must contain valid UUIDs.");
+            }
+
             if (command.Files is not { Count: > 0 })
             {
                 context.AddFailure("files", "The files field is required.");

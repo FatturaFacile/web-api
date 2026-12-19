@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
@@ -15,14 +16,19 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <param name="versions">The versions.</param>
 /// <param name="links">The links.</param>
 /// <param name="ocrJobs">The OCR jobs.</param>
+/// <param name="documentTags">The tags put on documents.</param>
+/// <param name="tags">The tags.</param>
 /// <param name="targets">The records a document can be linked to.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="clock">The clock.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one presenter, injected.")]
 public sealed class DmsDocumentPresenter(
     IRepository<DmsFolder> folders,
     IRepository<DmsDocumentVersion> versions,
     IRepository<DmsDocumentLink> links,
     IRepository<DmsOcrJob> ocrJobs,
+    IRepository<DmsDocumentTag> documentTags,
+    IRepository<DmsTag> tags,
     DmsLinkTargets targets,
     IMapper mapper,
     IDateTimeProvider clock)
@@ -60,6 +66,9 @@ public sealed class DmsDocumentPresenter(
     private static JsonNode? ReadCapture(DmsDocumentVersion version) =>
         string.IsNullOrWhiteSpace(version.CaptureMetadataJson) ? null : ReadMetadata(version.CaptureMetadataJson);
 
+    private static List<DmsTag> TagsOf(Guid documentId, IReadOnlyList<DmsDocumentTag> rows, Dictionary<Guid, DmsTag> byId) =>
+        [.. rows.Where(r => r.DocumentId == documentId && byId.ContainsKey(r.TagId)).Select(r => byId[r.TagId]).OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Id)];
+
     private async Task<IReadOnlyList<DmsDocumentDto>> PresentCoreAsync(IReadOnlyList<DmsDocument> documents, bool withVersions, CancellationToken cancellationToken)
     {
         if (documents.Count == 0)
@@ -75,6 +84,9 @@ public sealed class DmsDocumentPresenter(
         var rows = await versions.ListAsync(v => ids.Contains(v.DocumentId), cancellationToken).ConfigureAwait(false);
         var linkRows = await links.ListAsync(l => ids.Contains(l.DocumentId), cancellationToken).ConfigureAwait(false);
         var jobRows = await ocrJobs.ListAsync(j => ids.Contains(j.DocumentId), cancellationToken).ConfigureAwait(false);
+        var tagRows = await documentTags.ListAsync(t => ids.Contains(t.DocumentId), cancellationToken).ConfigureAwait(false);
+        var tagIds = tagRows.Select(t => t.TagId).Distinct().ToArray();
+        var tagsById = tagIds.Length == 0 ? [] : (await tags.ListAsync(t => tagIds.Contains(t.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(t => t.Id);
         var statuses = jobRows.GroupBy(j => j.DocumentVersionId).ToDictionary(g => g.Key, g => g.First().Status);
         var now = clock.UtcNow;
         var result = new List<DmsDocumentDto>(documents.Count);
@@ -82,7 +94,7 @@ public sealed class DmsDocumentPresenter(
         {
             var own = linkRows.Where(l => l.DocumentId == document.Id).OrderBy(l => l.CreatedAt).ToList();
             var labels = withVersions ? await LabelsAsync(own, cancellationToken).ConfigureAwait(false) : null;
-            result.Add(Present(document, new DmsPresentation(names, [.. rows.Where(v => v.DocumentId == document.Id)], own, labels, statuses), withVersions, now));
+            result.Add(Present(document, new DmsPresentation(names, [.. rows.Where(v => v.DocumentId == document.Id)], own, labels, statuses, TagsOf(document.Id, tagRows, tagsById)), withVersions, now));
         }
 
         return result;
@@ -104,7 +116,7 @@ public sealed class DmsDocumentPresenter(
 
     private DmsDocumentDto Present(DmsDocument document, DmsPresentation data, bool withVersions, DateTime now)
     {
-        var (names, own, ownLinks, labels, statuses) = data;
+        var (names, own, ownLinks, labels, statuses, documentTagList) = data;
         var latest = own.FirstOrDefault(v => v.VersionNumber == document.CurrentVersion);
         return mapper.Map<DmsDocumentDto>(document) with
         {
@@ -112,6 +124,7 @@ public sealed class DmsDocumentPresenter(
             AccessRoles = DmsJson.ReadRoles(document.AccessRolesJson),
             Metadata = ReadMetadata(document.MetadataJson),
             IsCheckedOut = document.CheckedOutBy is not null && (document.LockExpiresAt is null || document.LockExpiresAt > now),
+            Tags = [.. documentTagList.Select(t => new DmsTagDto(t.Id.ToString("D"), t.Name))],
             Links = [.. ownLinks.Select(l => new DmsLinkDto(l.Id.ToString("D"), l.LinkableType, l.LinkableId.ToString("D")))],
             LinkLabels = labels,
             LatestVersion = latest is null ? null : MapVersion(latest, statuses),
