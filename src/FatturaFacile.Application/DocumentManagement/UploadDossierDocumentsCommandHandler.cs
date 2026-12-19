@@ -57,7 +57,8 @@ public sealed class UploadDossierDocumentsCommandHandler(DmsDocumentWriter write
                         file,
                         DmsFileRules.ContentTypeOf(file, DmsFileRules.Library)!,
                         new DmsVersionInfo(request.Comment, DmsSources.Web),
-                        DmsAudit.DossierUploaded),
+                        DmsAudit.DossierUploaded,
+                        request.TagIds?.Select(t => t!.Value).ToList()),
                     cancellationToken).ConfigureAwait(false);
                 var created = await linkWriter.AttachAsync(document.Id, link, cancellationToken).ConfigureAwait(false);
                 results.Add(new DmsDossierUploadResultDto(file.FileName, DmsDossierUploadResultDto.Created, document with { Links = [created], LinkLabels = [label] }));

@@ -15,6 +15,7 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <param name="IsConfidential">The classification of every document; empty keeps the default.</param>
 /// <param name="Comment">The comment of the first version of every document.</param>
 /// <param name="AllowDuplicate">True to accept files already stored in another document.</param>
+/// <param name="TagIds">The tags put on every document; each must exist in the company.</param>
 public sealed record UploadDossierDocumentsCommand(
     string Type,
     Guid Id,
@@ -23,4 +24,5 @@ public sealed record UploadDossierDocumentsCommand(
     Guid? FolderId,
     bool? IsConfidential,
     string? Comment,
-    bool? AllowDuplicate) : ICommand<IReadOnlyList<DmsDossierUploadResultDto>>, ITransactionalRequest;
+    bool? AllowDuplicate,
+    IReadOnlyList<Guid?>? TagIds = null) : ICommand<IReadOnlyList<DmsDossierUploadResultDto>>, ITransactionalRequest;

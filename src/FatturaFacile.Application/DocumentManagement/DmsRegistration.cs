@@ -33,6 +33,8 @@ public static class DmsRegistration
         _ = services.AddScoped<DmsOcrJobFinder>();
         _ = services.AddScoped<DmsExtractionFinder>();
         _ = services.AddScoped<DmsDossierFinder>();
+        _ = services.AddScoped<DmsTagLinker>();
+        _ = services.AddScoped<DmsPreservationChain>();
         _ = services.AddScoped<DmsLinkTargets>();
         _ = services.AddScoped<DmsLinkWriter>();
         _ = services.AddScoped<IDmsLinkTarget, DmsDocumentLinkTarget>();

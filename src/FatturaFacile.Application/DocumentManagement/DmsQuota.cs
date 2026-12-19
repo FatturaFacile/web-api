@@ -35,6 +35,45 @@ public sealed class DmsQuota(IRepository<DmsDocumentVersion> versions, IReposito
         return sizes.Sum();
     }
 
+    /// <summary>Gets the quota and what the company uses of it.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The usage.</returns>
+    public async Task<DmsStorageUsageDto> UsageAsync(CancellationToken cancellationToken)
+    {
+        var rows = await settings.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
+        var custom = rows.Select(s => s.QuotaBytes).FirstOrDefault(q => q is not null);
+        var limit = custom ?? DefaultBytes;
+        var used = await UsedAsync(cancellationToken).ConfigureAwait(false);
+        return new DmsStorageUsageDto
+        {
+            QuotaBytes = limit,
+            UsedBytes = used,
+            AvailableBytes = Math.Max(0, limit - used),
+            UsedPercent = limit == 0 ? 100m : Math.Round(used * 100m / limit, 2, MidpointRounding.AwayFromZero),
+            IsDefaultQuota = custom is null,
+        };
+    }
+
+    /// <summary>Sets the quota of the company; the caller saves.</summary>
+    /// <param name="quotaBytes">The quota in bytes; null goes back to the default.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task SetAsync(long? quotaBytes, CancellationToken cancellationToken)
+    {
+        var rows = await settings.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
+        if (rows.Count == 0)
+        {
+            await settings.AddAsync(new DmsStorageSetting { QuotaBytes = quotaBytes }, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        foreach (var row in rows)
+        {
+            row.QuotaBytes = quotaBytes;
+            settings.Update(row);
+        }
+    }
+
     /// <summary>Requires room for more bytes.</summary>
     /// <param name="bytes">The size of the new file.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

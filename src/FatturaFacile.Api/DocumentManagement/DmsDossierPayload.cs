@@ -44,7 +44,8 @@ public static class DmsDossierPayload
             reader.ReadGuid(body, "folder_id").Value,
             reader.ReadBoolean(body, "is_confidential").Value,
             reader.ReadString(body, "comment").Value,
-            reader.ReadBoolean(body, "allow_duplicate").Value);
+            reader.ReadBoolean(body, "allow_duplicate").Value,
+            reader.ReadNullableGuidList(body, "tag_ids").Value);
         return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
     }
 }

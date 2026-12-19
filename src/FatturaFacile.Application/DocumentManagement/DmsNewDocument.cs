@@ -14,6 +14,7 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <param name="ContentType">The content type of the file.</param>
 /// <param name="Info">The comment and origin of the first version.</param>
 /// <param name="Action">The audit action of the creation.</param>
+/// <param name="TagIds">The tags to put on the document; each must exist in the company.</param>
 public sealed record DmsNewDocument(
     string Title,
     string? DocumentType,
@@ -23,4 +24,5 @@ public sealed record DmsNewDocument(
     DmsUpload Upload,
     string ContentType,
     DmsVersionInfo Info,
-    string Action);
+    string Action,
+    IReadOnlyList<Guid>? TagIds = null);
