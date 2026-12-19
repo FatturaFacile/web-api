@@ -65,11 +65,23 @@ public sealed class DmsAudit(IAuditLedger ledger)
     /// <summary>A link was removed.</summary>
     public const string Unlinked = "DMS_DOCUMENT_UNLINKED";
 
+    /// <summary>A document was uploaded into the dossier of a record.</summary>
+    public const string DossierUploaded = "DMS_DOSSIER_UPLOADED";
+
     /// <summary>The text of a document was read.</summary>
     public const string OcrRun = "DMS_OCR_RUN";
 
     /// <summary>Fields were proposed for a document.</summary>
     public const string ExtractionProposed = "DMS_EXTRACTION_PROPOSED";
+
+    /// <summary>An earlier version was restored as the current one.</summary>
+    public const string VersionRestored = "DMS_VERSION_RESTORED";
+
+    /// <summary>A person confirmed the fields proposed for a document.</summary>
+    public const string ExtractionConfirmed = "DMS_EXTRACTION_CONFIRMED";
+
+    /// <summary>A person rejected the fields proposed for a document.</summary>
+    public const string ExtractionRejected = "DMS_EXTRACTION_REJECTED";
 
     /// <summary>Records an event of a document.</summary>
     /// <param name="action">The action.</param>

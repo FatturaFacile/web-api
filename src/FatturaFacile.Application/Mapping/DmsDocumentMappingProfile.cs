@@ -20,6 +20,8 @@ public sealed class DmsDocumentMappingProfile : Profile
             .ForMember(d => d.CaptureMetadata, o => o.Ignore())
             .ForMember(d => d.OcrStatus, o => o.Ignore());
         _ = CreateMap<DmsOcrJob, DmsOcrJobDto>();
+        _ = CreateMap<DmsFolder, DmsFolderDto>()
+            .ForMember(d => d.AccessRoles, o => o.MapFrom(s => DmsJson.ReadRoles(s.AccessRolesJson)));
         _ = CreateMap<DmsExtraction, DmsExtractionDto>()
             .ForMember(d => d.ProposedFields, o => o.Ignore())
             .ForMember(d => d.ConfirmedFields, o => o.Ignore());
