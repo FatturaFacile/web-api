@@ -41,6 +41,18 @@ public static class PayrollErrors
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException ProfileNotFound() => new("payroll_profile_not_found", "Payroll profile not found.", parameters: null);
 
+    /// <summary>The variable input does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException InputNotFound() => new("payroll_input_not_found", "Payroll input not found.", parameters: null);
+
+    /// <summary>The topic of the legal parameters is not known.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException LegalTopicNotFound() => new("payroll_legal_topic_not_found", "Legal parameter topic not found.", parameters: null);
+
+    /// <summary>Another input of the employee has the wage type in the month.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException InputDuplicate() => new("payroll_input_duplicate", "wage_type_code", "The employee already has an input with this wage type in the month.");
+
     /// <summary>The row is shared by every company and cannot be changed.</summary>
     /// <returns>The exception to throw.</returns>
     public static ForbiddenAccessException SharedRowReadOnly() => new("payroll_shared_row_read_only", "A shared row cannot be changed.");

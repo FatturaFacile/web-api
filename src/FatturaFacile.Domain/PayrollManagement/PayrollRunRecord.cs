@@ -21,6 +21,9 @@ public sealed class PayrollRunRecord : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the status (see <see cref="PayrollRunStatuses"/>).</summary>
     public string Status { get; set; } = PayrollRunStatuses.Draft;
 
+    /// <summary>Gets or sets the currency of the run.</summary>
+    public string Currency { get; set; } = "CHF";
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }
