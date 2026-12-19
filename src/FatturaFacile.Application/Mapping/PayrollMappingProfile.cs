@@ -1,0 +1,21 @@
+// <copyright file="PayrollMappingProfile.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using AutoMapper;
+using FatturaFacile.Application.PayrollManagement;
+using FatturaFacile.Domain.PayrollManagement;
+
+namespace FatturaFacile.Application.Mapping;
+
+/// <summary>Maps the payroll module entities.</summary>
+public sealed class PayrollMappingProfile : Profile
+{
+    /// <summary>Initializes a new instance of the <see cref="PayrollMappingProfile"/> class.</summary>
+    public PayrollMappingProfile()
+    {
+        _ = CreateMap<PayrollFrontierMunicipality, FrontierMunicipalityDto>()
+            .ForMember(d => d.DistanceKm, o => o.MapFrom(s => s.DistanceKm == null ? (double?)null : (double)s.DistanceKm.Value))
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+    }
+}
