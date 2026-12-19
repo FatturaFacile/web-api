@@ -335,11 +335,11 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-203: `payroll 8/8`
 - [ ] T1-204: `italian-payroll 1/2`
 - [ ] T1-205: `italian-payroll 2/2`
-- [ ] T1-206: `documents 1/5`
-- [ ] T1-207: `documents 2/5`
-- [ ] T1-208: `documents 3/5`
-- [ ] T1-209: `documents 4/5`
-- [ ] T1-210: `documents 5/5`
+- [x] T1-206: `documents 1/5` (11 routes under `/api/v1/dms`, module "documents": `GET|PUT ai-settings`, `GET approval-requests`, `GET approval-requests/{id}`, `POST approval-requests/{id}/approve|reject|cancel`, `GET|POST approval-templates`, `PUT|DELETE approval-templates/{id}`. The 66 routes of the spec are split 11/13/14/14/14 in spec order over T1-206..T1-210. New tables `dms_documents`, `dms_folders` (the visibility rules need them: managers see all, other roles only the documents their role is allowed, outside the folders their role is kept out of and, for confidential ones, with a confidential role), `dms_approval_templates`, `dms_approval_template_steps`, `dms_approval_requests`, `dms_approval_decisions`; the AI settings reuse `tenant_ai_settings` of the AI cognitive module and the audit ledger. Approvers must be active members, role approvers need write access to documents, the requester never decides, a pending request freezes the route of its template. Not ported: the unified workflow engine bridge (`workflow_instance_id` stays empty); requests can only be created by `POST documents/{id}/approval-requests` (T1-207); no file storage exists yet, the vault comes with the document routes. Tests written, not run; see README Known gaps. Next: T1-207.)
+- [ ] T1-207: `documents 2/5` (`GET|POST documents`, `POST documents/capture`, `GET documents/duplicates`, `POST documents/import-attachment`, `GET|PUT|DELETE documents/{id}`, `POST documents/{id}/approval-requests`, `GET documents/{id}/audit-trail`, `POST documents/{id}/check-in`, `POST|DELETE documents/{id}/check-out`; brings the encrypted vault (`dms_blobs`, `dms_document_versions`) and the tenant quota)
+- [ ] T1-208: `documents 3/5` (`POST|GET documents/{id}/extractions`, `POST|DELETE documents/{id}/legal-hold`, `GET|POST documents/{id}/links`, `DELETE documents/{id}/links/{linkId}`, `POST|GET documents/{id}/ocr`, `GET|POST documents/{id}/versions`, `GET versions/compare`, `GET versions/{versionId}/download|preview`)
+- [ ] T1-209: `documents 4/5` (`POST versions/{versionId}/restore`, `GET versions/{versionId}/verify`, `GET dossiers`, `GET|POST dossiers/{type}/{id}/documents`, `GET dossiers/{type}/{id}/summary`, `POST extractions/{id}/confirm|reject`, `GET|POST folders`, `PUT|DELETE folders/{id}`, `GET ocr-jobs/{id}`, `POST ocr-jobs/{id}/retry`)
+- [ ] T1-210: `documents 5/5` (`GET preservation-chain`, `POST preservation-chain/anchor`, `GET preservation-chain/status|verify`, `GET|POST retention-policies`, `PUT|DELETE retention-policies/{id}`, `GET search`, `GET|PUT storage`, `GET|POST tags`, `DELETE tags/{id}`)
 - [ ] T1-211: `document-trust 1/3`
 - [ ] T1-212: `document-trust 2/3`
 - [ ] T1-213: `document-trust 3/3`
