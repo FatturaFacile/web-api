@@ -99,4 +99,30 @@ public static class TrustErrors
     /// <returns>The exception to throw.</returns>
     public static ConflictException PackageHeld() =>
         new("preservation_package_held", "A package under legal hold cannot be deleted.");
+
+    /// <summary>The signature does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException SignatureNotFound() =>
+        new("document_signature_not_found", "Signature not found.", parameters: null);
+
+    /// <summary>The company chose to sign with its certificate, but the certificate cannot sign.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException SigningNotConfigured() =>
+        new("document_signing_not_configured", "The signing certificate of the company is missing or cannot sign.");
+
+    /// <summary>The certificate of the company has expired.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException CertificateExpired() =>
+        new("document_signing_certificate_expired", "The signing certificate of the company has expired.");
+
+    /// <summary>The package does not take the sealed document.</summary>
+    /// <param name="documentClass">The class the seal needs.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException SealClassMismatch(string documentClass) =>
+        new("preservation_seal_class_mismatch", "The package is not a package of the class " + documentClass + ".");
+
+    /// <summary>There is nothing to seal.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NothingToSeal() =>
+        new("preservation_seal_nothing", "There is nothing to seal for this period.");
 }

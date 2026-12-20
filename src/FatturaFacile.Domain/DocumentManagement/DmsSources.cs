@@ -18,4 +18,7 @@ public static class DmsSources
 
     /// <summary>Created by restoring an earlier version.</summary>
     public const string Restore = "restore";
+
+    /// <summary>Created by sealing a book or the payslips of a month in the preservation archive.</summary>
+    public const string Preservation = "preservation";
 }

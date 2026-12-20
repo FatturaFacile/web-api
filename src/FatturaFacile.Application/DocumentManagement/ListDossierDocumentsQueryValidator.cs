@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <summary>Validates <see cref="ListDossierDocumentsQuery"/>.</summary>
 public sealed class ListDossierDocumentsQueryValidator : AbstractValidator<ListDossierDocumentsQuery>
 {
-    private static readonly string[] Sources = [DmsSources.Web, DmsSources.Capture, DmsSources.Attachment, DmsSources.Restore];
+    private static readonly string[] Sources = [DmsSources.Web, DmsSources.Capture, DmsSources.Attachment, DmsSources.Restore, DmsSources.Preservation];
 
     /// <summary>Initializes a new instance of the <see cref="ListDossierDocumentsQueryValidator"/> class.</summary>
     public ListDossierDocumentsQueryValidator()

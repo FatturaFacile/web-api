@@ -76,6 +76,7 @@ using FatturaFacile.Infrastructure.Cmms;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.DebtCollection;
 using FatturaFacile.Infrastructure.DocumentManagement;
+using FatturaFacile.Infrastructure.DocumentTrust;
 using FatturaFacile.Infrastructure.Ecommerce;
 using FatturaFacile.Infrastructure.ElectronicSignature;
 using FatturaFacile.Infrastructure.HumanResources;
@@ -224,6 +225,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSdiInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
+        _ = services.AddDocumentTrustInfrastructure();
 
         // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the
         // breach lookup have documented do-nothing defaults.

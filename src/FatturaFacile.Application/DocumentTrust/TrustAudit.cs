@@ -53,6 +53,21 @@ public sealed class TrustAudit(IAuditLedger ledger)
     /// <summary>A package was verified.</summary>
     public const string PackageVerified = "PRESERVATION_PACKAGE_VERIFIED";
 
+    /// <summary>The settings of the archive were saved.</summary>
+    public const string SettingsUpdated = "PRESERVATION_SETTINGS_UPDATED";
+
+    /// <summary>A book or the payslips of a month were sealed.</summary>
+    public const string Sealed = "PRESERVATION_SEALED";
+
+    /// <summary>The signing settings were saved.</summary>
+    public const string SigningSettingsUpdated = "DOCUMENT_SIGNING_SETTINGS_UPDATED";
+
+    /// <summary>A document was signed.</summary>
+    public const string DocumentSigned = "DOCUMENT_SIGNED";
+
+    /// <summary>A signature was verified.</summary>
+    public const string SignatureVerified = "DOCUMENT_SIGNATURE_VERIFIED";
+
     /// <summary>Records an event of a preserved document.</summary>
     /// <param name="action">The action.</param>
     /// <param name="record">The record.</param>
@@ -99,5 +114,49 @@ public sealed class TrustAudit(IAuditLedger ledger)
     {
         ArgumentNullException.ThrowIfNull(package);
         return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, action, nameof(PreservationPackage), package.Id.ToString("D"), before, after), cancellationToken);
+    }
+
+    /// <summary>Records a change of the settings of the archive.</summary>
+    /// <param name="setting">The settings.</param>
+    /// <param name="before">The values before the change.</param>
+    /// <param name="after">The values after the change.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AppendSettingsAsync(
+        PreservationSetting setting,
+        IReadOnlyDictionary<string, object?> before,
+        IReadOnlyDictionary<string, object?> after,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, SettingsUpdated, nameof(PreservationSetting), setting.Id.ToString("D"), before, after), cancellationToken);
+    }
+
+    /// <summary>Records a change of the signing settings.</summary>
+    /// <param name="setting">The settings.</param>
+    /// <param name="before">The values before the change.</param>
+    /// <param name="after">The values after the change.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AppendSigningSettingsAsync(
+        DocumentSigningSetting setting,
+        IReadOnlyDictionary<string, object?> before,
+        IReadOnlyDictionary<string, object?> after,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, SigningSettingsUpdated, nameof(DocumentSigningSetting), setting.Id.ToString("D"), before, after), cancellationToken);
+    }
+
+    /// <summary>Records an event of a signature.</summary>
+    /// <param name="action">The action.</param>
+    /// <param name="signature">The signature.</param>
+    /// <param name="after">The values after the event.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AppendSignatureAsync(string action, DocumentSignature signature, IReadOnlyDictionary<string, object?> after, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(signature);
+        return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, action, nameof(DocumentSignature), signature.Id.ToString("D"), Before: null, after), cancellationToken);
     }
 }
