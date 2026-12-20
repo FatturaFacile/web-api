@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.DigitalPreservation;
+using FatturaFacile.Domain.DigitalPreservation;
 
 namespace FatturaFacile.Infrastructure.DigitalPreservation;
 
@@ -28,5 +29,12 @@ public sealed class DeterministicPreservationConservator(IDateTimeProvider clock
         var reference = ReferencePrefix + digest[..16].ToUpperInvariant();
         var receipt = string.Create(CultureInfo.InvariantCulture, $"RDV|{reference}|{submission.PdaSha256}|{submission.ItemCount}");
         return Task.FromResult(new ConservatorReceipt(reference, receipt, clock.UtcNow));
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> TestConnectionAsync(string provider, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        return Task.FromResult(string.Equals(provider, PreservationProviders.Local, StringComparison.Ordinal));
     }
 }

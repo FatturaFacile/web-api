@@ -37,6 +37,18 @@ public sealed class DigitalPreservationInfrastructureTests
         await Assert.ThrowsAsync<ArgumentNullException>(() => conservator.DeliverAsync(null!, CancellationToken.None));
     }
 
+    /// <summary>Only the local conservator answers a connection test: the real providers are not supported yet.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task Conservator_TestsTheConnection()
+    {
+        var conservator = new DeterministicPreservationConservator(Mock.Of<IDateTimeProvider>());
+
+        Assert.True(await conservator.TestConnectionAsync("local", CancellationToken.None));
+        Assert.False(await conservator.TestConnectionAsync("aruba", CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => conservator.TestConnectionAsync(null!, CancellationToken.None));
+    }
+
     /// <summary>The registration adds the conservator once and keeps one that is registered already.</summary>
     [Fact]
     public void Registration_AddsTheConservator()

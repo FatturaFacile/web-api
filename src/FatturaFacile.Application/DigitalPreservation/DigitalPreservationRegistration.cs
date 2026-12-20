@@ -19,6 +19,9 @@ public static class DigitalPreservationRegistration
         _ = services.AddScoped<PreservationBatchLoader>();
         _ = services.AddScoped<PreservationBatchPresenter>();
         _ = services.AddScoped<PreservationBatchInspector>();
+        _ = services.AddScoped<PreservationConfigurationStore>();
+        _ = services.AddScoped<PreservationItemLoader>();
+        _ = services.AddScoped<PreservationItemReader>();
         return services;
     }
 }
