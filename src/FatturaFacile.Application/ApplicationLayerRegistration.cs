@@ -35,6 +35,7 @@ using FatturaFacile.Application.DocumentTrust;
 using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.ElectronicSignature;
+using FatturaFacile.Application.Esterometro;
 using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
@@ -151,6 +152,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.ElectronicSignature",
+        "FatturaFacile.Application.Esterometro",
         "FatturaFacile.Application.ExpenseManagement",
         "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.FxHedging",
@@ -327,6 +329,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
+            cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -433,6 +436,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDigitalPreservation();
         _ = services.AddExpenseManagement();
         _ = services.AddElectronicSignature();
+        _ = services.AddEsterometro();
         _ = services.AddPrintDesigner();
         _ = services.AddOcrExtraction();
         _ = services.AddArubaEInvoicing();
