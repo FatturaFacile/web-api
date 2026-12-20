@@ -1,0 +1,57 @@
+{
+  "en": {
+    "assistant.message.answered": "Answer retrieved.",
+    "assistant.message.catalogue_loaded": "Catalogue retrieved.",
+    "assistant.message.logs_loaded": "Questions",
+    "assistant.message.feedback_saved": "Feedback saved",
+    "assistant.message.threads_loaded": "Conversations retrieved.",
+    "assistant.message.thread_loaded": "Conversation retrieved.",
+    "assistant.message.thread_deleted": "Conversation deleted",
+    "problems.assistant_thread_not_found": "The assistant conversation does not exist.",
+    "problems.assistant_log_not_found": "The assistant question log does not exist."
+  },
+  "de-CH": {
+    "assistant.message.answered": "Antwort abgerufen.",
+    "assistant.message.catalogue_loaded": "Katalog abgerufen.",
+    "assistant.message.logs_loaded": "Fragen",
+    "assistant.message.feedback_saved": "Feedback gespeichert",
+    "assistant.message.threads_loaded": "Unterhaltungen abgerufen.",
+    "assistant.message.thread_loaded": "Unterhaltung abgerufen.",
+    "assistant.message.thread_deleted": "Unterhaltung gelöscht",
+    "problems.assistant_thread_not_found": "Die Assistenten-Unterhaltung existiert nicht.",
+    "problems.assistant_log_not_found": "Das Assistenten-Frageprotokoll existiert nicht."
+  },
+  "fr-CH": {
+    "assistant.message.answered": "Réponse récupérée.",
+    "assistant.message.catalogue_loaded": "Catalogue récupéré.",
+    "assistant.message.logs_loaded": "Questions",
+    "assistant.message.feedback_saved": "Commentaire enregistré",
+    "assistant.message.threads_loaded": "Conversations récupérées.",
+    "assistant.message.thread_loaded": "Conversation récupérée.",
+    "assistant.message.thread_deleted": "Conversation supprimée",
+    "problems.assistant_thread_not_found": "La conversation avec l'assistant n'existe pas.",
+    "problems.assistant_log_not_found": "Le journal de question de l'assistant n'existe pas."
+  },
+  "it-CH": {
+    "assistant.message.answered": "Risposta recuperata.",
+    "assistant.message.catalogue_loaded": "Catalogo recuperato.",
+    "assistant.message.logs_loaded": "Domande",
+    "assistant.message.feedback_saved": "Feedback salvato",
+    "assistant.message.threads_loaded": "Conversazioni recuperate.",
+    "assistant.message.thread_loaded": "Conversazione recuperata.",
+    "assistant.message.thread_deleted": "Conversazione eliminata",
+    "problems.assistant_thread_not_found": "La conversazione con l'assistente non esiste.",
+    "problems.assistant_log_not_found": "Il registro della domanda dell'assistente non esiste."
+  },
+  "it-IT": {
+    "assistant.message.answered": "Risposta recuperata.",
+    "assistant.message.catalogue_loaded": "Catalogo recuperato.",
+    "assistant.message.logs_loaded": "Domande",
+    "assistant.message.feedback_saved": "Feedback salvato",
+    "assistant.message.threads_loaded": "Conversazioni recuperate.",
+    "assistant.message.thread_loaded": "Conversazione recuperata.",
+    "assistant.message.thread_deleted": "Conversazione eliminata",
+    "problems.assistant_thread_not_found": "La conversazione con l'assistente non esiste.",
+    "problems.assistant_log_not_found": "Il registro della domanda dell'assistente non esiste."
+  }
+}

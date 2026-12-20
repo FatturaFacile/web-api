@@ -233,6 +233,10 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
+  - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.
+  - `ModelIntentResolver` delegates external model calls to `IAiProviderGateway` (whose default `UnavailableAiProviderGateway` refuses external calls until a provider adapter is registered) and falls back to `KeywordIntentResolver` when tenant AI consent is disabled.
+
 - Human resources leave (T1-170, `human-resources 6/17`, 15 routes under `/api/v1/hr`):
   - Requests are approved by an HR user with write access; the `HR_LEAVE_APPROVAL` workflow is not started (no generic workflow engine exists in the Web API yet): `is_locked` is returned and respected but nothing sets it. Nobody is stopped from approving their own request.
   - Leave events (requested, approved, liability for the accrual) are not published, and no monthly job runs the accrual: `POST hr/leave-balances/accrue` has to be called (once per month; the journal makes a repeated call a no-op). Carry-over to the next year is not performed (`carryover_hours` stays 0; the carry-over limits are only stored).
