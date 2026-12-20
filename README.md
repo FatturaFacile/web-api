@@ -3592,3 +3592,11 @@ Not ported:
     purchase orders of the project (T1-160b); the same figure feeds the forecast and the profitability report. The budget report by category keeps `committed` at 0
     because purchase orders carry no cost category.
   - Retention ledger posting to the general ledger is still not done (see T1-159). Tests are written but not run (CI only). Smoke run done on SQLite (schema creation, dependency injection validation and the 14 routes); not covered: the ledger posting of a recognition, a WIP run and a closure with recognised revenue (the smoke database has no fiscal year) and a successful milestone invoice.
+
+### Customer portal: magic-link access, auth, branding, delivery notes, invoices and checkout (T2-1, `app-portal 1/3`)
+
+12 of the 34 routes under `/api/v1/portal`: `GET /access/{token}`, `GET /appointments/{token}`, `GET /attachments/{token}/{attachment}`, `POST /auth/{request-link,verify,logout}`, `GET /branding`, `GET /delivery-notes`, `GET /delivery-notes/{id}/pdf`, `GET /invoices`, `GET /invoices/{id}` and `POST /invoices/{id}/checkout`. New tables `portal_activity_logs`, `appointments`, `attachments`, `portal_tickets`, `portal_service_reports`, `payment_links` and new columns on `portal_access_tokens` (`otp_hash`, `otp_expires_at`, `otp_attempts`) and `contacts` (`portal_consent_at`); there is no EF migration yet, so an existing development database must be recreated. Gaps and deviations:
+
+- `IPortalMailer` defaults to `LoggingPortalMailer` (logs dispatch without exposing secrets and discards the email until an SMTP/provider transport is wired).
+- `POST /api/v1/portal/invoices/{id}/checkout` uses the built-in `local` payment link provider (`PortalPaymentLink`); external payment gateway drivers (e.g. Stripe) and their webhook settlement are not ported yet.
+- Unit and HTTP integration tests are written (and `PortalBrandingResolver` / `PortalTokenService` are registered in `CrossTenantReaderUsageTests`) but have not been run locally (CI only). Remaining 22 routes (`GET /invoices/{id}/pdf` onward) belong to T2-2 and T2-3.
