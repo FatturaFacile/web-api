@@ -20,6 +20,14 @@ public sealed class DocumentTrustMappingProfile : Profile
         _ = CreateMap<PreservationItem, PreservationItemDto>()
             .ForMember(d => d.Size, o => o.MapFrom(s => s.SizeBytes))
             .ForMember(d => d.PackageStatus, o => o.Ignore());
+        _ = CreateMap<PreservationPackage, PreservationPackageDto>()
+            .ForMember(d => d.DisposedAt, o => o.Ignore())
+            .ForMember(d => d.OnLegalHold, o => o.Ignore())
+            .ForMember(d => d.LastVerification, o => o.Ignore())
+            .ForMember(d => d.Items, o => o.Ignore());
+        _ = CreateMap<PreservationVerification, PreservationVerificationDto>()
+            .ForMember(d => d.Failures, o => o.MapFrom(s => PreservationJson.ReadFailures(s.FailuresJson)));
+        _ = CreateMap<PreservationPackageHold, PreservationHoldDto>();
         _ = CreateMap<PreservationDisposalProposal, DisposalProposalDto>()
             .ForMember(d => d.PackageName, o => o.Ignore());
         _ = CreateMap<PreservationDisposal, DisposalDto>()

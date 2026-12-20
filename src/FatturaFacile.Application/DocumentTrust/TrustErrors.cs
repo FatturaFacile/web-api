@@ -49,4 +49,54 @@ public static class TrustErrors
         DisposalBlocks.RetentionRunning => new("preservation_disposal_retention_running", "The retention of the package is not over yet."),
         _ => new("preservation_disposal_not_closed", "Only a closed package with a retention date can be disposed of."),
     };
+
+    /// <summary>The package is no longer open, so its content cannot change.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PackageNotOpen() =>
+        new("preservation_package_not_open", "Only an open package can be changed.");
+
+    /// <summary>The package is not closed, so it has no seal to check or export.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PackageNotClosed() =>
+        new("preservation_package_not_closed", "Only a closed package can be verified or exported.");
+
+    /// <summary>The package has no document to seal.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PackageEmpty() =>
+        new("preservation_package_empty", "A package without documents cannot be closed.");
+
+    /// <summary>The document is not in the package.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ItemNotFound() =>
+        new("preservation_item_not_found", "Document not found in the package.", parameters: null);
+
+    /// <summary>The document is in the package already.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException ItemDuplicate() =>
+        new("preservation_item_duplicate", "This document is already in the package.");
+
+    /// <summary>Only the document manager can feed a package.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException SourceUnsupported() =>
+        new("preservation_source_unsupported", "Only packages of document manager documents can take documents through this route.");
+
+    /// <summary>The package is under a legal hold already.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException HoldActive() =>
+        new("preservation_hold_active", "The package is under legal hold already.");
+
+    /// <summary>The package was disposed of, so nothing can be held.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PackageDisposed() =>
+        new("preservation_package_disposed", "The package was disposed of.");
+
+    /// <summary>The sealed content of the package changed, so it cannot be exported.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException IntegrityFailed() =>
+        new("preservation_package_integrity", "The integrity check of the package failed, so it cannot be exported.");
+
+    /// <summary>The package is under legal hold, so it cannot be deleted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PackageHeld() =>
+        new("preservation_package_held", "A package under legal hold cannot be deleted.");
 }

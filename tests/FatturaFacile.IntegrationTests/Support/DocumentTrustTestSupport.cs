@@ -248,6 +248,71 @@ public static class DocumentTrustTestSupport
         });
     }
 
+    /// <summary>Changes a stored item.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="id">The item.</param>
+    /// <param name="change">The change.</param>
+    /// <returns>A task.</returns>
+    public static Task ChangeItemAsync(this ApiFactory factory, Guid id, Action<PreservationItem> change)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(change);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            change(await db.Set<PreservationItem>().IgnoreQueryFilters().SingleAsync(i => i.Id == id));
+            _ = await db.SaveChangesAsync();
+            return 0;
+        });
+    }
+
+    /// <summary>Reads the stored integrity checks of a package.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="packageId">The package.</param>
+    /// <returns>The checks, oldest first.</returns>
+    public static Task<IReadOnlyList<PreservationVerification>> StoredVerificationsAsync(this ApiFactory factory, Guid packageId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync<IReadOnlyList<PreservationVerification>>(async db =>
+            await db.Set<PreservationVerification>().IgnoreQueryFilters().Where(v => v.PackageId == packageId).OrderBy(v => v.VerifiedAt).ToListAsync());
+    }
+
+    /// <summary>Reads the stored legal holds of a package.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="packageId">The package.</param>
+    /// <returns>The holds.</returns>
+    public static Task<IReadOnlyList<PreservationPackageHold>> StoredHoldsAsync(this ApiFactory factory, Guid packageId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync<IReadOnlyList<PreservationPackageHold>>(async db =>
+            await db.Set<PreservationPackageHold>().IgnoreQueryFilters().Where(h => h.PackageId == packageId).ToListAsync());
+    }
+
+    /// <summary>Adds an integrity check to a package.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="packageId">The package.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="minutesAgo">How long ago the check ran.</param>
+    /// <returns>A task.</returns>
+    public static Task SeedVerificationAsync(this ApiFactory factory, Guid tenantId, Guid packageId, string result, int minutesAgo = 0)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var verification = new PreservationVerification
+            {
+                PackageId = packageId,
+                Result = result,
+                ManifestOk = true,
+                VerifiedAt = DateTime.UtcNow.AddMinutes(-minutesAgo),
+            };
+            verification.AssignTenant(tenantId);
+            _ = db.Set<PreservationVerification>().Add(verification);
+            _ = await db.SaveChangesAsync();
+            return 0;
+        });
+    }
+
     private static async Task<string> StoreVaultFileCoreAsync(ApiFactory factory, Guid tenantId, string content)
     {
         await using var scope = factory.Services.CreateAsyncScope();

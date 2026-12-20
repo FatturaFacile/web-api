@@ -157,4 +157,41 @@ public sealed class DocumentTrustDisposalController(ISender mediator, ResourceMe
         var message = await messages.TranslateAsync("document_trust.message.disposals_listed", "Disposal records retrieved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
+
+    /// <summary>Places a legal hold on a package (owners and administrators), which keeps it from being disposed of. The body needs a reason of at most 500 characters. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The package.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("preservation-packages/{id:guid}/legal-hold", Name = "document-trust.preservation-packages.hold.place")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PreservationHoldDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> PlaceHold(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<PlacePreservationHoldCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await DocumentTrustPayload.PlaceHoldAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("document_trust.message.hold_placed", "Legal hold placed.", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
+    }
+
+    /// <summary>Releases the legal hold of a package (owners and administrators); released is false when the package was not held.</summary>
+    /// <param name="id">The package.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpDelete("preservation-packages/{id:guid}/legal-hold", Name = "document-trust.preservation-packages.hold.release")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PreservationHoldReleaseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ReleaseHold(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ReleasePreservationHoldCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("document_trust.message.hold_released", "Legal hold released.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
 }

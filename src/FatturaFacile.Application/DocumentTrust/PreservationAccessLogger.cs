@@ -16,6 +16,18 @@ public sealed class PreservationAccessLogger(IRepository<PreservationAccessLog> 
     /// <summary>The action of a search of the preserved documents.</summary>
     public const string SearchAction = "search";
 
+    /// <summary>The action of a listing of the packages.</summary>
+    public const string ListAction = "list";
+
+    /// <summary>The action of the reading of a package.</summary>
+    public const string ViewAction = "view";
+
+    /// <summary>The action of the export of a package.</summary>
+    public const string ExportAction = "export";
+
+    /// <summary>The action of the integrity check of a package.</summary>
+    public const string VerifyAction = "verify";
+
     /// <summary>Adds a line to the log.</summary>
     /// <param name="packageId">The package the access was about, if any.</param>
     /// <param name="action">The action.</param>

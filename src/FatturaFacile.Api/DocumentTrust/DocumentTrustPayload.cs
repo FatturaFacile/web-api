@@ -61,4 +61,52 @@ public static class DocumentTrustPayload
         var command = new RejectDisposalCommand(id, reader.ReadString(body, "note").Value);
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>Reads the body of <see cref="CreatePreservationPackageCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreatePreservationPackageCommand> CreatePackageAsync(JsonElement body, IValidator<CreatePreservationPackageCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePreservationPackageCommand(
+            reader.ReadString(body, "document_class").Value,
+            reader.ReadString(body, "name").Value,
+            reader.ReadDateOnly(body, "period_from").Value,
+            reader.ReadDateOnly(body, "period_to").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="AddPreservationItemCommand"/>.</summary>
+    /// <param name="packageId">The package.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AddPreservationItemCommand> AddItemAsync(Guid packageId, JsonElement body, IValidator<AddPreservationItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AddPreservationItemCommand(
+            packageId,
+            reader.ReadGuid(body, "source_id").Value,
+            reader.ReadDateOnly(body, "document_date").Value,
+            reader.ReadString(body, "document_number").Value,
+            reader.ReadString(body, "counterpart_name").Value,
+            reader.ReadString(body, "counterpart_vat_number").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="PlacePreservationHoldCommand"/>.</summary>
+    /// <param name="packageId">The package.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PlacePreservationHoldCommand> PlaceHoldAsync(Guid packageId, JsonElement body, IValidator<PlacePreservationHoldCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PlacePreservationHoldCommand(packageId, reader.ReadString(body, "reason").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
 }

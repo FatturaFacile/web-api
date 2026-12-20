@@ -37,6 +37,46 @@ public static class PreservationJson
         }
     }
 
+    /// <summary>Reads the failures of an integrity check.</summary>
+    /// <param name="json">The JSON array.</param>
+    /// <returns>The failures; none when the text is not a list of failures.</returns>
+    public static IReadOnlyList<PreservationFailureDto> ReadFailures(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<PreservationFailureDto>>(json, Options) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Reads the manifest of a package.</summary>
+    /// <param name="json">The manifest.</param>
+    /// <returns>The manifest; none when the text is not a manifest.</returns>
+    public static PreservationManifestDocument? ReadManifest(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<PreservationManifestDocument>(json, Options);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Reads a JSON object kept in a column.</summary>
     /// <param name="json">The JSON text.</param>
     /// <returns>The value; an empty object when the text is not JSON.</returns>
