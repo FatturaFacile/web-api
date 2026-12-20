@@ -43,6 +43,7 @@ using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
+using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.ItalianVat;
@@ -186,6 +187,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
+        "FatturaFacile.Application.Intrastat",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -321,6 +323,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OcrExtractionMappingProfile>();
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
+            cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -431,6 +434,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddOcrExtraction();
         _ = services.AddArubaEInvoicing();
         _ = services.AddPagoPaEbillHub();
+        _ = services.AddIntrastat();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

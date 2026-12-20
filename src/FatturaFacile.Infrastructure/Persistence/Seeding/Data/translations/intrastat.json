@@ -1,0 +1,67 @@
+{
+  "en": {
+    "intrastat.message.codes_loaded": "INTRA code lists",
+    "intrastat.message.declarations_listed": "INTRA declarations retrieved.",
+    "intrastat.message.declaration_created": "INTRA declaration created.",
+    "intrastat.message.declaration_generated": "INTRA declaration generated.",
+    "intrastat.message.declaration_loaded": "INTRA declaration retrieved.",
+    "intrastat.message.declaration_updated": "INTRA declaration updated.",
+    "intrastat.message.line_created": "INTRA declaration line created.",
+    "intrastat.message.line_updated": "INTRA declaration line updated.",
+    "problems.intrastat_declaration_not_found": "The INTRASTAT declaration does not exist.",
+    "problems.intrastat_line_not_found": "The INTRASTAT declaration line does not exist.",
+    "problems.intrastat_declaration_locked": "A submitted INTRASTAT declaration cannot be changed."
+  },
+  "de-CH": {
+    "intrastat.message.codes_loaded": "INTRA-Codelisten",
+    "intrastat.message.declarations_listed": "INTRA-Meldungen wurden abgerufen.",
+    "intrastat.message.declaration_created": "INTRA-Meldung wurde erstellt.",
+    "intrastat.message.declaration_generated": "INTRA-Meldung wurde generiert.",
+    "intrastat.message.declaration_loaded": "INTRA-Meldung wurde abgerufen.",
+    "intrastat.message.declaration_updated": "INTRA-Meldung wurde aktualisiert.",
+    "intrastat.message.line_created": "Zeile der INTRA-Meldung wurde erstellt.",
+    "intrastat.message.line_updated": "Zeile der INTRA-Meldung wurde aktualisiert.",
+    "problems.intrastat_declaration_not_found": "Die INTRASTAT-Meldung existiert nicht.",
+    "problems.intrastat_line_not_found": "Die Zeile der INTRASTAT-Meldung existiert nicht.",
+    "problems.intrastat_declaration_locked": "Eine übermittelte INTRASTAT-Meldung kann nicht mehr geändert werden."
+  },
+  "fr-CH": {
+    "intrastat.message.codes_loaded": "Listes de codes INTRA",
+    "intrastat.message.declarations_listed": "Déclarations INTRA récupérées.",
+    "intrastat.message.declaration_created": "Déclaration INTRA créée.",
+    "intrastat.message.declaration_generated": "Déclaration INTRA générée.",
+    "intrastat.message.declaration_loaded": "Déclaration INTRA récupérée.",
+    "intrastat.message.declaration_updated": "Déclaration INTRA mise à jour.",
+    "intrastat.message.line_created": "Ligne de la déclaration INTRA créée.",
+    "intrastat.message.line_updated": "Ligne de la déclaration INTRA mise à jour.",
+    "problems.intrastat_declaration_not_found": "La déclaration INTRASTAT n'existe pas.",
+    "problems.intrastat_line_not_found": "La ligne de la déclaration INTRASTAT n'existe pas.",
+    "problems.intrastat_declaration_locked": "Une déclaration INTRASTAT transmise ne peut plus être modifiée."
+  },
+  "it-CH": {
+    "intrastat.message.codes_loaded": "Liste di codici INTRA",
+    "intrastat.message.declarations_listed": "Dichiarazioni INTRA recuperate.",
+    "intrastat.message.declaration_created": "Dichiarazione INTRA creata.",
+    "intrastat.message.declaration_generated": "Dichiarazione INTRA generata.",
+    "intrastat.message.declaration_loaded": "Dichiarazione INTRA recuperata.",
+    "intrastat.message.declaration_updated": "Dichiarazione INTRA aggiornata.",
+    "intrastat.message.line_created": "Riga della dichiarazione INTRA creata.",
+    "intrastat.message.line_updated": "Riga della dichiarazione INTRA aggiornata.",
+    "problems.intrastat_declaration_not_found": "La dichiarazione INTRASTAT non esiste.",
+    "problems.intrastat_line_not_found": "La riga della dichiarazione INTRASTAT non esiste.",
+    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata."
+  },
+  "it-IT": {
+    "intrastat.message.codes_loaded": "Liste di codici INTRA",
+    "intrastat.message.declarations_listed": "Dichiarazioni INTRA recuperate.",
+    "intrastat.message.declaration_created": "Dichiarazione INTRA creata.",
+    "intrastat.message.declaration_generated": "Dichiarazione INTRA generata.",
+    "intrastat.message.declaration_loaded": "Dichiarazione INTRA recuperata.",
+    "intrastat.message.declaration_updated": "Dichiarazione INTRA aggiornata.",
+    "intrastat.message.line_created": "Riga della dichiarazione INTRA creata.",
+    "intrastat.message.line_updated": "Riga della dichiarazione INTRA aggiornata.",
+    "problems.intrastat_declaration_not_found": "La dichiarazione INTRASTAT non esiste.",
+    "problems.intrastat_line_not_found": "La riga della dichiarazione INTRASTAT non esiste.",
+    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata."
+  }
+}
