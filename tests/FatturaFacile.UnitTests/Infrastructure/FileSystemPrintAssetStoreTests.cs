@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Infrastructure.PrintDesigner;
 using Microsoft.Extensions.Options;
 
@@ -82,6 +83,46 @@ public sealed class FileSystemPrintAssetStoreTests : IDisposable
 
         Assert.Null(await store.ReadAsync(_tenant, "logo.png", CancellationToken.None));
         _ = await Assert.ThrowsAsync<ArgumentNullException>(async () => _ = await store.ReadAsync(_tenant, null!, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task APicture_IsWrittenListedAndDeleted()
+    {
+        var store = Store();
+
+        await store.WriteAsync(_tenant, "logos/a.png", [1, 2], CancellationToken.None);
+        await store.WriteAsync(_tenant, "logos/b.svg", [3], CancellationToken.None);
+        var listed = await store.ListAsync(_tenant, "logos", CancellationToken.None);
+        var deleted = await store.DeleteAsync(_tenant, "logos/a.png", CancellationToken.None);
+        var again = await store.DeleteAsync(_tenant, "logos/a.png", CancellationToken.None);
+
+        Assert.Equal(["logos/a.png", "logos/b.svg"], listed.Select(file => file.Path).Order(StringComparer.Ordinal));
+        Assert.Equal([2L, 1L], listed.OrderBy(file => file.Path, StringComparer.Ordinal).Select(file => file.Length));
+        Assert.True(deleted);
+        Assert.False(again);
+        Assert.Equal([3], await store.ReadAsync(_tenant, "logos/b.svg", CancellationToken.None));
+        Assert.Null(await store.ReadAsync(_tenant, "logos/a.png", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AFolderThatDoesNotExist_ListsNothing()
+    {
+        Assert.Empty(await Store().ListAsync(_tenant, "logos", CancellationToken.None));
+        Assert.Empty(await Store().ListAsync(_tenant, "../..", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task APictureIsNeverWrittenOrDeletedOutsideTheDirectoryOfTheCompany()
+    {
+        var store = Store();
+
+        _ = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => store.WriteAsync(_tenant, "../escape.png", [1], CancellationToken.None));
+        Assert.False(await store.DeleteAsync(_tenant, "../escape.png", CancellationToken.None));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => store.WriteAsync(_tenant, null!, [1], CancellationToken.None));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => store.WriteAsync(_tenant, "a.png", null!, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => store.DeleteAsync(_tenant, null!, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => store.ListAsync(_tenant, null!, CancellationToken.None));
+        Assert.False(File.Exists(Path.Combine(_root, "escape.png")));
     }
 
     private FileSystemPrintAssetStore Store() => new(Options.Create(new PrintAssetStorageOptions { Directory = _root }));

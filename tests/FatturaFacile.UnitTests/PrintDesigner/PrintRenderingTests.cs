@@ -207,7 +207,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void Zpl_WritesOneLabelPerPage()
     {
-        var output = new PrintZplRenderer().Render(ModelWithEveryPrimitive());
+        var output = new PrintZplRenderer(Barcodes()).Render(ModelWithEveryPrimitive());
 
         var zpl = Encoding.UTF8.GetString(output.Content.Span);
         Assert.Equal(2, output.PageCount);
@@ -216,12 +216,12 @@ public sealed class PrintRenderingTests
         Assert.Contains("^FDHello (world) € \\^FS", zpl, StringComparison.Ordinal);
         Assert.Contains("^FB", zpl, StringComparison.Ordinal);
         Assert.Contains("^GB", zpl, StringComparison.Ordinal);
-        Assert.Contains("^BQN,2,6^FDQA,", zpl, StringComparison.Ordinal);
+        Assert.Contains("^GFA,7200,7200,30,", zpl, StringComparison.Ordinal);
         Assert.Contains("^BCN,", zpl, StringComparison.Ordinal);
         Assert.Contains("^BEN,", zpl, StringComparison.Ordinal);
         Assert.DoesNotContain("datamatrix", zpl, StringComparison.Ordinal);
-        Assert.Equal("zpl", new PrintZplRenderer().Format);
-        _ = Assert.Throws<ArgumentNullException>(() => new PrintZplRenderer().Render(null!));
+        Assert.Equal("zpl", new PrintZplRenderer(Barcodes()).Format);
+        _ = Assert.Throws<ArgumentNullException>(() => new PrintZplRenderer(Barcodes()).Render(null!));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void Engine_PicksTheRendererOfTheFormat()
     {
-        var engine = new PrintRenderEngine([new PrintZplRenderer(), new PrintEscPosRenderer()]);
+        var engine = new PrintRenderEngine([new PrintZplRenderer(Barcodes()), new PrintEscPosRenderer()]);
         var model = ModelWithEveryPrimitive();
 
         Assert.Equal(2, engine.Render("zpl", model).PageCount);

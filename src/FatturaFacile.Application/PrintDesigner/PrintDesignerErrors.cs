@@ -28,4 +28,17 @@ public static class PrintDesignerErrors
     /// <summary>Creates the error of a write to a system template.</summary>
     /// <returns>The error.</returns>
     public static ForbiddenAccessException SystemTemplateReadOnly() => new("system_template_read_only", "System templates are read-only: copy the template to change it.");
+
+    /// <summary>Creates the error of a logo that does not exist or belongs to another company.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException LogoNotFound() => new("logo_not_found", "The logo does not exist.", parameters: null);
+
+    /// <summary>Creates the error of a logo that a letterhead profile still uses.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException LogoInUse() => new("logo_in_use", "The logo is used by a letterhead profile and cannot be deleted.");
+
+    /// <summary>Creates the error of a company that stores the most logos it may.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException LogoLimitReached() =>
+        new("logo_limit_reached", "The company has reached the maximum number of stored logos.");
 }

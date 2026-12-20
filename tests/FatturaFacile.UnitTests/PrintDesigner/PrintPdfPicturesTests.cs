@@ -154,7 +154,7 @@ public sealed class PrintPdfPicturesTests
     }
 
     [Fact]
-    public void Zpl_PrintsFilledBoxesAndIgnoresPicturesAndWhiteBoxes()
+    public void Zpl_PrintsFilledAndWhiteBoxes_AndSkipsAPictureThatIsNotThere()
     {
         PrintPrimitive[] primitives =
         [
@@ -163,11 +163,12 @@ public sealed class PrintPdfPicturesTests
             new(PrintPrimitiveKind.Image, 20, 20, 10, 10, "Brand.Logo"),
         ];
 
-        var zpl = Encoding.UTF8.GetString(new PrintZplRenderer().Render(Model(primitives, NoImages())).Content.Span);
+        var zpl = Encoding.UTF8.GetString(new PrintZplRenderer(Barcodes()).Render(Model(primitives, NoImages())).Content.Span);
 
         Assert.Contains("^FO80,80^GB56,56,56^FS", zpl, StringComparison.Ordinal);
+        Assert.Contains("^FO88,88^GB16,16,16,W^FS", zpl, StringComparison.Ordinal);
         Assert.DoesNotContain("Brand.Logo", zpl, StringComparison.Ordinal);
-        Assert.Single(zpl.Split("^GB", StringSplitOptions.None).Skip(1));
+        Assert.DoesNotContain("^GF", zpl, StringComparison.Ordinal);
     }
 
     [Fact]

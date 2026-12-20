@@ -11,7 +11,6 @@ namespace FatturaFacile.Domain.PrintDesigner.SystemTemplates;
 public static class QuoteTemplate
 {
     private const double TableLimit = 230d;
-    private const double ContentLimit = 287d;
 
     /// <summary>Builds the template.</summary>
     /// <returns>The template.</returns>
@@ -23,18 +22,18 @@ public static class QuoteTemplate
             "lines",
             new PrintArea(15d, 88d, 180d, TableLimit - 88d),
             9d,
-            ContentLimit - TableLimit,
+            0d,
             ("Line.Position", "{{Caption.Position}}", 10d),
             ("Line.Description", "{{Caption.Description}}", 80d),
             ("Line.Quantity", "{{Caption.Quantity}}", 18d),
             ("Line.Unit", "{{Caption.Unit}}", 14d),
             ("Line.UnitPrice", "{{Caption.UnitPrice}}", 28d),
             ("Line.Total", "{{Caption.Total}}", 30d)));
-        elements.Add(Text("valid_until", new PrintArea(15d, 235d, 100d, 6d), "{{Caption.DueDate}}: {{Document.DueDate}}", 9d).OnLastPage());
-        elements.Add(Text("totals_labels", new PrintArea(120d, 235d, 40d, 16d), "{{Caption.Net}}\n{{Caption.Tax}}\n{{Caption.Total}}", 10d).OnLastPage());
-        elements.Add(Text("totals_values", new PrintArea(160d, 235d, 35d, 16d), "{{Document.Totals.Net}}\n{{Document.Totals.Tax}}\n{{Document.Totals.GrandTotal}}", 10d, align: "right").OnLastPage());
-        elements.Add(Text("terms", new PrintArea(15d, 254d, 180d, 6d), "{{Caption.PaymentTerms}}: {{Document.Payment.Terms}}", 9d).OnLastPage());
-        elements.Add(RichText("notes", new PrintArea(15d, 262d, 180d, 22d), "{{Document.Notes}}", 9d).OnLastPage());
+        elements.Add(Text("valid_until", new PrintArea(15d, 235d, 100d, 6d), "{{Caption.DueDate}}: {{Document.DueDate}}", 9d).AfterTable());
+        elements.Add(Text("totals_labels", new PrintArea(120d, 235d, 40d, 16d), "{{Caption.Net}}\n{{Caption.Tax}}\n{{Caption.Total}}", 10d).AfterTable());
+        elements.Add(Text("totals_values", new PrintArea(160d, 235d, 35d, 16d), "{{Document.Totals.Net}}\n{{Document.Totals.Tax}}\n{{Document.Totals.GrandTotal}}", 10d, align: "right").AfterTable());
+        elements.Add(Text("terms", new PrintArea(15d, 254d, 180d, 6d), "{{Caption.PaymentTerms}}: {{Document.Payment.Terms}}", 9d).AfterTable());
+        elements.Add(RichText("notes", new PrintArea(15d, 262d, 180d, 22d), "{{Document.Notes}}", 9d).AfterTable());
         return new PrintSystemTemplateDefinition(
             PrintSystemTemplateCatalog.QuoteStandard,
             PrintDocumentTypes.Quote,

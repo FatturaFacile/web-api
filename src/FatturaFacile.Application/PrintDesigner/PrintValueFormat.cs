@@ -14,6 +14,16 @@ public static class PrintValueFormat
     /// <returns>The text.</returns>
     public static string Money(decimal amount) => amount.ToString("#,##0.00", CultureInfo.InvariantCulture).Replace(',', '\'');
 
+    /// <summary>Reads an amount written by <see cref="Money"/>.</summary>
+    /// <param name="text">The text, for example 1'234.50.</param>
+    /// <param name="amount">The amount when the text is one.</param>
+    /// <returns><see langword="true"/> when the text is an amount.</returns>
+    public static bool TryParseMoney(string? text, out decimal amount)
+    {
+        amount = 0m;
+        return text is not null && decimal.TryParse(text.Replace("'", string.Empty, StringComparison.Ordinal), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
+    }
+
     /// <summary>Formats a quantity without trailing zeros.</summary>
     /// <param name="value">The quantity.</param>
     /// <returns>The text.</returns>

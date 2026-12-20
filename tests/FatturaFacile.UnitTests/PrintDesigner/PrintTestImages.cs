@@ -91,6 +91,106 @@ internal static class PrintTestImages
     /// <returns>The eight bytes.</returns>
     public static byte[] PngSignature() => [.. Signature];
 
+    /// <summary>Builds a PNG of any bit depth, optionally Adam7 interlaced, whose scan lines are all unfiltered.</summary>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    /// <param name="colorType">The PNG colour type.</param>
+    /// <param name="depth">The bit depth of one sample, 1 to 16.</param>
+    /// <param name="interlaced">Whether the pixels are stored in the seven Adam7 passes.</param>
+    /// <param name="sample">The samples (not scaled) of the pixel at (x, y).</param>
+    /// <param name="chunks">Chunks written between the header and the picture data, such as PLTE and tRNS.</param>
+    /// <returns>The file.</returns>
+    public static byte[] PngPacked(int width, int height, byte colorType, int depth, bool interlaced, Func<int, int, int[]> sample, params byte[][] chunks)
+    {
+        using var scanLines = new MemoryStream();
+        if (interlaced)
+        {
+            foreach (var pass in (int[][])[[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]])
+            {
+                PackRows(scanLines, pass, width, height, depth, sample);
+            }
+        }
+        else
+        {
+            PackRows(scanLines, [0, 0, 1, 1], width, height, depth, sample);
+        }
+
+        using var output = new MemoryStream();
+        output.Write(Signature);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+        header[8] = (byte)depth;
+        header[9] = colorType;
+        header[12] = (byte)(interlaced ? 1 : 0);
+        Chunk(output, "IHDR", header);
+        foreach (var chunk in chunks)
+        {
+            output.Write(chunk);
+        }
+
+        Chunk(output, "IDAT", Deflate(scanLines.ToArray()));
+        Chunk(output, "IEND", []);
+        return output.ToArray();
+    }
+
+    /// <summary>Builds a GIF with one frame that covers the whole screen.</summary>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    /// <param name="palette">The colour table: four RGB colours, 12 bytes.</param>
+    /// <param name="indexes">The colour index of every pixel in picture order, each 0 to 3.</param>
+    /// <param name="transparent">The transparent colour index, if any.</param>
+    /// <param name="interlaced">Whether the rows are stored in the four GIF interlace passes.</param>
+    /// <returns>The file.</returns>
+    public static byte[] Gif(int width, int height, byte[] palette, byte[] indexes, byte? transparent = null, bool interlaced = false)
+    {
+        using var output = new MemoryStream();
+        output.Write("GIF89a"u8);
+        output.Write(BitConverter.GetBytes((ushort)width));
+        output.Write(BitConverter.GetBytes((ushort)height));
+        output.Write([0x91, 0, 0]);
+        output.Write(palette);
+        if (transparent is { } index)
+        {
+            output.Write([0x21, 0xF9, 0x04, 0x01, 0, 0, index, 0]);
+        }
+
+        output.WriteByte(0x2C);
+        output.Write([0, 0, 0, 0]);
+        output.Write(BitConverter.GetBytes((ushort)width));
+        output.Write(BitConverter.GetBytes((ushort)height));
+        output.WriteByte((byte)(interlaced ? 0x40 : 0));
+        List<int> rows = [];
+        if (interlaced)
+        {
+            foreach (var (start, step) in new[] { (0, 8), (4, 8), (2, 4), (1, 2) })
+            {
+                for (var row = start; row < height; row += step)
+                {
+                    rows.Add(row);
+                }
+            }
+        }
+        else
+        {
+            rows.AddRange(Enumerable.Range(0, height));
+        }
+
+        var pixels = rows.SelectMany(row => indexes.Skip(row * width).Take(width)).ToArray();
+        var data = Lzw(pixels);
+        output.WriteByte(2);
+        for (var offset = 0; offset < data.Length; offset += 255)
+        {
+            var size = Math.Min(255, data.Length - offset);
+            output.WriteByte((byte)size);
+            output.Write(data, offset, size);
+        }
+
+        output.WriteByte(0);
+        output.WriteByte(0x3B);
+        return output.ToArray();
+    }
+
     /// <summary>Builds the head of a JPEG file: SOI, one application segment and a frame header.</summary>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
@@ -107,6 +207,81 @@ internal static class PrintTestImages
         }
 
         bytes.AddRange([0xFF, 0xD9]);
+        return [.. bytes];
+    }
+
+    private static void PackRows(MemoryStream output, int[] pass, int width, int height, int depth, Func<int, int, int[]> sample)
+    {
+        var (left, top, stepX, stepY) = (pass[0], pass[1], pass[2], pass[3]);
+        for (var y = top; y < height; y += stepY)
+        {
+            if (left >= width)
+            {
+                break;
+            }
+
+            var bits = new List<int>();
+            for (var x = left; x < width; x += stepX)
+            {
+                foreach (var value in sample(x, y))
+                {
+                    for (var bit = depth - 1; bit >= 0; bit--)
+                    {
+                        bits.Add((value >> bit) & 1);
+                    }
+                }
+            }
+
+            output.WriteByte(0);
+            for (var offset = 0; offset < bits.Count; offset += 8)
+            {
+                var packed = 0;
+                for (var bit = 0; bit < 8; bit++)
+                {
+                    packed = (packed << 1) | (offset + bit < bits.Count ? bits[offset + bit] : 0);
+                }
+
+                output.WriteByte((byte)packed);
+            }
+        }
+    }
+
+    private static byte[] Lzw(byte[] pixels)
+    {
+        // Two-bit pixels, three-bit codes: a clear code before every pair of pixels keeps the code width constant.
+        const int Clear = 4;
+        const int End = 5;
+        List<byte> bytes = [];
+        var buffer = 0;
+        var count = 0;
+        void Emit(int code)
+        {
+            buffer |= code << count;
+            count += 3;
+            while (count >= 8)
+            {
+                bytes.Add((byte)(buffer & 0xFF));
+                buffer >>= 8;
+                count -= 8;
+            }
+        }
+
+        for (var index = 0; index < pixels.Length; index++)
+        {
+            if (index % 2 == 0)
+            {
+                Emit(Clear);
+            }
+
+            Emit(pixels[index]);
+        }
+
+        Emit(End);
+        if (count > 0)
+        {
+            bytes.Add((byte)buffer);
+        }
+
         return [.. bytes];
     }
 
