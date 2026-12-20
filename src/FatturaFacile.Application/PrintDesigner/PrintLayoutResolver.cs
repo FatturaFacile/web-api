@@ -19,6 +19,7 @@ public static partial class PrintLayoutResolver
     private const double TopMarginMm = 15d;
     private const double BottomMarginMm = 10d;
     private const double RowHeightMm = 5.5d;
+    private const double CellGapMm = 2d;
     private const double DefaultFontPt = 10d;
     private const double LineSpacing = 1.2d;
     private const double PointsPerMm = 72d / 25.4d;
@@ -42,30 +43,44 @@ public static partial class PrintLayoutResolver
         var geometry = draft.Geometry;
         var limit = geometry.Height - BottomMarginMm - ReservedBottomMm(draft.Zones);
         var elements = VisibleElements(PrintLayoutWalker.Flatten(draft.Layout), data.Values);
-        var pageCount = Math.Max(1, elements.Where(IsTable).Select(element => TablePages(element, data.Lines.Count, limit)).DefaultIfEmpty(1).Max());
+        var pageCount = Math.Max(1, elements.Where(IsTable).Select(element => TablePages(element, data.Lines.Count, limit - Reserve(element))).DefaultIfEmpty(1).Max());
         var pages = Enumerable.Range(0, pageCount).Select(_ => new List<PrintPrimitive>()).ToList();
         var pageValues = Enumerable.Range(0, pageCount).Select(index => PageValues(data.Values, index + 1, pageCount)).ToList();
         foreach (var element in elements)
         {
             if (IsTable(element))
             {
-                DrawTable(element, data, limit, pages);
+                DrawTable(element, data, limit - Reserve(element), pageValues[0], pages);
             }
             else if (Repeats(element))
             {
                 for (var index = 0; index < pageCount; index++)
                 {
-                    Draw(element, pageValues[index], pages[index]);
+                    Draw(element, pageValues[index], data, pages[index]);
                 }
+            }
+            else if (OnLastPage(element))
+            {
+                Draw(element, pageValues[^1], data, pages[^1]);
             }
             else
             {
-                Draw(element, pageValues[0], pages[0]);
+                Draw(element, pageValues[0], data, pages[0]);
             }
         }
 
-        return new PrintRenderModel(geometry, data.Language, [.. pages.Cast<IReadOnlyList<PrintPrimitive>>()]);
+        return new PrintRenderModel(geometry, data.Language, [.. pages.Cast<IReadOnlyList<PrintPrimitive>>()])
+        {
+            Images = data.Images,
+            Attachments = data.Attachments,
+        };
     }
+
+    private static bool OnLastPage(PrintLayoutElement element) =>
+        string.Equals(PrintLayoutJson.GetText(element.Raw, "repeat"), "last", StringComparison.Ordinal);
+
+    private static double Reserve(PrintLayoutElement element) =>
+        PrintLayoutJson.Get(element.Raw, Table) is { } table && PrintLayoutJson.GetNumber(table, "reserve_bottom_mm") is > 0d and var reserve ? reserve : 0d;
 
     private static bool IsTable(PrintLayoutElement element) => string.Equals(element.Type, Table, StringComparison.Ordinal);
 
@@ -120,9 +135,9 @@ public static partial class PrintLayoutResolver
 
     private static int Capacity(double heightMm) => Math.Max(1, (int)Math.Floor((heightMm - RowHeightMm) / RowHeightMm));
 
-    private static void DrawTable(PrintLayoutElement element, PrintRenderData data, double limit, List<List<PrintPrimitive>> pages)
+    private static void DrawTable(PrintLayoutElement element, PrintRenderData data, double limit, IReadOnlyDictionary<string, string> values, List<List<PrintPrimitive>> pages)
     {
-        var columns = Columns(element);
+        var columns = Columns(element, values);
         var size = FontSize(element);
         var first = Capacity(limit - element.AbsoluteY);
         var next = Capacity(limit - TopMarginMm);
@@ -145,9 +160,10 @@ public static partial class PrintLayoutResolver
     private static void DrawTableHeader(List<(string Key, string Label, double Width)> columns, PrintLayoutElement element, double top, double size, List<PrintPrimitive> page)
     {
         var x = element.AbsoluteX;
-        foreach (var (_, label, width) in columns)
+        foreach (var (key, label, width) in columns)
         {
-            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, top, width, RowHeightMm, label, size, Bold: true));
+            var align = AlignOf(key);
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, top, CellWidth(width, align), RowHeightMm, label, size, Bold: true, align));
             x += width;
         }
 
@@ -159,13 +175,24 @@ public static partial class PrintLayoutResolver
         var x = left;
         foreach (var (key, _, width) in columns)
         {
-            var align = key.Contains("Quantity", StringComparison.Ordinal) || key.Contains("Price", StringComparison.Ordinal) || key.EndsWith("Total", StringComparison.Ordinal) ? "right" : "left";
-            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, y, width, RowHeightMm, Fit(line.GetValueOrDefault(key, string.Empty), size, width), size, Align: align));
+            var align = AlignOf(key);
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, y, CellWidth(width, align), RowHeightMm, Fit(line.GetValueOrDefault(key, string.Empty), size, width), size, Align: align));
             x += width;
         }
     }
 
-    private static List<(string Key, string Label, double Width)> Columns(PrintLayoutElement element)
+    private static string AlignOf(string key) => IsNumeric(key) ? "right" : "left";
+
+    private static bool IsNumeric(string key) =>
+        key.Contains("Quantity", StringComparison.Ordinal) || key.Contains("Price", StringComparison.Ordinal) || key.EndsWith("Total", StringComparison.Ordinal) || key.EndsWith("Rate", StringComparison.Ordinal);
+
+    /// <summary>A right-aligned cell keeps a gap to the next column.</summary>
+    /// <param name="width">The column width in mm.</param>
+    /// <param name="align">The alignment of the cell.</param>
+    /// <returns>The width of the cell text box.</returns>
+    private static double CellWidth(double width, string align) => string.Equals(align, "right", StringComparison.Ordinal) ? Math.Max(1d, width - CellGapMm) : width;
+
+    private static List<(string Key, string Label, double Width)> Columns(PrintLayoutElement element, IReadOnlyDictionary<string, string> values)
     {
         var definitions = PrintLayoutJson.Get(element.Raw, Table) is { } table && PrintLayoutJson.Get(table, "columns") is { } columns
             ? PrintLayoutJson.Items(columns).Where(column => column.ValueKind == System.Text.Json.JsonValueKind.Object).ToList()
@@ -181,14 +208,14 @@ public static partial class PrintLayoutResolver
             .. definitions.Select(column =>
             {
                 var key = PrintBindingText.Strip(PrintLayoutJson.GetText(column, "key"));
-                var label = PrintLayoutJson.GetString(column, "label") ?? key.Split('.')[^1];
-                var width = PrintLayoutJson.GetNumber(column, "width") is > 0d and var configured ? configured : fallback;
+                var label = PrintLayoutJson.GetString(column, "label") is { } configured ? PrintBindingText.Replace(configured, path => values.GetValueOrDefault(path, string.Empty)) : key.Split('.')[^1];
+                var width = PrintLayoutJson.GetNumber(column, "width") is > 0d and var declared ? declared : fallback;
                 return (key, label, width);
             }),
         ];
     }
 
-    private static void Draw(PrintLayoutElement element, IReadOnlyDictionary<string, string> values, List<PrintPrimitive> page)
+    private static void Draw(PrintLayoutElement element, IReadOnlyDictionary<string, string> values, PrintRenderData data, List<PrintPrimitive> page)
     {
         switch (element.Type)
         {
@@ -196,8 +223,18 @@ public static partial class PrintLayoutResolver
                 page.Add(new PrintPrimitive(PrintPrimitiveKind.Line, element.AbsoluteX, element.AbsoluteY, element.Width, 0d));
                 break;
             case "image":
+                DrawImage(element, data, page);
+                break;
             case "swiss_qr_bill":
-                page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
+                if (data.QrBill is { } bill)
+                {
+                    page.AddRange(PrintQrBillPainter.Paint(element, bill));
+                }
+                else
+                {
+                    page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
+                }
+
                 break;
             case "signature_box":
                 page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
@@ -212,6 +249,22 @@ public static partial class PrintLayoutResolver
             default:
                 DrawText(element, Text(element, values), page);
                 break;
+        }
+    }
+
+    private static void DrawImage(PrintLayoutElement element, PrintRenderData data, List<PrintPrimitive> page)
+    {
+        // An image bound to a picture of the letterhead is drawn when the company has uploaded it; an image without binding is a frame.
+        if (PrintLayoutJson.GetString(element.Raw, "binding") is not { Length: > 0 } binding)
+        {
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
+            return;
+        }
+
+        var path = PrintBindingText.Strip(binding);
+        if (data.Images.ContainsKey(path))
+        {
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Image, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height, path));
         }
     }
 

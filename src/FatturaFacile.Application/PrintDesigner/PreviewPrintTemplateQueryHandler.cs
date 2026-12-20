@@ -70,7 +70,7 @@ public sealed class PreviewPrintTemplateQueryHandler(
             await validation.AssertCompliantAsync(draft, cancellationToken).ConfigureAwait(false);
         }
 
-        var values = await data.ResolveAsync(draft.DocumentType, request.Input.DocumentId, request.Input.Language, cancellationToken).ConfigureAwait(false);
+        var values = await data.ResolveAsync(draft.DocumentType, request.Input.DocumentId, request.Input.Language, draft.LetterheadProfileId, cancellationToken).ConfigureAwait(false);
         var format = request.Input.Format ?? PrintOutputFormats.Pdf;
         var output = engine.Render(format, PrintLayoutResolver.Resolve(draft, values));
         var name = await texts.NameAsync(template, cancellationToken).ConfigureAwait(false);
@@ -84,7 +84,7 @@ public sealed class PreviewPrintTemplateQueryHandler(
             Encoding = binary ? "base64" : "text",
             Content = binary ? Convert.ToBase64String(output.Content.Span) : Encoding.UTF8.GetString(output.Content.Span),
             PageCount = output.PageCount,
-            XmlEmbedded = false,
+            XmlEmbedded = output.XmlEmbedded,
             Formats = PrintOutputFormats.All,
         };
     }
