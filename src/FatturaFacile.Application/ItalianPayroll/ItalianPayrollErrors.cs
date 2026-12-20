@@ -36,6 +36,25 @@ public static class ItalianPayrollErrors
     public static RequestValidationException AccountNotConfigured(string role) =>
         RequestValidationException.ForField("gl_accounts", $"Configure the {role} ledger account before importing the accounting figures.");
 
+    /// <summary>The period is not in a state that allows the action.</summary>
+    /// <param name="status">The current state of the period.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PeriodStatusInvalid(string status) =>
+        new(
+            "italian_payroll_period_status_invalid",
+            "The payroll period is not in a state that allows this action.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The accounting figures of the period were not imported yet, so there is nothing to summarize.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AccountingNotImported() =>
+        new("italian_payroll_accounting_not_found", "The accounting figures of the period were not imported.", parameters: null);
+
+    /// <summary>The period cannot be paid before its accounting figures are imported.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException AccountingRequired() =>
+        RequestValidationException.ForField("period", "Import the accounting figures of the period before marking it as paid.");
+
     /// <summary>The figures of the consultant do not balance.</summary>
     /// <returns>The exception to throw.</returns>
     public static RequestValidationException Unbalanced() =>

@@ -3,30 +3,40 @@
     "problems.italian_payroll_period_not_found": "Payroll period not found.",
     "problems.italian_payroll_distribution_not_found": "Payslip not found.",
     "problems.italian_payroll_document_not_found": "The document is not available.",
-    "problems.italian_payroll_accounting_already_imported": "The accounting figures of the period were already imported."
+    "problems.italian_payroll_accounting_already_imported": "The accounting figures of the period were already imported.",
+    "problems.italian_payroll_period_status_invalid": "The payroll period is not in a state that allows this action.",
+    "problems.italian_payroll_accounting_not_found": "The accounting figures of the period were not imported."
   },
   "de-CH": {
     "problems.italian_payroll_period_not_found": "Lohnperiode nicht gefunden.",
     "problems.italian_payroll_distribution_not_found": "Lohnabrechnung nicht gefunden.",
     "problems.italian_payroll_document_not_found": "Das Dokument ist nicht verfügbar.",
-    "problems.italian_payroll_accounting_already_imported": "Die Buchhaltungsdaten der Periode wurden bereits importiert."
+    "problems.italian_payroll_accounting_already_imported": "Die Buchhaltungsdaten der Periode wurden bereits importiert.",
+    "problems.italian_payroll_period_status_invalid": "Die Lohnperiode befindet sich nicht in einem Zustand, der diese Aktion erlaubt.",
+    "problems.italian_payroll_accounting_not_found": "Die Buchhaltungsdaten der Periode wurden nicht importiert."
   },
   "fr-CH": {
     "problems.italian_payroll_period_not_found": "Période de paie introuvable.",
     "problems.italian_payroll_distribution_not_found": "Bulletin de salaire introuvable.",
     "problems.italian_payroll_document_not_found": "Le document n'est pas disponible.",
-    "problems.italian_payroll_accounting_already_imported": "Les données comptables de la période ont déjà été importées."
+    "problems.italian_payroll_accounting_already_imported": "Les données comptables de la période ont déjà été importées.",
+    "problems.italian_payroll_period_status_invalid": "La période de paie n'est pas dans un état qui permet cette action.",
+    "problems.italian_payroll_accounting_not_found": "Les données comptables de la période n'ont pas été importées."
   },
   "it-CH": {
     "problems.italian_payroll_period_not_found": "Periodo paga non trovato.",
     "problems.italian_payroll_distribution_not_found": "Busta paga non trovata.",
     "problems.italian_payroll_document_not_found": "Il documento non è disponibile.",
-    "problems.italian_payroll_accounting_already_imported": "I dati contabili del periodo sono già stati importati."
+    "problems.italian_payroll_accounting_already_imported": "I dati contabili del periodo sono già stati importati.",
+    "problems.italian_payroll_period_status_invalid": "Il periodo paga non è in uno stato che consente questa azione.",
+    "problems.italian_payroll_accounting_not_found": "I dati contabili del periodo non sono stati importati."
   },
   "it-IT": {
     "problems.italian_payroll_period_not_found": "Periodo di paga non trovato.",
     "problems.italian_payroll_distribution_not_found": "Cedolino non trovato.",
     "problems.italian_payroll_document_not_found": "Il documento non è disponibile.",
-    "problems.italian_payroll_accounting_already_imported": "Il prospetto contabile del periodo è già stato registrato."
+    "problems.italian_payroll_accounting_already_imported": "Il prospetto contabile del periodo è già stato registrato.",
+    "problems.italian_payroll_period_status_invalid": "Il periodo di paga non è in uno stato che consente questa azione.",
+    "problems.italian_payroll_accounting_not_found": "Il prospetto contabile del periodo non è stato registrato."
   }
 }

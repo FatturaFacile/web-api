@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.ItalianPayroll;
 using FluentValidation;
 
@@ -116,6 +117,89 @@ public static class ItalianPayrollPayload
             UserAgent = string.IsNullOrEmpty(userAgent) ? null : userAgent,
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ValidateItalianPayrollAttendanceCommand"/>.</summary>
+    /// <param name="id">The period.</param>
+    /// <param name="body">The request body (an empty body is accepted).</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<ValidateItalianPayrollAttendanceCommand> ValidateAttendanceAsync(Guid id, JsonElement body, IValidator<ValidateItalianPayrollAttendanceCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ValidateItalianPayrollAttendanceCommand
+        {
+            PeriodId = id,
+            FringeBenefits = reader.ReadArray(body, "fringe_benefits").Value?.Select((item, index) => new FringeBenefitInput(
+                reader.ReadGuid(item, "employee_id", Key("fringe_benefits", index, "employee_id")).Value,
+                reader.ReadDecimal(item, "amount", Key("fringe_benefits", index, "amount")).Value)).ToList(),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ExportItalianPayrollAttendanceCommand"/>.</summary>
+    /// <param name="id">The period.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<ExportItalianPayrollAttendanceCommand> ExportAttendanceAsync(Guid id, JsonElement body, IValidator<ExportItalianPayrollAttendanceCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExportItalianPayrollAttendanceCommand
+        {
+            PeriodId = id,
+            ConsultantFormat = reader.ReadString(body, "consultant_format").Value,
+            CompanyCode = reader.ReadString(body, "company_code").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="GenerateItalianPayrollSepaCommand"/>.</summary>
+    /// <param name="id">The period.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<GenerateItalianPayrollSepaCommand> SepaAsync(Guid id, JsonElement body, IValidator<GenerateItalianPayrollSepaCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateItalianPayrollSepaCommand
+        {
+            PeriodId = id,
+            DebtorName = reader.ReadString(body, "debtor_name").Value,
+            DebtorIban = reader.ReadString(body, "debtor_iban").Value,
+            DebtorBic = reader.ReadString(body, "debtor_bic").Value,
+            ExecutionDate = reader.ReadDateOnly(body, "execution_date").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the form of <see cref="ImportCedoliniCommand"/>; the command validator checks the file.</summary>
+    /// <param name="id">The period.</param>
+    /// <param name="upload">The uploaded PDF bundle.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static async Task<ImportCedoliniCommand> CedoliniAsync(Guid id, IFormFile? upload, CancellationToken cancellationToken) =>
+        new() { PeriodId = id, BundlePdf = await ReadBundleAsync(upload, cancellationToken).ConfigureAwait(false) };
+
+    private static async Task<EmployeeDocumentUpload?> ReadBundleAsync(IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (file is null)
+        {
+            return null;
+        }
+
+        // Only one byte more than the limit is read, so an oversized upload fails the size rule without being held whole.
+        var buffer = new byte[(int)Math.Min(file.Length, (ImportCedoliniCommandValidator.MaxKilobytes * 1024L) + 1L)];
+        var stream = file.OpenReadStream();
+        await using (stream.ConfigureAwait(false))
+        {
+            await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+        }
+
+        return new EmployeeDocumentUpload(file.FileName, buffer);
     }
 
     private static string Key(string list, int index, string field) => string.Create(CultureInfo.InvariantCulture, $"{list}.{index}.{field}");
