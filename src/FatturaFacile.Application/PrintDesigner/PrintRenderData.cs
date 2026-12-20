@@ -11,4 +11,14 @@ namespace FatturaFacile.Application.PrintDesigner;
 public sealed record PrintRenderData(
     IReadOnlyDictionary<string, string> Values,
     IReadOnlyList<IReadOnlyDictionary<string, string>> Lines,
-    string Language);
+    string Language)
+{
+    /// <summary>Gets the pictures of the letterhead by data path (Brand.Logo).</summary>
+    public IReadOnlyDictionary<string, PrintImage> Images { get; init; } = new Dictionary<string, PrintImage>(StringComparer.Ordinal);
+
+    /// <summary>Gets the Swiss QR-bill of the document, when it has one.</summary>
+    public PrintQrBillData? QrBill { get; init; }
+
+    /// <summary>Gets the files embedded in a PDF (the FatturaPA XML).</summary>
+    public IReadOnlyList<PrintAttachment> Attachments { get; init; } = [];
+}

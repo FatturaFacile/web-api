@@ -36,6 +36,7 @@ public static class PrintBindingCatalog
         "Invoice", "Quote", "DeliveryNote", "DunningLetter", "Payslip", "Date", "DueDate", "Number", "Customer", "VatNumber", "TaxCode", "SdiCode", "Pec", "Net", "Tax",
         "Total", "AmountDue", "PaymentTerms", "PaymentMethod", "Notes", "Recipient", "TransportReason", "GoodsAppearance", "PackagesCount", "GrossWeight", "NetWeight",
         "StartDateTime", "Port", "Carrier", "Employee", "Period", "GrossPay", "Deductions", "NetPay", "Quantity", "Sku", "ShipTo", "Tracking", "Iban", "DunningText",
+        "Position", "Description", "Unit", "UnitPrice", "VatRate", "Taxable", "Driver",
     ];
 
     /// <summary>Gets the standard fields.</summary>

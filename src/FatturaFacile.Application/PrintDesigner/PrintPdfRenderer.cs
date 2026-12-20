@@ -3,6 +3,8 @@
 // </copyright>
 
 using System.Globalization;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 using FatturaFacile.Application.Inventory.Barcodes;
 using FatturaFacile.Domain.PrintDesigner;
@@ -10,8 +12,9 @@ using FatturaFacile.Domain.PrintDesigner;
 namespace FatturaFacile.Application.PrintDesigner;
 
 /// <summary>
-/// Writes a resolved template as a dependency-free PDF 1.4 document: one page per sheet of the template, Helvetica text, rules, frames and barcodes
-/// drawn as filled rectangles. Characters outside Latin-1 become question marks.
+/// Writes a resolved template as a dependency-free PDF 1.4 document: one page per sheet of the template, Helvetica text, rules, frames, barcodes drawn
+/// as filled rectangles, the PNG and JPEG pictures of the letterhead and the embedded files (the FatturaPA XML). The euro sign is written in WinAnsi;
+/// the other characters outside Latin-1 become question marks.
 /// </summary>
 /// <param name="barcodes">The barcode encoder.</param>
 public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRenderer
@@ -23,6 +26,7 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
     private const double DefaultBarcodeWidthMm = 50d;
     private const double DefaultQrSizeMm = 30d;
     private const char LatinLimit = (char)255;
+    private const string EuroEscape = "\\200";
 
     /// <inheritdoc/>
     public string Format => PrintOutputFormats.Pdf;
@@ -33,47 +37,25 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
         ArgumentNullException.ThrowIfNull(model);
         var width = Pt(model.Geometry.Width);
         var height = Pt(model.Geometry.Height);
-        var objects = new List<string>
-        {
-            "<< /Type /Catalog /Pages 2 0 R >>",
-            string.Empty,
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
-        };
+        var pdf = new PrintPdfDocument();
+        var catalog = pdf.Reserve();
+        var pages = pdf.Reserve();
+        var regular = pdf.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+        var bold = pdf.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+        var pictures = WritePictures(pdf, model.Images);
+        var resources = Resources(regular, bold, pictures);
         var kids = new List<string>();
         foreach (var page in model.Pages)
         {
-            var content = DrawPage(page, model.Geometry.Height);
-            var pageNumber = objects.Count + 1;
-            kids.Add(pageNumber.ToString(CultureInfo.InvariantCulture) + " 0 R");
-            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width} {height}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {pageNumber + 1} 0 R >>"));
-            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Length {content.Length} >>\nstream\n{content}\nendstream"));
+            var content = pdf.AddStream(string.Empty, Encoding.Latin1.GetBytes(DrawPage(page, model.Geometry.Height, pictures)));
+            var number = pdf.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent {pages} 0 R /MediaBox [0 0 {width} {height}] /Resources {resources} /Contents {content} 0 R >>"));
+            kids.Add(number.ToString(CultureInfo.InvariantCulture) + " 0 R");
         }
 
-        objects[1] = string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{string.Join(' ', kids)}] /Count {kids.Count} >>");
-        return new PrintRenderedOutput(Serialize(objects), model.Pages.Count);
-    }
-
-    private static byte[] Serialize(List<string> objects)
-    {
-        // Every character is Latin-1, so the length of the text is its length in bytes.
-        var pdf = new StringBuilder("%PDF-1.4\n");
-        var offsets = new List<int>(objects.Count);
-        for (var index = 0; index < objects.Count; index++)
-        {
-            offsets.Add(pdf.Length);
-            _ = pdf.Append(CultureInfo.InvariantCulture, $"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
-        }
-
-        var xref = pdf.Length;
-        _ = pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
-        foreach (var offset in offsets)
-        {
-            _ = pdf.Append(CultureInfo.InvariantCulture, $"{offset:0000000000} 00000 n \n");
-        }
-
-        _ = pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
-        return Encoding.Latin1.GetBytes(pdf.ToString());
+        pdf.Set(pages, string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{string.Join(' ', kids)}] /Count {kids.Count} >>"));
+        var (entries, hasXml) = WriteAttachments(pdf, model.Attachments);
+        pdf.Set(catalog, string.Create(CultureInfo.InvariantCulture, $"<< /Type /Catalog /Pages {pages} 0 R{entries} >>"));
+        return new PrintRenderedOutput(pdf.Build(catalog), model.Pages.Count) { XmlEmbedded = hasXml };
     }
 
     private static string Pt(double millimetres) => (millimetres * PointsPerMm).ToString("0.###", CultureInfo.InvariantCulture);
@@ -107,6 +89,7 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
             _ = character switch
             {
                 '\\' or '(' or ')' => content.Append('\\').Append(character),
+                '\u20AC' => content.Append(EuroEscape),
                 < ' ' or > LatinLimit => content.Append('?'),
                 _ => content.Append(character),
             };
@@ -115,13 +98,24 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
         _ = content.Append(") Tj ET\n");
     }
 
-    private static void DrawShape(StringBuilder content, PrintPrimitive primitive, double pageHeight) =>
-        _ = primitive.Kind == PrintPrimitiveKind.Line
-            ? content.Append(CultureInfo.InvariantCulture, $"0.5 w {Pt(primitive.X)} {Pt(pageHeight - primitive.Y)} m {Pt(primitive.X + primitive.Width)} {Pt(pageHeight - primitive.Y)} l S\n")
-            : content.Append(CultureInfo.InvariantCulture, $"0.5 w {Pt(primitive.X)} {Pt(pageHeight - primitive.Y - primitive.Height)} {Pt(primitive.Width)} {Pt(primitive.Height)} re S\n");
+    private static void DrawShape(StringBuilder content, PrintPrimitive primitive, double pageHeight)
+    {
+        var bottom = pageHeight - primitive.Y - primitive.Height;
+        _ = primitive.Kind switch
+        {
+            PrintPrimitiveKind.Line => content.Append(CultureInfo.InvariantCulture, $"0.5 w {Pt(primitive.X)} {Pt(pageHeight - primitive.Y)} m {Pt(primitive.X + primitive.Width)} {Pt(pageHeight - primitive.Y)} l S\n"),
+            PrintPrimitiveKind.FilledBox => content.Append(Rectangle(primitive.X, bottom, primitive.Width, primitive.Height)),
+            PrintPrimitiveKind.WhiteBox => content.Append("1 g\n").Append(Rectangle(primitive.X, bottom, primitive.Width, primitive.Height)).Append("0 g\n"),
+            PrintPrimitiveKind.Box => content.Append(CultureInfo.InvariantCulture, $"0.5 w {Pt(primitive.X)} {Pt(bottom)} {Pt(primitive.Width)} {Pt(primitive.Height)} re S\n"),
+            PrintPrimitiveKind.Text or PrintPrimitiveKind.Barcode or PrintPrimitiveKind.Image => content,
+            _ => content,
+        };
+    }
 
-    private static void Fill(StringBuilder content, double x, double y, double width, double height) =>
-        _ = content.Append(CultureInfo.InvariantCulture, $"{Pt(x)} {Pt(y)} {Pt(width)} {Pt(height)} re f\n");
+    private static string Rectangle(double x, double y, double width, double height) =>
+        $"{Pt(x)} {Pt(y)} {Pt(width)} {Pt(height)} re f\n";
+
+    private static void Fill(StringBuilder content, double x, double y, double width, double height) => _ = content.Append(Rectangle(x, y, width, height));
 
     private static void DrawBars(StringBuilder content, PrintPrimitive primitive, IReadOnlyList<bool> modules, double pageHeight)
     {
@@ -147,26 +141,102 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
         }
     }
 
-    private string DrawPage(IReadOnlyList<PrintPrimitive> primitives, double pageHeight)
+    private static void DrawPicture(StringBuilder content, PrintPrimitive primitive, double pageHeight, IReadOnlyDictionary<string, PdfPicture> pictures)
     {
-        var content = new StringBuilder();
-        foreach (var primitive in primitives)
+        if (!pictures.TryGetValue(primitive.Text, out var picture) || primitive.Width <= 0d || primitive.Height <= 0d)
         {
-            if (primitive.Kind == PrintPrimitiveKind.Text)
-            {
-                DrawText(content, primitive, pageHeight);
-            }
-            else if (primitive.Kind == PrintPrimitiveKind.Barcode)
-            {
-                DrawBarcode(content, primitive, pageHeight);
-            }
-            else
-            {
-                DrawShape(content, primitive, pageHeight);
-            }
+            return;
         }
 
-        return content.ToString();
+        // The picture keeps its proportions inside the box of the element, anchored at the top left corner.
+        var scale = Math.Min(primitive.Width / picture.Width, primitive.Height / picture.Height);
+        var drawnWidth = picture.Width * scale;
+        var drawnHeight = picture.Height * scale;
+        _ = content.Append(CultureInfo.InvariantCulture, $"q {Pt(drawnWidth)} 0 0 {Pt(drawnHeight)} {Pt(primitive.X)} {Pt(pageHeight - primitive.Y - drawnHeight)} cm /{picture.Name} Do Q\n");
+    }
+
+    private static Dictionary<string, PdfPicture> WritePictures(PrintPdfDocument pdf, IReadOnlyDictionary<string, PrintImage> images)
+    {
+        var pictures = new Dictionary<string, PdfPicture>(StringComparer.Ordinal);
+        foreach (var (key, image) in images.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+        {
+            if (PrintImageDecoder.Decode(image.Content.Span) is not { } decoded)
+            {
+                continue;
+            }
+
+            var name = "Im" + (pictures.Count + 1).ToString(CultureInfo.InvariantCulture);
+            pictures[key] = new PdfPicture(name, WritePicture(pdf, decoded), decoded.Width, decoded.Height);
+        }
+
+        return pictures;
+    }
+
+    private static int WritePicture(PrintPdfDocument pdf, PrintDecodedImage image)
+    {
+        var space = image.Components == 1 ? "/DeviceGray" : "/DeviceRGB";
+        var size = string.Create(CultureInfo.InvariantCulture, $"/Type /XObject /Subtype /Image /Width {image.Width} /Height {image.Height}");
+        var entries = $"{size} /ColorSpace {space} /BitsPerComponent 8";
+        if (image.IsJpeg)
+        {
+            return pdf.AddStream(entries + " /Filter /DCTDecode", image.Data.Span);
+        }
+
+        if (!image.Alpha.IsEmpty)
+        {
+            var mask = pdf.AddStream($"{size} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode", Deflate(image.Alpha.Span));
+            entries += string.Create(CultureInfo.InvariantCulture, $" /SMask {mask} 0 R");
+        }
+
+        return pdf.AddStream(entries + " /Filter /FlateDecode", Deflate(image.Data.Span));
+    }
+
+    private static byte[] Deflate(ReadOnlySpan<byte> data)
+    {
+        using var output = new MemoryStream();
+        using (var zlib = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            zlib.Write(data);
+        }
+
+        return output.ToArray();
+    }
+
+    private static string Resources(int regular, int bold, IReadOnlyDictionary<string, PdfPicture> pictures)
+    {
+        var xObjects = pictures.Count == 0
+            ? string.Empty
+            : " /XObject << " + string.Join(' ', pictures.Values.Select(picture => string.Create(CultureInfo.InvariantCulture, $"/{picture.Name} {picture.ObjectId} 0 R"))) + " >>";
+        return string.Create(CultureInfo.InvariantCulture, $"<< /Font << /F1 {regular} 0 R /F2 {bold} 0 R >>{xObjects} >>");
+    }
+
+    private static (string Entries, bool HasXml) WriteAttachments(PrintPdfDocument pdf, IReadOnlyList<PrintAttachment> attachments)
+    {
+        if (attachments.Count == 0)
+        {
+            return (string.Empty, false);
+        }
+
+        var names = new List<string>();
+        var specs = new List<string>();
+        foreach (var attachment in attachments.OrderBy(file => file.FileName, StringComparer.Ordinal))
+        {
+            var name = SafeName(attachment.FileName);
+            var subtype = attachment.MimeType.Replace("/", "#2F", StringComparison.Ordinal);
+            var stream = pdf.AddStream(string.Create(CultureInfo.InvariantCulture, $"/Type /EmbeddedFile /Subtype /{subtype} /Params << /Size {attachment.Content.Length} >>"), attachment.Content.Span);
+            var spec = pdf.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Filespec /F ({name}) /UF ({name}) /AFRelationship /Alternative /EF << /F {stream} 0 R /UF {stream} 0 R >> >>"));
+            names.Add(string.Create(CultureInfo.InvariantCulture, $"({name}) {spec} 0 R"));
+            specs.Add(string.Create(CultureInfo.InvariantCulture, $"{spec} 0 R"));
+        }
+
+        var entries = $" /Names << /EmbeddedFiles << /Names [{string.Join(' ', names)}] >> >> /AF [{string.Join(' ', specs)}]";
+        return (entries, attachments.Any(file => file.MimeType.EndsWith("xml", StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static string SafeName(string fileName)
+    {
+        var safe = new string([.. fileName.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')]);
+        return safe.Length == 0 ? "attachment" : safe;
     }
 
     private void DrawBarcode(StringBuilder content, PrintPrimitive primitive, double pageHeight)
@@ -206,4 +276,33 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
 
         DrawBars(content, primitive, symbol.Linear!, pageHeight);
     }
+
+    private string DrawPage(IReadOnlyList<PrintPrimitive> primitives, double pageHeight, IReadOnlyDictionary<string, PdfPicture> pictures)
+    {
+        var content = new StringBuilder();
+        foreach (var primitive in primitives)
+        {
+            if (primitive.Kind == PrintPrimitiveKind.Text)
+            {
+                DrawText(content, primitive, pageHeight);
+            }
+            else if (primitive.Kind == PrintPrimitiveKind.Barcode)
+            {
+                DrawBarcode(content, primitive, pageHeight);
+            }
+            else if (primitive.Kind == PrintPrimitiveKind.Image)
+            {
+                DrawPicture(content, primitive, pageHeight, pictures);
+            }
+            else
+            {
+                DrawShape(content, primitive, pageHeight);
+            }
+        }
+
+        return content.ToString();
+    }
+
+    [StructLayout(LayoutKind.Auto)]
+    private readonly record struct PdfPicture(string Name, int ObjectId, int Width, int Height);
 }

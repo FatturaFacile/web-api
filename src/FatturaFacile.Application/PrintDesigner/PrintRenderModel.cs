@@ -10,4 +10,11 @@ namespace FatturaFacile.Application.PrintDesigner;
 /// <param name="Geometry">The sheet.</param>
 /// <param name="Language">The language of the document.</param>
 /// <param name="Pages">The primitives of every page.</param>
-public sealed record PrintRenderModel(PrintPageGeometry Geometry, string Language, IReadOnlyList<IReadOnlyList<PrintPrimitive>> Pages);
+public sealed record PrintRenderModel(PrintPageGeometry Geometry, string Language, IReadOnlyList<IReadOnlyList<PrintPrimitive>> Pages)
+{
+    /// <summary>Gets the pictures the pages refer to, by data path.</summary>
+    public IReadOnlyDictionary<string, PrintImage> Images { get; init; } = new Dictionary<string, PrintImage>(StringComparer.Ordinal);
+
+    /// <summary>Gets the files embedded in a PDF.</summary>
+    public IReadOnlyList<PrintAttachment> Attachments { get; init; } = [];
+}

@@ -175,7 +175,7 @@ public sealed class PrintRenderingTests
         Assert.Equal(2, output.PageCount);
         Assert.StartsWith("%PDF-1.4", text, StringComparison.Ordinal);
         Assert.Contains("/Count 2", text, StringComparison.Ordinal);
-        Assert.Contains("(Hello \\(world\\) ? \\\\)", text, StringComparison.Ordinal);
+        Assert.Contains("(Hello \\(world\\) \\200 \\\\)", text, StringComparison.Ordinal);
         Assert.Contains(" re S", text, StringComparison.Ordinal);
         Assert.Contains(" l S", text, StringComparison.Ordinal);
         Assert.Contains(" re f", text, StringComparison.Ordinal);
@@ -267,7 +267,9 @@ public sealed class PrintRenderingTests
         var translator = new Mock<ITranslator>();
         _ = translator.Setup(t => t.TranslateAsync(It.Is<string>(k => k == "printDesigner.caption.Total"), It.IsAny<LocaleCode?>(), It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>())).ReturnsAsync("Totale");
         _ = translator.Setup(t => t.TranslateAsync(It.Is<string>(k => k != "printDesigner.caption.Total"), It.IsAny<LocaleCode?>(), It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>())).ReturnsAsync((string?)null);
-        var resolver = new PrintDataResolver([source.Object], translator.Object);
+        var company = new Mock<IPrintCompanyReader>();
+        _ = company.Setup(c => c.ReadAsync(It.IsAny<Guid?>(), It.IsAny<CancellationToken>())).ReturnsAsync(new PrintCompanyData(new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, PrintImage>(StringComparer.Ordinal)));
+        var resolver = new PrintDataResolver([source.Object], translator.Object, company.Object);
 
         var sample = await resolver.ResolveAsync("invoice", null, null, CancellationToken.None);
         var real = await resolver.ResolveAsync("invoice", id, null, CancellationToken.None);

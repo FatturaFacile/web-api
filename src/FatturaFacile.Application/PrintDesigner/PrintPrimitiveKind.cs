@@ -18,4 +18,13 @@ public enum PrintPrimitiveKind
 
     /// <summary>A barcode or a QR code.</summary>
     Barcode = 3,
+
+    /// <summary>A picture of the letterhead; the text is the data path of the picture (Brand.Logo).</summary>
+    Image = 4,
+
+    /// <summary>A rectangle filled in black.</summary>
+    FilledBox = 5,
+
+    /// <summary>A rectangle filled in white, painted over what is under it.</summary>
+    WhiteBox = 6,
 }

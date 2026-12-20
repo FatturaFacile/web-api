@@ -80,6 +80,31 @@ public static class SwissQrBillSvgRenderer
         return amount.ToString("#,##0.00", format);
     }
 
+    /// <summary>
+    /// Gets the lines of a structured address as printed in the payment part: the name, the street and the town (with the country when it is not CH).
+    /// </summary>
+    /// <param name="address">The address.</param>
+    /// <returns>The lines.</returns>
+    public static IReadOnlyList<string> AddressLines(SwissQrBillAddress address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        List<string> lines = [address.Name];
+        var street = string.IsNullOrWhiteSpace(address.HouseNumber)
+            ? (address.Street ?? string.Empty).Trim()
+            : $"{address.Street} {address.HouseNumber}".Trim();
+
+        if (!string.IsNullOrWhiteSpace(street))
+        {
+            lines.Add(street);
+        }
+
+        var town = string.Equals(address.Country, "CH", StringComparison.OrdinalIgnoreCase)
+            ? $"{address.PostalCode} {address.Town}"
+            : $"{address.Country}-{address.PostalCode} {address.Town}";
+        lines.Add(town);
+        return lines;
+    }
+
     private static void RenderReceipt(StringBuilder svg, SwissQrBillRequest request)
     {
         Text(svg, 5m, 10m, 11m, bold: true, "Ricevuta");
@@ -203,25 +228,6 @@ public static class SwissQrBillSvgRenderer
             FormatIban(request.Account),
             ..AddressLines(request.Creditor),
         ];
-    }
-
-    private static List<string> AddressLines(SwissQrBillAddress address)
-    {
-        List<string> lines = [address.Name];
-        var street = string.IsNullOrWhiteSpace(address.HouseNumber)
-            ? (address.Street ?? string.Empty).Trim()
-            : $"{address.Street} {address.HouseNumber}".Trim();
-
-        if (!string.IsNullOrWhiteSpace(street))
-        {
-            lines.Add(street);
-        }
-
-        var town = string.Equals(address.Country, "CH", StringComparison.OrdinalIgnoreCase)
-            ? $"{address.PostalCode} {address.Town}"
-            : $"{address.Country}-{address.PostalCode} {address.Town}";
-        lines.Add(town);
-        return lines;
     }
 
     private static decimal Section(

@@ -50,7 +50,9 @@ public sealed class PrintZplRenderer : IPrintFormatRenderer
             PrintPrimitiveKind.Text => primitive.Text.Length == 0 ? string.Empty : Text(origin, primitive),
             PrintPrimitiveKind.Line => string.Create(CultureInfo.InvariantCulture, $"{origin}^GB{Math.Max(1, Dots(primitive.Width))},1,1^FS\n"),
             PrintPrimitiveKind.Box => string.Create(CultureInfo.InvariantCulture, $"{origin}^GB{Math.Max(1, Dots(primitive.Width))},{Math.Max(1, Dots(primitive.Height))},2^FS\n"),
+            PrintPrimitiveKind.FilledBox => string.Create(CultureInfo.InvariantCulture, $"{origin}^GB{Math.Max(1, Dots(primitive.Width))},{Math.Max(1, Dots(primitive.Height))},{Math.Max(1, Math.Min(Dots(primitive.Width), Dots(primitive.Height)))}^FS\n"),
             PrintPrimitiveKind.Barcode => Barcode(origin, primitive),
+            PrintPrimitiveKind.Image or PrintPrimitiveKind.WhiteBox => string.Empty,
             _ => string.Empty,
         };
     }
