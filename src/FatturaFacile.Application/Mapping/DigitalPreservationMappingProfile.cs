@@ -6,6 +6,7 @@ using AutoMapper;
 using FatturaFacile.Application.DigitalPreservation;
 using FatturaFacile.Application.DocumentTrust;
 using FatturaFacile.Domain.DigitalPreservation;
+using FatturaFacile.Domain.DocumentTrust;
 
 namespace FatturaFacile.Application.Mapping;
 
@@ -23,6 +24,12 @@ public sealed class DigitalPreservationMappingProfile : Profile
             .ForMember(d => d.RetentionUntil, o => o.Ignore())
             .ForMember(d => d.HasTimestamp, o => o.Ignore())
             .ForMember(d => d.Items, o => o.Ignore());
+        _ = CreateMap<PreservationProcedureDossier, ProcedureDossierDto>();
+        _ = CreateMap<PreservationItem, PreservationBatchItemDto>()
+            .ForMember(d => d.Size, o => o.MapFrom(s => s.SizeBytes))
+            .ForMember(d => d.BatchId, o => o.Ignore())
+            .ForMember(d => d.BatchNumber, o => o.Ignore())
+            .ForMember(d => d.BatchStatus, o => o.Ignore());
         _ = CreateMap<PreservationPeriodicCheck, PreservationPeriodicCheckDto>()
             .ForMember(d => d.Details, o => o.MapFrom(s => PreservationJson.ReadObject(s.DetailsJson)));
     }

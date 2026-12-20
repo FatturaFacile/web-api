@@ -13,4 +13,10 @@ public interface IPreservationConservator
     /// <returns>The receipt of the conservator.</returns>
     /// <exception cref="PreservationConservatorException">The conservator could not be reached or refused the batch.</exception>
     public Task<ConservatorReceipt> DeliverAsync(ConservatorSubmission submission, CancellationToken cancellationToken);
+
+    /// <summary>Checks that the conservator can be reached and accepts the credentials of the company.</summary>
+    /// <param name="provider">The conservator, one of the preservation providers.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when the conservator answers; <see langword="false"/> when it cannot be reached, refuses the credentials or is not supported.</returns>
+    public Task<bool> TestConnectionAsync(string provider, CancellationToken cancellationToken);
 }

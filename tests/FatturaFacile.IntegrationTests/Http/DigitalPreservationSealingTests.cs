@@ -193,5 +193,7 @@ public sealed class DigitalPreservationSealingTests(ApiFactory factory) : IClass
     {
         public Task<ConservatorReceipt> DeliverAsync(ConservatorSubmission submission, CancellationToken cancellationToken) =>
             throw new PreservationConservatorException("The conservator is down.");
+
+        public Task<bool> TestConnectionAsync(string provider, CancellationToken cancellationToken) => Task.FromResult(false);
     }
 }
