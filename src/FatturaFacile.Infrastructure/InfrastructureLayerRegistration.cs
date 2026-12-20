@@ -97,6 +97,7 @@ using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.LiquidityPlanning;
 using FatturaFacile.Infrastructure.Mobile;
 using FatturaFacile.Infrastructure.Operations;
+using FatturaFacile.Infrastructure.PagoPa;
 using FatturaFacile.Infrastructure.Payables;
 using FatturaFacile.Infrastructure.Persistence;
 using FatturaFacile.Infrastructure.Persistence.Interceptors;
@@ -232,6 +233,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddArubaInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
+        _ = services.AddPagoPaInfrastructure(configuration);
         _ = services.AddDocumentTrustInfrastructure();
         _ = services.AddDigitalPreservationInfrastructure();
 

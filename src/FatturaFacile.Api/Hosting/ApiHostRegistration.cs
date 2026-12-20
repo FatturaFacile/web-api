@@ -24,6 +24,7 @@ using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
+using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Realtime;
 using FatturaFacile.Application.SwissEbill.Common;
@@ -71,6 +72,7 @@ public static class ApiHostRegistration
         _ = services.Configure<FiscalEngineOptions>(configuration.GetSection(FiscalEngineOptions.SectionName));
         var production = builder.Environment.IsProduction();
         _ = services.PostConfigure<SwissEbillOptions>(options => options.AllowSandboxSimulator ??= !production);
+        _ = services.PostConfigure<PagoPaOptions>(options => options.AllowSandbox ??= !production);
         _ = services.AddHttpContextAccessor();
         _ = services.AddScoped<HttpCurrentUserService>();
         _ = services.Replace(ServiceDescriptor.Scoped<ICurrentUserService>(provider => provider.GetRequiredService<HttpCurrentUserService>()));
