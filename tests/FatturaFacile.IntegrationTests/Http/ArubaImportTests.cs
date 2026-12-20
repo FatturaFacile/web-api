@@ -6,7 +6,10 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using FatturaFacile.Domain.ArubaEInvoicing;
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -119,4 +122,40 @@ public sealed class ArubaImportTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, readOnly.StatusCode);
     }
+
+    /// <summary>An invoice that cannot be booked leaves no supplier and no supplier invoice behind, and imports once the books allow it.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task Import_LeavesNothingBehindWhenTheInvoiceCannotBeBooked()
+    {
+        var world = await factory.SeedPurchasesWorldAsync("ArubaImportAtomic");
+        var invoice = await factory.AddTransmissionAsync(world.Tenant, configure: t => t.Filename = "IT09876543210_00002.xml");
+        var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "ARUBA-ATOMIC" });
+        factory.Gateway().Publish("in", invoice.ArubaId, "xml", Encoding.UTF8.GetBytes(xml));
+        var (invoicesBefore, contactsBefore) = await CountRowsAsync(world.Tenant);
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+
+        using var refused = await client.PostJsonAsync($"{Incoming}/{invoice.Id}/import", new { });
+        var failed = await refused.DataAsync();
+        var (invoicesAfter, contactsAfter) = await CountRowsAsync(world.Tenant);
+        await factory.UseEuroBooksAsync(world.Tenant);
+        using var retried = await client.PostJsonAsync($"{Incoming}/{invoice.Id}/import", new { });
+        var imported = await retried.DataAsync();
+
+        Assert.Contains("exchange rate", failed.GetProperty("import_error").GetString(), StringComparison.Ordinal);
+        Assert.Equal(JsonValueKind.Null, failed.GetProperty("passive_invoice_id").ValueKind);
+        Assert.Equal(JsonValueKind.Null, failed.GetProperty("imported_at").ValueKind);
+        Assert.Equal(invoicesBefore, invoicesAfter);
+        Assert.Equal(contactsBefore, contactsAfter);
+        Assert.Equal(JsonValueKind.String, imported.GetProperty("passive_invoice_id").ValueKind);
+        Assert.Equal(JsonValueKind.Null, imported.GetProperty("import_error").ValueKind);
+        var (invoicesBooked, contactsBooked) = await CountRowsAsync(world.Tenant);
+        Assert.Equal(invoicesBefore + 1, invoicesBooked);
+        Assert.Equal(contactsBefore + 1, contactsBooked);
+    }
+
+    private Task<(int Invoices, int Contacts)> CountRowsAsync(Guid tenant) =>
+        factory.InGlobalScopeAsync(async ctx => (
+            await ctx.Set<PassiveInvoice>().IgnoreQueryFilters().CountAsync(p => p.TenantId == tenant),
+            await ctx.Set<Contact>().IgnoreQueryFilters().CountAsync(c => c.TenantId == tenant)));
 }

@@ -21,6 +21,8 @@ namespace FatturaFacile.Infrastructure.Aruba;
 public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, IArubaSimulator
 {
     private const int DefaultPageSize = 10;
+    private const int SimulatedUsedSpaceKb = 2048;
+    private const int SimulatedMaxSpaceKb = 1_048_576;
     private const string SimulatedDocType = "FPR12";
     private const string SimulatedInvoiceType = "TD01";
     private static readonly DateTimeOffset ArchiveTimestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -30,6 +32,7 @@ public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, I
     private readonly ConcurrentDictionary<string, List<ArubaNotificationFile>> _notifications = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, ArubaNotificationFile> _notificationFiles = new(StringComparer.Ordinal);
 
+    private readonly ConcurrentDictionary<string, List<ArubaRemoteMulticedente>> _multicedenti = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte[]> _archives = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte[]> _files = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, ArubaEsitoState?> _esiti = new(StringComparer.Ordinal);
@@ -39,6 +42,9 @@ public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, I
 
     /// <summary>Gets or sets a message that makes every call fail as if Aruba could not be reached; <see langword="null"/> means available.</summary>
     public string? Outage { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the usage report of the companies stays in preparation, as Aruba does for a while.</summary>
+    public bool ReportPending { get; set; }
 
     /// <summary>Publishes a file of an invoice, as if Aruba kept it.</summary>
     /// <param name="direction">The direction of the invoice.</param>
@@ -213,6 +219,70 @@ public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, I
     }
 
     /// <inheritdoc/>
+    public Task<ArubaConnectionResult> TestConnectionAsync(ArubaAccount account, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        EnsureAvailable();
+        if (string.IsNullOrWhiteSpace(account.Username) || string.IsNullOrWhiteSpace(account.Password))
+        {
+            return Task.FromResult(ArubaConnectionResult.Refused("The user name and the password are required."));
+        }
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var info = new Dictionary<string, string?>(StringComparer.Ordinal) { ["username"] = account.Username, ["environment"] = account.Environment };
+        return Task.FromResult(new ArubaConnectionResult(
+            Ok: true,
+            Error: null,
+            NextId("SIM-AT"),
+            now.AddMinutes(30),
+            NextId("SIM-RT"),
+            now.AddHours(6),
+            info,
+            SimulatedUsedSpaceKb,
+            SimulatedMaxSpaceKb));
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ArubaRemoteMulticedente>> ListMulticedentiAsync(ArubaAccount account, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        EnsureAvailable();
+        return Task.FromResult(Companies(account));
+    }
+
+    /// <inheritdoc/>
+    public Task<ArubaMulticedentiReport> GetMulticedentiReportAsync(ArubaAccount account, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        EnsureAvailable();
+        if (ReportPending)
+        {
+            return Task.FromResult(new ArubaMulticedentiReport(Ready: false, []));
+        }
+
+        var usage = Companies(account)
+            .Select(company => new ArubaMulticedenteUsage(
+                company.Id,
+                company.UsedSpaceKb,
+                company.VatCode is null ? 0 : _catalog.Values.Count(invoice => Same(company.VatCode, invoice.Sender.VatCode) || Same(company.VatCode, invoice.Receiver.VatCode))))
+            .ToList();
+        return Task.FromResult(new ArubaMulticedentiReport(Ready: true, usage));
+    }
+
+    /// <inheritdoc/>
+    public void PublishMulticedente(string username, ArubaRemoteMulticedente multicedente)
+    {
+        ArgumentNullException.ThrowIfNull(username);
+        ArgumentNullException.ThrowIfNull(multicedente);
+        var list = _multicedenti.GetOrAdd(username, _ => []);
+        lock (list)
+        {
+            _ = list.RemoveAll(item => string.Equals(item.Id, multicedente.Id, StringComparison.Ordinal));
+            list.Add(multicedente);
+        }
+    }
+
+    /// <inheritdoc/>
     public ArubaRemoteInvoice PublishReceivedInvoice(ArubaSimulatedInvoice invoice)
     {
         ArgumentNullException.ThrowIfNull(invoice);
@@ -304,6 +374,28 @@ public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, I
 
     private static UpstreamFailureException Unknown(string what) =>
         new("aruba_unknown_reference", $"Aruba does not know the {what}.");
+
+    private IReadOnlyList<ArubaRemoteMulticedente> Companies(ArubaAccount account)
+    {
+        var own = new ArubaRemoteMulticedente(
+            "SIM-MC-" + (account.VatCode ?? "OWN"),
+            account.CountryCode,
+            account.VatCode,
+            "Simulated company",
+            "active",
+            SimulatedUsedSpaceKb,
+            ArchiveTimestamp.UtcDateTime);
+        List<ArubaRemoteMulticedente> companies = [own];
+        if (_multicedenti.TryGetValue(account.Username ?? string.Empty, out var published))
+        {
+            lock (published)
+            {
+                companies.AddRange(published.OrderBy(item => item.Id, StringComparer.Ordinal));
+            }
+        }
+
+        return companies;
+    }
 
     private byte[] BuildArchive(ArubaDownloadRequest request)
     {

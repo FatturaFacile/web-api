@@ -57,6 +57,18 @@ public static class ArubaListings
         .Add("imported_at", x => x.ImportedAt)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the companies of the account.</summary>
+    public static GridColumnMap<ArubaMulticedente> Multicedenti { get; } = new GridColumnMap<ArubaMulticedente>()
+        .Add("id", x => x.Id)
+        .Add("aruba_id", x => x.ArubaId)
+        .Add("country_code", x => x.CountryCode)
+        .Add("vat_code", x => x.VatCode)
+        .Add("description", x => x.Description)
+        .Add("status", x => x.Status)
+        .Add("used_space_kb", x => x.UsedSpaceKb)
+        .Add("synced_at", x => x.SyncedAt)
+        .Add("created_at", x => x.CreatedAt);
+
     /// <summary>Gets the columns of the notifications.</summary>
     public static GridColumnMap<ArubaNotification> Notifications { get; } = new GridColumnMap<ArubaNotification>()
         .Add("id", x => x.Id)

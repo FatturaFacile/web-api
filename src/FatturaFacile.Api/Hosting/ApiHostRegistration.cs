@@ -247,6 +247,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.SdiWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("sdi-webhook:" + ClientAddress(context), _ => Window(settings.SdiWebhookPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.ArubaWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("aruba-webhook:" + ClientAddress(context), _ => Window(settings.ArubaWebhookPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.AcademyVerificationPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("academy-verify:" + ClientAddress(context), _ => Window(settings.AcademyVerificationPermitsPerMinute)));
 
