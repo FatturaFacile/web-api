@@ -30,6 +30,11 @@ public sealed class RateLimitingSettings
     public const string SdiWebhookPolicy = "sdi-webhook";
 
     /// <summary>
+    /// The policy of the anonymous Aruba webhook.
+    /// </summary>
+    public const string ArubaWebhookPolicy = "aruba-webhook";
+
+    /// <summary>
     /// The policy of the anonymous Swiss eBill gateway webhook.
     /// </summary>
     public const string EbillWebhookPolicy = "ebill-webhook";
@@ -143,6 +148,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the SDI provider webhook calls per minute and client address (Laravel "throttle:120,1").
     /// </summary>
     public int SdiWebhookPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>
+    /// Gets or sets the permits per minute of the Aruba webhook, per client address.
+    /// </summary>
+    public int ArubaWebhookPermitsPerMinute { get; set; } = 240;
 
     /// <summary>
     /// Gets or sets the Swiss eBill webhook calls per minute and client address (Laravel "throttle:300,1").

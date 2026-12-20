@@ -25,6 +25,15 @@ public static class ArubaEInvoicingRegistration
         _ = services.AddScoped<ArubaFinancialCommunicationRefresher>();
         _ = services.AddScoped<ArubaNotificationRecorder>();
         _ = services.AddScoped<ArubaTransmissionRefresher>();
+        _ = services.AddScoped<ArubaCredentialVault>();
+        _ = services.AddScoped<ArubaConfigurationStore>();
+        _ = services.AddScoped<ArubaManagerAccess>();
+        _ = services.AddScoped<ArubaConfigurationPresenter>();
+        _ = services.AddScoped<ArubaMulticedentiSynchronizer>();
+        _ = services.AddScoped<ArubaInvoiceImporter>();
+        _ = services.AddScoped<ArubaUploadPreflight>();
+        _ = services.AddScoped<ArubaInvoiceSynchronizer>();
+        _ = services.AddScoped<ArubaWebhookApplier>();
         return services;
     }
 }

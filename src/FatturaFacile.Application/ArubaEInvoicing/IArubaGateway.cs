@@ -102,4 +102,25 @@ public interface IArubaGateway
     /// <returns>The file as Aruba stored it.</returns>
     /// <exception cref="Exceptions.UpstreamFailureException">Aruba refused the file or cannot be reached.</exception>
     public Task<ArubaUploadReceipt> UploadInvoiceAsync(ArubaUploadRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Signs in to Aruba with the credentials of a company.</summary>
+    /// <param name="account">The credentials.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The outcome; a refusal of the credentials is a result, not an exception.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaConnectionResult> TestConnectionAsync(ArubaAccount account, CancellationToken cancellationToken);
+
+    /// <summary>Lists the companies that are managed through the account.</summary>
+    /// <param name="account">The credentials.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The companies.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<IReadOnlyList<ArubaRemoteMulticedente>> ListMulticedentiAsync(ArubaAccount account, CancellationToken cancellationToken);
+
+    /// <summary>Asks for the usage report of the companies of the account.</summary>
+    /// <param name="account">The credentials.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The report, which may still be in preparation.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaMulticedentiReport> GetMulticedentiReportAsync(ArubaAccount account, CancellationToken cancellationToken);
 }

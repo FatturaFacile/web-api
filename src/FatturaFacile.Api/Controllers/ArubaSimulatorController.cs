@@ -29,6 +29,19 @@ public sealed class ArubaSimulatorController(ISender mediator, ResourceMessages 
 {
     private const string Module = SalesOrdersController.Module;
 
+    /// <summary>Lists the notifications the simulator can produce.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("types", Name = "aruba.simulator.types")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<ArubaSimulatorTypesDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Types(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ListArubaSimulatorTypesQuery(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("aruba.message.simulator_types", "Simulator notification types retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     /// <summary>Makes the SDI send a notification about an invoice.</summary>
     /// <param name="body">The request body: transmission_id and notification_type.</param>
     /// <param name="validator">The command validator.</param>

@@ -69,4 +69,35 @@ public static class ArubaErrors
     /// <returns>The exception to throw.</returns>
     public static RequestValidationException InvalidDownloadInvoices() =>
         new(new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { ["ids"] = ["The selected ids are invalid."] });
+
+    /// <summary>The kind of an upload is neither signed nor unsigned.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException UploadKindNotFound() =>
+        new("aruba_upload_kind_not_found", "Upload kind not found.", parameters: null);
+
+    /// <summary>The company has no Aruba configuration yet.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NotConfigured() =>
+        new("aruba_not_configured", "Aruba is not configured for this company.");
+
+    /// <summary>The connection to Aruba is switched off.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException Disabled() =>
+        new("aruba_disabled", "The connection to Aruba is disabled.");
+
+    /// <summary>The company of the account does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException MulticedenteNotFound() =>
+        new("aruba_multicedente_not_found", "Aruba company not found.", parameters: null);
+
+    /// <summary>The endpoint of the webhook does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException WebhookEndpointNotFound() =>
+        new("aruba_webhook_endpoint_not_found", "Aruba webhook endpoint not found.", parameters: null);
+
+    /// <summary>The file to upload has problems.</summary>
+    /// <param name="problems">What is wrong with the file.</param>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException InvalidUpload(IReadOnlyList<string> problems) =>
+        new(new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { ["file"] = problems });
 }

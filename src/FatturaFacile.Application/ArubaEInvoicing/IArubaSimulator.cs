@@ -17,4 +17,9 @@ public interface IArubaSimulator
     /// <param name="arubaId">The identifier of the invoice at Aruba.</param>
     /// <param name="notification">The notification.</param>
     public void PublishNotification(string direction, string arubaId, ArubaNotificationFile notification);
+
+    /// <summary>Makes a company appear among the companies managed through an account.</summary>
+    /// <param name="username">The user name of the account.</param>
+    /// <param name="multicedente">The company.</param>
+    public void PublishMulticedente(string username, ArubaRemoteMulticedente multicedente);
 }

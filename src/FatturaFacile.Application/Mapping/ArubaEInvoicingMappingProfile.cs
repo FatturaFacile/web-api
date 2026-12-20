@@ -16,6 +16,7 @@ public sealed class ArubaEInvoicingMappingProfile : Profile
     {
         _ = CreateMap<ArubaDownload, ArubaDownloadDto>()
             .ForMember(d => d.Ready, o => o.MapFrom(s => s.Status == ArubaDownloadStatuses.Ready));
+        _ = CreateMap<ArubaMulticedente, ArubaMulticedenteDto>();
         _ = CreateMap<ArubaEsitoCommittente, ArubaEsitoDto>()
             .ForMember(d => d.TransmissionId, o => o.MapFrom(s => s.ArubaTransmissionId));
         _ = CreateMap<ArubaFinancialCommunication, ArubaFinancialCommunicationDto>()
