@@ -58,6 +58,11 @@ public sealed class EbillTransmissionConfiguration : IEntityTypeConfiguration<Eb
         _ = builder.Property(e => e.XmlSha256).HasMaxLength(64);
         _ = builder.Property(e => e.PdfSha256).HasMaxLength(64);
         _ = builder.Property(e => e.PdfSizeBytes);
+        _ = builder.Property(e => e.BillerProfileId);
+        _ = builder.Property(e => e.FallbackMethod).HasMaxLength(30);
+        _ = builder.Property(e => e.FallbackExecutedAt);
+        _ = builder.Property(e => e.FallbackReference).HasMaxLength(120);
+        _ = builder.Property(e => e.ViewedAt);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Invoice>().WithMany().HasForeignKey(e => e.InvoiceId).OnDelete(DeleteBehavior.Cascade);

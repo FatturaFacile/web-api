@@ -154,8 +154,50 @@ public sealed class EbillTransmission : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets the size of the courtesy PDF.</summary>
     public int? PdfSizeBytes { get; private set; }
 
+    /// <summary>Gets the biller profile of the eBill hub that sends it.</summary>
+    public Guid? BillerProfileId { get; private set; }
+
+    /// <summary>Gets the fallback channel the invoice went through, one of the fallback channels of the eBill hub.</summary>
+    public string? FallbackMethod { get; private set; }
+
+    /// <summary>Gets when the fallback channel was used.</summary>
+    public DateTime? FallbackExecutedAt { get; private set; }
+
+    /// <summary>Gets the reference of the fallback delivery.</summary>
+    public string? FallbackReference { get; private set; }
+
+    /// <summary>Gets when the debtor opened the invoice.</summary>
+    public DateTime? ViewedAt { get; private set; }
+
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Sets the biller profile of the eBill hub that sends the transmission.
+    /// </summary>
+    /// <param name="billerProfileId">The biller profile.</param>
+    public void AssignBillerProfile(Guid billerProfileId) => BillerProfileId = billerProfileId;
+
+    /// <summary>
+    /// Records that the invoice went through the fallback channel instead of the eBill network.
+    /// </summary>
+    /// <param name="method">The fallback channel.</param>
+    /// <param name="reference">The reference of the delivery.</param>
+    /// <param name="at">When the channel was used.</param>
+    public void RecordFallback(string method, string reference, DateTime at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(method);
+        ArgumentException.ThrowIfNullOrWhiteSpace(reference);
+        FallbackMethod = method;
+        FallbackReference = reference;
+        FallbackExecutedAt = at;
+    }
+
+    /// <summary>
+    /// Records that the debtor opened the invoice.
+    /// </summary>
+    /// <param name="at">When the invoice was opened.</param>
+    public void RecordViewed(DateTime at) => ViewedAt ??= at;
 
     /// <summary>
     /// Sets who receives it and how.
