@@ -2,8 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
-using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.DocumentTrust;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -11,23 +9,21 @@ using MediatR;
 namespace FatturaFacile.Application.DocumentTrust;
 
 /// <summary>
-/// Handles <see cref="ClosePreservationPackageCommand"/>: the manifest lists every document with its hash, the SHA-256 of the manifest
-/// seals the package and the default retention starts; no time stamp is requested (the settings of the module come with T1-213).
+/// Handles <see cref="ClosePreservationPackageCommand"/>: the package is sealed by <see cref="PreservationPackageSealer"/> (manifest, hash,
+/// retention of its class from the settings and the time stamp of the authority of the company).
 /// </summary>
 /// <param name="packages">The packages.</param>
 /// <param name="items">The documents.</param>
 /// <param name="access">Who may do what.</param>
+/// <param name="sealer">The sealer.</param>
 /// <param name="presenter">The presenter.</param>
-/// <param name="audit">The audit trail.</param>
-/// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ClosePreservationPackageCommandHandler(
     IRepository<PreservationPackage> packages,
     IRepository<PreservationItem> items,
     TrustAccess access,
+    PreservationPackageSealer sealer,
     PreservationPackagePresenter presenter,
-    TrustAudit audit,
-    IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ClosePreservationPackageCommand, PreservationPackageDto>
 {
@@ -54,30 +50,7 @@ public sealed class ClosePreservationPackageCommandHandler(
             throw TrustErrors.PackageEmpty();
         }
 
-        var now = clock.UtcNow;
-        package.ManifestJson = PreservationManifest.Build(package, rows);
-        package.PackageHash = PreservationManifest.HashOf(package.ManifestJson);
-        package.ItemsCount = rows.Count;
-        package.TotalBytes = rows.Sum(i => i.SizeBytes);
-        package.Status = PreservationPackageStatuses.Closed;
-        package.ClosedAt = now;
-        package.ClosedBy = userId;
-        package.RetentionYears = PreservationRetention.DefaultYears;
-        package.RetentionSource = PreservationRetention.DefaultSource;
-        package.RetentionUntil = PreservationRetention.Until(package.PeriodTo, DateOnly.FromDateTime(now));
-        packages.Update(package);
-        await audit.AppendPackageAsync(
-            TrustAudit.PackageClosed,
-            package,
-            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = PreservationPackageStatuses.Open },
-            new Dictionary<string, object?>(StringComparer.Ordinal)
-            {
-                ["status"] = package.Status,
-                ["items"] = package.ItemsCount,
-                ["package_hash"] = package.PackageHash,
-                ["retention_until"] = package.RetentionUntil.Value.ToString("O", CultureInfo.InvariantCulture),
-            },
-            cancellationToken).ConfigureAwait(false);
+        await sealer.SealAsync(package, rows, userId, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await presenter.PresentAsync(package, cancellationToken).ConfigureAwait(false);
     }

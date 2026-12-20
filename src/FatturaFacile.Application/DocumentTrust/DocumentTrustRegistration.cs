@@ -24,6 +24,10 @@ public static class DocumentTrustRegistration
         _ = services.AddScoped<PreservationPackagePresenter>();
         _ = services.AddScoped<PreservationVerifier>();
         _ = services.AddScoped<IDmsPreservationPackageSource, PreservationPackageSource>();
+        _ = services.AddScoped<PreservationSettingsStore>();
+        _ = services.AddScoped<PreservationRetentionPolicy>();
+        _ = services.AddScoped<PreservationPackageSealer>();
+        _ = services.AddScoped<PreservationSealWriter>();
         return services;
     }
 }

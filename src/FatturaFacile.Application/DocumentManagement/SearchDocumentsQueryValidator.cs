@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.DocumentManagement;
 /// <summary>Validates <see cref="SearchDocumentsQuery"/>.</summary>
 public sealed class SearchDocumentsQueryValidator : AbstractValidator<SearchDocumentsQuery>
 {
-    private static readonly string[] Sources = [DmsSources.Web, DmsSources.Capture, DmsSources.Attachment, DmsSources.Restore];
+    private static readonly string[] Sources = [DmsSources.Web, DmsSources.Capture, DmsSources.Attachment, DmsSources.Restore, DmsSources.Preservation];
 
     /// <summary>Initializes a new instance of the <see cref="SearchDocumentsQueryValidator"/> class.</summary>
     /// <param name="targets">The records a document can be linked to.</param>

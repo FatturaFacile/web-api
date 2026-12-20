@@ -64,4 +64,15 @@ public static class PreservationListings
         .Add("counterpart_vat_number", x => x.CounterpartVatNumber)
         .Add("own_vat_number", x => x.OwnVatNumber)
         .Add("source_type", x => x.SourceType);
+
+    /// <summary>Gets the columns of the signatures.</summary>
+    public static GridColumnMap<DocumentSignature> Signatures { get; } = new GridColumnMap<DocumentSignature>()
+        .Add("id", x => x.Id)
+        .Add("document_type", x => x.DocumentType)
+        .Add("document_id", x => x.DocumentId)
+        .Add("driver", x => x.Driver)
+        .Add("format", x => x.Format)
+        .Add("content_sha256", x => x.ContentSha256)
+        .Add("created_by", x => x.CreatedBy)
+        .Add("created_at", x => x.CreatedAt);
 }

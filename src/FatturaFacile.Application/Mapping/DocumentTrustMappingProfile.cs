@@ -28,6 +28,7 @@ public sealed class DocumentTrustMappingProfile : Profile
         _ = CreateMap<PreservationVerification, PreservationVerificationDto>()
             .ForMember(d => d.Failures, o => o.MapFrom(s => PreservationJson.ReadFailures(s.FailuresJson)));
         _ = CreateMap<PreservationPackageHold, PreservationHoldDto>();
+        _ = CreateMap<DocumentSignature, DocumentSignatureDto>();
         _ = CreateMap<PreservationDisposalProposal, DisposalProposalDto>()
             .ForMember(d => d.PackageName, o => o.Ignore());
         _ = CreateMap<PreservationDisposal, DisposalDto>()
