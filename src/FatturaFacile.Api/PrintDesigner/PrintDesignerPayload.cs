@@ -47,6 +47,39 @@ public static class PrintDesignerPayload
         return reader.EnsureTypesAsync(new ValidatePrintTemplateQuery(ReadTemplate(reader, body)), validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="PreviewPrintTemplateQuery"/>.</summary>
+    /// <param name="id">The template.</param>
+    /// <param name="body">The request body, which may be missing.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The query.</returns>
+    public static Task<PreviewPrintTemplateQuery> PreviewAsync(Guid id, JsonElement? body, IValidator<PreviewPrintTemplateQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var source = body ?? default;
+        var draft = reader.ReadStructure(source, "draft").Value is { ValueKind: JsonValueKind.Object } sent ? ReadDraft(reader, sent) : null;
+        var input = new PrintPreviewInput(
+            reader.ReadGuid(source, "document_id").Value,
+            reader.ReadString(source, "language").Value,
+            reader.ReadString(source, "format").Value,
+            draft);
+        return reader.EnsureTypesAsync(new PreviewPrintTemplateQuery(id, input), validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="RollbackPrintTemplateCommand"/>.</summary>
+    /// <param name="id">The template.</param>
+    /// <param name="versionNumber">The version to restore.</param>
+    /// <param name="body">The request body, which may be missing.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RollbackPrintTemplateCommand> RollbackAsync(Guid id, int versionNumber, JsonElement? body, IValidator<RollbackPrintTemplateCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RollbackPrintTemplateCommand(id, versionNumber, reader.ReadString(body ?? default, "change_summary").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     /// <summary>Reads the body of <see cref="SaveLetterheadProfileCommand"/>; the IBANs are normalised before they are validated.</summary>
     /// <param name="id">The profile to change, or <see langword="null"/> to create one.</param>
     /// <param name="body">The request body.</param>
@@ -83,7 +116,7 @@ public static class PrintDesignerPayload
 
     private static PrintTemplateInput ReadTemplate(JsonFieldReader reader, JsonElement body)
     {
-        var zones = reader.ReadArray(body, "protected_zones").Select((item, index) => ReadZone(reader, item, index)).Value;
+        var zones = reader.ReadArray(body, "protected_zones").Select((item, index) => ReadZone(reader, item, index, string.Empty)).Value;
         return new PrintTemplateInput(
             reader.ReadString(body, "name").Value,
             reader.ReadString(body, "description").Value,
@@ -101,9 +134,22 @@ public static class PrintDesignerPayload
             zones);
     }
 
-    private static PrintZoneInput ReadZone(JsonFieldReader reader, JsonElement item, int index)
+    private static PrintPreviewDraftInput ReadDraft(JsonFieldReader reader, JsonElement draft)
     {
-        var prefix = string.Create(CultureInfo.InvariantCulture, $"protected_zones.{index}.");
+        var zones = reader.ReadArray(draft, "protected_zones", "draft.protected_zones").Select((item, index) => ReadZone(reader, item, index, "draft.")).Value;
+        return new PrintPreviewDraftInput(
+            reader.ReadStructure(draft, "layout_schema_json", "draft.layout_schema_json").Value,
+            reader.ReadString(draft, "css_print_styles", "draft.css_print_styles").Value,
+            reader.ReadString(draft, "page_size", "draft.page_size").Value,
+            reader.ReadString(draft, "orientation", "draft.orientation").Value,
+            reader.ReadDecimal(draft, "custom_width_mm", "draft.custom_width_mm").Value,
+            reader.ReadDecimal(draft, "custom_height_mm", "draft.custom_height_mm").Value,
+            zones);
+    }
+
+    private static PrintZoneInput ReadZone(JsonFieldReader reader, JsonElement item, int index, string root)
+    {
+        var prefix = string.Create(CultureInfo.InvariantCulture, $"{root}protected_zones.{index}.");
         return new PrintZoneInput(
             reader.ReadString(item, "zone_type", prefix + "zone_type").Value,
             reader.ReadBoolean(item, "perforation_scissors_line_enabled", prefix + "perforation_scissors_line_enabled").Value,

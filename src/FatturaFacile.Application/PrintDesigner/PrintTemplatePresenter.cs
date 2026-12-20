@@ -34,6 +34,41 @@ public sealed class PrintTemplatePresenter(IMapper mapper, PrintDesignerTexts te
         return DetailCoreAsync(state, bindingFields, cancellationToken);
     }
 
+    /// <summary>Builds the version history of a template, the latest version first.</summary>
+    /// <param name="state">The template with its zones and versions.</param>
+    /// <returns>The versions with the elements added, removed and changed since the previous one.</returns>
+    public IReadOnlyList<PrintTemplateVersionDto> Versions(PrintTemplateState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return History(state);
+    }
+
+    /// <summary>Builds the detail of a version of a template.</summary>
+    /// <param name="state">The template with its zones and versions.</param>
+    /// <param name="versionNumber">The number of the version.</param>
+    /// <returns>The version with its snapshot.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The template has no such version.</exception>
+    public PrintTemplateVersionDetailDto Version(PrintTemplateState state, int versionNumber)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var ordered = Ordered(state);
+        var index = ordered.FindIndex(v => v.VersionNumber == versionNumber);
+        return index < 0
+            ? throw PrintDesignerErrors.VersionNotFound()
+            : mapper.Map<PrintTemplateVersionDetailDto>(ordered[index]) with { Diff = DiffOf(ordered, index) };
+    }
+
+    private static List<PrintDocumentTemplateVersion> Ordered(PrintTemplateState state) => [.. state.Versions.OrderByDescending(v => v.VersionNumber)];
+
+    private static PrintLayoutDiffCounts DiffOf(List<PrintDocumentTemplateVersion> ordered, int index) =>
+        PrintLayoutDiff.Counts(index + 1 < ordered.Count ? PrintTemplateJson.Read(ordered[index + 1].LayoutSchemaJson) : null, PrintTemplateJson.Read(ordered[index].LayoutSchemaJson));
+
+    private List<PrintTemplateVersionDto> History(PrintTemplateState state)
+    {
+        var ordered = Ordered(state);
+        return [.. ordered.Select((version, index) => mapper.Map<PrintTemplateVersionDto>(version) with { Diff = DiffOf(ordered, index) })];
+    }
+
     private async Task<PrintTemplateSummaryDto> SummaryCoreAsync(PrintDocumentTemplate template, CancellationToken cancellationToken) =>
         mapper.Map<PrintTemplateSummaryDto>(template) with
         {
@@ -45,13 +80,7 @@ public sealed class PrintTemplatePresenter(IMapper mapper, PrintDesignerTexts te
     {
         var template = state.Template;
         var inspection = await validation.InspectAsync(PrintTemplateDraft.FromTemplate(state), cancellationToken).ConfigureAwait(false);
-        var ordered = state.Versions.OrderByDescending(v => v.VersionNumber).ToList();
-        var history = ordered
-            .Select((version, index) => mapper.Map<PrintTemplateVersionDto>(version) with
-            {
-                Diff = PrintLayoutDiff.Counts(index + 1 < ordered.Count ? PrintTemplateJson.Read(ordered[index + 1].LayoutSchemaJson) : null, PrintTemplateJson.Read(version.LayoutSchemaJson)),
-            })
-            .ToList();
+        var history = History(state);
         return mapper.Map<PrintTemplateDetailDto>(template) with
         {
             Name = await texts.NameAsync(template, cancellationToken).ConfigureAwait(false),
