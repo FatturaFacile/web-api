@@ -148,6 +148,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.FxHedging",
         "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
+        "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
         "FatturaFacile.Application.LeaseAccounting",
@@ -309,6 +310,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PrintDesignerMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
+            cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();

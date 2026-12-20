@@ -1,0 +1,32 @@
+{
+  "en": {
+    "problems.italian_payroll_period_not_found": "Payroll period not found.",
+    "problems.italian_payroll_distribution_not_found": "Payslip not found.",
+    "problems.italian_payroll_document_not_found": "The document is not available.",
+    "problems.italian_payroll_accounting_already_imported": "The accounting figures of the period were already imported."
+  },
+  "de-CH": {
+    "problems.italian_payroll_period_not_found": "Lohnperiode nicht gefunden.",
+    "problems.italian_payroll_distribution_not_found": "Lohnabrechnung nicht gefunden.",
+    "problems.italian_payroll_document_not_found": "Das Dokument ist nicht verfügbar.",
+    "problems.italian_payroll_accounting_already_imported": "Die Buchhaltungsdaten der Periode wurden bereits importiert."
+  },
+  "fr-CH": {
+    "problems.italian_payroll_period_not_found": "Période de paie introuvable.",
+    "problems.italian_payroll_distribution_not_found": "Bulletin de salaire introuvable.",
+    "problems.italian_payroll_document_not_found": "Le document n'est pas disponible.",
+    "problems.italian_payroll_accounting_already_imported": "Les données comptables de la période ont déjà été importées."
+  },
+  "it-CH": {
+    "problems.italian_payroll_period_not_found": "Periodo paga non trovato.",
+    "problems.italian_payroll_distribution_not_found": "Busta paga non trovata.",
+    "problems.italian_payroll_document_not_found": "Il documento non è disponibile.",
+    "problems.italian_payroll_accounting_already_imported": "I dati contabili del periodo sono già stati importati."
+  },
+  "it-IT": {
+    "problems.italian_payroll_period_not_found": "Periodo di paga non trovato.",
+    "problems.italian_payroll_distribution_not_found": "Cedolino non trovato.",
+    "problems.italian_payroll_document_not_found": "Il documento non è disponibile.",
+    "problems.italian_payroll_accounting_already_imported": "Il prospetto contabile del periodo è già stato registrato."
+  }
+}
