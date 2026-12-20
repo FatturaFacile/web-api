@@ -9,6 +9,7 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
+using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
@@ -121,6 +122,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AgentCommissions",
         "FatturaFacile.Application.AiCognitive",
         "FatturaFacile.Application.AiGovernance",
+        "FatturaFacile.Application.ArubaEInvoicing",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AssetManagement",
         "FatturaFacile.Application.Attendance",
@@ -312,6 +314,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PrintDesignerMappingProfile>();
             cfg.AddProfile<OcrExtractionMappingProfile>();
+            cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -419,6 +422,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddElectronicSignature();
         _ = services.AddPrintDesigner();
         _ = services.AddOcrExtraction();
+        _ = services.AddArubaEInvoicing();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

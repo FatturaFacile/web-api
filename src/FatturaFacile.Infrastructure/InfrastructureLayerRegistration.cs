@@ -69,6 +69,7 @@ using FatturaFacile.Infrastructure.AgentCommissions;
 using FatturaFacile.Infrastructure.AiCognitive;
 using FatturaFacile.Infrastructure.AiGovernance;
 using FatturaFacile.Infrastructure.AiOrchestrator;
+using FatturaFacile.Infrastructure.Aruba;
 using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.Catalog;
@@ -223,6 +224,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<OcrExtractionOptions>().Bind(configuration.GetSection(OcrExtractionOptions.SectionName));
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
+        _ = services.AddArubaInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
         _ = services.AddDocumentTrustInfrastructure();
