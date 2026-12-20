@@ -13,7 +13,7 @@ namespace FatturaFacile.Application.PrintDesigner;
 
 /// <summary>
 /// Writes a resolved template as a dependency-free PDF 1.4 document: one page per sheet of the template, Helvetica text, rules, frames, barcodes drawn
-/// as filled rectangles, the PNG and JPEG pictures of the letterhead and the embedded files (the FatturaPA XML). The euro sign is written in WinAnsi;
+/// as filled rectangles, the pictures of the letterhead (PNG, JPEG, GIF and SVG) and the embedded files (the FatturaPA XML). The euro sign is written in WinAnsi;
 /// the other characters outside Latin-1 become question marks.
 /// </summary>
 /// <param name="barcodes">The barcode encoder.</param>
@@ -26,6 +26,7 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
     private const double DefaultBarcodeWidthMm = 50d;
     private const double DefaultQrSizeMm = 30d;
     private const char LatinLimit = (char)255;
+    private const double CircleHandle = 0.5523d;
     private const string EuroEscape = "\\200";
 
     /// <inheritdoc/>
@@ -107,9 +108,31 @@ public sealed class PrintPdfRenderer(BarcodeService barcodes) : IPrintFormatRend
             PrintPrimitiveKind.FilledBox => content.Append(Rectangle(primitive.X, bottom, primitive.Width, primitive.Height)),
             PrintPrimitiveKind.WhiteBox => content.Append("1 g\n").Append(Rectangle(primitive.X, bottom, primitive.Width, primitive.Height)).Append("0 g\n"),
             PrintPrimitiveKind.Box => content.Append(CultureInfo.InvariantCulture, $"0.5 w {Pt(primitive.X)} {Pt(bottom)} {Pt(primitive.Width)} {Pt(primitive.Height)} re S\n"),
+            PrintPrimitiveKind.Scissors => DrawScissors(content, primitive, pageHeight),
             PrintPrimitiveKind.Text or PrintPrimitiveKind.Barcode or PrintPrimitiveKind.Image => content,
             _ => content,
         };
+    }
+
+    private static StringBuilder DrawScissors(StringBuilder content, PrintPrimitive primitive, double pageHeight)
+    {
+        _ = content.Append("q 0.4 w\n");
+        foreach (var (x0, y0, x1, y1) in PrintScissorsGlyph.Blades(primitive))
+        {
+            _ = content.Append(CultureInfo.InvariantCulture, $"{Pt(x0)} {Pt(pageHeight - y0)} m {Pt(x1)} {Pt(pageHeight - y1)} l S\n");
+        }
+
+        foreach (var (cx, cy, radius) in PrintScissorsGlyph.Rings(primitive))
+        {
+            var (x, y, handle) = (cx, pageHeight - cy, radius * CircleHandle);
+            _ = content.Append(CultureInfo.InvariantCulture, $"{Pt(x + radius)} {Pt(y)} m ")
+                .Append(CultureInfo.InvariantCulture, $"{Pt(x + radius)} {Pt(y + handle)} {Pt(x + handle)} {Pt(y + radius)} {Pt(x)} {Pt(y + radius)} c ")
+                .Append(CultureInfo.InvariantCulture, $"{Pt(x - handle)} {Pt(y + radius)} {Pt(x - radius)} {Pt(y + handle)} {Pt(x - radius)} {Pt(y)} c ")
+                .Append(CultureInfo.InvariantCulture, $"{Pt(x - radius)} {Pt(y - handle)} {Pt(x - handle)} {Pt(y - radius)} {Pt(x)} {Pt(y - radius)} c ")
+                .Append(CultureInfo.InvariantCulture, $"{Pt(x + handle)} {Pt(y - radius)} {Pt(x + radius)} {Pt(y - handle)} {Pt(x + radius)} {Pt(y)} c S\n");
+        }
+
+        return content.Append("Q\n");
     }
 
     private static string Rectangle(double x, double y, double width, double height) =>

@@ -70,6 +70,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["HrDocumentStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-hr-documents", Guid.NewGuid().ToString("N")),
             ["RfqStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-rfq", Guid.NewGuid().ToString("N")),
             ["SafetySheetStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-safety-sheets", Guid.NewGuid().ToString("N")),
+            ["PrintAssetStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-print-assets", Guid.NewGuid().ToString("N")),
             ["SdiStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-sdi", Guid.NewGuid().ToString("N")),
             ["SignatureStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-signatures", Guid.NewGuid().ToString("N")),
             ["RateLimiting:ElectronicSignaturePortalPermitsPerMinute"] = "100000",

@@ -27,4 +27,7 @@ public enum PrintPrimitiveKind
 
     /// <summary>A rectangle filled in white, painted over what is under it.</summary>
     WhiteBox = 6,
+
+    /// <summary>The scissors glyph of a perforation line; the box is the area of the glyph and the text is "up" for scissors pointing up, otherwise they point right.</summary>
+    Scissors = 7,
 }

@@ -71,7 +71,7 @@ public sealed class PrintEscPosRenderer : IPrintFormatRenderer
             PrintPrimitiveKind.Line => new string('-', Math.Max(1, (int)Math.Round(primitive.Width / sheetWidth * Columns, MidpointRounding.AwayFromZero))),
             PrintPrimitiveKind.Text => primitive.Text,
             PrintPrimitiveKind.Box or PrintPrimitiveKind.Barcode => string.Empty,
-            PrintPrimitiveKind.Image or PrintPrimitiveKind.FilledBox or PrintPrimitiveKind.WhiteBox => string.Empty,
+            PrintPrimitiveKind.Image or PrintPrimitiveKind.FilledBox or PrintPrimitiveKind.WhiteBox or PrintPrimitiveKind.Scissors => string.Empty,
             _ => string.Empty,
         };
         var span = Math.Max(1, (int)Math.Round(primitive.Width / sheetWidth * Columns, MidpointRounding.AwayFromZero));

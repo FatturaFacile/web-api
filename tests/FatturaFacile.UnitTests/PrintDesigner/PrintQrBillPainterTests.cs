@@ -27,7 +27,7 @@ public sealed class PrintQrBillPainterTests
         Assert.Equal(bill.Payload, qr.Text);
         Assert.StartsWith("SPC\n0200\n1\n", bill.Payload, StringComparison.Ordinal);
         Assert.Equal(1, primitives.Count(primitive => primitive.Kind == PrintPrimitiveKind.FilledBox));
-        Assert.Equal(3, primitives.Count(primitive => primitive.Kind == PrintPrimitiveKind.WhiteBox));
+        Assert.Equal(5, primitives.Count(primitive => primitive.Kind == PrintPrimitiveKind.WhiteBox));
         Assert.Equal(2, Texts(primitives, "CH44 3199 9123 0008 8901 2").Count);
         Assert.Equal(2, Texts(primitives, "21 00000 00003 13947 14300 09017").Count);
         Assert.Equal(2, Texts(primitives, "324.30").Count);

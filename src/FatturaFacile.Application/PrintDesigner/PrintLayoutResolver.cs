@@ -16,9 +16,14 @@ namespace FatturaFacile.Application.PrintDesigner;
 /// </summary>
 public static partial class PrintLayoutResolver
 {
-    private const double TopMarginMm = 15d;
+    private const double TopMarginMm = PrintTablePlan.TopMarginMm;
     private const double BottomMarginMm = 10d;
-    private const double RowHeightMm = 5.5d;
+    private const double RowHeightMm = PrintTablePlan.RowHeightMm;
+    private const double AfterTableGapMm = 2d;
+    private const double FitToleranceMm = 0.01d;
+    private const string TotalKey = "Line.Total";
+    private const string CarriedForwardKey = "Caption.CarriedForward";
+    private const string BroughtForwardKey = "Caption.BroughtForward";
     private const double CellGapMm = 2d;
     private const double DefaultFontPt = 10d;
     private const double LineSpacing = 1.2d;
@@ -43,14 +48,20 @@ public static partial class PrintLayoutResolver
         var geometry = draft.Geometry;
         var limit = geometry.Height - BottomMarginMm - ReservedBottomMm(draft.Zones);
         var elements = VisibleElements(PrintLayoutWalker.Flatten(draft.Layout), data.Values);
-        var pageCount = Math.Max(1, elements.Where(IsTable).Select(element => TablePages(element, data.Lines.Count, limit - Reserve(element))).DefaultIfEmpty(1).Max());
+        var plans = elements.Where(IsTable).Select(element => (Element: element, Plan: Plan(element, data, limit))).ToList();
+        var flow = AfterTable(elements, plans, limit);
+        var pageCount = Math.Max(Math.Max(1, plans.Select(plan => plan.Plan.Pages.Count).DefaultIfEmpty(1).Max()), flow.Page + 1);
         var pages = Enumerable.Range(0, pageCount).Select(_ => new List<PrintPrimitive>()).ToList();
         var pageValues = Enumerable.Range(0, pageCount).Select(index => PageValues(data.Values, index + 1, pageCount)).ToList();
         foreach (var element in elements)
         {
             if (IsTable(element))
             {
-                DrawTable(element, data, limit - Reserve(element), pageValues[0], pages);
+                DrawTable(element, data, plans.Find(plan => ReferenceEquals(plan.Element, element)).Plan, pageValues[0], pages);
+            }
+            else if (flow.Members.Contains(element))
+            {
+                Draw(element with { AbsoluteY = element.AbsoluteY + flow.Shift }, pageValues[flow.Page], data, pages[flow.Page]);
             }
             else if (Repeats(element))
             {
@@ -74,6 +85,71 @@ public static partial class PrintLayoutResolver
             Images = data.Images,
             Attachments = data.Attachments,
         };
+    }
+
+    private static PrintTablePlan Plan(PrintLayoutElement element, PrintRenderData data, double limit)
+    {
+        var carry = !CarryDisabled(element) && Columns(element, data.Values).Exists(column => string.Equals(column.Key, TotalKey, StringComparison.Ordinal));
+        return PrintTablePlan.Create(element.AbsoluteY, data.Lines.Count, limit - Reserve(element), carry);
+    }
+
+    private static bool CarryDisabled(PrintLayoutElement element) =>
+        PrintLayoutJson.Get(element.Raw, Table) is { } table && PrintLayoutJson.Get(table, "carry_forward") is { ValueKind: System.Text.Json.JsonValueKind.False };
+
+    /// <summary>
+    /// Places the elements marked flow "after_table": the block keeps its internal layout and is moved under the last row of the table that ends lowest,
+    /// on the page where that table ends, or on a new page when it does not fit above the bottom limit.
+    /// </summary>
+    /// <param name="elements">The visible elements.</param>
+    /// <param name="plans">The plans of the tables.</param>
+    /// <param name="limit">The lowest position a block may reach.</param>
+    /// <returns>The block, or <see cref="PrintAfterTableFlow.None"/> when no element flows or there is no table to follow.</returns>
+    private static PrintAfterTableFlow AfterTable(List<PrintLayoutElement> elements, List<(PrintLayoutElement Element, PrintTablePlan Plan)> plans, double limit)
+    {
+        var anchor = plans
+            .Where(plan => Columns(plan.Element, new Dictionary<string, string>(StringComparer.Ordinal)).Count > 0)
+            .OrderBy(plan => plan.Plan.Pages.Count)
+            .ThenBy(plan => plan.Plan.EndY)
+            .Select(plan => plan.Plan)
+            .LastOrDefault();
+        var byId = new Dictionary<string, PrintLayoutElement>(StringComparer.Ordinal);
+        foreach (var element in elements.Where(element => element.Id.Length > 0))
+        {
+            _ = byId.TryAdd(element.Id, element);
+        }
+
+        var members = elements.Where(element => !IsTable(element) && FlowsAfterTable(element, byId)).ToList();
+        if (anchor is null || members.Count == 0)
+        {
+            return PrintAfterTableFlow.None;
+        }
+
+        var baseline = members.Min(member => member.AbsoluteY);
+        var height = members.Max(member => member.AbsoluteY + member.Height) - baseline;
+        var start = anchor.EndY + AfterTableGapMm;
+        var fits = start + height <= limit + FitToleranceMm;
+        return new PrintAfterTableFlow(members, anchor.Pages.Count - (fits ? 1 : 0), (fits ? start : TopMarginMm) - baseline);
+    }
+
+    private static bool FlowsAfterTable(PrintLayoutElement element, Dictionary<string, PrintLayoutElement> byId)
+    {
+        var current = element;
+        for (var depth = 0; depth < PrintLayoutSchemaValidator.MaxDepth + 1; depth++)
+        {
+            if (string.Equals(PrintLayoutJson.GetText(current.Raw, "flow"), "after_table", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (current.ParentId is null || !byId.TryGetValue(current.ParentId, out var parent))
+            {
+                return false;
+            }
+
+            current = parent;
+        }
+
+        return false;
     }
 
     private static bool OnLastPage(PrintLayoutElement element) =>
@@ -126,34 +202,49 @@ public static partial class PrintLayoutResolver
         return visible;
     }
 
-    private static int TablePages(PrintLayoutElement element, int lines, double limit)
-    {
-        var first = Capacity(limit - element.AbsoluteY);
-        var next = Capacity(limit - TopMarginMm);
-        return lines <= first ? 1 : 1 + (int)Math.Ceiling((lines - first) / (double)next);
-    }
-
-    private static int Capacity(double heightMm) => Math.Max(1, (int)Math.Floor((heightMm - RowHeightMm) / RowHeightMm));
-
-    private static void DrawTable(PrintLayoutElement element, PrintRenderData data, double limit, IReadOnlyDictionary<string, string> values, List<List<PrintPrimitive>> pages)
+    private static void DrawTable(PrintLayoutElement element, PrintRenderData data, PrintTablePlan plan, IReadOnlyDictionary<string, string> values, List<List<PrintPrimitive>> pages)
     {
         var columns = Columns(element, values);
         var size = FontSize(element);
-        var first = Capacity(limit - element.AbsoluteY);
-        var next = Capacity(limit - TopMarginMm);
-        var index = 0;
-        for (var page = 0; page < pages.Count && (page == 0 || index < data.Lines.Count); page++)
+        var running = 0m;
+        for (var page = 0; page < plan.Pages.Count; page++)
         {
+            var slice = plan.Pages[page];
             var top = page == 0 ? element.AbsoluteY : TopMarginMm;
+            var offset = slice.BroughtForward ? 2 : 1;
             DrawTableHeader(columns, element, top, size, pages[page]);
-            var count = Math.Min(page == 0 ? first : next, data.Lines.Count - index);
-            for (var row = 0; row < count; row++)
+            if (slice.BroughtForward)
             {
-                var y = top + ((row + 1) * RowHeightMm);
-                DrawTableRow(columns, data.Lines[index + row], element.AbsoluteX, y, size, pages[page]);
+                DrawCarry(columns, element, values.GetValueOrDefault(BroughtForwardKey, "Brought forward"), running, top + RowHeightMm, size, pages[page]);
             }
 
-            index += count;
+            for (var row = 0; row < slice.RowCount; row++)
+            {
+                var line = data.Lines[slice.FirstRow + row];
+                DrawTableRow(columns, line, element.AbsoluteX, top + ((offset + row) * RowHeightMm), size, pages[page]);
+                running += PrintValueFormat.TryParseMoney(line.GetValueOrDefault(TotalKey), out var amount) ? amount : 0m;
+            }
+
+            if (slice.CarriedForward)
+            {
+                DrawCarry(columns, element, values.GetValueOrDefault(CarriedForwardKey, "Carried forward"), running, top + ((offset + slice.RowCount) * RowHeightMm), size, pages[page]);
+            }
+        }
+    }
+
+    private static void DrawCarry(List<(string Key, string Label, double Width)> columns, PrintLayoutElement element, string label, decimal amount, double y, double size, List<PrintPrimitive> page)
+    {
+        var x = element.AbsoluteX;
+        foreach (var (key, _, width) in columns)
+        {
+            if (string.Equals(key, TotalKey, StringComparison.Ordinal))
+            {
+                page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, element.AbsoluteX, y, Math.Max(1d, x - element.AbsoluteX - CellGapMm), RowHeightMm, label, size, Bold: true, Align: "right"));
+                page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, y, CellWidth(width, "right"), RowHeightMm, PrintValueFormat.Money(amount), size, Bold: true, Align: "right"));
+                return;
+            }
+
+            x += width;
         }
     }
 

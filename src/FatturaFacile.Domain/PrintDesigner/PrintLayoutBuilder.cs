@@ -70,7 +70,7 @@ public static class PrintLayoutBuilder
     /// <param name="id">The element id.</param>
     /// <param name="area">The position and size (the height is nominal).</param>
     /// <param name="size">The font size in points.</param>
-    /// <param name="reserveBottomMm">The space kept free at the bottom of every page the table uses, for the blocks drawn after it.</param>
+    /// <param name="reserveBottomMm">The space kept free at the bottom of every page the table uses, for blocks drawn at a fixed position after it (zero when the blocks use <see cref="AfterTable"/>).</param>
     /// <param name="columns">The columns: the line field, the caption (it may carry a {{Caption.*}} binding) and the width.</param>
     /// <returns>The element.</returns>
     public static JsonObject Table(string id, PrintArea area, double size, double reserveBottomMm, params (string Key, string Label, double Width)[] columns)
@@ -178,6 +178,18 @@ public static class PrintLayoutBuilder
     {
         ArgumentNullException.ThrowIfNull(element);
         return element.Put("repeat", "last");
+    }
+
+    /// <summary>
+    /// Places an element under the last row of the table (flow "after_table"): it keeps its layout relative to the other elements that flow, follows the
+    /// table to the page where the table ends and moves to a new page when it does not fit. It replaces "repeat: last" plus a reserved bottom space.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The same element.</returns>
+    public static JsonObject AfterTable(this JsonObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return element.Put("flow", "after_table");
     }
 
     /// <summary>Makes the text of an element bold.</summary>

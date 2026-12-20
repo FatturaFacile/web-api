@@ -12,7 +12,8 @@ namespace FatturaFacile.Application.PrintDesigner;
 /// <summary>
 /// Draws the Swiss payment part inside its swiss_qr_bill frame, to the layout of the SIX Implementation Guidelines: the receipt (62 mm) and the
 /// payment section (148 mm), the 46 x 46 mm QR code with the 7 x 7 mm Swiss cross, the headings and values in the sizes of the style guide, and the
-/// perforation lines. The glyph of the scissors is not in the Latin-1 font of the PDF, so the perforation is drawn as dashed lines only.
+/// perforation lines with their scissors. The scissors are not a font character (the PDF font is Latin-1): they are drawn as a glyph of lines and
+/// circles (<see cref="PrintPrimitiveKind.Scissors"/>).
 /// </summary>
 public static class PrintQrBillPainter
 {
@@ -27,6 +28,9 @@ public static class PrintQrBillPainter
     private const double CrossSize = 7d;
     private const double DashMm = 1d;
     private const double CornerMm = 3d;
+    private const double ScissorsLengthMm = 5d;
+    private const double ScissorsWidthMm = 4d;
+    private const double ScissorsOffsetMm = 8d;
 
     /// <summary>Draws the payment part.</summary>
     /// <param name="element">The swiss_qr_bill element, with its position on the sheet.</param>
@@ -69,6 +73,16 @@ public static class PrintQrBillPainter
         {
             canvas.Add(new PrintPrimitive(PrintPrimitiveKind.Box, canvas.X + ReceiptWidth, canvas.Y + y, 0d, DashMm));
         }
+
+        // One pair of scissors on each line, over a white patch that interrupts the dashes.
+        Scissors(canvas, canvas.X + ScissorsOffsetMm, canvas.Y - (ScissorsWidthMm / 2d), ScissorsLengthMm, ScissorsWidthMm, "right");
+        Scissors(canvas, canvas.X + ReceiptWidth - (ScissorsWidthMm / 2d), canvas.Y + ScissorsOffsetMm, ScissorsWidthMm, ScissorsLengthMm, "up");
+    }
+
+    private static void Scissors(Canvas canvas, double x, double y, double width, double height, string direction)
+    {
+        canvas.Add(new PrintPrimitive(PrintPrimitiveKind.WhiteBox, x - 0.5d, y - 0.5d, width + 1d, height + 1d));
+        canvas.Add(new PrintPrimitive(PrintPrimitiveKind.Scissors, x, y, width, height, direction));
     }
 
     private static void Receipt(Canvas canvas, SwissQrBillRequest request, Sizes sizes)
