@@ -24,6 +24,13 @@ public static class PrintDesignerRegistration
         _ = services.AddScoped<PrintDocumentLookupService>();
         _ = services.AddScoped<IPrintDocumentLookup, InvoicePrintDocumentLookup>();
         _ = services.AddScoped<IPrintDocumentLookup, DeliveryNotePrintDocumentLookup>();
+        _ = services.AddScoped<IPrintDocumentData, InvoicePrintDocumentData>();
+        _ = services.AddScoped<IPrintDocumentData, DeliveryNotePrintDocumentData>();
+        _ = services.AddScoped<PrintDataResolver>();
+        _ = services.AddScoped<IPrintFormatRenderer, PrintPdfRenderer>();
+        _ = services.AddScoped<IPrintFormatRenderer, PrintZplRenderer>();
+        _ = services.AddScoped<IPrintFormatRenderer, PrintEscPosRenderer>();
+        _ = services.AddScoped<PrintRenderEngine>();
         return services;
     }
 }

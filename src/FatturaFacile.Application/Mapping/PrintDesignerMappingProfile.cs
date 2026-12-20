@@ -27,6 +27,11 @@ public sealed class PrintDesignerMappingProfile : Profile
             .ForMember(d => d.LockedDimensionsMm, o => o.MapFrom(s => PrintTemplateJson.Read(s.LockedDimensionsMm)));
         _ = CreateMap<PrintDocumentTemplateVersion, PrintTemplateVersionDto>()
             .ForMember(d => d.Diff, o => o.Ignore());
+        _ = CreateMap<PrintDocumentTemplateVersion, PrintTemplateVersionDetailDto>()
+            .ForMember(d => d.Diff, o => o.Ignore())
+            .ForMember(d => d.LayoutSchemaJson, o => o.MapFrom(s => PrintTemplateJson.Read(s.LayoutSchemaJson)))
+            .ForMember(d => d.ProtectedZonesSnapshotJson, o => o.MapFrom(s => PrintTemplateJson.ReadOptional(s.ProtectedZonesSnapshotJson)))
+            .ForMember(d => d.GeometrySnapshotJson, o => o.MapFrom(s => PrintTemplateJson.ReadOptional(s.GeometrySnapshotJson)));
         _ = CreateMap<TemplateDataBindingField, PrintBindingFieldDto>()
             .ForMember(d => d.LocalizedFormatRule, o => o.MapFrom(s => PrintTemplateJson.ReadOptional(s.LocalizedFormatRuleJson)));
         _ = CreateMap<TenantLetterheadProfile, PrintLetterheadProfileDto>()

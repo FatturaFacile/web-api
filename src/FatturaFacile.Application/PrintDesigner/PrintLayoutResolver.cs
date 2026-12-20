@@ -1,0 +1,314 @@
+// <copyright file="PrintLayoutResolver.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using FatturaFacile.Domain.PrintDesigner;
+
+namespace FatturaFacile.Application.PrintDesigner;
+
+/// <summary>
+/// Resolves a template against the data of a document: placeholders are replaced, conditional elements are dropped, tables flow over as many pages as
+/// the lines need (the header repeats), and the elements marked to repeat (footer region, repeat "all") are drawn on every page.
+/// </summary>
+public static partial class PrintLayoutResolver
+{
+    private const double TopMarginMm = 15d;
+    private const double BottomMarginMm = 10d;
+    private const double RowHeightMm = 5.5d;
+    private const double DefaultFontPt = 10d;
+    private const double LineSpacing = 1.2d;
+    private const double PointsPerMm = 72d / 25.4d;
+    private const double AverageGlyphWidth = 0.5d;
+    private const string Table = "table";
+
+    [GeneratedRegex(@"<br\s*/?>|</p>|</div>|</li>", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex LineBreaks { get; }
+
+    [GeneratedRegex(@"<[^>]+>", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Tags { get; }
+
+    /// <summary>Resolves a template.</summary>
+    /// <param name="draft">The template content.</param>
+    /// <param name="data">The data of the document.</param>
+    /// <returns>The sheet and the primitives of every page.</returns>
+    public static PrintRenderModel Resolve(PrintTemplateDraft draft, PrintRenderData data)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(data);
+        var geometry = draft.Geometry;
+        var limit = geometry.Height - BottomMarginMm - ReservedBottomMm(draft.Zones);
+        var elements = VisibleElements(PrintLayoutWalker.Flatten(draft.Layout), data.Values);
+        var pageCount = Math.Max(1, elements.Where(IsTable).Select(element => TablePages(element, data.Lines.Count, limit)).DefaultIfEmpty(1).Max());
+        var pages = Enumerable.Range(0, pageCount).Select(_ => new List<PrintPrimitive>()).ToList();
+        var pageValues = Enumerable.Range(0, pageCount).Select(index => PageValues(data.Values, index + 1, pageCount)).ToList();
+        foreach (var element in elements)
+        {
+            if (IsTable(element))
+            {
+                DrawTable(element, data, limit, pages);
+            }
+            else if (Repeats(element))
+            {
+                for (var index = 0; index < pageCount; index++)
+                {
+                    Draw(element, pageValues[index], pages[index]);
+                }
+            }
+            else
+            {
+                Draw(element, pageValues[0], pages[0]);
+            }
+        }
+
+        return new PrintRenderModel(geometry, data.Language, [.. pages.Cast<IReadOnlyList<PrintPrimitive>>()]);
+    }
+
+    private static bool IsTable(PrintLayoutElement element) => string.Equals(element.Type, Table, StringComparison.Ordinal);
+
+    private static bool Repeats(PrintLayoutElement element) =>
+        string.Equals(PrintLayoutJson.GetText(element.Raw, "repeat"), "all", StringComparison.Ordinal)
+        || string.Equals(PrintLayoutJson.GetText(element.Raw, "region"), "footer", StringComparison.Ordinal)
+        || string.Equals(element.Type, "page_number", StringComparison.Ordinal);
+
+    private static double ReservedBottomMm(IReadOnlyList<PrintZoneSpec> zones) => zones.Select(zone => zone.Type switch
+    {
+        PrintZoneTypes.SwissQrBill => PrintZoneTypes.QrBillHeightMm,
+        PrintZoneTypes.ItalianCourtesyFooter => PrintZoneTypes.CourtesyFooterHeightMm,
+        _ => 0d,
+    }).DefaultIfEmpty(0d).Max();
+
+    private static Dictionary<string, string> PageValues(IReadOnlyDictionary<string, string> values, int number, int total)
+    {
+        return new Dictionary<string, string>(values, StringComparer.Ordinal)
+        {
+            ["Page.Number"] = number.ToString(CultureInfo.InvariantCulture),
+            ["Page.Total"] = total.ToString(CultureInfo.InvariantCulture),
+        };
+    }
+
+    private static List<PrintLayoutElement> VisibleElements(IReadOnlyList<PrintLayoutElement> elements, IReadOnlyDictionary<string, string> values)
+    {
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        var visible = new List<PrintLayoutElement>();
+        foreach (var element in elements)
+        {
+            var show = !(element.ParentId is { } parent && hidden.Contains(parent))
+                && PrintVisibility.IsVisible(PrintLayoutJson.GetString(element.Raw, "visible_if"), values);
+            if (show)
+            {
+                visible.Add(element);
+            }
+            else
+            {
+                _ = hidden.Add(element.Id);
+            }
+        }
+
+        return visible;
+    }
+
+    private static int TablePages(PrintLayoutElement element, int lines, double limit)
+    {
+        var first = Capacity(limit - element.AbsoluteY);
+        var next = Capacity(limit - TopMarginMm);
+        return lines <= first ? 1 : 1 + (int)Math.Ceiling((lines - first) / (double)next);
+    }
+
+    private static int Capacity(double heightMm) => Math.Max(1, (int)Math.Floor((heightMm - RowHeightMm) / RowHeightMm));
+
+    private static void DrawTable(PrintLayoutElement element, PrintRenderData data, double limit, List<List<PrintPrimitive>> pages)
+    {
+        var columns = Columns(element);
+        var size = FontSize(element);
+        var first = Capacity(limit - element.AbsoluteY);
+        var next = Capacity(limit - TopMarginMm);
+        var index = 0;
+        for (var page = 0; page < pages.Count && (page == 0 || index < data.Lines.Count); page++)
+        {
+            var top = page == 0 ? element.AbsoluteY : TopMarginMm;
+            DrawTableHeader(columns, element, top, size, pages[page]);
+            var count = Math.Min(page == 0 ? first : next, data.Lines.Count - index);
+            for (var row = 0; row < count; row++)
+            {
+                var y = top + ((row + 1) * RowHeightMm);
+                DrawTableRow(columns, data.Lines[index + row], element.AbsoluteX, y, size, pages[page]);
+            }
+
+            index += count;
+        }
+    }
+
+    private static void DrawTableHeader(List<(string Key, string Label, double Width)> columns, PrintLayoutElement element, double top, double size, List<PrintPrimitive> page)
+    {
+        var x = element.AbsoluteX;
+        foreach (var (_, label, width) in columns)
+        {
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, top, width, RowHeightMm, label, size, Bold: true));
+            x += width;
+        }
+
+        page.Add(new PrintPrimitive(PrintPrimitiveKind.Line, element.AbsoluteX, top + RowHeightMm - 0.5d, x - element.AbsoluteX, 0d));
+    }
+
+    private static void DrawTableRow(List<(string Key, string Label, double Width)> columns, IReadOnlyDictionary<string, string> line, double left, double y, double size, List<PrintPrimitive> page)
+    {
+        var x = left;
+        foreach (var (key, _, width) in columns)
+        {
+            var align = key.Contains("Quantity", StringComparison.Ordinal) || key.Contains("Price", StringComparison.Ordinal) || key.EndsWith("Total", StringComparison.Ordinal) ? "right" : "left";
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, x, y, width, RowHeightMm, Fit(line.GetValueOrDefault(key, string.Empty), size, width), size, Align: align));
+            x += width;
+        }
+    }
+
+    private static List<(string Key, string Label, double Width)> Columns(PrintLayoutElement element)
+    {
+        var definitions = PrintLayoutJson.Get(element.Raw, Table) is { } table && PrintLayoutJson.Get(table, "columns") is { } columns
+            ? PrintLayoutJson.Items(columns).Where(column => column.ValueKind == System.Text.Json.JsonValueKind.Object).ToList()
+            : [];
+        if (definitions.Count == 0)
+        {
+            return [];
+        }
+
+        var fallback = element.Width > 0d ? element.Width / definitions.Count : 30d;
+        return
+        [
+            .. definitions.Select(column =>
+            {
+                var key = PrintBindingText.Strip(PrintLayoutJson.GetText(column, "key"));
+                var label = PrintLayoutJson.GetString(column, "label") ?? key.Split('.')[^1];
+                var width = PrintLayoutJson.GetNumber(column, "width") is > 0d and var configured ? configured : fallback;
+                return (key, label, width);
+            }),
+        ];
+    }
+
+    private static void Draw(PrintLayoutElement element, IReadOnlyDictionary<string, string> values, List<PrintPrimitive> page)
+    {
+        switch (element.Type)
+        {
+            case "divider":
+                page.Add(new PrintPrimitive(PrintPrimitiveKind.Line, element.AbsoluteX, element.AbsoluteY, element.Width, 0d));
+                break;
+            case "image":
+            case "swiss_qr_bill":
+                page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
+                break;
+            case "signature_box":
+                page.Add(new PrintPrimitive(PrintPrimitiveKind.Box, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height));
+                DrawText(element, Text(element, values), page);
+                break;
+            case "barcode":
+            case "qr_code":
+                DrawBarcode(element, values, page);
+                break;
+            case "container" or Table:
+                break;
+            default:
+                DrawText(element, Text(element, values), page);
+                break;
+        }
+    }
+
+    private static string Text(PrintLayoutElement element, IReadOnlyDictionary<string, string> values)
+    {
+        string Value(string path) => values.GetValueOrDefault(path, string.Empty);
+        var binding = PrintLayoutJson.GetString(element.Raw, "binding");
+        var content = PrintLayoutJson.GetText(element.Raw, "content");
+        var text = binding is { Length: > 0 } && content.Length == 0
+            ? Value(PrintBindingText.Strip(binding))
+            : PrintBindingText.Replace(content, Value);
+        return string.Equals(element.Type, "rich_text", StringComparison.Ordinal) ? PlainText(text) : text;
+    }
+
+    private static string PlainText(string html)
+    {
+        var withBreaks = LineBreaks.Replace(html, "\n");
+        return WebUtility.HtmlDecode(Tags.Replace(withBreaks, string.Empty)).Trim();
+    }
+
+    private static double FontSize(PrintLayoutElement element) =>
+        PrintLayoutJson.Get(element.Raw, "style") is { } style && PrintLayoutJson.GetNumber(style, "font_size_pt") is > 0d and var size ? size : DefaultFontPt;
+
+    private static void DrawText(PrintLayoutElement element, string text, List<PrintPrimitive> page)
+    {
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        var style = PrintLayoutJson.Get(element.Raw, "style");
+        var size = FontSize(element);
+        var bold = style is { } s && (string.Equals(PrintLayoutJson.GetString(s, "font_weight"), "bold", StringComparison.OrdinalIgnoreCase) || string.Equals(PrintLayoutJson.GetText(s, "bold"), "1", StringComparison.Ordinal));
+        var align = style is { } t && PrintLayoutJson.GetString(t, "text_align") is { Length: > 0 } configured ? configured : "left";
+        var width = element.Width > 0d ? element.Width : 80d;
+        var lineHeight = size * LineSpacing / PointsPerMm;
+        var y = element.AbsoluteY;
+        foreach (var line in Wrap(text, size, width))
+        {
+            if (element.Height > 0d && y + lineHeight > element.AbsoluteY + element.Height + 0.01d)
+            {
+                break;
+            }
+
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Text, element.AbsoluteX, y, width, lineHeight, line, size, bold, align));
+            y += lineHeight;
+        }
+    }
+
+    private static void DrawBarcode(PrintLayoutElement element, IReadOnlyDictionary<string, string> values, List<PrintPrimitive> page)
+    {
+        string Value(string path) => values.GetValueOrDefault(path, string.Empty);
+        var isQr = string.Equals(element.Type, "qr_code", StringComparison.Ordinal);
+        var barcode = PrintLayoutJson.Get(element.Raw, "barcode");
+        var raw = isQr ? PrintLayoutJson.GetText(element.Raw, "content") : PrintLayoutJson.GetText(barcode ?? default, "value");
+        var value = PrintBindingText.Replace(raw, Value).Trim();
+        var symbology = isQr ? "qr" : PrintLayoutJson.GetString(barcode ?? default, "symbology") ?? "code128";
+        if (value.Length > 0)
+        {
+            page.Add(new PrintPrimitive(PrintPrimitiveKind.Barcode, element.AbsoluteX, element.AbsoluteY, element.Width, element.Height, value, Symbology: symbology));
+        }
+    }
+
+    private static string Fit(string text, double size, double widthMm)
+    {
+        var capacity = Math.Max(1, CharactersThatFit(size, widthMm));
+        return text.Length <= capacity ? text : text[..capacity];
+    }
+
+    private static int CharactersThatFit(double size, double widthMm) => (int)Math.Floor(widthMm * PointsPerMm / (size * AverageGlyphWidth));
+
+    private static List<string> Wrap(string text, double size, double widthMm)
+    {
+        var capacity = Math.Max(1, CharactersThatFit(size, widthMm));
+        var lines = new List<string>();
+        foreach (var paragraph in text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n'))
+        {
+            var current = new StringBuilder();
+            foreach (var word in paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (current.Length > 0 && current.Length + 1 + word.Length > capacity)
+                {
+                    lines.Add(current.ToString());
+                    _ = current.Clear();
+                }
+
+                _ = current.Append(current.Length > 0 ? " " : string.Empty).Append(word);
+                while (current.Length > capacity)
+                {
+                    lines.Add(current.ToString(0, capacity));
+                    _ = current.Remove(0, capacity);
+                }
+            }
+
+            lines.Add(current.ToString());
+        }
+
+        return lines;
+    }
+}

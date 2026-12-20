@@ -32,4 +32,15 @@ public static partial class PrintBindingText
         ArgumentNullException.ThrowIfNull(text);
         return [.. Placeholders.Matches(text).Select(match => match.Groups["path"].Value).Distinct(StringComparer.Ordinal)];
     }
+
+    /// <summary>Replaces every {{Data.Path}} placeholder of a text.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="resolve">Gets the text of a data path.</param>
+    /// <returns>The text with the placeholders replaced.</returns>
+    public static string Replace(string text, Func<string, string> resolve)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(resolve);
+        return Placeholders.Replace(text, match => resolve(match.Groups["path"].Value));
+    }
 }
