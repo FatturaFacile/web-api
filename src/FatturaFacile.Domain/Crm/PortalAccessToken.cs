@@ -15,6 +15,12 @@ public sealed class PortalAccessToken : BaseEnterpriseEntity, ITenantEntity
     /// <summary>The type of the links that open the dashboard of the customer portal.</summary>
     public const string DashboardType = "dashboard";
 
+    /// <summary>Single-use, 15-minute magic link exchanged for a portal session.</summary>
+    public const string LoginTokenType = "portal_login";
+
+    /// <summary>Bearer session of the self-service customer portal.</summary>
+    public const string SessionTokenType = "portal_session";
+
     /// <summary>
     /// The types of the links of other areas, which never open the customer portal.
     /// </summary>
@@ -82,6 +88,15 @@ public sealed class PortalAccessToken : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets when the link was revoked.</summary>
     public DateTime? RevokedAt { get; private set; }
 
+    /// <summary>Gets the HMAC-SHA256 hash of the pending one-time password, if any.</summary>
+    public string? OtpHash { get; private set; }
+
+    /// <summary>Gets when the pending one-time password expires, if any.</summary>
+    public DateTime? OtpExpiresAt { get; private set; }
+
+    /// <summary>Gets the number of failed one-time password attempts.</summary>
+    public int OtpAttempts { get; private set; }
+
     /// <summary>Gets a value indicating whether the link opens the customer portal and not an area of its own.</summary>
     public bool OpensCustomerPortal => !DedicatedTypes.Contains(TokenType, StringComparer.Ordinal);
 
@@ -113,4 +128,26 @@ public sealed class PortalAccessToken : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Revokes the link.</summary>
     /// <param name="now">The moment.</param>
     public void Revoke(DateTime now) => RevokedAt = now;
+
+    /// <summary>Stores a pending one-time password hash and expiration.</summary>
+    /// <param name="otpHash">The HMAC-SHA256 hash of the one-time password.</param>
+    /// <param name="expiresAt">When the one-time password expires.</param>
+    public void SetOtp(string otpHash, DateTime expiresAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(otpHash);
+        OtpHash = otpHash;
+        OtpExpiresAt = expiresAt;
+        OtpAttempts = 0;
+    }
+
+    /// <summary>Clears any pending one-time password state.</summary>
+    public void ClearOtp()
+    {
+        OtpHash = null;
+        OtpExpiresAt = null;
+        OtpAttempts = 0;
+    }
+
+    /// <summary>Increments the failed one-time password attempt counter.</summary>
+    public void IncrementOtpAttempts() => OtpAttempts++;
 }

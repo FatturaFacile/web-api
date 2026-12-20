@@ -68,6 +68,7 @@ using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm;
+using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Pricing;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.Privacy.Compliance;
@@ -183,6 +184,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Operations",
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
+        "FatturaFacile.Application.Portal",
         "FatturaFacile.Application.Pricing",
         "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.OcrExtraction",
@@ -443,6 +445,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddBudgeting();
         _ = services.AddIndustrialCosting();
         _ = services.AddTenantBackups();
+        _ = services.AddCustomerPortal();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

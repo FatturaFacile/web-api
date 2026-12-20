@@ -45,6 +45,7 @@ using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm.Documents;
+using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.ProjectManagement.Evm;
 using FatturaFacile.Application.ProjectManagement.Expenses;
@@ -104,6 +105,7 @@ using FatturaFacile.Infrastructure.Persistence.InvariantCase;
 using FatturaFacile.Infrastructure.Persistence.Repositories;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Plm;
+using FatturaFacile.Infrastructure.Portal;
 using FatturaFacile.Infrastructure.PrintDesigner;
 using FatturaFacile.Infrastructure.Privacy;
 using FatturaFacile.Infrastructure.Procurement;
@@ -279,6 +281,9 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISafetySheetMailer, UnavailableSafetySheetMailer>();
         _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
         services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();
+        _ = services.AddOptions<PortalAttachmentStorageOptions>().Bind(configuration.GetSection(PortalAttachmentStorageOptions.SectionName));
+        services.TryAddScoped<IPortalAttachmentStore, FileSystemPortalAttachmentStore>();
+        services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

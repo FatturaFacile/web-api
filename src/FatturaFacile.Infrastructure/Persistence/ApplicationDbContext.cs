@@ -9,6 +9,7 @@ using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Portal;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Sales.BoundedContext;
@@ -175,6 +176,41 @@ public sealed class ApplicationDbContext(
     /// Gets the customer portal settings.
     /// </summary>
     public DbSet<PortalSetting> PortalSettings => Set<PortalSetting>();
+
+    /// <summary>
+    /// Gets the customer portal access tokens.
+    /// </summary>
+    public DbSet<PortalAccessToken> PortalAccessTokens => Set<PortalAccessToken>();
+
+    /// <summary>
+    /// Gets the customer portal activity logs.
+    /// </summary>
+    public DbSet<PortalActivityLog> PortalActivityLogs => Set<PortalActivityLog>();
+
+    /// <summary>
+    /// Gets the customer portal appointments.
+    /// </summary>
+    public DbSet<PortalAppointment> PortalAppointments => Set<PortalAppointment>();
+
+    /// <summary>
+    /// Gets the customer portal attachments.
+    /// </summary>
+    public DbSet<PortalAttachment> PortalAttachments => Set<PortalAttachment>();
+
+    /// <summary>
+    /// Gets the customer portal support tickets.
+    /// </summary>
+    public DbSet<PortalTicket> PortalTickets => Set<PortalTicket>();
+
+    /// <summary>
+    /// Gets the customer portal service reports.
+    /// </summary>
+    public DbSet<PortalServiceReport> PortalServiceReports => Set<PortalServiceReport>();
+
+    /// <summary>
+    /// Gets the customer portal payment links.
+    /// </summary>
+    public DbSet<PortalPaymentLink> PortalPaymentLinks => Set<PortalPaymentLink>();
 
     /// <summary>
     /// Gets the quotes.
