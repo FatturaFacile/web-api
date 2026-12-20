@@ -1,71 +1,71 @@
-# AGENTS.md — FatturaFacile API (.NET 11 / Clean Architecture / EF Core)
+# AGENTS.md — FatturaFacile API (.NET Latest / Clean Architecture / EF Core)
 
-## Workspace Paths
-- **Active .NET 11 API repository**: `C:\dev\fattura-facile\web-api` (solution `FatturaFacile.Api.slnx`, organized with `src/`, `tests/`, `docs/`, `.github/`, `Directory.Build.props`, `Directory.Packages.props`).
-- **Angular 22 frontend**: `C:\dev\fattura-facile\web-frontend`
+Single source of truth for AI coding agents working on the **FatturaFacile** backend (`web-api`).
 
-## Stack & Clean Architecture
-- Solution: `FatturaFacile.Api.slnx` | SDK: .NET 11 (`global.json`, `LangVersion=latest`, `Nullable=enable`, `TreatWarningsAsErrors=true`, `AnalysisMode=All`).
-- Strict inward dependencies (`Domain <- Application <- Infrastructure / Api`):
-  - `src/FatturaFacile.Domain` (`net11.0`): zero external packages; POCO entities, enums, `Money` record, `IBaseEntity`, `ITenantScopedEntity`, `IOptionalTenantEntity`.
-  - `src/FatturaFacile.Application` (`net11.0`): depends ONLY on `Domain`; MediatR CQRS (`ValidationBehavior`, `AuthorizationBehavior`), FluentValidation, AutoMapper (`MappingProfile`), country strategies, port interfaces; zero SQL/EF/ASP.NET refs.
-  - `src/FatturaFacile.Infrastructure` (`net11.0`): EF Core (`ApplicationDbContext` for SQLite / PostgreSQL, `TenantSaveChangesInterceptor`), `Repository<T>`/`IUnitOfWork`, Identity stores, idempotency store, seeders.
-  - `src/FatturaFacile.Infrastructure.Desktop` (`net11.0-windows10.0.19041.0`): Windows-only legacy desktop services (WPF, Syncfusion, DPAPI, Windows Hello, QRCoder).
-  - `src/FatturaFacile.Api` (`net11.0`): thin ASP.NET Core host (cookie + bearer auth, CSRF, CORS, tenant middleware, module authorization, ProblemDetails, OpenAPI).
-  - `tests/FatturaFacile.UnitTests` (`net11.0`): xUnit, Moq, Coverlet.
-  - `tests/FatturaFacile.IntegrationTests` (`net11.0`): xUnit, `WebApplicationFactory`, in-memory SQLite, Coverlet.
+## 1. Workspace Layout
+- **Backend API (`web-api`)**: `FatturaFacile.Api.slnx` (`src/`, `tests/`, `docs/`, `.github/`, `Directory.Build.props`, `Directory.Packages.props`).
+- **Frontend SPA (`web-frontend`)**: Angular latest with NG-ZORRO-AntD & Signals (`pnpm`, deployed on GitHub Pages).
 
-## ZERO Tactical DDD Mandate
-- FORBIDDEN: `AggregateRoot`, `Entity<TId>`, domain events/dispatchers, outbox tables/workers, reflection `ValueObject` classes, private setters/constructors on entities.
-- REQUIRED: plain POCO entities with public parameterless constructor and `{ get; set; }` properties; composite values as `sealed record` (e.g., `Money`); business rules/orchestration strictly in MediatR handlers and strategies.
+## 2. Stack & Clean Architecture (.NET Latest)
+- **SDK & Build**: `.NET latest` (exact SDK/TFM pinned only in `global.json` and `Directory.Build.props`; `LangVersion=latest`, `Nullable=enable`, `TreatWarningsAsErrors=true`, `AnalysisMode=All`).
+- **Strict Inward Dependencies (`Domain <- Application <- Infrastructure / Api`)**:
+  - `src/FatturaFacile.Domain`: zero external framework packages; POCO entities, enums, `Money` / `LocaleCode` records, `IBaseEntity`, `ITenantScopedEntity`, `IOptionalTenantEntity`.
+  - `src/FatturaFacile.Application`: depends **only** on `Domain`; MediatR CQRS (`ValidationBehavior`, `AuthorizationBehavior`), FluentValidation, AutoMapper (`MappingProfile`), country strategies, port interfaces; zero SQL/EF/ASP.NET references.
+  - `src/FatturaFacile.Infrastructure`: EF Core (`ApplicationDbContext` for SQLite & PostgreSQL, `TenantSaveChangesInterceptor`), `Repository<T>`/`IUnitOfWork`, Identity stores, idempotency store, database seeders.
+  - `src/FatturaFacile.Infrastructure.Desktop`: legacy Windows-only desktop services (isolated from Web API runtime).
+  - `src/FatturaFacile.Api`: thin ASP.NET Core host (cookie + bearer auth, CSRF, CORS, tenant middleware, module authorization, Serilog, RFC `ProblemDetails`, `HealthChecks`, API Versioning, OpenAPI).
+  - `tests/FatturaFacile.UnitTests`: xUnit, Moq, Coverlet.
+  - `tests/FatturaFacile.IntegrationTests`: xUnit, `WebApplicationFactory`, in-memory SQLite, Coverlet.
 
-## Coding Standards & Analyzers (Zero Warnings)
-- `Directory.Build.props` + `.editorconfig` enforce `TreatWarningsAsErrors=true` across `NetAnalyzers`, `StyleCop`, `SonarAnalyzer`, `Meziantou`, `Roslynator`, `SecurityCodeScan`, `AsyncFixer`, `IDisposableAnalyzers`, `Microsoft.Extensions.StaticAnalysis`.
-- Copyright header (`SA1633`, `assets/stylecop.json` company `Fattura Facile`) required at top of every `.cs` file:
-  - `// <copyright file="<ExactFileName>.cs" company="Fattura Facile">` / `// Copyright (c) Fattura Facile. All rights reserved.` / `// </copyright>`
-- One top-level type per `.cs` file (`SA1402`): separate `*Command.cs`, `*CommandHandler.cs`, `*CommandValidator.cs`, `*Query.cs`, `*Dto.cs`.
-- English XML docs (`CS1591`/`SA1600`) required on all public types and members (`<summary>`, `<param>`, `<returns>`).
-- Syntax/naming (`.editorconfig`): file-scoped namespaces, `using` outside namespace, `var`, primary constructors, collection expressions (`[...]`), explicit accessibility, `sealed` internal classes (`CA1852`), forward `CancellationToken` (`CA2016`), CRLF/UTF-8/4-space; `_camelCase` private fields, `s_camelCase` static readonly, `ALL_UPPER` consts, `IPascalCase` interfaces.
-- Update `src/FatturaFacile.Application/Common/Mappings/MappingProfile.cs` deterministically for new DTOs/entities and verify with `AutoMapperConfigurationTests`.
+## 3. ZERO Tactical DDD Mandate
+- **FORBIDDEN**: `AggregateRoot`, `Entity<TId>`, Domain Events/dispatchers, Outbox tables/workers, reflection `ValueObject` base classes, private setters/constructors on entities, or DDD boilerplate.
+- **REQUIRED**: plain POCO entities with public parameterless constructors and `{ get; set; }` properties; immutable value structures as lightweight `sealed record` types (e.g., `Money`); business rules and orchestration strictly in MediatR handlers and strategies.
 
-## Pure MVVM & WPF
-- Zero code-behind: `*.xaml.cs` contains ONLY `InitializeComponent()` (only `App.xaml.cs` bootstraps host/auth and `MainWindow.xaml.cs` binds DataContext). Never add UI event handlers in code-behind.
-- ViewModels inherit `ObservableObject`, use `[ObservableProperty]` on private `_fields` (not partial properties; `MVVMTK0042=none`), `[RelayCommand]` for actions, and `ISender` for MediatR.
-- Apply `sfSkinManager:SfSkinManager.VisualStyle="FluentDark"`; use XAML bindings and `Microsoft.Xaml.Behaviors.Wpf`.
+## 4. Language, Coding Standards & Analyzers (Zero Warnings)
+- **100% English**: All source code, identifiers, XML documentation comments (`/// <summary>`), inline comments, technical documentation, branch names, and commit messages must be in **English**.
+- `Directory.Build.props` + `.editorconfig` enforce `TreatWarningsAsErrors=true` across `NetAnalyzers`, `StyleCop`, `SonarAnalyzer`, `Meziantou`, `Roslynator`, `SecurityCodeScan`, `AsyncFixer`, `IDisposableAnalyzers`, `Microsoft.Extensions.StaticAnalysis`, and **Qodana Community**.
+- **Copyright Header (`SA1633`)**: Required at the top of every `.cs` file (`assets/stylecop.json`, company `Fattura Facile`):
+  - `// <copyright file="<ExactFileName>.cs" company="Fattura Facile">`
+  - `// Copyright (c) Fattura Facile. All rights reserved.`
+  - `// </copyright>`
+- **One Type Per File (`SA1402`)**: Separate `*Command.cs`, `*CommandHandler.cs`, `*CommandValidator.cs`, `*Query.cs`, `*Dto.cs`.
+- **XML Documentation (`CS1591`/`SA1600`)**: English XML docs (`<summary>`, `<param>`, `<returns>`) required on all public types and members.
+- **Syntax & Naming (`.editorconfig`)**: file-scoped namespaces, `using` outside namespace, `var`, primary constructors, collection expressions (`[...]`), explicit accessibility, `sealed` internal classes (`CA1852`), forward `CancellationToken` (`CA2016`), CRLF/UTF-8/4-space; `_camelCase` private fields, `s_camelCase` static readonly, `ALL_UPPER` consts, `IPascalCase` interfaces.
+- **AutoMapper**: Update `src/FatturaFacile.Application/Common/Mappings/MappingProfile.cs` deterministically for new DTOs/entities and ensure coverage in `AutoMapperConfigurationTests`.
 
-## Localization (it, de, fr, en) & Country Strategies (CH, IT)
-- Supported cultures (`LocalizationService`): `it-IT` (default fallback), `en-US`, `de-CH`, `fr-CH`.
-- Update ALL 4 resource files together in `src/FatturaFacile.Wpf/Localization/`: `Strings.resx` (`it`), `Strings.de.resx` (`de`), `Strings.fr.resx` (`fr`), `Strings.en.resx` (`en`). Never hardcode user-facing text (`CA1303`); verify with `LocalizationTests`.
-- Regional rules live in `ICountryStrategyFactory` (never `if (isSwiss)` checks in entities/views):
-  - `CH`: `CHF`, 0.05 cash rounding (`Math.Round(x * 20m) / 20m`), QR-bill SPC 0200 (`SwissQrBillPayloadBuilder`, structured addresses, QRR w/ QR-IBAN or SCOR), Swiss payroll preview (not Swissdec-certified; no ELM).
-  - `IT`: `EUR`, 0.01 `AwayFromZero` rounding, FatturaPA v1.2 XML (`FatturaPaXmlBuilder`, FPR12/FPA12, split payment, reverse charge, ritenuta, bollo > €77.47), Italian payroll preview.
-- Never overstate regulatory certification; check [COMPLIANCE.md](COMPLIANCE.md).
+## 5. Backend-Driven Localization (5 Locales) & Country Strategies (CH, IT)
+- **Strict i18n Rule**: Zero static frontend `i18n` JSON files exist in `web-frontend`. All UI and domain strings originate exclusively from **backend API database seeders** across the **5 supported locales** (`LocaleCode`): `it-CH` (default), `de-CH`, `fr-CH`, `en`, `it-IT`.
+- **Translation Seeders & Export**:
+  - Domain/slice translations live under `src/FatturaFacile.Infrastructure/Persistence/Seeding/Data/translations/*.json` and base frontend catalog entries under `Data/frontend/{it,en,de,fr}.json` (`FrontendTranslationCatalog` + `EfTranslator`, serving `it-CH`/`it-IT`, `de-CH`, `fr-CH`, and `en`).
+  - A Release build of `FatturaFacile.Api` exports deterministic dictionary snapshots (`FatturaFacile.Api.dll --export-i18n <dir>`, `SeededDictionaryExporter`) to `docs/i18n/{it,en,de,fr}.json` for CI drift verification (`git diff --exit-code -- docs/i18n`) and frontend spec validation. Commit regenerated `docs/i18n/*.json` whenever seeded keys change.
+- **Country Strategies (`ICountryStrategyFactory`)**: Keep regional fiscal rules inside strategies (never `if (isSwiss)` branches in entities):
+  - `CH`: `CHF`, 0.05 cash rounding (`Math.Round(x * 20m) / 20m`), QR-bill SPC 0200 (`SwissQrBillPayloadBuilder`, structured addresses, QRR with QR-IBAN or SCOR), Swiss payroll preview (check [COMPLIANCE.md](COMPLIANCE.md)).
+  - `IT`: `EUR`, 0.01 `AwayFromZero` rounding, FatturaPA v1.2 XML (`FatturaPaXmlBuilder`, FPR12/FPA12, split payment, reverse charge, ritenuta, bollo > EUR 77.47), Italian payroll preview.
 
-## Frontend i18n dictionaries (source of truth)
-- The Angular UI strings (it, en, de, fr; ~74k keys each) live in `src/FatturaFacile.Infrastructure/Persistence/Seeding/Data/frontend/{it,en,de,fr}.json` (embedded, flat `GROUP.KEY` -> text, identical keys and placeholders across languages) and are read by `FrontendTranslationCatalog`; `EfTranslator` serves them below the rows of the `translations` table (it-CH/it-IT <- it, de-CH <- de with ss, fr-CH <- fr).
-- A Release build of `FatturaFacile.Api` exports the served dictionaries (catalog + core/slice seeds) to `docs/i18n/{it,en,de,fr}.json` (`FatturaFacile.Api.dll --export-i18n <dir>`, `SeededDictionaryExporter`); commit them. CI (`git diff --exit-code -- docs/i18n`) and `CommittedExport_IsUpToDate` fail when stale. The Angular specs read these files.
+## 6. Database Strategy, Multi-Tenancy & Security
+- **Database Providers**: **SQLite** for local offline development and automated tests (`fattura-facile.sqlite`, WAL, FK on); **PostgreSQL** for CI, Docker, and production. Keep all EF Core queries, schemas, seeders, and migrations 100% provider-agnostic.
+- **EF Core Migrations**:
+  - `dotnet tool restore`
+  - `dotnet ef migrations add <Name> --project src/FatturaFacile.Infrastructure --startup-project src/FatturaFacile.Api --output-dir Persistence/Migrations`
+- **Multi-Tenancy**: Tenant-private entities implement `ITenantScopedEntity` (`Guid TenantId`); shared defaults implement `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps implement `IBaseEntity`. Never bypass `TenantSaveChangesInterceptor`.
+- **Security**: Cookie-based SPA auth (`HttpOnly`, `Secure`, `SameSite`) + Bearer support, AES-256-GCM (`AesGcmFieldEncryptor`) for PII, PBKDF2 password hashing, zero weak crypto/randomness (`CA5350`–`CA5403`).
 
-## Multi-Tenancy, SQLite & Security
-- Tenant-private entities: `ITenantScopedEntity` (`Guid TenantId`); shared defaults: `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps: `IBaseEntity`.
-- Never bypass `TenantSaveChangesInterceptor` (blocks modifying/deleting `TenantId == null` with `InvalidOperationException`, auto-sets `TenantId`, stamps UTC `CreatedAt`/`UpdatedAt`). Verify with `MultiTenantSecurityTests`.
-- SQLite offline-first (`fattura-facile.sqlite`, WAL, FK on). New EF migration:
-  - `dotnet tool restore && dotnet ef migrations add <Name> --project src/FatturaFacile.Infrastructure --startup-project src/FatturaFacile.Api --output-dir Persistence/Migrations`
-- Security: Windows Hello (`UserConsentVerifier`) fail-closed in Release (Debug fallback only); AES-256-GCM (`AesGcmFieldEncryptor`) + DPAPI for PII; PBKDF2 password hashing; no weak crypto/randomness (`CA5350`–`CA5403`).
+## 7. Quality Gates & CI-Only Test Execution
+- **Local Compile & Static Analysis Verification (Mandatory before merge)**:
+  - `dotnet build FatturaFacile.Api.slnx --configuration Release` (compiles `src/` and `tests/` with zero warnings/errors)
+  - `dotnet format FatturaFacile.Api.slnx --verify-no-changes`
+  - **Qodana Community** static analysis compliance (zero warnings).
+- **Code Coverage Target**: **>= 90% (targeting 100%)** across unit and integration tests covering happy paths, edge cases, validation, and error branches.
+- **NEVER Execute Tests Locally**: Write complete unit and integration test suites and verify they compile cleanly via `dotnet build`, but **never run `dotnet test` locally**. All test execution is delegated exclusively to **GitHub Actions CI**.
 
-## Quality Gates
-- Mandatory before any commit/push (zero warnings, zero errors):
-  - `dotnet build --configuration Release`
-  - `dotnet test --configuration Release --no-build`
-- Format check/fix: `dotnet format` / `dotnet format --verify-no-changes`.
-- NEVER push to `origin dev` unless all quality gates pass with zero warnings/errors.
-
-## Strict Git Workflow (dev Only, ZERO PRs, ZERO Leftovers)
-- Integrate directly into `dev` via local merge from primary repo root:
-  - `git checkout dev && git pull --rebase origin dev && git merge --no-ff <branch>`
-- FORBIDDEN: NEVER commit, merge, or push to `main`. NEVER create Pull Requests (`gh pr create` / `gh pr`).
-- Conflict resolution: resolve all merge conflicts autonomously preserving Clean Architecture, strict types, `TreatWarningsAsErrors`, and all 4 locales (`it`, `de`, `fr`, `en`).
-- Mandatory end-of-task cleanup after pushing `origin dev`:
-  - Delete merged local/remote feature branches: `git branch -D <branch>` and `git push origin --delete <branch>`.
-  - Remove any linked worktree: `git worktree remove --force <path> && git worktree prune`.
-  - Delete all temporary/debug files so `git status` is completely clean.
+## 8. Git, Worktrees & Parallel Execution Protocol
+- **Isolated Worktrees Only**: Always branch an isolated `git worktree` from `dev` (e.g., `git worktree add ../wt-<slice> -b feat/<slice> dev`). Never work or commit directly on `main` or `dev`.
+- **Local Merge, Zero PRs**: Never create Pull Requests (`gh pr create` is forbidden). Once `dotnet build -c Release` and `dotnet format --verify-no-changes` pass with zero warnings in the worktree, merge locally into `dev` from the primary repo root (`git checkout dev` -> `git merge --no-ff <branch>`), then remove the worktree (`git worktree remove ../wt-<slice>`) and delete the local feature branch (`git branch -d <branch>`).
+- **NEVER Run `git push`**: Stop after merging into local `dev`. The developer reviews and pushes manually.
+- **Issue Hygiene**: Close completed GitHub issues via `gh issue close <number>` with a concise English summary.
+- **Parallel Multi-Agent Safety (Claude Code & Gemini CLI)**:
+  - Each agent operates in its own dedicated `git worktree` and modifies only its assigned vertical slice/module.
+  - Follow existing reference implementations rather than inventing new patterns or folder structures (`docs/migration-specs/PROGRESS.md` and `docs/migration-specs/modules/` provide module spec context when applicable).
+  - Keep changes minimal and strictly scoped to the assigned task.
+  - Update `.claude/session-state.md` or `AI_HANDOFF.md` **only if explicitly asked**, recording ready API contracts, DTOs, and seeded translation keys.
 - Reference docs: [ARCHITECTURE.md](ARCHITECTURE.md) | [CONTRIBUTING.md](CONTRIBUTING.md) | [COMPLIANCE.md](COMPLIANCE.md).

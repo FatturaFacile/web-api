@@ -38,4 +38,6 @@ dbg.done
 # Git & Worktrees
 .git/
 .worktrees/
+.claude/worktrees/
+wt-*/
 *-wt*/
