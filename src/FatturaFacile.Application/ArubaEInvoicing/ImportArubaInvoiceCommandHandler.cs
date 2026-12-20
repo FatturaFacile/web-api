@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Domain.ArubaEInvoicing;
@@ -14,7 +15,7 @@ namespace FatturaFacile.Application.ArubaEInvoicing;
 
 /// <summary>
 /// Handles <see cref="ImportArubaInvoiceCommand"/>: the XML file (plain or signed) of a received invoice is read by the supplier invoice
-/// importer of the SDI module. An invoice that was imported is returned as it is; a file that cannot be imported keeps the reason on the
+/// importer of the SDI module. An invoice that was imported is returned as it is; a file that cannot be imported (not an invoice, or addressed to another company) keeps the reason on the
 /// transmission, which is returned with it.
 /// </summary>
 /// <param name="finder">The transmission finder.</param>
@@ -65,6 +66,10 @@ public sealed class ImportArubaInvoiceCommandHandler(
             catch (BusinessRuleViolationException exception)
             {
                 transmission.ImportError = exception.Message;
+            }
+            catch (RequestValidationException exception)
+            {
+                transmission.ImportError = exception.Errors.Values.SelectMany(messages => messages).FirstOrDefault() ?? exception.Message;
             }
 
             transmissions.Update(transmission);

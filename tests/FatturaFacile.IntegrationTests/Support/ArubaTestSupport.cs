@@ -109,8 +109,19 @@ public static class ArubaTestSupport
     /// <param name="factory">The API factory.</param>
     /// <param name="tenant">The company.</param>
     /// <param name="transmission">The invoice.</param>
-    /// <returns>A task.</returns>
-    public static Task AddNotificationAsync(this ApiFactory factory, Guid tenant, Guid transmission)
+    /// <param name="type">The type of the notification.</param>
+    /// <param name="notifiedAt">When the SDI sent it, or <see langword="null"/> for a fixed day.</param>
+    /// <param name="filename">The name of the file, or <see langword="null"/> for a fixed name.</param>
+    /// <param name="direction">The direction of the invoice.</param>
+    /// <returns>The identifier of the notification.</returns>
+    public static Task<Guid> AddNotificationAsync(
+        this ApiFactory factory,
+        Guid tenant,
+        Guid transmission,
+        string type = "RC",
+        DateTime? notifiedAt = null,
+        string? filename = null,
+        string direction = ArubaDirections.In)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
@@ -118,16 +129,17 @@ public static class ArubaTestSupport
             var notification = new ArubaNotification
             {
                 ArubaTransmissionId = transmission,
-                Direction = ArubaDirections.In,
-                NotifyType = "RC",
-                Filename = "IT01_RC_001.xml",
-                NotifiedAt = new DateTime(2026, 3, 6, 9, 0, 0, DateTimeKind.Utc),
+                Direction = direction,
+                NotifyType = type,
+                Filename = filename ?? $"IT01_{type}_001.xml",
+                SdiId = "SDI-N",
+                NotifiedAt = notifiedAt ?? new DateTime(2026, 3, 6, 9, 0, 0, DateTimeKind.Utc),
                 XmlContent = "<xml/>",
             };
             notification.AssignTenant(tenant);
             ctx.Set<ArubaNotification>().Add(notification);
             _ = await ctx.SaveChangesAsync();
-            return true;
+            return notification.Id;
         });
     }
 

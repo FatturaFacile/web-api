@@ -24,7 +24,7 @@ public sealed class ArubaImportTests(ApiFactory factory) : IClassFixture<ApiFact
         var world = await factory.SeedPurchasesWorldAsync("ArubaImport");
         await factory.UseEuroBooksAsync(world.Tenant);
         var invoice = await factory.AddTransmissionAsync(world.Tenant, configure: t => t.Filename = "IT09876543210_00001.xml.p7m");
-        await factory.AddNotificationAsync(world.Tenant, invoice.Id);
+        _ = await factory.AddNotificationAsync(world.Tenant, invoice.Id);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "ARUBA-1" });
         factory.Gateway().Publish("in", invoice.ArubaId, "xml", Encoding.UTF8.GetBytes(xml));
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);

@@ -23,6 +23,8 @@ public static class ArubaEInvoicingRegistration
         _ = services.AddScoped<ArubaDownloadPoller>();
         _ = services.AddScoped<ArubaEsitoRefresher>();
         _ = services.AddScoped<ArubaFinancialCommunicationRefresher>();
+        _ = services.AddScoped<ArubaNotificationRecorder>();
+        _ = services.AddScoped<ArubaTransmissionRefresher>();
         return services;
     }
 }
