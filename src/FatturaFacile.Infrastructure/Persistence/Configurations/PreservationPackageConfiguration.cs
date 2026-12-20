@@ -19,7 +19,7 @@ public sealed class PreservationPackageConfiguration : IEntityTypeConfiguration<
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.DocumentClass).HasMaxLength(40);
-        _ = builder.Property(e => e.Name).HasMaxLength(190);
+        _ = builder.Property(e => e.Name).HasMaxLength(200);
         _ = builder.Property(e => e.Status).HasMaxLength(20);
         _ = builder.Property(e => e.PeriodFrom);
         _ = builder.Property(e => e.PeriodTo);

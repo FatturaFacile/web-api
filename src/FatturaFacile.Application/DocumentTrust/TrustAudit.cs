@@ -29,6 +29,30 @@ public sealed class TrustAudit(IAuditLedger ledger)
     /// <summary>A disposal was executed.</summary>
     public const string DisposalExecuted = "PRESERVATION_DISPOSAL_EXECUTED";
 
+    /// <summary>A package was created.</summary>
+    public const string PackageCreated = "PRESERVATION_PACKAGE_CREATED";
+
+    /// <summary>An open package was deleted.</summary>
+    public const string PackageDeleted = "PRESERVATION_PACKAGE_DELETED";
+
+    /// <summary>A package was closed and sealed.</summary>
+    public const string PackageClosed = "PRESERVATION_PACKAGE_CLOSED";
+
+    /// <summary>A document was added to a package.</summary>
+    public const string ItemAdded = "PRESERVATION_ITEM_ADDED";
+
+    /// <summary>A document was removed from a package.</summary>
+    public const string ItemRemoved = "PRESERVATION_ITEM_REMOVED";
+
+    /// <summary>A legal hold was placed on a package.</summary>
+    public const string HoldPlaced = "PRESERVATION_LEGAL_HOLD_PLACED";
+
+    /// <summary>A legal hold was released.</summary>
+    public const string HoldReleased = "PRESERVATION_LEGAL_HOLD_RELEASED";
+
+    /// <summary>A package was verified.</summary>
+    public const string PackageVerified = "PRESERVATION_PACKAGE_VERIFIED";
+
     /// <summary>Records an event of a preserved document.</summary>
     /// <param name="action">The action.</param>
     /// <param name="record">The record.</param>
@@ -57,5 +81,23 @@ public sealed class TrustAudit(IAuditLedger ledger)
     {
         ArgumentNullException.ThrowIfNull(proposal);
         return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, action, nameof(PreservationDisposalProposal), proposal.Id.ToString("D"), before, after), cancellationToken);
+    }
+
+    /// <summary>Records an event of a package.</summary>
+    /// <param name="action">The action.</param>
+    /// <param name="package">The package.</param>
+    /// <param name="before">The values before the change.</param>
+    /// <param name="after">The values after the change.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task AppendPackageAsync(
+        string action,
+        PreservationPackage package,
+        IReadOnlyDictionary<string, object?>? before,
+        IReadOnlyDictionary<string, object?>? after,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        return ledger.AppendAsync(new AppendAuditEntry(ModuleCode, action, nameof(PreservationPackage), package.Id.ToString("D"), before, after), cancellationToken);
     }
 }

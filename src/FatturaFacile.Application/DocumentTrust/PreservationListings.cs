@@ -30,6 +30,23 @@ public static class PreservationListings
         .Add("ip_address", x => x.IpAddress)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the packages.</summary>
+    public static GridColumnMap<PreservationPackage> Packages { get; } = new GridColumnMap<PreservationPackage>()
+        .Add("id", x => x.Id)
+        .Add("name", x => x.Name)
+        .Add("document_class", x => x.DocumentClass)
+        .Add("status", x => x.Status)
+        .Add("period_from", x => x.PeriodFrom)
+        .Add("period_to", x => x.PeriodTo)
+        .Add("items_count", x => x.ItemsCount)
+        .Add("total_bytes", x => x.TotalBytes)
+        .Add("retention_years", x => x.RetentionYears)
+        .Add("retention_source", x => x.RetentionSource)
+        .Add("retention_until", x => x.RetentionUntil)
+        .Add("package_hash", x => x.PackageHash)
+        .Add("closed_at", x => x.ClosedAt)
+        .Add("created_at", x => x.CreatedAt);
+
     /// <summary>Gets the columns of the preserved documents.</summary>
     public static GridColumnMap<PreservationItem> Items { get; } = new GridColumnMap<PreservationItem>()
         .Add("id", x => x.Id)

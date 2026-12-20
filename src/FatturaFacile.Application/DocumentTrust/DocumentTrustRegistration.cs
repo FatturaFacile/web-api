@@ -21,6 +21,8 @@ public static class DocumentTrustRegistration
         _ = services.AddScoped<DisposalAssessor>();
         _ = services.AddScoped<DisposalPresenter>();
         _ = services.AddScoped<PreservationAccessLogger>();
+        _ = services.AddScoped<PreservationPackagePresenter>();
+        _ = services.AddScoped<PreservationVerifier>();
         _ = services.AddScoped<IDmsPreservationPackageSource, PreservationPackageSource>();
         return services;
     }
