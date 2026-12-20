@@ -100,6 +100,21 @@ public sealed class RateLimitingSettings
     public const string ReportTrackingPolicy = "report-tracking";
 
     /// <summary>
+    /// The policy of the capture of documents with the camera of a device (Laravel "throttle:60,1").
+    /// </summary>
+    public const string OcrCapturePolicy = "ocr-capture";
+
+    /// <summary>
+    /// The policy of the signed download of the source file of an extraction job.
+    /// </summary>
+    public const string OcrSourcePolicy = "ocr-source";
+
+    /// <summary>
+    /// The policy of the anonymous inbound e-mail webhook (Laravel "throttle:120,1").
+    /// </summary>
+    public const string OcrInboundEmailPolicy = "ocr-inbound-email";
+
+    /// <summary>
     /// The policy of the sensitive system routes (backups and restores; Laravel "sensitive-system").
     /// </summary>
     public const string SensitiveSystemPolicy = "sensitive-system";
@@ -193,6 +208,21 @@ public sealed class RateLimitingSettings
     /// Gets or sets the scheduled report tracking requests per minute and client address (Laravel "throttle:120,1").
     /// </summary>
     public int ReportTrackingPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>
+    /// Gets or sets the permits per minute of the capture of documents.
+    /// </summary>
+    public int OcrCapturePermitsPerMinute { get; set; } = 60;
+
+    /// <summary>
+    /// Gets or sets the permits per minute of the signed download of source files.
+    /// </summary>
+    public int OcrSourcePermitsPerMinute { get; set; } = 120;
+
+    /// <summary>
+    /// Gets or sets the permits per minute of the inbound e-mail webhook.
+    /// </summary>
+    public int OcrInboundEmailPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the sensitive system requests per minute and user (Laravel "sensitive-system").

@@ -277,6 +277,15 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ElectronicSignatureWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("electronic-signature-webhook:" + ClientAddress(context), _ => Window(settings.ElectronicSignatureWebhookPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.OcrCapturePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("ocr-capture:" + ClientAddress(context), _ => Window(settings.OcrCapturePermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.OcrSourcePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("ocr-source:" + ClientAddress(context), _ => Window(settings.OcrSourcePermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.OcrInboundEmailPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("ocr-inbound-email:" + ClientAddress(context), _ => Window(settings.OcrInboundEmailPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.ReportTrackingPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("report-tracking:" + ClientAddress(context), _ => Window(settings.ReportTrackingPermitsPerMinute)));
 

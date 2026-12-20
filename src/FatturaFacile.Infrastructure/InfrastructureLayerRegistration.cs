@@ -39,6 +39,7 @@ using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning.Alerts;
+using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
@@ -218,6 +219,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
         _ = services.AddOptions<ReportLinkOptions>().Bind(configuration.GetSection(ReportLinkOptions.SectionName));
+        _ = services.AddOptions<OcrExtractionOptions>().Bind(configuration.GetSection(OcrExtractionOptions.SectionName));
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);

@@ -57,6 +57,7 @@ using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.MrpPlanning;
 using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
+using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.PayrollManagement;
@@ -177,6 +178,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Platform",
         "FatturaFacile.Application.Pricing",
         "FatturaFacile.Application.PrintDesigner",
+        "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -308,6 +310,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PrintDesignerMappingProfile>();
+            cfg.AddProfile<OcrExtractionMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
@@ -413,6 +416,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddExpenseManagement();
         _ = services.AddElectronicSignature();
         _ = services.AddPrintDesigner();
+        _ = services.AddOcrExtraction();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
