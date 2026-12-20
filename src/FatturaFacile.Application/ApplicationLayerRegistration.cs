@@ -28,6 +28,7 @@ using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
+using FatturaFacile.Application.DigitalPreservation;
 using FatturaFacile.Application.DocumentManagement;
 using FatturaFacile.Application.DocumentTrust;
 using FatturaFacile.Application.DownPayments;
@@ -140,6 +141,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DocumentManagement",
+        "FatturaFacile.Application.DigitalPreservation",
         "FatturaFacile.Application.DocumentTrust",
         "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
@@ -308,6 +310,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<DmsMappingProfile>();
             cfg.AddProfile<DmsDocumentMappingProfile>();
             cfg.AddProfile<DocumentTrustMappingProfile>();
+            cfg.AddProfile<DigitalPreservationMappingProfile>();
             cfg.AddProfile<ExpenseMappingProfile>();
             cfg.AddProfile<SignatureMappingProfile>();
             cfg.AddProfile<PrintDesignerMappingProfile>();
@@ -415,6 +418,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddShiftPlanning();
         _ = services.AddDocumentManagement();
         _ = services.AddDocumentTrust();
+        _ = services.AddDigitalPreservation();
         _ = services.AddExpenseManagement();
         _ = services.AddElectronicSignature();
         _ = services.AddPrintDesigner();

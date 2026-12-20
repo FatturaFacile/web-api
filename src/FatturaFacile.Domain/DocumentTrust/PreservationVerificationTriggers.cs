@@ -12,4 +12,7 @@ public static class PreservationVerificationTriggers
 
     /// <summary>The export of the package ran the check first.</summary>
     public const string Export = "export";
+
+    /// <summary>A periodic check of a digital preservation batch ran it.</summary>
+    public const string Periodic = "periodic";
 }

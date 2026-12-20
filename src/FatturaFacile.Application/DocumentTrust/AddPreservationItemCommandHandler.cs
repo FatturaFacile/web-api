@@ -2,11 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Security.Cryptography;
 using AutoMapper;
-using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.DocumentManagement;
-using FatturaFacile.Domain.DocumentManagement;
 using FatturaFacile.Domain.DocumentTrust;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -19,26 +16,22 @@ namespace FatturaFacile.Application.DocumentTrust;
 /// </summary>
 /// <param name="packages">The packages.</param>
 /// <param name="items">The documents of the packages.</param>
-/// <param name="versions">The versions of the documents of the document manager.</param>
 /// <param name="access">Who may do what.</param>
 /// <param name="dmsAccess">The access rules of the document manager.</param>
 /// <param name="finder">The document finder.</param>
-/// <param name="reader">The file reader.</param>
+/// <param name="archiver">The archiver that hashes the file and copies it into the vault.</param>
 /// <param name="vault">The vault.</param>
-/// <param name="tenant">The tenant.</param>
 /// <param name="audit">The audit trail.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class AddPreservationItemCommandHandler(
     IRepository<PreservationPackage> packages,
     IRepository<PreservationItem> items,
-    IRepository<DmsDocumentVersion> versions,
     TrustAccess access,
     DmsAccess dmsAccess,
     DmsDocumentFinder finder,
-    DmsFileReader reader,
+    PreservationDocumentArchiver archiver,
     IDmsVault vault,
-    ITenantProvider tenant,
     TrustAudit audit,
     IMapper mapper,
     IUnitOfWork unitOfWork)
@@ -78,31 +71,8 @@ public sealed class AddPreservationItemCommandHandler(
             throw TrustErrors.ItemDuplicate();
         }
 
-        var number = document.CurrentVersion;
-        var version = (await versions.ListAsync(v => v.DocumentId == sourceId && v.VersionNumber == number, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw DmsDocumentErrors.FileNotFound();
-        var file = await reader.ReadAsync(version, cancellationToken).ConfigureAwait(false);
-        var tenantId = tenant.TenantId ?? throw new InvalidOperationException("The preservation archive needs a tenant.");
-        var receipt = await vault.StoreAsync(tenantId, file.Content, cancellationToken).ConfigureAwait(false);
-        var item = new PreservationItem
-        {
-            PackageId = package.Id,
-            Sequence = existing.Count == 0 ? 1 : existing.Max(i => i.Sequence) + 1,
-            DocumentClass = package.DocumentClass,
-            SourceType = SourceType,
-            SourceId = sourceId,
-            FileName = version.OriginalName,
-            MimeType = version.MimeType,
-            SizeBytes = file.Content.Length,
-            Sha256 = Convert.ToHexStringLower(SHA256.HashData(file.Content.Span)),
-            StoragePath = receipt.StoragePath,
-            DocumentType = document.DocumentType,
-            DocumentDate = request.DocumentDate,
-            DocumentNumber = request.DocumentNumber,
-            CounterpartName = request.CounterpartName,
-            CounterpartVatNumber = request.CounterpartVatNumber,
-            MetadataJson = PreservationJson.Write(new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = document.Title, ["version"] = number }),
-        };
+        var details = new PreservationItemDetails(request.DocumentDate, request.DocumentNumber, request.CounterpartName, request.CounterpartVatNumber);
+        var item = await archiver.ArchiveAsync(package, document, existing.Count == 0 ? 1 : existing.Max(i => i.Sequence) + 1, details, cancellationToken).ConfigureAwait(false);
         package.ItemsCount = existing.Count + 1;
         package.TotalBytes = existing.Sum(i => i.SizeBytes) + item.SizeBytes;
         try
@@ -119,7 +89,7 @@ public sealed class AddPreservationItemCommandHandler(
         }
         catch (Exception)
         {
-            await vault.DeleteAsync(receipt.StoragePath).ConfigureAwait(false);
+            await vault.DeleteAsync(item.StoragePath).ConfigureAwait(false);
             throw;
         }
 
