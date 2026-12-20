@@ -23,19 +23,38 @@ public sealed class ArubaTransmissionPresenter(IMapper mapper, IRepository<Aruba
     /// <param name="transmission">The transmission.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The view.</returns>
-    public Task<ArubaTransmissionDto> PresentDetailAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
+    public Task<ArubaTransmissionDto> PresentDetailAsync(ArubaTransmission transmission, CancellationToken cancellationToken) =>
+        PresentDetailAsync(transmission, withXml: false, cancellationToken);
+
+    /// <summary>Builds the view of a transmission with its notifications and answers.</summary>
+    /// <param name="transmission">The transmission.</param>
+    /// <param name="withXml">Whether the notifications carry their XML.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The view.</returns>
+    public Task<ArubaTransmissionDto> PresentDetailAsync(ArubaTransmission transmission, bool withXml, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(transmission);
-        return PresentDetailCoreAsync(transmission, cancellationToken);
+        return PresentDetailCoreAsync(transmission, withXml, cancellationToken);
     }
 
-    private async Task<ArubaTransmissionDto> PresentDetailCoreAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
+    /// <summary>Builds the view of a notification.</summary>
+    /// <param name="notification">The notification.</param>
+    /// <param name="withXml">Whether the view carries the XML of the notification.</param>
+    /// <returns>The view.</returns>
+    public ArubaNotificationDto PresentNotification(ArubaNotification notification, bool withXml)
+    {
+        ArgumentNullException.ThrowIfNull(notification);
+        var view = mapper.Map<ArubaNotificationDto>(notification);
+        return withXml ? view with { XmlContent = notification.XmlContent } : view;
+    }
+
+    private async Task<ArubaTransmissionDto> PresentDetailCoreAsync(ArubaTransmission transmission, bool withXml, CancellationToken cancellationToken)
     {
         var id = transmission.Id;
         var notices = (await notifications.ListAsync(n => n.ArubaTransmissionId == id, cancellationToken).ConfigureAwait(false))
             .OrderBy(n => n.NotifiedAt)
             .ThenBy(n => n.Id)
-            .Select(mapper.Map<ArubaNotificationDto>)
+            .Select(n => PresentNotification(n, withXml))
             .ToList();
         var answers = (await esiti.ListAsync(e => e.ArubaTransmissionId == id, cancellationToken).ConfigureAwait(false))
             .OrderBy(e => e.SubmittedAt)

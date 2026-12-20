@@ -45,6 +45,16 @@ public static class ArubaErrors
     public static EntityNotFoundException DocumentUnavailable() =>
         new("aruba_document_unavailable", "The invoice file is not available.", parameters: null);
 
+    /// <summary>The notification does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException NotificationNotFound() =>
+        new("aruba_notification_not_found", "Aruba notification not found.", parameters: null);
+
+    /// <summary>The company does not send its invoices through Aruba.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ChannelNotSelected() =>
+        new("aruba_channel_not_selected", "The company does not send its invoices through Aruba.");
+
     /// <summary>The invoice has no identifier at the SDI, so it cannot be answered.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException EsitoNotSendable() =>

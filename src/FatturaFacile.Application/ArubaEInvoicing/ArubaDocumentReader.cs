@@ -18,12 +18,40 @@ public sealed class ArubaDocumentReader(ArubaFileStorage storage, IArubaGateway 
     public Task<byte[]?> XmlAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(transmission);
-        return XmlCoreAsync(transmission, cancellationToken);
+        return FileAsync(transmission, ArubaDownloadTypes.Xml, transmission.XmlPath, path => transmission.XmlPath = path, "xml", cancellationToken);
     }
 
-    private async Task<byte[]?> XmlCoreAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
+    /// <summary>Reads the ZIP file of an invoice; a file fetched from Aruba is stored on the transmission (the caller saves).</summary>
+    /// <param name="transmission">The transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file, or <see langword="null"/> when it is neither stored nor available at Aruba.</returns>
+    public Task<byte[]?> ZipAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
     {
-        if (transmission.XmlPath is { } path && await storage.ReadAsync(path, cancellationToken).ConfigureAwait(false) is { } stored)
+        ArgumentNullException.ThrowIfNull(transmission);
+        return FileAsync(transmission, ArubaDownloadTypes.Zip, transmission.ZipPath, path => transmission.ZipPath = path, "zip", cancellationToken);
+    }
+
+    /// <summary>Reads the proof of preservation of an invoice; a file fetched from Aruba is stored on the transmission (the caller saves).</summary>
+    /// <param name="transmission">The transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file, or <see langword="null"/> when it is neither stored nor available at Aruba.</returns>
+    public Task<byte[]?> PddAsync(ArubaTransmission transmission, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(transmission);
+        return transmission.PddPath is null && !transmission.PddAvailable
+            ? Task.FromResult<byte[]?>(null)
+            : FileAsync(transmission, ArubaDownloadTypes.Pdd, transmission.PddPath, path => transmission.PddPath = path, "pdf", cancellationToken);
+    }
+
+    private async Task<byte[]?> FileAsync(
+        ArubaTransmission transmission,
+        string documentType,
+        string? storedPath,
+        Action<string> keep,
+        string extension,
+        CancellationToken cancellationToken)
+    {
+        if (storedPath is not null && await storage.ReadAsync(storedPath, cancellationToken).ConfigureAwait(false) is { } stored)
         {
             return stored;
         }
@@ -33,13 +61,13 @@ public sealed class ArubaDocumentReader(ArubaFileStorage storage, IArubaGateway 
             return null;
         }
 
-        var fetched = await gateway.GetInvoiceFileAsync(arubaId, transmission.Direction, ArubaDownloadTypes.Xml, cancellationToken).ConfigureAwait(false);
+        var fetched = await gateway.GetInvoiceFileAsync(arubaId, transmission.Direction, documentType, cancellationToken).ConfigureAwait(false);
         if (fetched is null)
         {
             return null;
         }
 
-        transmission.XmlPath = await storage.SaveAsync("invoices", $"{transmission.Id:N}.xml", fetched, cancellationToken).ConfigureAwait(false);
+        keep(await storage.SaveAsync("invoices", $"{transmission.Id:N}.{extension}", fetched, cancellationToken).ConfigureAwait(false));
         return fetched;
     }
 }

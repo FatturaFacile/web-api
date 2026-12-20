@@ -57,6 +57,33 @@ public static class ArubaListings
         .Add("imported_at", x => x.ImportedAt)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the notifications.</summary>
+    public static GridColumnMap<ArubaNotification> Notifications { get; } = new GridColumnMap<ArubaNotification>()
+        .Add("id", x => x.Id)
+        .Add("direction", x => x.Direction)
+        .Add("notify_type", x => x.NotifyType)
+        .Add("filename", x => x.Filename)
+        .Add("invoice_filename", x => x.InvoiceFilename)
+        .Add("sdi_id", x => x.SdiId)
+        .Add("result", x => x.Result)
+        .Add("notified_at", x => x.NotifiedAt)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Builds the filter of the search box of the notifications: the text is found in the file names and the SDI identifier.</summary>
+    /// <param name="text">The text to find, in any case.</param>
+    /// <returns>The filter.</returns>
+    [SuppressMessage("Globalization", "CA1311:Specify a culture or use an invariant version", Justification = "The filter is translated to the lower() function of the database, not run in memory.")]
+    [SuppressMessage("Usage", "MA0011:IFormatProvider is missing", Justification = "The filter is translated to the lower() function of the database, not run in memory.")]
+    public static Expression<Func<ArubaNotification, bool>> SearchNotifications(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var term = text.ToLowerInvariant();
+        return n =>
+            n.Filename.ToLower().Contains(term)
+            || (n.InvoiceFilename ?? string.Empty).ToLower().Contains(term)
+            || (n.SdiId ?? string.Empty).ToLower().Contains(term);
+    }
+
     /// <summary>Builds the filter of the search box: the text is found in the file name, the SDI identifier, the number or a party.</summary>
     /// <param name="text">The text to find, in any case.</param>
     /// <returns>The filter.</returns>

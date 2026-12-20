@@ -18,9 +18,17 @@ namespace FatturaFacile.Infrastructure.Aruba;
 /// state of a message. It is deterministic: identifiers come from a counter and a job is ready at the first read.
 /// </summary>
 /// <param name="clock">The clock.</param>
-public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway
+public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway, IArubaSimulator
 {
+    private const int DefaultPageSize = 10;
+    private const string SimulatedDocType = "FPR12";
+    private const string SimulatedInvoiceType = "TD01";
     private static readonly DateTimeOffset ArchiveTimestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+    private readonly ConcurrentDictionary<string, ArubaRemoteInvoice> _catalog = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, ArubaInvoiceState> _states = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, List<ArubaNotificationFile>> _notifications = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, ArubaNotificationFile> _notificationFiles = new(StringComparer.Ordinal);
 
     private readonly ConcurrentDictionary<string, byte[]> _archives = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte[]> _files = new(StringComparer.Ordinal);
@@ -125,7 +133,174 @@ public sealed class InProcessArubaGateway(TimeProvider clock) : IArubaGateway
         return Task.FromResult<byte[]?>(_proofs.TryGetValue(requestId, out var proof) ? proof : Encoding.UTF8.GetBytes("%PDF-1.4 simulated proof of preservation " + requestId));
     }
 
+    /// <inheritdoc/>
+    public Task<ArubaRemotePage> FindInvoicesAsync(ArubaInvoiceSearch search, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(search);
+        EnsureAvailable();
+        var found = _catalog.Values
+            .Where(invoice => Matches(invoice, search))
+            .OrderByDescending(invoice => invoice.CreatedAt)
+            .ThenBy(invoice => invoice.Id, StringComparer.Ordinal)
+            .ToList();
+        var size = search.Size ?? DefaultPageSize;
+        var page = search.Page ?? 1;
+        var content = found.Skip((page - 1) * size).Take(size).ToList();
+        return Task.FromResult(new ArubaRemotePage(content, page, size, (found.Count + size - 1) / size, found.Count));
+    }
+
+    /// <inheritdoc/>
+    public Task<ArubaInvoiceState?> GetInvoiceStateAsync(string arubaId, string direction, CancellationToken cancellationToken)
+    {
+        EnsureAvailable();
+        return Task.FromResult(_states.TryGetValue(StateKey(direction, arubaId), out var state) ? state : null);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ArubaNotificationFile>> ListNotificationsAsync(string arubaId, string direction, CancellationToken cancellationToken)
+    {
+        EnsureAvailable();
+        IReadOnlyList<ArubaNotificationFile> result = [];
+        if (_notifications.TryGetValue(StateKey(direction, arubaId), out var list))
+        {
+            lock (list)
+            {
+                result = [.. list.OrderBy(n => n.NotifiedAt).ThenBy(n => n.Filename, StringComparer.Ordinal)];
+            }
+        }
+
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc/>
+    public Task<ArubaNotificationFile?> GetNotificationAsync(string direction, string filename, CancellationToken cancellationToken)
+    {
+        EnsureAvailable();
+        return Task.FromResult(_notificationFiles.TryGetValue(StateKey(direction, filename), out var file) ? file : null);
+    }
+
+    /// <inheritdoc/>
+    public Task<ArubaUploadReceipt> UploadInvoiceAsync(ArubaUploadRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        EnsureAvailable();
+        var arubaId = NextId("SIM-OUT");
+        var now = clock.GetUtcNow().UtcDateTime;
+        var sdiId = "SIM-SDI-" + arubaId[^6..];
+        var empty = new ArubaPartyDto(Description: null, VatCode: null, FiscalCode: null);
+        _catalog[StateKey(ArubaDirections.Out, arubaId)] = new ArubaRemoteInvoice(
+            arubaId,
+            ArubaDirections.Out,
+            request.Filename,
+            sdiId,
+            ArubaInvoiceStatuses.Sent,
+            StatusCode: null,
+            StatusDescription: null,
+            SimulatedDocType,
+            SimulatedInvoiceType,
+            empty,
+            empty,
+            InvoiceNumber: null,
+            InvoiceDate: null,
+            TotalDocument: null,
+            request.Filename.EndsWith(".p7m", StringComparison.OrdinalIgnoreCase),
+            PddAvailable: false,
+            now,
+            now);
+        _states[StateKey(ArubaDirections.Out, arubaId)] = new ArubaInvoiceState(ArubaInvoiceStatuses.Sent, StatusCode: null, StatusDescription: null, sdiId, PddAvailable: false, [], now);
+        Publish(ArubaDirections.Out, arubaId, ArubaDownloadTypes.Xml, request.Content);
+        return Task.FromResult(new ArubaUploadReceipt(arubaId, request.Filename));
+    }
+
+    /// <inheritdoc/>
+    public ArubaRemoteInvoice PublishReceivedInvoice(ArubaSimulatedInvoice invoice)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        var arubaId = NextId("SIM-IN");
+        var now = clock.GetUtcNow().UtcDateTime;
+        var remote = new ArubaRemoteInvoice(
+            arubaId,
+            ArubaDirections.In,
+            invoice.Filename,
+            invoice.SdiId,
+            ArubaInvoiceStatuses.Received,
+            StatusCode: null,
+            StatusDescription: null,
+            SimulatedDocType,
+            SimulatedInvoiceType,
+            invoice.Sender,
+            invoice.Receiver,
+            invoice.InvoiceNumber,
+            invoice.InvoiceDate,
+            invoice.TotalDocument,
+            invoice.Filename.EndsWith(".p7m", StringComparison.OrdinalIgnoreCase),
+            PddAvailable: false,
+            now,
+            now);
+        _catalog[StateKey(ArubaDirections.In, arubaId)] = remote;
+        _states[StateKey(ArubaDirections.In, arubaId)] = new ArubaInvoiceState(ArubaInvoiceStatuses.Received, StatusCode: null, StatusDescription: null, invoice.SdiId, PddAvailable: false, [], now);
+        Publish(ArubaDirections.In, arubaId, ArubaDownloadTypes.Xml, invoice.Xml);
+        return remote;
+    }
+
+    /// <inheritdoc/>
+    public void PublishNotification(string direction, string arubaId, ArubaNotificationFile notification)
+    {
+        ArgumentNullException.ThrowIfNull(direction);
+        ArgumentNullException.ThrowIfNull(arubaId);
+        ArgumentNullException.ThrowIfNull(notification);
+        var list = _notifications.GetOrAdd(StateKey(direction, arubaId), _ => []);
+        lock (list)
+        {
+            _ = list.RemoveAll(n => string.Equals(n.Filename, notification.Filename, StringComparison.Ordinal));
+            list.Add(notification);
+        }
+
+        _notificationFiles[StateKey(direction, notification.Filename)] = notification;
+        if (string.Equals(direction, ArubaDirections.Out, StringComparison.Ordinal)
+            && ArubaNotificationTypes.StatusFor(notification.NotifyType, notification.OutcomeCode) is { } status
+            && _states.TryGetValue(StateKey(direction, arubaId), out var state))
+        {
+            var changed = state with { Status = status, UpdatedAt = notification.NotifiedAt };
+            _states[StateKey(direction, arubaId)] = changed;
+            if (_catalog.TryGetValue(StateKey(direction, arubaId), out var current))
+            {
+                _catalog[StateKey(direction, arubaId)] = current with { Status = status, UpdatedAt = changed.UpdatedAt };
+            }
+        }
+    }
+
+    /// <summary>Decides the state the next reads of an invoice return.</summary>
+    /// <param name="direction">The direction of the invoice.</param>
+    /// <param name="arubaId">The identifier of the invoice at Aruba.</param>
+    /// <param name="state">The state.</param>
+    public void SetInvoiceState(string direction, string arubaId, ArubaInvoiceState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        _states[StateKey(direction, arubaId)] = state;
+    }
+
     private static string FileKey(string direction, string arubaId, string documentType) => $"{direction}/{arubaId}/{documentType}";
+
+    private static string StateKey(string direction, string name) => $"{direction}/{name}";
+
+    private static bool Matches(ArubaRemoteInvoice invoice, ArubaInvoiceSearch search) =>
+        MatchesDates(invoice, search) && MatchesParties(invoice, search) && Same(search.Status, invoice.Status) && Same(search.DocumentType, invoice.DocType);
+
+    private static bool MatchesDates(ArubaRemoteInvoice invoice, ArubaInvoiceSearch search) =>
+        string.Equals(invoice.Direction, search.Direction, StringComparison.Ordinal)
+        && Within(DateOnly.FromDateTime(invoice.CreatedAt), search.CreationStartDate, search.CreationEndDate)
+        && Within(DateOnly.FromDateTime(invoice.UpdatedAt), search.ModifiedStartDate, search.ModifiedEndDate);
+
+    private static bool MatchesParties(ArubaRemoteInvoice invoice, ArubaInvoiceSearch search) =>
+        Same(search.SenderVatCode, invoice.Sender.VatCode)
+        && Same(search.SenderFiscalCode, invoice.Sender.FiscalCode)
+        && Same(search.ReceiverVatCode, invoice.Receiver.VatCode)
+        && Same(search.ReceiverFiscalCode, invoice.Receiver.FiscalCode);
+
+    private static bool Within(DateOnly day, DateOnly? from, DateOnly? to) => (from is null || day >= from) && (to is null || day <= to);
+
+    private static bool Same(string? wanted, string? actual) => wanted is null || string.Equals(wanted, actual, StringComparison.OrdinalIgnoreCase);
 
     private static UpstreamFailureException Unknown(string what) =>
         new("aruba_unknown_reference", $"Aruba does not know the {what}.");

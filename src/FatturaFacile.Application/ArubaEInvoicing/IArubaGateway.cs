@@ -64,4 +64,42 @@ public interface IArubaGateway
     /// <returns>The file, or <see langword="null"/> when Aruba does not have it.</returns>
     /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
     public Task<byte[]?> GetFinancialCommunicationProofAsync(string requestId, CancellationToken cancellationToken);
+
+    /// <summary>Searches the invoices Aruba keeps for the company.</summary>
+    /// <param name="search">The filters.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A page of invoices.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaRemotePage> FindInvoicesAsync(ArubaInvoiceSearch search, CancellationToken cancellationToken);
+
+    /// <summary>Reads the state of an invoice.</summary>
+    /// <param name="arubaId">The identifier of the file at Aruba.</param>
+    /// <param name="direction">The direction of the invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state, or <see langword="null"/> when Aruba does not know the invoice.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaInvoiceState?> GetInvoiceStateAsync(string arubaId, string direction, CancellationToken cancellationToken);
+
+    /// <summary>Lists the notifications of the SDI about an invoice.</summary>
+    /// <param name="arubaId">The identifier of the file at Aruba.</param>
+    /// <param name="direction">The direction of the invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The notifications, oldest first.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<IReadOnlyList<ArubaNotificationFile>> ListNotificationsAsync(string arubaId, string direction, CancellationToken cancellationToken);
+
+    /// <summary>Reads a notification of the SDI.</summary>
+    /// <param name="direction">The direction of the invoice.</param>
+    /// <param name="filename">The name of the notification file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The notification, or <see langword="null"/> when Aruba does not have it.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaNotificationFile?> GetNotificationAsync(string direction, string filename, CancellationToken cancellationToken);
+
+    /// <summary>Hands an invoice file to Aruba, which sends it to the SDI.</summary>
+    /// <param name="request">The file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file as Aruba stored it.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba refused the file or cannot be reached.</exception>
+    public Task<ArubaUploadReceipt> UploadInvoiceAsync(ArubaUploadRequest request, CancellationToken cancellationToken);
 }

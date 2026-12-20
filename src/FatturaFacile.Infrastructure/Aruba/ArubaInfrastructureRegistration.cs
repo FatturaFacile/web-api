@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.ArubaEInvoicing;
+using FatturaFacile.Application.Sdi.Common;
+using FatturaFacile.Infrastructure.Sdi;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -27,6 +29,22 @@ public static class ArubaInfrastructureRegistration
         services.TryAddScoped<IArubaFileStore, FileSystemArubaFileStore>();
         services.TryAddSingleton<InProcessArubaGateway>();
         services.TryAddSingleton<IArubaGateway>(provider => provider.GetRequiredService<InProcessArubaGateway>());
+        services.TryAddSingleton<IArubaSimulator>(provider => provider.GetRequiredService<InProcessArubaGateway>());
+        DecorateSdiGateway(services);
         return services;
+    }
+
+    /// <summary>Lets the tenants of the Aruba channel send through Aruba; a gateway registered by the host is left as it is.</summary>
+    /// <param name="services">The service collection.</param>
+    private static void DecorateSdiGateway(IServiceCollection services)
+    {
+        var registered = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(ISdiGateway));
+        if (registered?.ImplementationType != typeof(ChannelSdiGateway))
+        {
+            return;
+        }
+
+        _ = services.Replace(ServiceDescriptor.Scoped<ISdiGateway>(provider =>
+            new ArubaSdiGateway(ActivatorUtilities.CreateInstance<ChannelSdiGateway>(provider), provider.GetRequiredService<IArubaGateway>())));
     }
 }
