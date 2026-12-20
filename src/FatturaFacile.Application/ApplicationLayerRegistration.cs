@@ -11,6 +11,7 @@ using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
+using FatturaFacile.Application.Assistant;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
@@ -129,6 +130,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AiCognitive",
         "FatturaFacile.Application.AiGovernance",
         "FatturaFacile.Application.ArubaEInvoicing",
+        "FatturaFacile.Application.Assistant",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AssetManagement",
         "FatturaFacile.Application.Attendance",
@@ -442,6 +444,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddPrintDesigner();
         _ = services.AddOcrExtraction();
         _ = services.AddArubaEInvoicing();
+        _ = services.AddAssistant();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
         _ = services.AddPagoPa();

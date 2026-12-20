@@ -467,7 +467,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-3: `app-portal 3/3`
 - [ ] T2-4: `artisanal-gelato 1/2`
 - [ ] T2-5: `artisanal-gelato 2/2`
-- [ ] T2-6: `assistant`
+- [x] T2-6: `assistant` (all 7 routes under `/api/v1/assistant`, module `assistant`: `POST ask`, `GET catalogue`, `GET logs`, `POST logs/{id}/feedback`, `GET threads`, `GET threads/{id}`, `DELETE threads/{id}`; new tables `assistant_threads` and `assistant_question_logs`, no EF migration; closed 8-query read-only catalogue `QueryCatalogue` executed via `EfAssistantReadOnlyRunner` with `READ ONLY` / `PRAGMA query_only = ON` + rollback, `KeywordIntentResolver` + `ModelIntentResolver` via `ITenantAiConsent`/`IAiProviderGateway`, owner/admin-only logs with `GridQuery` and filters, caller-scoped threads & feedback; `expiring_contracts` currently queries `SupplierContract` only until `service-management` (`ServiceContract`) is migrated, see README Known gaps; 5-locale translations in `assistant.json`; unit and HTTP tests written, not run, CI only)
 - [ ] T2-7: `associations 1/20`
 - [ ] T2-8: `associations 2/20`
 - [ ] T2-9: `associations 3/20`
