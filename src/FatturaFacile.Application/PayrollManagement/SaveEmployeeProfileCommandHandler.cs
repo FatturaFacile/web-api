@@ -32,6 +32,7 @@ public sealed class SaveEmployeeProfileCommandHandler(PayrollEmployees employees
         profile.Gender = request.Gender.Or(profile.Gender);
         profile.CivilStatus = request.CivilStatus.Or(profile.CivilStatus);
         profile.BirthPlace = request.BirthPlace.Or(profile.BirthPlace);
+        profile.BirthDate = request.BirthDate.Or(profile.BirthDate);
         profile.ItalianTaxCode = request.ItalianTaxCode.Or(profile.ItalianTaxCode);
         profile.SpouseWorkStatus = request.SpouseWorkStatus.Or(profile.SpouseWorkStatus);
         profile.ReligionCode = request.ReligionCode.Or(profile.ReligionCode);

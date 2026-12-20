@@ -50,9 +50,11 @@ public sealed class CalculateShortTimeClaimCommandHandler(
         var year = request.Year.Value ?? now.Year;
         var month = request.Month.Value ?? now.Month;
         var existing = (await claims.ListAsync(c => c.CaseId == shortTimeCase.Id && c.Year == year && c.Month == month, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        if (existing is not null && string.Equals(existing.Status, PayrollShortTimeClaimStatuses.Applied, StringComparison.Ordinal))
+        if (existing is not null && !string.Equals(existing.Status, PayrollShortTimeClaimStatuses.Calculated, StringComparison.Ordinal))
         {
-            throw PayrollErrors.ShortTimeClaimApplied();
+            throw string.Equals(existing.Status, PayrollShortTimeClaimStatuses.Applied, StringComparison.Ordinal)
+                ? PayrollErrors.ShortTimeClaimApplied()
+                : PayrollErrors.ShortTimeClaimLocked();
         }
 
         var claim = existing ?? new PayrollShortTimeClaim { CaseId = shortTimeCase.Id, Year = year, Month = month };

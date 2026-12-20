@@ -155,4 +155,52 @@ public static class PayrollErrors
         "payroll_short_time_employee_invalid",
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"employees.{index}.employee_id"),
         "The selected employee is invalid.");
+
+    /// <summary>The claim can no longer be recalculated because it moved on in its life cycle.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ShortTimeClaimLocked() => new("payroll_short_time_claim_locked", "The short-time work claim can no longer be recalculated.");
+
+    /// <summary>The claim was already submitted to the authority.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ShortTimeClaimSubmitted() => new("payroll_short_time_claim_submitted", "The short-time work claim was already submitted.");
+
+    /// <summary>The claim was not submitted yet, so no reimbursement can be recorded.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ShortTimeClaimNotSubmitted() => new("payroll_short_time_claim_not_submitted", "The short-time work claim must be submitted before the reimbursement is recorded.");
+
+    /// <summary>The reimbursement of the claim was already recorded.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException ShortTimeClaimReimbursed() => new("payroll_short_time_claim_reimbursed", "The reimbursement of the short-time work claim was already recorded.");
+
+    /// <summary>The wage type does not exist in the company.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException WageTypeNotFound() => new("payroll_wage_type_not_found", "Wage type not found.", parameters: null);
+
+    /// <summary>Another wage type of the company already has the code.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WageTypeCodeTaken() => new("payroll_wage_type_code_taken", "code", "The code has already been taken.");
+
+    /// <summary>The code of a system wage type cannot be changed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WageTypeSystemCode() => new("payroll_wage_type_system_code", "code", "The code of a system wage type cannot be changed.");
+
+    /// <summary>A system wage type cannot be deleted.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException WageTypeSystem() => new("payroll_wage_type_system", "A system wage type cannot be deleted.");
+
+    /// <summary>The withholding tax statement of the period was already closed.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException WithholdingStatementClosed() => new("payroll_withholding_statement_closed", "The withholding tax statement of the period was already closed.");
+
+    /// <summary>The year has no final payslips, so there is no salary declaration to hand over.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException SwissdecDeclarationEmpty() => new("payroll_swissdec_declaration_empty", "The year has no final payslips to declare.");
+
+    /// <summary>The tariff file has no tariff records.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TariffFileInvalid() => new("payroll_tariff_file_invalid", "content", "The file contains no withholding tax tariff records.");
+
+    /// <summary>The payslip link is unknown, expired, locked or the birth date does not match.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException PayslipLinkInvalid() => new("payroll_payslip_link_invalid", "The payslip link is not valid.", parameters: null);
 }

@@ -46,6 +46,9 @@ public static class PayrollRegistration
         _ = services.AddScoped<PayrollSimulations>();
         _ = services.AddScoped<PayrollCertificateLabels>();
         _ = services.AddScoped<ShortTimeClaims>();
+        _ = services.AddScoped<WithholdingStatements>();
+        _ = services.AddScoped<SwissdecDeclarations>();
+        _ = services.AddScoped<PayslipLinks>();
         return services;
     }
 }

@@ -27,4 +27,7 @@ public sealed record PayslipDeliveryDto
 
     /// <summary>Gets the outcome: <see cref="Recorded"/> or <see cref="NoEmail"/>.</summary>
     public string Status { get; init; } = string.Empty;
+
+    /// <summary>Gets the token of the link the employee opens the payslip with (only when the payslip was recorded as delivered).</summary>
+    public string? PortalToken { get; init; }
 }

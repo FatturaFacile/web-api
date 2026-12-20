@@ -75,6 +75,11 @@ public sealed class RateLimitingSettings
     public const string QuoteSignaturePolicy = "quote-signature";
 
     /// <summary>
+    /// The policy of the anonymous route that opens a payslip link (Laravel "throttle:20,1").
+    /// </summary>
+    public const string PayslipPortalPolicy = "payslip-portal";
+
+    /// <summary>
     /// The policy of the anonymous electronic signature portal (Laravel "electronic-signature-portal").
     /// </summary>
     public const string ElectronicSignaturePortalPolicy = "electronic-signature-portal";
@@ -163,6 +168,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public quote signature requests per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int QuoteSignaturePermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the payslip link requests per minute and client address (Laravel "throttle:20,1").
+    /// </summary>
+    public int PayslipPortalPermitsPerMinute { get; set; } = 20;
 
     /// <summary>
     /// Gets or sets the electronic signature portal requests per minute and client address (Laravel "throttle:electronic-signature-portal").

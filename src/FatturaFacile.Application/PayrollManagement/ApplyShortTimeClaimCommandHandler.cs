@@ -35,7 +35,7 @@ public sealed class ApplyShortTimeClaimCommandHandler(
     private async Task<PayrollShortTimeClaimDto> HandleCoreAsync(ApplyShortTimeClaimCommand request, CancellationToken cancellationToken)
     {
         var claim = await claims.RequireClaimAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (string.Equals(claim.Status, PayrollShortTimeClaimStatuses.Applied, StringComparison.Ordinal))
+        if (claim.AppliedAt is not null || string.Equals(claim.Status, PayrollShortTimeClaimStatuses.Applied, StringComparison.Ordinal))
         {
             throw PayrollErrors.ShortTimeClaimApplied();
         }
@@ -62,7 +62,11 @@ public sealed class ApplyShortTimeClaimCommandHandler(
             }
         }
 
-        claim.Status = PayrollShortTimeClaimStatuses.Applied;
+        if (string.Equals(claim.Status, PayrollShortTimeClaimStatuses.Calculated, StringComparison.Ordinal))
+        {
+            claim.Status = PayrollShortTimeClaimStatuses.Applied;
+        }
+
         claim.AppliedAt = clock.UtcNow;
         claimRows.Update(claim);
         return await claims.PresentAsync(claim, cancellationToken).ConfigureAwait(false);

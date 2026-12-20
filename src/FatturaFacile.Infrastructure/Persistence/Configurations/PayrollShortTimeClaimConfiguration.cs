@@ -25,6 +25,9 @@ public sealed class PayrollShortTimeClaimConfiguration : IEntityTypeConfiguratio
         _ = builder.Property(e => e.TotalLostHours).HasPrecision(12, 2);
         _ = builder.Property(e => e.TotalCompensation).HasPrecision(18, 2);
         _ = builder.Property(e => e.AppliedAt);
+        _ = builder.Property(e => e.SubmittedAt);
+        _ = builder.Property(e => e.ReimbursedAmount).HasPrecision(18, 2);
+        _ = builder.Property(e => e.ReimbursedOn);
         _ = builder.HasIndex(e => new { e.TenantId, e.CaseId });
     }
 }

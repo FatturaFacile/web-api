@@ -12,7 +12,8 @@ namespace FatturaFacile.Application.PayrollManagement;
 /// <param name="employees">The employees.</param>
 /// <param name="profiles">The payroll profiles.</param>
 /// <param name="inputs">The variable inputs.</param>
-public sealed class PayrollMonthBases(IRepository<Employee> employees, IRepository<PayrollEmployeeProfile> profiles, IRepository<PayrollTimeInput> inputs)
+/// <param name="settings">The Swiss payroll settings.</param>
+public sealed class PayrollMonthBases(IRepository<Employee> employees, IRepository<PayrollEmployeeProfile> profiles, IRepository<PayrollTimeInput> inputs, IRepository<PayrollSwissSettings> settings)
 {
     /// <summary>Loads the employees employed in a month with their profile and inputs.</summary>
     /// <param name="year">The calendar year.</param>
@@ -34,6 +35,7 @@ public sealed class PayrollMonthBases(IRepository<Employee> employees, IReposito
             .DistinctBy(p => p.EmployeeId)
             .ToDictionary(p => p.EmployeeId);
         var monthly = (await inputs.ListAsync(i => i.Year == year && i.Month == month && ids.Contains(i.EmployeeId), cancellationToken).ConfigureAwait(false)).ToLookup(i => i.EmployeeId);
-        return [.. people.Select(e => new PayrollMonthBasis(e, stored.GetValueOrDefault(e.Id), [.. monthly[e.Id]]))];
+        var saved = (await settings.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        return [.. people.Select(e => new PayrollMonthBasis(e, stored.GetValueOrDefault(e.Id), [.. monthly[e.Id]], saved))];
     }
 }

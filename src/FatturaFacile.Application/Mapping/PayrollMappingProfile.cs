@@ -38,6 +38,8 @@ public sealed class PayrollMappingProfile : Profile
             .ForMember(d => d.ChildAllowance, o => o.MapFrom(s => FrontierDecimals.Money(s.ChildAllowance)))
             .ForMember(d => d.EducationAllowance, o => o.MapFrom(s => FrontierDecimals.Money(s.EducationAllowance)))
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<PayrollWageTypeRecord, PayrollWageTypeDto>()
+            .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
         _ = CreateMap<PayrollConstructionParameter, PayrollConstructionParameterDto>()
             .ForMember(d => d.AnnualHours, o => o.MapFrom(s => FrontierDecimals.Money(s.AnnualHours)))
             .ForMember(d => d.MinimumWages, o => o.MapFrom(s => ConstructionMinimumWages.Read(s.MinimumWages)))
@@ -161,6 +163,7 @@ public sealed class PayrollMappingProfile : Profile
         _ = CreateMap<PayrollShortTimeClaim, PayrollShortTimeClaimDto>()
             .ForMember(d => d.TotalLostHours, o => o.MapFrom(s => FrontierDecimals.Money(s.TotalLostHours)))
             .ForMember(d => d.TotalCompensation, o => o.MapFrom(s => FrontierDecimals.Money(s.TotalCompensation)))
+            .ForMember(d => d.ReimbursedAmount, o => o.MapFrom(s => s.ReimbursedAmount == null ? null : FrontierDecimals.Money(s.ReimbursedAmount.Value)))
             .ForMember(d => d.Lines, o => o.Ignore())
             .ForMember(d => d.IsGeneric, o => o.MapFrom(s => s.TenantId == null));
         _ = CreateMap<PayrollShortTimeClaimLine, PayrollShortTimeClaimLineDto>()

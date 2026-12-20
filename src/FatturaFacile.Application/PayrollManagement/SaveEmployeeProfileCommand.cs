@@ -120,6 +120,9 @@ public sealed record SaveEmployeeProfileCommand : ICommand<PayrollEmployeeProfil
     /// <summary>Gets the place of birth.</summary>
     public Optional<string?> BirthPlace { get; init; }
 
+    /// <summary>Gets the birth date.</summary>
+    public Optional<DateOnly?> BirthDate { get; init; }
+
     /// <summary>Gets the Italian tax code.</summary>
     public Optional<string?> ItalianTaxCode { get; init; }
 

@@ -45,7 +45,7 @@ public static class PayrollMonthCalculator
             return null;
         }
 
-        var settings = new SwissPayrollSettings();
+        var settings = Settings(basis.Settings);
         var installments = Math.Max(profile?.SalaryInstallmentsPerYear ?? 12, 1);
         var fte = employee.FteRatio > 0m ? employee.FteRatio : 1m;
         var warnings = new List<string>();
@@ -179,4 +179,26 @@ public static class PayrollMonthCalculator
         Quantity = quantity,
         Rate = rate,
     };
+
+    private static SwissPayrollSettings Settings(PayrollSwissSettings? saved) => saved is null
+        ? new SwissPayrollSettings()
+        : new SwissPayrollSettings
+        {
+            AhvEmployeeRatePercent = saved.AhvEmployeeRatePercent,
+            AhvEmployerRatePercent = saved.AhvEmployerRatePercent,
+            AhvAdministrationCostPercent = saved.AhvAdministrationCostPercent,
+            AlvEmployeeRatePercent = saved.AlvEmployeeRatePercent,
+            AlvEmployerRatePercent = saved.AlvEmployerRatePercent,
+            AlvAnnualCeiling = saved.AlvAnnualCeiling,
+            UvgAnnualCeiling = saved.UvgAnnualCeiling,
+            NbuEmployeeRatePercent = saved.NbuEmployeeRatePercent,
+            BuEmployerRatePercent = saved.BuEmployerRatePercent,
+            KtgEmployeeRatePercent = saved.KtgEmployeeRatePercent,
+            KtgEmployerRatePercent = saved.KtgEmployerRatePercent,
+            FakEmployerRatePercent = saved.FakEmployerRatePercent,
+            BvgEmployerSharePercent = saved.BvgEmployerSharePercent,
+            BvgRiskRatePercent = saved.BvgRiskRatePercent,
+            PensionerAllowanceMonthly = saved.PensionerAllowanceMonthly,
+            DefaultWorkCanton = saved.DefaultCanton,
+        };
 }

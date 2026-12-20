@@ -61,6 +61,7 @@ public static class PayrollProfilePayload
             RegionCode = reader.ReadString(body, "region_code"),
             MunicipalityCode = reader.ReadString(body, "municipality_code"),
             BirthPlace = reader.ReadString(body, "birth_place"),
+            BirthDate = reader.ReadDateOnly(body, "birth_date"),
             ItalianTaxCode = reader.ReadString(body, "italian_tax_code"),
             FrontierRegime = reader.ReadString(body, "frontier_regime"),
             FrontierStatusValidFrom = reader.ReadDateOnly(body, "frontier_status_valid_from"),

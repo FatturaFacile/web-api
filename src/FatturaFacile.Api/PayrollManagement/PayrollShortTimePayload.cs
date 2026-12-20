@@ -65,6 +65,25 @@ public static class PayrollShortTimePayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="RecordShortTimeReimbursementCommand"/>.</summary>
+    /// <param name="id">The claim.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<RecordShortTimeReimbursementCommand> ReimbursementAsync(Guid id, JsonElement? body, IValidator<RecordShortTimeReimbursementCommand> validator, CancellationToken cancellationToken)
+    {
+        var json = Body(body);
+        var reader = new JsonFieldReader();
+        var command = new RecordShortTimeReimbursementCommand
+        {
+            Id = id,
+            Amount = reader.ReadDecimal(json, "amount"),
+            PaidOn = reader.ReadDateOnly(json, "paid_on"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static JsonElement Body(JsonElement? sent) => sent is { ValueKind: JsonValueKind.Object } json ? json : EmptyObject;
 
     private static string Path(int index, string field) => string.Create(CultureInfo.InvariantCulture, $"employees.{index}.{field}");

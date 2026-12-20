@@ -105,6 +105,38 @@ public sealed class PayrollShortTimeController(ISender mediator, ResourceMessage
     public async Task<IActionResult> ApplyClaim(Guid id, CancellationToken cancellationToken) =>
         await SavedAsync(await mediator.Send(new ApplyShortTimeClaimCommand(id), cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
+    /// <summary>Submits a short-time work claim to the authority.</summary>
+    /// <param name="id">The claim.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("claims/{id:guid}/submit", Name = "payroll.short-time.claims.submit")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PayrollShortTimeClaimDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SubmitClaim(Guid id, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new SubmitShortTimeClaimCommand(id), cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Records the compensation the authority paid for a submitted claim.</summary>
+    /// <param name="id">The claim.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("claims/{id:guid}/reimbursement", Name = "payroll.short-time.claims.reimbursement")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PayrollShortTimeClaimDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> RecordReimbursement(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<RecordShortTimeReimbursementCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await PayrollShortTimePayload.ReimbursementAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        return await SavedAsync(await mediator.Send(command, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Downloads a short-time work claim as a CSV file.</summary>
     /// <param name="id">The claim.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

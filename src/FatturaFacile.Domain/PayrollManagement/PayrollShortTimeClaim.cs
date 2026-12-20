@@ -33,6 +33,15 @@ public sealed class PayrollShortTimeClaim : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets when the compensation was applied to the payroll.</summary>
     public DateTime? AppliedAt { get; set; }
 
+    /// <summary>Gets or sets when the claim was submitted to the authority.</summary>
+    public DateTime? SubmittedAt { get; set; }
+
+    /// <summary>Gets or sets the compensation paid out by the authority.</summary>
+    public decimal? ReimbursedAmount { get; set; }
+
+    /// <summary>Gets or sets the date the authority paid the compensation.</summary>
+    public DateOnly? ReimbursedOn { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -127,6 +127,9 @@ public sealed record PayrollEmployeeProfileDto
     /// <summary>Gets the place of birth.</summary>
     public string? BirthPlace { get; init; }
 
+    /// <summary>Gets the birth date.</summary>
+    public DateOnly? BirthDate { get; init; }
+
     /// <summary>Gets the Italian tax code.</summary>
     public string? ItalianTaxCode { get; init; }
 
