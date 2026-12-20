@@ -121,6 +121,11 @@ public static class JournalTypes
     public const string PayrollRunSource = "payroll_run";
 
     /// <summary>
+    /// The source of the entry of the accounting figures of an Italian payroll month.
+    /// </summary>
+    public const string ItalianPayrollPeriodSource = "italian_payroll_period";
+
+    /// <summary>
     /// The source of the entry of a VAT settlement.
     /// </summary>
     public const string VatSettlementSource = "vat_settlement";
@@ -378,7 +383,7 @@ public static class JournalTypes
     public static IReadOnlyList<string> SystemSources { get; } =
     [
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
-        "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
+        "treasury_payment_line", "treasury_collection", "payroll_run", ItalianPayrollPeriodSource, CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, InventoryRevaluationSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
