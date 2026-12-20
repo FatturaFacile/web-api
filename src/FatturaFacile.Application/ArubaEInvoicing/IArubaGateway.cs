@@ -1,0 +1,67 @@
+// <copyright file="IArubaGateway.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+namespace FatturaFacile.Application.ArubaEInvoicing;
+
+/// <summary>The port to the Aruba e-invoicing service; the real client and the in-process simulator both implement it.</summary>
+public interface IArubaGateway
+{
+    /// <summary>Asks Aruba to prepare an archive with documents of invoices.</summary>
+    /// <param name="request">The invoices and the documents.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifier of the job at Aruba.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba refused the request or cannot be reached.</exception>
+    public Task<string> RequestDownloadAsync(ArubaDownloadRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Reads the state of an archive job.</summary>
+    /// <param name="jobId">The job.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state, with the archive once it is ready.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaDownloadPoll> PollDownloadAsync(string jobId, CancellationToken cancellationToken);
+
+    /// <summary>Reads a document of an invoice kept by Aruba.</summary>
+    /// <param name="arubaId">The identifier of the file at Aruba.</param>
+    /// <param name="direction">The direction of the invoice, see <see cref="Domain.ArubaEInvoicing.ArubaDirections"/>.</param>
+    /// <param name="documentType">The document, see <see cref="Domain.ArubaEInvoicing.ArubaDownloadTypes"/>.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file, or <see langword="null"/> when Aruba does not have it.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<byte[]?> GetInvoiceFileAsync(string arubaId, string direction, string documentType, CancellationToken cancellationToken);
+
+    /// <summary>Sends the answer of the buyer to a received invoice.</summary>
+    /// <param name="request">The answer.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The message created at Aruba.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba refused the answer or cannot be reached.</exception>
+    public Task<ArubaEsitoReceipt> SubmitEsitoAsync(ArubaEsitoRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Reads the state of an answer of the buyer.</summary>
+    /// <param name="messageId">The message at Aruba.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaEsitoState> GetEsitoStateAsync(string messageId, CancellationToken cancellationToken);
+
+    /// <summary>Sends a financial communication.</summary>
+    /// <param name="request">The file and its type.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request created at Aruba.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba refused the file or cannot be reached.</exception>
+    public Task<ArubaFinancialReceipt> SubmitFinancialCommunicationAsync(ArubaFinancialRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Reads the state of a financial communication.</summary>
+    /// <param name="requestId">The request at Aruba.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<ArubaFinancialState> GetFinancialCommunicationStateAsync(string requestId, CancellationToken cancellationToken);
+
+    /// <summary>Reads the proof of preservation of a financial communication.</summary>
+    /// <param name="requestId">The request at Aruba.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file, or <see langword="null"/> when Aruba does not have it.</returns>
+    /// <exception cref="Exceptions.UpstreamFailureException">Aruba cannot be reached.</exception>
+    public Task<byte[]?> GetFinancialCommunicationProofAsync(string requestId, CancellationToken cancellationToken);
+}
