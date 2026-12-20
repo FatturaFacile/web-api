@@ -84,6 +84,37 @@ public static class EbillHubTestSupport
         });
     }
 
+    /// <summary>Stores a transmission that went through the given statuses, one after the other, starting from the draft.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenant">The company.</param>
+    /// <param name="invoice">The invoice.</param>
+    /// <param name="billerProfile">The biller profile that sends it; none for a transmission of Swiss eBill.</param>
+    /// <param name="statuses">The statuses it moved through.</param>
+    /// <returns>The identifier of the transmission.</returns>
+    public static Task<Guid> AddTransmissionAsync(this ApiFactory factory, Guid tenant, Guid invoice, Guid? billerProfile, params string[] statuses)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var now = DateTime.UtcNow;
+            var transmission = new EbillTransmission(invoice, issuerSettingId: null, "seed-" + Guid.NewGuid().ToString("N"), BillerId, BillerId, 100m, "CHF");
+            foreach (var status in statuses)
+            {
+                _ = transmission.TransitionTo(status, EbillEventSources.System, now);
+            }
+
+            if (billerProfile is { } profile)
+            {
+                transmission.AssignBillerProfile(profile);
+            }
+
+            transmission.AssignTenant(tenant);
+            ctx.Set<EbillTransmission>().Add(transmission);
+            _ = await ctx.SaveChangesAsync();
+            return transmission.Id;
+        });
+    }
+
     /// <summary>Stores a company of a tenant.</summary>
     /// <param name="factory">The API factory.</param>
     /// <param name="tenant">The tenant.</param>

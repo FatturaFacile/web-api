@@ -90,4 +90,57 @@ public sealed class EbillHubTransmissionsController(ISender mediator, ResourceMe
         var message = await messages.TranslateAsync("ebill_hub.message.synced", "eBill transmissions synchronized.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
+
+    /// <summary>Shows a transmission with its trail.</summary>
+    /// <param name="id">The transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}", Name = "ebill-hub.transmissions.show")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<EbillHubTransmissionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetEbillHubTransmissionQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("ebill_hub.message.transmission_loaded", "eBill transmission retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>
+    /// Sends the invoice of a transmission through the fallback channel of its biller profile; one the debtor approved or paid is refused,
+    /// and one that already went through the channel is returned as it is.
+    /// </summary>
+    /// <param name="id">The transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/fallback", Name = "ebill-hub.transmissions.fallback")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EbillHubTransmissionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Fallback(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new FallbackEbillTransmissionCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("ebill_hub.message.transmission_fallback", "Invoice sent through the fallback channel.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>
+    /// Sends the invoice of a rejected, failed or cancelled transmission again as a new transmission, which is returned; any other
+    /// transmission is refused. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/redispatch", Name = "ebill-hub.transmissions.redispatch")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EbillHubTransmissionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Redispatch(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RedispatchEbillTransmissionCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("ebill_hub.message.transmission_redispatched", "Invoice dispatched again.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
 }

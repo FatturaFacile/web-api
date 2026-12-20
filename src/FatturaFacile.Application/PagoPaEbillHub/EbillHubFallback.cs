@@ -25,6 +25,9 @@ public sealed class EbillHubFallback(EbillTransmissionLifecycle lifecycle, IDate
     /// <summary>The invoice goes through the fallback channel because the user asked for it.</summary>
     public const string Forced = "forced";
 
+    /// <summary>The invoice goes through the fallback channel because a user asked for it on a transmission.</summary>
+    public const string Requested = "requested";
+
     private const int ReferenceLength = 10;
     private const string ReferenceAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 

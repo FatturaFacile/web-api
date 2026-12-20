@@ -19,6 +19,7 @@ public static class PagoPaEbillHubRegistration
         _ = services.AddScoped<EbillBillerStore>();
         _ = services.AddScoped<EbillBillerPresenter>();
         _ = services.AddScoped<EbillHubTransmissionReader>();
+        _ = services.AddScoped<EbillHubTransmissionLookup>();
         _ = services.AddScoped<EbillHubDelivery>();
         _ = services.AddScoped<EbillHubFallback>();
         _ = services.AddScoped<EbillHubTransmissionFactory>();
