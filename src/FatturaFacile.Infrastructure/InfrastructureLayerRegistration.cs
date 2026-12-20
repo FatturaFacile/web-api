@@ -41,6 +41,7 @@ using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning.Alerts;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm.Documents;
@@ -223,6 +224,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
         _ = services.AddOptions<ReportLinkOptions>().Bind(configuration.GetSection(ReportLinkOptions.SectionName));
         _ = services.AddOptions<OcrExtractionOptions>().Bind(configuration.GetSection(OcrExtractionOptions.SectionName));
+        _ = services.AddOptions<PagoPaEbillHubOptions>().Bind(configuration.GetSection(PagoPaEbillHubOptions.SectionName));
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
         _ = services.AddArubaInfrastructure(configuration);
