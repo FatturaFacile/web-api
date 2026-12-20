@@ -12,4 +12,10 @@ public static class PayrollShortTimeClaimStatuses
 
     /// <summary>The compensation was applied to the payroll inputs of the month.</summary>
     public const string Applied = "applied";
+
+    /// <summary>The claim was submitted to the authority.</summary>
+    public const string Submitted = "submitted";
+
+    /// <summary>The authority paid the compensation.</summary>
+    public const string Reimbursed = "reimbursed";
 }

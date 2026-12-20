@@ -116,4 +116,14 @@ public static class PayrollListing
         .Add("starts_on", x => x.StartsOn)
         .Add("ends_on", x => x.EndsOn)
         .Add("is_urgent", x => x.IsUrgent);
+
+    /// <summary>Gets the columns of the wage types a list can sort and filter by.</summary>
+    public static GridColumnMap<PayrollWageTypeRecord> WageTypes { get; } = new GridColumnMap<PayrollWageTypeRecord>()
+        .Add("id", x => x.Id)
+        .Add("code", x => x.Code)
+        .Add("name", x => x.Name)
+        .Add("kind", x => x.Kind)
+        .Add("sort_order", x => x.SortOrder)
+        .Add("is_system", x => x.IsSystem)
+        .Add("is_active", x => x.IsActive);
 }

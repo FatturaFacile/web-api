@@ -60,6 +60,7 @@ public sealed class PayrollEmployeeProfileConfiguration : IEntityTypeConfigurati
         _ = builder.Property(e => e.RegionCode).HasMaxLength(10);
         _ = builder.Property(e => e.MunicipalityCode).HasMaxLength(10);
         _ = builder.Property(e => e.BirthPlace).HasMaxLength(255);
+        _ = builder.Property(e => e.BirthDate);
         _ = builder.Property(e => e.ItalianTaxCode).HasMaxLength(16);
         _ = builder.Property(e => e.CclZone).HasMaxLength(30);
         _ = builder.Property(e => e.OtherEmploymentFtePercent).HasPrecision(7, 4);

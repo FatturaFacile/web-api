@@ -153,6 +153,9 @@ public sealed class PayrollEmployeeProfile : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the place of birth.</summary>
     public string? BirthPlace { get; set; }
 
+    /// <summary>Gets or sets the birth date (it opens the payslip links of the employee).</summary>
+    public DateOnly? BirthDate { get; set; }
+
     /// <summary>Gets or sets the Italian tax code.</summary>
     public string? ItalianTaxCode { get; set; }
 

@@ -34,6 +34,15 @@ public sealed record PayrollShortTimeClaimDto
     /// <summary>Gets when the compensation was applied to the payroll.</summary>
     public DateTime? AppliedAt { get; init; }
 
+    /// <summary>Gets when the claim was submitted to the authority.</summary>
+    public DateTime? SubmittedAt { get; init; }
+
+    /// <summary>Gets the compensation paid out by the authority.</summary>
+    public string? ReimbursedAmount { get; init; }
+
+    /// <summary>Gets the date the authority paid the compensation.</summary>
+    public DateOnly? ReimbursedOn { get; init; }
+
     /// <summary>Gets the employees of the claim; empty in the lists of cases.</summary>
     public IReadOnlyList<PayrollShortTimeClaimLineDto> Lines { get; init; } = [];
 
