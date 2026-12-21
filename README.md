@@ -233,6 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Associations (T2-7, `associations 1/20`, 14 routes under `/api/v1/association-access` and `/api/v1/association-area`):
+  - Remaining 272 routes (staff management, enrolment, fees/receipts, documents, authorizations sign, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-8..T2-26`.
+  - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.
+  - `POST /association-area/instalments/{id}/pay` uses the local payment link provider (`/local-payment/{id}`) until the association payment callback and external gateway adapter are ported in `T2-8`.
+
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
   - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.
   - `ModelIntentResolver` delegates external model calls to `IAiProviderGateway` (whose default `UnavailableAiProviderGateway` refuses external calls until a provider adapter is registered) and falls back to `KeywordIntentResolver` when tenant AI consent is disabled.

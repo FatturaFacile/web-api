@@ -1,0 +1,33 @@
+// <copyright file="AssociationsRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Associations.Common;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.Associations;
+
+/// <summary>
+/// Registers the services of the Associations module.
+/// </summary>
+public static class AssociationsRegistration
+{
+    /// <summary>
+    /// Adds the Associations module services to the container.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same service collection.</returns>
+    public static IServiceCollection AddAssociations(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddOptions<AssociationOptions>();
+        _ = services.AddScoped<AssociationAccessDeviceAuthenticator>();
+        _ = services.AddScoped<AssociationInstructorCourseLookup>();
+        _ = services.AddScoped<AssociationAreaTokenService>();
+        _ = services.AddScoped<AssociationCredentialService>();
+        _ = services.AddScoped<AssociationCourseCalendar>();
+        _ = services.AddScoped<AssociationFeeStandingService>();
+        _ = services.AddScoped<AssociationCertificateService>();
+        return services;
+    }
+}

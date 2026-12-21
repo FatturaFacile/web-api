@@ -13,6 +13,7 @@ using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
 using FatturaFacile.Application.Assistant;
+using FatturaFacile.Application.Associations;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
@@ -134,6 +135,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Assistant",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AssetManagement",
+        "FatturaFacile.Application.Associations",
         "FatturaFacile.Application.Attendance",
         "FatturaFacile.Application.AuditLedger",
         "FatturaFacile.Application.Banking.Iso20022",
@@ -448,6 +450,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddOcrExtraction();
         _ = services.AddArubaEInvoicing();
         _ = services.AddAssistant();
+        _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
         _ = services.AddPagoPa();

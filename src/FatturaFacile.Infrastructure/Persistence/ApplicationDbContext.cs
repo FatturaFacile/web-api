@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Inventory;
@@ -1011,6 +1012,90 @@ public sealed class ApplicationDbContext(
     /// Gets the deduplication ledger of the eBill webhooks.
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
+
+    /// <summary>Gets the association settings.</summary>
+    public DbSet<AssociationSetting> AssociationSettings => Set<AssociationSetting>();
+
+    /// <summary>Gets the association years.</summary>
+    public DbSet<AssociationYear> AssociationYears => Set<AssociationYear>();
+
+    /// <summary>Gets the association members.</summary>
+    public DbSet<AssociationMember> AssociationMembers => Set<AssociationMember>();
+
+    /// <summary>Gets the association guardianships.</summary>
+    public DbSet<AssociationGuardianship> AssociationGuardianships => Set<AssociationGuardianship>();
+
+    /// <summary>Gets the association authorizations.</summary>
+    public DbSet<AssociationAuthorization> AssociationAuthorizations => Set<AssociationAuthorization>();
+
+    /// <summary>Gets the association membership types.</summary>
+    public DbSet<AssociationMembershipType> AssociationMembershipTypes => Set<AssociationMembershipType>();
+
+    /// <summary>Gets the association memberships.</summary>
+    public DbSet<AssociationMembership> AssociationMemberships => Set<AssociationMembership>();
+
+    /// <summary>Gets the association credentials.</summary>
+    public DbSet<AssociationCredential> AssociationCredentials => Set<AssociationCredential>();
+
+    /// <summary>Gets the association access areas.</summary>
+    public DbSet<AssociationAccessArea> AssociationAccessAreas => Set<AssociationAccessArea>();
+
+    /// <summary>Gets the association access devices.</summary>
+    public DbSet<AssociationAccessDevice> AssociationAccessDevices => Set<AssociationAccessDevice>();
+
+    /// <summary>Gets the association area presences.</summary>
+    public DbSet<AssociationAreaPresence> AssociationAreaPresences => Set<AssociationAreaPresence>();
+
+    /// <summary>Gets the association access logs.</summary>
+    public DbSet<AssociationAccessLog> AssociationAccessLogs => Set<AssociationAccessLog>();
+
+    /// <summary>Gets the association courses.</summary>
+    public DbSet<AssociationCourse> AssociationCourses => Set<AssociationCourse>();
+
+    /// <summary>Gets the association course schedules.</summary>
+    public DbSet<AssociationCourseSchedule> AssociationCourseSchedules => Set<AssociationCourseSchedule>();
+
+    /// <summary>Gets the association course suspensions.</summary>
+    public DbSet<AssociationCourseSuspension> AssociationCourseSuspensions => Set<AssociationCourseSuspension>();
+
+    /// <summary>Gets the association course instructors.</summary>
+    public DbSet<AssociationCourseInstructor> AssociationCourseInstructors => Set<AssociationCourseInstructor>();
+
+    /// <summary>Gets the association course enrolments.</summary>
+    public DbSet<AssociationCourseEnrolment> AssociationCourseEnrolments => Set<AssociationCourseEnrolment>();
+
+    /// <summary>Gets the association attendances.</summary>
+    public DbSet<AssociationAttendance> AssociationAttendances => Set<AssociationAttendance>();
+
+    /// <summary>Gets the association fee plans.</summary>
+    public DbSet<AssociationFeePlan> AssociationFeePlans => Set<AssociationFeePlan>();
+
+    /// <summary>Gets the association fee assignments.</summary>
+    public DbSet<AssociationFeeAssignment> AssociationFeeAssignments => Set<AssociationFeeAssignment>();
+
+    /// <summary>Gets the association fee instalments.</summary>
+    public DbSet<AssociationFeeInstalment> AssociationFeeInstalments => Set<AssociationFeeInstalment>();
+
+    /// <summary>Gets the association payment links.</summary>
+    public DbSet<AssociationPaymentLink> AssociationPaymentLinks => Set<AssociationPaymentLink>();
+
+    /// <summary>Gets the association medical certificates.</summary>
+    public DbSet<AssociationMedicalCertificate> AssociationMedicalCertificates => Set<AssociationMedicalCertificate>();
+
+    /// <summary>Gets the association meetings.</summary>
+    public DbSet<AssociationMeeting> AssociationMeetings => Set<AssociationMeeting>();
+
+    /// <summary>Gets the association meeting participants.</summary>
+    public DbSet<AssociationMeetingParticipant> AssociationMeetingParticipants => Set<AssociationMeetingParticipant>();
+
+    /// <summary>Gets the association ballots.</summary>
+    public DbSet<AssociationBallot> AssociationBallots => Set<AssociationBallot>();
+
+    /// <summary>Gets the association ballot voters.</summary>
+    public DbSet<AssociationBallotVoter> AssociationBallotVoters => Set<AssociationBallotVoter>();
+
+    /// <summary>Gets the association ballot votes.</summary>
+    public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
