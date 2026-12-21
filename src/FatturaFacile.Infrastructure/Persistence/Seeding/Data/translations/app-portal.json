@@ -18,6 +18,10 @@
     "portal.messages.quote_retrieved": "Preventivo recuperato con successo",
     "portal.messages.quote_accepted": "Preventivo accettato con successo",
     "portal.messages.quote_rejected": "Preventivo rifiutato con successo",
+    "portal.messages.service_reports_retrieved": "Rapporti di servizio recuperati con successo",
+    "portal.messages.tickets_retrieved": "Richieste di assistenza recuperate con successo",
+    "portal.messages.ticket_created": "Richiesta di assistenza inviata con successo",
+    "portal.messages.ticket_replied": "Risposta inviata con successo",
     "portal.errors.session_required": "È richiesta una sessione portale valida.",
     "portal.errors.otp_invalid": "Il codice di verifica non è valido o è scaduto.",
     "portal.errors.otp_locked": "Troppi tentativi di verifica non validi.",
@@ -26,6 +30,7 @@
     "portal.errors.quote_not_acceptable": "Questo preventivo non può essere accettato.",
     "portal.errors.quote_accepted_cannot_reject": "Un preventivo accettato non può essere rifiutato.",
     "portal.errors.quote_not_rejectable": "Questo preventivo non può essere rifiutato.",
+    "portal.errors.ticket_target_invalid": "Il documento selezionato non appartiene a questo account.",
     "sales.payment_link_not_payable": "Questa fattura non ha alcun saldo pagabile online."
   },
   "de-CH": {
@@ -47,6 +52,10 @@
     "portal.messages.quote_retrieved": "Angebot erfolgreich abgerufen",
     "portal.messages.quote_accepted": "Angebot erfolgreich angenommen",
     "portal.messages.quote_rejected": "Angebot erfolgreich abgelehnt",
+    "portal.messages.service_reports_retrieved": "Serviceberichte erfolgreich abgerufen",
+    "portal.messages.tickets_retrieved": "Support-Tickets erfolgreich abgerufen",
+    "portal.messages.ticket_created": "Support-Anfrage erfolgreich gesendet",
+    "portal.messages.ticket_replied": "Antwort erfolgreich gesendet",
     "portal.errors.session_required": "Eine gültige Portalsitzung ist erforderlich.",
     "portal.errors.otp_invalid": "Der Bestätigungscode ist ungültig oder abgelaufen.",
     "portal.errors.otp_locked": "Zu viele ungültige Bestätigungsversuche.",
@@ -55,6 +64,7 @@
     "portal.errors.quote_not_acceptable": "Dieses Angebot kann nicht angenommen werden.",
     "portal.errors.quote_accepted_cannot_reject": "Ein angenommenes Angebot kann nicht abgelehnt werden.",
     "portal.errors.quote_not_rejectable": "Dieses Angebot kann nicht abgelehnt werden.",
+    "portal.errors.ticket_target_invalid": "Das ausgewählte Dokument gehört nicht zu diesem Konto.",
     "sales.payment_link_not_payable": "Diese Rechnung weist keinen online zahlbaren offenen Betrag auf."
   },
   "fr-CH": {
@@ -76,6 +86,10 @@
     "portal.messages.quote_retrieved": "Devis récupéré avec succès",
     "portal.messages.quote_accepted": "Devis accepté avec succès",
     "portal.messages.quote_rejected": "Devis refusé avec succès",
+    "portal.messages.service_reports_retrieved": "Rapports d'intervention récupérés avec succès",
+    "portal.messages.tickets_retrieved": "Demandes d'assistance récupérées avec succès",
+    "portal.messages.ticket_created": "Demande d'assistance envoyée avec succès",
+    "portal.messages.ticket_replied": "Réponse publiée avec succès",
     "portal.errors.session_required": "Une session portail valide est requise.",
     "portal.errors.otp_invalid": "Le code de vérification est invalide ou a expiré.",
     "portal.errors.otp_locked": "Trop de tentatives de vérification invalides.",
@@ -84,6 +98,7 @@
     "portal.errors.quote_not_acceptable": "Ce devis ne peut pas être accepté.",
     "portal.errors.quote_accepted_cannot_reject": "Un devis accepté ne peut pas être refusé.",
     "portal.errors.quote_not_rejectable": "Ce devis ne peut pas être refusé.",
+    "portal.errors.ticket_target_invalid": "Le document sélectionné n'appartient pas à ce compte.",
     "sales.payment_link_not_payable": "Cette facture n'a aucun solde payable en ligne."
   },
   "en": {
@@ -105,6 +120,10 @@
     "portal.messages.quote_retrieved": "Quote retrieved successfully",
     "portal.messages.quote_accepted": "Quote accepted successfully",
     "portal.messages.quote_rejected": "Quote rejected successfully",
+    "portal.messages.service_reports_retrieved": "Service reports retrieved successfully",
+    "portal.messages.tickets_retrieved": "Support tickets retrieved successfully",
+    "portal.messages.ticket_created": "Support request submitted successfully",
+    "portal.messages.ticket_replied": "Reply posted successfully",
     "portal.errors.session_required": "A valid portal session is required.",
     "portal.errors.otp_invalid": "The verification code is invalid or has expired.",
     "portal.errors.otp_locked": "Too many invalid verification attempts.",
@@ -113,6 +132,7 @@
     "portal.errors.quote_not_acceptable": "This quote cannot be accepted.",
     "portal.errors.quote_accepted_cannot_reject": "An accepted quote cannot be rejected.",
     "portal.errors.quote_not_rejectable": "This quote cannot be rejected.",
+    "portal.errors.ticket_target_invalid": "The selected document does not belong to this account.",
     "sales.payment_link_not_payable": "This invoice has no payable online balance."
   },
   "it-IT": {
@@ -134,6 +154,10 @@
     "portal.messages.quote_retrieved": "Preventivo recuperato con successo",
     "portal.messages.quote_accepted": "Preventivo accettato con successo",
     "portal.messages.quote_rejected": "Preventivo rifiutato con successo",
+    "portal.messages.service_reports_retrieved": "Rapporti di servizio recuperati con successo",
+    "portal.messages.tickets_retrieved": "Richieste di assistenza recuperate con successo",
+    "portal.messages.ticket_created": "Richiesta di assistenza inviata con successo",
+    "portal.messages.ticket_replied": "Risposta inviata con successo",
     "portal.errors.session_required": "È richiesta una sessione portale valida.",
     "portal.errors.otp_invalid": "Il codice di verifica non è valido o è scaduto.",
     "portal.errors.otp_locked": "Troppi tentativi di verifica non validi.",
@@ -142,6 +166,7 @@
     "portal.errors.quote_not_acceptable": "Questo preventivo non può essere accettato.",
     "portal.errors.quote_accepted_cannot_reject": "Un preventivo accettato non può essere rifiutato.",
     "portal.errors.quote_not_rejectable": "Questo preventivo non può essere rifiutato.",
+    "portal.errors.ticket_target_invalid": "Il documento selezionato non appartiene a questo account.",
     "sales.payment_link_not_payable": "Questa fattura non ha alcun saldo pagabile online."
   }
 }

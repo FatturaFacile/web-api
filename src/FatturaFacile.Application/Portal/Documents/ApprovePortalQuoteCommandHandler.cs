@@ -37,57 +37,17 @@ public sealed class ApprovePortalQuoteCommandHandler(
     {
         var session = await tokenService.ResolveTokenAsync(request.BearerToken, PortalAccessToken.SessionTokenType, cancellationToken).ConfigureAwait(false);
         var quote = await quotes.GetByIdAsync(request.QuoteId, cancellationToken).ConfigureAwait(false);
-        if (quote is null || quote.ContactId != session.ContactId || string.Equals(quote.Status, QuoteStatus.Draft, StringComparison.Ordinal))
-        {
-            throw PortalErrors.ResourceNotFound("Quote not found.");
-        }
-
-        if (quote.SignedAt is not null || string.Equals(quote.Status, QuoteStatus.Accepted, StringComparison.Ordinal))
-        {
-            throw PortalErrors.QuoteAlreadyAccepted();
-        }
-
-        if (!QuoteStatus.Machine.Allows(quote.Status, QuoteStatus.Accepted))
-        {
-            throw PortalErrors.QuoteNotAcceptable();
-        }
-
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var signerName = request.SignerName.Trim();
-        quote.Sign(signerName, request.SignatureData, now);
-
-        if (!string.IsNullOrWhiteSpace(request.Notes))
-        {
-            var acceptanceNote = $"Customer Acceptance Note: {request.Notes.Trim()}";
-            var combined = string.IsNullOrWhiteSpace(quote.Notes)
-                ? acceptanceNote
-                : $"{quote.Notes.Trim()}\n{acceptanceNote}";
-            if (combined.Length > Quote.NotesMaxLength)
-            {
-                combined = combined[..Quote.NotesMaxLength];
-            }
-
-            quote.SetTexts(combined, quote.CustomText);
-        }
-
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["quote_number"] = quote.QuoteNumber,
-            ["signer_name"] = signerName,
-            ["has_signature"] = !string.IsNullOrWhiteSpace(request.SignatureData),
-        };
-
-        _ = await tokenService.LogActivityAsync(
-            session,
-            "quote_approved",
-            subjectType: "quote",
-            subjectId: quote.Id,
-            client: new PortalClientInfo(request.IpAddress, request.UserAgent),
-            metadata: metadata,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
-
-        return await PortalQuoteMapper.ToDtoAsync(quote, quoteItems, cancellationToken).ConfigureAwait(false);
+        return quote is null || quote.ContactId != session.ContactId || string.Equals(quote.Status, QuoteStatus.Draft, StringComparison.Ordinal)
+            ? throw PortalErrors.ResourceNotFound("Quote not found.")
+            : await PortalQuoteWorkflow.ApproveAsync(
+                session,
+                quote,
+                new PortalQuoteWorkflow.ApprovalInput(
+                    request.SignerName,
+                    request.SignatureData,
+                    request.Notes,
+                    new PortalClientInfo(request.IpAddress, request.UserAgent)),
+                new PortalQuoteWorkflow.WorkflowDependencies(quoteItems, tokenService, timeProvider, unitOfWork),
+                cancellationToken).ConfigureAwait(false);
     }
 }

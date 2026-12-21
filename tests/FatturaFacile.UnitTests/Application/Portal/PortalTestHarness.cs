@@ -71,11 +71,15 @@ internal sealed class PortalTestHarness
 
     public InMemoryRepository<PortalTicket> Tickets { get; } = new();
 
+    public InMemoryRepository<PortalTicketMessage> TicketMessages { get; } = new();
+
     public InMemoryRepository<PortalAppointment> Appointments { get; } = new();
 
     public InMemoryRepository<PortalAttachment> Attachments { get; } = new();
 
     public InMemoryRepository<PortalServiceReport> ServiceReports { get; } = new();
+
+    public InMemoryRepository<PortalServiceReportLine> ServiceReportLines { get; } = new();
 
     public InMemoryRepository<PortalPaymentLink> PaymentLinks { get; } = new();
 
@@ -177,6 +181,12 @@ internal sealed class PortalTestHarness
 
         public Task<byte[]?> ReadAsync(string storagePath, CancellationToken cancellationToken) =>
             Task.FromResult(Files.TryGetValue(storagePath, out var bytes) ? bytes : null);
+
+        public Task SaveAsync(string storagePath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+        {
+            Files[storagePath] = content.ToArray();
+            return Task.CompletedTask;
+        }
     }
 
     internal sealed class FakeGridQuery : IGridQuery

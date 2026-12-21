@@ -90,4 +90,10 @@ public static class PortalErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException QuoteNotRejectable() =>
         new("quote", "portal.errors.quote_not_rejectable", "This quote cannot be rejected.");
+
+    /// <summary>Creates a 422 field violation when a ticket target document does not belong to the customer.</summary>
+    /// <param name="field">The field name (invoice_id, order_id, or ddt_id).</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException TicketTargetInvalid(string field) =>
+        new(field, "portal.errors.ticket_target_invalid", "The selected document does not belong to this account.");
 }

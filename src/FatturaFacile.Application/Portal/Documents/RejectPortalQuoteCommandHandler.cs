@@ -35,41 +35,14 @@ public sealed class RejectPortalQuoteCommandHandler(
     {
         var session = await tokenService.ResolveTokenAsync(request.BearerToken, PortalAccessToken.SessionTokenType, cancellationToken).ConfigureAwait(false);
         var quote = await quotes.GetByIdAsync(request.QuoteId, cancellationToken).ConfigureAwait(false);
-        if (quote is null || quote.ContactId != session.ContactId || string.Equals(quote.Status, QuoteStatus.Draft, StringComparison.Ordinal))
-        {
-            throw PortalErrors.ResourceNotFound("Quote not found.");
-        }
-
-        if (string.Equals(quote.Status, QuoteStatus.Accepted, StringComparison.Ordinal))
-        {
-            throw PortalErrors.QuoteAcceptedCannotReject();
-        }
-
-        if (!QuoteStatus.Machine.Allows(quote.Status, QuoteStatus.Rejected))
-        {
-            throw PortalErrors.QuoteNotRejectable();
-        }
-
-        var trimmedReason = request.Reason?.Trim();
-        quote.Reject(trimmedReason);
-
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["quote_number"] = quote.QuoteNumber,
-            ["reason"] = trimmedReason,
-        };
-
-        _ = await tokenService.LogActivityAsync(
-            session,
-            "quote_rejected",
-            subjectType: "quote",
-            subjectId: quote.Id,
-            client: new PortalClientInfo(request.IpAddress, request.UserAgent),
-            metadata: metadata,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
-
-        return await PortalQuoteMapper.ToDtoAsync(quote, quoteItems, cancellationToken).ConfigureAwait(false);
+        return quote is null || quote.ContactId != session.ContactId || string.Equals(quote.Status, QuoteStatus.Draft, StringComparison.Ordinal)
+            ? throw PortalErrors.ResourceNotFound("Quote not found.")
+            : await PortalQuoteWorkflow.RejectAsync(
+                session,
+                quote,
+                request.Reason,
+                new PortalClientInfo(request.IpAddress, request.UserAgent),
+                new PortalQuoteWorkflow.WorkflowDependencies(quoteItems, tokenService, TimeProvider.System, unitOfWork),
+                cancellationToken).ConfigureAwait(false);
     }
 }

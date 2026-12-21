@@ -203,9 +203,19 @@ public sealed class ApplicationDbContext(
     public DbSet<PortalTicket> PortalTickets => Set<PortalTicket>();
 
     /// <summary>
+    /// Gets the customer portal support ticket messages.
+    /// </summary>
+    public DbSet<PortalTicketMessage> PortalTicketMessages => Set<PortalTicketMessage>();
+
+    /// <summary>
     /// Gets the customer portal service reports.
     /// </summary>
     public DbSet<PortalServiceReport> PortalServiceReports => Set<PortalServiceReport>();
+
+    /// <summary>
+    /// Gets the customer portal service report lines.
+    /// </summary>
+    public DbSet<PortalServiceReportLine> PortalServiceReportLines => Set<PortalServiceReportLine>();
 
     /// <summary>
     /// Gets the customer portal payment links.

@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Portal;
+
 namespace FatturaFacile.Api.Portal;
 
 /// <summary>
@@ -45,6 +47,33 @@ internal static class PortalHttpRequest
         request.Query.TryGetValue("slug", out var querySlug) && !string.IsNullOrWhiteSpace(querySlug)
             ? querySlug.ToString()
             : ReadHeaderSlug(request);
+
+    /// <summary>Reads uploaded files from form file bindings into application attachment inputs.</summary>
+    /// <param name="files">The uploaded form files.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The list of attachment inputs.</returns>
+    public static async Task<IReadOnlyList<PortalTicketAttachmentInput>> ReadAttachmentsAsync(
+        IReadOnlyList<IFormFile>? files,
+        CancellationToken cancellationToken)
+    {
+        if (files is null || files.Count == 0)
+        {
+            return [];
+        }
+
+        List<PortalTicketAttachmentInput> results = [];
+        foreach (var file in files)
+        {
+            await using var stream = new MemoryStream();
+            await file.CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
+            results.Add(new PortalTicketAttachmentInput(
+                file.FileName,
+                string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType,
+                stream.ToArray()));
+        }
+
+        return results;
+    }
 
     private static string? ReadHeaderSlug(HttpRequest request) =>
         request.Headers.TryGetValue("X-Portal-Slug", out var headerSlug) && !string.IsNullOrWhiteSpace(headerSlug)

@@ -20,10 +20,28 @@ public sealed class FileSystemPortalAttachmentStore(IOptions<PortalAttachmentSto
         return ReadCoreAsync(full, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task SaveAsync(string storagePath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+    {
+        var full = Resolve(storagePath);
+        return SaveCoreAsync(full, content, cancellationToken);
+    }
+
     private static async Task<byte[]?> ReadCoreAsync(string fullPath, CancellationToken cancellationToken) =>
         File.Exists(fullPath)
             ? await File.ReadAllBytesAsync(fullPath, cancellationToken).ConfigureAwait(false)
             : null;
+
+    private static Task SaveCoreAsync(string fullPath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+    {
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            _ = Directory.CreateDirectory(directory);
+        }
+
+        return File.WriteAllBytesAsync(fullPath, content.ToArray(), cancellationToken);
+    }
 
     private string Resolve(string storagePath)
     {

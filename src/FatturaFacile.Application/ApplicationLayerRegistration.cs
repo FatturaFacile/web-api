@@ -196,11 +196,8 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
         "FatturaFacile.Application.Intrastat",
-<<<<<<< HEAD
         "FatturaFacile.Application.PagoPa",
-=======
         "FatturaFacile.Application.ArtisanalGelato",
->>>>>>> feat/t2-4
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -337,12 +334,9 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
-<<<<<<< HEAD
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
-=======
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
->>>>>>> feat/t2-4
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();

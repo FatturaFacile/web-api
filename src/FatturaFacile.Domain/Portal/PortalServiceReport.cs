@@ -48,6 +48,45 @@ public sealed class PortalServiceReport : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets the status.</summary>
     public string Status { get; }
 
+    /// <summary>Gets the report date, if any.</summary>
+    public DateOnly? ReportDate { get; private set; }
+
+    /// <summary>Gets the site address, if any.</summary>
+    public string? SiteAddress { get; private set; }
+
+    /// <summary>Gets the customer-visible notes, if any.</summary>
+    public string? CustomerNotes { get; private set; }
+
+    /// <summary>Gets the total hours recorded on the service report.</summary>
+    public decimal TotalHours { get; private set; }
+
+    /// <summary>Gets when the service report was signed, if any.</summary>
+    public DateTime? SignedAt { get; private set; }
+
+    /// <summary>Gets a value indicating whether the service report is visible on the portal.</summary>
+    public bool IsPortalVisible { get; private set; } = true;
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Configures service report details.</summary>
+    /// <param name="reportDate">The report date.</param>
+    /// <param name="siteAddress">The site address.</param>
+    /// <param name="customerNotes">The customer-visible notes.</param>
+    /// <param name="totalHours">The total hours.</param>
+    public void SetDetails(DateOnly? reportDate, string? siteAddress, string? customerNotes, decimal totalHours)
+    {
+        ReportDate = reportDate;
+        SiteAddress = siteAddress;
+        CustomerNotes = customerNotes;
+        TotalHours = totalHours;
+    }
+
+    /// <summary>Marks the service report as signed.</summary>
+    /// <param name="signedAt">The signing timestamp.</param>
+    public void Sign(DateTime signedAt) => SignedAt = signedAt;
+
+    /// <summary>Sets whether the service report is visible on the customer portal.</summary>
+    /// <param name="visible">Whether the report is visible.</param>
+    public void SetPortalVisibility(bool visible) => IsPortalVisible = visible;
 }
