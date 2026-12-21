@@ -3607,3 +3607,11 @@ Not ported:
 - `IPortalMailer` defaults to `LoggingPortalMailer` (logs dispatch without exposing secrets and discards the email until an SMTP/provider transport is wired).
 - `POST /api/v1/portal/invoices/{id}/checkout` uses the built-in `local` payment link provider (`PortalPaymentLink`); external payment gateway drivers (e.g. Stripe) and their webhook settlement are not ported yet.
 - Unit and HTTP integration tests are written (and `PortalBrandingResolver` / `PortalTokenService` are registered in `CrossTenantReaderUsageTests`) but have not been run locally (CI only). Remaining 22 routes (`GET /invoices/{id}/pdf` onward) belong to T2-2 and T2-3.
+
+### Customer portal: invoice downloads, dashboard, orders and quotes (T2-2, `app-portal 2/3`)
+
+Next 12 of the 34 routes under `/api/v1/portal`: `GET /invoices/{id}/pdf`, `GET /invoices/{id}/xml`, `GET /invoices/{token}`, `GET /invoices/{token}/{id}/pdf`, `GET /me`, `GET /orders`, `GET /orders/{id}`, `GET /quotes`, `GET /quotes/{id}`, `POST /quotes/{id}/approve`, `GET /quotes/{id}/pdf` and `POST /quotes/{id}/reject`. Gaps and deviations:
+
+- `POST /api/v1/portal/quotes/{id}/approve` and `/reject` update quote status, signature fields and notes and write `PortalActivityLog` entries; staff notification jobs/events (`QuoteApprovedByCustomer`, `QuoteRejectedByCustomer`, `NotifyQuoteStatusChangedJob`) are not wired yet.
+- `GET /api/v1/portal/invoices/{id}/xml` reads `SdiInvoiceMetadata.XmlContent` and returns 404 (`portal.errors.xml_not_available`) when no XML has been generated/stored yet.
+- Unit (`PortalDashboardAndOrdersTests`, `PortalQuotesAndDocumentsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only). Remaining 10 routes (`GET /quotes/{token}` onward) belong to T2-3.

@@ -20,6 +20,8 @@ public static class PortalRegistration
         _ = services.AddScoped<PortalTokenService>();
         _ = services.AddScoped<PortalBrandingResolver>();
         _ = services.AddScoped<PortalDeliveryNotePdfRenderer>();
+        _ = services.AddScoped<PortalInvoicePdfRenderer>();
+        _ = services.AddScoped<PortalQuotePdfRenderer>();
         return services;
     }
 }
