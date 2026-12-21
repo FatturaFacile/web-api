@@ -3615,3 +3615,11 @@ Next 12 of the 34 routes under `/api/v1/portal`: `GET /invoices/{id}/pdf`, `GET 
 - `POST /api/v1/portal/quotes/{id}/approve` and `/reject` update quote status, signature fields and notes and write `PortalActivityLog` entries; staff notification jobs/events (`QuoteApprovedByCustomer`, `QuoteRejectedByCustomer`, `NotifyQuoteStatusChangedJob`) are not wired yet.
 - `GET /api/v1/portal/invoices/{id}/xml` reads `SdiInvoiceMetadata.XmlContent` and returns 404 (`portal.errors.xml_not_available`) when no XML has been generated/stored yet.
 - Unit (`PortalDashboardAndOrdersTests`, `PortalQuotesAndDocumentsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only). Remaining 10 routes (`GET /quotes/{token}` onward) belong to T2-3.
+
+### Customer portal: magic-link quotes, service reports and support tickets (T2-3, `app-portal 3/3`)
+
+Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34): `GET /quotes/{token}`, `POST /quotes/{token}/approve`, `GET /quotes/{token}/pdf`, `POST /quotes/{token}/reject`, `GET /service-reports/{token}`, `GET /service-reports/{token}/{id}/pdf`, `GET|POST /tickets`, `GET /tickets/{token}` and `POST /tickets/{token}/reply/{ticketId}`. New tables `portal_service_report_lines` and `portal_ticket_messages`, plus new columns on `portal_service_reports` and `portal_tickets` (no EF migration yet; an existing development database must be recreated). Gaps and deviations:
+
+- `PortalServiceReport` and `PortalTicket` are portal-scoped tables (`portal_service_reports`, `portal_tickets`) rather than the not-yet-migrated `field-service` / `service-management` (`esm_tickets`) modules; service report PDFs are rendered with `PortalServiceReportPdfRenderer` (`SimplePdfWriter`).
+- `POST /api/v1/portal/quotes/{token}/approve` and `/reject` return JSON `PortalQuoteDto` (Blade HTML view fallback is omitted), and staff notification jobs/events are not wired yet.
+- Unit (`PortalMagicLinkQuotesTests`, `PortalServiceReportsAndTicketsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only).

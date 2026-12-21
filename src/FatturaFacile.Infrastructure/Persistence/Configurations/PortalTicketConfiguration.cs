@@ -24,6 +24,11 @@ public sealed class PortalTicketConfiguration : IEntityTypeConfiguration<PortalT
         _ = builder.Property(e => e.ContactId).IsRequired();
         _ = builder.Property(e => e.Subject).HasMaxLength(PortalTicket.SubjectMaxLength).IsRequired();
         _ = builder.Property(e => e.Status).HasMaxLength(PortalTicket.StatusMaxLength).IsRequired();
+        _ = builder.Property(e => e.TicketNumber).HasMaxLength(PortalTicket.StatusMaxLength);
+        _ = builder.Property(e => e.Description);
+        _ = builder.Property(e => e.Priority).HasMaxLength(PortalTicket.StatusMaxLength).IsRequired();
+        _ = builder.Property(e => e.Kind).HasMaxLength(PortalTicket.StatusMaxLength);
+        _ = builder.Property(e => e.RelatedJson);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.ContactId });
     }

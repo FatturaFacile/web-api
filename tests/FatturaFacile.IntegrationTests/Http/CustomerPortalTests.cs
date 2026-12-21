@@ -268,6 +268,148 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.True(rejectedData.GetProperty("is_rejected").GetBoolean());
     }
 
+    [Fact]
+    public async Task MagicLinkQuotesAndServiceReports_WorkEndToEnd()
+    {
+        var seed = await SeedPortalWorldAsync(requireOtp: false);
+        using var client = factory.CreateHttpsClient();
+
+        // GET /portal/quotes/{token}
+        using var showQuoteRes = await client.GetAsync($"{Root}/quotes/{seed.ScopedTargetQuoteToken}");
+        Assert.Equal(HttpStatusCode.OK, showQuoteRes.StatusCode);
+        var shownQuote = await showQuoteRes.DataAsync();
+        Assert.Equal("Q-2026-1", shownQuote.GetProperty("quote_number").GetString());
+
+        using var wrongScopeQuote = await client.GetAsync($"{Root}/quotes/{seed.ScopedInvoiceToken}");
+        Assert.Equal(HttpStatusCode.Forbidden, wrongScopeQuote.StatusCode);
+
+        using var expiredQuote = await client.GetAsync($"{Root}/quotes/{seed.ExpiredToken}");
+        Assert.Equal(HttpStatusCode.Gone, expiredQuote.StatusCode);
+
+        // GET /portal/quotes/{token}/pdf
+        using var quotePdfRes = await client.GetAsync($"{Root}/quotes/{seed.ScopedTargetQuoteToken}/pdf?inline=true");
+        Assert.Equal(HttpStatusCode.OK, quotePdfRes.StatusCode);
+        Assert.Equal("application/pdf", quotePdfRes.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("inline", quotePdfRes.Content.Headers.ContentDisposition?.DispositionType);
+
+        // POST /portal/quotes/{token}/approve
+        using var badApprove = await client.PostAsJsonAsync($"{Root}/quotes/{seed.ScopedTargetQuoteToken}/approve", new { signer_name = string.Empty });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badApprove.StatusCode);
+
+        using var approveRes = await client.PostAsJsonAsync($"{Root}/quotes/{seed.ScopedTargetQuoteToken}/approve", new { signer_name = "Bob", notes = "Signed" });
+        Assert.Equal(HttpStatusCode.OK, approveRes.StatusCode);
+        var approved = await approveRes.DataAsync();
+        Assert.True(approved.GetProperty("is_accepted").GetBoolean());
+        Assert.Equal("Bob", approved.GetProperty("signed_by").GetString());
+
+        // POST /portal/quotes/{token}/reject
+        using var rejectAccepted = await client.PostAsJsonAsync($"{Root}/quotes/{seed.ScopedTargetQuoteToken}/reject", new { reason = "Too late" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejectAccepted.StatusCode);
+
+        using var rejectRes = await client.PostAsJsonAsync($"{Root}/quotes/{seed.ScopedRejectQuoteToken}/reject", new { reason = "No budget" });
+        Assert.Equal(HttpStatusCode.OK, rejectRes.StatusCode);
+        var rejected = await rejectRes.DataAsync();
+        Assert.True(rejected.GetProperty("is_rejected").GetBoolean());
+
+        // GET /portal/service-reports/{token}
+        using var srListRes = await client.GetAsync($"{Root}/service-reports/{seed.DashboardToken}");
+        Assert.Equal(HttpStatusCode.OK, srListRes.StatusCode);
+        var srList = await srListRes.DataAsync();
+        Assert.Equal(1, srList.GetArrayLength());
+        Assert.Equal("SR-2026-1", srList[0].GetProperty("report_number").GetString());
+        Assert.True(srList[0].GetProperty("is_signed").GetBoolean());
+        Assert.Equal(1, srList[0].GetProperty("lines").GetArrayLength());
+
+        using var wrongScopeSr = await client.GetAsync($"{Root}/service-reports/{seed.ScopedQuoteToken}");
+        Assert.Equal(HttpStatusCode.Forbidden, wrongScopeSr.StatusCode);
+
+        // GET /portal/service-reports/{token}/{id}/pdf
+        using var srPdfRes = await client.GetAsync($"{Root}/service-reports/{seed.DashboardToken}/{seed.ServiceReportId}/pdf");
+        Assert.Equal(HttpStatusCode.OK, srPdfRes.StatusCode);
+        Assert.Equal("application/pdf", srPdfRes.Content.Headers.ContentType?.MediaType);
+
+        using var missingSrPdf = await client.GetAsync($"{Root}/service-reports/{seed.DashboardToken}/{Guid.NewGuid()}/pdf");
+        Assert.Equal(HttpStatusCode.NotFound, missingSrPdf.StatusCode);
+    }
+
+    [Fact]
+    public async Task PortalTickets_SessionAndMagicLink_WorkEndToEnd()
+    {
+        var attachmentDir = Path.Combine(Path.GetTempPath(), "fatturafacile-portal-tickets", Guid.NewGuid().ToString("N"));
+        var seed = await SeedPortalWorldAsync(requireOtp: false, attachmentRoot: attachmentDir);
+        using var client = factory.CreateHttpsClient();
+
+        // Unauthenticated session ticket calls -> 401
+        using var unauthTickets = await client.GetAsync($"{Root}/tickets");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthTickets.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", seed.SessionToken);
+
+        // POST /portal/tickets (validation error)
+        using var badCreate = await client.PostAsJsonAsync($"{Root}/tickets", new { kind = "invalid", subject = string.Empty, description = string.Empty });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badCreate.StatusCode);
+
+        // POST /portal/tickets (foreign invoice -> 422)
+        using var foreignTarget = await client.PostAsJsonAsync($"{Root}/tickets", new
+        {
+            kind = "invoice_dispute",
+            subject = "Foreign",
+            description = "Should fail",
+            invoice_id = Guid.NewGuid(),
+        });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, foreignTarget.StatusCode);
+
+        // POST /portal/tickets (multipart with attachment)
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent("defective_goods"), "kind");
+        form.Add(new StringContent("Broken unit"), "subject");
+        form.Add(new StringContent("Arrived damaged"), "description");
+        form.Add(new StringContent(seed.InvoiceId.ToString()), "invoice_id");
+        var fileContent = new ByteArrayContent("%PDF-1.4\n"u8.ToArray());
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        form.Add(fileContent, "attachments", "damage.pdf");
+
+        using var createRes = await client.PostAsync($"{Root}/tickets", form);
+        Assert.Equal(HttpStatusCode.Created, createRes.StatusCode);
+        var createdTicket = await createRes.DataAsync();
+        var createdTicketId = createdTicket.GetProperty("id").GetGuid();
+        Assert.Equal("high", createdTicket.GetProperty("priority").GetString());
+        Assert.Equal(1, createdTicket.GetProperty("messages").GetArrayLength());
+        Assert.Equal(1, createdTicket.GetProperty("attachments").GetArrayLength());
+
+        // GET /portal/tickets
+        using var sessionListRes = await client.GetAsync($"{Root}/tickets");
+        Assert.Equal(HttpStatusCode.OK, sessionListRes.StatusCode);
+        var sessionList = await sessionListRes.DataAsync();
+        Assert.True(sessionList.GetArrayLength() >= 2);
+
+        // GET /portal/tickets/{token}
+        using var magicListRes = await client.GetAsync($"{Root}/tickets/{seed.DashboardToken}");
+        Assert.Equal(HttpStatusCode.OK, magicListRes.StatusCode);
+        var magicList = await magicListRes.DataAsync();
+        Assert.True(magicList.GetArrayLength() >= 2);
+
+        using var wrongScopeTickets = await client.GetAsync($"{Root}/tickets/{seed.ScopedQuoteToken}");
+        Assert.Equal(HttpStatusCode.Forbidden, wrongScopeTickets.StatusCode);
+
+        // POST /portal/tickets/{token}/reply/{ticketId}
+        using var badReply = await client.PostAsJsonAsync($"{Root}/tickets/{seed.DashboardToken}/reply/{createdTicketId}", new { message = string.Empty });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badReply.StatusCode);
+
+        using var replyRes = await client.PostAsJsonAsync($"{Root}/tickets/{seed.DashboardToken}/reply/{createdTicketId}", new
+        {
+            message = "Adding serial number",
+            author_name = "Customer Rep",
+        });
+        Assert.Equal(HttpStatusCode.Created, replyRes.StatusCode);
+        var replyData = await replyRes.DataAsync();
+        Assert.Equal("Adding serial number", replyData.GetProperty("message").GetString());
+        Assert.Equal("Customer Rep", replyData.GetProperty("author_name").GetString());
+
+        using var missingReply = await client.PostAsJsonAsync($"{Root}/tickets/{seed.DashboardToken}/reply/{Guid.NewGuid()}", new { message = "Hello" });
+        Assert.Equal(HttpStatusCode.NotFound, missingReply.StatusCode);
+    }
+
     private static string NewToken() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     private async Task<SeedResult> SeedPortalWorldAsync(bool requireOtp, string? attachmentPath = null, string? attachmentRoot = null)
@@ -377,6 +519,43 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
             session.AssignTenant(tenant.Id);
             db.PortalAccessTokens.Add(session);
 
+            var scopedTargetQuotePlain = NewToken();
+            var scopedTargetQuote = new PortalAccessToken(contact.Id, PortalTokenService.HashToken(scopedTargetQuotePlain), PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(7), false);
+            scopedTargetQuote.AssignTenant(tenant.Id);
+            scopedTargetQuote.LimitTo("App\\Models\\Quote", quote.Id);
+            db.PortalAccessTokens.Add(scopedTargetQuote);
+
+            var scopedRejectQuotePlain = NewToken();
+            var scopedRejectQuote = new PortalAccessToken(contact.Id, PortalTokenService.HashToken(scopedRejectQuotePlain), PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(7), false);
+            scopedRejectQuote.AssignTenant(tenant.Id);
+            scopedRejectQuote.LimitTo("App\\Models\\Quote", rejectableQuote.Id);
+            db.PortalAccessTokens.Add(scopedRejectQuote);
+
+            var scopedInvoicePlain = NewToken();
+            var scopedInvoice = new PortalAccessToken(contact.Id, PortalTokenService.HashToken(scopedInvoicePlain), PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(7), false);
+            scopedInvoice.AssignTenant(tenant.Id);
+            scopedInvoice.LimitTo("App\\Models\\Invoice", inv.Id);
+            db.PortalAccessTokens.Add(scopedInvoice);
+
+            var serviceReport = new PortalServiceReport(contact.Id, "SR-2026-1");
+            serviceReport.AssignTenant(tenant.Id);
+            serviceReport.SetDetails(new DateOnly(2026, 12, 10), "Bahnhofstrasse 1", "All clear", 2.5m);
+            serviceReport.Sign(DateTime.UtcNow);
+            db.PortalServiceReports.Add(serviceReport);
+
+            var serviceReportLine = new PortalServiceReportLine(serviceReport.Id, "Maintenance", 2.5m, "h", 120m, 300m, 1);
+            serviceReportLine.AssignTenant(tenant.Id);
+            db.PortalServiceReportLines.Add(serviceReportLine);
+
+            var seedTicket = new PortalTicket(contact.Id, "Existing ticket");
+            seedTicket.AssignTenant(tenant.Id);
+            seedTicket.SetDetails("TKT-2026-SEED", "Seeded description", "medium", "inquiry");
+            db.PortalTickets.Add(seedTicket);
+
+            var seedTicketMsg = new PortalTicketMessage(seedTicket.Id, "customer", "Customer AG", "Seeded description", isInternal: false);
+            seedTicketMsg.AssignTenant(tenant.Id);
+            db.PortalTicketMessages.Add(seedTicketMsg);
+
             _ = await db.SaveChangesAsync();
 
             return new SeedResult(
@@ -388,13 +567,17 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
                 expiredPlain,
                 scopedPlain,
                 sessionPlain,
+                scopedTargetQuotePlain,
+                scopedRejectQuotePlain,
+                scopedInvoicePlain,
                 att.Id,
                 ddt.Id,
                 inv.Id,
                 invNoXml.Id,
                 order.Id,
                 quote.Id,
-                rejectableQuote.Id);
+                rejectableQuote.Id,
+                serviceReport.Id);
         });
     }
 
@@ -407,13 +590,17 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         string ExpiredToken,
         string ScopedQuoteToken,
         string SessionToken,
+        string ScopedTargetQuoteToken,
+        string ScopedRejectQuoteToken,
+        string ScopedInvoiceToken,
         Guid AttachmentId,
         Guid DeliveryNoteId,
         Guid InvoiceId,
         Guid InvoiceWithoutXmlId,
         Guid OrderId,
         Guid QuoteId,
-        Guid RejectableQuoteId);
+        Guid RejectableQuoteId,
+        Guid ServiceReportId);
 
     public sealed class PortalApiFactory : ApiFactory
     {
@@ -468,6 +655,18 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         {
             var full = Path.Combine(owner.AttachmentDirectory, storagePath);
             return File.Exists(full) ? await File.ReadAllBytesAsync(full, cancellationToken) : null;
+        }
+
+        public async Task SaveAsync(string storagePath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+        {
+            var full = Path.Combine(owner.AttachmentDirectory, storagePath);
+            var dir = Path.GetDirectoryName(full);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                _ = Directory.CreateDirectory(dir);
+            }
+
+            await File.WriteAllBytesAsync(full, content.ToArray(), cancellationToken);
         }
     }
 }
