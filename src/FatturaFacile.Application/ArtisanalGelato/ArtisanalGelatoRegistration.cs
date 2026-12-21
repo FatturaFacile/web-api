@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ArtisanalGelato.Recipes;
 using FatturaFacile.Application.ArtisanalGelato.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +20,9 @@ public static class ArtisanalGelatoRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<GelatoRecipeGraphLoader>();
+        _ = services.AddScoped<GelatoRecipeSaver>();
         _ = services.AddScoped<IRawMaterialStockPort, InventoryRawMaterialStockAdapter>();
+        _ = services.AddScoped<IScalePort, ManualScaleAdapter>();
         return services;
     }
 }

@@ -37,6 +37,77 @@ public sealed class GelatoRecipeGraphLoader(
         return LoadEngineLinesCoreAsync(lines, selfId, cancellationToken);
     }
 
+    /// <summary>
+    /// Loads and explodes the given draft lines into raw ingredient lines for the balancing engine.
+    /// </summary>
+    /// <param name="lines">The draft recipe lines.</param>
+    /// <param name="selfId">The optional identifier of the recipe being edited, to prevent direct self-reference.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The exploded balancing lines.</returns>
+    public Task<IReadOnlyList<GelatoBalancingLine>> LoadBalancingLinesAsync(
+        IReadOnlyList<GanacheLineInput> lines,
+        Guid? selfId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        return LoadBalancingLinesCoreAsync(lines, selfId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Loads the recipe graph and ingredient nodes for the given draft lines.
+    /// </summary>
+    /// <param name="lines">The draft recipe lines.</param>
+    /// <param name="selfId">The optional identifier of the recipe being edited.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The recipe graph and ingredient lookup.</returns>
+    public Task<(IReadOnlyDictionary<string, GelatoExplosionRecipeNode> Recipes, IReadOnlyDictionary<Guid, GelatoExplosionIngredientNode> Ingredients)> LoadFullGraphAsync(
+        IReadOnlyList<GanacheLineInput> lines,
+        Guid? selfId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        return LoadFullGraphCoreAsync(lines, selfId, cancellationToken);
+    }
+
+    private async Task<(IReadOnlyDictionary<string, GelatoExplosionRecipeNode> Recipes, IReadOnlyDictionary<Guid, GelatoExplosionIngredientNode> Ingredients)> LoadFullGraphCoreAsync(
+        IReadOnlyList<GanacheLineInput> lines,
+        Guid? selfId,
+        CancellationToken cancellationToken)
+    {
+        var (graph, ingredientNodes) = await LoadGraphAsync(lines, selfId, cancellationToken).ConfigureAwait(false);
+        return (graph, ingredientNodes);
+    }
+
+    private async Task<IReadOnlyList<GelatoBalancingLine>> LoadBalancingLinesCoreAsync(
+        IReadOnlyList<GanacheLineInput> lines,
+        Guid? selfId,
+        CancellationToken cancellationToken)
+    {
+        var (recipeGraph, ingredientNodes) = await LoadGraphAsync(lines, selfId, cancellationToken).ConfigureAwait(false);
+        var total = lines.Sum(l => l.Grams);
+        var exploded = GelatoRecipeExploder.Explode(DraftKey, recipeGraph, ingredientNodes);
+
+        var result = new List<GelatoBalancingLine>(exploded.Ingredients.Count);
+        foreach (var row in exploded.Ingredients)
+        {
+            var ing = ingredientNodes[row.IngredientId];
+            result.Add(new GelatoBalancingLine(
+                row.IngredientId,
+                row.Grams * total,
+                ing.Pod,
+                ing.Pac,
+                ing.MilkFatPercent,
+                ing.OtherFatPercent,
+                ing.SlngPercent,
+                ing.TotalSolidsPercent,
+                ing.WaterPercent,
+                ing.FiberPercent,
+                ing.CostPerKg));
+        }
+
+        return result;
+    }
+
     private async Task<IReadOnlyList<GelatoEngineLine>> LoadEngineLinesCoreAsync(
         IReadOnlyList<GanacheLineInput> lines,
         Guid? selfId,
@@ -134,7 +205,18 @@ public sealed class GelatoRecipeGraphLoader(
                     ing.IsDefrosted,
                     ing.WaterPercent,
                     ing.SugarPercent,
-                    ing.SoluteClass);
+                    ing.SoluteClass)
+                {
+                    Name = ArtisanalGelatoJson.ReadStringMap(ing.NameJson),
+                    Pod = ing.Pod,
+                    Pac = ing.Pac,
+                    MilkFatPercent = ing.MilkFatPercent,
+                    OtherFatPercent = ing.OtherFatPercent,
+                    SlngPercent = ing.SlngPercent,
+                    TotalSolidsPercent = ing.TotalSolidsPercent,
+                    FiberPercent = ing.FiberPercent,
+                    CostPerKg = ing.CostPerKg,
+                };
             }
         }
 

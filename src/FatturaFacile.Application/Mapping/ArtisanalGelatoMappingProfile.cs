@@ -4,10 +4,12 @@
 
 using AutoMapper;
 using FatturaFacile.Application.ArtisanalGelato;
+using FatturaFacile.Application.ArtisanalGelato.Ganache;
 using FatturaFacile.Application.ArtisanalGelato.Ingredients;
 using FatturaFacile.Application.ArtisanalGelato.Lots;
 using FatturaFacile.Application.ArtisanalGelato.Orders;
 using FatturaFacile.Application.ArtisanalGelato.Recipes;
+using FatturaFacile.Application.ArtisanalGelato.Showcase;
 using FatturaFacile.Domain.ArtisanalGelato;
 
 namespace FatturaFacile.Application.Mapping;
@@ -44,5 +46,13 @@ public sealed class ArtisanalGelatoMappingProfile : Profile
             .ForMember(d => d.Lines, o => o.Ignore());
 
         _ = CreateMap<GelatoRecipeLine, GelatoRecipeLineDto>();
+
+        _ = CreateMap<GelatoChocolateGanacheSpec, GelatoGanacheSpecDto>()
+            .ForMember(d => d.TemperingCurve, o => o.MapFrom(s => ArtisanalGelatoJson.ReadElement(s.TemperingCurveJson)));
+
+        _ = CreateMap<GelatoScaleReading, GelatoScaleReadingDto>();
+
+        _ = CreateMap<GelatoShowcaseIngredientBook, GelatoShowcaseBookDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom(s => ArtisanalGelatoJson.ReadElement(s.PayloadJson)));
     }
 }

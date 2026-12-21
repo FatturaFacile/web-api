@@ -9,6 +9,8 @@ using FatturaFacile.Application.ArtisanalGelato.Ganache;
 using FatturaFacile.Application.ArtisanalGelato.Ingredients;
 using FatturaFacile.Application.ArtisanalGelato.Lots;
 using FatturaFacile.Application.ArtisanalGelato.Orders;
+using FatturaFacile.Application.ArtisanalGelato.Recipes;
+using FatturaFacile.Application.ArtisanalGelato.Showcase;
 using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
@@ -337,5 +339,296 @@ public static class ArtisanalGelatoPayload
         };
 
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="SaveGelatoRecipeCommand"/> from JSON.</summary>
+    /// <param name="id">The optional recipe identifier for updates.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<SaveGelatoRecipeCommand> SaveRecipeAsync(
+        Guid? id,
+        JsonElement body,
+        IValidator<SaveGelatoRecipeCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveGelatoRecipeCommand
+        {
+            Id = id,
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadStringMap(body, "name"),
+            Category = reader.ReadString(body, "category"),
+            Kind = reader.ReadString(body, "kind"),
+            BatchWeightGrams = reader.ReadDecimal(body, "batch_weight_grams"),
+            ServingPortionGrams = reader.ReadDecimal(body, "serving_portion_grams"),
+            TubWeightGrams = reader.ReadDecimal(body, "tub_weight_grams"),
+            OverrunPercent = reader.ReadDecimal(body, "overrun_percent"),
+            IsDefrosted = reader.ReadBoolean(body, "is_defrosted"),
+            Lines = ReadRecipeLines(reader, body),
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="BalanceGelatoRecipeCommand"/> from JSON.</summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<BalanceGelatoRecipeCommand> BalanceRecipeAsync(
+        JsonElement body,
+        IValidator<BalanceGelatoRecipeCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+
+        Optional<GelatoAutoBalanceTargetsInput?> targets = default;
+        if (body.ValueKind == JsonValueKind.Object && body.TryGetProperty("targets", out var targetsEl))
+        {
+            if (targetsEl.ValueKind == JsonValueKind.Null)
+            {
+                targets = new Optional<GelatoAutoBalanceTargetsInput?>(value: null);
+            }
+            else if (targetsEl.ValueKind == JsonValueKind.Object)
+            {
+                targets = new Optional<GelatoAutoBalanceTargetsInput?>(new GelatoAutoBalanceTargetsInput(
+                    reader.ReadDecimal(targetsEl, "weight", "targets.weight").Value,
+                    reader.ReadDecimal(targetsEl, "pod", "targets.pod").Value,
+                    reader.ReadDecimal(targetsEl, "pac", "targets.pac").Value,
+                    reader.ReadDecimal(targetsEl, "total_fat", "targets.total_fat").Value,
+                    reader.ReadDecimal(targetsEl, "slng", "targets.slng").Value,
+                    reader.ReadDecimal(targetsEl, "total_solids", "targets.total_solids").Value));
+            }
+        }
+
+        var rawPool = reader.ReadArray(body, "pool");
+        Optional<IReadOnlyList<GelatoAutoBalancePoolItemInput>?> pool = default;
+        if (rawPool.HasValue)
+        {
+            if (rawPool.Value is null)
+            {
+                pool = new Optional<IReadOnlyList<GelatoAutoBalancePoolItemInput>?>(value: null);
+            }
+            else
+            {
+                var list = new List<GelatoAutoBalancePoolItemInput>(rawPool.Value.Count);
+                for (var i = 0; i < rawPool.Value.Count; i++)
+                {
+                    var item = rawPool.Value[i];
+                    var idx = i.ToString(CultureInfo.InvariantCulture);
+                    list.Add(new GelatoAutoBalancePoolItemInput(
+                        reader.ReadGuid(item, "ingredient_id", $"pool.{idx}.ingredient_id").Value,
+                        reader.ReadDecimal(item, "min_grams", $"pool.{idx}.min_grams").Value,
+                        reader.ReadDecimal(item, "max_grams", $"pool.{idx}.max_grams").Value));
+                }
+
+                pool = new Optional<IReadOnlyList<GelatoAutoBalancePoolItemInput>?>(list);
+            }
+        }
+
+        var command = new BalanceGelatoRecipeCommand
+        {
+            Category = reader.ReadString(body, "category"),
+            RecipeId = reader.ReadGuid(body, "recipe_id"),
+            Lines = ReadRecipeLines(reader, body),
+            OverrunPercent = reader.ReadDecimal(body, "overrun_percent"),
+            MixDensity = reader.ReadDecimal(body, "mix_density"),
+            ServingPortionGrams = reader.ReadDecimal(body, "serving_portion_grams"),
+            TubWeightGrams = reader.ReadDecimal(body, "tub_weight_grams"),
+            Targets = targets,
+            Pool = pool,
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="CloneGelatoRecipeCommand"/> from JSON.</summary>
+    /// <param name="sourceRecipeId">The source recipe identifier.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<CloneGelatoRecipeCommand> CloneRecipeAsync(
+        Guid sourceRecipeId,
+        JsonElement body,
+        IValidator<CloneGelatoRecipeCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CloneGelatoRecipeCommand
+        {
+            SourceRecipeId = sourceRecipeId,
+            Code = reader.ReadString(body, "code"),
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="ScaleGelatoRecipeCommand"/> from JSON.</summary>
+    /// <param name="recipeId">The recipe identifier.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<ScaleGelatoRecipeCommand> ScaleRecipeAsync(
+        Guid recipeId,
+        JsonElement body,
+        IValidator<ScaleGelatoRecipeCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ScaleGelatoRecipeCommand
+        {
+            RecipeId = recipeId,
+            BatchWeightGrams = reader.ReadDecimal(body, "batch_weight_grams"),
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="SaveGanacheSpecCommand"/> from JSON.</summary>
+    /// <param name="recipeId">The recipe identifier.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<SaveGanacheSpecCommand> SaveGanacheSpecAsync(
+        Guid recipeId,
+        JsonElement body,
+        IValidator<SaveGanacheSpecCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveGanacheSpecCommand
+        {
+            RecipeId = recipeId,
+            ChocolateType = reader.ReadString(body, "chocolate_type"),
+            CocoaButterPercent = reader.ReadDecimal(body, "cocoa_butter_percent"),
+            CocoaMassPercent = reader.ReadDecimal(body, "cocoa_mass_percent"),
+            Tempering = ReadTempering(reader, body),
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="RecordScaleReadingCommand"/> from JSON.</summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<RecordScaleReadingCommand> ScaleReadingAsync(
+        JsonElement body,
+        IValidator<RecordScaleReadingCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordScaleReadingCommand
+        {
+            Grams = reader.ReadDecimal(body, "grams"),
+            LotId = reader.ReadGuid(body, "lot_id"),
+            IngredientId = reader.ReadGuid(body, "ingredient_id"),
+            Device = reader.ReadString(body, "device"),
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads <see cref="PublishGelatoShowcaseCommand"/> from JSON.</summary>
+    /// <param name="locationKey">The showcase location key.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed command.</returns>
+    public static Task<PublishGelatoShowcaseCommand> PublishShowcaseAsync(
+        string locationKey,
+        JsonElement body,
+        IValidator<PublishGelatoShowcaseCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var rawSlots = reader.ReadArray(body, "slots");
+        Optional<IReadOnlyList<GelatoShowcaseSlotInput>?> slots = default;
+        if (rawSlots.HasValue)
+        {
+            if (rawSlots.Value is null)
+            {
+                slots = new Optional<IReadOnlyList<GelatoShowcaseSlotInput>?>(value: null);
+            }
+            else
+            {
+                var list = new List<GelatoShowcaseSlotInput>(rawSlots.Value.Count);
+                for (var i = 0; i < rawSlots.Value.Count; i++)
+                {
+                    var item = rawSlots.Value[i];
+                    var idx = i.ToString(CultureInfo.InvariantCulture);
+                    list.Add(new GelatoShowcaseSlotInput(
+                        reader.ReadInt(item, "slot_number", $"slots.{idx}.slot_number").Value,
+                        reader.ReadGuid(item, "recipe_id", $"slots.{idx}.recipe_id").Value));
+                }
+
+                slots = new Optional<IReadOnlyList<GelatoShowcaseSlotInput>?>(list);
+            }
+        }
+
+        var command = new PublishGelatoShowcaseCommand
+        {
+            LocationKey = locationKey,
+            Jurisdiction = reader.ReadString(body, "jurisdiction"),
+            Slots = slots,
+        };
+
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static Optional<IReadOnlyList<GelatoRecipeLineInput>?> ReadRecipeLines(JsonFieldReader reader, JsonElement body)
+    {
+        var rawLines = reader.ReadArray(body, "lines");
+        if (!rawLines.HasValue)
+        {
+            return default;
+        }
+
+        if (rawLines.Value is null)
+        {
+            return new Optional<IReadOnlyList<GelatoRecipeLineInput>?>(value: null);
+        }
+
+        var parsed = new List<GelatoRecipeLineInput>(rawLines.Value.Count);
+        for (var i = 0; i < rawLines.Value.Count; i++)
+        {
+            var item = rawLines.Value[i];
+            var idx = i.ToString(CultureInfo.InvariantCulture);
+            var ing = reader.ReadGuid(item, "ingredient_id", $"lines.{idx}.ingredient_id");
+            var sub = reader.ReadGuid(item, "sub_recipe_id", $"lines.{idx}.sub_recipe_id");
+            var grams = reader.ReadDecimal(item, "grams", $"lines.{idx}.grams");
+            parsed.Add(new GelatoRecipeLineInput(ing.Value, sub.Value, grams.Value ?? 0m));
+        }
+
+        return new Optional<IReadOnlyList<GelatoRecipeLineInput>?>(parsed);
+    }
+
+    private static Optional<GanacheTemperingInput?> ReadTempering(JsonFieldReader reader, JsonElement body)
+    {
+        if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("tempering", out var tempEl))
+        {
+            return default;
+        }
+
+        if (tempEl.ValueKind == JsonValueKind.Null)
+        {
+            return new Optional<GanacheTemperingInput?>(value: null);
+        }
+
+        if (tempEl.ValueKind != JsonValueKind.Object)
+        {
+            return default;
+        }
+
+        var melt = reader.ReadDecimal(tempEl, "melt", "tempering.melt");
+        var cool = reader.ReadDecimal(tempEl, "cool", "tempering.cool");
+        var work = reader.ReadDecimal(tempEl, "work", "tempering.work");
+        return new Optional<GanacheTemperingInput?>(new GanacheTemperingInput(melt.Value, cool.Value, work.Value));
     }
 }
