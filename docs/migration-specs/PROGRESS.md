@@ -463,7 +463,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-328: `fiscal-retail 4/4`
 ### Tier 2
 - [x] T2-1: `app-portal 1/3` (12 endpoints: `GET /portal/access/{token}`, `GET /portal/appointments/{token}`, `GET /portal/attachments/{token}/{attachment}`, `POST /portal/auth/{logout,request-link,verify}`, `GET /portal/branding`, `GET /portal/delivery-notes`, `GET /portal/delivery-notes/{id}/pdf`, `GET /portal/invoices`, `GET /portal/invoices/{id}`, `POST /portal/invoices/{id}/checkout`; new entities `PortalActivityLog`, `PortalAppointment`, `PortalAttachment`, `PortalTicket`, `PortalServiceReport`, `PortalPaymentLink` + OTP/consent fields on `PortalAccessToken`/`Contact`, 5-locale `app-portal.json`, unit & HTTP integration tests; T2-2 starts at `GET /api/v1/portal/invoices/{id}/pdf`)
-- [ ] T2-2: `app-portal 2/3`
+- [x] T2-2: `app-portal 2/3` (12 endpoints: `GET /portal/invoices/{id}/pdf`, `GET /portal/invoices/{id}/xml`, `GET /portal/invoices/{token}`, `GET /portal/invoices/{token}/{id}/pdf`, `GET /portal/me`, `GET /portal/orders`, `GET /portal/orders/{id}`, `GET /portal/quotes`, `GET /portal/quotes/{id}`, `POST /portal/quotes/{id}/approve`, `GET /portal/quotes/{id}/pdf`, `POST /portal/quotes/{id}/reject`; `QuotePrintDocumentData`, `PortalInvoicePdfRenderer`, `PortalQuotePdfRenderer`, 5-locale `app-portal.json`, unit & HTTP integration tests; T2-3 starts at `GET /api/v1/portal/quotes/{token}`)
 - [ ] T2-3: `app-portal 3/3`
 - [ ] T2-4: `artisanal-gelato 1/2`
 - [ ] T2-5: `artisanal-gelato 2/2`

@@ -10,6 +10,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
 using FatturaFacile.Domain.Sales;
+using FatturaFacile.Domain.Sdi;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -164,6 +165,109 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.Equal("card", checkoutData.GetProperty("payment_method").GetString());
     }
 
+    [Fact]
+    public async Task DashboardOrdersQuotesAndInvoiceDownloads_WorkEndToEnd()
+    {
+        var seed = await SeedPortalWorldAsync(requireOtp: false);
+        using var client = factory.CreateHttpsClient();
+
+        // Magic-link invoices list & PDF
+        using var magicInvList = await client.GetAsync($"{Root}/invoices/{seed.DashboardToken}");
+        Assert.Equal(HttpStatusCode.OK, magicInvList.StatusCode);
+        var magicInvData = await magicInvList.DataAsync();
+        Assert.Equal(2, magicInvData.GetArrayLength());
+
+        using var wrongScopeInvList = await client.GetAsync($"{Root}/invoices/{seed.ScopedQuoteToken}");
+        Assert.Equal(HttpStatusCode.Forbidden, wrongScopeInvList.StatusCode);
+
+        using var magicInvPdf = await client.GetAsync($"{Root}/invoices/{seed.DashboardToken}/{seed.InvoiceId}/pdf?inline=true");
+        Assert.Equal(HttpStatusCode.OK, magicInvPdf.StatusCode);
+        Assert.Equal("application/pdf", magicInvPdf.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("inline", magicInvPdf.Content.Headers.ContentDisposition?.DispositionType);
+
+        using var wrongScopeInvPdf = await client.GetAsync($"{Root}/invoices/{seed.ScopedQuoteToken}/{seed.InvoiceId}/pdf");
+        Assert.Equal(HttpStatusCode.Forbidden, wrongScopeInvPdf.StatusCode);
+
+        // Unauthenticated /me returns 401
+        using var unauthMe = await client.GetAsync($"{Root}/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthMe.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", seed.SessionToken);
+
+        // GET /portal/me
+        using var meRes = await client.GetAsync($"{Root}/me");
+        Assert.Equal(HttpStatusCode.OK, meRes.StatusCode);
+        var meData = await meRes.DataAsync();
+        Assert.Equal(seed.ContactId.ToString(), meData.GetProperty("customer").GetProperty("id").GetString());
+        Assert.Equal(2, meData.GetProperty("open_invoices").GetInt32());
+        Assert.True(meData.GetProperty("pending_quotes").GetArrayLength() >= 1);
+        Assert.True(meData.GetProperty("recent_shipments").GetArrayLength() >= 1);
+
+        // GET /portal/invoices/{id}/pdf & /xml
+        using var invPdf = await client.GetAsync($"{Root}/invoices/{seed.InvoiceId}/pdf");
+        Assert.Equal(HttpStatusCode.OK, invPdf.StatusCode);
+        Assert.Equal("application/pdf", invPdf.Content.Headers.ContentType?.MediaType);
+
+        using var invXml = await client.GetAsync($"{Root}/invoices/{seed.InvoiceId}/xml");
+        Assert.Equal(HttpStatusCode.OK, invXml.StatusCode);
+        Assert.Equal("application/xml", invXml.Content.Headers.ContentType?.MediaType);
+
+        using var missingXml = await client.GetAsync($"{Root}/invoices/{seed.InvoiceWithoutXmlId}/xml");
+        Assert.Equal(HttpStatusCode.NotFound, missingXml.StatusCode);
+
+        // GET /portal/orders & /portal/orders/{id}
+        using var ordersRes = await client.GetAsync($"{Root}/orders");
+        Assert.Equal(HttpStatusCode.OK, ordersRes.StatusCode);
+        var ordersData = await ordersRes.DataAsync();
+        var orderItem = Assert.Single(ordersData.EnumerateArray());
+        Assert.Equal("SO-2026-1", orderItem.GetProperty("order_number").GetString());
+
+        using var orderShow = await client.GetAsync($"{Root}/orders/{seed.OrderId}");
+        Assert.Equal(HttpStatusCode.OK, orderShow.StatusCode);
+        var orderData = await orderShow.DataAsync();
+        Assert.Equal(1, orderData.GetProperty("items").GetArrayLength());
+        Assert.Equal(1, orderData.GetProperty("shipments").GetArrayLength());
+
+        using var missingOrder = await client.GetAsync($"{Root}/orders/{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, missingOrder.StatusCode);
+
+        // GET /portal/quotes, /quotes/{id}, /quotes/{id}/pdf
+        using var quotesRes = await client.GetAsync($"{Root}/quotes");
+        Assert.Equal(HttpStatusCode.OK, quotesRes.StatusCode);
+        var quotesData = await quotesRes.DataAsync();
+        Assert.Equal(2, quotesData.GetArrayLength());
+
+        using var quoteShow = await client.GetAsync($"{Root}/quotes/{seed.QuoteId}");
+        Assert.Equal(HttpStatusCode.OK, quoteShow.StatusCode);
+        Assert.Equal("Q-2026-1", (await quoteShow.DataAsync()).GetProperty("quote_number").GetString());
+
+        using var quotePdf = await client.GetAsync($"{Root}/quotes/{seed.QuoteId}/pdf");
+        Assert.Equal(HttpStatusCode.OK, quotePdf.StatusCode);
+        Assert.Equal("application/pdf", quotePdf.Content.Headers.ContentType?.MediaType);
+
+        // POST /portal/quotes/{id}/approve
+        using var badApprove = await client.PostAsJsonAsync($"{Root}/quotes/{seed.QuoteId}/approve", new { signer_name = string.Empty });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badApprove.StatusCode);
+
+        using var approveRes = await client.PostAsJsonAsync($"{Root}/quotes/{seed.QuoteId}/approve", new { signer_name = "Alice", notes = "Approved" });
+        Assert.Equal(HttpStatusCode.OK, approveRes.StatusCode);
+        var approvedData = await approveRes.DataAsync();
+        Assert.True(approvedData.GetProperty("is_accepted").GetBoolean());
+        Assert.Equal("Alice", approvedData.GetProperty("signed_by").GetString());
+
+        using var doubleApprove = await client.PostAsJsonAsync($"{Root}/quotes/{seed.QuoteId}/approve", new { signer_name = "Alice" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, doubleApprove.StatusCode);
+
+        // POST /portal/quotes/{id}/reject
+        using var rejectAccepted = await client.PostAsJsonAsync($"{Root}/quotes/{seed.QuoteId}/reject", new { reason = "Too late" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejectAccepted.StatusCode);
+
+        using var rejectRes = await client.PostAsJsonAsync($"{Root}/quotes/{seed.RejectableQuoteId}/reject", new { reason = "Budget cut" });
+        Assert.Equal(HttpStatusCode.OK, rejectRes.StatusCode);
+        var rejectedData = await rejectRes.DataAsync();
+        Assert.True(rejectedData.GetProperty("is_rejected").GetBoolean());
+    }
+
     private static string NewToken() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     private async Task<SeedResult> SeedPortalWorldAsync(bool requireOtp, string? attachmentPath = null, string? attachmentRoot = null)
@@ -211,6 +315,43 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
             item.SetAmounts(0m, 100m);
             db.InvoiceItems.Add(item);
 
+            var sdi = new SdiInvoiceMetadata(inv.Id);
+            sdi.AssignTenant(tenant.Id);
+            sdi.RecordGenerated("FPR12", "CH_INV_2026_1.xml", "<FatturaElettronica/>");
+            db.Set<SdiInvoiceMetadata>().Add(sdi);
+
+            var invNoXml = new Invoice(contact.Id, "INV-2026-2", InvoiceTypes.Standard, new DateOnly(2026, 12, 11), "CHF");
+            invNoXml.AssignTenant(tenant.Id);
+            invNoXml.SetTotals(50m, 0m, 50m, 0m, 50m);
+            db.Invoices.Add(invNoXml);
+
+            var order = new SalesOrder(contact.Id, "SO-2026-1", new DateOnly(2026, 12, 9), "CHF");
+            order.AssignTenant(tenant.Id);
+            order.ChangeStatus(SalesOrderStatus.Confirmed);
+            order.SetTotals(100m, 0m, 100m, 8.1m, 108.10m);
+            db.SalesOrders.Add(order);
+
+            var orderItem = new SalesOrderItem(order.Id, "Order line", 1m, 100m, 8.1m);
+            orderItem.AssignTenant(tenant.Id);
+            db.SalesOrderItems.Add(orderItem);
+
+            ddt.LinkOrder(order.Id);
+
+            var quote = new Quote(contact.Id, "Q-2026-1", new DateOnly(2026, 12, 8), "CHF");
+            quote.AssignTenant(tenant.Id);
+            quote.ChangeStatus(QuoteStatus.Sent);
+            quote.SetTotals(100m, 0m, 100m, 8.1m, 108.10m);
+            db.Quotes.Add(quote);
+
+            var quoteItem = new QuoteItem(quote.Id, "Quote line", 1m, 100m, 8.1m);
+            quoteItem.AssignTenant(tenant.Id);
+            db.QuoteItems.Add(quoteItem);
+
+            var rejectableQuote = new Quote(contact.Id, "Q-2026-2", new DateOnly(2026, 12, 7), "CHF");
+            rejectableQuote.AssignTenant(tenant.Id);
+            rejectableQuote.ChangeStatus(QuoteStatus.Sent);
+            db.Quotes.Add(rejectableQuote);
+
             var att = new PortalAttachment("Invoice", inv.Id, "quote.pdf", attachmentPath ?? "quote.pdf", "application/pdf", 9);
             att.AssignTenant(tenant.Id);
             db.PortalAttachments.Add(att);
@@ -249,7 +390,11 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
                 sessionPlain,
                 att.Id,
                 ddt.Id,
-                inv.Id);
+                inv.Id,
+                invNoXml.Id,
+                order.Id,
+                quote.Id,
+                rejectableQuote.Id);
         });
     }
 
@@ -264,7 +409,11 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         string SessionToken,
         Guid AttachmentId,
         Guid DeliveryNoteId,
-        Guid InvoiceId);
+        Guid InvoiceId,
+        Guid InvoiceWithoutXmlId,
+        Guid OrderId,
+        Guid QuoteId,
+        Guid RejectableQuoteId);
 
     public sealed class PortalApiFactory : ApiFactory
     {

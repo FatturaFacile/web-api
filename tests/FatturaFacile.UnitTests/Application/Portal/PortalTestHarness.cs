@@ -11,6 +11,7 @@ using FatturaFacile.Domain.Portal;
 using FatturaFacile.Domain.PrintDesigner;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
+using FatturaFacile.Domain.Sdi;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Portal;
@@ -50,9 +51,17 @@ internal sealed class PortalTestHarness
 
     public InMemoryRepository<Quote> Quotes { get; } = new();
 
+    public InMemoryRepository<QuoteItem> QuoteItems { get; } = new();
+
+    public InMemoryRepository<SalesOrder> SalesOrders { get; } = new();
+
+    public InMemoryRepository<SalesOrderItem> SalesOrderItems { get; } = new();
+
     public InMemoryRepository<Invoice> Invoices { get; } = new();
 
     public InMemoryRepository<InvoiceItem> InvoiceItems { get; } = new();
+
+    public InMemoryRepository<SdiInvoiceMetadata> SdiInvoiceMetadata { get; } = new();
 
     public InMemoryRepository<DeliveryNote> DeliveryNotes { get; } = new();
 

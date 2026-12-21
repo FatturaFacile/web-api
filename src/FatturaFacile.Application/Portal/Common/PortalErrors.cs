@@ -65,4 +65,29 @@ public static class PortalErrors
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException PaymentMethodNotSupported() =>
         new("payment_method", "PORTAL.PAYMENT_METHOD_NOT_SUPPORTED", "The selected payment method is not supported.");
+
+    /// <summary>Creates a 404 exception when an invoice has no stored FatturaPA XML.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException XmlNotAvailable() =>
+        new("portal.errors.xml_not_available", "XML not available for this invoice.", parameters: null);
+
+    /// <summary>Creates a 422 field violation when a quote has already been accepted.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException QuoteAlreadyAccepted() =>
+        new("quote", "portal.errors.quote_already_accepted", "This quote has already been accepted.");
+
+    /// <summary>Creates a 422 field violation when a quote cannot be accepted from its current status.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException QuoteNotAcceptable() =>
+        new("quote", "portal.errors.quote_not_acceptable", "This quote cannot be accepted.");
+
+    /// <summary>Creates a 422 field violation when an accepted quote cannot be rejected.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException QuoteAcceptedCannotReject() =>
+        new("quote", "portal.errors.quote_accepted_cannot_reject", "An accepted quote cannot be rejected.");
+
+    /// <summary>Creates a 422 field violation when a quote cannot be rejected from its current status.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException QuoteNotRejectable() =>
+        new("quote", "portal.errors.quote_not_rejectable", "This quote cannot be rejected.");
 }
