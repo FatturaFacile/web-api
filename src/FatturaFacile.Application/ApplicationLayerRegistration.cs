@@ -9,6 +9,7 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
+using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
 using FatturaFacile.Application.Attendance;
@@ -188,6 +189,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
         "FatturaFacile.Application.Intrastat",
+        "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -324,6 +326,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
+            cfg.AddProfile<ArtisanalGelatoMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -435,6 +438,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddArubaEInvoicing();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
+        _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
