@@ -33,10 +33,25 @@ public static class ArtisanalGelatoErrors
     public static EntityNotFoundException RecipeNotFound() =>
         new("gelato_recipe_not_found", "The balanced recipe does not exist.", parameters: null);
 
+    /// <summary>No showcase allergen book has been published for the requested location.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ShowcaseBookNotFound() =>
+        new("gelato_showcase_book_not_found", "No showcase has been published for this location.", parameters: null);
+
+    /// <summary>The signed public URL signature is invalid or expired.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException InvalidPublicSignature() =>
+        new("gelato_public_signature_invalid", "The link signature is invalid or expired.");
+
     /// <summary>The ingredient code is already taken in this tenant.</summary>
     /// <returns>The exception to throw.</returns>
     public static RequestValidationException IngredientCodeTaken() =>
         RequestValidationException.ForField("code", "The ingredient code has already been taken.");
+
+    /// <summary>The recipe code is already taken in this tenant.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException RecipeCodeTaken() =>
+        RequestValidationException.ForField("code", "The recipe code has already been taken.");
 
     /// <summary>The referenced inventory stock item does not exist in this tenant.</summary>
     /// <returns>The exception to throw.</returns>

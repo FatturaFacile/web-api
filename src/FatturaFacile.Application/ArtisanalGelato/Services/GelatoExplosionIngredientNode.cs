@@ -21,4 +21,32 @@ public sealed record GelatoExplosionIngredientNode(
     bool IsDefrosted,
     decimal WaterPercent,
     decimal SugarPercent,
-    string SoluteClass);
+    string SoluteClass)
+{
+    /// <summary>Gets or initializes the localized name map.</summary>
+    public IReadOnlyDictionary<string, string> Name { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>Gets or initializes the POD index.</summary>
+    public decimal Pod { get; init; }
+
+    /// <summary>Gets or initializes the PAC index.</summary>
+    public decimal Pac { get; init; }
+
+    /// <summary>Gets or initializes the milk fat percentage.</summary>
+    public decimal MilkFatPercent { get; init; }
+
+    /// <summary>Gets or initializes the non-milk fat percentage.</summary>
+    public decimal OtherFatPercent { get; init; }
+
+    /// <summary>Gets or initializes the SLNG percentage.</summary>
+    public decimal SlngPercent { get; init; }
+
+    /// <summary>Gets or initializes the total solids percentage.</summary>
+    public decimal TotalSolidsPercent { get; init; }
+
+    /// <summary>Gets or initializes the fiber percentage.</summary>
+    public decimal FiberPercent { get; init; }
+
+    /// <summary>Gets or initializes the cost per kilogram.</summary>
+    public decimal CostPerKg { get; init; }
+}

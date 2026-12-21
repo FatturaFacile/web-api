@@ -9,6 +9,7 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.ArtisanalGelato.Ingredients;
+using FatturaFacile.Application.ArtisanalGelato.Lots;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -97,5 +98,42 @@ public sealed class GelatoCatalogController(ISender mediator, ResourceMessages m
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("gelato.message.ingredient_updated", "Ingredient updated", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Returns the balancing reference data (categories, 14 allergens in IT/DE/FR/EN, tempering curves and freezing curve temperatures).</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The reference data.</returns>
+    [HttpGet("reference", Name = "gelato.reference")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<GelatoReferenceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Reference(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetGelatoReferenceQuery(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("gelato.message.reference_loaded", "Reference data retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Records a weighing station scale reading (operator-entered or from a connected scale).</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The recorded scale reading.</returns>
+    [HttpPost("scale-readings", Name = "gelato.scale.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<GelatoScaleReadingDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ScaleReading(
+        [FromBody] JsonElement body,
+        [FromServices] IValidator<RecordScaleReadingCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var command = await ArtisanalGelatoPayload.ScaleReadingAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("gelato.message.scale_reading_recorded", "Reading recorded", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 }
