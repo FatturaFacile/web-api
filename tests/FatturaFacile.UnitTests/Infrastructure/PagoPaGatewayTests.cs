@@ -213,6 +213,57 @@ public sealed class PagoPaGatewayTests
         await Assert.ThrowsAsync<ArgumentNullException>(() => Http(Answer(HttpStatusCode.OK, "{}")).TestConnectionAsync(null!, default));
     }
 
+    /// <summary>A position is withdrawn from GPD with a delete, and a position GPD does not hold counts as withdrawn.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Http_Cancel_WithdrawsThePosition()
+    {
+        var handler = Answer(HttpStatusCode.OK, "{}");
+        var missing = Answer(HttpStatusCode.NotFound, "{}");
+
+        await Http(handler).CancelAsync(Target(), "12345678901", "IUPD 1", default);
+        await Http(missing).CancelAsync(Target(), "12345678901", "IUPD-1", default);
+
+        var call = Assert.Single(handler.Calls);
+        Assert.Equal(HttpMethod.Delete, call.Method);
+        Assert.Equal("https://gpd.example.test/api/organizations/12345678901/debtpositions/IUPD%201", call.Uri.AbsoluteUri);
+        Assert.Equal("gpd-key", call.Key);
+        Assert.Single(missing.Calls);
+    }
+
+    /// <summary>A refusal, a transport failure and missing services are failures of the gateway, and the arguments are checked.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Http_Cancel_ReportsFailures()
+    {
+        var refused = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
+            Http(Answer(HttpStatusCode.Conflict, """{"detail":"paid","code":"E9"}""")).CancelAsync(Target(), "12345678901", "IUPD-1", default));
+        var down = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
+            Http(new StubHandler((_, _) => throw new HttpRequestException("refused"))).CancelAsync(Target(), "12345678901", "IUPD-1", default));
+        var unconfigured = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
+            Http(Answer(HttpStatusCode.OK, "{}")).CancelAsync(Target(gpd: null), "12345678901", "IUPD-1", default));
+
+        Assert.Equal(409, refused.GatewayStatus);
+        Assert.Equal("E9", refused.GatewayCode);
+        Assert.True(down.IsNetworkFailure);
+        Assert.Equal("not_configured", unconfigured.GatewayCode);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => Http(Answer(HttpStatusCode.OK, "{}")).CancelAsync(null!, "12345678901", "IUPD-1", default));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => Http(Answer(HttpStatusCode.OK, "{}")).CancelAsync(Target(), null!, "IUPD-1", default));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => Http(Answer(HttpStatusCode.OK, "{}")).CancelAsync(Target(), "12345678901", null!, default));
+    }
+
+    /// <summary>The sandbox withdraws anything it is given.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Sandbox_Cancel_Succeeds()
+    {
+        var sandbox = new SandboxPagoPaGateway(new FixedClock(Moment));
+
+        await sandbox.CancelAsync(Target(), "12345678901", "IUPD-1", default);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => sandbox.CancelAsync(Target(), "12345678901", null!, default));
+    }
+
     /// <summary>The sandbox accepts a position, derives its identifiers from the request, and refuses the markers it documents.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

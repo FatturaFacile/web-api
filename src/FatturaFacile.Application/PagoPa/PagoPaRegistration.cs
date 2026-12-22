@@ -22,6 +22,10 @@ public static class PagoPaRegistration
         _ = services.AddScoped<PagoPaDebtPositionReader>();
         _ = services.AddScoped<PagoPaAppIoNotifier>();
         _ = services.AddScoped<PagoPaPublisher>();
+        _ = services.AddScoped<PagoPaReceiptIngestor>();
+        _ = services.AddScoped<PagoPaFlowImporter>();
+        _ = services.AddScoped<PagoPaFlowReconciler>();
+        _ = services.AddScoped<PagoPaFlowReader>();
         return services;
     }
 }
