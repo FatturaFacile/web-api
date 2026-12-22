@@ -20,7 +20,12 @@
     "problems.ebill_hub_no_biller": "There is no active biller profile to send the invoice.",
     "problems.ebill_hub_biller_inactive": "The biller profile is not active.",
     "problems.ebill_hub_biller_id_invalid": "The Biller ID of the profile is not valid.",
-    "problems.ebill_hub_invoice_not_issued": "Only an issued invoice can be sent."
+    "problems.ebill_hub_invoice_not_issued": "Only an issued invoice can be sent.",
+    "ebill_hub.message.transmission_loaded": "eBill transmission retrieved.",
+    "ebill_hub.message.transmission_fallback": "Invoice sent through the fallback channel.",
+    "ebill_hub.message.transmission_redispatched": "Invoice dispatched again.",
+    "problems.ebill_hub_fallback_not_allowed": "An invoice the debtor approved or paid cannot be sent through the fallback channel.",
+    "problems.ebill_hub_redispatch_not_allowed": "Only a rejected, failed or cancelled transmission can be sent again."
   },
   "de-CH": {
     "ebill_hub.message.billers_listed": "Abrechner-Profile wurden abgerufen.",
@@ -43,7 +48,12 @@
     "problems.ebill_hub_no_biller": "Es gibt kein aktives Abrechner-Profil zum Versand der Rechnung.",
     "problems.ebill_hub_biller_inactive": "Das Abrechner-Profil ist nicht aktiv.",
     "problems.ebill_hub_biller_id_invalid": "Die Biller-ID des Profils ist ungültig.",
-    "problems.ebill_hub_invoice_not_issued": "Nur eine ausgestellte Rechnung kann versendet werden."
+    "problems.ebill_hub_invoice_not_issued": "Nur eine ausgestellte Rechnung kann versendet werden.",
+    "ebill_hub.message.transmission_loaded": "eBill-Übermittlung wurde abgerufen.",
+    "ebill_hub.message.transmission_fallback": "Rechnung wurde über den Ersatzkanal versendet.",
+    "ebill_hub.message.transmission_redispatched": "Rechnung wurde erneut versendet.",
+    "problems.ebill_hub_fallback_not_allowed": "Eine vom Schuldner genehmigte oder bezahlte Rechnung kann nicht über den Ersatzkanal versendet werden.",
+    "problems.ebill_hub_redispatch_not_allowed": "Nur eine abgelehnte, fehlgeschlagene oder stornierte Übermittlung kann erneut versendet werden."
   },
   "fr-CH": {
     "ebill_hub.message.billers_listed": "Profils d'émetteur récupérés.",
@@ -66,7 +76,12 @@
     "problems.ebill_hub_no_biller": "Aucun profil d'émetteur actif ne permet d'envoyer la facture.",
     "problems.ebill_hub_biller_inactive": "Le profil d'émetteur n'est pas actif.",
     "problems.ebill_hub_biller_id_invalid": "L'ID d'émetteur du profil n'est pas valide.",
-    "problems.ebill_hub_invoice_not_issued": "Seule une facture émise peut être envoyée."
+    "problems.ebill_hub_invoice_not_issued": "Seule une facture émise peut être envoyée.",
+    "ebill_hub.message.transmission_loaded": "Transmission eBill récupérée.",
+    "ebill_hub.message.transmission_fallback": "Facture envoyée par le canal de repli.",
+    "ebill_hub.message.transmission_redispatched": "Facture envoyée à nouveau.",
+    "problems.ebill_hub_fallback_not_allowed": "Une facture approuvée ou payée par le débiteur ne peut pas être envoyée par le canal de repli.",
+    "problems.ebill_hub_redispatch_not_allowed": "Seule une transmission rejetée, échouée ou annulée peut être renvoyée."
   },
   "it-CH": {
     "ebill_hub.message.billers_listed": "Profili di emittente recuperati.",
@@ -89,7 +104,12 @@
     "problems.ebill_hub_no_biller": "Non c'è alcun profilo di emittente attivo per inviare la fattura.",
     "problems.ebill_hub_biller_inactive": "Il profilo di emittente non è attivo.",
     "problems.ebill_hub_biller_id_invalid": "Il Biller ID del profilo non è valido.",
-    "problems.ebill_hub_invoice_not_issued": "Solo una fattura emessa può essere inviata."
+    "problems.ebill_hub_invoice_not_issued": "Solo una fattura emessa può essere inviata.",
+    "ebill_hub.message.transmission_loaded": "Trasmissione eBill recuperata.",
+    "ebill_hub.message.transmission_fallback": "Fattura inviata tramite il canale di ripiego.",
+    "ebill_hub.message.transmission_redispatched": "Fattura inviata di nuovo.",
+    "problems.ebill_hub_fallback_not_allowed": "Una fattura approvata o pagata dal debitore non può essere inviata tramite il canale di ripiego.",
+    "problems.ebill_hub_redispatch_not_allowed": "Solo una trasmissione rifiutata, fallita o annullata può essere inviata di nuovo."
   },
   "it-IT": {
     "ebill_hub.message.billers_listed": "Profili di emittente recuperati.",
@@ -112,6 +132,11 @@
     "problems.ebill_hub_no_biller": "Non c'è alcun profilo di emittente attivo per inviare la fattura.",
     "problems.ebill_hub_biller_inactive": "Il profilo di emittente non è attivo.",
     "problems.ebill_hub_biller_id_invalid": "Il Biller ID del profilo non è valido.",
-    "problems.ebill_hub_invoice_not_issued": "Solo una fattura emessa può essere inviata."
+    "problems.ebill_hub_invoice_not_issued": "Solo una fattura emessa può essere inviata.",
+    "ebill_hub.message.transmission_loaded": "Trasmissione eBill recuperata.",
+    "ebill_hub.message.transmission_fallback": "Fattura inviata tramite il canale di ripiego.",
+    "ebill_hub.message.transmission_redispatched": "Fattura inviata di nuovo.",
+    "problems.ebill_hub_fallback_not_allowed": "Una fattura approvata o pagata dal debitore non può essere inviata tramite il canale di ripiego.",
+    "problems.ebill_hub_redispatch_not_allowed": "Solo una trasmissione rifiutata, fallita o annullata può essere inviata di nuovo."
   }
 }

@@ -45,6 +45,16 @@ public static class HubErrors
     public static BusinessRuleViolationException InvoiceNotIssued() =>
         new("ebill_hub_invoice_not_issued", "Only an issued invoice can be sent.");
 
+    /// <summary>The debtor approved or paid the invoice, so it cannot go through the fallback channel.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException FallbackNotAllowed() =>
+        new("ebill_hub_fallback_not_allowed", "An invoice the debtor approved or paid cannot be sent through the fallback channel.");
+
+    /// <summary>Only a rejected, failed or cancelled transmission can be sent again.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException RedispatchNotAllowed() =>
+        new("ebill_hub_redispatch_not_allowed", "Only a rejected, failed or cancelled transmission can be sent again.");
+
     /// <summary>The company of a biller profile does not exist.</summary>
     /// <returns>The exception to throw.</returns>
     public static RequestValidationException InvalidCompany() =>

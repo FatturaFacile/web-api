@@ -12,6 +12,7 @@ using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Invitations;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Mobile.Devices;
+using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Signing;
@@ -43,6 +44,8 @@ public sealed class CrossTenantReaderUsageTests
             nameof(CreateClassroomCohortCommandHandler),
             nameof(InvitationLookup),
             nameof(MobileDeviceGate),
+            nameof(PortalBrandingResolver),
+            nameof(PortalTokenService),
             nameof(ProcessEcommerceWebhookCommandHandler),
             nameof(ProcessEbillWebhookCommandHandler),
             nameof(PublicQuoteGate),
