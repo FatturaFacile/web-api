@@ -115,7 +115,9 @@ public sealed class IntrastatSourceReader(
                     corrected,
                     Cn8Of(item.TaricCode),
                     CountryOf(item.CountryOfOrigin),
-                    document.Incoterm));
+                    document.Incoterm,
+                    item.ProductId,
+                    item.Quantity));
             }
         }
 
@@ -154,7 +156,9 @@ public sealed class IntrastatSourceReader(
                     document.Date,
                     Cn8: null,
                     OriginCountry: null,
-                    DeliveryTerm: null));
+                    DeliveryTerm: null,
+                    ProductId: null,
+                    Quantity: row.Quantity ?? 0m));
             }
         }
 

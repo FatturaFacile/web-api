@@ -22,8 +22,14 @@ public static class IntrastatLineBuilder
     /// <param name="periodicity">The periodicity of the declaration.</param>
     /// <param name="unclassifiedAs">What a row without a CN8 code is declared as; the row is skipped when <see langword="null"/>.</param>
     /// <param name="defaults">The values to use when the documents do not tell.</param>
+    /// <param name="profiles">The INTRASTAT profiles of the products by product, which tell the kind, CN8 code, net mass and origin of a row that sells one.</param>
     /// <returns>The lines, the skipped rows and the warnings.</returns>
-    public static IntrastatLineBuild Build(IReadOnlyList<IntrastatSourceLine> rows, string periodicity, string? unclassifiedAs, IntrastatLineDefaults defaults)
+    public static IntrastatLineBuild Build(
+        IReadOnlyList<IntrastatSourceLine> rows,
+        string periodicity,
+        string? unclassifiedAs,
+        IntrastatLineDefaults defaults,
+        IReadOnlyDictionary<Guid, IntrastatProductProfile>? profiles = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(defaults);
@@ -32,7 +38,8 @@ public static class IntrastatLineBuilder
         var skipped = new List<IntrastatSkippedRow>();
         foreach (var row in rows)
         {
-            var kind = row.Cn8 is not null ? IntrastatSupplyKinds.Goods : unclassifiedAs;
+            var profile = ProfileOf(row, profiles);
+            var kind = profile?.SupplyKind ?? (row.Cn8 is not null ? IntrastatSupplyKinds.Goods : unclassifiedAs);
             if (row.AmountEur == 0 && row.AmountCurrency == 0)
             {
                 skipped.Add(new IntrastatSkippedRow(row.DocumentNumber, row.Description, SkippedZero));
@@ -45,12 +52,14 @@ public static class IntrastatLineBuilder
                 continue;
             }
 
-            var line = Create(row, kind, periodicity, defaults);
+            var line = Create(row, kind, periodicity, defaults, profile);
             var key = KeyOf(line);
             if (lines.TryGetValue(key, out var existing))
             {
                 existing.AmountEur = (existing.AmountEur ?? 0) + line.AmountEur;
                 existing.AmountCurrency = (existing.AmountCurrency ?? 0) + line.AmountCurrency;
+                existing.NetMassKg = Sum(existing.NetMassKg, line.NetMassKg);
+                existing.SupplementaryUnits = Sum(existing.SupplementaryUnits, line.SupplementaryUnits);
                 _ = documents[key].Add(row.DocumentNumber);
             }
             else
@@ -67,6 +76,23 @@ public static class IntrastatLineBuilder
 
         var numbered = Number([.. lines.Values]);
         return new IntrastatLineBuild(numbered, skipped, WarningsOf(numbered));
+    }
+
+    private static IntrastatProductProfile? ProfileOf(IntrastatSourceLine row, IReadOnlyDictionary<Guid, IntrastatProductProfile>? profiles) =>
+        row.ProductId is { } productId && profiles is not null && profiles.TryGetValue(productId, out var found) ? found : null;
+
+    private static long? Sum(long? first, long? second) => first is null && second is null ? null : (first ?? 0) + (second ?? 0);
+
+    private static long? Scaled(decimal? perUnit, decimal quantity, bool atLeastOne)
+    {
+        if (perUnit is not { } amount || amount <= 0 || quantity <= 0)
+        {
+            return null;
+        }
+
+        var total = amount * quantity;
+        var whole = (long)Math.Round(total, 0, MidpointRounding.AwayFromZero);
+        return atLeastOne && whole < 1 ? 1 : whole;
     }
 
     private static List<IntrastatDeclarationLine> Number(List<IntrastatDeclarationLine> lines)
@@ -88,7 +114,7 @@ public static class IntrastatLineBuilder
     {
         var warnings = new List<string>();
         var goods = lines.Where(l => l.Section is IntrastatSections.Goods or IntrastatSections.GoodsCorrections).ToList();
-        if (goods.Count > 0)
+        if (goods.Exists(l => l.NetMassKg is null))
         {
             warnings.Add("net_mass_missing");
         }
@@ -126,7 +152,7 @@ public static class IntrastatLineBuilder
         return term is not null && IntrastatCodes.DeliveryTermGroups.ContainsKey(term) ? term : null;
     }
 
-    private static IntrastatDeclarationLine Create(IntrastatSourceLine row, string kind, string periodicity, IntrastatLineDefaults defaults)
+    private static IntrastatDeclarationLine Create(IntrastatSourceLine row, string kind, string periodicity, IntrastatLineDefaults defaults, IntrastatProductProfile? profile)
     {
         var goods = string.Equals(kind, IntrastatSupplyKinds.Goods, StringComparison.Ordinal);
         var section = (goods, row.IsCredit) switch
@@ -155,18 +181,20 @@ public static class IntrastatLineBuilder
 
         if (goods)
         {
-            line.Cn8Code = row.Cn8;
+            line.Cn8Code = row.Cn8 ?? profile?.Cn8Code;
+            line.NetMassKg = Scaled(profile?.NetMassKg, row.Quantity, atLeastOne: true);
+            line.SupplementaryUnits = Scaled(profile?.SupplementaryUnitsPerUnit, row.Quantity, atLeastOne: false);
             line.TransactionNatureA = defaults.TransactionNatureA ?? DefaultNature;
             line.TransactionNatureB = defaults.TransactionNatureB ?? DefaultNature;
             line.DeliveryTerms = Delivery(row, defaults);
             line.TransportMode = defaults.TransportMode;
-            line.ProvinceCode = defaults.ProvinceCode;
-            line.OriginCountryCode = row.OriginCountry;
+            line.ProvinceCode = profile?.OriginProvinceCode ?? defaults.ProvinceCode;
+            line.OriginCountryCode = row.OriginCountry ?? profile?.OriginCountryCode;
             line.GoodsCountryCode = row.PartnerCountry;
         }
         else
         {
-            line.ServiceCode = defaults.ServiceCode;
+            line.ServiceCode = profile?.ServiceCode ?? defaults.ServiceCode;
             line.SupplyMode = "I";
             line.PaymentCountryCode = defaults.PaymentCountryCode ?? row.PartnerCountry;
             line.InvoiceNumber = row.DocumentNumber.Length > InvoiceNumberMax ? row.DocumentNumber[..InvoiceNumberMax] : row.DocumentNumber;

@@ -37,4 +37,24 @@ public static class IntrastatErrors
     /// <returns>The exception to throw.</returns>
     public static RequestValidationException PeriodOutOfRange(string periodicity, int max) =>
         RequestValidationException.ForField("period", string.Create(CultureInfo.InvariantCulture, $"The period must be between 1 and {max} for the periodicity {periodicity}."));
+
+    /// <summary>The declaration has to be validated before it is submitted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DeclarationNotValidated() =>
+        new("intrastat_declaration_not_validated", "Only a validated INTRASTAT declaration can be submitted.");
+
+    /// <summary>The product does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ProductNotFound() =>
+        new("intrastat_product_not_found", "The product does not exist.", parameters: null);
+
+    /// <summary>The product has no INTRASTAT profile.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ProductProfileNotFound() =>
+        new("intrastat_product_profile_not_found", "The product has no INTRASTAT profile.", parameters: null);
+
+    /// <summary>The submission date is in the future.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException SubmittedInTheFuture() =>
+        RequestValidationException.ForField("submitted_at", "The submitted at field must be a date before or equal to now.");
 }

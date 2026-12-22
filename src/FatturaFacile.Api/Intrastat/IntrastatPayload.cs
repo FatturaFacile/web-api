@@ -110,6 +110,92 @@ public static class IntrastatPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="SubmitIntrastatDeclarationCommand"/>.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SubmitIntrastatDeclarationCommand> SubmitAsync(Guid id, JsonElement body, IValidator<SubmitIntrastatDeclarationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SubmitIntrastatDeclarationCommand
+        {
+            Id = id,
+            ProtocolNumber = reader.ReadString(body, "protocol_number"),
+            SubmittedAt = reader.ReadDate(body, "submitted_at"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="TransmitIntrastatDeclarationCommand"/>.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<TransmitIntrastatDeclarationCommand> TransmitAsync(Guid id, JsonElement body, IValidator<TransmitIntrastatDeclarationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new TransmitIntrastatDeclarationCommand
+        {
+            Id = id,
+            File = FileRequest(reader, body, "file_channel"),
+            TransmissionChannel = reader.ReadString(body, "transmission_channel"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ExportIntrastatDeclarationsCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ExportIntrastatDeclarationsCommand> ExportAsync(JsonElement body, IValidator<ExportIntrastatDeclarationsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExportIntrastatDeclarationsCommand
+        {
+            DeclarationIds = reader.ReadStringList(body, "declaration_ids"),
+            File = FileRequest(reader, body, "channel"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SaveIntrastatProductProfileCommand"/>.</summary>
+    /// <param name="productId">The product.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveIntrastatProductProfileCommand> ProductProfileAsync(Guid productId, JsonElement body, IValidator<SaveIntrastatProductProfileCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveIntrastatProductProfileCommand
+        {
+            ProductId = productId,
+            SupplyKind = reader.ReadString(body, "supply_kind"),
+            Cn8Code = reader.ReadString(body, "cn8_code"),
+            NetMassKg = reader.ReadDecimal(body, "net_mass_kg"),
+            SupplementaryUnitsPerUnit = reader.ReadDecimal(body, "supplementary_units_per_unit"),
+            ServiceCode = reader.ReadString(body, "service_code"),
+            OriginCountryCode = reader.ReadString(body, "origin_country_code"),
+            OriginProvinceCode = reader.ReadString(body, "origin_province_code"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static IntrastatFileRequest FileRequest(JsonFieldReader reader, JsonElement body, string channelField) => new()
+    {
+        Channel = reader.ReadString(body, channelField),
+        UserCode = reader.ReadString(body, "user_code"),
+        CustomsSectionCode = reader.ReadString(body, "customs_section_code"),
+        SenderCode = reader.ReadString(body, "sender_code"),
+        SiteProgressive = reader.ReadInt(body, "site_progressive"),
+        TransmissionDate = reader.ReadDateOnly(body, "transmission_date"),
+        Sequence = reader.ReadString(body, "sequence"),
+    };
+
     private static IntrastatLineDefaults Defaults(JsonFieldReader reader, JsonElement section) => new()
     {
         TransactionNatureA = reader.ReadString(section, "transaction_nature_a", "defaults.transaction_nature_a").Value,

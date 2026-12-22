@@ -9,4 +9,6 @@ namespace FatturaFacile.IntegrationTests.Support;
 /// <param name="Total">The total of the row.</param>
 /// <param name="Taric">The TARIC code, when the row is goods.</param>
 /// <param name="Origin">The country of origin.</param>
-public sealed record IntrastatRowSeed(string Description, decimal Total, string? Taric = null, string? Origin = null);
+/// <param name="Product">The product the row sells.</param>
+/// <param name="Quantity">The quantity of the row.</param>
+public sealed record IntrastatRowSeed(string Description, decimal Total, string? Taric = null, string? Origin = null, Guid? Product = null, decimal Quantity = 1m);
