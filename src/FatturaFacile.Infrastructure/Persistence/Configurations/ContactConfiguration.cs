@@ -67,6 +67,7 @@ public sealed class ContactConfiguration : IEntityTypeConfiguration<Contact>
         _ = builder.Property(c => c.LegalForm).HasMaxLength(30);
         _ = builder.Property(c => c.VatActiveStatus).HasMaxLength(30);
         _ = builder.Property(c => c.RegistryLastVerifiedAt);
+        _ = builder.Property(c => c.PortalConsentAt);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<PriceList>().WithMany().HasForeignKey(c => c.PriceListId).OnDelete(DeleteBehavior.SetNull);

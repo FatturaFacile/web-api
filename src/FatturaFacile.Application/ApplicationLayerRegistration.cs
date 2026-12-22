@@ -9,8 +9,11 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
+using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
+using FatturaFacile.Application.Assistant;
+using FatturaFacile.Application.Associations;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
@@ -70,6 +73,7 @@ using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Plm;
+using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Pricing;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.Privacy.Compliance;
@@ -128,8 +132,10 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AiCognitive",
         "FatturaFacile.Application.AiGovernance",
         "FatturaFacile.Application.ArubaEInvoicing",
+        "FatturaFacile.Application.Assistant",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AssetManagement",
+        "FatturaFacile.Application.Associations",
         "FatturaFacile.Application.Attendance",
         "FatturaFacile.Application.AuditLedger",
         "FatturaFacile.Application.Banking.Iso20022",
@@ -186,12 +192,14 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Operations",
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
+        "FatturaFacile.Application.Portal",
         "FatturaFacile.Application.Pricing",
         "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
         "FatturaFacile.Application.Intrastat",
         "FatturaFacile.Application.PagoPa",
+        "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -330,6 +338,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
+            cfg.AddProfile<ArtisanalGelatoMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -440,9 +449,12 @@ public static class ApplicationLayerRegistration
         _ = services.AddPrintDesigner();
         _ = services.AddOcrExtraction();
         _ = services.AddArubaEInvoicing();
+        _ = services.AddAssistant();
+        _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
         _ = services.AddPagoPa();
+        _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
@@ -451,6 +463,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddBudgeting();
         _ = services.AddIndustrialCosting();
         _ = services.AddTenantBackups();
+        _ = services.AddCustomerPortal();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();
