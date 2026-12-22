@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Domain.Esterometro;
 using FatturaFacile.Domain.Repositories;
 
@@ -19,7 +21,9 @@ namespace FatturaFacile.Application.Esterometro;
 /// <param name="settingsReader">The settings.</param>
 /// <param name="tenants">The company.</param>
 /// <param name="queries">The query executor.</param>
+/// <param name="sequence">The sequence whose lock serializes the numbering of a company.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of a store.")]
 public sealed class SelfInvoiceWriter(
     IRepository<SelfInvoice> invoices,
     IRepository<SelfInvoiceLine> lines,
@@ -27,6 +31,7 @@ public sealed class SelfInvoiceWriter(
     SelfInvoiceSettingsReader settingsReader,
     SelfInvoiceTenants tenants,
     IQueryExecutor queries,
+    ISdiProgressiveSequence sequence,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Stores the self-invoice and its lines.</summary>
@@ -77,6 +82,9 @@ public sealed class SelfInvoiceWriter(
         var settings = await settingsReader.FindAsync(cancellationToken).ConfigureAwait(false);
         var tenant = await tenants.RequireAsync(cancellationToken).ConfigureAwait(false);
         var year = draft.IntegrationDate.Year;
+
+        // The write lock on the company row serializes the allocation of the number: a concurrent request waits for the commit and then reads the new maximum.
+        await sequence.LockAsync(tenant.Id, cancellationToken).ConfigureAwait(false);
         var last = await queries.ToListAsync(
             invoices.Query().Where(i => i.FiscalYear == year).OrderByDescending(i => i.SequentialNumber).Select(i => i.SequentialNumber).Take(1),
             cancellationToken).ConfigureAwait(false);

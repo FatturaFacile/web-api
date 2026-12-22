@@ -86,5 +86,6 @@ public sealed class SelfInvoiceConfiguration : IEntityTypeConfiguration<SelfInvo
         _ = builder.HasOne<FpaDocument>().WithMany().HasForeignKey(e => e.LinkedFpaDocumentId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(e => e.SupplierId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status }).HasDatabaseName("si_tenant_status_idx");
+        _ = builder.HasIndex(e => new { e.TenantId, e.FiscalYear, e.SequentialNumber }).IsUnique().HasFilter("deleted_at IS NULL").HasDatabaseName("si_tenant_year_seq_uq");
     }
 }

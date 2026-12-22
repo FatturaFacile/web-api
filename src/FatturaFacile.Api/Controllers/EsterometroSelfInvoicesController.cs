@@ -101,6 +101,130 @@ public sealed class EsterometroSelfInvoicesController(ISender mediator, Resource
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Shows a self-invoice with its file, its lines and its history.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("self-invoices/{id:guid}", Name = "esterometro.self-invoices.show")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetSelfInvoiceQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.self_invoice_retrieved", "Self-invoice retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Changes the master data of a self-invoice that was not handed to SDI and rebuilds its file.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPut("self-invoices/{id:guid}", Name = "esterometro.self-invoices.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Update(Guid id, [FromQuery(Name = "include_xml")] string? includeXml, [FromBody] JsonElement body, [FromServices] IValidator<UpdateSelfInvoiceCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await EsterometroPayload.UpdateAsync(id, QueryFlags.Parse(includeXml) ?? false, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.self_invoice_updated", "Self-invoice updated.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Posts a validated self-invoice to the VAT registers and the ledger.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("self-invoices/{id:guid}/reconcile-vat", Name = "esterometro.self-invoices.reconcile-vat")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ReconcileVat(Guid id, [FromQuery(Name = "include_xml")] string? includeXml, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ReconcileSelfInvoiceVatCommand(id, QueryFlags.Parse(includeXml) ?? false), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.vat_reconciled", "VAT registers reconciled.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Records a receipt of SDI about a self-invoice.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("self-invoices/{id:guid}/sdi-notification", Name = "esterometro.self-invoices.sdi-notification")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> RecordSdiNotification(Guid id, [FromQuery(Name = "include_xml")] string? includeXml, [FromBody] JsonElement body, [FromServices] IValidator<RecordSdiNotificationCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await EsterometroPayload.NotificationAsync(id, QueryFlags.Parse(includeXml) ?? false, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.sdi_notification_recorded", "SDI notification recorded.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Sends one self-invoice to SDI.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("self-invoices/{id:guid}/send-sdi", Name = "esterometro.self-invoices.send-sdi")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> SendToSdi(Guid id, [FromQuery(Name = "include_xml")] string? includeXml, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SendSelfInvoiceCommand(id, QueryFlags.Parse(includeXml) ?? false), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.sent_to_sdi", "Self-invoice sent to SDI.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Builds and validates the file of a self-invoice and, unless told otherwise, posts the VAT registers.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="reconcileVat">Whether to post the VAT registers (default true).</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("self-invoices/{id:guid}/validate", Name = "esterometro.self-invoices.validate")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SelfInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Validate(Guid id, [FromQuery(Name = "reconcile_vat")] string? reconcileVat, [FromQuery(Name = "include_xml")] string? includeXml, CancellationToken cancellationToken)
+    {
+        var command = new ValidateSelfInvoiceCommand(id, QueryFlags.Parse(reconcileVat) ?? true, QueryFlags.Parse(includeXml) ?? false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("esterometro.message.self_invoice_validated", "Self-invoice validated.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Downloads the FatturaPA file of a self-invoice.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("self-invoices/{id:guid}/xml", Name = "esterometro.self-invoices.xml")]
+    [ModuleAccess(Module)]
+    [Produces("application/xml")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DownloadXml(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new GetSelfInvoiceXmlQuery(id), cancellationToken).ConfigureAwait(false);
+        return File(file.Content, "application/xml", file.FileName);
+    }
+
     /// <summary>Generates a self-invoice from a supplier invoice, classified by the rules.</summary>
     /// <param name="passiveInvoiceId">The supplier invoice.</param>
     /// <param name="includeXml">Whether the response carries the file.</param>
