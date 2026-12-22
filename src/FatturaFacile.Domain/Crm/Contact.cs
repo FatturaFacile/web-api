@@ -252,6 +252,11 @@ public sealed partial class Contact(string type, string country) : BaseEnterpris
     public string? EbillChannelType { get; private set; }
 
     /// <summary>
+    /// Gets the moment the contact accepted the customer portal privacy notice, when recorded.
+    /// </summary>
+    public DateTime? PortalConsentAt { get; private set; }
+
+    /// <summary>
     /// Gets when the e-bill channel was verified.
     /// </summary>
     public DateTime? EbillVerifiedAt { get; private set; }
@@ -540,6 +545,12 @@ public sealed partial class Contact(string type, string country) : BaseEnterpris
         FiscalVerifiedAt = at;
         FiscalVerificationSource = CatalogText.Required(source, ReaMaxLength, nameof(source));
     }
+
+    /// <summary>
+    /// Records that the contact accepted the customer portal privacy notice.
+    /// </summary>
+    /// <param name="at">When the consent was recorded.</param>
+    public void RecordPortalConsent(DateTime at) => PortalConsentAt ??= at;
 
     private static string RequireType(string type) =>
         ContactTypes.IsValid(type) ? type : throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown contact type.");
