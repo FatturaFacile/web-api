@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Esterometro;
+using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Esterometro;
@@ -87,7 +88,7 @@ public static class EsterometroPayload
             SupplierName = reader.ReadString(body, "supplier_name").Value,
             SupplierVatNumber = reader.ReadString(body, "supplier_vat_number").Value,
             SupplierFiscalCode = reader.ReadString(body, "supplier_fiscal_code").Value,
-            SupplierAddress = Address(reader, body),
+            SupplierAddress = Address(reader, reader.ReadStructure(body, "supplier_address")),
             OriginalInvoiceNumber = reader.ReadString(body, "original_invoice_number").Value,
             OriginalInvoiceDate = reader.ReadDateOnly(body, "original_invoice_date").Value,
             OriginalSdiIdentifier = reader.ReadString(body, "original_sdi_identifier").Value,
@@ -141,9 +142,89 @@ public static class EsterometroPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
-    private static SupplierAddressDto? Address(JsonFieldReader reader, JsonElement body)
+    /// <summary>Reads the body of <see cref="UpdateSelfInvoiceCommand"/>.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateSelfInvoiceCommand> UpdateAsync(Guid id, bool includeXml, JsonElement body, IValidator<UpdateSelfInvoiceCommand> validator, CancellationToken cancellationToken)
     {
-        var raw = reader.ReadStructure(body, "supplier_address").Value;
+        var reader = new JsonFieldReader();
+        var rawAddress = reader.ReadStructure(body, "supplier_address");
+        var command = new UpdateSelfInvoiceCommand
+        {
+            Id = id,
+            IncludeXml = includeXml,
+            DocumentType = reader.ReadString(body, "document_type"),
+            OverrideReason = reader.ReadString(body, "override_reason"),
+            SupplierName = reader.ReadString(body, "supplier_name"),
+            SupplierVatNumber = reader.ReadString(body, "supplier_vat_number"),
+            SupplierFiscalCode = reader.ReadString(body, "supplier_fiscal_code"),
+            SupplierCountryCode = reader.ReadString(body, "supplier_country_code"),
+            SupplierAddress = rawAddress.HasValue ? new Optional<SupplierAddressDto?>(Address(reader, rawAddress)) : default,
+            OriginalInvoiceNumber = reader.ReadString(body, "original_invoice_number"),
+            OriginalInvoiceDate = reader.ReadDateOnly(body, "original_invoice_date"),
+            OriginalSdiIdentifier = reader.ReadString(body, "original_sdi_identifier"),
+            RecipientCode = reader.ReadString(body, "recipient_code"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="RecordSdiNotificationCommand"/>.</summary>
+    /// <param name="id">The self-invoice.</param>
+    /// <param name="includeXml">Whether the response carries the file.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RecordSdiNotificationCommand> NotificationAsync(Guid id, bool includeXml, JsonElement body, IValidator<RecordSdiNotificationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordSdiNotificationCommand
+        {
+            Id = id,
+            IncludeXml = includeXml,
+            NotificationType = reader.ReadString(body, "notification_type").Value,
+            SdiIdentificativo = reader.ReadString(body, "sdi_identificativo").Value,
+            ErrorCode = reader.ReadString(body, "error_code").Value,
+            ErrorDescription = reader.ReadString(body, "error_description").Value,
+            RawPayload = reader.ReadString(body, "raw_payload").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SaveSelfInvoiceSettingsCommand"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveSelfInvoiceSettingsCommand> SettingsAsync(JsonElement body, IValidator<SaveSelfInvoiceSettingsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveSelfInvoiceSettingsCommand
+        {
+            AutoGenerateMode = reader.ReadString(body, "auto_generate_mode"),
+            AutoPostVatRegisters = reader.ReadBoolean(body, "auto_post_vat_registers"),
+            AutoPostJournal = reader.ReadBoolean(body, "auto_post_journal"),
+            SalesVatSectionCode = reader.ReadString(body, "sales_vat_section_code"),
+            PurchaseVatSectionCode = reader.ReadString(body, "purchase_vat_section_code"),
+            NumberingPrefix = reader.ReadString(body, "numbering_prefix"),
+            NumberingPadding = reader.ReadInt(body, "numbering_padding"),
+            DefaultRecipientCode = reader.ReadString(body, "default_recipient_code"),
+            UseTenantSdiCode = reader.ReadBoolean(body, "use_tenant_sdi_code"),
+            SignatureFormat = reader.ReadString(body, "signature_format"),
+            ClearingAccountId = reader.ReadGuid(body, "clearing_account_id"),
+            NonDeductibleAccountId = reader.ReadGuid(body, "non_deductible_account_id"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static SupplierAddressDto? Address(JsonFieldReader reader, Optional<JsonElement?> structure)
+    {
+        var raw = structure.Value;
         var address = raw is { ValueKind: JsonValueKind.Object } element ? element : default(JsonElement?);
         return address is null
             ? null
