@@ -10,7 +10,19 @@
     "intrastat.message.line_updated": "INTRA declaration line updated.",
     "problems.intrastat_declaration_not_found": "The INTRASTAT declaration does not exist.",
     "problems.intrastat_line_not_found": "The INTRASTAT declaration line does not exist.",
-    "problems.intrastat_declaration_locked": "A submitted INTRASTAT declaration cannot be changed."
+    "problems.intrastat_declaration_locked": "A submitted INTRASTAT declaration cannot be changed.",
+    "intrastat.message.declaration_validated": "INTRA declaration validated.",
+    "intrastat.message.declaration_submitted": "INTRA declaration submitted.",
+    "intrastat.message.transmissions_listed": "INTRA transmissions retrieved.",
+    "intrastat.message.declaration_transmitted": "INTRA declaration transmission recorded.",
+    "intrastat.message.periodicity_loaded": "Periodicity advice",
+    "intrastat.message.product_profiles_listed": "INTRA product profiles retrieved.",
+    "intrastat.message.product_profile_saved": "INTRA product profile saved.",
+    "problems.intrastat_declaration_not_validated": "Only a validated INTRASTAT declaration can be submitted.",
+    "problems.intrastat_product_not_found": "The product does not exist.",
+    "problems.intrastat_product_profile_not_found": "The product has no INTRASTAT profile.",
+    "problems.intrastat_channel_unavailable": "The transmission channel is not available.",
+    "problems.intrastat_transmission_failed": "The INTRASTAT declaration could not be transmitted."
   },
   "de-CH": {
     "intrastat.message.codes_loaded": "INTRA-Codelisten",
@@ -23,7 +35,19 @@
     "intrastat.message.line_updated": "Zeile der INTRA-Meldung wurde aktualisiert.",
     "problems.intrastat_declaration_not_found": "Die INTRASTAT-Meldung existiert nicht.",
     "problems.intrastat_line_not_found": "Die Zeile der INTRASTAT-Meldung existiert nicht.",
-    "problems.intrastat_declaration_locked": "Eine übermittelte INTRASTAT-Meldung kann nicht mehr geändert werden."
+    "problems.intrastat_declaration_locked": "Eine übermittelte INTRASTAT-Meldung kann nicht mehr geändert werden.",
+    "intrastat.message.declaration_validated": "INTRA-Meldung wurde validiert.",
+    "intrastat.message.declaration_submitted": "INTRA-Meldung wurde übermittelt.",
+    "intrastat.message.transmissions_listed": "INTRA-Übermittlungen wurden abgerufen.",
+    "intrastat.message.declaration_transmitted": "Übermittlung der INTRA-Meldung wurde erfasst.",
+    "intrastat.message.periodicity_loaded": "Empfehlung zur Periodizität",
+    "intrastat.message.product_profiles_listed": "INTRA-Produktprofile wurden abgerufen.",
+    "intrastat.message.product_profile_saved": "INTRA-Produktprofil wurde gespeichert.",
+    "problems.intrastat_declaration_not_validated": "Nur eine validierte INTRASTAT-Meldung kann übermittelt werden.",
+    "problems.intrastat_product_not_found": "Das Produkt existiert nicht.",
+    "problems.intrastat_product_profile_not_found": "Das Produkt hat kein INTRASTAT-Profil.",
+    "problems.intrastat_channel_unavailable": "Der Übermittlungskanal ist nicht verfügbar.",
+    "problems.intrastat_transmission_failed": "Die Übermittlung der INTRASTAT-Meldung ist fehlgeschlagen."
   },
   "fr-CH": {
     "intrastat.message.codes_loaded": "Listes de codes INTRA",
@@ -36,7 +60,19 @@
     "intrastat.message.line_updated": "Ligne de la déclaration INTRA mise à jour.",
     "problems.intrastat_declaration_not_found": "La déclaration INTRASTAT n'existe pas.",
     "problems.intrastat_line_not_found": "La ligne de la déclaration INTRASTAT n'existe pas.",
-    "problems.intrastat_declaration_locked": "Une déclaration INTRASTAT transmise ne peut plus être modifiée."
+    "problems.intrastat_declaration_locked": "Une déclaration INTRASTAT transmise ne peut plus être modifiée.",
+    "intrastat.message.declaration_validated": "Déclaration INTRA validée.",
+    "intrastat.message.declaration_submitted": "Déclaration INTRA transmise.",
+    "intrastat.message.transmissions_listed": "Transmissions INTRA récupérées.",
+    "intrastat.message.declaration_transmitted": "Transmission de la déclaration INTRA enregistrée.",
+    "intrastat.message.periodicity_loaded": "Conseil sur la périodicité",
+    "intrastat.message.product_profiles_listed": "Profils INTRA des produits récupérés.",
+    "intrastat.message.product_profile_saved": "Profil INTRA du produit enregistré.",
+    "problems.intrastat_declaration_not_validated": "Seule une déclaration INTRASTAT validée peut être transmise.",
+    "problems.intrastat_product_not_found": "Le produit n'existe pas.",
+    "problems.intrastat_product_profile_not_found": "Le produit n'a pas de profil INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Le canal de transmission n'est pas disponible.",
+    "problems.intrastat_transmission_failed": "La transmission de la déclaration INTRASTAT a échoué."
   },
   "it-CH": {
     "intrastat.message.codes_loaded": "Liste di codici INTRA",
@@ -49,7 +85,19 @@
     "intrastat.message.line_updated": "Riga della dichiarazione INTRA aggiornata.",
     "problems.intrastat_declaration_not_found": "La dichiarazione INTRASTAT non esiste.",
     "problems.intrastat_line_not_found": "La riga della dichiarazione INTRASTAT non esiste.",
-    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata."
+    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata.",
+    "intrastat.message.declaration_validated": "Dichiarazione INTRA validata.",
+    "intrastat.message.declaration_submitted": "Dichiarazione INTRA trasmessa.",
+    "intrastat.message.transmissions_listed": "Trasmissioni INTRA recuperate.",
+    "intrastat.message.declaration_transmitted": "Trasmissione della dichiarazione INTRA registrata.",
+    "intrastat.message.periodicity_loaded": "Consiglio sulla periodicità",
+    "intrastat.message.product_profiles_listed": "Profili INTRA dei prodotti recuperati.",
+    "intrastat.message.product_profile_saved": "Profilo INTRA del prodotto salvato.",
+    "problems.intrastat_declaration_not_validated": "Solo una dichiarazione INTRASTAT validata può essere trasmessa.",
+    "problems.intrastat_product_not_found": "Il prodotto non esiste.",
+    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Il canale di trasmissione non è disponibile.",
+    "problems.intrastat_transmission_failed": "La trasmissione della dichiarazione INTRASTAT non è riuscita."
   },
   "it-IT": {
     "intrastat.message.codes_loaded": "Liste di codici INTRA",
@@ -62,6 +110,18 @@
     "intrastat.message.line_updated": "Riga della dichiarazione INTRA aggiornata.",
     "problems.intrastat_declaration_not_found": "La dichiarazione INTRASTAT non esiste.",
     "problems.intrastat_line_not_found": "La riga della dichiarazione INTRASTAT non esiste.",
-    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata."
+    "problems.intrastat_declaration_locked": "Una dichiarazione INTRASTAT trasmessa non può più essere modificata.",
+    "intrastat.message.declaration_validated": "Dichiarazione INTRA validata.",
+    "intrastat.message.declaration_submitted": "Dichiarazione INTRA trasmessa.",
+    "intrastat.message.transmissions_listed": "Trasmissioni INTRA recuperate.",
+    "intrastat.message.declaration_transmitted": "Trasmissione della dichiarazione INTRA registrata.",
+    "intrastat.message.periodicity_loaded": "Consiglio sulla periodicità",
+    "intrastat.message.product_profiles_listed": "Profili INTRA dei prodotti recuperati.",
+    "intrastat.message.product_profile_saved": "Profilo INTRA del prodotto salvato.",
+    "problems.intrastat_declaration_not_validated": "Solo una dichiarazione INTRASTAT validata può essere trasmessa.",
+    "problems.intrastat_product_not_found": "Il prodotto non esiste.",
+    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Il canale di trasmissione non è disponibile.",
+    "problems.intrastat_transmission_failed": "La trasmissione della dichiarazione INTRASTAT non è riuscita."
   }
 }

@@ -134,4 +134,45 @@ public sealed class IntrastatDeclarationsController(ISender mediator, ResourceMe
         _ = await mediator.Send(new DeleteIntrastatDeclarationCommand(id), cancellationToken).ConfigureAwait(false);
         return NoContent();
     }
+
+    /// <summary>
+    /// Checks a declaration that was not submitted and marks it as validated; a declaration with issues is refused with a 422 that
+    /// lists them by field. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/validate", Name = "intrastat.declarations.validate")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IntrastatDeclarationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Check(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ValidateIntrastatDeclarationCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("intrastat.message.declaration_validated", "INTRA declaration validated.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>
+    /// Records that a validated declaration was submitted to the customs agency, with the protocol number it gave; the declaration is
+    /// locked from then on. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/submit", Name = "intrastat.declarations.submit")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IntrastatDeclarationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Submit(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SubmitIntrastatDeclarationCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await IntrastatPayload.SubmitAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("intrastat.message.declaration_submitted", "INTRA declaration submitted.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
 }
