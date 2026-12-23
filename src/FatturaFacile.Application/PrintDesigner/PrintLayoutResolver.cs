@@ -84,6 +84,7 @@ public static partial class PrintLayoutResolver
         {
             Images = data.Images,
             Attachments = data.Attachments,
+            QrBill = data.QrBill,
         };
     }
 
