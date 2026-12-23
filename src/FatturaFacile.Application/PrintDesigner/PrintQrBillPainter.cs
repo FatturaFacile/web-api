@@ -215,7 +215,7 @@ public static class PrintQrBillPainter
 
         public List<PrintPrimitive> Primitives { get; } = [];
 
-        public void Add(PrintPrimitive primitive) => Primitives.Add(primitive);
+        public void Add(PrintPrimitive primitive) => Primitives.Add(primitive with { InPaymentPart = true });
 
         public string Label(string key) => labels.TryGetValue(key, out var text) && text.Length > 0 ? text : PrintQrBillLabels.English(key);
 

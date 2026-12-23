@@ -7,9 +7,9 @@ using System.Buffers.Binary;
 namespace FatturaFacile.Application.PrintDesigner;
 
 /// <summary>
-/// Reads the pictures the renderers can draw: baseline or progressive JPEG with one or three components (kept as the JPEG stream for the PDF), PNG of
-/// every colour type, depth and interlacing, the first image of a GIF, and SVG drawings (rasterised). A picture of another kind, a truncated or an
-/// oversized one is not drawn.
+/// Reads the pictures the renderers can draw: 8-bit baseline or progressive JPEG with one or three components (kept as the JPEG stream for the PDF),
+/// 12-bit and CMYK JPEG (decoded to samples), PNG of every colour type, depth and interlacing, the first image of a GIF, and SVG drawings
+/// (rasterised). A picture of another kind, a truncated or an oversized one is not drawn.
 /// </summary>
 public static class PrintImageDecoder
 {
@@ -84,9 +84,14 @@ public static class PrintImageDecoder
         var height = BinaryPrimitives.ReadUInt16BigEndian(bytes[(position + 5)..]);
         var width = BinaryPrimitives.ReadUInt16BigEndian(bytes[(position + 7)..]);
         var components = bytes[position + 9];
-        var supported = precision == 8 && components is 1 or 3;
-        return supported && HasSize(width, height)
+        if (!HasSize(width, height))
+        {
+            return null;
+        }
+
+        // A PDF takes 8-bit gray and colour streams as they are; the other kinds are converted here.
+        return precision == 8 && components is 1 or 3
             ? new PrintDecodedImage(width, height, components, IsJpeg: true, bytes.ToArray(), ReadOnlyMemory<byte>.Empty)
-            : null;
+            : PrintJpegDecoder.Decode(bytes);
     }
 }

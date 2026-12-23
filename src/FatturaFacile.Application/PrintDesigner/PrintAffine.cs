@@ -57,6 +57,20 @@ internal readonly partial record struct PrintAffine(double A, double B, double C
         (A * inner.E) + (C * inner.F) + E,
         (B * inner.E) + (D * inner.F) + F);
 
+    /// <summary>Gets the transform that undoes this one.</summary>
+    /// <returns>The inverse, or <see langword="null"/> when this transform flattens the plane.</returns>
+    public PrintAffine? Invert()
+    {
+        var determinant = (A * D) - (B * C);
+        if (Math.Abs(determinant) < 1e-12 || !double.IsFinite(determinant))
+        {
+            return null;
+        }
+
+        var (a, b, c, d) = (D / determinant, -B / determinant, -C / determinant, A / determinant);
+        return new PrintAffine(a, b, c, d, -((a * E) + (c * F)), -((b * E) + (d * F)));
+    }
+
     /// <summary>Moves a point.</summary>
     /// <param name="x">The horizontal position.</param>
     /// <param name="y">The vertical position.</param>
