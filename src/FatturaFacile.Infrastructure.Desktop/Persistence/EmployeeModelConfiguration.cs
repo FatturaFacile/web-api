@@ -88,6 +88,7 @@ public static class EmployeeModelConfiguration
     /// The previous employee table allowed longer values and more precise rates than the server schema, and the
     /// encrypted values are longer than the clear ones: the columns are widened so no migrated value is rejected.
     /// </summary>
+    /// <param name="modelBuilder">The model builder.</param>
     private static void KeepLegacyWidths(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<Employee>(b =>
@@ -110,7 +111,7 @@ public static class EmployeeModelConfiguration
             // The previous table did not enforce unique employee numbers.
             var index = b.Metadata.FindIndex([b.Metadata.FindProperty(nameof(Employee.TenantId))!, b.Metadata.FindProperty(nameof(Employee.EmployeeNumber))!])!;
             index.IsUnique = false;
-            index.SetFilter(filter: null);
+            index.SetFilter(value: null);
         });
 
         _ = modelBuilder.Entity<EmploymentContract>(b =>
@@ -151,7 +152,7 @@ public static class EmployeeModelConfiguration
         _ = modelBuilder.Entity<PayrollAbsence>(b =>
         {
             _ = b.Property(e => e.AbsenceType).HasMaxLength(255);
-            _ = b.Property(e => e.Note).HasMaxLength(int.MaxValue);
+            b.Property(e => e.Note).Metadata.SetMaxLength(maxLength: null);
         });
     }
 }

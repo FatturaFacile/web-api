@@ -579,7 +579,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Stricter than the previous implementation: rehire needs a terminated employee, departed employees get no new contract, and promotion and transfer check that the referenced records exist.
   - The new tests have not been run.
 - Human resources (T1-165, `human-resources 1/17`: employee master data and organisation structure, 15 routes; split of the other parts in PROGRESS.md):
-  - The new `hr_employees` model is separate from the legacy `HrEmployee` used by the payroll engines and the desktop client; nothing synchronises them.
+  - Closed by T1-181b: payroll, time tracking, reports and the desktop client now use `hr_employees` with the contracts, salary components and payroll profiles; the legacy tables are copied and dropped by the desktop migration `ConsolidateEmployeeModels`. The copy was verified on SQLite only (PostgreSQL: the generated SQL was inspected, not executed). The server has no migration for the 6 new `payroll_employee_profiles` columns. The desktop demo seeder already failed under the tenant interceptors on the chart of accounts of the second company (not changed here).
   - The employee answer omits `emergency_contacts`, `residence_permits` (separate routes, T1-167), `swiss_permit` (T1-168) and `equipment_assigned` (no asset assignment writes it).
   - No onboarding approval workflow is started, and no hiring cost, cost forecast, payroll forecast or accrual events are published: hiring only notifies the Academy missions.
   - `payroll-forecast` adds salaries of different currencies. Field-level masking policies (`hr.employee`) are not applied: access is limited to the module roles.
