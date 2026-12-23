@@ -105,6 +105,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
+using FatturaFacile.Application.TaxEngine;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
@@ -198,6 +199,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
         "FatturaFacile.Application.Intrastat",
+        "FatturaFacile.Application.TaxEngine",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.HumanResources",
@@ -336,6 +338,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
+            cfg.AddProfile<TaxEngineMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
@@ -453,6 +456,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
+        _ = services.AddTaxEngine();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();

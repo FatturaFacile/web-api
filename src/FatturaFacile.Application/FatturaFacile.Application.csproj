@@ -18,6 +18,7 @@
         <EmbeddedResource Include="Sdi\Xml\Resources\*" LogicalName="FatturaFacile.Application.Sdi.Xml.Resources.%(Filename)%(Extension)" />
         <EmbeddedResource Include="SwissEbill\Payload\swiss-ebill-invoice.xsd" LogicalName="FatturaFacile.Application.SwissEbill.Payload.swiss-ebill-invoice.xsd" />
         <EmbeddedResource Include="Privacy\Governance\Ropa\default-ropa-templates.json" LogicalName="FatturaFacile.Application.Privacy.Governance.default-ropa-templates.json" />
+        <EmbeddedResource Include="TaxEngine\oss-ioss-return-v1.xsd" LogicalName="FatturaFacile.Application.TaxEngine.oss-ioss-return-v1.xsd" />
     </ItemGroup>
 
     <ItemGroup>
