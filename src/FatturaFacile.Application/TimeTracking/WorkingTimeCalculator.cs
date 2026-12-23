@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.TimeTracking;
@@ -14,7 +15,8 @@ namespace FatturaFacile.Application.TimeTracking;
 /// Initializes a new instance of the <see cref="WorkingTimeCalculator"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class WorkingTimeCalculator(IUnitOfWork unitOfWork)
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class WorkingTimeCalculator(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore)
 {
     /// <summary>
     /// Evaluates the working time of an employee for a period.
@@ -26,7 +28,7 @@ public sealed class WorkingTimeCalculator(IUnitOfWork unitOfWork)
     /// <returns>The report, or null when the employee does not exist.</returns>
     public async Task<WorkingTimeReport?> EvaluateAsync(Guid employeeId, DateTime from, DateTime to, CancellationToken cancellationToken = default)
     {
-        var employee = await unitOfWork.Repository<HrEmployee>().GetByIdAsync(employeeId, cancellationToken).ConfigureAwait(false);
+        var employee = await employeeStore.GetAsync(employeeId, cancellationToken).ConfigureAwait(false);
 
         if (employee is null)
         {
@@ -51,7 +53,7 @@ public sealed class WorkingTimeCalculator(IUnitOfWork unitOfWork)
         return SwissWorkingTimeEngine.Evaluate(context);
     }
 
-    private async Task<WorkingTimeContext> LoadAsync(HrEmployee employee, DateTime from, DateTime to, CancellationToken cancellationToken)
+    private async Task<WorkingTimeContext> LoadAsync(PayrollEmployee employee, DateTime from, DateTime to, CancellationToken cancellationToken)
     {
         var start = from.AddDays(-1);
         var end = to.AddDays(2);
@@ -63,9 +65,9 @@ public sealed class WorkingTimeCalculator(IUnitOfWork unitOfWork)
         var records = await unitOfWork.Repository<TimeDailyRecord>()
             .FindAsync(r => r.EmployeeId == employeeId && r.Date >= from && r.Date <= to, cancellationToken)
             .ConfigureAwait(false);
-        var absences = await unitOfWork.Repository<HrAbsence>()
-            .FindAsync(a => a.EmployeeId == employeeId && a.EndDate >= from && a.StartDate <= to, cancellationToken)
-            .ConfigureAwait(false);
+        var absences = (await employeeStore.ListAbsencesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(a => a.EmployeeId == employeeId && a.EndDate >= from && a.StartDate <= to)
+            .ToList();
         var holidays = await unitOfWork.Repository<PublicHoliday>()
             .FindAsync(h => h.Date >= from && h.Date <= to, cancellationToken)
             .ConfigureAwait(false);

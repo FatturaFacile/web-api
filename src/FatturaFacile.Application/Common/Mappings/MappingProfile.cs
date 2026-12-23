@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.DTOs;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Domain.Entities;
 
@@ -104,13 +105,14 @@ public sealed class MappingProfile : Profile
             .ForMember(d => d.TotalCredit, opt => opt.MapFrom(s => s.Lines.Sum(l => l.Credit)))
             .ForMember(d => d.Lines, opt => opt.MapFrom(s => s.Lines));
 
-        _ = CreateMap<HrEmployee, HrEmployeeDto>()
+        _ = CreateMap<PayrollEmployee, HrEmployeeDto>()
             .ForMember(d => d.FullName, opt => opt.MapFrom(s => s.FullName));
-        _ = CreateMap<HrEmployeeDto, HrEmployee>()
+        _ = CreateMap<HrEmployeeDto, PayrollEmployee>()
             .ForMember(d => d.TerminationDate, opt => opt.Ignore())
             .ForMember(d => d.CreatedAt, opt => opt.Ignore())
             .ForMember(d => d.UpdatedAt, opt => opt.Ignore())
-            .ForMember(d => d.DeletedAt, opt => opt.Ignore());
+            .ForMember(d => d.DeletedAt, opt => opt.Ignore())
+            .ForMember(d => d.SalaryComponents, opt => opt.Ignore());
 
         _ = CreateMap<SwissVatConfig, SwissVatConfigDto>();
         _ = CreateMap<SwissVatReturn, SwissVatReturnDto>();

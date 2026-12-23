@@ -31,7 +31,6 @@ FatturaFacile.Domain/
 │   ├── ChartOfAccount.cs           # General ledger accounting plan (COA)
 │   ├── GeneralLedgerEntry.cs       # Double-entry ledger journal header (Prima Nota)
 │   ├── GeneralLedgerLine.cs        # Journal line (Debit / Credit)
-│   ├── HrEmployee.cs               # Employee payroll profile and social security data
 │   ├── Warehouse.cs                # Inventory storage facility
 │   └── StockItem.cs                # Real-time physical inventory tracking
 └── Enums/
@@ -53,7 +52,7 @@ FatturaFacile.Domain/
 
 ### `ITenantScopedEntity`
 - Mandates a non-nullable `Guid TenantId { get; set; }`.
-- Applied to all tenant-private transactional and accounting records: `Invoice`, `InvoiceItem`, `GeneralLedgerEntry`, `HrEmployee`, `StockItem`.
+- Applied to all tenant-private transactional and accounting records: `Invoice`, `InvoiceItem`, `GeneralLedgerEntry`, `StockItem`.
 - Strictly isolated by EF Core global query filters.
 
 ### `IOptionalTenantEntity`

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Common;
 using FatturaFacile.Domain.Entities;
@@ -20,12 +21,14 @@ namespace FatturaFacile.Application.Features.TimeTracking.Queries;
 /// <param name="calculator">The working time evaluation.</param>
 /// <param name="currentUserService">The signed-in user.</param>
 /// <param name="currentTenantService">The active company.</param>
+/// <param name="employeeStore">The payroll employees.</param>
 public sealed class ExportEmployeeDataQueryHandler(
     IUnitOfWork unitOfWork,
     TimeAccess access,
     WorkingTimeCalculator calculator,
     ICurrentUserService currentUserService,
-    ICurrentTenantService currentTenantService) : IRequestHandler<ExportEmployeeDataQuery, EmployeeDataExport>
+    ICurrentTenantService currentTenantService,
+    IPayrollEmployeeStore employeeStore) : IRequestHandler<ExportEmployeeDataQuery, EmployeeDataExport>
 {
     /// <inheritdoc />
     public Task<EmployeeDataExport> Handle(ExportEmployeeDataQuery request, CancellationToken cancellationToken)
@@ -35,7 +38,7 @@ public sealed class ExportEmployeeDataQueryHandler(
         return HandleInternalAsync(request.EmployeeId, cancellationToken);
     }
 
-    private static string FileName(HrEmployee employee)
+    private static string FileName(PayrollEmployee employee)
     {
         var name = string.Concat($"{employee.LastName}-{employee.FirstName}".Where(static c => char.IsLetterOrDigit(c) || c == '-'));
         return string.Create(CultureInfo.InvariantCulture, $"dati-personali-{name}-{DateTime.Today:yyyyMMdd}.zip");
@@ -45,7 +48,7 @@ public sealed class ExportEmployeeDataQueryHandler(
     {
         await access.EnsureCanReadAsync(employeeId, cancellationToken).ConfigureAwait(false);
 
-        var employee = await unitOfWork.Repository<HrEmployee>().GetByIdAsync(employeeId, cancellationToken).ConfigureAwait(false)
+        var employee = await employeeStore.GetAsync(employeeId, cancellationToken).ConfigureAwait(false)
             ?? throw new KeyNotFoundException("Dipendente non trovato.");
         var own = await access.CurrentEmployeeAsync(cancellationToken).ConfigureAwait(false);
         var includesPayroll = own?.Id == employeeId || currentUserService.HasPermission(currentTenantService.TenantId, Permission.PayrollRead);
@@ -63,8 +66,8 @@ public sealed class ExportEmployeeDataQueryHandler(
         {
             Employee = employee,
             CompanyName = currentTenantService.TenantName,
-            Children = await unitOfWork.Repository<HrEmployeeChild>().FindAsync(c => c.EmployeeId == employeeId, cancellationToken).ConfigureAwait(false),
-            Absences = await unitOfWork.Repository<HrAbsence>().FindAsync(a => a.EmployeeId == employeeId, cancellationToken).ConfigureAwait(false),
+            Children = [.. (await employeeStore.ListChildrenAsync(cancellationToken).ConfigureAwait(false)).Where(c => c.EmployeeId == employeeId)],
+            Absences = [.. (await employeeStore.ListAbsencesAsync(cancellationToken).ConfigureAwait(false)).Where(a => a.EmployeeId == employeeId)],
             ClockEvents = clockEvents,
             DailyRecords = dailyRecords,
             Audit = await unitOfWork.Repository<TimeAuditEntry>().FindAsync(a => a.EmployeeId == employeeId, cancellationToken).ConfigureAwait(false),

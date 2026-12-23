@@ -25,4 +25,8 @@ public sealed record PrintPrimitive(
     double FontSizePt = 10d,
     bool Bold = false,
     string Align = "left",
-    string? Symbology = null);
+    string? Symbology = null)
+{
+    /// <summary>Gets a value indicating whether the primitive is part of the drawing of the Swiss QR-bill payment part.</summary>
+    public bool InPaymentPart { get; init; }
+}

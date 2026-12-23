@@ -5,7 +5,7 @@
 namespace FatturaFacile.Application.TimeTracking;
 
 /// <summary>
-/// The working time recording modes allowed by the Swiss ordinance 1 on the Labour Act (values of HrEmployee.TimeRecordingMode).
+/// The working time recording modes allowed by the Swiss ordinance 1 on the Labour Act (values of PayrollEmployee.TimeRecordingMode).
 /// </summary>
 public static class TimeRecordingMode
 {

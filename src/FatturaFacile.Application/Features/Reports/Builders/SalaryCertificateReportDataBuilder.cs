@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Reporting;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Features.Reports.Builders;
@@ -16,7 +17,8 @@ namespace FatturaFacile.Application.Features.Reports.Builders;
 /// Initializes a new instance of the <see cref="SalaryCertificateReportDataBuilder"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class SalaryCertificateReportDataBuilder(IUnitOfWork unitOfWork) : IReportDataBuilder
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class SalaryCertificateReportDataBuilder(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IReportDataBuilder
 {
     /// <inheritdoc/>
     public ReportDocumentType DocumentType => ReportDocumentType.SalaryCertificate;
@@ -38,7 +40,7 @@ public sealed class SalaryCertificateReportDataBuilder(IUnitOfWork unitOfWork) :
             return null;
         }
 
-        var employee = await unitOfWork.Repository<HrEmployee>().GetByIdAsync(certificate.EmployeeId, cancellationToken).ConfigureAwait(false);
+        var employee = await employeeStore.GetAsync(certificate.EmployeeId, cancellationToken).ConfigureAwait(false);
         var tenant = await unitOfWork.Repository<Tenant>().GetByIdAsync(certificate.TenantId, cancellationToken).ConfigureAwait(false);
 
         ReportData data = new()

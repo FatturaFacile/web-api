@@ -1,15 +1,15 @@
-// <copyright file="HrAbsence.cs" company="Fattura Facile">
+// <copyright file="PayrollAbsenceRecord.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Domain.Common;
 
-namespace FatturaFacile.Domain.Entities;
+namespace FatturaFacile.Application.Payroll.Employees;
 
 /// <summary>
 /// An employee absence (sickness, accident, maternity, military service, holidays, unpaid leave).
 /// </summary>
-public class HrAbsence : ITenantScopedEntity
+public sealed class PayrollAbsenceRecord : ITenantScopedEntity
 {
     /// <summary>
     /// Gets or sets the primary key identifier.

@@ -15,7 +15,7 @@ partial class FatturaFacileDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209211206_AddModuleLedger";
+    public override string LastMigrationId => "20261223042357_ConsolidateEmployeeModels";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1470,395 +1470,6 @@ partial class FatturaFacileDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Status", "OccurredAtUtc");
 
                 b.ToTable("helpdesk_outbox");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Entities.HrAbsence", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("id");
-
-                b.Property<string>("AbsenceType")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("absence_type");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid>("EmployeeId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("employee_id");
-
-                b.Property<DateTime>("EndDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("end_date");
-
-                b.Property<string>("Note")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("note");
-
-                b.Property<decimal>("Percent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("percent");
-
-                b.Property<DateTime>("StartDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("start_date");
-
-                b.Property<Guid>("TenantId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("updated_at");
-
-                b.HasKey("Id");
-
-                b.ToTable("hr_absences");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Entities.HrEmployee", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("id");
-
-                b.Property<decimal>("BaseAnnualSalary")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("base_annual_salary");
-
-                b.Property<bool>("ChurchTax")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("church_tax");
-
-                b.Property<string>("City")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("city");
-
-                b.Property<string>("CivilStatus")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("civil_status");
-
-                b.Property<string>("CollectiveAgreementCode")
-                    .HasMaxLength(16)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("collective_agreement_code");
-
-                b.Property<string>("ContractLevel")
-                    .HasMaxLength(16)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("contract_level");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Currency")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("currency");
-
-                b.Property<decimal>("DailySicknessRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("ktg_rate_percent");
-
-                b.Property<DateTime?>("DateOfBirth")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("date_of_birth");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("deleted_at");
-
-                b.Property<string>("DepartmentName")
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("department_name");
-
-                b.Property<string>("Email")
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("email");
-
-                b.Property<string>("EmployeeNumber")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("employee_number");
-
-                b.Property<string>("EmploymentStatus")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("employment_status");
-
-                b.Property<string>("EmploymentType")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("employment_type");
-
-                b.Property<decimal>("FamilyAllowanceFundRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("fak_rate_percent");
-
-                b.Property<string>("FirstName")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("first_name");
-
-                b.Property<decimal>("FteRatio")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("fte_ratio");
-
-                b.Property<string>("Gender")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("gender");
-
-                b.Property<DateTime>("HireDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("hire_date");
-
-                b.Property<int>("HolidayWeeks")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("holiday_weeks");
-
-                b.Property<decimal>("HourlyCostRate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("hourly_cost_rate");
-
-                b.Property<decimal>("HourlyWage")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("hourly_wage");
-
-                b.Property<string>("HouseNumber")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("house_number");
-
-                b.Property<string>("Iban")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("iban");
-
-                b.Property<string>("InpsQualification")
-                    .HasMaxLength(4)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("inps_qualification");
-
-                b.Property<bool>("IsFixedTermContract")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("is_fixed_term_contract");
-
-                b.Property<bool>("IsWithholdingTaxSubject")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("is_withholding_tax_subject");
-
-                b.Property<string>("JobTitle")
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("job_title");
-
-                b.Property<string>("LastName")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("last_name");
-
-                b.Property<decimal>("LegalMaxWeeklyHours")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("legal_max_weekly_hours");
-
-                b.Property<decimal>("MunicipalSurchargeRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("municipal_surcharge_rate_percent");
-
-                b.Property<string>("MunicipalityCode")
-                    .HasMaxLength(4)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("municipality_code");
-
-                b.Property<string>("Nationality")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("nationality");
-
-                b.Property<decimal>("NonOccupationalAccidentRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("nbu_rate_percent");
-
-                b.Property<decimal>("OccupationalAccidentRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("bu_rate_percent");
-
-                b.Property<string>("PayType")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("pay_type");
-
-                b.Property<decimal?>("PensionFundEmployeeRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("pension_fund_employee_rate_percent");
-
-                b.Property<string>("Phone")
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("phone");
-
-                b.Property<string>("PostalCode")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("postal_code");
-
-                b.Property<string>("RegionCode")
-                    .HasMaxLength(4)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("region_code");
-
-                b.Property<decimal>("RegionalSurchargeRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("regional_surcharge_rate_percent");
-
-                b.Property<string>("ResidenceCanton")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("residence_canton");
-
-                b.Property<string>("ResidenceCountry")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("residence_country");
-
-                b.Property<string>("ResidencePermit")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("residence_permit");
-
-                b.Property<int>("SalaryInstallmentsPerYear")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("salary_installments_per_year");
-
-                b.Property<string>("SocialSecurityNumber")
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("social_security_number");
-
-                b.Property<string>("Street")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("street");
-
-                b.Property<Guid>("TenantId")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("TerminationDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("termination_date");
-
-                b.Property<DateTime?>("TimeRecordingAgreementDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("time_recording_agreement_date");
-
-                b.Property<string>("TimeRecordingMode")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("time_recording_mode");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("user_id");
-
-                b.Property<decimal>("WeeklyHours")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("weekly_hours");
-
-                b.Property<string>("WithholdingTaxCode")
-                    .HasMaxLength(8)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("withholding_tax_code");
-
-                b.Property<decimal?>("WithholdingTaxRatePercent")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("withholding_tax_rate_percent");
-
-                b.Property<string>("WorkCanton")
-                    .HasMaxLength(2)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("work_canton");
-
-                b.Property<int>("WorkDaysPerWeek")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("work_days_per_week");
-
-                b.Property<string>("WorkScheduleCode")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("work_schedule_code");
-
-                b.HasKey("Id");
-
-                b.ToTable("hr_employees");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Entities.HrEmployeeChild", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("id");
-
-                b.Property<bool>("AllowanceEligible")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("allowance_eligible");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("created_at");
-
-                b.Property<DateTime>("DateOfBirth")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("date_of_birth");
-
-                b.Property<DateTime?>("EducationEndDate")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("education_end_date");
-
-                b.Property<Guid>("EmployeeId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("employee_id");
-
-                b.Property<string>("FirstName")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("first_name");
-
-                b.Property<bool>("InEducation")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("in_education");
-
-                b.Property<string>("LastName")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("last_name");
-
-                b.Property<Guid>("TenantId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("updated_at");
-
-                b.HasKey("Id");
-
-                b.ToTable("hr_employee_children");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Entities.IntentLetter", b =>
@@ -7262,6 +6873,621 @@ partial class FatturaFacileDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("withholding_tax_tariffs");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.HumanResources.ContractSalaryComponent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("amount");
+
+                b.Property<Guid>("ContractId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("contract_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("description");
+
+                b.Property<string>("Frequency")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("frequency");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly>("ValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidTo")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_to");
+
+                b.Property<string>("WageTypeCode")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("wage_type_code");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ContractId");
+
+                b.ToTable("hr_contract_salary_components");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.HumanResources.Employee", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("ApprovalStatus")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("approval_status");
+
+                b.Property<string>("BankName")
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("bank_name");
+
+                b.Property<decimal>("BaseAnnualSalary")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("base_annual_salary");
+
+                b.Property<string>("BicSwift")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("bic_swift");
+
+                b.Property<Guid?>("BusinessUnitId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("business_unit_id");
+
+                b.Property<DateOnly?>("ConfirmationDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("confirmation_date");
+
+                b.Property<Guid?>("CostCenterId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("cost_center_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("currency");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid?>("DepartmentId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("department_id");
+
+                b.Property<int>("DependentChildrenCount")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("dependent_children_count");
+
+                b.Property<string>("DisciplinaryNotes")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("disciplinary_notes");
+
+                b.Property<string>("DomicileAddress")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("domicile_address");
+
+                b.Property<string>("DomicileCity")
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("domicile_city");
+
+                b.Property<string>("DomicileMunicipalityCode")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("domicile_municipality_code");
+
+                b.Property<string>("DomicilePostalCode")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("domicile_postal_code");
+
+                b.Property<string>("EmergencyContact")
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("emergency_contact");
+
+                b.Property<string>("EmployeeNumber")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_number");
+
+                b.Property<string>("EmploymentStatus")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employment_status");
+
+                b.Property<string>("EmploymentType")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employment_type");
+
+                b.Property<string>("FirstName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("first_name");
+
+                b.Property<decimal>("FteRatio")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("fte_ratio");
+
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasMaxLength(511)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("full_name");
+
+                b.Property<DateOnly>("HireDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hire_date");
+
+                b.Property<decimal>("HourlyCostRate")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hourly_cost_rate");
+
+                b.Property<string>("Iban")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("iban");
+
+                b.Property<bool?>("IsEuEeaChCitizen")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_eu_eea_ch_citizen");
+
+                b.Property<bool>("IsLocked")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_locked");
+
+                b.Property<bool>("IsWithin20KmBorderZone")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_within20_km_border_zone");
+
+                b.Property<string>("ItalianCodiceFiscale")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("italian_codice_fiscale");
+
+                b.Property<Guid?>("JobGradeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("job_grade_id");
+
+                b.Property<string>("LastName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("last_name");
+
+                b.Property<Guid?>("LegalEntityId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("legal_entity_id");
+
+                b.Property<Guid?>("ManagerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("manager_id");
+
+                b.Property<string>("MaritalStatus")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("marital_status");
+
+                b.Property<string>("MedicalFitnessNotes")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("medical_fitness_notes");
+
+                b.Property<string>("Metadata")
+                    .HasMaxLength(8000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("metadata");
+
+                b.Property<string>("Nationality")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("nationality");
+
+                b.Property<string>("PersonalEmail")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("personal_email");
+
+                b.Property<string>("Phone")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("phone");
+
+                b.Property<Guid?>("PositionId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("position_id");
+
+                b.Property<DateOnly?>("ProbationEndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("probation_end_date");
+
+                b.Property<DateOnly?>("RehireDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("rehire_date");
+
+                b.Property<DateOnly?>("StatusEndsOn")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status_ends_on");
+
+                b.Property<string>("StatusPrevious")
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status_previous");
+
+                b.Property<string>("StatusReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status_reason");
+
+                b.Property<DateOnly?>("StatusStartedOn")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status_started_on");
+
+                b.Property<string>("SwissAhvNumber")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("swiss_ahv_number");
+
+                b.Property<string>("TaxResidencyCountry")
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tax_residency_country");
+
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("team_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateOnly?>("TerminationDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("termination_date");
+
+                b.Property<string>("TerminationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("termination_reason");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("user_id");
+
+                b.Property<string>("WorkEmail")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("work_email");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "DepartmentId");
+
+                b.HasIndex("TenantId", "EmployeeNumber");
+
+                b.HasIndex("TenantId", "EmploymentStatus");
+
+                b.HasIndex("TenantId", "UserId");
+
+                b.ToTable("hr_employees");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.HumanResources.EmploymentContract", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("BaseAnnualSalary")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("base_annual_salary");
+
+                b.Property<string>("ChBvgLppPlan")
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ch_bvg_lpp_plan");
+
+                b.Property<decimal?>("ChKtgIjmRate")
+                    .HasPrecision(6, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ch_ktg_ijm_rate");
+
+                b.Property<string>("ChQuellensteuerTariffCode")
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ch_quellensteuer_tariff_code");
+
+                b.Property<string>("ChUvgLaaCategory")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ch_uvg_laa_category");
+
+                b.Property<bool>("ChWithholdingTaxApplicable")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("ch_withholding_tax_applicable");
+
+                b.Property<string>("CollectiveAgreement")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("collective_agreement");
+
+                b.Property<string>("ContractNumber")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("contract_number");
+
+                b.Property<string>("ContractType")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("contract_type");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("currency");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateOnly?>("EndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("end_date");
+
+                b.Property<decimal>("FtePercentage")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("fte_percentage");
+
+                b.Property<decimal>("HourlyRate")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hourly_rate");
+
+                b.Property<int>("InstallmentsPerYear")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("installments_per_year");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_active");
+
+                b.Property<string>("ItInailPatCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("it_inail_pat_code");
+
+                b.Property<string>("ItInpsMatricola")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("it_inps_matricola");
+
+                b.Property<decimal?>("ItIrpefMunicipalSurchargeRate")
+                    .HasPrecision(6, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("it_irpef_municipal_surcharge_rate");
+
+                b.Property<string>("ItTfrDestination")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("it_tfr_destination");
+
+                b.Property<Guid?>("JobGradeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("job_grade_id");
+
+                b.Property<string>("JobTitle")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("job_title");
+
+                b.Property<string>("LevelCode")
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("level_code");
+
+                b.Property<decimal>("LoadedHourlyCost")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("loaded_hourly_cost");
+
+                b.Property<decimal?>("MonthlyGrossSalary")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("monthly_gross_salary");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(5000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notes");
+
+                b.Property<DateOnly?>("NoticeEndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notice_end_date");
+
+                b.Property<string>("NoticePeriodBasis")
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notice_period_basis");
+
+                b.Property<string>("NoticePeriodEmployeeUnit")
+                    .HasMaxLength(8)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notice_period_employee_unit");
+
+                b.Property<int?>("NoticePeriodEmployeeValue")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("notice_period_employee_value");
+
+                b.Property<string>("NoticePeriodEmployerUnit")
+                    .HasMaxLength(8)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notice_period_employer_unit");
+
+                b.Property<int?>("NoticePeriodEmployerValue")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("notice_period_employer_value");
+
+                b.Property<string>("NoticePeriodUnit")
+                    .HasMaxLength(8)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notice_period_unit");
+
+                b.Property<int?>("NoticePeriodValue")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("notice_period_value");
+
+                b.Property<DateOnly?>("ProbationEndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("probation_end_date");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("start_date");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("SupersededByContractId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("superseded_by_contract_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("Terms")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("terms");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<decimal>("WeeklyHours")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("weekly_hours");
+
+                b.Property<string>("WorkLocation")
+                    .HasMaxLength(160)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("work_location");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ContractNumber")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
+
+                b.HasIndex("TenantId", "EmployeeId");
+
+                b.ToTable("hr_employment_contracts");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Ledger.CustomerSubledgerItem", b =>
             {
                 b.Property<Guid>("Id")
@@ -8429,6 +8655,492 @@ partial class FatturaFacileDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "SupplierId", "Status");
 
                 b.ToTable("supplier_ledger");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.PayrollManagement.PayrollAbsence", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("AbsenceType")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("absence_type");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateOnly>("EndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("end_date");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2147483647)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("note");
+
+                b.Property<decimal>("Percent")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("percent");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("start_date");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "EmployeeId", "StartDate");
+
+                b.ToTable("payroll_absences");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.PayrollManagement.PayrollEmployeeChild", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<bool>("AllowanceEligible")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("allowance_eligible");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("DateOfBirth")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("date_of_birth");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateOnly?>("EducationEndDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("education_end_date");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_id");
+
+                b.Property<string>("FirstName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("first_name");
+
+                b.Property<bool>("InEducation")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("in_education");
+
+                b.Property<string>("LastName")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("last_name");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "EmployeeId");
+
+                b.ToTable("payroll_employee_children");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.PayrollManagement.PayrollEmployeeProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly?>("BirthDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("birth_date");
+
+                b.Property<string>("BirthPlace")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("birth_place");
+
+                b.Property<string>("CclZone")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ccl_zone");
+
+                b.Property<bool>("ChurchTax")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("church_tax");
+
+                b.Property<string>("City")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("city");
+
+                b.Property<string>("CivilStatus")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("civil_status");
+
+                b.Property<string>("CollectiveAgreementCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("collective_agreement_code");
+
+                b.Property<string>("ContractLevel")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("contract_level");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<decimal?>("DailySicknessRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("daily_sickness_rate_percent");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DepartmentName")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("department_name");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_id");
+
+                b.Property<bool>("ExtrapolateQstToFullTime")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("extrapolate_qst_to_full_time");
+
+                b.Property<decimal?>("FamilyAllowanceFundRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("family_allowance_fund_rate_percent");
+
+                b.Property<bool>("FrontierApply80PercentBasis")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("frontier_apply80_percent_basis");
+
+                b.Property<bool?>("FrontierCommuneInZone")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("frontier_commune_in_zone");
+
+                b.Property<DateOnly?>("FrontierContinuousSince")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("frontier_continuous_since");
+
+                b.Property<bool>("FrontierEmploymentInterrupted")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("frontier_employment_interrupted");
+
+                b.Property<string>("FrontierMunicipalityIstat")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("frontier_municipality_istat");
+
+                b.Property<string>("FrontierRegime")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("frontier_regime");
+
+                b.Property<bool>("FrontierReturnsDaily")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("frontier_returns_daily");
+
+                b.Property<DateOnly?>("FrontierStatusValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("frontier_status_valid_from");
+
+                b.Property<string>("Gender")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("gender");
+
+                b.Property<int>("HolidayWeeks")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("holiday_weeks");
+
+                b.Property<decimal?>("HourlyWage")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hourly_wage");
+
+                b.Property<string>("HouseNumber")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("house_number");
+
+                b.Property<string>("Iban")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("iban");
+
+                b.Property<string>("InpsQualification")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("inps_qualification");
+
+                b.Property<bool>("IsFixedTermContract")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_fixed_term_contract");
+
+                b.Property<bool>("IsWithholdingTaxSubject")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_withholding_tax_subject");
+
+                b.Property<string>("ItalianTaxCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("italian_tax_code");
+
+                b.Property<decimal?>("LegalMaxWeeklyHours")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("legal_max_weekly_hours");
+
+                b.Property<decimal?>("MunicipalSurchargeRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("municipal_surcharge_rate_percent");
+
+                b.Property<string>("MunicipalityCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("municipality_code");
+
+                b.Property<decimal?>("NonOccupationalAccidentRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("non_occupational_accident_rate_percent");
+
+                b.Property<decimal?>("OccupationalAccidentRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("occupational_accident_rate_percent");
+
+                b.Property<decimal>("OtherEmploymentFtePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("other_employment_fte_percent");
+
+                b.Property<string>("PayType")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("pay_type");
+
+                b.Property<decimal?>("PensionFundEmployeeRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("pension_fund_employee_rate_percent");
+
+                b.Property<string>("PostalCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("postal_code");
+
+                b.Property<string>("QrIban")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("qr_iban");
+
+                b.Property<decimal?>("QstRateDeterminingPercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("qst_rate_determining_percent");
+
+                b.Property<string>("RegionCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("region_code");
+
+                b.Property<decimal?>("RegionalSurchargeRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("regional_surcharge_rate_percent");
+
+                b.Property<string>("ReligionCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("religion_code");
+
+                b.Property<string>("ResidenceCanton")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("residence_canton");
+
+                b.Property<string>("ResidenceCountry")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("residence_country");
+
+                b.Property<string>("ResidencePermit")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("residence_permit");
+
+                b.Property<int>("SalaryInstallmentsPerYear")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("salary_installments_per_year");
+
+                b.Property<bool>("SingleParentConcubinage")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("single_parent_concubinage");
+
+                b.Property<string>("SocialSecurityNumber")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("social_security_number");
+
+                b.Property<string>("SpouseWorkStatus")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("spouse_work_status");
+
+                b.Property<string>("Street")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("street");
+
+                b.Property<string>("SwissPermitNumber")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("swiss_permit_number");
+
+                b.Property<string>("SwissPermitType")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("swiss_permit_type");
+
+                b.Property<DateOnly?>("SwissPermitValidUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("swiss_permit_valid_until");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateOnly?>("TimeRecordingAgreementDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("time_recording_agreement_date");
+
+                b.Property<string>("TimeRecordingMode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("time_recording_mode");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<bool>("WaiveRetireeAllowance")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("waive_retiree_allowance");
+
+                b.Property<decimal>("WeeklyHours")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("weekly_hours");
+
+                b.Property<string>("WithholdingTaxCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("withholding_tax_code");
+
+                b.Property<decimal?>("WithholdingTaxRatePercent")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("withholding_tax_rate_percent");
+
+                b.Property<string>("WorkCanton")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("work_canton");
+
+                b.Property<int?>("WorkDaysPerWeek")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("work_days_per_week");
+
+                b.Property<string>("WorkScheduleCode")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("work_schedule_code");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "EmployeeId")
+                    .IsUnique();
+
+                b.ToTable("payroll_employee_profiles");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Settings.ExchangeRate", b =>

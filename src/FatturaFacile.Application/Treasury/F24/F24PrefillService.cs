@@ -20,11 +20,13 @@ namespace FatturaFacile.Application.Treasury.F24;
 /// <param name="withholdings">The withholding settlements.</param>
 /// <param name="withholdingLines">The withholding lines.</param>
 /// <param name="unitOfWork">The unit of work of the payroll store; a host without one (the Web API) proposes no payroll lines.</param>
+/// <param name="payrollEmployees">The payroll employees of the same store.</param>
 public sealed class F24PrefillService(
     IRepository<VatSettlement> vatSettlements,
     IRepository<WithholdingSettlement> withholdings,
     IRepository<WithholdingSettlementLine> withholdingLines,
-    Application.Common.Interfaces.IUnitOfWork? unitOfWork = null)
+    Application.Common.Interfaces.IUnitOfWork? unitOfWork = null,
+    Application.Payroll.Employees.IPayrollEmployeeStore? payrollEmployees = null)
 {
     /// <summary>Proposes the lines of a month.</summary>
     /// <param name="year">The year.</param>
@@ -97,7 +99,7 @@ public sealed class F24PrefillService(
 
     private async Task<IEnumerable<F24DraftLineDto>> PayrollAsync(DateOnly reference, CancellationToken cancellationToken)
     {
-        if (unitOfWork is null)
+        if (unitOfWork is null || payrollEmployees is null)
         {
             return [];
         }
@@ -105,7 +107,7 @@ public sealed class F24PrefillService(
         ItalianPayrollPeriodData data;
         try
         {
-            data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, reference.Year, reference.Month, cancellationToken).ConfigureAwait(false);
+            data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, payrollEmployees, reference.Year, reference.Month, cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {

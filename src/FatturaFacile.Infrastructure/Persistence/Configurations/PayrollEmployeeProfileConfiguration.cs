@@ -68,6 +68,12 @@ public sealed class PayrollEmployeeProfileConfiguration : IEntityTypeConfigurati
         _ = builder.Property(e => e.SwissPermitNumber).HasMaxLength(80);
         _ = builder.Property(e => e.SpouseWorkStatus).HasMaxLength(30);
         _ = builder.Property(e => e.ReligionCode).HasMaxLength(30);
+        _ = builder.Property(e => e.DepartmentName).HasMaxLength(255);
+        _ = builder.Property(e => e.WorkScheduleCode).HasMaxLength(255);
+        _ = builder.Property(e => e.TimeRecordingMode).HasMaxLength(255);
+        _ = builder.Property(e => e.LegalMaxWeeklyHours).HasPrecision(6, 2);
+        _ = builder.Property(e => e.WorkDaysPerWeek);
+        _ = builder.Property(e => e.TimeRecordingAgreementDate);
         _ = builder.HasIndex(e => new { e.TenantId, e.EmployeeId }).IsUnique();
     }
 }

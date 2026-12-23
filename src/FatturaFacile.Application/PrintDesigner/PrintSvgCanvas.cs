@@ -19,12 +19,15 @@ internal sealed class PrintSvgCanvas(int width, int height)
 
     private readonly float[] _pixels = new float[width * height * 4];
 
+    /// <summary>Gets or sets the share (0 to 1) of the paint that reaches every pixel, or <see langword="null"/> for all of it.</summary>
+    public float[]? Mask { get; set; }
+
     /// <summary>Fills polygons; every polygon is implicitly closed.</summary>
     /// <param name="polygons">The polygons in pixel coordinates.</param>
     /// <param name="evenOdd">Whether the even-odd rule applies instead of the non-zero rule.</param>
-    /// <param name="colour">The colour as 0-255 components.</param>
+    /// <param name="shader">The paint.</param>
     /// <param name="opacity">The opacity from 0 to 1.</param>
-    public void Fill(IReadOnlyList<List<(double X, double Y)>> polygons, bool evenOdd, (int R, int G, int B) colour, double opacity)
+    public void Fill(IReadOnlyList<List<(double X, double Y)>> polygons, bool evenOdd, IPrintSvgShader shader, double opacity)
     {
         var edges = Edges(polygons);
         if (edges.Count == 0 || opacity < Tolerance)
@@ -48,8 +51,23 @@ internal sealed class PrintSvgCanvas(int width, int height)
 
             if (touched)
             {
-                Composite(row, coverage, colour, opacity);
+                Composite(row, coverage, shader, opacity);
             }
+        }
+    }
+
+    /// <summary>Reads the painted picture as a mask.</summary>
+    /// <param name="target">One value per pixel.</param>
+    /// <param name="alphaOnly">Whether the opacity alone counts; otherwise the luminance of the premultiplied colour does.</param>
+    public void CopyCoverage(float[] target, bool alphaOnly)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        for (var pixel = 0; pixel < target.Length; pixel++)
+        {
+            var offset = pixel * 4;
+            target[pixel] = alphaOnly
+                ? _pixels[offset + 3]
+                : (0.2126f * _pixels[offset]) + (0.7152f * _pixels[offset + 1]) + (0.0722f * _pixels[offset + 2]);
         }
     }
 
@@ -146,7 +164,7 @@ internal sealed class PrintSvgCanvas(int width, int height)
         return true;
     }
 
-    private void Composite(int row, float[] coverage, (int R, int G, int B) colour, double opacity)
+    private void Composite(int row, float[] coverage, IPrintSvgShader shader, double opacity)
     {
         for (var x = 0; x < width; x++)
         {
@@ -155,12 +173,13 @@ internal sealed class PrintSvgCanvas(int width, int height)
                 continue;
             }
 
-            var source = Math.Min(1f, coverage[x]) * (float)opacity;
+            var (red, green, blue, alpha) = shader.At(x + 0.5d, row + 0.5d);
+            var source = Math.Min(1f, coverage[x]) * (float)opacity * alpha * (Mask?[(row * width) + x] ?? 1f);
             var offset = ((row * width) + x) * 4;
             var remaining = 1f - source;
-            _pixels[offset] = (colour.R / 255f * source) + (_pixels[offset] * remaining);
-            _pixels[offset + 1] = (colour.G / 255f * source) + (_pixels[offset + 1] * remaining);
-            _pixels[offset + 2] = (colour.B / 255f * source) + (_pixels[offset + 2] * remaining);
+            _pixels[offset] = (red * source) + (_pixels[offset] * remaining);
+            _pixels[offset + 1] = (green * source) + (_pixels[offset + 1] * remaining);
+            _pixels[offset + 2] = (blue * source) + (_pixels[offset + 2] * remaining);
             _pixels[offset + 3] = source + (_pixels[offset + 3] * remaining);
         }
     }

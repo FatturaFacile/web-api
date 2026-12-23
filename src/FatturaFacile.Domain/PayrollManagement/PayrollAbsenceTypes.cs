@@ -25,6 +25,16 @@ public static class PayrollAbsenceTypes
     /// <summary>Unpaid leave.</summary>
     public const string UnpaidLeave = "unpaid_leave";
 
+    /// <summary>
+    /// Holidays. Recorded by the desktop payroll; not accepted by the absence endpoints.
+    /// </summary>
+    public const string Vacation = "vacation";
+
+    /// <summary>
+    /// Any other paid absence. Recorded by the desktop payroll; not accepted by the absence endpoints.
+    /// </summary>
+    public const string Other = "other";
+
     /// <summary>Gets every absence type.</summary>
     public static IReadOnlyList<string> All { get; } = [Sickness, Accident, Maternity, Paternity, MilitaryService, UnpaidLeave];
 }

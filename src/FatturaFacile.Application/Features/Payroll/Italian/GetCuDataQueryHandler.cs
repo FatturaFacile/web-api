@@ -7,6 +7,7 @@ using System.Text;
 using FatturaFacile.Application.Common.Export;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Models;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using MediatR;
 
@@ -16,7 +17,8 @@ namespace FatturaFacile.Application.Features.Payroll.Italian;
 /// Handles <see cref="GetCuDataQuery"/>.
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class GetCuDataQueryHandler(IUnitOfWork unitOfWork) : IRequestHandler<GetCuDataQuery, GeneratedFile>
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class GetCuDataQueryHandler(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IRequestHandler<GetCuDataQuery, GeneratedFile>
 {
     private static readonly UTF8Encoding Utf8WithBom = new(encoderShouldEmitUTF8Identifier: true);
 
@@ -32,7 +34,7 @@ public sealed class GetCuDataQueryHandler(IUnitOfWork unitOfWork) : IRequestHand
 
     private async Task<GeneratedFile> HandleInternalAsync(int year, CancellationToken cancellationToken)
     {
-        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, year, month: null, cancellationToken).ConfigureAwait(false);
+        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, employeeStore, year, month: null, cancellationToken).ConfigureAwait(false);
         CsvBuilder csv = new();
         csv.Row("Codice fiscale", "Cognome", "Nome", "Periodo dal", "Periodo al", "Punto 1 - Redditi di lavoro dipendente", "Punto 21 - Ritenute IRPEF", "Punto 22 - Addizionale regionale", "Addizionale comunale (saldo anno precedente)", "Somme cuneo fiscale non imponibili", "Contributi previdenziali a carico del lavoratore", "TFR maturato");
 

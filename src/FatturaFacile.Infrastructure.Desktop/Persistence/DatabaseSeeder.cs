@@ -3,8 +3,11 @@
 // </copyright>
 
 using FatturaFacile.Application.Accounting;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.PayrollManagement;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.Infrastructure.Persistence;
@@ -416,7 +419,7 @@ public static class DatabaseSeeder
            .ConfigureAwait(false);
 
         // Seed Employees
-        var empIt = new HrEmployee
+        var empIt = new PayrollEmployee
         {
             Id = Guid.NewGuid(),
             TenantId = itTenantId,
@@ -439,7 +442,7 @@ public static class DatabaseSeeder
             MunicipalSurchargeRatePercent = 0.80m,
         };
 
-        var empCh = new HrEmployee
+        var empCh = new PayrollEmployee
         {
             Id = Guid.NewGuid(),
             TenantId = chTenantId,
@@ -465,9 +468,43 @@ public static class DatabaseSeeder
             FamilyAllowanceFundRatePercent = 1.025m,
         };
 
-        await context.HrEmployees.AddRangeAsync([empIt, empCh], cancellationToken)
-           .ConfigureAwait(false);
-
         _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        // The employee records are tenant guarded: each one is written while its company is the active one.
+        var active = context.CurrentCompany;
+        var (activeId, activeName, activeCountry, activeCurrency) = (active.TenantId, active.TenantName, active.CountryCode, active.DefaultCurrency);
+
+        foreach (var (record, country) in new[] { (empIt, "IT"), (empCh, "CH") })
+        {
+            active.SetCurrentTenant(record.TenantId, activeName, country, record.Currency);
+            AddEmployee(context, record);
+            _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        active.SetCurrentTenant(activeId, activeName, activeCountry, activeCurrency);
+    }
+
+    private static void AddEmployee(FatturaFacileDbContext context, PayrollEmployee record)
+    {
+        var employee = new Employee();
+        PayrollEmployeeMapper.Apply(record, employee);
+        employee.AssignTenant(record.TenantId);
+
+        var profile = new PayrollEmployeeProfile { EmployeeId = employee.Id };
+        profile.AssignTenant(record.TenantId);
+        PayrollEmployeeMapper.Apply(record, profile);
+
+        var contract = new EmploymentContract
+        {
+            EmployeeId = employee.Id,
+            ContractNumber = record.EmployeeNumber,
+            StartDate = DateOnly.FromDateTime(record.HireDate),
+        };
+        contract.AssignTenant(record.TenantId);
+        PayrollEmployeeMapper.Apply(record, contract);
+
+        _ = context.Add(employee);
+        _ = context.Add(profile);
+        _ = context.Add(contract);
     }
 }
