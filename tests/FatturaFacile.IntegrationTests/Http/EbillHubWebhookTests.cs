@@ -135,7 +135,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
     {
         var setup = await ConfigureAsync("HubWebhookSignature");
         var body = Event("S-1", "delivered", setup.Transaction);
-        var stamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var stamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
 
         using var unsigned = await PostAsync(setup.Slug, body, signature: null);
         using var wrong = await PostAsync(setup.Slug, body, Sign("another-secret", body));
