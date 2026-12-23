@@ -30,6 +30,7 @@ using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.Customs;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
@@ -197,6 +198,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
+        "FatturaFacile.Application.Customs",
         "FatturaFacile.Application.Intrastat",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
@@ -335,6 +337,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OcrExtractionMappingProfile>();
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
+            cfg.AddProfile<CustomsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
@@ -452,6 +455,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssistant();
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
+        _ = services.AddCustoms();
         _ = services.AddIntrastat();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();

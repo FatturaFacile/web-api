@@ -233,6 +233,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.
 - Associations (T2-7, `associations 1/20`, 14 routes under `/api/v1/association-access` and `/api/v1/association-area`):
   - Remaining 272 routes (staff management, enrolment, fees/receipts, documents, authorizations sign, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-8..T2-26`.
   - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.
