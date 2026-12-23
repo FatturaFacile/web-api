@@ -222,7 +222,7 @@ public sealed class EsterometroSelfInvoicesController(ISender mediator, Resource
     public async Task<IActionResult> DownloadXml(Guid id, CancellationToken cancellationToken)
     {
         var file = await mediator.Send(new GetSelfInvoiceXmlQuery(id), cancellationToken).ConfigureAwait(false);
-        return File(file.Content, "application/xml", file.FileName);
+        return File(file.Content.ToArray(), "application/xml", file.FileName);
     }
 
     /// <summary>Generates a self-invoice from a supplier invoice, classified by the rules.</summary>

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Esterometro;
+using FatturaFacile.Domain.Sdi;
 
 namespace FatturaFacile.Application.Esterometro;
 
@@ -24,6 +25,11 @@ public static class SelfInvoiceStateRules
         SelfInvoiceStatuses.DeliveredRc,
         SelfInvoiceStatuses.RejectedNs,
     ];
+
+    /// <summary>
+    /// Gets the receipt codes that can be recorded by hand: the SDI codes plus the customer outcomes (NEC1, NEC2, EC) and SE.
+    /// </summary>
+    public static IReadOnlyList<string> ReceiptCodes { get; } = [.. SdiNotificationTypes.All, "NEC1", "NEC2", "EC", "SE"];
 
     /// <summary>Gets a value indicating whether the self-invoice can be edited or validated: it was not handed to SDI, or it came back.</summary>
     /// <param name="status">The status.</param>

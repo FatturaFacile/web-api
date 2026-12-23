@@ -69,7 +69,7 @@ public sealed class EsterometroLifecycleUnitTests
         var second = await Handler(unnamed).Handle(new GetSelfInvoiceXmlQuery(unnamed.Id), CancellationToken.None);
 
         Assert.Equal("IT123_00001.xml", first.FileName);
-        Assert.Equal("<a/>", Encoding.UTF8.GetString(first.Content));
+        Assert.Equal("<a/>", Encoding.UTF8.GetString(first.Content.Span));
         Assert.Equal("AF-2026-00002.xml", second.FileName);
     }
 
@@ -85,7 +85,7 @@ public sealed class EsterometroLifecycleUnitTests
 
         _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new GetSelfInvoiceXmlQuery(empty.Id), CancellationToken.None));
         _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new GetSelfInvoiceXmlQuery(Guid.NewGuid()), CancellationToken.None));
-        _ = Assert.Throws<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
     }
 
     /// <summary>The receipt codes of SDI are the only ones accepted, and the lengths are limited.</summary>
@@ -97,6 +97,7 @@ public sealed class EsterometroLifecycleUnitTests
         Assert.True(validator.Validate(new RecordSdiNotificationCommand { NotificationType = "RC" }).IsValid);
         Assert.False(validator.Validate(new RecordSdiNotificationCommand()).IsValid);
         Assert.False(validator.Validate(new RecordSdiNotificationCommand { NotificationType = "XX" }).IsValid);
+        Assert.All(SelfInvoiceStateRules.ReceiptCodes, code => Assert.True(validator.Validate(new RecordSdiNotificationCommand { NotificationType = code }).IsValid));
         Assert.Equal(
             3,
             validator.Validate(new RecordSdiNotificationCommand { NotificationType = "NS", SdiIdentificativo = new string('1', 65), ErrorCode = new string('E', 31), ErrorDescription = new string('d', 2001) }).Errors.Count);

@@ -177,12 +177,16 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
         using var locked = await client.PutJsonAsync(path, new { notes = "too late" });
         using var revalidate = await client.PostJsonAsync(path + "/validate", new { });
         using var metadata = await client.PostJsonAsync(path + "/sdi-notification", new { notification_type = "MT", raw_payload = "<metadata/>" });
-        using var delivered = await client.PostJsonAsync(path + "/sdi-notification?include_xml=1", new { notification_type = "RC", sdi_identificativo = "1234567" });
+        var dispatched = await sent.DataAsync();
+        var identifier = dispatched.GetProperty("sdi_identificativo").GetString();
+        using var stale = await client.PostJsonAsync(path + "/sdi-notification", new { notification_type = "NS", sdi_identificativo = "another" });
+        using var delivered = await client.PostJsonAsync(path + "/sdi-notification?include_xml=1", new { notification_type = "DT", sdi_identificativo = identifier });
+        using var late = await client.PostJsonAsync(path + "/sdi-notification", new { notification_type = "NS" });
+        using var outcome = await client.PostJsonAsync(path + "/sdi-notification", new { notification_type = "NEC1" });
         using var undelivered = await client.PostJsonAsync(path + "/sdi-notification", new { notification_type = "MC" });
         using var unknown = await client.PostJsonAsync($"{SelfInvoices}/{Guid.NewGuid()}/send-sdi", new { });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
-        var dispatched = await sent.DataAsync();
         Assert.Equal("SENT_TO_SDI", StatusOf(dispatched));
         Assert.False(string.IsNullOrEmpty(dispatched.GetProperty("sdi_identificativo").GetString()));
         Assert.True(dispatched.GetProperty("is_vat_reconciled").GetBoolean());
@@ -192,7 +196,10 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
         Assert.Equal("SENT_TO_SDI", StatusOf(await metadata.DataAsync()));
         var receipt = await delivered.DataAsync();
         Assert.Equal("DELIVERED_RC", StatusOf(receipt));
-        Assert.Equal("1234567", receipt.GetProperty("sdi_identificativo").GetString());
+        Assert.Equal(identifier, receipt.GetProperty("sdi_identificativo").GetString());
+        Assert.Equal("SENT_TO_SDI", StatusOf(await stale.DataAsync()));
+        Assert.Equal("DELIVERED_RC", StatusOf(await late.DataAsync()));
+        Assert.Equal("DELIVERED_RC", StatusOf(await outcome.DataAsync()));
         Assert.NotNull(receipt.GetProperty("delivered_at").GetString());
         Assert.Equal(HttpStatusCode.OK, undelivered.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);

@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Sdi;
 using FluentValidation;
 
 namespace FatturaFacile.Application.Esterometro;
@@ -15,7 +14,7 @@ public sealed class RecordSdiNotificationCommandValidator : AbstractValidator<Re
     {
         _ = RuleFor(c => c.NotificationType).NotEmpty().WithMessage("The notification type field is required.").OverridePropertyName("notification_type");
         _ = RuleFor(c => c.NotificationType)
-            .Must(t => SdiNotificationTypes.All.Contains(t, StringComparer.Ordinal)).When(c => !string.IsNullOrEmpty(c.NotificationType))
+            .Must(t => SelfInvoiceStateRules.ReceiptCodes.Contains(t, StringComparer.Ordinal)).When(c => !string.IsNullOrEmpty(c.NotificationType))
             .WithMessage("The selected notification type is invalid.")
             .OverridePropertyName("notification_type");
         _ = RuleFor(c => c.SdiIdentificativo).MaximumLength(64).WithMessage("The sdi identificativo field must not be greater than 64 characters.").OverridePropertyName("sdi_identificativo");

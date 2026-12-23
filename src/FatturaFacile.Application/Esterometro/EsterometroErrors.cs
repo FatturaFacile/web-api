@@ -84,7 +84,7 @@ public static class EsterometroErrors
     /// <summary>The type or the country cannot change once the VAT registers were posted.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException ReconciledTypeLocked() =>
-        new("esterometro_reconciled_type_locked", "The type and the country cannot change after the VAT registers were posted.", parameters: null);
+        new("esterometro_reconciled_type_locked", "The type and the country cannot change after the VAT registers were posted.");
 
     /// <summary>The self-invoice has no file to download.</summary>
     /// <returns>The exception to throw.</returns>
