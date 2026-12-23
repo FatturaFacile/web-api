@@ -25,7 +25,18 @@
     "problems.esterometro_duplicate_self_invoice": "A self-invoice already exists for the supplier invoice :id.",
     "problems.esterometro_sdi_dispatch_failed": "The transmission to SDI failed: :reason",
     "problems.esterometro_fx_rate_unavailable": "No exchange rate from :currency to EUR is available on :date.",
-    "problems.esterometro_vat_reconciliation_failed": "The VAT registers could not be reconciled: :reason"
+    "problems.esterometro_vat_reconciliation_failed": "The VAT registers could not be reconciled: :reason",
+    "esterometro.message.self_invoice_retrieved": "Self-invoice retrieved.",
+    "esterometro.message.self_invoice_updated": "Self-invoice updated.",
+    "esterometro.message.vat_reconciled": "VAT registers reconciled.",
+    "esterometro.message.sdi_notification_recorded": "SDI notification recorded.",
+    "esterometro.message.sent_to_sdi": "Self-invoice sent to SDI.",
+    "esterometro.message.self_invoice_validated": "Self-invoice validated.",
+    "esterometro.message.settings_retrieved": "Esterometro settings retrieved.",
+    "esterometro.message.settings_updated": "Esterometro settings updated.",
+    "problems.esterometro_self_invoice_locked": "A self-invoice in the status :status cannot be changed.",
+    "problems.esterometro_reconciled_type_locked": "The type and the country cannot change after the VAT registers were posted.",
+    "problems.esterometro_xml_not_available": "The self-invoice has no FatturaPA file yet."
   },
   "de-CH": {
     "esterometro.message.classification_previewed": "Klassifizierung simuliert.",
@@ -53,7 +64,18 @@
     "problems.esterometro_duplicate_self_invoice": "Für die Lieferantenrechnung :id existiert bereits eine Eigenrechnung.",
     "problems.esterometro_sdi_dispatch_failed": "Die Übermittlung an SDI ist fehlgeschlagen: :reason",
     "problems.esterometro_fx_rate_unavailable": "Für :currency nach EUR ist am :date kein Wechselkurs verfügbar.",
-    "problems.esterometro_vat_reconciliation_failed": "Die MwSt.-Register konnten nicht abgestimmt werden: :reason"
+    "problems.esterometro_vat_reconciliation_failed": "Die MwSt.-Register konnten nicht abgestimmt werden: :reason",
+    "esterometro.message.self_invoice_retrieved": "Eigenrechnung abgerufen.",
+    "esterometro.message.self_invoice_updated": "Eigenrechnung aktualisiert.",
+    "esterometro.message.vat_reconciled": "MwSt.-Register abgestimmt.",
+    "esterometro.message.sdi_notification_recorded": "SDI-Benachrichtigung erfasst.",
+    "esterometro.message.sent_to_sdi": "Eigenrechnung an SDI gesendet.",
+    "esterometro.message.self_invoice_validated": "Eigenrechnung validiert.",
+    "esterometro.message.settings_retrieved": "Esterometro-Einstellungen abgerufen.",
+    "esterometro.message.settings_updated": "Esterometro-Einstellungen aktualisiert.",
+    "problems.esterometro_self_invoice_locked": "Eine Eigenrechnung im Status :status kann nicht geändert werden.",
+    "problems.esterometro_reconciled_type_locked": "Typ und Land können nach der Buchung in den MwSt.-Registern nicht mehr geändert werden.",
+    "problems.esterometro_xml_not_available": "Die Eigenrechnung hat noch keine FatturaPA-Datei."
   },
   "fr-CH": {
     "esterometro.message.classification_previewed": "Classification simulée.",
@@ -81,7 +103,18 @@
     "problems.esterometro_duplicate_self_invoice": "Une autofacture existe déjà pour la facture du fournisseur :id.",
     "problems.esterometro_sdi_dispatch_failed": "La transmission au SDI a échoué : :reason",
     "problems.esterometro_fx_rate_unavailable": "Aucun taux de change de :currency vers EUR n'est disponible au :date.",
-    "problems.esterometro_vat_reconciliation_failed": "Les registres de TVA n'ont pas pu être rapprochés : :reason"
+    "problems.esterometro_vat_reconciliation_failed": "Les registres de TVA n'ont pas pu être rapprochés : :reason",
+    "esterometro.message.self_invoice_retrieved": "Autofacture récupérée.",
+    "esterometro.message.self_invoice_updated": "Autofacture mise à jour.",
+    "esterometro.message.vat_reconciled": "Registres de TVA rapprochés.",
+    "esterometro.message.sdi_notification_recorded": "Notification SDI enregistrée.",
+    "esterometro.message.sent_to_sdi": "Autofacture envoyée au SDI.",
+    "esterometro.message.self_invoice_validated": "Autofacture validée.",
+    "esterometro.message.settings_retrieved": "Paramètres esterometro récupérés.",
+    "esterometro.message.settings_updated": "Paramètres esterometro mis à jour.",
+    "problems.esterometro_self_invoice_locked": "Une autofacture au statut :status ne peut pas être modifiée.",
+    "problems.esterometro_reconciled_type_locked": "Le type et le pays ne peuvent plus changer après la comptabilisation de la TVA.",
+    "problems.esterometro_xml_not_available": "L'autofacture n'a pas encore de fichier FatturaPA."
   },
   "it-CH": {
     "esterometro.message.classification_previewed": "Classificazione simulata.",
@@ -109,7 +142,18 @@
     "problems.esterometro_duplicate_self_invoice": "Esiste già un'autofattura per la fattura del fornitore :id.",
     "problems.esterometro_sdi_dispatch_failed": "La trasmissione allo SDI non è riuscita: :reason",
     "problems.esterometro_fx_rate_unavailable": "Nessun tasso di cambio da :currency a EUR disponibile al :date.",
-    "problems.esterometro_vat_reconciliation_failed": "I registri IVA non hanno potuto essere riconciliati: :reason"
+    "problems.esterometro_vat_reconciliation_failed": "I registri IVA non hanno potuto essere riconciliati: :reason",
+    "esterometro.message.self_invoice_retrieved": "Autofattura recuperata.",
+    "esterometro.message.self_invoice_updated": "Autofattura aggiornata.",
+    "esterometro.message.vat_reconciled": "Registri IVA riconciliati.",
+    "esterometro.message.sdi_notification_recorded": "Notifica SDI registrata.",
+    "esterometro.message.sent_to_sdi": "Autofattura inviata a SDI.",
+    "esterometro.message.self_invoice_validated": "Autofattura validata.",
+    "esterometro.message.settings_retrieved": "Impostazioni esterometro recuperate.",
+    "esterometro.message.settings_updated": "Impostazioni esterometro aggiornate.",
+    "problems.esterometro_self_invoice_locked": "Un'autofattura nello stato :status non può essere modificata.",
+    "problems.esterometro_reconciled_type_locked": "Il tipo e il paese non possono cambiare dopo la registrazione dell'IVA.",
+    "problems.esterometro_xml_not_available": "L'autofattura non ha ancora un file FatturaPA."
   },
   "it-IT": {
     "esterometro.message.classification_previewed": "Classificazione simulata.",
@@ -137,6 +181,17 @@
     "problems.esterometro_duplicate_self_invoice": "Esiste già un'autofattura per la fattura del fornitore :id.",
     "problems.esterometro_sdi_dispatch_failed": "La trasmissione allo SDI non è riuscita: :reason",
     "problems.esterometro_fx_rate_unavailable": "Nessun tasso di cambio da :currency a EUR disponibile al :date.",
-    "problems.esterometro_vat_reconciliation_failed": "I registri IVA non hanno potuto essere riconciliati: :reason"
+    "problems.esterometro_vat_reconciliation_failed": "I registri IVA non hanno potuto essere riconciliati: :reason",
+    "esterometro.message.self_invoice_retrieved": "Autofattura recuperata.",
+    "esterometro.message.self_invoice_updated": "Autofattura aggiornata.",
+    "esterometro.message.vat_reconciled": "Registri IVA riconciliati.",
+    "esterometro.message.sdi_notification_recorded": "Notifica SDI registrata.",
+    "esterometro.message.sent_to_sdi": "Autofattura inviata a SDI.",
+    "esterometro.message.self_invoice_validated": "Autofattura validata.",
+    "esterometro.message.settings_retrieved": "Impostazioni esterometro recuperate.",
+    "esterometro.message.settings_updated": "Impostazioni esterometro aggiornate.",
+    "problems.esterometro_self_invoice_locked": "Un'autofattura nello stato :status non può essere modificata.",
+    "problems.esterometro_reconciled_type_locked": "Il tipo e il paese non possono cambiare dopo la registrazione dell'IVA.",
+    "problems.esterometro_xml_not_available": "L'autofattura non ha ancora un file FatturaPA."
   }
 }

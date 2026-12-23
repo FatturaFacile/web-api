@@ -42,11 +42,11 @@ public sealed class ScaleGelatoRecipeCommandHandler(
         var scaledLines = lines
             .OrderBy(l => l.Position)
             .Select(l => new GelatoScaledLineDto
-        {
-            IngredientId = l.IngredientId,
-            SubRecipeId = l.SubRecipeId,
-            Grams = GelatoMath.Round(l.Grams * factor, 2),
-        }).ToList();
+            {
+                IngredientId = l.IngredientId,
+                SubRecipeId = l.SubRecipeId,
+                Grams = GelatoMath.Round(l.Grams * factor, 2),
+            }).ToList();
 
         return new GelatoScaledRecipeDto
         {
