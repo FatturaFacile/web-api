@@ -26,6 +26,8 @@ public sealed class GenerateIntrastatDeclarationCommandValidator : AbstractValid
         IntrastatChecks.OneOf(context, "periodicity", command.Periodicity, IntrastatPeriodicities.All, required: true, creating: true);
         IntrastatChecks.RequiredNumber(context, "period", command.Period, 1, 12, creating: true);
         IntrastatChecks.OneOf(context, "unclassified_as", command.UnclassifiedAs, IntrastatSupplyKinds.All, required: false, creating: false);
+        IntrastatChecks.Flag(context, "includes_statistical_data", command.IncludesStatisticalData);
+        IntrastatChecks.Flag(context, "has_annual_flows_above_20_million", command.HasAnnualFlowsAbove20Million);
         CheckDefaults(context, command.Defaults);
     }
 

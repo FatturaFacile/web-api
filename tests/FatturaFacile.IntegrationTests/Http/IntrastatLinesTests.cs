@@ -37,7 +37,7 @@ public sealed class IntrastatLinesTests(ApiFactory factory) : IClassFixture<ApiF
             net_mass_kg = 12,
             supplementary_units = 3,
             statistical_value_eur = 1500,
-            delivery_terms = "DAP",
+            delivery_terms = "D",
             transport_mode = "3",
             goods_country_code = "DE",
             origin_country_code = "CN",

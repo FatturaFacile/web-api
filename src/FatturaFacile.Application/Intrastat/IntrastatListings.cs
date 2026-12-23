@@ -24,4 +24,15 @@ public static class IntrastatListings
         .Add("protocol_number", x => x.ProtocolNumber)
         .Add("submitted_at", x => x.SubmittedAt)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the product profiles.</summary>
+    public static GridColumnMap<IntrastatProductProfile> ProductProfiles { get; } = new GridColumnMap<IntrastatProductProfile>()
+        .Add("id", x => x.Id)
+        .Add("product_id", x => x.ProductId)
+        .Add("supply_kind", x => x.SupplyKind)
+        .Add("cn8_code", x => x.Cn8Code)
+        .Add("service_code", x => x.ServiceCode)
+        .Add("origin_country_code", x => x.OriginCountryCode)
+        .Add("origin_province_code", x => x.OriginProvinceCode)
+        .Add("updated_at", x => x.UpdatedAt);
 }

@@ -45,4 +45,16 @@ public sealed record IntrastatCodesDto
 
     /// <summary>Gets the ways a service is paid.</summary>
     public IReadOnlyDictionary<string, string> PaymentMethods { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>Gets the column B codes allowed for each column A code.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TransactionNatureColumnB { get; init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+    /// <summary>Gets the pairs of columns A and B that are not reported.</summary>
+    public IReadOnlyList<string> NotReportedTransactionNatures { get; init; } = [];
+
+    /// <summary>Gets the lengths of the VAT codes by member state.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<int>> MemberStateVatLengths { get; init; } = new Dictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+
+    /// <summary>Gets the single CN8 code of the shipments under 1,000 euro.</summary>
+    public string SimplifiedCombinedNomenclatureCode { get; init; } = string.Empty;
 }

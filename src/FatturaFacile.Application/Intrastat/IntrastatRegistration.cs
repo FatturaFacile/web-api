@@ -19,6 +19,11 @@ public static class IntrastatRegistration
         _ = services.AddScoped<IntrastatDeclarationPresenter>();
         _ = services.AddScoped<IntrastatSourceReader>();
         _ = services.AddScoped<IntrastatGenerator>();
+        _ = services.AddScoped<IntrastatPeriodicityAdvisor>();
+        _ = services.AddScoped<IntrastatProductProfileStore>();
+        _ = services.AddScoped<IntrastatProductProfilePresenter>();
+        _ = services.AddScoped<IntrastatCompany>();
+        _ = services.AddSingleton<IIntrastatTransmissionChannel, IntrastatSandboxChannel>();
         return services;
     }
 }

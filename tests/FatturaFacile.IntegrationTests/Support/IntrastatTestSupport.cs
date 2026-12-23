@@ -161,9 +161,10 @@ public static class IntrastatTestSupport
             foreach (var row in rows)
             {
                 position++;
-                var item = new InvoiceItem(invoice.Id, row.Description, 1m, row.Total, 0m);
+                var item = new InvoiceItem(invoice.Id, row.Description, row.Quantity, row.Total / row.Quantity, 0m);
                 item.AssignTenant(tenant);
                 item.SetPosition(position);
+                item.SetProduct(row.Product);
                 item.SetAmounts(0m, row.Total);
                 item.SetCustoms(row.Taric, row.Origin, null, null);
                 _ = ctx.InvoiceItems.Add(item);
@@ -231,6 +232,77 @@ public static class IntrastatTestSupport
             await ctx.Set<IntrastatDeclarationLine>().IgnoreQueryFilters().AsNoTracking().Where(l => l.DeclarationId == declaration).OrderBy(l => l.Section).ThenBy(l => l.LineNumber).ToListAsync());
     }
 
+    /// <summary>Stores a product profile of a company.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenant">The company.</param>
+    /// <param name="product">The product.</param>
+    /// <param name="configure">Changes the row before it is stored.</param>
+    /// <returns>The identifier of the row.</returns>
+    public static Task<Guid> AddProfileRowAsync(this ApiFactory factory, Guid tenant, Guid product, Action<IntrastatProductProfile>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var profile = new IntrastatProductProfile { ProductId = product };
+            configure?.Invoke(profile);
+            profile.AssignTenant(tenant);
+            _ = ctx.Set<IntrastatProductProfile>().Add(profile);
+            _ = await ctx.SaveChangesAsync();
+            return profile.Id;
+        });
+    }
+
+    /// <summary>Reads the stored profiles of a tenant, without the query filters.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenant">The tenant.</param>
+    /// <returns>The rows, deleted ones included.</returns>
+    public static Task<IReadOnlyList<IntrastatProductProfile>> ReadProfileRowsAsync(this ApiFactory factory, Guid tenant)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync<IReadOnlyList<IntrastatProductProfile>>(async ctx =>
+            await ctx.Set<IntrastatProductProfile>().IgnoreQueryFilters().AsNoTracking().Where(p => p.TenantId == tenant).ToListAsync());
+    }
+
+    /// <summary>Stores a transmission of a declaration.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenant">The company.</param>
+    /// <param name="declaration">The declaration.</param>
+    /// <param name="attemptedAt">When the attempt was made.</param>
+    /// <returns>The identifier of the row.</returns>
+    public static Task<Guid> AddTransmissionRowAsync(this ApiFactory factory, Guid tenant, Guid declaration, DateTime attemptedAt)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var transmission = new IntrastatTransmission { DeclarationId = declaration, FileName = "seed.txt", ContentSha256 = new string('a', 64), AttemptedAt = attemptedAt };
+            transmission.AssignTenant(tenant);
+            _ = ctx.Set<IntrastatTransmission>().Add(transmission);
+            _ = await ctx.SaveChangesAsync();
+            return transmission.Id;
+        });
+    }
+
+    /// <summary>Reads the stored transmissions of a declaration, without the query filters.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="declaration">The declaration.</param>
+    /// <returns>The rows.</returns>
+    public static Task<IReadOnlyList<IntrastatTransmission>> ReadTransmissionRowsAsync(this ApiFactory factory, Guid declaration)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync<IReadOnlyList<IntrastatTransmission>>(async ctx =>
+            await ctx.Set<IntrastatTransmission>().IgnoreQueryFilters().AsNoTracking().Where(t => t.DeclarationId == declaration).ToListAsync());
+    }
+
+    /// <summary>Creates a declaration that passes the checks: the obligated party is set and it has one complete line of goods.</summary>
+    /// <param name="client">The client of the owner.</param>
+    /// <param name="configure">Changes the body of the declaration.</param>
+    /// <returns>The identifier of the declaration.</returns>
+    public static Task<string> CreateReadyDeclarationAsync(this HttpClient client, Action<Dictionary<string, object?>>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return CreateReadyCoreAsync(client, configure);
+    }
+
     /// <summary>Reads the data of a response and checks its status.</summary>
     /// <param name="response">The response.</param>
     /// <param name="expected">The expected status.</param>
@@ -255,6 +327,22 @@ public static class IntrastatTestSupport
         configure?.Invoke(body);
         using var response = await client.PostAsJsonAsync(new Uri(Declarations, UriKind.Relative), body);
         return (await response.IntrastatDataAsync(HttpStatusCode.Created)).Id();
+    }
+
+    private static async Task<string> CreateReadyCoreAsync(HttpClient client, Action<Dictionary<string, object?>>? configure)
+    {
+        var id = await client.CreateDeclarationAsync(body =>
+        {
+            body["obligated_vat_number"] = "12345678901";
+            configure?.Invoke(body);
+        });
+        _ = await client.CreateLineAsync(id, line =>
+        {
+            line["partner_vat_number"] = "123456789";
+            line["transaction_nature_a"] = "1";
+            line["cn8_code"] = "84713000";
+        });
+        return id;
     }
 
     private static async Task<string> CreateLineCoreAsync(HttpClient client, string declaration, Action<Dictionary<string, object?>>? configure)
