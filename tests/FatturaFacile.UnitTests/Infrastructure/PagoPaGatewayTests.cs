@@ -31,7 +31,7 @@ public sealed class PagoPaGatewayTests
     [Fact]
     public async Task Http_TestConnection_ReportsTheAnswer()
     {
-        var handler = Answer(HttpStatusCode.OK, """{"description":"GPD is up","environment":"prod"}""");
+        var handler = Answer(HttpStatusCode.OK, /*lang=json,strict*/ """{"description":"GPD is up","environment":"prod"}""");
 
         var result = await Http(handler).TestConnectionAsync(Target(), default);
 
@@ -61,7 +61,7 @@ public sealed class PagoPaGatewayTests
     [Fact]
     public async Task Http_TestConnection_ReportsARefusedKey()
     {
-        var result = await Http(Answer(HttpStatusCode.Unauthorized, """{"detail":"Access denied"}""")).TestConnectionAsync(Target(), default);
+        var result = await Http(Answer(HttpStatusCode.Unauthorized, /*lang=json,strict*/ """{"detail":"Access denied"}""")).TestConnectionAsync(Target(), default);
 
         Assert.True(result.Reachable);
         Assert.False(result.Authenticated);
@@ -91,7 +91,7 @@ public sealed class PagoPaGatewayTests
     [Fact]
     public async Task Http_Publish_SendsThePositionToGpd()
     {
-        var handler = Answer(HttpStatusCode.Created, """{"iupd":"IUPD-ACK"}""");
+        var handler = Answer(HttpStatusCode.Created, /*lang=json,strict*/ """{"iupd":"IUPD-ACK"}""");
 
         var receipt = await Http(handler).PublishAsync(Target(), Request(), default);
 
@@ -145,7 +145,7 @@ public sealed class PagoPaGatewayTests
     public async Task Http_Publish_ReportsFailures()
     {
         var refused = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
-            Http(Answer(HttpStatusCode.UnprocessableEntity, """{"detail":"bad position","code":"E1"}""")).PublishAsync(Target(), Request(), default));
+            Http(Answer(HttpStatusCode.UnprocessableEntity, /*lang=json,strict*/ """{"detail":"bad position","code":"E1"}""")).PublishAsync(Target(), Request(), default));
         var broken = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
             Http(Answer(HttpStatusCode.InternalServerError, "<html>oops</html>")).PublishAsync(Target(), Request(), default));
         var down = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
@@ -175,7 +175,7 @@ public sealed class PagoPaGatewayTests
     [Fact]
     public async Task Http_NotifyAppIo_SendsTheMessage()
     {
-        var handler = Answer(HttpStatusCode.Created, """{"id":"MSG-1"}""");
+        var handler = Answer(HttpStatusCode.Created, /*lang=json,strict*/ """{"id":"MSG-1"}""");
 
         var receipt = await Http(handler, "https://io.example.test/v1/").NotifyAppIoAsync(Target(), Message(), default);
 
@@ -200,7 +200,7 @@ public sealed class PagoPaGatewayTests
     {
         var noId = await Assert.ThrowsAsync<PagoPaGatewayException>(() => Http(Answer(HttpStatusCode.OK, "{}")).NotifyAppIoAsync(Target(), Message(), default));
         var refused = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
-            Http(Answer(HttpStatusCode.Forbidden, """{"title":"forbidden"}""")).NotifyAppIoAsync(Target(), Message(), default));
+            Http(Answer(HttpStatusCode.Forbidden, /*lang=json,strict*/ """{"title":"forbidden"}""")).NotifyAppIoAsync(Target(), Message(), default));
 
         Assert.Equal("invalid_response", noId.GatewayCode);
         Assert.Equal(502, noId.GatewayStatus);
@@ -237,7 +237,7 @@ public sealed class PagoPaGatewayTests
     public async Task Http_Cancel_ReportsFailures()
     {
         var refused = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
-            Http(Answer(HttpStatusCode.Conflict, """{"detail":"paid","code":"E9"}""")).CancelAsync(Target(), "12345678901", "IUPD-1", default));
+            Http(Answer(HttpStatusCode.Conflict, /*lang=json,strict*/ """{"detail":"paid","code":"E9"}""")).CancelAsync(Target(), "12345678901", "IUPD-1", default));
         var down = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>
             Http(new StubHandler((_, _) => throw new HttpRequestException("refused"))).CancelAsync(Target(), "12345678901", "IUPD-1", default));
         var unconfigured = await Assert.ThrowsAsync<PagoPaGatewayException>(() =>

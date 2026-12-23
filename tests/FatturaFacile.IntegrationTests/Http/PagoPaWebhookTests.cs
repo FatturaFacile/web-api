@@ -103,7 +103,7 @@ public sealed class PagoPaWebhookTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task Receive_RefusesABodyThatIsNotAReceipt()
     {
         var setup = await ConfigureAsync("PagoPaWebhookBody");
-        const string body = """{"iuv":"I1"}""";
+        const string body = /*lang=json,strict*/ """{"iuv":"I1"}""";
 
         using var response = await PostAsync(setup.Slug, body, PagoPaWebhookSignature.Sign(Secret, body));
 

@@ -195,7 +195,7 @@ public sealed class PagoPaReceiptsTests(ApiFactory factory) : IClassFixture<ApiF
         using var badFormat = await client.PostJsonAsync(Receipts, new { config_id = config, format = "csv", payload = "{}" });
         using var typed = await client.PostJsonAsync(Receipts, new { config_id = 5, payload = 7 });
         using var unknownConfig = await client.PostJsonAsync(Receipts, new { config_id = Guid.NewGuid(), payload = "{}" });
-        using var notAReceipt = await client.PostJsonAsync(Receipts, new { config_id = config, payload = """{"iuv":"I1"}""" });
+        using var notAReceipt = await client.PostJsonAsync(Receipts, new { config_id = config, payload = /*lang=json,strict*/ """{"iuv":"I1"}""" });
         using var broken = await client.PostJsonAsync(Receipts, new { config_id = config, format = "json", payload = "{broken" });
         using var big = await client.PostJsonAsync(Receipts, new { config_id = config, payload = new string('x', 2_000_001) });
         using var typeResponse = await client.PostAsync(new Uri(Receipts, UriKind.Relative), wrongType);

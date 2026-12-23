@@ -114,11 +114,11 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
 
         using var notJson = await PostAsync(setup.Slug, "not json");
         using var scalar = await PostAsync(setup.Slug, "42");
-        using var noEvents = await PostAsync(setup.Slug, """{"events":[]}""");
+        using var noEvents = await PostAsync(setup.Slug, /*lang=json,strict*/ """{"events":[]}""");
         using var tooMany = await PostAsync(setup.Slug, JsonSerializer.Serialize(new { events = Enumerable.Range(0, 201).Select(i => new { event_id = "T-" + i.ToString(CultureInfo.InvariantCulture), type = "delivered", transaction_id = setup.Transaction }) }));
-        using var notAnEvent = await PostAsync(setup.Slug, """{"events":[1]}""");
+        using var notAnEvent = await PostAsync(setup.Slug, /*lang=json,strict*/ """{"events":[1]}""");
         using var unknownType = await PostAsync(setup.Slug, Event("U-1", "exploded", setup.Transaction));
-        using var noTransaction = await PostAsync(setup.Slug, """{"event_id":"U-2","type":"viewed"}""");
+        using var noTransaction = await PostAsync(setup.Slug, /*lang=json,strict*/ """{"event_id":"U-2","type":"viewed"}""");
         using var longEvent = await PostAsync(setup.Slug, Event(new string('e', 121), "viewed", setup.Transaction));
 
         foreach (var response in new[] { notJson, scalar, noEvents, tooMany, notAnEvent, unknownType, noTransaction, longEvent })

@@ -106,7 +106,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var imported = await client.PostAsync(new Uri(Flows + "/import", UriKind.Relative), form);
         using var empty = await client.PostJsonAsync(Flows + "/import", new { });
         using var unknownConfig = await client.PostJsonAsync(Flows + "/import", new { config_id = Guid.NewGuid(), payload = "{}" });
-        using var notAFlow = await client.PostJsonAsync(Flows + "/import", new { config_id = config, payload = """{"flow_id":"X"}""" });
+        using var notAFlow = await client.PostJsonAsync(Flows + "/import", new { config_id = config, payload = /*lang=json,strict*/ """{"flow_id":"X"}""" });
 
         var flow = await imported.HubDataAsync(HttpStatusCode.Created);
         Assert.Equal("XML-1", flow.GetProperty("flow_id").GetString());

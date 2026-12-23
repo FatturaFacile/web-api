@@ -10,7 +10,7 @@ namespace FatturaFacile.UnitTests.Application.PagoPa;
 public sealed class PagoPaWebhookSignatureTests
 {
     private const string Secret = "webhook-secret";
-    private const string Body = """{"iuv":"I1"}""";
+    private const string Body = /*lang=json,strict*/ """{"iuv":"I1"}""";
 
     /// <summary>The signature is the HMAC-SHA256 of the body in lower case hexadecimal, and a signature that is the right one is accepted with or without its prefix and in any case.</summary>
     [Fact]

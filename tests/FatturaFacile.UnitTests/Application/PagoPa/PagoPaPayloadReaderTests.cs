@@ -46,8 +46,8 @@ public sealed class PagoPaPayloadReaderTests
     [Fact]
     public void Receipt_ReadsJson()
     {
-        var full = PagoPaPayloadReader.Receipt("""{"iuv":"000000000000141","ccp":"CCP-1","notice_number":"301000000000000141","paid_amount_cents":12200,"fee_cents":50,"payment_timestamp":"2026-05-04 10:00:00","psp":null}""", "json");
-        var bare = PagoPaPayloadReader.Receipt("""{"iuv":"I1","ccp":"C1","paid_amount":"10"}""", format: null);
+        var full = PagoPaPayloadReader.Receipt(/*lang=json,strict*/ """{"iuv":"000000000000141","ccp":"CCP-1","notice_number":"301000000000000141","paid_amount_cents":12200,"fee_cents":50,"payment_timestamp":"2026-05-04 10:00:00","psp":null}""", "json");
+        var bare = PagoPaPayloadReader.Receipt(/*lang=json,strict*/ """{"iuv":"I1","ccp":"C1","paid_amount":"10"}""", format: null);
 
         Assert.Equal(12200, full.PaidAmountCents);
         Assert.Equal(50, full.FeeCents);
@@ -62,7 +62,7 @@ public sealed class PagoPaPayloadReaderTests
     [Fact]
     public void Receipt_RefusesWhatIsNotAReceipt()
     {
-        var missing = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt("""{"iuv":"I1"}""", format: null));
+        var missing = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt(/*lang=json,strict*/ """{"iuv":"I1"}""", format: null));
         var broken = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt("{not json", "json"));
         var array = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt("[1]", "json"));
         var malformed = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt("<RT>", "xml"));
@@ -99,9 +99,9 @@ public sealed class PagoPaPayloadReaderTests
     [Fact]
     public void Flow_ReadsJson()
     {
-        var payments = PagoPaPayloadReader.Flow("""{"flow_id":"F1","iur":"IUR-1","total_amount_cents":300,"payments":[{"iuv":"I1","paid_amount_cents":100,"outcome_code":"0"},{"iuv":"I2","paid_amount_cents":200,"outcome_code":"9","settlement_date":"2026-05-06"}]}""", format: null);
-        var items = PagoPaPayloadReader.Flow("""{"flow_id":"F2","iur":"IUR-2","items":[{"iuv":"I3","paid_amount":"1,50"}]}""", "json");
-        var empty = PagoPaPayloadReader.Flow("""{"flow_id":"F3","iur":"IUR-3"}""", "json");
+        var payments = PagoPaPayloadReader.Flow(/*lang=json,strict*/ """{"flow_id":"F1","iur":"IUR-1","total_amount_cents":300,"payments":[{"iuv":"I1","paid_amount_cents":100,"outcome_code":"0"},{"iuv":"I2","paid_amount_cents":200,"outcome_code":"9","settlement_date":"2026-05-06"}]}""", format: null);
+        var items = PagoPaPayloadReader.Flow(/*lang=json,strict*/ """{"flow_id":"F2","iur":"IUR-2","items":[{"iuv":"I3","paid_amount":"1,50"}]}""", "json");
+        var empty = PagoPaPayloadReader.Flow(/*lang=json,strict*/ """{"flow_id":"F3","iur":"IUR-3"}""", "json");
 
         Assert.Equal(300, payments.TotalAmountCents);
         Assert.Null(payments.TotalPaymentsCount);
@@ -117,8 +117,8 @@ public sealed class PagoPaPayloadReaderTests
     [Fact]
     public void Flow_RefusesWhatIsNotAFlow()
     {
-        var code = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Flow("""{"flow_id":"F1","iur":"IUR-1","payments":[{"iuv":"I1","paid_amount_cents":100,"outcome_code":"5"}]}""", "json"));
-        var noId = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Flow("""{"iur":"IUR-1"}""", "json"));
+        var code = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Flow(/*lang=json,strict*/ """{"flow_id":"F1","iur":"IUR-1","payments":[{"iuv":"I1","paid_amount_cents":100,"outcome_code":"5"}]}""", "json"));
+        var noId = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Flow(/*lang=json,strict*/ """{"iur":"IUR-1"}""", "json"));
 
         Assert.NotEmpty(code.Errors["payload"]);
         Assert.NotEmpty(noId.Errors["payload"]);
