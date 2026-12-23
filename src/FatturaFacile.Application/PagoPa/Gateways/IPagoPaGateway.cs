@@ -21,6 +21,15 @@ public interface IPagoPaGateway
     /// <exception cref="PagoPaGatewayException">GPD refused it or cannot be reached.</exception>
     public Task<PagoPaPublishReceipt> PublishAsync(PagoPaGatewayTarget target, PagoPaPublishRequest request, CancellationToken cancellationToken);
 
+    /// <summary>Withdraws a debt position that GPD holds; GPD no longer accepts payments of its notices.</summary>
+    /// <param name="target">The services of the configuration.</param>
+    /// <param name="creditorFiscalCode">The fiscal code of the creditor.</param>
+    /// <param name="iupd">The unique identifier of the position, as it was published.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when GPD has withdrawn the position.</returns>
+    /// <exception cref="PagoPaGatewayException">GPD refused it or cannot be reached.</exception>
+    public Task CancelAsync(PagoPaGatewayTarget target, string creditorFiscalCode, string iupd, CancellationToken cancellationToken);
+
     /// <summary>Tells a debtor about a payment notice with a message on the App IO.</summary>
     /// <param name="target">The services of the configuration.</param>
     /// <param name="message">The message.</param>

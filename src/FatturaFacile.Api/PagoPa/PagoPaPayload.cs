@@ -5,6 +5,8 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Treasury;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.PagoPa;
 using FluentValidation;
@@ -14,6 +16,11 @@ namespace FatturaFacile.Api.PagoPa;
 /// <summary>Reads the bodies of the requests of PagoPA.</summary>
 public static class PagoPaPayload
 {
+    private const int BodyPayloadMaxLength = 2_000_000;
+    private const long FileMaxBytes = 5120L * 1024;
+
+    private static readonly string[] AllowedExtensions = [".xml", ".json", ".txt"];
+
     /// <summary>Reads the body of <see cref="SavePagoPaConfigCommand"/>.</summary>
     /// <param name="id">The configuration to change; <see langword="null"/> to create one.</param>
     /// <param name="body">The request body.</param>
@@ -93,6 +100,98 @@ public static class PagoPaPayload
             reader.ReadNullableGuidList(body, "invoice_ids").Value,
             reader.ReadBoolean(body, "notify_app_io").Value ?? false);
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads a receipt or a flow of the settlement, sent as a JSON body or as a multipart form with the document in the "file" part
+    /// (at most 5120 kilobytes, xml, json or txt).
+    /// </summary>
+    /// <typeparam name="TCommand">The command.</typeparam>
+    /// <param name="request">The request.</param>
+    /// <param name="create">Builds the command from the configuration, the format and the payload.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The checked command.</returns>
+    public static Task<TCommand> IngestAsync<TCommand>(HttpRequest request, Func<Guid?, string?, string?, TCommand> create, IValidator<TCommand> validator, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(create);
+        return IngestCoreAsync(request, create, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the optional body of a reconciliation.</summary>
+    /// <param name="flowId">The flow of the route, or <see langword="null"/> when the body names it.</param>
+    /// <param name="body">The request body, if there is one.</param>
+    /// <param name="namedInBody">Whether the flow is named by "fdr_flow_id" of the body.</param>
+    /// <returns>The command.</returns>
+    /// <exception cref="RequestValidationException">An identifier of the body is not one.</exception>
+    public static ReconcilePagoPaFdrFlowCommand Reconcile(Guid? flowId, JsonElement? body, bool namedInBody)
+    {
+        var reader = new JsonFieldReader();
+        var named = flowId;
+        Guid? line = null;
+        if (body is { ValueKind: JsonValueKind.Object } value)
+        {
+            line = reader.ReadGuid(value, "bank_statement_line_id").Value;
+            if (namedInBody)
+            {
+                named = reader.ReadGuid(value, "fdr_flow_id").Value;
+            }
+        }
+
+        return reader.TypeErrors.Count > 0
+            ? throw new RequestValidationException(reader.TypeErrors)
+            : new ReconcilePagoPaFdrFlowCommand(named, line, namedInBody);
+    }
+
+    private static async Task<TCommand> IngestCoreAsync<TCommand>(HttpRequest request, Func<Guid?, string?, string?, TCommand> create, IValidator<TCommand> validator, CancellationToken cancellationToken)
+    {
+        string? fileText = null;
+        JsonElement body;
+        if (request.HasFormContentType)
+        {
+            var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+            fileText = await ReadFileAsync(form.Files.GetFile("file"), cancellationToken).ConfigureAwait(false);
+            body = TreasuryFilingPayload.ToJson(form);
+        }
+        else
+        {
+            body = await request.ReadFromJsonAsync<JsonElement>(cancellationToken).ConfigureAwait(false);
+        }
+
+        var reader = new JsonFieldReader();
+        var payload = reader.ReadString(body, "payload").Value;
+        if (payload is { Length: > BodyPayloadMaxLength })
+        {
+            throw RequestValidationException.ForField("payload", "The payload field must not be greater than 2000000 characters.");
+        }
+
+        var command = create(reader.ReadGuid(body, "config_id").Value, reader.ReadString(body, "format").Value, payload ?? fileText);
+        return await reader.EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<string?> ReadFileAsync(IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (file is null)
+        {
+            return null;
+        }
+
+        if (file.Length > FileMaxBytes)
+        {
+            throw RequestValidationException.ForField(nameof(file), "The file field must not be greater than 5120 kilobytes.");
+        }
+
+        if (!AllowedExtensions.Contains(Path.GetExtension(file.FileName), StringComparer.OrdinalIgnoreCase))
+        {
+            throw RequestValidationException.ForField(nameof(file), "The file field must be a file of type: xml, json, txt.");
+        }
+
+        var reader = new StreamReader(file.OpenReadStream());
+        using (reader)
+        {
+            return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private static Optional<IReadOnlyList<PagoPaSplitInput>?> Splits(JsonFieldReader reader, JsonElement body, string name) =>

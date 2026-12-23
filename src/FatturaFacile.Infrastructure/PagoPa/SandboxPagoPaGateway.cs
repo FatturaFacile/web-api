@@ -40,6 +40,13 @@ public sealed class SandboxPagoPaGateway(TimeProvider? timeProvider = null) : IP
     }
 
     /// <inheritdoc/>
+    public Task CancelAsync(PagoPaGatewayTarget target, string creditorFiscalCode, string iupd, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(iupd);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
     public Task<PagoPaAppIoReceipt> NotifyAppIoAsync(PagoPaGatewayTarget target, PagoPaAppIoMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);

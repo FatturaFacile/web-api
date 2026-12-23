@@ -20,6 +20,50 @@ public static class PagoPaErrors
     public static EntityNotFoundException DebtPositionNotFound() =>
         new("pagopa_debt_position_not_found", "The debt position does not exist.", parameters: null);
 
+    /// <summary>The flow of the settlement does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException FdrFlowNotFound() =>
+        new("pagopa_fdr_flow_not_found", "The flow of the settlement does not exist.", parameters: null);
+
+    /// <summary>The webhook address does not belong to a configuration that is in use.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException WebhookNotFound() =>
+        new("pagopa_webhook_not_found", "Unknown webhook endpoint.", parameters: null);
+
+    /// <summary>The signature of a webhook call is not the one of the configuration.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static UnauthenticatedException InvalidSignature() =>
+        new("pagopa_invalid_signature", "The webhook signature is not valid.");
+
+    /// <summary>The debt position cannot be withdrawn any more.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException CancelNotAllowed() =>
+        new("pagopa_cancel_not_allowed", "A debt position that was paid cannot be cancelled.");
+
+    /// <summary>GPD did not withdraw the debt position.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static UpstreamFailureException CancelFailed() =>
+        new("pagopa_cancel_failed", "The services did not withdraw the debt position: it was not cancelled.");
+
+    /// <summary>The payload of a receipt or a flow is not readable.</summary>
+    /// <param name="messages">What is wrong with it.</param>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException InvalidPayload(IReadOnlyList<string> messages)
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        return new RequestValidationException(new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { ["payload"] = messages });
+    }
+
+    /// <summary>The flow of a request does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException InvalidFlow() =>
+        RequestValidationException.ForField("fdr_flow_id", "The selected fdr flow id is invalid.");
+
+    /// <summary>The bank line of a request does not exist, is not a credit, or is already matched with another flow.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException InvalidBankLine() =>
+        RequestValidationException.ForField("bank_statement_line_id", "The selected bank statement line id is invalid.");
+
     /// <summary>The configuration is switched off.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException ConfigInactive() =>
