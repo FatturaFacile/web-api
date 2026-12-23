@@ -47,6 +47,8 @@ public sealed class IntrastatGenerateTests(ApiFactory factory) : IClassFixture<A
             year = 2026,
             periodicity = "M",
             period = 3,
+            includes_statistical_data = true,
+            has_annual_flows_above_20_million = true,
             unclassified_as = "services",
             defaults = new { transaction_nature_a = "2", transport_mode = "3", province_code = "MI", service_code = "620100", payment_country_code = "CH" },
         });
@@ -64,7 +66,7 @@ public sealed class IntrastatGenerateTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(1200, laptops.GetProperty("amount_eur").GetInt64());
         Assert.Equal("2", laptops.GetProperty("transaction_nature_a").GetString());
         Assert.Equal("1", laptops.GetProperty("transaction_nature_b").GetString());
-        Assert.Equal("DAP", laptops.GetProperty("delivery_terms").GetString());
+        Assert.Equal("D", laptops.GetProperty("delivery_terms").GetString());
         Assert.Equal("3", laptops.GetProperty("transport_mode").GetString());
         Assert.Equal("MI", laptops.GetProperty("province_code").GetString());
         Assert.Equal("CN", laptops.GetProperty("origin_country_code").GetString());
@@ -111,9 +113,9 @@ public sealed class IntrastatGenerateTests(ApiFactory factory) : IClassFixture<A
         _ = await factory.AddSalesInvoiceAsync(world.Tenant, partner, "INV-B", new DateOnly(2026, 5, 4), [new("Help", 70m)]);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var skipping = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5 });
-        using var asGoods = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5, unclassified_as = "goods" });
-        using var asServices = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5, unclassified_as = "services" });
+        using var skipping = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5, includes_statistical_data = true });
+        using var asGoods = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5, includes_statistical_data = true, unclassified_as = "goods" });
+        using var asServices = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 5, includes_statistical_data = true, unclassified_as = "services" });
 
         var skippedDeclaration = await skipping.IntrastatDataAsync(HttpStatusCode.Created);
         Assert.Equal(1, skippedDeclaration.GetProperty("lines").GetArrayLength());
@@ -244,7 +246,7 @@ public sealed class IntrastatGenerateTests(ApiFactory factory) : IClassFixture<A
                 service_code = "12",
             },
         });
-        using var quarter = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "T", period = 5 });
+        using var quarter = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "T", period = 5, includes_statistical_data = true });
         using var typed = await client.PostJsonAsync(Generate, new { flow = 1, year = "this", defaults = new { service_code = 1 } });
         using var notAnObject = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 1, defaults = "none" });
 

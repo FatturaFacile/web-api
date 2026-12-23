@@ -24,6 +24,16 @@ public sealed class IntrastatDeclarationStore(IRepository<IntrastatDeclaration> 
         }
     }
 
+    /// <summary>Marks a declaration that passed the checks as validated.</summary>
+    /// <param name="declaration">The declaration.</param>
+    /// <param name="at">When it was validated.</param>
+    public static void MarkValidated(IntrastatDeclaration declaration, DateTime at)
+    {
+        ArgumentNullException.ThrowIfNull(declaration);
+        declaration.Status = IntrastatDeclarationStatuses.Validated;
+        declaration.ValidatedAt = at;
+    }
+
     /// <summary>Gets a declaration of the company.</summary>
     /// <param name="id">The declaration.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

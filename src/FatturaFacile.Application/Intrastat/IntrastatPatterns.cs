@@ -40,4 +40,16 @@ public static partial class IntrastatPatterns
     /// <summary>Gets the format of the number of an invoice: printable ASCII.</summary>
     [GeneratedRegex(@"^[\x20-\x7E]+$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     public static partial Regex InvoiceNumber { get; }
+
+    /// <summary>Gets the format of the user code at the customs office: four letters or digits.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9]{4}$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    public static partial Regex FourAlphanumeric { get; }
+
+    /// <summary>Gets the format of the sequence of a file: two letters or digits.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9]{2}$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    public static partial Regex TwoAlphanumeric { get; }
+
+    /// <summary>Gets the format of the code of a sender: letters and digits.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9]+$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    public static partial Regex Alphanumeric { get; }
 }

@@ -24,6 +24,12 @@ public sealed record GenerateIntrastatDeclarationCommand : ICommand<IntrastatDec
     /// <summary>Gets the month or quarter.</summary>
     public Optional<int?> Period { get; init; }
 
+    /// <summary>Gets a value indicating whether the list carries statistical data.</summary>
+    public Optional<bool?> IncludesStatisticalData { get; init; }
+
+    /// <summary>Gets a value indicating whether the annual flows are above 20 million euro.</summary>
+    public Optional<bool?> HasAnnualFlowsAbove20Million { get; init; }
+
     /// <summary>Gets what a row that is neither goods with a CN8 code nor classified otherwise is declared as; such rows are skipped when not set.</summary>
     public Optional<string?> UnclassifiedAs { get; init; }
 

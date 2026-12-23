@@ -30,8 +30,8 @@ public sealed class IntrastatDeclarationsTests(ApiFactory factory) : IClassFixtu
             periodicity = "T",
             period = 2,
             reference_number = 7,
-            content_code = 1,
-            special_case_code = 2,
+            content_code = 9,
+            special_case_code = 7,
             obligated_vat_number = "12345678901",
             delegate_vat_number = "10987654321",
             includes_statistical_data = true,
@@ -45,8 +45,8 @@ public sealed class IntrastatDeclarationsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal("purchases", declaration.GetProperty("flow").GetString());
         Assert.Equal("draft", declaration.GetProperty("status").GetString());
         Assert.Equal(7, declaration.GetProperty("reference_number").GetInt32());
-        Assert.Equal(1, declaration.GetProperty("content_code").GetInt32());
-        Assert.Equal(2, declaration.GetProperty("special_case_code").GetInt32());
+        Assert.Equal(9, declaration.GetProperty("content_code").GetInt32());
+        Assert.Equal(7, declaration.GetProperty("special_case_code").GetInt32());
         Assert.True(declaration.GetProperty("includes_statistical_data").GetBoolean());
         Assert.True(declaration.GetProperty("has_annual_flows_above_20_million").GetBoolean());
         Assert.Equal(JsonValueKind.Null, declaration.GetProperty("generation_report").ValueKind);
@@ -154,8 +154,8 @@ public sealed class IntrastatDeclarationsTests(ApiFactory factory) : IClassFixtu
             periodicity = "Q",
             period = 13,
             reference_number = 0,
-            content_code = 9,
-            special_case_code = 9,
+            content_code = 5,
+            special_case_code = 5,
             obligated_vat_number = "123",
             delegate_vat_number = "abc",
             includes_statistical_data = "maybe",
@@ -278,7 +278,7 @@ public sealed class IntrastatDeclarationsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(new[] { "M", "T" }, data.GetProperty("periodicities").EnumerateArray().Select(v => v.GetString()).ToArray());
         Assert.Contains("submitted", data.GetProperty("statuses").EnumerateArray().Select(v => v.GetString()));
         Assert.Equal(4, data.GetProperty("sections").GetArrayLength());
-        Assert.True(data.GetProperty("delivery_term_groups").TryGetProperty("DAP", out _));
+        Assert.True(data.GetProperty("delivery_term_groups").TryGetProperty("D", out _));
         Assert.True(data.GetProperty("transport_modes").TryGetProperty("3", out _));
         Assert.True(data.GetProperty("triangular_nature_letters").TryGetProperty("A", out _));
         Assert.True(data.GetProperty("content_codes").TryGetProperty("0", out _));

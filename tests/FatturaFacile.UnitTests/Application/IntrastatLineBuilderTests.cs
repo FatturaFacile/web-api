@@ -94,9 +94,9 @@ public sealed class IntrastatLineBuilderTests
         var overridden = IntrastatLineBuilder.Build(rows, IntrastatPeriodicities.Monthly, IntrastatSupplyKinds.Services, new IntrastatLineDefaults { DeliveryTerms = "EXW" });
 
         Assert.Equal("A-VERY-LONG-INV", build.Lines.Single(l => l.Section == 3).InvoiceNumber);
-        Assert.Equal("FCA", build.Lines.Single(l => string.Equals(l.Cn8Code, "84713000", StringComparison.Ordinal)).DeliveryTerms);
+        Assert.Equal("F", build.Lines.Single(l => string.Equals(l.Cn8Code, "84713000", StringComparison.Ordinal)).DeliveryTerms);
         Assert.Null(build.Lines.Single(l => string.Equals(l.Cn8Code, "85044090", StringComparison.Ordinal)).DeliveryTerms);
-        Assert.All(overridden.Lines.Where(l => l.Section == 1), l => Assert.Equal("EXW", l.DeliveryTerms));
+        Assert.All(overridden.Lines.Where(l => l.Section == 1), l => Assert.Equal("E", l.DeliveryTerms));
         Assert.Throws<ArgumentNullException>(() => IntrastatLineBuilder.Build(null!, "M", null, new IntrastatLineDefaults()));
         Assert.Throws<ArgumentNullException>(() => IntrastatLineBuilder.Build([], "M", null, null!));
     }
