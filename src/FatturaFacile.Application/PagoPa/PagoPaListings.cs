@@ -39,4 +39,32 @@ public static class PagoPaListings
         .Add("gpd_sync_status", x => x.GpdSyncStatus)
         .Add("payment_status", x => x.PaymentStatus)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the flows of the settlement.</summary>
+    public static GridColumnMap<PagoPaFdrFlow> FdrFlows { get; } = new GridColumnMap<PagoPaFdrFlow>()
+        .Add("id", x => x.Id)
+        .Add("config_id", x => x.ConfigId)
+        .Add("flow_id", x => x.FlowId)
+        .Add("flow_date", x => x.FlowDate)
+        .Add("psp_id", x => x.PspId)
+        .Add("psp_name", x => x.PspName)
+        .Add("iur", x => x.Iur)
+        .Add("regulation_date", x => x.RegulationDate)
+        .Add("total_amount_cents", x => x.TotalAmountCents)
+        .Add("reconciliation_status", x => x.ReconciliationStatus)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the telematic receipts.</summary>
+    public static GridColumnMap<PagoPaRtReceipt> Receipts { get; } = new GridColumnMap<PagoPaRtReceipt>()
+        .Add("id", x => x.Id)
+        .Add("config_id", x => x.ConfigId)
+        .Add("debt_position_id", x => x.DebtPositionId)
+        .Add("iuv", x => x.Iuv)
+        .Add("notice_number", x => x.NoticeNumber)
+        .Add("ccp", x => x.Ccp)
+        .Add("psp_id", x => x.PspId)
+        .Add("paid_amount_cents", x => x.PaidAmountCents)
+        .Add("payment_timestamp", x => x.PaymentTimestamp)
+        .Add("reconciliation_status", x => x.ReconciliationStatus)
+        .Add("created_at", x => x.CreatedAt);
 }

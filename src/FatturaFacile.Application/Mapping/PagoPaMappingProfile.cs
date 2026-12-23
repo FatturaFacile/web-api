@@ -27,5 +27,10 @@ public sealed class PagoPaMappingProfile : Profile
             .ForMember(d => d.MultiBeneficiarySplits, o => o.MapFrom(s => PagoPaSplitJson.Rules(s.MultiBeneficiarySplits)));
         _ = CreateMap<PagoPaInstallment, PagoPaInstallmentDto>()
             .ForMember(d => d.TransferBreakdown, o => o.MapFrom(s => PagoPaSplitJson.Transfers(s.TransferBreakdown)));
+        _ = CreateMap<PagoPaFdrFlow, PagoPaFdrFlowDto>()
+            .ForMember(d => d.DiscrepancyNotes, o => o.MapFrom(s => PagoPaFlowNotes.Read(s.DiscrepancyNotes)))
+            .ForMember(d => d.Items, o => o.Ignore());
+        _ = CreateMap<PagoPaFdrFlowItem, PagoPaFdrItemDto>();
+        _ = CreateMap<PagoPaRtReceipt, PagoPaRtReceiptDto>();
     }
 }

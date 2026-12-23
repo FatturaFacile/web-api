@@ -40,6 +40,16 @@ public sealed class RateLimitingSettings
     public const string EbillWebhookPolicy = "ebill-webhook";
 
     /// <summary>
+    /// The policy of the anonymous eBill hub network webhook.
+    /// </summary>
+    public const string EbillHubWebhookPolicy = "ebill-hub-webhook";
+
+    /// <summary>
+    /// The policy of the anonymous PagoPA receipt webhook.
+    /// </summary>
+    public const string PagoPaWebhookPolicy = "pagopa-webhook";
+
+    /// <summary>
     /// The policy of the anonymous e-commerce shop webhook.
     /// </summary>
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
@@ -158,6 +168,16 @@ public sealed class RateLimitingSettings
     /// Gets or sets the Swiss eBill webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EbillWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the eBill hub network webhook calls per minute and client address (Laravel "throttle:300,1").
+    /// </summary>
+    public int EbillHubWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the PagoPA receipt webhook calls per minute and client address (Laravel "throttle:300,1").
+    /// </summary>
+    public int PagoPaWebhookPermitsPerMinute { get; set; } = 300;
 
     /// <summary>
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").

@@ -111,6 +111,51 @@ public sealed class PagoPaDebtPositionsController(ISender mediator, ResourceMess
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Withdraws a debt position: GPD stops accepting its notices. A paid position cannot be withdrawn (409). Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The debt position.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/cancel", Name = "pagopa.debt-positions.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PagoPaDebtPositionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new CancelPagoPaDebtPositionCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("pagopa.message.debt_position_cancelled", "Debt position cancelled.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Downloads the payment notice of a debt position as a PDF.</summary>
+    /// <param name="id">The debt position.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/notice", Name = "pagopa.debt-positions.notice")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Notice(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new GetPagoPaNoticeQuery(id), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
+    }
+
+    /// <summary>Tells the debtor of a published debt position about its notice on the App IO, once. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The debt position.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("{id:guid}/notify-app-io", Name = "pagopa.debt-positions.notify-app-io")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PagoPaDebtPositionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> NotifyAppIo(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new NotifyPagoPaAppIoCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("pagopa.message.app_io_notified", "The debtor was told on the App IO.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     /// <summary>Shows a debt position with its QR code and installments.</summary>
     /// <param name="id">The debt position.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
