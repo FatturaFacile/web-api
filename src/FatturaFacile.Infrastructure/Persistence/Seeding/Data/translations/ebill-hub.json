@@ -1,5 +1,6 @@
 {
   "en": {
+    "ebill_hub.message.webhook_processed": "The notifications were processed.",
     "ebill_hub.message.billers_listed": "Biller profiles retrieved.",
     "ebill_hub.message.biller_created": "Biller profile created.",
     "ebill_hub.message.biller_loaded": "Biller profile retrieved.",
@@ -28,6 +29,7 @@
     "problems.ebill_hub_redispatch_not_allowed": "Only a rejected, failed or cancelled transmission can be sent again."
   },
   "de-CH": {
+    "ebill_hub.message.webhook_processed": "Die Benachrichtigungen wurden verarbeitet.",
     "ebill_hub.message.billers_listed": "Abrechner-Profile wurden abgerufen.",
     "ebill_hub.message.biller_created": "Abrechner-Profil wurde erstellt.",
     "ebill_hub.message.biller_loaded": "Abrechner-Profil wurde abgerufen.",
@@ -56,6 +58,7 @@
     "problems.ebill_hub_redispatch_not_allowed": "Nur eine abgelehnte, fehlgeschlagene oder stornierte Übermittlung kann erneut versendet werden."
   },
   "fr-CH": {
+    "ebill_hub.message.webhook_processed": "Les notifications ont été traitées.",
     "ebill_hub.message.billers_listed": "Profils d'émetteur récupérés.",
     "ebill_hub.message.biller_created": "Profil d'émetteur créé.",
     "ebill_hub.message.biller_loaded": "Profil d'émetteur récupéré.",
@@ -84,6 +87,7 @@
     "problems.ebill_hub_redispatch_not_allowed": "Seule une transmission rejetée, échouée ou annulée peut être renvoyée."
   },
   "it-CH": {
+    "ebill_hub.message.webhook_processed": "Le notifiche sono state elaborate.",
     "ebill_hub.message.billers_listed": "Profili di emittente recuperati.",
     "ebill_hub.message.biller_created": "Profilo di emittente creato.",
     "ebill_hub.message.biller_loaded": "Profilo di emittente recuperato.",
@@ -112,6 +116,7 @@
     "problems.ebill_hub_redispatch_not_allowed": "Solo una trasmissione rifiutata, fallita o annullata può essere inviata di nuovo."
   },
   "it-IT": {
+    "ebill_hub.message.webhook_processed": "Le notifiche sono state elaborate.",
     "ebill_hub.message.billers_listed": "Profili di emittente recuperati.",
     "ebill_hub.message.biller_created": "Profilo di emittente creato.",
     "ebill_hub.message.biller_loaded": "Profilo di emittente recuperato.",

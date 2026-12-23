@@ -296,6 +296,10 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.EbillWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.EbillHubWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("ebill-hub-webhook:" + ClientAddress(context), _ => Window(settings.EbillHubWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.PagoPaWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("pagopa-webhook:" + ClientAddress(context), _ => Window(settings.PagoPaWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ecommerce-webhook:" + ClientAddress(context), _ => Window(settings.EcommerceWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.ManufacturingMachinePolicy, context =>

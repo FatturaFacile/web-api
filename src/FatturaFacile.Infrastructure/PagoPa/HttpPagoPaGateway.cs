@@ -44,6 +44,15 @@ public sealed class HttpPagoPaGateway(HttpClient client, IOptions<PagoPaOptions>
     }
 
     /// <inheritdoc/>
+    public Task CancelAsync(PagoPaGatewayTarget target, string creditorFiscalCode, string iupd, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(creditorFiscalCode);
+        ArgumentNullException.ThrowIfNull(iupd);
+        return CancelCoreAsync(target, creditorFiscalCode, iupd, cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public Task<PagoPaAppIoReceipt> NotifyAppIoAsync(PagoPaGatewayTarget target, PagoPaAppIoMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -163,6 +172,19 @@ public sealed class HttpPagoPaGateway(HttpClient client, IOptions<PagoPaOptions>
         var (status, body) = await SendAsync(message, cancellationToken).ConfigureAwait(false);
         var data = (int)status is >= 200 and <= 299 ? ParseObject(body) : throw Failure(status, body);
         return new PagoPaPublishReceipt(Pick(data, "iupd") ?? request.Iupd, clock.GetUtcNow().UtcDateTime);
+    }
+
+    private async Task CancelCoreAsync(PagoPaGatewayTarget target, string creditorFiscalCode, string iupd, CancellationToken cancellationToken)
+    {
+        var path = "/organizations/" + Uri.EscapeDataString(creditorFiscalCode) + "/debtpositions/" + Uri.EscapeDataString(iupd);
+        using var message = Request(HttpMethod.Delete, Address(Base(target.GpdBaseUrl) + path), target.ApiKey, body: null);
+        var (status, body) = await SendAsync(message, cancellationToken).ConfigureAwait(false);
+
+        // A position that GPD no longer holds is as good as withdrawn.
+        if ((int)status is not (>= 200 and <= 299) && status != HttpStatusCode.NotFound)
+        {
+            throw Failure(status, body);
+        }
     }
 
     private async Task<PagoPaAppIoReceipt> NotifyCoreAsync(PagoPaGatewayTarget target, PagoPaAppIoMessage message, CancellationToken cancellationToken)
