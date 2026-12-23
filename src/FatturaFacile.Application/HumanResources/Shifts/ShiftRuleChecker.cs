@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.HumanResources.WorkingTime;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.HumanResources;
@@ -114,7 +115,7 @@ public sealed class ShiftRuleChecker(IRepository<Shift> shifts, IRepository<Shif
     {
         var context = new WorkingTimeContext
         {
-            Employee = new HrEmployee
+            Employee = new PayrollEmployee
             {
                 Id = person.Id,
                 FirstName = person.FullName,

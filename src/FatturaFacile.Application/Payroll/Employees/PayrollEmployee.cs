@@ -1,15 +1,18 @@
-// <copyright file="HrEmployee.cs" company="Fattura Facile">
+// <copyright file="PayrollEmployee.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Domain.Common;
+using FatturaFacile.Domain.HumanResources;
 
-namespace FatturaFacile.Domain.Entities;
+namespace FatturaFacile.Application.Payroll.Employees;
 
 /// <summary>
-/// Represents an employee record with personnel and payroll compensation metadata.
+/// The payroll view of an employee, composed from <see cref="Domain.HumanResources.Employee"/>, the payroll employee profile,
+/// the employment contract and its salary components. It is not persisted as such: <see cref="IPayrollEmployeeStore"/>
+/// reads and writes the underlying records.
 /// </summary>
-public class HrEmployee : ITenantScopedEntity
+public sealed class PayrollEmployee : ITenantScopedEntity
 {
 
     /// <summary>
@@ -327,4 +330,9 @@ public class HrEmployee : ITenantScopedEntity
     /// Gets the formatted full name of the employee.
     /// </summary>
     public string FullName => $"{FirstName} {LastName}".Trim();
+
+    /// <summary>
+    /// Gets or sets the salary components of the employment contract in force (read only for the payroll engines).
+    /// </summary>
+    public IReadOnlyList<ContractSalaryComponent> SalaryComponents { get; set; } = [];
 }

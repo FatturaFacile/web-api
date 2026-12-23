@@ -18,6 +18,7 @@ using FatturaFacile.Application.Manufacturing;
 using FatturaFacile.Application.Manufacturing.Outbox;
 using FatturaFacile.Application.Manufacturing.Sync;
 using FatturaFacile.Application.Mes;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using FatturaFacile.Application.Procurement;
 using FatturaFacile.Application.ProjectBilling;
@@ -89,6 +90,7 @@ public static class ApplicationServiceRegistration
         _ = services.AddTransient<IReportDataBuilder, SalaryCertificateReportDataBuilder>();
         _ = services.AddTransient<IReportDataBuilder, TimeSheetReportDataBuilder>();
         _ = services.AddTransient<IReportDataBuilder, LabourBookReportDataBuilder>();
+        _ = services.AddScoped<IPayrollEmployeeStore, PayrollEmployeeStore>();
         _ = services.AddTransient<ItalianPayrollRunBuilder>();
         _ = services.AddTransient<WorkingTimeCalculator>();
         _ = services.AddTransient<TimeAccess>();
@@ -111,9 +113,6 @@ public static class ApplicationServiceRegistration
         AddRecordHandlers<GeneralLedgerLine>(services);
         AddRecordHandlers<ProcessingActivity>(services);
 
-        AddPayrollRecordHandlers<HrEmployee>(services, writable: true);
-        AddPayrollRecordHandlers<HrEmployeeChild>(services, writable: true);
-        AddPayrollRecordHandlers<HrAbsence>(services, writable: true);
         AddPayrollRecordHandlers<PayrollInput>(services, writable: true);
         AddPayrollRecordHandlers<PayrollWageType>(services, writable: true);
         AddPayrollRecordHandlers<FamilyAllowanceRate>(services, writable: true);

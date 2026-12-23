@@ -4,10 +4,9 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Academy.Missions;
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Common;
-using FatturaFacile.Domain.Entities;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Payroll.Commands;
@@ -18,12 +17,12 @@ namespace FatturaFacile.Application.Features.Payroll.Commands;
 /// <remarks>
 /// Initializes a new instance of the <see cref="CreateEmployeeCommandHandler"/> class.
 /// </remarks>
-/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="employeeStore">The payroll employees.</param>
 /// <param name="currentTenantService">The current tenant service.</param>
 /// <param name="mapper">The AutoMapper instance.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class CreateEmployeeCommandHandler(
-    IUnitOfWork unitOfWork,
+    IPayrollEmployeeStore employeeStore,
     ICurrentTenantService currentTenantService,
     IMapper mapper,
     IAcademyErpEventPublisher academy) : IRequestHandler<CreateEmployeeCommand, HrEmployeeDto>
@@ -42,8 +41,9 @@ public sealed class CreateEmployeeCommandHandler(
         CreateEmployeeCommand request,
         CancellationToken cancellationToken)
     {
-        HrEmployee employee = new()
+        PayrollEmployee employee = new()
         {
+            Id = Guid.Empty,
             TenantId = currentTenantService.TenantId,
             EmployeeNumber = request.EmployeeNumber,
             FirstName = request.FirstName,
@@ -62,16 +62,14 @@ public sealed class CreateEmployeeCommandHandler(
             FteRatio = request.FteRatio,
         };
 
-        await unitOfWork.Repository<HrEmployee>().AddAsync(employee, cancellationToken)
-           .ConfigureAwait(false);
-
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var id = await employeeStore.SaveAsync(employee, cancellationToken).ConfigureAwait(false);
 
         await academy.PublishAsync(
             AcademyErpEvents.EmployeeHired,
-            new Dictionary<string, object?>(StringComparer.Ordinal) { ["employee_id"] = employee.Id },
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["employee_id"] = id },
             cancellationToken).ConfigureAwait(false);
 
+        employee.Id = id;
         return mapper.Map<HrEmployeeDto>(employee);
     }
 }

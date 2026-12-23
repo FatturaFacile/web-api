@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.TimeTracking;
@@ -14,7 +15,7 @@ public sealed class WorkingTimeContext
     /// <summary>
     /// Gets or sets the employee.
     /// </summary>
-    public HrEmployee Employee { get; set; } = new();
+    public PayrollEmployee Employee { get; set; } = new();
 
     /// <summary>
     /// Gets or sets the first day.
@@ -39,7 +40,7 @@ public sealed class WorkingTimeContext
     /// <summary>
     /// Gets or sets the absences.
     /// </summary>
-    public IReadOnlyList<HrAbsence> Absences { get; set; } = [];
+    public IReadOnlyList<PayrollAbsenceRecord> Absences { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the public holidays.

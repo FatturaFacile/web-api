@@ -7,6 +7,7 @@ using System.Text;
 using FatturaFacile.Application.Common.Export;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Models;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using MediatR;
 
@@ -16,7 +17,8 @@ namespace FatturaFacile.Application.Features.Payroll.Italian;
 /// Handles <see cref="GetUniEmensDataQuery"/>.
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class GetUniEmensDataQueryHandler(IUnitOfWork unitOfWork) : IRequestHandler<GetUniEmensDataQuery, GeneratedFile>
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class GetUniEmensDataQueryHandler(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IRequestHandler<GetUniEmensDataQuery, GeneratedFile>
 {
     private static readonly UTF8Encoding Utf8WithBom = new(encoderShouldEmitUTF8Identifier: true);
 
@@ -32,7 +34,7 @@ public sealed class GetUniEmensDataQueryHandler(IUnitOfWork unitOfWork) : IReque
 
     private async Task<GeneratedFile> HandleInternalAsync(int year, int month, CancellationToken cancellationToken)
     {
-        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, year, month, cancellationToken).ConfigureAwait(false);
+        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, employeeStore, year, month, cancellationToken).ConfigureAwait(false);
         CsvBuilder csv = new();
         csv.Row("Matricola azienda", "Periodo", "Codice fiscale", "Cognome", "Nome", "Qualifica", "CCNL", "Livello", "Imponibile", "Contributo dipendente", "Contributo azienda", "Giorni retribuiti", "Settimane utili", "Data assunzione", "Data cessazione");
 

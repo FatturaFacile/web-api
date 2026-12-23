@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Constants;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.TimeTracking;
@@ -214,7 +215,7 @@ public static class SwissWorkingTimeEngine
         return result;
     }
 
-    private static void ApplyTarget(WorkingDayResult result, HrEmployee employee, WorkingTimeContext context)
+    private static void ApplyTarget(WorkingDayResult result, PayrollEmployee employee, WorkingTimeContext context)
     {
         var workDays = Math.Clamp(employee.WorkDaysPerWeek, 1, 7);
         var dayIndex = ((int)result.Date.DayOfWeek + 6) % 7;
@@ -276,7 +277,7 @@ public static class SwissWorkingTimeEngine
         }
     }
 
-    private static void AddPeriodIssues(WorkingTimeReport report, string mode, HrEmployee employee)
+    private static void AddPeriodIssues(WorkingTimeReport report, string mode, PayrollEmployee employee)
     {
         if (report.StatutoryOvertimeYearMinutes > report.StatutoryOvertimeCapMinutes)
         {

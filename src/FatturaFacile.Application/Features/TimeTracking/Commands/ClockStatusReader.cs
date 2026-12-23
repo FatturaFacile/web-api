@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
 
@@ -37,7 +38,7 @@ public static class ClockStatusReader
     /// <param name="now">The current time.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The status.</returns>
-    public static Task<ClockStatusDto> ReadAsync(IUnitOfWork unitOfWork, HrEmployee employee, DateTime now, CancellationToken cancellationToken)
+    public static Task<ClockStatusDto> ReadAsync(IUnitOfWork unitOfWork, PayrollEmployee employee, DateTime now, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(unitOfWork);
         ArgumentNullException.ThrowIfNull(employee);
@@ -48,7 +49,7 @@ public static class ClockStatusReader
     private static int Today(DateTime start, DateTime end, DateTime now) =>
         SwissWorkingTimeRules.OverlapMinutes(start, end, now.Date, now.Date.AddDays(1));
 
-    private static async Task<ClockStatusDto> ReadInternalAsync(IUnitOfWork unitOfWork, HrEmployee employee, DateTime now, CancellationToken cancellationToken)
+    private static async Task<ClockStatusDto> ReadInternalAsync(IUnitOfWork unitOfWork, PayrollEmployee employee, DateTime now, CancellationToken cancellationToken)
     {
         var since = now.Date.AddDays(-1);
         var employeeId = employee.Id;

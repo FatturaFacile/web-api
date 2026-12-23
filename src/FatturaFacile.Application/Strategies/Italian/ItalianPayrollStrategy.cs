@@ -4,7 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 using P = FatturaFacile.Application.Strategies.Italian.ItalianPayrollParameters;
 
 namespace FatturaFacile.Application.Strategies.Italian;
@@ -24,13 +24,13 @@ public sealed class ItalianPayrollStrategy : ICountryPayrollStrategy
     public string CountryCode => "IT";
 
     /// <inheritdoc/>
-    public PayrollCalculationResultDto CalculatePayroll(HrEmployee employee, DateTime targetMonth)
+    public PayrollCalculationResultDto CalculatePayroll(PayrollEmployee employee, DateTime targetMonth)
     {
         ArgumentNullException.ThrowIfNull(employee);
 
         var fte = employee.FteRatio > 0 ? employee.FteRatio : 1.0m;
         var installments = employee.SalaryInstallmentsPerYear > 0 ? employee.SalaryInstallmentsPerYear : 12;
-        var annualGross = employee.BaseAnnualSalary * fte;
+        var annualGross = (employee.BaseAnnualSalary * fte) + SalaryComponentInputs.AnnualAmount(employee, targetMonth);
         var monthlyGross = Round(annualGross / installments);
 
         // INPS: 9.19% plus 1% on the annual part above the first pensionable bracket.

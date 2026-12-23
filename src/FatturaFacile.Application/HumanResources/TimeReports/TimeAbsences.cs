@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Constants;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.Repositories;
@@ -22,7 +23,7 @@ public sealed class TimeAbsences(IRepository<LeaveRequest> leave, IRepository<Le
     /// <param name="to">The last day.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The absences.</returns>
-    public Task<IReadOnlyList<HrAbsence>> AbsencesAsync(IReadOnlyList<Guid> employeeIds, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<PayrollAbsenceRecord>> AbsencesAsync(IReadOnlyList<Guid> employeeIds, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(employeeIds);
         return AbsencesCoreAsync(employeeIds, from, to, cancellationToken);
@@ -60,7 +61,7 @@ public sealed class TimeAbsences(IRepository<LeaveRequest> leave, IRepository<Le
         _ => AbsenceType.Other,
     };
 
-    private async Task<IReadOnlyList<HrAbsence>> AbsencesCoreAsync(IReadOnlyList<Guid> employeeIds, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<PayrollAbsenceRecord>> AbsencesCoreAsync(IReadOnlyList<Guid> employeeIds, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
         if (employeeIds.Count == 0)
         {
@@ -72,7 +73,7 @@ public sealed class TimeAbsences(IRepository<LeaveRequest> leave, IRepository<Le
         var types = (await leaveTypes.ListAsync(x => typeIds.Contains(x.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(x => x.Id);
         return
         [
-            .. approved.OrderBy(x => x.StartDate).Select(x => new HrAbsence
+            .. approved.OrderBy(x => x.StartDate).Select(x => new PayrollAbsenceRecord
             {
                 EmployeeId = x.EmployeeId,
                 AbsenceType = AbsenceTypeOf(types.GetValueOrDefault(x.LeaveTypeId)),

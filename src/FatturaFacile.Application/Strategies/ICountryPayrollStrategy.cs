@@ -3,7 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 
 namespace FatturaFacile.Application.Strategies;
 
@@ -23,5 +23,5 @@ public interface ICountryPayrollStrategy
     /// <param name="employee">The employee profile.</param>
     /// <param name="targetMonth">The payroll calendar month.</param>
     /// <returns>A detailed breakdown of gross, deductions, and net salary.</returns>
-    public PayrollCalculationResultDto CalculatePayroll(HrEmployee employee, DateTime targetMonth);
+    public PayrollCalculationResultDto CalculatePayroll(PayrollEmployee employee, DateTime targetMonth);
 }

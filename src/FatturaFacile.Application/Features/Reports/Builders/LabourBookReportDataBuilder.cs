@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Reporting;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
@@ -17,7 +18,8 @@ namespace FatturaFacile.Application.Features.Reports.Builders;
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="calculator">The working time evaluation (attendance section).</param>
-public sealed class LabourBookReportDataBuilder(IUnitOfWork unitOfWork, WorkingTimeCalculator calculator) : IReportDataBuilder
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class LabourBookReportDataBuilder(IUnitOfWork unitOfWork, WorkingTimeCalculator calculator, IPayrollEmployeeStore employeeStore) : IReportDataBuilder
 {
     /// <inheritdoc />
     public ReportDocumentType DocumentType => ReportDocumentType.LabourBook;
@@ -39,7 +41,7 @@ public sealed class LabourBookReportDataBuilder(IUnitOfWork unitOfWork, WorkingT
             return null;
         }
 
-        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, run.Year, run.Month, cancellationToken).ConfigureAwait(false);
+        var data = await ItalianPayrollPeriodData.LoadAsync(unitOfWork, employeeStore, run.Year, run.Month, cancellationToken).ConfigureAwait(false);
         var tenant = await unitOfWork.Repository<Tenant>().GetByIdAsync(run.TenantId, cancellationToken).ConfigureAwait(false);
         var first = new DateTime(run.Year, run.Month, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var last = first.AddMonths(1).AddDays(-1);

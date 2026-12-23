@@ -7,6 +7,7 @@ using System.Text;
 using FatturaFacile.Application.Common.Export;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Models;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 using MediatR;
 
@@ -16,7 +17,8 @@ namespace FatturaFacile.Application.Features.Payroll.Queries;
 /// Handles <see cref="GetSwissSalaryDeclarationQuery"/>.
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class GetSwissSalaryDeclarationQueryHandler(IUnitOfWork unitOfWork) : IRequestHandler<GetSwissSalaryDeclarationQuery, GeneratedFile>
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class GetSwissSalaryDeclarationQueryHandler(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IRequestHandler<GetSwissSalaryDeclarationQuery, GeneratedFile>
 {
     private static readonly UTF8Encoding Utf8WithBom = new(encoderShouldEmitUTF8Identifier: true);
 
@@ -42,7 +44,9 @@ public sealed class GetSwissSalaryDeclarationQueryHandler(IUnitOfWork unitOfWork
         }
 
         var employeeIds = payslips.Select(static p => p.EmployeeId).ToHashSet();
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(e => employeeIds.Contains(e.Id), cancellationToken).ConfigureAwait(false);
+        var employees = (await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(e => employeeIds.Contains(e.Id))
+            .ToList();
         CsvBuilder csv = new();
         csv.Row("N. AVS", "Cognome", "Nome", "Data di nascita", "Sesso", "Dal", "Al", "Salario lordo", "Salario AVS", "Salario AD", "Salario LAINF", "Salario IGM", "Salario assicurato LPP (media)", "Imposta alla fonte - salario determinante", "Cantone di lavoro");
 
