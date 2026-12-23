@@ -28,7 +28,7 @@ public static class PagoPaSettlementTestSupport
     /// <param name="cents">What was paid.</param>
     /// <param name="ccp">The payment context code.</param>
     /// <returns>The body of the request.</returns>
-    public static Dictionary<string, object?> ReceiptBody(string config, string iuv, long cents, string ccp = "CCP-1") => new()
+    public static IDictionary<string, object?> ReceiptBody(string config, string iuv, long cents, string ccp = "CCP-1") => new Dictionary<string, object?>(StringComparer.Ordinal)
     {
         ["config_id"] = config,
         ["format"] = "json",
@@ -67,12 +67,11 @@ public static class PagoPaSettlementTestSupport
     /// <param name="client">The client of the owner.</param>
     /// <param name="config">The configuration.</param>
     /// <param name="json">The flow.</param>
-    /// <returns>The flow.</returns>
-    public static async Task<JsonElement> ImportFlowAsync(this HttpClient client, string config, string json)
+    /// <returns>The imported flow.</returns>
+    public static Task<JsonElement> ImportFlowAsync(this HttpClient client, string config, string json)
     {
         ArgumentNullException.ThrowIfNull(client);
-        using var response = await client.PostJsonAsync(Flows + "/import", new { config_id = config, payload = json });
-        return await response.HubDataAsync(HttpStatusCode.Created);
+        return SendFlowAsync(client, config, json);
     }
 
     /// <summary>Stores a line of a bank statement.</summary>
@@ -104,7 +103,7 @@ public static class PagoPaSettlementTestSupport
     /// <summary>Reads a stored line of a bank statement.</summary>
     /// <param name="factory">The API factory.</param>
     /// <param name="id">The line.</param>
-    /// <returns>The line.</returns>
+    /// <returns>The stored line.</returns>
     public static Task<BankStatementLine> ReadBankLineAsync(this ApiFactory factory, Guid id)
     {
         ArgumentNullException.ThrowIfNull(factory);
@@ -119,5 +118,11 @@ public static class PagoPaSettlementTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(ctx => ctx.Set<PagoPaDebtPosition>().IgnoreQueryFilters().AsNoTracking().SingleAsync(p => p.Id == id));
+    }
+
+    private static async Task<JsonElement> SendFlowAsync(HttpClient client, string config, string json)
+    {
+        using var response = await client.PostJsonAsync(Flows + "/import", new { config_id = config, payload = json });
+        return await response.HubDataAsync(HttpStatusCode.Created);
     }
 }

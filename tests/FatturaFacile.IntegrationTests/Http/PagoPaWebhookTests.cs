@@ -128,7 +128,7 @@ public sealed class PagoPaWebhookTests(ApiFactory factory) : IClassFixture<ApiFa
         return await _anonymous.SendAsync(request);
     }
 
-    private async Task<(HttpClient Client, string Config, string Position, string Iuv, string Slug)> ConfigureAsync(string label)
+    private async Task<Setup> ConfigureAsync(string label)
     {
         var world = await factory.SeedInvoicingWorldAsync(label);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -136,6 +136,8 @@ public sealed class PagoPaWebhookTests(ApiFactory factory) : IClassFixture<ApiFa
         var config = await client.CreateConfigAsync(body => body["webhook_secret"] = Secret);
         var position = await client.CreatePositionAsync(config);
         var slug = (await factory.ReadConfigRowsAsync(world.Tenant)).Single().WebhookSlug;
-        return (client, config, position.Id(), position.GetProperty("iuv").GetString()!, slug);
+        return new(client, config, position.Id(), position.GetProperty("iuv").GetString()!, slug);
     }
+
+    private sealed record Setup(HttpClient Client, string Config, string Position, string Iuv, string Slug);
 }

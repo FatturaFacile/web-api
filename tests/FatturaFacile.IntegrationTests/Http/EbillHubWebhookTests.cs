@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -114,7 +115,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         using var notJson = await PostAsync(setup.Slug, "not json");
         using var scalar = await PostAsync(setup.Slug, "42");
         using var noEvents = await PostAsync(setup.Slug, """{"events":[]}""");
-        using var tooMany = await PostAsync(setup.Slug, JsonSerializer.Serialize(new { events = Enumerable.Range(0, 201).Select(i => new { event_id = "T-" + i, type = "delivered", transaction_id = setup.Transaction }) }));
+        using var tooMany = await PostAsync(setup.Slug, JsonSerializer.Serialize(new { events = Enumerable.Range(0, 201).Select(i => new { event_id = "T-" + i.ToString(CultureInfo.InvariantCulture), type = "delivered", transaction_id = setup.Transaction }) }));
         using var notAnEvent = await PostAsync(setup.Slug, """{"events":[1]}""");
         using var unknownType = await PostAsync(setup.Slug, Event("U-1", "exploded", setup.Transaction));
         using var noTransaction = await PostAsync(setup.Slug, """{"event_id":"U-2","type":"viewed"}""");
@@ -207,7 +208,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         return await _anonymous.SendAsync(request);
     }
 
-    private async Task<(HttpClient Client, Guid Tenant, string Biller, string Slug, string Transmission, string Transaction)> ConfigureAsync(string label)
+    private async Task<Setup> ConfigureAsync(string label)
     {
         var (world, owner, customer, _, _) = await factory.SeedEbillWorldAsync(label);
         _clients.Add(owner);
@@ -216,6 +217,8 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         var invoice = await factory.AddIssuedEbillInvoiceAsync(owner, customer);
         var transaction = "TX-" + Guid.NewGuid().ToString("N");
         var transmission = await factory.AddOpenTransmissionAsync(world.Tenant, invoice, Guid.Parse(biller), transaction);
-        return (owner, world.Tenant, biller, slug, transmission.ToString(), transaction);
+        return new(owner, world.Tenant, biller, slug, transmission.ToString(), transaction);
     }
+
+    private sealed record Setup(HttpClient Client, Guid Tenant, string Biller, string Slug, string Transmission, string Transaction);
 }
