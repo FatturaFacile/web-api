@@ -62,7 +62,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal("Bank", flow.GetProperty("psp_name").GetString());
         Assert.Equal(4, flow.GetProperty("total_payments_count").GetInt32());
         Assert.Equal(17400, flow.GetProperty("total_amount_cents").GetInt64());
-        Assert.Equal("imported", flow.GetProperty("reconciliation_status").GetString());
+        Assert.Equal("discrepancy", flow.GetProperty("reconciliation_status").GetString());
         Assert.Equal(0, flow.GetProperty("discrepancy_cents").GetInt64());
         Assert.Equal(JsonValueKind.Null, flow.GetProperty("matched_bank_transaction_id").ValueKind);
         var notes = flow.GetProperty("discrepancy_notes").EnumerateArray().Select(n => n.GetString()).ToArray();
@@ -71,7 +71,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         var items = flow.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("iuv").GetString()!, i => i);
         Assert.Equal("matched", items[exact.GetProperty("iuv").GetString()!].GetProperty("match_status").GetString());
         Assert.Equal(exact.Id(), items[exact.GetProperty("iuv").GetString()!].GetProperty("debt_position_id").GetString());
-        Assert.Equal("mismatch", items[wrong.GetProperty("iuv").GetString()!].GetProperty("match_status").GetString());
+        Assert.Equal("amount_mismatch", items[wrong.GetProperty("iuv").GetString()!].GetProperty("match_status").GetString());
         var planned = items[installment.GetProperty("iuv").GetString()!];
         Assert.Equal("matched", planned.GetProperty("match_status").GetString());
         Assert.Equal(installment.GetProperty("id").GetString(), planned.GetProperty("installment_id").GetString());
@@ -131,7 +131,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var receipt = await client.PostJsonAsync(Receipts, PagoPaSettlementTestSupport.ReceiptBody(config, iuv, 12200));
         _ = await receipt.HubDataAsync(HttpStatusCode.Created);
         var flow = await client.ImportFlowAsync(config, PagoPaSettlementTestSupport.FlowJson("F-2", 12200, (iuv, 12200)));
-        var credit = await factory.AddBankCreditAsync(world.Tenant, 122.00m);
+        var credit = await factory.AddBankCreditAsync(world.Tenant, 122.00m, reference: "Riversamento IUR-F-2");
         _ = await factory.AddBankCreditAsync(world.Tenant, 55m);
         _ = await factory.AddBankCreditAsync(world.Tenant, 122.00m, BankingDebit);
 
@@ -141,7 +141,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var receipts = await client.GetAtAsync(Receipts);
 
         var data = await reconciled.HubDataAsync();
-        Assert.Equal("reconciled", data.GetProperty("reconciliation_status").GetString());
+        Assert.Equal("reconciled_ledger", data.GetProperty("reconciliation_status").GetString());
         Assert.Equal(credit.ToString(), data.GetProperty("matched_bank_transaction_id").GetString());
         Assert.Equal(0, data.GetProperty("discrepancy_cents").GetInt64());
         Assert.Equal(0, data.GetProperty("discrepancy_notes").GetArrayLength());
@@ -179,7 +179,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(10000, listed.GetProperty("amount_cents").GetInt64());
     }
 
-    /// <summary>A flow whose lines are not all known is matched with the credit but not closed, and a flow without a credit stays imported with the reason.</summary>
+    /// <summary>A flow whose lines are not all known is matched with the credit but not closed, and a flow without a credit keeps its discrepancy.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task Reconcile_KeepsAFlowOpenWhileSomethingIsUnknown()
@@ -189,18 +189,18 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         var config = await client.CreateConfigAsync();
         var unknownLine = await client.ImportFlowAsync(config, PagoPaSettlementTestSupport.FlowJson("F-4", 300, ("NOBODYIUV02", 300)));
         var lonely = await client.ImportFlowAsync(config, PagoPaSettlementTestSupport.FlowJson("F-5", 700, ("NOBODYIUV03", 700)));
-        _ = await factory.AddBankCreditAsync(world.Tenant, 3m);
+        _ = await factory.AddBankCreditAsync(world.Tenant, 3m, reference: "IUR-F-4");
 
         using var matched = await client.PostJsonAsync($"{Flows}/{unknownLine.Id()}/reconcile", new { });
         using var noCredit = await client.PostJsonAsync($"{Flows}/{lonely.Id()}/reconcile", new { });
 
         var open = await matched.HubDataAsync();
-        Assert.Equal("matched", open.GetProperty("reconciliation_status").GetString());
+        Assert.Equal("matched_iur", open.GetProperty("reconciliation_status").GetString());
         Assert.Contains("matches no debt position", open.GetProperty("discrepancy_notes")[0].GetString(), StringComparison.Ordinal);
         var alone = await noCredit.HubDataAsync();
-        Assert.Equal("imported", alone.GetProperty("reconciliation_status").GetString());
+        Assert.Equal("discrepancy", alone.GetProperty("reconciliation_status").GetString());
         Assert.Equal(JsonValueKind.Null, alone.GetProperty("matched_bank_transaction_id").ValueKind);
-        Assert.Contains("No bank credit matches", alone.GetProperty("discrepancy_notes").EnumerateArray().Last().GetString(), StringComparison.Ordinal);
+        Assert.Contains("matches no debt position", alone.GetProperty("discrepancy_notes")[0].GetString(), StringComparison.Ordinal);
     }
 
     /// <summary>A credit that is not one of the company, is a debit, or already belongs to another flow is refused, and so is a flow that does not exist.</summary>
@@ -258,7 +258,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var typed = await client.PostJsonAsync(Reconciliation + "/manual", new { fdr_flow_id = "x" });
 
         var data = await manual.HubDataAsync();
-        Assert.Equal("reconciled", data.GetProperty("reconciliation_status").GetString());
+        Assert.Equal("reconciled_ledger", data.GetProperty("reconciliation_status").GetString());
         Assert.Equal(credit.ToString(), data.GetProperty("matched_bank_transaction_id").GetString());
         Assert.Equal(HttpStatusCode.NotFound, withoutFlow.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, withoutBody.StatusCode);
@@ -283,7 +283,7 @@ public sealed class PagoPaFlowsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var receipt = await client.PostJsonAsync(Receipts, PagoPaSettlementTestSupport.ReceiptBody(config, paid.GetProperty("iuv").GetString()!, 5000));
         _ = await receipt.HubDataAsync(HttpStatusCode.Created);
         var flow = await client.ImportFlowAsync(config, PagoPaSettlementTestSupport.FlowJson("F-9", 5000, (paid.GetProperty("iuv").GetString()!, 5000)));
-        var credit = await factory.AddBankCreditAsync(world.Tenant, 50m);
+        var credit = await factory.AddBankCreditAsync(world.Tenant, 50m, reference: "IUR-F-9");
         _ = await factory.AddBankCreditAsync(world.Tenant, 7m, BankingDebit);
 
         using var before = await client.GetAtAsync(Reconciliation + "/board");

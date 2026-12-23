@@ -62,15 +62,15 @@ public sealed class PagoPaFlowAssessorTests
     public void Assess_TheFiguresOfTheFlow_AreCheckedAgainstItsLines()
     {
         var without = PagoPaFlowAssessor.Assess(Flow(500, 3), [Line("I1", 100)], bankCents: null);
-        var with = PagoPaFlowAssessor.Assess(Flow(500, 1), [Line("I1", 100)], 500);
+        var with = PagoPaFlowAssessor.Assess(Flow(500, 1), [Line("I1", 100)], 100);
 
-        Assert.Equal(FdrStatuses.Imported, without.Status);
+        Assert.Equal(FdrStatuses.Discrepancy, without.Status);
         Assert.Equal(400, without.DiscrepancyCents);
         Assert.Equal(
             ["The flow states a total of 500 cents, its payments add up to 100 cents.", "The flow states 3 payments and carries 1."],
             without.Notes);
         Assert.Equal(FdrStatuses.Matched, with.Status);
-        Assert.Equal(0, with.DiscrepancyCents);
+        Assert.Equal(400, with.DiscrepancyCents);
         Assert.Single(with.Notes);
     }
 

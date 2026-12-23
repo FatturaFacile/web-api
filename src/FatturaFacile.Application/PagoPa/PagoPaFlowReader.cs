@@ -35,7 +35,7 @@ public sealed class PagoPaFlowReader(IRepository<PagoPaFdrFlowItem> items, IMapp
     private async Task<PagoPaFdrFlowDto> PresentCoreAsync(PagoPaFdrFlow flow, CancellationToken cancellationToken)
     {
         var flowId = flow.Id;
-        var lines = await items.ListAsync(i => i.FdrFlowId == flowId && !i.IsDeleted, cancellationToken).ConfigureAwait(false);
+        var lines = await items.ListAsync(i => i.FdrFlowId == flowId, cancellationToken).ConfigureAwait(false);
         return mapper.Map<PagoPaFdrFlowDto>(flow) with
         {
             Items = [.. lines.OrderBy(i => i.Iuv, StringComparer.Ordinal).ThenBy(i => i.Id).Select(mapper.Map<PagoPaFdrItemDto>)],

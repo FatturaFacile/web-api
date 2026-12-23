@@ -4,6 +4,7 @@
 
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.Responses;

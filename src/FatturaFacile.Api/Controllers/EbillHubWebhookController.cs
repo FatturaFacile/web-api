@@ -4,6 +4,7 @@
 
 using Asp.Versioning;
 using FatturaFacile.Api.Hosting;
+using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.SwissEbill.Webhooks;

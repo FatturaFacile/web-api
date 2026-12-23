@@ -94,7 +94,7 @@ public sealed partial class CancelPagoPaDebtPositionCommandHandler(
 
     private async Task CancelInstallmentsAsync(Guid positionId, CancellationToken cancellationToken)
     {
-        var plan = await installments.ListAsync(i => i.DebtPositionId == positionId && !i.IsDeleted, cancellationToken).ConfigureAwait(false);
+        var plan = await installments.ListAsync(i => i.DebtPositionId == positionId, cancellationToken).ConfigureAwait(false);
         foreach (var listed in plan.Where(i => string.Equals(i.Status, PagoPaInstallmentStatuses.Unpaid, StringComparison.Ordinal)))
         {
             var installment = await installments.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false);

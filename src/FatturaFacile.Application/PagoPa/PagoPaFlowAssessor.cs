@@ -42,34 +42,32 @@ public static class PagoPaFlowAssessor
         foreach (var line in lines.Where(l => !string.Equals(l.MatchStatus, FdrItemMatchStatuses.Matched, StringComparison.Ordinal)).OrderBy(l => l.Iuv, StringComparer.Ordinal))
         {
             problems++;
-            notes.Add(string.Equals(line.MatchStatus, FdrItemMatchStatuses.Mismatch, StringComparison.Ordinal)
-                ? Text($"The payment {line.Iuv} is not the amount owed.")
-                : Text($"The payment {line.Iuv} matches no debt position."));
+            notes.Add(Problem(line));
         }
 
-        var discrepancy = bankCents is { } bank ? bank - flow.TotalAmountCents : inner;
-        if (bankCents is not null && discrepancy != 0)
+        var bankDifference = bankCents is { } bank ? bank - paid : 0;
+        if (bankDifference != 0)
         {
-            notes.Add(Text($"The bank credit differs from the flow by {discrepancy} cents."));
+            notes.Add(Text($"The bank credit differs from the flow by {bankDifference} cents."));
         }
 
-        return new PagoPaFlowAssessment(Status(bankCents, discrepancy, inner, problems, notes.Count), discrepancy, notes);
+        var discrepancy = bankDifference != 0 ? bankDifference : inner;
+        return new PagoPaFlowAssessment(Status(bankCents, bankDifference, problems, notes.Count), discrepancy, notes);
     }
 
-    private static string Status(long? bankCents, long discrepancy, long inner, int problems, int noteCount)
+    private static string Problem(PagoPaFdrFlowItem line) => line.MatchStatus switch
     {
-        if (bankCents is null)
-        {
-            return FdrStatuses.Imported;
-        }
+        FdrItemMatchStatuses.Mismatch => Text($"The payment {line.Iuv} is not the amount owed."),
+        FdrItemMatchStatuses.Revoked => Text($"The payment {line.Iuv} was revoked."),
+        _ => Text($"The payment {line.Iuv} matches no debt position."),
+    };
 
-        if (discrepancy != 0)
-        {
-            return FdrStatuses.Discrepancy;
-        }
+    private static string Status(long? bankCents, long bankDifference, int problems, int noteCount) => bankCents switch
+    {
+        null => noteCount == 0 ? FdrStatuses.Imported : FdrStatuses.Discrepancy,
+        _ when bankDifference != 0 => FdrStatuses.Discrepancy,
+        _ => problems == 0 && noteCount == 0 ? FdrStatuses.Reconciled : FdrStatuses.Matched,
+    };
 
-        return inner == 0 && problems == 0 && noteCount == 0 ? FdrStatuses.Reconciled : FdrStatuses.Matched;
-    }
-
-    private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+    private static string Text(FormattableString message) => message.ToString(CultureInfo.InvariantCulture);
 }

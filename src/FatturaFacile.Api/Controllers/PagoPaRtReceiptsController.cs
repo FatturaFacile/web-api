@@ -5,7 +5,9 @@
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
+using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.PagoPa;
+using FatturaFacile.Api.PagoPaEbillHub;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.Responses;

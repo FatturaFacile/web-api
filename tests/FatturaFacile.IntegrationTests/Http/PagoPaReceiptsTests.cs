@@ -5,7 +5,9 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -78,7 +80,7 @@ public sealed class PagoPaReceiptsTests(ApiFactory factory) : IClassFixture<ApiF
         using var afterSecond = await client.GetAtAsync($"{Positions}/{plan.Id()}");
         using var halfShown = await client.GetAtAsync($"{Positions}/{partly.Id()}");
 
-        _ = await half.HubDataAsync(HttpStatusCode.Created);
+        Assert.Equal("discrepancy", (await half.HubDataAsync(HttpStatusCode.Created)).GetProperty("reconciliation_status").GetString());
         var receipt = await firstInstallment.HubDataAsync(HttpStatusCode.Created);
         Assert.Equal(plan.Id(), receipt.GetProperty("debt_position_id").GetString());
         _ = await secondInstallment.HubDataAsync(HttpStatusCode.Created);
@@ -90,6 +92,32 @@ public sealed class PagoPaReceiptsTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal("paid_rt", second.GetProperty("payment_status").GetString());
         Assert.Equal(10000, second.GetProperty("paid_amount_cents").GetInt64());
         Assert.Equal(["paid", "paid"], second.GetProperty("installments").EnumerateArray().Select(i => i.GetProperty("status").GetString()));
+    }
+
+    /// <summary>A collection of a position of an invoice is booked on the invoice, and a second payment of a settled position is kept for review.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Ingest_BooksTheCollectionOnTheInvoice()
+    {
+        var world = await factory.SeedInvoicingWorldAsync("PagoPaReceiptBooked");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var customer = await factory.AddContactAsync(world.Tenant, "Customer SRL");
+        var config = await client.CreateConfigAsync();
+        var invoice = await client.CreateInvoiceAsync(customer);
+        using var created = await client.PostJsonAsync(Positions, new { config_id = config, invoice_id = invoice.Id() });
+        var position = await created.HubDataAsync(HttpStatusCode.Created);
+        var iuv = position.GetProperty("iuv").GetString()!;
+
+        using var first = await client.PostJsonAsync(Receipts, PagoPaSettlementTestSupport.ReceiptBody(config, iuv, 12200));
+        using var second = await client.PostJsonAsync(Receipts, PagoPaSettlementTestSupport.ReceiptBody(config, iuv, 12200, "CCP-2"));
+        using var shown = await client.GetAtAsync($"{Positions}/{position.Id()}");
+
+        Assert.Equal("matched", (await first.HubDataAsync(HttpStatusCode.Created)).GetProperty("reconciliation_status").GetString());
+        Assert.Equal("discrepancy", (await second.HubDataAsync(HttpStatusCode.Created)).GetProperty("reconciliation_status").GetString());
+        Assert.Equal(12200, (await shown.HubDataAsync()).GetProperty("paid_amount_cents").GetInt64());
+        var booked = Assert.Single(await factory.InGlobalScopeAsync(ctx => ctx.Set<InvoicePayment>().IgnoreQueryFilters().AsNoTracking().Where(p => p.InvoiceId == Guid.Parse(invoice.Id())).ToListAsync()));
+        Assert.Equal(122m, booked.Amount);
+        Assert.Equal("pagopa", booked.PaymentMethod);
     }
 
     /// <summary>A receipt nobody owns is kept as unmatched, and a position of another configuration is not touched by it.</summary>

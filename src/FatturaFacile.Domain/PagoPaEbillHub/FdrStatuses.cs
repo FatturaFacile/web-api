@@ -10,14 +10,14 @@ public static class FdrStatuses
     /// <summary>Imported and not matched with a bank credit yet.</summary>
     public const string Imported = "imported";
 
-    /// <summary>Matched with a bank credit, and the amounts agree.</summary>
-    public const string Matched = "matched";
+    /// <summary>Matched with a bank credit of the right amount, but something in the flow is still to be reviewed.</summary>
+    public const string Matched = "matched_iur";
 
-    /// <summary>Matched with a bank credit, and the amounts differ.</summary>
+    /// <summary>The figures of the flow, its payments or the bank credit differ.</summary>
     public const string Discrepancy = "discrepancy";
 
     /// <summary>Closed.</summary>
-    public const string Reconciled = "reconciled";
+    public const string Reconciled = "reconciled_ledger";
 
     /// <summary>Gets every value.</summary>
     public static IReadOnlyList<string> All { get; } = [Imported, Matched, Discrepancy, Reconciled];

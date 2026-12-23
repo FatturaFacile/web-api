@@ -25,7 +25,7 @@ public sealed class ReconcilePagoPaFdrFlowCommandHandler(IRepository<PagoPaFdrFl
     private async Task<PagoPaFdrFlowDto> HandleCoreAsync(ReconcilePagoPaFdrFlowCommand request, CancellationToken cancellationToken)
     {
         var id = request.FlowId ?? throw PagoPaErrors.FdrFlowNotFound();
-        if (request.NamedInBody && !await flows.AnyAsync(f => f.Id == id && !f.IsDeleted, cancellationToken).ConfigureAwait(false))
+        if (request.NamedInBody && !await flows.AnyAsync(f => f.Id == id, cancellationToken).ConfigureAwait(false))
         {
             throw PagoPaErrors.InvalidFlow();
         }

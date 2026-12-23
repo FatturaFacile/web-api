@@ -14,8 +14,11 @@ public static class FdrItemMatchStatuses
     public const string Matched = "matched";
 
     /// <summary>A debt position or installment carries it, and the amount differs.</summary>
-    public const string Mismatch = "mismatch";
+    public const string Mismatch = "amount_mismatch";
+
+    /// <summary>The payment was revoked by the payment service provider.</summary>
+    public const string Revoked = "revoked";
 
     /// <summary>Gets every value.</summary>
-    public static IReadOnlyList<string> All { get; } = [Unmatched, Matched, Mismatch];
+    public static IReadOnlyList<string> All { get; } = [Unmatched, Matched, Mismatch, Revoked];
 }

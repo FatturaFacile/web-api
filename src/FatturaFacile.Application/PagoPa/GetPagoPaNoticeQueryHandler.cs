@@ -43,7 +43,7 @@ public sealed class GetPagoPaNoticeQueryHandler(
 
         var config = await configs.RequireAsync(position.ConfigId, cancellationToken).ConfigureAwait(false);
         var positionId = position.Id;
-        var plan = (await installments.ListAsync(i => i.DebtPositionId == positionId && !i.IsDeleted, cancellationToken).ConfigureAwait(false))
+        var plan = (await installments.ListAsync(i => i.DebtPositionId == positionId, cancellationToken).ConfigureAwait(false))
             .OrderBy(i => i.InstallmentNumber)
             .ToList();
         var name = "pagopa-notice-" + position.NoticeNumber + ".pdf";

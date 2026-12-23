@@ -81,8 +81,9 @@ public static class PagoPaSettlementTestSupport
     /// <param name="amount">The amount of the movement.</param>
     /// <param name="direction">"credit" or "debit".</param>
     /// <param name="bookingDate">The booking date.</param>
+    /// <param name="reference">The reference of the movement, which carries the IUR of a flow.</param>
     /// <returns>The identifier of the line.</returns>
-    public static Task<Guid> AddBankCreditAsync(this ApiFactory factory, Guid tenant, decimal amount, string direction = BankingVocabulary.Credit, DateOnly? bookingDate = null)
+    public static Task<Guid> AddBankCreditAsync(this ApiFactory factory, Guid tenant, decimal amount, string direction = BankingVocabulary.Credit, DateOnly? bookingDate = null, string? reference = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
@@ -93,6 +94,7 @@ public static class PagoPaSettlementTestSupport
             _ = ctx.Set<BankStatement>().Add(statement);
             var line = new BankStatementLine(statement.Id, 1, date, direction, amount, "EUR", "dedupe-" + Guid.NewGuid().ToString("N"));
             line.AssignTenant(tenant);
+            line.SetDetails(reference, qrReference: null, description: null, counterpartName: null, counterpartIban: null, entryReference: null, feeAmount: 0m);
             _ = ctx.Set<BankStatementLine>().Add(line);
             _ = await ctx.SaveChangesAsync();
             return line.Id;

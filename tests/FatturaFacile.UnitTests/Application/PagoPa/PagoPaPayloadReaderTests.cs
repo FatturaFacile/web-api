@@ -69,8 +69,8 @@ public sealed class PagoPaPayloadReaderTests
         var empty = Assert.Throws<RequestValidationException>(() => PagoPaPayloadReader.Receipt("<RT/>", format: null));
 
         Assert.NotEmpty(missing.Errors["payload"]);
-        Assert.Equal(["The payload is not valid JSON."], broken.Errors["payload"]);
-        Assert.Equal(["The payload is not a JSON object."], array.Errors["payload"]);
+        Assert.Equal(["The document is not valid JSON."], broken.Errors["payload"]);
+        Assert.Equal(["The document is not a JSON object."], array.Errors["payload"]);
         Assert.NotEmpty(malformed.Errors["payload"]);
         Assert.NotEmpty(empty.Errors["payload"]);
         Assert.Throws<ArgumentNullException>(() => PagoPaPayloadReader.Receipt(null!, format: null));

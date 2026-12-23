@@ -94,12 +94,9 @@ public sealed class ProcessEbillHubWebhookCommandHandler(
         }
 
         IReadOnlyList<JsonNode?> nodes = envelope["events"] is JsonArray list ? [.. list] : [envelope];
-        if (nodes.Count is 0 or > MaxEvents)
-        {
-            throw Unreadable("The webhook body must carry between 1 and 200 events.");
-        }
-
-        return [.. nodes.Select(node => Read(node as JsonObject ?? throw Unreadable("The webhook body is not an event."), now))];
+        return nodes.Count is 0 or > MaxEvents
+            ? throw Unreadable("The webhook body must carry between 1 and 200 events.")
+            : [.. nodes.Select(node => Read(node as JsonObject ?? throw Unreadable("The webhook body is not an event."), now))];
     }
 
     private static HubEvent Read(JsonObject raw, DateTime now)

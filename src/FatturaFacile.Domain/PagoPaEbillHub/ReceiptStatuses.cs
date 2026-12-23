@@ -19,6 +19,9 @@ public static class ReceiptStatuses
     /// <summary>Applied, and the flow of the settlement that carries it is closed.</summary>
     public const string Reconciled = "reconciled";
 
+    /// <summary>The amount is not the one owed, or the debt position takes no more money: to be reviewed.</summary>
+    public const string Discrepancy = "discrepancy";
+
     /// <summary>Gets every value.</summary>
-    public static IReadOnlyList<string> All { get; } = [Pending, Matched, Unmatched, Reconciled];
+    public static IReadOnlyList<string> All { get; } = [Pending, Matched, Unmatched, Discrepancy, Reconciled];
 }

@@ -77,7 +77,7 @@ public static class PagoPaNoticeLayout
         var euros = (amountCents / CentsPerEuro).ToString("0.00", CultureInfo.InvariantCulture);
         return
         [
-            string.Create(CultureInfo.InvariantCulture, $"{label}: EUR {euros} entro il {dueDate.ToString(DateFormat, CultureInfo.InvariantCulture)}"),
+            $"{label}: EUR {euros} entro il {dueDate.ToString(DateFormat, CultureInfo.InvariantCulture)}",
             "Codice avviso: " + Grouped(noticeNumber),
             "IUV: " + iuv,
             string.Empty,

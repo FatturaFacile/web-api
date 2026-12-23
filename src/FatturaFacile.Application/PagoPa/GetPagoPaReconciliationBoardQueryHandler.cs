@@ -49,20 +49,20 @@ public sealed class GetPagoPaReconciliationBoardQueryHandler(
 
     private async Task<PagoPaBoardDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
+        string[] published = [GpdSyncStatuses.Published, GpdSyncStatuses.Updated];
+        string[] unpaid = [PagoPaPaymentStatuses.Unpaid, PagoPaPaymentStatuses.PartiallyPaid];
         var open = (await positions.ListAsync(
-                p => !p.IsDeleted
-                    && (p.GpdSyncStatus == GpdSyncStatuses.Published || p.GpdSyncStatus == GpdSyncStatuses.Updated)
-                    && (p.PaymentStatus == PagoPaPaymentStatuses.Unpaid || p.PaymentStatus == PagoPaPaymentStatuses.PartiallyPaid),
+                p => published.Contains(p.GpdSyncStatus) && unpaid.Contains(p.PaymentStatus),
                 cancellationToken).ConfigureAwait(false))
             .OrderBy(p => p.DueDate).ThenBy(p => p.Id).Take(Limit).ToList();
         var presented = await reader.PresentAsync(open, withDetails: false, cancellationToken).ConfigureAwait(false);
-        var pending = (await receipts.ListAsync(r => !r.IsDeleted && r.ReconciliationStatus != ReceiptStatuses.Reconciled, cancellationToken).ConfigureAwait(false))
+        var pending = (await receipts.ListAsync(r => r.ReconciliationStatus != ReceiptStatuses.Reconciled, cancellationToken).ConfigureAwait(false))
             .OrderByDescending(r => r.PaymentTimestamp).ThenBy(r => r.Id).Take(Limit);
-        var unsettled = (await flows.ListAsync(f => !f.IsDeleted && f.ReconciliationStatus != FdrStatuses.Reconciled, cancellationToken).ConfigureAwait(false))
+        var unsettled = (await flows.ListAsync(f => f.ReconciliationStatus != FdrStatuses.Reconciled, cancellationToken).ConfigureAwait(false))
             .OrderByDescending(f => f.FlowDate).ThenBy(f => f.Id).Take(Limit).ToList();
-        var credits = (await bankLines.ListAsync(l => !l.IsDeleted && !l.Reconciled && l.Direction == BankingVocabulary.Credit, cancellationToken).ConfigureAwait(false))
+        var credits = (await bankLines.ListAsync(l => !l.Reconciled && l.Direction == BankingVocabulary.Credit, cancellationToken).ConfigureAwait(false))
             .OrderByDescending(l => l.BookingDate).ThenBy(l => l.Id).Take(Limit).ToList();
-        var taken = (await flows.ListAsync(f => !f.IsDeleted && f.MatchedBankTransactionId != null, cancellationToken).ConfigureAwait(false))
+        var taken = (await flows.ListAsync(f => f.MatchedBankTransactionId != null, cancellationToken).ConfigureAwait(false))
             .GroupBy(f => f.MatchedBankTransactionId!.Value)
             .ToDictionary(g => g.Key, g => g.OrderBy(f => f.Id).First().Id);
         var openFlows = new List<PagoPaFdrFlowDto>(unsettled.Count);

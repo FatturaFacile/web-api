@@ -100,7 +100,7 @@ public static class PagoPaPayloadReader
     public static string Guess(string payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
-        return payload.TrimStart().StartsWith('<') ? Xml : Json;
+        return payload.TrimStart() is ['<', ..] ? Xml : Json;
     }
 
     private static PagoPaFlowLine Line(XElement entry, string flowIur)
@@ -115,17 +115,12 @@ public static class PagoPaPayloadReader
             Day(Read("settlement_date", "dataEsitoSingoloPagamento")));
     }
 
-    private static long? Cents(XElement? amount)
+    private static long? Cents(XElement? amount) => amount switch
     {
-        if (amount is null)
-        {
-            return null;
-        }
-
-        return string.Equals(amount.Name.LocalName, AmountCents, StringComparison.Ordinal)
-            ? long.Parse(amount.Value, CultureInfo.InvariantCulture)
-            : (long)Math.Round(decimal.Parse(amount.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture) * CentsPerEuro, 0, MidpointRounding.AwayFromZero);
-    }
+        null => null,
+        _ when string.Equals(amount.Name.LocalName, AmountCents, StringComparison.Ordinal) => long.Parse(amount.Value, CultureInfo.InvariantCulture),
+        _ => (long)Math.Round(decimal.Parse(amount.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture) * CentsPerEuro, 0, MidpointRounding.AwayFromZero),
+    };
 
     private static DateOnly? Day(string? text) =>
         text is { Length: >= DateLength } && DateOnly.TryParseExact(text[..DateLength], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
@@ -151,7 +146,7 @@ public static class PagoPaPayloadReader
             using var document = JsonDocument.Parse(payload);
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
-                throw PagoPaErrors.InvalidPayload(["The payload is not a JSON object."]);
+                throw PagoPaErrors.InvalidPayload(["The document is not a JSON object."]);
             }
 
             var root = new XElement("root");
@@ -160,18 +155,22 @@ public static class PagoPaPayloadReader
         }
         catch (JsonException)
         {
-            throw PagoPaErrors.InvalidPayload(["The payload is not valid JSON."]);
+            throw PagoPaErrors.InvalidPayload(["The document is not valid JSON."]);
         }
     }
 
     private static void Fill(XElement parent, JsonElement value)
     {
-        foreach (var property in value.EnumerateObject())
+        using var properties = value.EnumerateObject();
+        foreach (var property in properties)
         {
-            var name = property.Name is "payments" or "items" ? PaymentElement : XmlConvert.EncodeLocalName(property.Name);
+            var name = string.Equals(property.Name, "payments", StringComparison.Ordinal) || string.Equals(property.Name, "items", StringComparison.Ordinal)
+                ? PaymentElement
+                : XmlConvert.EncodeLocalName(property.Name);
             if (property.Value.ValueKind == JsonValueKind.Array)
             {
-                foreach (var item in property.Value.EnumerateArray())
+                using var entries = property.Value.EnumerateArray();
+                foreach (var item in entries)
                 {
                     parent.Add(Node(name, item));
                 }

@@ -111,7 +111,7 @@ public static class PagoPaPayload
     /// <param name="create">Builds the command from the configuration, the format and the payload.</param>
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The command.</returns>
+    /// <returns>The checked command.</returns>
     public static Task<TCommand> IngestAsync<TCommand>(HttpRequest request, Func<Guid?, string?, string?, TCommand> create, IValidator<TCommand> validator, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -124,6 +124,7 @@ public static class PagoPaPayload
     /// <param name="body">The request body, if there is one.</param>
     /// <param name="namedInBody">Whether the flow is named by "fdr_flow_id" of the body.</param>
     /// <returns>The command.</returns>
+    /// <exception cref="RequestValidationException">An identifier of the body is not one.</exception>
     public static ReconcilePagoPaFdrFlowCommand Reconcile(Guid? flowId, JsonElement? body, bool namedInBody)
     {
         var reader = new JsonFieldReader();
@@ -178,12 +179,12 @@ public static class PagoPaPayload
 
         if (file.Length > FileMaxBytes)
         {
-            throw RequestValidationException.ForField("file", "The file field must not be greater than 5120 kilobytes.");
+            throw RequestValidationException.ForField(nameof(file), "The file field must not be greater than 5120 kilobytes.");
         }
 
         if (!AllowedExtensions.Contains(Path.GetExtension(file.FileName), StringComparer.OrdinalIgnoreCase))
         {
-            throw RequestValidationException.ForField("file", "The file field must be a file of type: xml, json, txt.");
+            throw RequestValidationException.ForField(nameof(file), "The file field must be a file of type: xml, json, txt.");
         }
 
         var reader = new StreamReader(file.OpenReadStream());

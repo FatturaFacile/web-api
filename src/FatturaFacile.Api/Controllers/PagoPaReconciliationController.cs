@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.PagoPa;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.PagoPa;
@@ -12,6 +13,7 @@ using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
