@@ -12,12 +12,6 @@ internal static class PrintTestJpeg
 {
     private const int AllAc = 63;
 
-    private static readonly int[] ZigZag =
-    [
-        0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30,
-        37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63,
-    ];
-
     /// <summary>Builds a file.</summary>
     /// <param name="size">The width and height in pixels.</param>
     /// <param name="sampling">The sampling factor of every component (both directions).</param>
@@ -131,8 +125,8 @@ internal static class PrintTestJpeg
                     {
                         for (var h = 0; h < factor; h++)
                         {
-                            var column = ((mcu % columns) * factor) + h;
-                            var row = ((mcu / columns) * factor) + v;
+                            var column = h + (factor * (mcu % columns));
+                            var row = v + (factor * (mcu / columns));
                             int At(int index) => coefficient(component, column, row, index);
                             if (sequential)
                             {
@@ -280,14 +274,14 @@ internal static class PrintTestJpeg
             Bits(_corrections);
         }
 
-        private void Bits(List<int> bits)
+        private void Bits(List<int> pending)
         {
-            foreach (var bit in bits)
+            foreach (var bit in pending)
             {
                 Put(bit, 1);
             }
 
-            bits.Clear();
+            pending.Clear();
         }
 
         private void Put(int value, int length)

@@ -4,7 +4,6 @@
 
 using System.Text;
 using FatturaFacile.Application.PrintDesigner;
-using Xunit;
 
 namespace FatturaFacile.UnitTests.PrintDesigner;
 

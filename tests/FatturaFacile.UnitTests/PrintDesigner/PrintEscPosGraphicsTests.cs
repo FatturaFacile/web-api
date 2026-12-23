@@ -3,13 +3,13 @@
 // </copyright>
 
 using System.Text;
+using System.Text.Json;
+using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Inventory.Barcodes;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.Strategies.Swiss;
 using FatturaFacile.Domain.PrintDesigner;
 using FatturaFacile.Infrastructure.SwissFiscal;
-using Moq;
-using Xunit;
 
 namespace FatturaFacile.UnitTests.PrintDesigner;
 
@@ -21,7 +21,7 @@ public sealed class PrintEscPosGraphicsTests
     [Fact]
     public void Picture_IsPrintedAsARasterImageAtItsSize_WhereItStandsOnTheSheet()
     {
-        var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>";
+        const string svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>";
         var model = Model([new PrintPrimitive(PrintPrimitiveKind.Image, 105, 0, 2, 2, "Brand.Logo")]) with
         {
             Images = new Dictionary<string, PrintImage>(StringComparer.Ordinal) { ["Brand.Logo"] = new("logo.svg", Encoding.UTF8.GetBytes(svg)) },
@@ -78,7 +78,7 @@ public sealed class PrintEscPosGraphicsTests
             complete ? "QRR" : "NON",
             complete ? "210000000003139471430009017" : string.Empty,
             complete ? "Order 15" : null);
-        var element = new PrintLayoutElement(JsonDocument.Parse("{\"type\":\"swiss_qr_bill\",\"width\":210,\"height\":105}").RootElement, 0, 192, null);
+        var element = new PrintLayoutElement(JsonElement.Parse("{\"type\":\"swiss_qr_bill\",\"width\":210,\"height\":105}"), 0, 192, null);
         var bill = new PrintQrBillData(request, "SPC");
         var model = Model([.. PrintQrBillPainter.Paint(element, bill)]) with { QrBill = bill };
 

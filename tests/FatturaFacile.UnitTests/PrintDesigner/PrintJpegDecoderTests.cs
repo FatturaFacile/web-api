@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.PrintDesigner;
-using Xunit;
 
 namespace FatturaFacile.UnitTests.PrintDesigner;
 
@@ -32,10 +31,11 @@ public sealed class PrintJpegDecoderTests
     [Fact]
     public void Progressive_LongRunsOfEmptyBandsAreRead()
     {
-        static int Sparse(int component, int column, int row, int index) => (index, column) switch
+        // Only a few coefficients are set, so whole runs of blocks have an empty band.
+        static int Sparse(int component, int column, int row, int index) => (index, column + (100 * (component + row))) switch
         {
             (0, _) => 80,
-            (40, 7) => -3,
+            (40, 707) => -3,
             (1, 0) => 5,
             _ => 0,
         };
@@ -65,19 +65,18 @@ public sealed class PrintJpegDecoderTests
     }
 
     [Theory]
-    [InlineData(null, 0, 255, 255, 0, 255, 0, 0)]
-    [InlineData(0, 0, 255, 255, 255, 0, 255, 255)]
-    [InlineData(2, 0, 128, 128, 255, 255, 255, 255)]
-    public void Cmyk_AndYcck_AreConvertedToRgb(int? transform, int c, int m, int y, int k, int red, int green, int blue)
+    [InlineData(null, new[] { 0, 255, 255, 0 }, new byte[] { 255, 0, 0 })]
+    [InlineData(0, new[] { 0, 255, 255, 255 }, new byte[] { 0, 255, 255 })]
+    [InlineData(2, new[] { 0, 128, 128, 255 }, new byte[] { 255, 255, 255 })]
+    public void Cmyk_AndYcck_AreConvertedToRgb(int? transform, int[] inks, byte[] rgb)
     {
-        int[] inks = [c, m, y, k];
         var file = PrintTestJpeg.Build((8, 8), [1, 1, 1, 1], (component, _, _, index) => index == 0 ? 8 * (inks[component] - 128) : 0, adobeTransform: (byte?)transform);
 
         var image = PrintImageDecoder.Decode(file);
 
         Assert.NotNull(image);
         Assert.Equal((false, 3), (image.IsJpeg, image.Components));
-        Assert.Equal([(byte)red, (byte)green, (byte)blue], image.Data.Span[..3].ToArray());
+        Assert.Equal(rgb, image.Data.Span[..3].ToArray());
     }
 
     [Fact]
@@ -95,6 +94,7 @@ public sealed class PrintJpegDecoderTests
     {
         var seed = ((((component * 31) + column) * 31) + row) * 31;
         var value = ((seed + (index * 17)) % 23) - 11;
-        return index == 0 ? value * 20 : (index * 7) % 5 == 0 ? value / (1 + (index / 16)) : 0;
+        var detail = index % 5 == 0 ? value / (1 + (index / 16)) : 0;
+        return index == 0 ? value * 20 : detail;
     }
 }
