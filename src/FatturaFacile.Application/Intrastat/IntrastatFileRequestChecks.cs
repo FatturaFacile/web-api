@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Domain.Intrastat;
 using FluentValidation;
 
@@ -28,7 +27,7 @@ public static class IntrastatFileRequestChecks
         var customs = string.Equals(request.Channel.Value, IntrastatFileChannels.Customs, StringComparison.Ordinal);
         if (customs && (!request.UserCode.HasValue || request.UserCode.Value is null))
         {
-            context.AddFailure("user_code", string.Create(CultureInfo.InvariantCulture, $"The user code field is required when {channelField.Replace('_', ' ')} is customs."));
+            context.AddFailure("user_code", $"The user code field is required when {channelField.Replace('_', ' ')} is customs.");
         }
         else
         {
@@ -48,7 +47,7 @@ public static class IntrastatFileRequestChecks
         IntrastatChecks.Pattern(context, "sender_code", request.SenderCode, IntrastatPatterns.Alphanumeric);
         if (customs && (!request.SiteProgressive.HasValue || request.SiteProgressive.Value is null))
         {
-            context.AddFailure("site_progressive", string.Create(CultureInfo.InvariantCulture, $"The site progressive field is required when {channelField.Replace('_', ' ')} is customs."));
+            context.AddFailure("site_progressive", $"The site progressive field is required when {channelField.Replace('_', ' ')} is customs.");
         }
         else
         {

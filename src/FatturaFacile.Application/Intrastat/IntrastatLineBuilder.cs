@@ -23,13 +23,17 @@ public static class IntrastatLineBuilder
     /// <param name="unclassifiedAs">What a row without a CN8 code is declared as; the row is skipped when <see langword="null"/>.</param>
     /// <param name="defaults">The values to use when the documents do not tell.</param>
     /// <param name="profiles">The INTRASTAT profiles of the products by product, which tell the kind, CN8 code, net mass and origin of a row that sells one.</param>
+    /// <param name="statistical">Whether the goods of section 1 carry the statistical columns.</param>
+    /// <param name="extended">Whether the annual flows are above 20 million euro, so that column B of the nature is filled.</param>
     /// <returns>The lines, the skipped rows and the warnings.</returns>
     public static IntrastatLineBuild Build(
         IReadOnlyList<IntrastatSourceLine> rows,
         string periodicity,
         string? unclassifiedAs,
         IntrastatLineDefaults defaults,
-        IReadOnlyDictionary<Guid, IntrastatProductProfile>? profiles = null)
+        IReadOnlyDictionary<Guid, IntrastatProductProfile>? profiles = null,
+        bool statistical = true,
+        bool extended = true)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(defaults);
@@ -53,6 +57,7 @@ public static class IntrastatLineBuilder
             }
 
             var line = Create(row, kind, periodicity, defaults, profile);
+            Restrict(line, statistical, extended);
             var key = KeyOf(line);
             if (lines.TryGetValue(key, out var existing))
             {
@@ -75,7 +80,32 @@ public static class IntrastatLineBuilder
         }
 
         var numbered = Number([.. lines.Values]);
-        return new IntrastatLineBuild(numbered, skipped, WarningsOf(numbered));
+        return new IntrastatLineBuild(numbered, skipped, WarningsOf(numbered, statistical));
+    }
+
+    private static void Restrict(IntrastatDeclarationLine line, bool statistical, bool extended)
+    {
+        if (line.Section is not (IntrastatSections.Goods or IntrastatSections.GoodsCorrections))
+        {
+            return;
+        }
+
+        var fiscalOnly = line.Section == IntrastatSections.GoodsCorrections || !statistical;
+        if (fiscalOnly || !extended)
+        {
+            line.TransactionNatureB = null;
+        }
+
+        if (fiscalOnly)
+        {
+            line.NetMassKg = null;
+            line.SupplementaryUnits = null;
+            line.DeliveryTerms = null;
+            line.TransportMode = null;
+            line.ProvinceCode = null;
+            line.OriginCountryCode = null;
+            line.GoodsCountryCode = null;
+        }
     }
 
     private static IntrastatProductProfile? ProfileOf(IntrastatSourceLine row, IReadOnlyDictionary<Guid, IntrastatProductProfile>? profiles) =>
@@ -110,11 +140,11 @@ public static class IntrastatLineBuilder
         return [.. lines.OrderBy(l => l.Section).ThenBy(l => l.LineNumber)];
     }
 
-    private static List<string> WarningsOf(List<IntrastatDeclarationLine> lines)
+    private static List<string> WarningsOf(List<IntrastatDeclarationLine> lines, bool statistical)
     {
         var warnings = new List<string>();
         var goods = lines.Where(l => l.Section is IntrastatSections.Goods or IntrastatSections.GoodsCorrections).ToList();
-        if (goods.Exists(l => l.NetMassKg is null))
+        if (statistical && goods.Exists(l => l.Section == IntrastatSections.Goods && l.NetMassKg is null))
         {
             warnings.Add("net_mass_missing");
         }
@@ -146,11 +176,8 @@ public static class IntrastatLineBuilder
         line.CorrectedMonth,
         line.CorrectedQuarter);
 
-    private static string? Delivery(IntrastatSourceLine row, IntrastatLineDefaults defaults)
-    {
-        var term = defaults.DeliveryTerms ?? row.DeliveryTerm;
-        return term is not null && IntrastatCodes.DeliveryTermGroups.ContainsKey(term) ? term : null;
-    }
+    private static string? Delivery(IntrastatSourceLine row, IntrastatLineDefaults defaults) =>
+        IntrastatCodes.DeliveryGroupOf(defaults.DeliveryTerms ?? row.DeliveryTerm);
 
     private static IntrastatDeclarationLine Create(IntrastatSourceLine row, string kind, string periodicity, IntrastatLineDefaults defaults, IntrastatProductProfile? profile)
     {

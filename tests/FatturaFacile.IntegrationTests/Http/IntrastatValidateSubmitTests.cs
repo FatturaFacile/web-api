@@ -36,7 +36,7 @@ public sealed class IntrastatValidateSubmitTests(ApiFactory factory) : IClassFix
         Assert.Equal("draft", (await changed.IntrastatDataAsync()).GetProperty("status").GetString());
     }
 
-    /// <summary>A declaration without lines, without the obligated party, or with a delegate who is not named is refused.</summary>
+    /// <summary>A declaration without lines and without the obligated party is refused.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task Validate_RefusesAnIncompleteHeader()
@@ -44,96 +44,36 @@ public sealed class IntrastatValidateSubmitTests(ApiFactory factory) : IClassFix
         var world = await factory.SeedInvoicingWorldAsync("IntrastatValidateHeader");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var empty = await client.CreateDeclarationAsync();
-        var delegated = await client.CreateReadyDeclarationAsync(b => b["special_case_code"] = 2);
-        var withoutTransactions = await client.CreateDeclarationAsync(b => (b["special_case_code"], b["obligated_vat_number"]) = (1, "12345678901"));
-        var withoutTransactionsButLines = await client.CreateReadyDeclarationAsync(b => b["special_case_code"] = 1);
 
-        using var emptyResponse = await client.PostJsonAsync($"{Declarations}/{empty}/validate", new { });
-        using var delegatedResponse = await client.PostJsonAsync($"{Declarations}/{delegated}/validate", new { });
-        using var withoutTransactionsResponse = await client.PostJsonAsync($"{Declarations}/{withoutTransactions}/validate", new { });
-        using var linesResponse = await client.PostJsonAsync($"{Declarations}/{withoutTransactionsButLines}/validate", new { });
+        using var response = await client.PostJsonAsync($"{Declarations}/{empty}/validate", new { });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, emptyResponse.StatusCode);
-        var emptyBody = await emptyResponse.ReadJsonAsync();
-        Assert.True(emptyBody.HasError("obligated_vat_number"));
-        Assert.True(emptyBody.HasError("lines"));
-        Assert.True((await delegatedResponse.ReadJsonAsync()).HasError("delegate_vat_number"));
-        Assert.Equal("validated", (await withoutTransactionsResponse.IntrastatDataAsync()).GetProperty("status").GetString());
-        Assert.True((await linesResponse.ReadJsonAsync()).HasError("lines"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var body = await response.ReadJsonAsync();
+        Assert.True(body.HasError("obligated_vat_number"));
+        Assert.True(body.HasError("lines"));
     }
 
-    /// <summary>The lines of a sales declaration with statistical data must have every field the customs agency requires.</summary>
+    /// <summary>The errors are keyed by line, and a validated declaration that no longer passes goes back to draft.</summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task Validate_ChecksTheLinesOfASalesDeclaration()
+    public async Task Validate_ChecksTheLinesAndReopensTheDeclaration()
     {
         var world = await factory.SeedInvoicingWorldAsync("IntrastatValidateSales");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = await client.CreateDeclarationAsync(b => (b["obligated_vat_number"], b["includes_statistical_data"]) = ("12345678901", true));
         _ = await client.CreateLineAsync(id, l => (l["partner_country_code"], l["amount_eur"]) = ("US", 0));
-        _ = await client.CreateLineAsync(id, l => (l["section"], l["amount_eur"]) = (3, 500));
-        _ = await client.CreateLineAsync(id, l => (l["section"], l["partner_vat_number"]) = (2, "123"));
 
         using var response = await client.PostJsonAsync($"{Declarations}/{id}/validate", new { });
+        using var shown = await client.GetAtAsync($"{Declarations}/{id}");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var body = await response.ReadJsonAsync();
-        foreach (var key in new[]
+        foreach (var key in new[] { "partner_country_code", "cn8_code", "transaction_nature_a", "net_mass_kg", "goods_country_code", "origin_country_code", "province_code" })
         {
-            "lines.0.partner_country_code",
-            "lines.0.partner_vat_number",
-            "lines.0.amount_eur",
-            "lines.0.cn8_code",
-            "lines.0.transaction_nature_a",
-            "lines.0.transaction_nature_b",
-            "lines.0.net_mass_kg",
-            "lines.0.delivery_terms",
-            "lines.0.transport_mode",
-            "lines.0.province_code",
-            "lines.1.sign",
-            "lines.1.corrected_year",
-            "lines.1.corrected_month",
-            "lines.1.cn8_code",
-            "lines.2.service_code",
-            "lines.2.supply_mode",
-            "lines.2.payment_country_code",
-            "lines.2.invoice_number",
-            "lines.2.invoice_date",
-            "lines.2.partner_vat_number",
-        })
-        {
-            Assert.True(body.HasError(key), key);
+            Assert.True(body.HasError("lines.0." + key), key);
         }
 
-        Assert.False(body.HasError("lines.0.origin_country_code"));
-        Assert.False(body.HasError("lines.1.partner_vat_number"));
-        Assert.False(body.HasError("lines.1.corrected_quarter"));
-    }
-
-    /// <summary>The lines of a quarterly purchases declaration need the origin of the goods and the corrected quarter, but not the VAT number of the partner.</summary>
-    /// <returns>A task.</returns>
-    [Fact]
-    public async Task Validate_ChecksTheLinesOfAQuarterlyPurchasesDeclaration()
-    {
-        var world = await factory.SeedInvoicingWorldAsync("IntrastatValidatePurchases");
-        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var id = await client.CreateDeclarationAsync(b => (b["flow"], b["periodicity"], b["period"], b["obligated_vat_number"], b["includes_statistical_data"]) = ("purchases", "T", 1, "12345678901", true));
-        _ = await client.CreateLineAsync(id, l => l["transaction_nature_a"] = "1");
-        _ = await client.CreateLineAsync(id, l => (l["section"], l["sign"], l["corrected_year"], l["corrected_month"]) = (2, "+", 2025, 3));
-        _ = await client.CreateLineAsync(id, l => (l["section"], l["sign"], l["corrected_year"], l["corrected_quarter"], l["is_cancellation"], l["amount_eur"]) = (4, "-", 2025, 2, true, 0));
-
-        using var response = await client.PostJsonAsync($"{Declarations}/{id}/validate", new { });
-
-        var body = await response.ReadJsonAsync();
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.True(body.HasError("lines.0.origin_country_code"));
-        Assert.True(body.HasError("lines.0.transaction_nature_b"));
-        Assert.True(body.HasError("lines.1.corrected_quarter"));
-        Assert.False(body.HasError("lines.0.partner_vat_number"));
-        Assert.False(body.HasError("lines.1.corrected_month"));
-        Assert.False(body.HasError("lines.2.amount_eur"));
-        Assert.False(body.HasError("lines.2.corrected_quarter"));
-        Assert.True(body.HasError("lines.2.service_code"));
+        Assert.Equal("draft", (await shown.IntrastatDataAsync()).GetProperty("status").GetString());
     }
 
     /// <summary>A submitted declaration cannot be validated, and the routes are protected.</summary>

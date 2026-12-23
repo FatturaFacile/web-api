@@ -25,7 +25,7 @@ public sealed class IntrastatPeriodicityController(ISender mediator, ResourceMes
 {
     private const string Module = IntrastatCodesController.Module;
 
-    /// <summary>Tells whether the sales can be declared every quarter from a quarter on, from what was declared in the four quarters before.</summary>
+    /// <summary>Advises the periodicity of each category from a quarter on, measured on the invoices of the four quarters before.</summary>
     /// <param name="year">The year of the quarter; required.</param>
     /// <param name="quarter">The quarter (1-4); required.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

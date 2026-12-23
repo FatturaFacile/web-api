@@ -48,7 +48,14 @@ public sealed class IntrastatSourceReader(
         return cleaned.Length == 0 ? null : cleaned[..Math.Min(cleaned.Length, VatMaxLength)];
     }
 
-    private static long Whole(decimal amount) => (long)Math.Round(Math.Abs(amount), 0, MidpointRounding.AwayFromZero);
+    /// <summary>Allegato XI: whole euro, and an amount below 0.50 euro is reported as 1.</summary>
+    /// <param name="amount">The amount.</param>
+    /// <returns>The whole euro, without sign.</returns>
+    private static long Whole(decimal amount)
+    {
+        var value = Math.Abs(amount);
+        return value is > 0m and < 0.5m ? 1 : (long)Math.Round(value, 0, MidpointRounding.AwayFromZero);
+    }
 
     private static string? Cn8Of(string? code)
     {
@@ -74,7 +81,7 @@ public sealed class IntrastatSourceReader(
         }
 
         var rows = await contacts.ListAsync(c => ids.Contains(c.Id), cancellationToken).ConfigureAwait(false);
-        return rows.Where(c => IntrastatCountries.IsPartner(c.Country)).ToDictionary(c => c.Id);
+        return rows.Where(c => IntrastatCountries.IsPartner(IntrastatCountries.ToMemberState(c.Country))).ToDictionary(c => c.Id);
     }
 
     private async Task<IntrastatSourceBatch> ReadSalesAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
@@ -106,7 +113,7 @@ public sealed class IntrastatSourceReader(
                 lines.Add(new IntrastatSourceLine(
                     document.InvoiceNumber,
                     document.Date,
-                    partner.Country.ToUpperInvariant(),
+                    IntrastatCountries.ToMemberState(partner.Country)!,
                     VatOf(partner),
                     item.Description,
                     eur,
@@ -147,7 +154,7 @@ public sealed class IntrastatSourceReader(
                 lines.Add(new IntrastatSourceLine(
                     document.InvoiceNumber,
                     document.Date,
-                    partner.Country.ToUpperInvariant(),
+                    IntrastatCountries.ToMemberState(partner.Country)!,
                     VatOf(partner),
                     row.Description,
                     eur,
@@ -157,7 +164,6 @@ public sealed class IntrastatSourceReader(
                     Cn8: null,
                     OriginCountry: null,
                     DeliveryTerm: null,
-                    ProductId: null,
                     Quantity: row.Quantity ?? 0m));
             }
         }

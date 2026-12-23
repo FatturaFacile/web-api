@@ -26,9 +26,9 @@ public sealed class IntrastatExportsController(ISender mediator) : ControllerBas
     private const string Module = IntrastatCodesController.Module;
 
     /// <summary>
-    /// Builds one file with the declarations that are listed and downloads it; every declaration must be complete, and a draft that is
-    /// becomes validated. The name of the file is kept as the last export of each declaration. Send an "Idempotency-Key" header to make
-    /// retries safe.
+    /// Writes the telematic file of the declarations that are listed and downloads it; every declaration must be validated or submitted
+    /// and still free of issues. The name of the file is kept as the last export of each declaration. The file must still be signed
+    /// before transmission. Send an "Idempotency-Key" header to make retries safe.
     /// </summary>
     /// <param name="body">The request body.</param>
     /// <param name="validator">The command validator.</param>
@@ -43,6 +43,6 @@ public sealed class IntrastatExportsController(ISender mediator) : ControllerBas
     {
         var command = await IntrastatPayload.ExportAsync(body, validator, cancellationToken).ConfigureAwait(false);
         var file = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
-        return File(file.Content.ToArray(), "text/plain; charset=utf-8", file.FileName);
+        return File(file.Content.ToArray(), "text/plain; charset=US-ASCII", file.FileName);
     }
 }

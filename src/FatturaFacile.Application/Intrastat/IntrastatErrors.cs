@@ -41,7 +41,12 @@ public static class IntrastatErrors
     /// <summary>The declaration has to be validated before it is submitted.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException DeclarationNotValidated() =>
-        new("intrastat_declaration_not_validated", "Only a validated INTRASTAT declaration can be submitted.");
+        new("intrastat_declaration_not_validated", "Only a validated INTRASTAT declaration can be submitted or transmitted.");
+
+    /// <summary>The transmission channel is not set up in this deployment.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ChannelUnavailable() =>
+        new("intrastat_channel_unavailable", "The transmission channel is not available.");
 
     /// <summary>The product does not exist in the company.</summary>
     /// <returns>The exception to throw.</returns>

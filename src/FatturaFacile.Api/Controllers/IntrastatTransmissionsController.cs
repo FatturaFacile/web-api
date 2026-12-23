@@ -45,8 +45,9 @@ public sealed class IntrastatTransmissionsController(ISender mediator, ResourceM
     }
 
     /// <summary>
-    /// Builds the file of a declaration that was not submitted and records the attempt: a declaration with issues is recorded as a
-    /// failed attempt, one without as a generated file. Send an "Idempotency-Key" header to make retries safe.
+    /// Writes the file of a validated declaration and delivers it through the "sandbox" (default) or "adm" channel, recording the
+    /// attempt; a protocol marks the declaration as submitted, a channel failure answers 502. Send an "Idempotency-Key" header to
+    /// make retries safe.
     /// </summary>
     /// <param name="id">The declaration.</param>
     /// <param name="body">The request body.</param>
@@ -58,6 +59,7 @@ public sealed class IntrastatTransmissionsController(ISender mediator, ResourceM
     [ProducesResponseType<ApiResponse<IntrastatTransmissionDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
     public async Task<IActionResult> Transmit(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<TransmitIntrastatDeclarationCommand> validator, CancellationToken cancellationToken)
     {
         var command = await IntrastatPayload.TransmitAsync(id, body, validator, cancellationToken).ConfigureAwait(false);

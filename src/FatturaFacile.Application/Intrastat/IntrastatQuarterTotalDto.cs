@@ -4,8 +4,8 @@
 
 namespace FatturaFacile.Application.Intrastat;
 
-/// <summary>What was declared to INTRASTAT for the sales of a quarter.</summary>
+/// <summary>The intra-community operations of a category in a quarter, as measured on the invoices.</summary>
 /// <param name="Year">The year.</param>
 /// <param name="Quarter">The quarter.</param>
-/// <param name="TotalEur">The total of the goods and services, less the corrections with a negative sign, in euro.</param>
+/// <param name="TotalEur">The total in euro.</param>
 public sealed record IntrastatQuarterTotalDto(int Year, int Quarter, long TotalEur);

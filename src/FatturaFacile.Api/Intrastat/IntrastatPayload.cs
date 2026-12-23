@@ -55,6 +55,8 @@ public static class IntrastatPayload
             Year = reader.ReadInt(body, "year"),
             Periodicity = reader.ReadString(body, "periodicity"),
             Period = reader.ReadInt(body, "period"),
+            IncludesStatisticalData = reader.ReadBoolean(body, "includes_statistical_data"),
+            HasAnnualFlowsAbove20Million = reader.ReadBoolean(body, "has_annual_flows_above_20_million"),
             UnclassifiedAs = reader.ReadString(body, "unclassified_as"),
             Defaults = defaults.Value is { ValueKind: JsonValueKind.Object } section ? Defaults(reader, section) : new IntrastatLineDefaults(),
         };

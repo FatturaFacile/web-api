@@ -49,6 +49,7 @@ public sealed class IntrastatGenerateProfilesTests(ApiFactory factory) : IClassF
             year = 2026,
             periodicity = "M",
             period = 3,
+            includes_statistical_data = true,
             defaults = new { province_code = "RM", service_code = "999999" },
         });
 
@@ -64,9 +65,9 @@ public sealed class IntrastatGenerateProfilesTests(ApiFactory factory) : IClassF
         var cables = byInvoiceRow[(1, "85444290")];
         Assert.Equal(3, cables.GetProperty("net_mass_kg").GetInt64());
         Assert.Equal(4, cables.GetProperty("supplementary_units").GetInt64());
-        var bare = byInvoiceRow[(1, "39269097")];
-        Assert.Equal(JsonValueKind.Null, bare.GetProperty("net_mass_kg").ValueKind);
-        Assert.Equal("RM", bare.GetProperty("province_code").GetString());
+        var bareLine = byInvoiceRow[(1, "39269097")];
+        Assert.Equal(JsonValueKind.Null, bareLine.GetProperty("net_mass_kg").ValueKind);
+        Assert.Equal("RM", bareLine.GetProperty("province_code").GetString());
         var mugs = byInvoiceRow[(1, null)];
         Assert.Equal(1, mugs.GetProperty("net_mass_kg").GetInt64());
         Assert.Equal(JsonValueKind.Null, mugs.GetProperty("supplementary_units").ValueKind);
@@ -88,7 +89,7 @@ public sealed class IntrastatGenerateProfilesTests(ApiFactory factory) : IClassF
         _ = await factory.AddSalesInvoiceAsync(world.Tenant, german, "INV-1", new DateOnly(2026, 3, 5), [new("Laptops", 1000m, Product: laptop, Quantity: 2m)]);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var response = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 3 });
+        using var response = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 3, includes_statistical_data = true });
 
         var declaration = await response.IntrastatDataAsync(HttpStatusCode.Created);
         Assert.Equal(4, declaration.GetProperty("lines")[0].GetProperty("net_mass_kg").GetInt64());
@@ -108,7 +109,7 @@ public sealed class IntrastatGenerateProfilesTests(ApiFactory factory) : IClassF
         var german = await factory.AddPartnerAsync(world.Tenant, "Berlin GmbH", "DE", "DE 123456789");
         _ = await factory.AddSalesInvoiceAsync(world.Tenant, german, "INV-1", new DateOnly(2026, 3, 5), [new("Laptops", 1000m, Taric: "85444290", Product: laptop, Quantity: 2m)]);
 
-        using var response = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 3 });
+        using var response = await client.PostJsonAsync(Generate, new { flow = "sales", year = 2026, periodicity = "M", period = 3, includes_statistical_data = true });
 
         var declaration = await response.IntrastatDataAsync(HttpStatusCode.Created);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);

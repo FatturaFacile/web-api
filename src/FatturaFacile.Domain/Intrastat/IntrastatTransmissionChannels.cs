@@ -4,12 +4,15 @@
 
 namespace FatturaFacile.Domain.Intrastat;
 
-/// <summary>The ways a declaration file reaches the customs agency.</summary>
+/// <summary>The ways a declaration file reaches the customs service.</summary>
 public static class IntrastatTransmissionChannels
 {
-    /// <summary>The file is built and the user sends it to the customs agency.</summary>
-    public const string Manual = "manual";
+    /// <summary>Local test channel: nothing leaves the application.</summary>
+    public const string Sandbox = "sandbox";
+
+    /// <summary>The customs telematic service configured in the deployment.</summary>
+    public const string Adm = "adm";
 
     /// <summary>Gets every value.</summary>
-    public static IReadOnlyList<string> All { get; } = [Manual];
+    public static IReadOnlyList<string> All { get; } = [Sandbox, Adm];
 }

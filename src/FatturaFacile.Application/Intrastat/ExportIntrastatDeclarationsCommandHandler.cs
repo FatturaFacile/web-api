@@ -11,8 +11,8 @@ using MediatR;
 namespace FatturaFacile.Application.Intrastat;
 
 /// <summary>
-/// Handles <see cref="ExportIntrastatDeclarationsCommand"/>: a declaration that is not of the company is refused, and so is one with
-/// issues; a draft without issues becomes validated, and every declaration keeps the name of the file as its last export.
+/// Handles <see cref="ExportIntrastatDeclarationsCommand"/>: every declaration must be of the company, validated or submitted and
+/// still free of issues; the file name is kept as the last export of each.
 /// </summary>
 /// <param name="store">The declarations and their lines.</param>
 /// <param name="declarations">The declarations.</param>
@@ -47,26 +47,29 @@ public sealed class ExportIntrastatDeclarationsCommandHandler(
                 continue;
             }
 
+            if (string.Equals(declaration.Status, IntrastatDeclarationStatuses.Draft, StringComparison.Ordinal))
+            {
+                issues.Add(new IntrastatIssue($"{field}.status", "Validate the list before exporting it."));
+                continue;
+            }
+
             var lines = await store.LinesOfAsync(declaration.Id, cancellationToken).ConfigureAwait(false);
-            issues.AddRange(IntrastatDeclarationChecker.Check(declaration, lines).Select(i => new IntrastatIssue($"{field}.{i.Field}", i.Message)));
+            issues.AddRange(IntrastatDeclarationValidator.Check(declaration, lines).Select(i => new IntrastatIssue($"{field}.{i.Field}", i.Message)));
             items.Add(new IntrastatFileDeclaration(declaration, lines));
         }
 
         if (issues.Count > 0)
         {
-            throw IntrastatDeclarationChecker.ToException(issues);
+            throw IntrastatDeclarationValidator.ToException(issues);
         }
 
         var now = clock.UtcNow;
-        var file = IntrastatFileBuilder.Build(items, request.File, DateOnly.FromDateTime(now));
-        foreach (var declaration in items.Select(i => i.Declaration))
+        var ordered = items.OrderBy(i => i.Declaration.ReferenceNumber).ToList();
+        var file = IntrastatFileBuilder.Build(ordered, request.File, DateOnly.FromDateTime(now));
+        foreach (var declaration in ordered.Select(i => i.Declaration))
         {
             declaration.LastExportFileName = file.FileName;
             declaration.LastExportedAt = now;
-            if (string.Equals(declaration.Status, IntrastatDeclarationStatuses.Draft, StringComparison.Ordinal))
-            {
-                IntrastatDeclarationStore.MarkValidated(declaration, now);
-            }
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

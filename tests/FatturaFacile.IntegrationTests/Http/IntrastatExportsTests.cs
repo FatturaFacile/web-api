@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Net;
-using FatturaFacile.Domain.Intrastat;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -15,7 +14,7 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
     private const string Exports = IntrastatTestSupport.Root + "/exports";
     private const string Declarations = IntrastatTestSupport.Declarations;
 
-    /// <summary>The declarations that are listed are downloaded in one file, drafts become validated and the name of the file is kept.</summary>
+    /// <summary>The validated declarations that are listed are downloaded in one file and the name of the file is kept.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task Export_DownloadsTheDeclarationsInOneFile()
@@ -23,38 +22,31 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
         var world = await factory.SeedInvoicingWorldAsync("IntrastatExport");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var april = await client.CreateReadyDeclarationAsync(b => b["period"] = 4);
-        var march = await client.CreateReadyDeclarationAsync(b => (b["period"], b["flow"]) = (3, "purchases"));
-        var submitted = await client.CreateReadyDeclarationAsync(b => b["period"] = 5);
-        _ = await client.PostJsonAsync($"{Declarations}/{submitted}/validate", new { });
-        _ = await client.PostJsonAsync($"{Declarations}/{submitted}/submit", new { protocol_number = "PROT-1" });
+        var march = await client.CreateReadyDeclarationAsync();
+        using var validatedApril = await client.PostJsonAsync($"{Declarations}/{april}/validate", new { });
+        using var validatedMarch = await client.PostJsonAsync($"{Declarations}/{march}/validate", new { });
 
         using var response = await client.PostJsonAsync(Exports, new
         {
-            declaration_ids = new[] { april, march, submitted },
+            declaration_ids = new[] { march, april },
             channel = "entratel",
             customs_section_code = "123456",
-            sender_code = "XY9",
+            sender_code = "xy9",
             transmission_date = "2026-05-01",
         });
         using var shown = await client.GetAtAsync($"{Declarations}/{april}");
-        using var shownSubmitted = await client.GetAtAsync($"{Declarations}/{submitted}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("XY9_20260501_01.txt", FileNameOf(response));
-        var text = await response.Content.ReadAsStringAsync();
-        var records = text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal("HDR;entratel;123456;XY9;;;20260501;01;3", records[0]);
-        Assert.Equal(new[] { "DEC", "LIN", "DEC", "LIN", "DEC", "LIN" }, records.Skip(1).Select(r => r[..3]).ToArray());
-        Assert.StartsWith("DEC;INTRA-2;2026;M;3;", records[1], StringComparison.Ordinal);
-        Assert.StartsWith("DEC;INTRA-1;2026;M;4;", records[3], StringComparison.Ordinal);
-        Assert.StartsWith("LIN;1;1;DE;123456789;1000;;1;1;84713000;", records[2], StringComparison.Ordinal);
+        Assert.Equal("ZENT0501.I01", FileNameOf(response));
+        var records = (await response.Content.ReadAsStringAsync()).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(5, records.Length);
+        Assert.StartsWith("ZENT", records[0], StringComparison.Ordinal);
+        Assert.EndsWith("00005", records[0], StringComparison.Ordinal);
+        Assert.All(records.Skip(1), r => Assert.StartsWith("EUROX12345678901", r, StringComparison.Ordinal));
         var declaration = await shown.IntrastatDataAsync();
         Assert.Equal("validated", declaration.GetProperty("status").GetString());
-        Assert.Equal("XY9_20260501_01.txt", declaration.GetProperty("last_export_file_name").GetString());
-        var locked = await shownSubmitted.IntrastatDataAsync();
-        Assert.Equal("submitted", locked.GetProperty("status").GetString());
-        Assert.Equal("XY9_20260501_01.txt", locked.GetProperty("last_export_file_name").GetString());
+        Assert.Equal("ZENT0501.I01", declaration.GetProperty("last_export_file_name").GetString());
     }
 
     /// <summary>The file for a customs office carries the user code and the site.</summary>
@@ -65,6 +57,7 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
         var world = await factory.SeedInvoicingWorldAsync("IntrastatExportCustoms");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = await client.CreateReadyDeclarationAsync();
+        using var validated = await client.PostJsonAsync($"{Declarations}/{id}/validate", new { });
 
         using var response = await client.PostJsonAsync(Exports, new
         {
@@ -78,8 +71,8 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("U1U1012_20260501_AB.txt", FileNameOf(response));
-        Assert.StartsWith("HDR;customs;9;;u1u1;012;20260501;ab;1", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal("U1U10501.IAB", FileNameOf(response));
+        Assert.StartsWith("U1U1", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     /// <summary>A declaration with issues, or that is not of the company, stops the export and nothing changes.</summary>
@@ -91,6 +84,7 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
         var foreign = await factory.AddDeclarationRowAsync(world.Foreign);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var ready = await client.CreateReadyDeclarationAsync();
+        using var validated = await client.PostJsonAsync($"{Declarations}/{ready}/validate", new { });
         var incomplete = await client.CreateDeclarationAsync(b => b["period"] = 5);
         var deleted = await client.CreateDeclarationAsync(b => b["period"] = 6);
         using var removed = await client.DeleteAtAsync($"{Declarations}/{deleted}");
@@ -105,13 +99,12 @@ public sealed class IntrastatExportsTests(ApiFactory factory) : IClassFixture<Ap
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var body = await response.ReadJsonAsync();
-        Assert.True(body.HasError("declaration_ids.1.obligated_vat_number"));
-        Assert.True(body.HasError("declaration_ids.1.lines"));
+        Assert.True(body.HasError("declaration_ids.1.status"));
         Assert.True(body.HasError("declaration_ids.2"));
         Assert.True(body.HasError("declaration_ids.3"));
         Assert.True(body.HasError("declaration_ids.4"));
         Assert.False(body.HasError("declaration_ids.0"));
-        Assert.Equal("draft", (await shown.IntrastatDataAsync()).GetProperty("status").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, (await shown.IntrastatDataAsync()).GetProperty("last_export_file_name").ValueKind);
     }
 
     /// <summary>The body of an export is checked.</summary>

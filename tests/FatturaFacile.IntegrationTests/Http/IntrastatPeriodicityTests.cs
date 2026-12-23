@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Net;
-using FatturaFacile.Domain.Intrastat;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -14,10 +13,10 @@ public sealed class IntrastatPeriodicityTests(ApiFactory factory) : IClassFixtur
 {
     private const string Periodicity = IntrastatTestSupport.Root + "/periodicity";
 
-    /// <summary>Without declarations the quarterly periodicity is advised, and the four quarters before are listed oldest first.</summary>
+    /// <summary>Without invoices the sales are quarterly and no purchases list is needed; the four quarters before are listed oldest first.</summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task Periodicity_AdvisesQuarterlyWithoutDeclarations()
+    public async Task Periodicity_AdvisesQuarterlyWithoutInvoices()
     {
         var world = await factory.SeedInvoicingWorldAsync("IntrastatPeriodicityEmpty");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -25,46 +24,33 @@ public sealed class IntrastatPeriodicityTests(ApiFactory factory) : IClassFixtur
         using var response = await client.GetAtAsync(Periodicity + "?year=2026&quarter=2");
 
         var data = await response.IntrastatDataAsync();
-        Assert.Equal("T", data.GetProperty("recommended_periodicity").GetString());
-        Assert.Equal("below_threshold", data.GetProperty("reason").GetString());
-        Assert.Equal(50000, data.GetProperty("threshold_eur").GetInt64());
-        Assert.Equal(2026, data.GetProperty("year").GetInt32());
-        Assert.Equal(2, data.GetProperty("quarter").GetInt32());
-        var quarters = data.GetProperty("quarters").EnumerateArray().Select(q => (q.GetProperty("year").GetInt32(), q.GetProperty("quarter").GetInt32(), q.GetProperty("total_eur").GetInt64())).ToArray();
-        Assert.Equal([(2025, 2, 0L), (2025, 3, 0L), (2025, 4, 0L), (2026, 1, 0L)], quarters);
+        Assert.Equal(["2025-Q2", "2025-Q3", "2025-Q4", "2026-Q1"], data.GetProperty("quarters_measured").EnumerateArray().Select(q => q.GetString()));
+        Assert.Equal("T", data.GetProperty("sales_goods").GetProperty("periodicity").GetString());
+        Assert.Equal(50_000, data.GetProperty("sales_goods").GetProperty("quarterly_ceiling").GetInt64());
+        Assert.False(data.GetProperty("purchases_goods").GetProperty("monthly_list_required").GetBoolean());
+        Assert.Equal(2_000_000, data.GetProperty("purchases_goods").GetProperty("monthly_threshold").GetInt64());
+        Assert.Equal(2025, data.GetProperty("annual_flows_above_20_million").GetProperty("year").GetInt32());
     }
 
-    /// <summary>The sales of the four quarters before decide: corrections with a negative sign lower a quarter, and only the sales of the company count.</summary>
+    /// <summary>A quarter above the ceiling makes the sales of goods monthly; rows that cannot be told apart are returned apart.</summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task Periodicity_AdvisesMonthlyWhenAQuarterReachedTheThreshold()
+    public async Task Periodicity_AdvisesMonthlyAboveTheCeiling()
     {
         var world = await factory.SeedInvoicingWorldAsync("IntrastatPeriodicitySales");
-        var monthly = await factory.AddDeclarationRowAsync(world.Tenant, d => (d.Year, d.Periodicity, d.Period, d.ReferenceNumber) = (2025, IntrastatPeriodicities.Monthly, 5, 1));
-        _ = await factory.AddLineRowAsync(world.Tenant, monthly, l => (l.Section, l.AmountEur) = (IntrastatSections.Goods, 30000));
-        _ = await factory.AddLineRowAsync(world.Tenant, monthly, l => (l.Section, l.LineNumber, l.AmountEur) = (IntrastatSections.Services, 1, 30000));
-        var quarterly = await factory.AddDeclarationRowAsync(world.Tenant, d => (d.Year, d.Periodicity, d.Period, d.ReferenceNumber) = (2025, IntrastatPeriodicities.Quarterly, 4, 2));
-        _ = await factory.AddLineRowAsync(world.Tenant, quarterly, l => l.AmountEur = 10000);
-        var purchases = await factory.AddDeclarationRowAsync(world.Tenant, d => (d.Flow, d.Year, d.Period, d.ReferenceNumber) = (IntrastatFlows.Purchases, 2025, 2, 3));
-        _ = await factory.AddLineRowAsync(world.Tenant, purchases, l => l.AmountEur = 900000);
-        var old = await factory.AddDeclarationRowAsync(world.Tenant, d => (d.Year, d.Period, d.ReferenceNumber) = (2024, 12, 4));
-        _ = await factory.AddLineRowAsync(world.Tenant, old, l => l.AmountEur = 900000);
-        var foreign = await factory.AddDeclarationRowAsync(world.Foreign, d => (d.Year, d.Period, d.ReferenceNumber) = (2025, 5, 5));
-        _ = await factory.AddLineRowAsync(world.Foreign, foreign, l => l.AmountEur = 900000);
+        var german = await factory.AddPartnerAsync(world.Tenant, "Berlin GmbH", "DE", "DE123456789");
+        _ = await factory.AddSalesInvoiceAsync(world.Tenant, german, "INV-1", new DateOnly(2025, 8, 5), [new("Laptops", 120_000m, "84713000"), new("Advice", 700m)]);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var exceeded = await client.GetAtAsync(Periodicity + "?year=2026&quarter=1");
-        _ = await factory.AddLineRowAsync(world.Tenant, monthly, l => (l.Section, l.LineNumber, l.AmountEur, l.Sign) = (IntrastatSections.GoodsCorrections, 1, 20000, "-"));
-        using var corrected = await client.GetAtAsync(Periodicity + "?year=2026&quarter=1");
+        using var response = await client.GetAtAsync(Periodicity + "?year=2026&quarter=1");
 
-        var first = await exceeded.IntrastatDataAsync();
-        Assert.Equal("M", first.GetProperty("recommended_periodicity").GetString());
-        Assert.Equal("threshold_exceeded", first.GetProperty("reason").GetString());
-        var totals = first.GetProperty("quarters").EnumerateArray().Select(q => q.GetProperty("total_eur").GetInt64()).ToArray();
-        Assert.Equal([0L, 60000L, 0L, 10000L], totals);
-        var second = await corrected.IntrastatDataAsync();
-        Assert.Equal("T", second.GetProperty("recommended_periodicity").GetString());
-        Assert.Equal(40000, second.GetProperty("quarters")[1].GetProperty("total_eur").GetInt64());
+        var data = await response.IntrastatDataAsync();
+        var goods = data.GetProperty("sales_goods");
+        Assert.Equal("M", goods.GetProperty("periodicity").GetString());
+        Assert.True(goods.GetProperty("statistical_data_required").GetBoolean());
+        Assert.Equal([0L, 0L, 120_000L, 0L], goods.GetProperty("quarterly_totals").EnumerateArray().Select(q => q.GetProperty("total_eur").GetInt64()));
+        Assert.Equal("T", data.GetProperty("sales_services").GetProperty("periodicity").GetString());
+        Assert.Equal(700, data.GetProperty("unclassified_totals").GetProperty("sales").GetInt64());
     }
 
     /// <summary>The year and the quarter are required and have a range.</summary>
@@ -76,7 +62,7 @@ public sealed class IntrastatPeriodicityTests(ApiFactory factory) : IClassFixtur
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var missing = await client.GetAtAsync(Periodicity);
-        using var outOfRange = await client.GetAtAsync(Periodicity + "?year=2009&quarter=5");
+        using var outOfRange = await client.GetAtAsync(Periodicity + "?year=2021&quarter=5");
         using var tooLate = await client.GetAtAsync(Periodicity + "?year=2100&quarter=0");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, missing.StatusCode);

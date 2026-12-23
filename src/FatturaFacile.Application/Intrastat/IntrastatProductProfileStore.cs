@@ -16,7 +16,7 @@ public sealed class IntrastatProductProfileStore(IRepository<IntrastatProductPro
     /// <summary>Gets a product of the company.</summary>
     /// <param name="productId">The product.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The product.</returns>
+    /// <returns>The product that has the identifier.</returns>
     public Task<CatalogProduct> RequireProductAsync(Guid productId, CancellationToken cancellationToken) => RequireProductCoreAsync(productId, cancellationToken);
 
     /// <summary>Finds the profile of a product.</summary>

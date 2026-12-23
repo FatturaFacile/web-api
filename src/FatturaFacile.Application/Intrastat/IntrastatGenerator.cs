@@ -46,7 +46,8 @@ public sealed class IntrastatGenerator(IntrastatSourceReader reader, IRepository
         var known = (await profiles.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false))
             .GroupBy(p => p.ProductId)
             .ToDictionary(g => g.Key, g => g.OrderBy(p => p.Id).First());
-        var build = IntrastatLineBuilder.Build(batch.Lines, declaration.Periodicity, unclassifiedAs, defaults, known);
+        var statistical = IntrastatRules.RequiresStatisticalData(declaration.Flow, declaration.Periodicity, declaration.IncludesStatisticalData, declaration.HasAnnualFlowsAbove20Million);
+        var build = IntrastatLineBuilder.Build(batch.Lines, declaration.Periodicity, unclassifiedAs, defaults, known, statistical, declaration.HasAnnualFlowsAbove20Million);
         var report = new IntrastatGenerationReport(clock.UtcNow, from, to, batch.Documents, batch.Lines.Count, build.Lines.Count, build.Skipped, build.Warnings);
         return new IntrastatGeneration(build.Lines, report);
     }

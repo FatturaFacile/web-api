@@ -14,6 +14,7 @@ namespace FatturaFacile.Application.Intrastat;
 /// <param name="lines">The lines, to add them.</param>
 /// <param name="generator">The generator.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="company">The active company.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class GenerateIntrastatDeclarationCommandHandler(
     IntrastatDeclarationStore store,
@@ -21,6 +22,7 @@ public sealed class GenerateIntrastatDeclarationCommandHandler(
     IRepository<IntrastatDeclarationLine> lines,
     IntrastatGenerator generator,
     IntrastatDeclarationPresenter presenter,
+    IntrastatCompany company,
     IUnitOfWork unitOfWork)
     : IRequestHandler<GenerateIntrastatDeclarationCommand, IntrastatDeclarationDto>
 {
@@ -39,6 +41,8 @@ public sealed class GenerateIntrastatDeclarationCommandHandler(
             Year = request.Year.Value ?? 0,
             Periodicity = request.Periodicity.Value ?? IntrastatPeriodicities.Monthly,
             Period = request.Period.Value ?? 1,
+            IncludesStatisticalData = request.IncludesStatisticalData.Value ?? false,
+            HasAnnualFlowsAbove20Million = request.HasAnnualFlowsAbove20Million.Value ?? false,
         };
         var maxPeriod = IntrastatPeriodicities.MaxPeriod(declaration.Periodicity);
         if (declaration.Period > maxPeriod)
@@ -46,6 +50,7 @@ public sealed class GenerateIntrastatDeclarationCommandHandler(
             throw IntrastatErrors.PeriodOutOfRange(declaration.Periodicity, maxPeriod);
         }
 
+        declaration.ObligatedVatNumber = await company.VatNumberAsync(cancellationToken).ConfigureAwait(false);
         declaration.ReferenceNumber = await store.NextReferenceNumberAsync(cancellationToken).ConfigureAwait(false);
         var generation = await generator.GenerateAsync(declaration, request.UnclassifiedAs.Value, request.Defaults, cancellationToken).ConfigureAwait(false);
         declaration.GenerationReport = IntrastatJson.Write(generation.Report);

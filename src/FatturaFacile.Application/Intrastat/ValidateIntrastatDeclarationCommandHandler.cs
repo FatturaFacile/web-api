@@ -34,10 +34,12 @@ public sealed class ValidateIntrastatDeclarationCommandHandler(
     {
         var declaration = await store.RequireEditableAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var lines = await store.LinesOfAsync(declaration.Id, cancellationToken).ConfigureAwait(false);
-        var issues = IntrastatDeclarationChecker.Check(declaration, lines);
+        var issues = IntrastatDeclarationValidator.Check(declaration, lines);
         if (issues.Count > 0)
         {
-            throw IntrastatDeclarationChecker.ToException(issues);
+            IntrastatDeclarationStore.ReopenIfValidated(declaration);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            throw IntrastatDeclarationValidator.ToException(issues);
         }
 
         IntrastatDeclarationStore.MarkValidated(declaration, clock.UtcNow);

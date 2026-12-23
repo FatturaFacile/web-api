@@ -10,33 +10,45 @@ using FatturaFacile.Domain.Intrastat;
 
 namespace FatturaFacile.UnitTests.Application;
 
-/// <summary>The files of the declarations.</summary>
+/// <summary>The fixed-position telematic file.</summary>
 public sealed class IntrastatFileBuilderTests
 {
     private static readonly DateOnly Today = new(2026, 5, 1);
 
-    /// <summary>The declarations are written by period, each with its lines, and the digest is the one of the content.</summary>
+    /// <summary>The record di testa, the frontespizio and the detail rows have their fixed positions.</summary>
     [Fact]
-    public void Build_WritesTheDeclarationsInOrder()
+    public void Build_WritesFixedPositionRecords()
     {
-        var march = Item(3, 2);
-        var february = Item(2, 1);
+        var correction = new IntrastatDeclarationLine
+        {
+            Section = IntrastatSections.GoodsCorrections,
+            LineNumber = 1,
+            PartnerCountryCode = "FR",
+            AmountEur = 150,
+            Sign = "-",
+            CorrectedYear = 2025,
+            CorrectedMonth = 2,
+        };
 
-        var file = IntrastatFileBuilder.Build([march, february], Request("entratel"), Today);
+        var file = IntrastatFileBuilder.Build([Item(IntrastatFlows.Sales, Goods(), correction)], Request("entratel"), Today);
 
-        var text = Encoding.UTF8.GetString(file.Content.Span);
-        var records = text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal("HDR;entratel;1;ab1;;;20260501;01;2", records[0]);
-        Assert.Equal("DEC;INTRA-1;2026;M;2;1;0;0;12345678901;;0;0;1", records[1]);
-        Assert.Equal("LIN;1;1;DE;123456789;100;;1;1;84713000" + new string(';', 23) + "0", records[2]);
-        Assert.StartsWith("DEC;INTRA-1;2026;M;3;2;", records[3], StringComparison.Ordinal);
+        var records = Encoding.ASCII.GetString(file.Content.Span).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal("ZENT0501.I01", file.FileName);
+        Assert.Equal(75, records[0].Length);
+        Assert.Equal("ZENT            ZENT0501.I01            000001    AB1             001 00004", records[0]);
+        Assert.Equal("EUROX12345678901000007000000", records[1][..28]);
+        Assert.Equal("C26M0312345678901", records[1][28..45]);
+
+        // Section 2 total is negative: the last digit 0 becomes "p".
+        Assert.Equal("000000000015p", records[1][81..94]);
+        Assert.Equal(106, records[2].Length);
+        Assert.StartsWith("EUROX12345678901000007100001DE123456789   0000000000100184713000", records[2], StringComparison.Ordinal);
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(file.Content.Span)), file.Sha256);
-        Assert.Equal("AB1_20260501_01.txt", file.FileName);
     }
 
-    /// <summary>The file of a customs office is named after the user code, the site and the sequence.</summary>
+    /// <summary>A customs office names the file after the user code; purchases have no fifth section.</summary>
     [Fact]
-    public void Build_NamesTheFileOfACustomsOffice()
+    public void Build_WritesPurchasesForACustomsOffice()
     {
         var request = Request("customs") with
         {
@@ -45,60 +57,24 @@ public sealed class IntrastatFileBuilderTests
             Sequence = new Optional<string?>("zz"),
             TransmissionDate = new Optional<DateOnly?>(new DateOnly(2026, 6, 7)),
         };
+        var sales = IntrastatFileBuilder.Build([Item(IntrastatFlows.Sales, Goods())], request, Today);
+        var purchases = IntrastatFileBuilder.Build([Item(IntrastatFlows.Purchases, Goods())], request, Today);
 
-        var file = IntrastatFileBuilder.Build([Item(1, 1)], request, Today);
-
-        Assert.Equal("AB12005_20260607_ZZ.txt", file.FileName);
-        Assert.StartsWith("HDR;customs;1;ab1;ab12;005;20260607;zz;1", Encoding.UTF8.GetString(file.Content.Span), StringComparison.Ordinal);
+        Assert.Equal("AB120607.IZZ", purchases.FileName);
+        var salesHead = Encoding.ASCII.GetString(sales.Content.Span).Split("\r\n")[1];
+        var purchaseRecords = Encoding.ASCII.GetString(purchases.Content.Span).Split("\r\n");
+        Assert.Equal(salesHead.Length - 5, purchaseRecords[1].Length);
+        Assert.Equal('A', purchaseRecords[1][28]);
     }
 
-    /// <summary>Without a sender the file is named after the obligated party, and without one after the form.</summary>
+    /// <summary>A value that does not fit its field is refused, and the arguments are required.</summary>
     [Fact]
-    public void Build_NamesTheFileWithoutASender()
+    public void Build_RefusesWhatDoesNotFit()
     {
-        var request = Request("entratel") with { SenderCode = default };
-        var anonymous = Item(1, 1);
-        anonymous.Declaration.ObligatedVatNumber = null;
+        var line = Goods();
+        line.PartnerVatNumber = new string('1', 13);
 
-        var named = IntrastatFileBuilder.Build([Item(1, 1)], request, Today);
-        var unnamed = IntrastatFileBuilder.Build([anonymous], request, Today);
-        var empty = IntrastatFileBuilder.Build([], request, Today);
-
-        Assert.Equal("12345678901_20260501_01.txt", named.FileName);
-        Assert.Equal("INTRA_20260501_01.txt", unnamed.FileName);
-        Assert.Equal("INTRA_20260501_01.txt", empty.FileName);
-        Assert.Equal("HDR;entratel;1;;;;20260501;01;0\r\n", Encoding.UTF8.GetString(empty.Content.Span));
-    }
-
-    /// <summary>A text cannot break the records.</summary>
-    [Fact]
-    public void Build_CleansTheTexts()
-    {
-        var item = Item(1, 1);
-        item.Lines[0].InvoiceNumber = "A;B\r\nC";
-        item.Lines[0].InvoiceDate = new DateOnly(2026, 2, 3);
-
-        var file = IntrastatFileBuilder.Build([item], Request("entratel"), Today);
-
-        var text = Encoding.UTF8.GetString(file.Content.Span);
-        Assert.Contains(";A B  C;20260203;", text, StringComparison.Ordinal);
-        Assert.Equal(3, text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length);
-    }
-
-    /// <summary>The same input gives the same file.</summary>
-    [Fact]
-    public void Build_IsDeterministic()
-    {
-        var first = IntrastatFileBuilder.Build([Item(1, 1)], Request("entratel"), Today);
-        var second = IntrastatFileBuilder.Build([Item(1, 1)], Request("entratel"), Today);
-
-        Assert.Equal(first.Sha256, second.Sha256);
-    }
-
-    /// <summary>The arguments are required.</summary>
-    [Fact]
-    public void Build_RequiresItsArguments()
-    {
+        Assert.Throws<InvalidOperationException>(() => IntrastatFileBuilder.Build([Item(IntrastatFlows.Sales, line)], Request("entratel"), Today));
         Assert.Throws<ArgumentNullException>(() => IntrastatFileBuilder.Build(null!, Request("entratel"), Today));
         Assert.Throws<ArgumentNullException>(() => IntrastatFileBuilder.Build([], null!, Today));
     }
@@ -110,20 +86,20 @@ public sealed class IntrastatFileBuilderTests
         SenderCode = new Optional<string?>("ab1"),
     };
 
-    private static IntrastatFileDeclaration Item(int period, int reference)
+    private static IntrastatDeclarationLine Goods() => new()
     {
-        var declaration = new IntrastatDeclaration { Year = 2026, Period = period, ReferenceNumber = reference, ObligatedVatNumber = "12345678901" };
-        var line = new IntrastatDeclarationLine
-        {
-            Section = IntrastatSections.Goods,
-            LineNumber = 1,
-            PartnerCountryCode = "DE",
-            PartnerVatNumber = "123456789",
-            AmountEur = 100,
-            TransactionNatureA = "1",
-            TransactionNatureB = "1",
-            Cn8Code = "84713000",
-        };
-        return new IntrastatFileDeclaration(declaration, [line]);
+        Section = IntrastatSections.Goods,
+        LineNumber = 1,
+        PartnerCountryCode = "DE",
+        PartnerVatNumber = "123456789",
+        AmountEur = 100,
+        TransactionNatureA = "1",
+        Cn8Code = "84713000",
+    };
+
+    private static IntrastatFileDeclaration Item(string flow, params IntrastatDeclarationLine[] lines)
+    {
+        var declaration = new IntrastatDeclaration { Flow = flow, Year = 2026, Period = 3, ReferenceNumber = 7, ObligatedVatNumber = "12345678901" };
+        return new IntrastatFileDeclaration(declaration, lines);
     }
 }

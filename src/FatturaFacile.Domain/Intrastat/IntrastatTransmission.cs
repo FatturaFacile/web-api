@@ -16,7 +16,7 @@ public sealed class IntrastatTransmission : BaseEnterpriseEntity, ITenantEntity
     public Guid DeclarationId { get; set; }
 
     /// <summary>Gets or sets the transmission channel, see <see cref="IntrastatTransmissionChannels"/>.</summary>
-    public string Channel { get; set; } = IntrastatTransmissionChannels.Manual;
+    public string Channel { get; set; } = IntrastatTransmissionChannels.Sandbox;
 
     /// <summary>Gets or sets the name of the file that was built.</summary>
     public string FileName { get; set; } = string.Empty;
@@ -25,7 +25,7 @@ public sealed class IntrastatTransmission : BaseEnterpriseEntity, ITenantEntity
     public string ContentSha256 { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the outcome, see <see cref="IntrastatTransmissionStatuses"/>.</summary>
-    public string Status { get; set; } = IntrastatTransmissionStatuses.Generated;
+    public string Status { get; set; } = IntrastatTransmissionStatuses.Delivered;
 
     /// <summary>Gets or sets the protocol number the channel answered with.</summary>
     public string? ProtocolNumber { get; set; }

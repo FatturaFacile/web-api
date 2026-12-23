@@ -340,7 +340,6 @@ public static class IntrastatTestSupport
         {
             line["partner_vat_number"] = "123456789";
             line["transaction_nature_a"] = "1";
-            line["transaction_nature_b"] = "1";
             line["cn8_code"] = "84713000";
         });
         return id;

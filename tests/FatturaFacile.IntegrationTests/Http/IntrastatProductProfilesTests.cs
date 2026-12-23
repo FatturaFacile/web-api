@@ -4,7 +4,6 @@
 
 using System.Net;
 using System.Text.Json;
-using FatturaFacile.Domain.Intrastat;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -62,7 +61,7 @@ public sealed class IntrastatProductProfilesTests(ApiFactory factory) : IClassFi
         Assert.Equal("Cable", (await forGlobal.IntrastatDataAsync()).GetProperty("product_name").GetString());
         var page = await listed.ReadJsonAsync();
         Assert.Equal(2, page.GetProperty("meta").GetProperty("total").GetInt32());
-        Assert.Equal(["Cable", "Laptop"], page.GetProperty("data").EnumerateArray().Select(r => r.GetProperty("product_name").GetString()).Order().ToArray());
+        Assert.Equal(["Cable", "Laptop"], [.. page.GetProperty("data").EnumerateArray().Select(r => r.GetProperty("product_name").GetString()!).Order()]);
         Assert.Equal(HttpStatusCode.OK, values.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, deletedAgain.StatusCode);
@@ -107,7 +106,7 @@ public sealed class IntrastatProductProfilesTests(ApiFactory factory) : IClassFi
             supply_kind = "digital",
             cn8_code = "1234",
             net_mass_kg = -1,
-            supplementary_units_per_unit = 10000000000m,
+            supplementary_units_per_unit = 10_000_000_000m,
             service_code = "12",
             origin_country_code = "cn",
             origin_province_code = "MIL",

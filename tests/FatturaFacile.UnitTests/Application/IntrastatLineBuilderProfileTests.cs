@@ -105,7 +105,7 @@ public sealed class IntrastatLineBuilderProfileTests
         Assert.Equal(["net_mass_missing"], build.Warnings);
     }
 
-    private static Dictionary<Guid, IntrastatProductProfile> Profiles(params IntrastatProductProfile[] profiles) => profiles.ToDictionary(p => p.ProductId);
+    private static Dictionary<Guid, IntrastatProductProfile> Profiles(params IntrastatProductProfile[] items) => items.ToDictionary(p => p.ProductId);
 
     private static IntrastatProductProfile Goods(Guid product, string? cn8 = null, decimal? mass = null, decimal? units = null, string? origin = null, string? province = null) => new()
     {

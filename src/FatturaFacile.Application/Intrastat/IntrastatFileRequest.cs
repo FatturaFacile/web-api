@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.Intrastat;
 /// <summary>What is needed to build a declaration file, as sent by the client.</summary>
 public sealed record IntrastatFileRequest
 {
-    /// <summary>Gets the kind of file, see <c>IntrastatFileChannels</c>.</summary>
+    /// <summary>Gets the kind of file, see <see cref="Domain.Intrastat.IntrastatFileChannels"/>.</summary>
     public Optional<string?> Channel { get; init; }
 
     /// <summary>Gets the user code of the sender at the customs office; required for the "customs" file.</summary>

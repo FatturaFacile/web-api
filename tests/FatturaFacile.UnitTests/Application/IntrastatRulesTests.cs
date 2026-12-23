@@ -60,7 +60,7 @@ public sealed class IntrastatRulesTests
         Assert.False(IntrastatCountries.IsPartner("IT"));
         Assert.False(IntrastatCountries.IsPartner("CH"));
         Assert.False(IntrastatCountries.IsPartner(null));
-        Assert.Equal(26, IntrastatCountries.Partners.Count);
+        Assert.Equal(28, IntrastatCountries.VatLengths.Count);
     }
 
     /// <summary>The content and special case codes are the listed ones.</summary>
@@ -68,11 +68,17 @@ public sealed class IntrastatRulesTests
     public void Codes_RecogniseTheListedValues()
     {
         Assert.True(IntrastatCodes.IsContentCode(0));
-        Assert.True(IntrastatCodes.IsContentCode(2));
+        Assert.True(IntrastatCodes.IsContentCode(8));
         Assert.False(IntrastatCodes.IsContentCode(3));
-        Assert.True(IntrastatCodes.IsSpecialCaseCode(1));
+        Assert.True(IntrastatCodes.IsSpecialCaseCode(7));
         Assert.False(IntrastatCodes.IsSpecialCaseCode(-1));
-        Assert.Contains("DAP", IntrastatCodes.DeliveryTermGroups.Keys);
+        Assert.Equal("D", IntrastatCodes.DeliveryGroupOf("DAP"));
+        Assert.Null(IntrastatCodes.DeliveryGroupOf("DDP"));
+        Assert.Null(IntrastatCodes.DeliveryGroupOf(null));
+        Assert.Equal("EL", IntrastatCountries.ToMemberState("gr"));
+        Assert.False(IntrastatCountries.IsPartner("IT"));
+        Assert.True(IntrastatCountries.IsValidVatCode("EL", "123456789"));
+        Assert.Equal(350_000, IntrastatPeriodicityRules.GoodsPurchasesThreshold(2025));
         Assert.DoesNotContain("6", IntrastatCodes.TransportModes.Keys);
     }
 

@@ -20,7 +20,9 @@
     "intrastat.message.product_profile_saved": "INTRA product profile saved.",
     "problems.intrastat_declaration_not_validated": "Only a validated INTRASTAT declaration can be submitted.",
     "problems.intrastat_product_not_found": "The product does not exist.",
-    "problems.intrastat_product_profile_not_found": "The product has no INTRASTAT profile."
+    "problems.intrastat_product_profile_not_found": "The product has no INTRASTAT profile.",
+    "problems.intrastat_channel_unavailable": "The transmission channel is not available.",
+    "problems.intrastat_transmission_failed": "The INTRASTAT declaration could not be transmitted."
   },
   "de-CH": {
     "intrastat.message.codes_loaded": "INTRA-Codelisten",
@@ -43,7 +45,9 @@
     "intrastat.message.product_profile_saved": "INTRA-Produktprofil wurde gespeichert.",
     "problems.intrastat_declaration_not_validated": "Nur eine validierte INTRASTAT-Meldung kann übermittelt werden.",
     "problems.intrastat_product_not_found": "Das Produkt existiert nicht.",
-    "problems.intrastat_product_profile_not_found": "Das Produkt hat kein INTRASTAT-Profil."
+    "problems.intrastat_product_profile_not_found": "Das Produkt hat kein INTRASTAT-Profil.",
+    "problems.intrastat_channel_unavailable": "Der Übermittlungskanal ist nicht verfügbar.",
+    "problems.intrastat_transmission_failed": "Die Übermittlung der INTRASTAT-Meldung ist fehlgeschlagen."
   },
   "fr-CH": {
     "intrastat.message.codes_loaded": "Listes de codes INTRA",
@@ -66,7 +70,9 @@
     "intrastat.message.product_profile_saved": "Profil INTRA du produit enregistré.",
     "problems.intrastat_declaration_not_validated": "Seule une déclaration INTRASTAT validée peut être transmise.",
     "problems.intrastat_product_not_found": "Le produit n'existe pas.",
-    "problems.intrastat_product_profile_not_found": "Le produit n'a pas de profil INTRASTAT."
+    "problems.intrastat_product_profile_not_found": "Le produit n'a pas de profil INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Le canal de transmission n'est pas disponible.",
+    "problems.intrastat_transmission_failed": "La transmission de la déclaration INTRASTAT a échoué."
   },
   "it-CH": {
     "intrastat.message.codes_loaded": "Liste di codici INTRA",
@@ -89,7 +95,9 @@
     "intrastat.message.product_profile_saved": "Profilo INTRA del prodotto salvato.",
     "problems.intrastat_declaration_not_validated": "Solo una dichiarazione INTRASTAT validata può essere trasmessa.",
     "problems.intrastat_product_not_found": "Il prodotto non esiste.",
-    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT."
+    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Il canale di trasmissione non è disponibile.",
+    "problems.intrastat_transmission_failed": "La trasmissione della dichiarazione INTRASTAT non è riuscita."
   },
   "it-IT": {
     "intrastat.message.codes_loaded": "Liste di codici INTRA",
@@ -112,6 +120,8 @@
     "intrastat.message.product_profile_saved": "Profilo INTRA del prodotto salvato.",
     "problems.intrastat_declaration_not_validated": "Solo una dichiarazione INTRASTAT validata può essere trasmessa.",
     "problems.intrastat_product_not_found": "Il prodotto non esiste.",
-    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT."
+    "problems.intrastat_product_profile_not_found": "Il prodotto non ha un profilo INTRASTAT.",
+    "problems.intrastat_channel_unavailable": "Il canale di trasmissione non è disponibile.",
+    "problems.intrastat_transmission_failed": "La trasmissione della dichiarazione INTRASTAT non è riuscita."
   }
 }

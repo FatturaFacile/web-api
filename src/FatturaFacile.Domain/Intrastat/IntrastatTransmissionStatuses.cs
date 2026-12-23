@@ -7,12 +7,15 @@ namespace FatturaFacile.Domain.Intrastat;
 /// <summary>The outcomes of a transmission attempt.</summary>
 public static class IntrastatTransmissionStatuses
 {
-    /// <summary>The file was built and is ready to be sent.</summary>
-    public const string Generated = "generated";
+    /// <summary>The service accepted the file and gave a protocol.</summary>
+    public const string Sent = "sent";
 
-    /// <summary>The declaration did not pass the checks, so no file was built.</summary>
+    /// <summary>The file was delivered; the protocol is still to be recorded.</summary>
+    public const string Delivered = "delivered";
+
+    /// <summary>The channel could not deliver the file.</summary>
     public const string Failed = "failed";
 
     /// <summary>Gets every value.</summary>
-    public static IReadOnlyList<string> All { get; } = [Generated, Failed];
+    public static IReadOnlyList<string> All { get; } = [Sent, Delivered, Failed];
 }
