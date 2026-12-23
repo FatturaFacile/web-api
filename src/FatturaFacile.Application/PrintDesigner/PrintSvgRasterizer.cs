@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Collections.Frozen;
-using System.Globalization;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -11,20 +10,23 @@ using System.Xml.Linq;
 namespace FatturaFacile.Application.PrintDesigner;
 
 /// <summary>
-/// Draws an SVG logo to a bitmap: rect, circle, ellipse, line, polyline, polygon and path shapes with solid fill and stroke (gradients use their first
-/// stop), groups, transforms, opacity and the viewBox. Text, images, clipping, masks, filters, patterns, CSS style sheets and dashes are not drawn. The
-/// document is read without DTDs or external resources.
+/// Draws an SVG logo to a bitmap: rect, circle, ellipse, line, polyline, polygon and path shapes and text, with solid or gradient fill and stroke,
+/// dashes, groups, transforms, opacity, clip paths, masks, style sheets and the viewBox. Text uses a built-in single-stroke font, not the requested
+/// typeface. Images, use references, markers, filters and patterns are not drawn. The document is read without DTDs or external resources.
 /// </summary>
 internal static class PrintSvgRasterizer
 {
     private const int LongSide = 1000;
     private const int MaxDepth = 32;
     private const int MaxElements = 20_000;
+    private const int MaxMasks = 32;
     private const int PrefixLength = 2048;
+    private const double RegularWeight = 0.08d;
+    private const double BoldWeight = 0.14d;
 
     private static readonly FrozenSet<string> Skipped = FrozenSet.ToFrozenSet<string>(
     [
-        "defs", "clipPath", "mask", "symbol", "marker", "pattern", "style", "title", "desc", "metadata", "linearGradient", "radialGradient", "filter", "text", "image",
+        "defs", "clipPath", "mask", "symbol", "marker", "pattern", "style", "title", "desc", "metadata", "linearGradient", "radialGradient", "filter", "image",
         "use", "foreignObject", "script", "switch",
     ],
     StringComparer.Ordinal);
@@ -49,7 +51,7 @@ internal static class PrintSvgRasterizer
             using var stream = new MemoryStream(content.ToArray());
             var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_000_000 };
             using var reader = XmlReader.Create(stream, settings);
-            root = XDocument.Load(reader).Root;
+            root = XDocument.Load(reader, LoadOptions.PreserveWhitespace).Root;
         }
         catch (XmlException)
         {
@@ -61,16 +63,16 @@ internal static class PrintSvgRasterizer
             return null;
         }
 
-        var scene = new Scene(layout.Width, layout.Height, root);
-        Draw(root, layout.Root, Style.Default, scene, 0);
+        var scene = new PrintSvgScene(root, layout.Width, layout.Height, layout.ViewWidth, layout.ViewHeight);
+        Draw(root, layout.Root, PrintSvgStyle.Default, scene, 0, clipping: false);
         return scene.Canvas.ToImage();
     }
 
     private static Sheet? Layout(XElement root)
     {
         var viewBox = PrintSvgPath.Numbers(root.Attribute("viewBox")?.Value ?? string.Empty);
-        var declaredWidth = Length(root.Attribute("width")?.Value);
-        var declaredHeight = Length(root.Attribute("height")?.Value);
+        var declaredWidth = PrintSvgGeometry.Length(root.Attribute("width")?.Value);
+        var declaredHeight = PrintSvgGeometry.Length(root.Attribute("height")?.Value);
         var box = Box(viewBox, declaredWidth, declaredHeight);
         if (box is not { } vb)
         {
@@ -82,7 +84,7 @@ internal static class PrintSvgRasterizer
         var height = ratio >= 1d ? Math.Max(1, (int)Math.Round(LongSide / ratio, MidpointRounding.AwayFromZero)) : LongSide;
         var scale = Math.Min(width / vb.Width, height / vb.Height);
         var matrix = new PrintAffine(scale, 0d, 0d, scale, ((width - (vb.Width * scale)) / 2d) - (vb.X * scale), ((height - (vb.Height * scale)) / 2d) - (vb.Y * scale));
-        return new Sheet(width, height, matrix);
+        return new Sheet(width, height, vb.Width, vb.Height, matrix);
     }
 
     private static (double X, double Y, double Width, double Height)? Box(List<double> viewBox, double? width, double? height) =>
@@ -93,287 +95,222 @@ internal static class PrintSvgRasterizer
     private static (double X, double Y, double Width, double Height)? Declared(double? width, double? height) =>
         width is > 0d && height is > 0d ? (0d, 0d, width.Value, height.Value) : null;
 
-    private static double? Length(string? text)
-    {
-        var value = text?.Trim();
-        if (string.IsNullOrEmpty(value) || value[^1] == '%')
-        {
-            return null;
-        }
-
-        var (factor, digits) = value switch
-        {
-            _ when value.EndsWith("px", StringComparison.Ordinal) => (1d, value[..^2]),
-            _ when value.EndsWith("pt", StringComparison.Ordinal) => (96d / 72d, value[..^2]),
-            _ when value.EndsWith("mm", StringComparison.Ordinal) => (96d / 25.4d, value[..^2]),
-            _ when value.EndsWith("cm", StringComparison.Ordinal) => (96d / 2.54d, value[..^2]),
-            _ when value.EndsWith("in", StringComparison.Ordinal) => (96d, value[..^2]),
-            _ => (1d, value),
-        };
-        return double.TryParse(digits, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number * factor : null;
-    }
-
-    private static double Number(XElement element, string name, double fallback = 0d) => Length(element.Attribute(name)?.Value) ?? fallback;
-
-    private static void Draw(XElement element, PrintAffine parent, Style inherited, Scene scene, int depth)
+    /// <summary>Draws an element and its children; inside a clip path only the areas of the shapes count.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="parent">The transform of the parent.</param>
+    /// <param name="inherited">The style of the parent.</param>
+    /// <param name="scene">The drawing.</param>
+    /// <param name="depth">The nesting depth.</param>
+    /// <param name="clipping">Whether the content of a clip path is drawn.</param>
+    private static void Draw(XElement element, PrintAffine parent, PrintSvgStyle inherited, PrintSvgScene scene, int depth, bool clipping)
     {
         if (depth > MaxDepth || ++scene.Elements > MaxElements || Skipped.Contains(element.Name.LocalName))
         {
             return;
         }
 
-        var style = inherited.Apply(element, scene);
+        var properties = scene.StyleSheet.Properties(element);
+        var style = inherited.Apply(properties);
         var matrix = parent.Then(PrintAffine.Parse(element.Attribute("transform")?.Value));
         if (style.Hidden)
         {
             return;
         }
 
-        if (Geometry(element) is { } data)
+        var outer = scene.Canvas.Mask;
+        Restrict(element, properties, matrix, style, scene, depth);
+        if (string.Equals(element.Name.LocalName, "text", StringComparison.Ordinal))
         {
-            Render(PrintSvgPath.Parse(data, matrix.Scale), matrix, style, scene);
+            Text(element, matrix, style, scene, clipping);
+        }
+        else
+        {
+            if (PrintSvgGeometry.PathData(element) is { } data)
+            {
+                Shape(PrintSvgPath.Parse(data, matrix.Scale), matrix, style, scene, clipping);
+            }
+
+            foreach (var child in element.Elements())
+            {
+                Draw(child, matrix, style, scene, depth + 1, clipping);
+            }
         }
 
-        foreach (var child in element.Elements())
-        {
-            Draw(child, matrix, style, scene, depth + 1);
-        }
+        scene.Canvas.Mask = outer;
     }
 
-    private static string? Geometry(XElement element)
-    {
-        var name = element.Name.LocalName;
-        switch (name)
-        {
-            case "path":
-                return element.Attribute("d")?.Value;
-            case "rect":
-                return Rectangle(Number(element, "x"), Number(element, "y"), Number(element, "width"), Number(element, "height"), element);
-            case "circle":
-                return Ellipse(Number(element, "cx"), Number(element, "cy"), Number(element, "r"), Number(element, "r"));
-            case "ellipse":
-                return Ellipse(Number(element, "cx"), Number(element, "cy"), Number(element, "rx"), Number(element, "ry"));
-            case "line":
-                return string.Create(CultureInfo.InvariantCulture, $"M{Number(element, "x1")} {Number(element, "y1")}L{Number(element, "x2")} {Number(element, "y2")}");
-            case "polyline" or "polygon":
-                var points = PrintSvgPath.Numbers(element.Attribute("points")?.Value ?? string.Empty);
-                if (points.Count < 4)
-                {
-                    return null;
-                }
-
-                var builder = new StringBuilder();
-                for (var index = 0; index + 1 < points.Count; index += 2)
-                {
-                    _ = builder.Append(CultureInfo.InvariantCulture, $"{(index == 0 ? 'M' : 'L')}{points[index]} {points[index + 1]}");
-                }
-
-                return string.Equals(name, "polygon", StringComparison.Ordinal) ? builder.Append('Z').ToString() : builder.ToString();
-            default:
-                return null;
-        }
-    }
-
-    private static string? Rectangle(double x, double y, double width, double height, XElement element)
-    {
-        if (width <= 0d || height <= 0d)
-        {
-            return null;
-        }
-
-        var rx = Number(element, "rx", Number(element, "ry"));
-        var ry = Number(element, "ry", rx);
-        rx = Math.Min(rx, width / 2d);
-        ry = Math.Min(ry, height / 2d);
-        return rx <= 0d || ry <= 0d
-            ? string.Create(CultureInfo.InvariantCulture, $"M{x} {y}H{x + width}V{y + height}H{x}Z")
-            : string.Create(
-                CultureInfo.InvariantCulture,
-                $"M{x + rx} {y}H{x + width - rx}A{rx} {ry} 0 0 1 {x + width} {y + ry}V{y + height - ry}A{rx} {ry} 0 0 1 {x + width - rx} {y + height}H{x + rx}A{rx} {ry} 0 0 1 {x} {y + height - ry}V{y + ry}A{rx} {ry} 0 0 1 {x + rx} {y}Z");
-    }
-
-    private static string? Ellipse(double cx, double cy, double rx, double ry) => rx <= 0d || ry <= 0d
-        ? null
-        : string.Create(CultureInfo.InvariantCulture, $"M{cx + rx} {cy}A{rx} {ry} 0 1 1 {cx - rx} {cy}A{rx} {ry} 0 1 1 {cx + rx} {cy}Z");
-
-    private static void Render(List<PrintSvgSubpath> subpaths, PrintAffine matrix, Style style, Scene scene)
+    private static void Shape(List<PrintSvgSubpath> subpaths, PrintAffine matrix, PrintSvgStyle style, PrintSvgScene scene, bool clipping)
     {
         var device = subpaths.ConvertAll(subpath => (Points: subpath.Points.ConvertAll(point => matrix.Apply(point.X, point.Y)), subpath.Closed));
-        if (style.Fill is { } fill)
+        List<List<(double X, double Y)>> Area() => [.. device.Where(subpath => subpath.Points.Count >= 3).Select(subpath => subpath.Points)];
+        if (clipping)
         {
-            scene.Canvas.Fill([.. device.Where(subpath => subpath.Points.Count >= 3).Select(subpath => subpath.Points)], style.EvenOdd, fill, style.Opacity * style.FillOpacity);
+            scene.Canvas.Fill(Area(), style.ClipEvenOdd, new PrintSvgSolidShader((255, 255, 255)), 1d);
+            return;
         }
 
-        if (style.Stroke is { } stroke && style.StrokeWidth > 0d)
+        var bounds = Bounds(subpaths.SelectMany(subpath => subpath.Points));
+        if (PrintSvgPaintServer.Shader(style.Fill, scene, matrix, bounds) is { } fill)
+        {
+            scene.Canvas.Fill(Area(), style.EvenOdd, fill, style.Opacity * style.FillOpacity);
+        }
+
+        if (style.StrokeWidth > 0d && PrintSvgPaintServer.Shader(style.Stroke, scene, matrix, bounds) is { } stroke)
         {
             var width = Math.Max(style.StrokeWidth * matrix.Scale, 0.5d);
-            scene.Canvas.Fill(Outline(device, width), evenOdd: false, stroke, style.Opacity * style.StrokeOpacity);
+            var dashes = style.Dashes.Select(length => length * matrix.Scale).ToList();
+            var outline = PrintSvgStroke.Outline(device, width, dashes, style.DashOffset * matrix.Scale, style.RoundCaps);
+            scene.Canvas.Fill(outline, evenOdd: false, stroke, style.Opacity * style.StrokeOpacity);
         }
     }
 
-    private static List<List<(double X, double Y)>> Outline(List<(List<(double X, double Y)> Points, bool Closed)> subpaths, double width)
+    private static void Text(XElement element, PrintAffine matrix, PrintSvgStyle style, PrintSvgScene scene, bool clipping)
     {
-        var polygons = new List<List<(double X, double Y)>>();
-        var half = width / 2d;
-        foreach (var (points, closed) in subpaths)
+        var runs = PrintSvgText.Layout(element, style, scene.StyleSheet);
+        var bounds = Bounds(runs.SelectMany(run => run.Lines).SelectMany(line => line));
+        foreach (var run in runs)
         {
-            var count = closed ? points.Count : points.Count - 1;
-            for (var index = 0; index < count; index++)
+            // The strokes of the font are painted with the fill of the text, as the area of the glyphs would be.
+            var filled = run.Style.Fill is not null and not "none";
+            var paint = filled ? run.Style.Fill : run.Style.Stroke;
+            var shader = clipping ? new PrintSvgSolidShader((255, 255, 255)) : PrintSvgPaintServer.Shader(paint, scene, matrix, bounds);
+            if (shader is null)
             {
-                var (x0, y0) = points[index];
-                var (x1, y1) = points[(index + 1) % points.Count];
-                var length = Math.Sqrt(((x1 - x0) * (x1 - x0)) + ((y1 - y0) * (y1 - y0)));
-                if (length > 0d)
+                continue;
+            }
+
+            var width = Math.Max(run.Style.FontSize * (run.Style.Bold ? BoldWeight : RegularWeight) * matrix.Scale, 0.5d);
+            var lines = run.Lines.ConvertAll(line => (Points: line.ConvertAll(point => matrix.Apply(point.X, point.Y)), Closed: false));
+            var paintOpacity = filled ? run.Style.FillOpacity : run.Style.StrokeOpacity;
+            var opacity = clipping ? 1d : run.Style.Opacity * paintOpacity;
+            scene.Canvas.Fill(PrintSvgStroke.Outline(lines, width, [], 0d, roundCaps: true), evenOdd: false, shader, opacity);
+        }
+    }
+
+    private static (double X, double Y, double Width, double Height) Bounds(IEnumerable<(double X, double Y)> points)
+    {
+        var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+        foreach (var (x, y) in points)
+        {
+            (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
+        }
+
+        return right < left ? default : (left, top, right - left, bottom - top);
+    }
+
+    /// <summary>Gets the points of an element and its descendants in the user units of the element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="transform">The transform from the units of the element to the ones of the first element.</param>
+    /// <param name="scene">The drawing.</param>
+    /// <param name="depth">The nesting depth.</param>
+    /// <returns>The points.</returns>
+    private static IEnumerable<(double X, double Y)> Points(XElement element, PrintAffine transform, PrintSvgScene scene, int depth)
+    {
+        if (depth > MaxDepth || ++scene.Elements > MaxElements)
+        {
+            yield break;
+        }
+
+        if (PrintSvgGeometry.PathData(element) is { } data)
+        {
+            foreach (var (x, y) in PrintSvgPath.Parse(data, 1d).SelectMany(subpath => subpath.Points))
+            {
+                yield return transform.Apply(x, y);
+            }
+        }
+
+        if (string.Equals(element.Name.LocalName, "text", StringComparison.Ordinal))
+        {
+            var style = PrintSvgStyle.Default.Apply(element, scene.StyleSheet);
+            foreach (var (x, y) in PrintSvgText.Layout(element, style, scene.StyleSheet).SelectMany(run => run.Lines).SelectMany(line => line))
+            {
+                yield return transform.Apply(x, y);
+            }
+
+            yield break;
+        }
+
+        foreach (var child in element.Elements().Where(child => !Skipped.Contains(child.Name.LocalName)))
+        {
+            foreach (var point in Points(child, transform.Then(PrintAffine.Parse(child.Attribute("transform")?.Value)), scene, depth + 1))
+            {
+                yield return point;
+            }
+        }
+    }
+
+    /// <summary>Restricts the painting of an element to its clip path and mask.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="properties">The properties of the element.</param>
+    /// <param name="matrix">The transform of the element.</param>
+    /// <param name="style">The style of the element.</param>
+    /// <param name="scene">The drawing.</param>
+    /// <param name="depth">The nesting depth.</param>
+    private static void Restrict(XElement element, Dictionary<string, string> properties, PrintAffine matrix, PrintSvgStyle style, PrintSvgScene scene, int depth)
+    {
+        foreach (var (property, kind) in new[] { ("clip-path", "clipPath"), ("mask", "mask") })
+        {
+            if (!properties.TryGetValue(property, out var reference) || scene.Referenced(reference) is not { } source || !string.Equals(source.Name.LocalName, kind, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var clipping = string.Equals(kind, "clipPath", StringComparison.Ordinal);
+            var units = clipping ? "clipPathUnits" : "maskContentUnits";
+            var relative = string.Equals(source.Attribute(units)?.Value, "objectBoundingBox", StringComparison.Ordinal);
+            var bounds = relative ? Bounds(Points(element, PrintAffine.Identity, scene, 0)) : default;
+            if (!scene.Masks.TryGetValue((source, matrix, bounds), out var mask))
+            {
+                if (scene.Masks.Count >= MaxMasks)
                 {
-                    var (nx, ny) = (-(y1 - y0) / length * half, (x1 - x0) / length * half);
-                    polygons.Add(Positive([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]));
+                    continue;
                 }
+
+                // Reserved before drawing, so that a mask that refers to itself ends.
+                scene.Masks[(source, matrix, bounds)] = mask = new float[scene.Width * scene.Height];
+                var content = relative ? matrix.Then(new PrintAffine(bounds.Width, 0d, 0d, bounds.Height, bounds.X, bounds.Y)) : matrix;
+                Fill(mask, source, content, style, scene, depth, clipping);
             }
 
-            foreach (var (x, y) in points)
-            {
-                polygons.Add(Positive([.. Enumerable.Range(0, 12).Select(step => (x + (half * Math.Cos(step * Math.PI / 6d)), y + (half * Math.Sin(step * Math.PI / 6d))))]));
-            }
+            scene.Canvas.Mask = Intersect(scene.Canvas.Mask, mask);
         }
-
-        return polygons;
     }
 
-    private static List<(double X, double Y)> Positive(List<(double X, double Y)> polygon)
+    private static void Fill(float[] mask, XElement source, PrintAffine matrix, PrintSvgStyle style, PrintSvgScene scene, int depth, bool clipping)
     {
-        var area = 0d;
-        for (var index = 0; index < polygon.Count; index++)
+        var target = scene.Canvas;
+        scene.Canvas = new PrintSvgCanvas(scene.Width, scene.Height);
+
+        // The content inherits from the clip path or mask, not from the element that uses it, except for the hidden state.
+        var own = PrintSvgStyle.Default.Apply(source, scene.StyleSheet) with { Hidden = style.Hidden };
+        var properties = scene.StyleSheet.Properties(source);
+        var placed = matrix.Then(PrintAffine.Parse(source.Attribute("transform")?.Value));
+        Restrict(source, properties, placed, own, scene, depth + 1);
+        foreach (var child in source.Elements())
         {
-            var (x0, y0) = polygon[index];
-            var (x1, y1) = polygon[(index + 1) % polygon.Count];
-            area += (x0 * y1) - (x1 * y0);
+            Draw(child, placed, own, scene, depth + 1, clipping);
         }
 
-        if (area < 0d)
-        {
-            polygon.Reverse();
-        }
-
-        return polygon;
+        var alphaOnly = clipping || string.Equals(properties.GetValueOrDefault("mask-type"), "alpha", StringComparison.Ordinal);
+        scene.Canvas.CopyCoverage(mask, alphaOnly);
+        scene.Canvas = target;
     }
 
-    private sealed class Scene(int width, int height, XElement root)
+    private static float[] Intersect(float[]? outer, float[] inner)
     {
-        public PrintSvgCanvas Canvas { get; } = new(width, height);
+        if (outer is null)
+        {
+            return inner;
+        }
 
-        public int Elements { get; set; }
+        var result = new float[inner.Length];
+        for (var index = 0; index < result.Length; index++)
+        {
+            result[index] = outer[index] * inner[index];
+        }
 
-        public XElement Root { get; } = root;
+        return result;
     }
 
-    private sealed record Sheet(int Width, int Height, PrintAffine Root);
-
-    /// <summary>The paint properties that an element inherits.</summary>
-    /// <param name="Fill">The fill colour, or <see langword="null"/> for none.</param>
-    /// <param name="Stroke">The stroke colour, or <see langword="null"/> for none.</param>
-    /// <param name="StrokeWidth">The stroke width in user units.</param>
-    /// <param name="FillOpacity">The opacity of the fill.</param>
-    /// <param name="StrokeOpacity">The opacity of the stroke.</param>
-    /// <param name="Opacity">The opacity of the element and its ancestors.</param>
-    /// <param name="EvenOdd">Whether the fill uses the even-odd rule.</param>
-    /// <param name="Hidden">Whether the element is not displayed.</param>
-    private sealed record Style(
-        (int R, int G, int B)? Fill,
-        (int R, int G, int B)? Stroke,
-        double StrokeWidth,
-        double FillOpacity,
-        double StrokeOpacity,
-        double Opacity,
-        bool EvenOdd,
-        bool Hidden)
-    {
-        public static Style Default { get; } = new(Fill: (0, 0, 0), Stroke: null, StrokeWidth: 1d, FillOpacity: 1d, StrokeOpacity: 1d, Opacity: 1d, EvenOdd: false, Hidden: false);
-
-        public Style Apply(XElement element, Scene scene)
-        {
-            var properties = Properties(element);
-            var style = this;
-            if (properties.TryGetValue("fill", out var fill))
-            {
-                style = style with { Fill = PaintOf(fill, scene, style.Fill) };
-            }
-
-            if (properties.TryGetValue("stroke", out var stroke))
-            {
-                style = style with { Stroke = PaintOf(stroke, scene, style.Stroke) };
-            }
-
-            return style with
-            {
-                StrokeWidth = NumberOf(properties, "stroke-width", style.StrokeWidth),
-                FillOpacity = OpacityOf(properties, "fill-opacity", style.FillOpacity),
-                StrokeOpacity = OpacityOf(properties, "stroke-opacity", style.StrokeOpacity),
-                Opacity = style.Opacity * OpacityOf(properties, "opacity", 1d),
-                EvenOdd = properties.TryGetValue("fill-rule", out var rule) ? string.Equals(rule, "evenodd", StringComparison.OrdinalIgnoreCase) : style.EvenOdd,
-                Hidden = style.Hidden || Is(properties, "display", "none") || Is(properties, "visibility", "hidden"),
-            };
-        }
-
-        private static Dictionary<string, string> Properties(XElement element)
-        {
-            var properties = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var attribute in element.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
-            {
-                properties[attribute.Name.LocalName] = attribute.Value.Trim();
-            }
-
-            foreach (var declaration in (element.Attribute("style")?.Value ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var colon = declaration.IndexOf(':', StringComparison.Ordinal);
-                if (colon > 0)
-                {
-                    properties[declaration[..colon].Trim()] = declaration[(colon + 1)..].Trim();
-                }
-            }
-
-            return properties;
-        }
-
-        private static bool Is(Dictionary<string, string> properties, string name, string expected) =>
-            properties.TryGetValue(name, out var value) && string.Equals(value, expected, StringComparison.OrdinalIgnoreCase);
-
-        private static double NumberOf(Dictionary<string, string> properties, string name, double fallback) =>
-            properties.TryGetValue(name, out var text) && PrintSvgRasterizer.Length(text) is { } value && value >= 0d ? value : fallback;
-
-        private static double OpacityOf(Dictionary<string, string> properties, string name, double fallback) =>
-            properties.TryGetValue(name, out var text) && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? Math.Clamp(value, 0d, 1d) : fallback;
-
-        private static (int R, int G, int B)? PaintOf(string value, Scene scene, (int R, int G, int B)? inherited) => value switch
-        {
-            "inherit" => inherited,
-            _ when value.StartsWith("url(", StringComparison.Ordinal) => Gradient(value, scene),
-            _ => PrintSvgColor.Parse(value),
-        };
-
-        private static (int R, int G, int B)? Gradient(string reference, Scene scene)
-        {
-            var start = reference.IndexOf('#', StringComparison.Ordinal);
-            var end = reference.IndexOf(')', StringComparison.Ordinal);
-            if (start < 0 || end <= start)
-            {
-                return null;
-            }
-
-            var id = reference[(start + 1)..end].Trim('\'', '"', ' ');
-            var gradient = scene.Root.Descendants().FirstOrDefault(candidate => string.Equals(candidate.Attribute("id")?.Value, id, StringComparison.Ordinal));
-            var stop = gradient?.Elements().FirstOrDefault(child => string.Equals(child.Name.LocalName, "stop", StringComparison.Ordinal));
-            if (stop is null)
-            {
-                return null;
-            }
-
-            var colour = stop.Attribute("stop-color")?.Value;
-            if (colour is null && (stop.Attribute("style")?.Value ?? string.Empty).Split(';').FirstOrDefault(part => part.TrimStart().StartsWith("stop-color", StringComparison.Ordinal)) is { } declaration)
-            {
-                colour = declaration[(declaration.IndexOf(':', StringComparison.Ordinal) + 1)..];
-            }
-
-            return PrintSvgColor.Parse(colour) ?? (0, 0, 0);
-        }
-    }
+    private sealed record Sheet(int Width, int Height, double ViewWidth, double ViewHeight, PrintAffine Root);
 }
