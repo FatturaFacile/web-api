@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Payroll.Italian;
@@ -12,7 +13,7 @@ namespace FatturaFacile.Application.Payroll.Italian;
 /// </summary>
 public sealed class ItalianPayrollPeriodData
 {
-    private ItalianPayrollPeriodData(IReadOnlyList<Payslip> payslips, IReadOnlyList<PayslipLine> lines, IReadOnlyList<HrEmployee> employees, ItalianPayrollSettings? settings)
+    private ItalianPayrollPeriodData(IReadOnlyList<Payslip> payslips, IReadOnlyList<PayslipLine> lines, IReadOnlyList<PayrollEmployee> employees, ItalianPayrollSettings? settings)
     {
         Payslips = payslips;
         Lines = lines;
@@ -33,7 +34,7 @@ public sealed class ItalianPayrollPeriodData
     /// <summary>
     /// Gets the employees.
     /// </summary>
-    public IReadOnlyList<HrEmployee> Employees { get; }
+    public IReadOnlyList<PayrollEmployee> Employees { get; }
 
     /// <summary>
     /// Gets the company settings.
@@ -44,16 +45,18 @@ public sealed class ItalianPayrollPeriodData
     /// Loads the data of a year, or of one month when given.
     /// </summary>
     /// <param name="unitOfWork">The unit of work.</param>
+    /// <param name="employeeStore">The payroll employees.</param>
     /// <param name="year">The year.</param>
     /// <param name="month">The month, or <see langword="null"/> for the whole year.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The data.</returns>
     /// <exception cref="InvalidOperationException">There is no calculated payroll in the period.</exception>
-    public static Task<ItalianPayrollPeriodData> LoadAsync(IUnitOfWork unitOfWork, int year, int? month, CancellationToken cancellationToken = default)
+    public static Task<ItalianPayrollPeriodData> LoadAsync(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore, int year, int? month, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(unitOfWork);
+        ArgumentNullException.ThrowIfNull(employeeStore);
 
-        return LoadInternalAsync(unitOfWork, year, month, cancellationToken);
+        return LoadInternalAsync(unitOfWork, employeeStore, year, month, cancellationToken);
     }
 
     /// <summary>
@@ -81,9 +84,9 @@ public sealed class ItalianPayrollPeriodData
     /// </summary>
     /// <param name="employeeId">The employee identifier.</param>
     /// <returns>The employee, if found.</returns>
-    public HrEmployee? Employee(Guid employeeId) => Employees.FirstOrDefault(e => e.Id == employeeId);
+    public PayrollEmployee? Employee(Guid employeeId) => Employees.FirstOrDefault(e => e.Id == employeeId);
 
-    private static async Task<ItalianPayrollPeriodData> LoadInternalAsync(IUnitOfWork unitOfWork, int year, int? month, CancellationToken cancellationToken)
+    private static async Task<ItalianPayrollPeriodData> LoadInternalAsync(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore, int year, int? month, CancellationToken cancellationToken)
     {
         var payslips = await unitOfWork.Repository<Payslip>()
             .FindAsync(p => p.Year == year && (month == null || p.Month == month), cancellationToken)
@@ -97,7 +100,9 @@ public sealed class ItalianPayrollPeriodData
         var ids = payslips.Select(static p => p.Id).ToHashSet();
         var lines = await unitOfWork.Repository<PayslipLine>().FindAsync(l => ids.Contains(l.PayslipId), cancellationToken).ConfigureAwait(false);
         var employeeIds = payslips.Select(static p => p.EmployeeId).ToHashSet();
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(e => employeeIds.Contains(e.Id), cancellationToken).ConfigureAwait(false);
+        var employees = (await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(e => employeeIds.Contains(e.Id))
+            .ToList();
         var settings = (await unitOfWork.Repository<ItalianPayrollSettings>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         return new ItalianPayrollPeriodData(payslips, lines, employees, settings);
     }

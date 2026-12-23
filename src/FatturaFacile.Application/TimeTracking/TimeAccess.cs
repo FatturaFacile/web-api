@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Common;
 using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.Enums;
@@ -19,7 +20,8 @@ namespace FatturaFacile.Application.TimeTracking;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="currentUserService">The current user.</param>
 /// <param name="currentTenantService">The current company.</param>
-public sealed class TimeAccess(IUnitOfWork unitOfWork, ICurrentUserService currentUserService, ICurrentTenantService currentTenantService)
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class TimeAccess(IUnitOfWork unitOfWork, ICurrentUserService currentUserService, ICurrentTenantService currentTenantService, IPayrollEmployeeStore employeeStore)
 {
     /// <summary>
     /// Gets the name of the current user, for the audit trail.
@@ -41,7 +43,7 @@ public sealed class TimeAccess(IUnitOfWork unitOfWork, ICurrentUserService curre
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The employee, or null.</returns>
-    public async Task<HrEmployee?> CurrentEmployeeAsync(CancellationToken cancellationToken = default)
+    public async Task<PayrollEmployee?> CurrentEmployeeAsync(CancellationToken cancellationToken = default)
     {
         if (currentUserService.User is not { } user)
         {
@@ -49,8 +51,8 @@ public sealed class TimeAccess(IUnitOfWork unitOfWork, ICurrentUserService curre
         }
 
         var userId = user.UserId;
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(e => e.UserId == userId, cancellationToken).ConfigureAwait(false);
-        return employees.FirstOrDefault();
+        var employees = await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false);
+        return employees.FirstOrDefault(e => e.UserId == userId);
     }
 
     /// <summary>

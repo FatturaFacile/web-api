@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Payroll.Swiss;
@@ -14,7 +15,7 @@ public sealed class SwissPayrollContext
     /// <summary>
     /// Gets or sets the employee.
     /// </summary>
-    public HrEmployee Employee { get; set; } = new();
+    public PayrollEmployee Employee { get; set; } = new();
 
     /// <summary>
     /// Gets or sets the company settings.
@@ -44,12 +45,12 @@ public sealed class SwissPayrollContext
     /// <summary>
     /// Gets or sets the absences of the employee overlapping the month.
     /// </summary>
-    public IReadOnlyList<HrAbsence> Absences { get; set; } = [];
+    public IReadOnlyList<PayrollAbsenceRecord> Absences { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the children of the employee.
     /// </summary>
-    public IReadOnlyList<HrEmployeeChild> Children { get; set; } = [];
+    public IReadOnlyList<PayrollChildRecord> Children { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the family allowance rates (all cantons, all validity dates).

@@ -3,7 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Features.Payroll.Commands;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 using FluentValidation;
 
 namespace FatturaFacile.Application.Features.Payroll.Validators;
@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.Features.Payroll.Validators;
 /// <summary>
 /// Validates absences.
 /// </summary>
-public sealed class AbsenceValidator : AbstractValidator<SavePayrollRecordCommand<HrAbsence>>
+public sealed class AbsenceValidator : AbstractValidator<SavePayrollRecordCommand<PayrollAbsenceRecord>>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="AbsenceValidator"/> class.

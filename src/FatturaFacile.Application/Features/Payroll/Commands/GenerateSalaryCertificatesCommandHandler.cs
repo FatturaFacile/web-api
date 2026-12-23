@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Swiss;
 using FatturaFacile.Domain.Entities;
 using MediatR;
@@ -17,7 +18,8 @@ namespace FatturaFacile.Application.Features.Payroll.Commands;
 /// Initializes a new instance of the <see cref="GenerateSalaryCertificatesCommandHandler"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class GenerateSalaryCertificatesCommandHandler(IUnitOfWork unitOfWork) : IRequestHandler<GenerateSalaryCertificatesCommand, int>
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class GenerateSalaryCertificatesCommandHandler(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IRequestHandler<GenerateSalaryCertificatesCommand, int>
 {
     private static readonly string[] _socialContributionCodes = [SwissWageTypeCodes.Ahv, SwissWageTypeCodes.Alv, SwissWageTypeCodes.Nbu];
 
@@ -73,7 +75,7 @@ public sealed class GenerateSalaryCertificatesCommandHandler(IUnitOfWork unitOfW
         var payslips = await unitOfWork.Repository<Payslip>().FindAsync(p => runIds.Contains(p.PayrollRunId), cancellationToken).ConfigureAwait(false);
         var payslipIds = payslips.Select(static p => p.Id).ToHashSet();
         var lines = await unitOfWork.Repository<PayslipLine>().FindAsync(l => payslipIds.Contains(l.PayslipId), cancellationToken).ConfigureAwait(false);
-        var employees = (await unitOfWork.Repository<HrEmployee>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false)).ToDictionary(static e => e.Id);
+        var employees = (await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(static e => e.Id);
         var existing = await unitOfWork.Repository<SalaryCertificate>().FindAsync(c => c.Year == year, cancellationToken).ConfigureAwait(false);
 
         foreach (var old in existing)

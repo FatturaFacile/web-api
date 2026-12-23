@@ -2,11 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Strategies;
 using FatturaFacile.Domain.Common;
-using FatturaFacile.Domain.Entities;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Payroll.Queries;
@@ -18,11 +17,11 @@ namespace FatturaFacile.Application.Features.Payroll.Queries;
 /// Initializes a new instance of the
 /// <see cref="CalculatePayrollPreviewQueryHandler"/> class.
 /// </remarks>
-/// <param name="employeeRepository">The employee repository.</param>
+/// <param name="employeeStore">The payroll employees.</param>
 /// <param name="currentTenantService">The current tenant service.</param>
 /// <param name="strategyFactory">The country strategy factory.</param>
 public sealed class CalculatePayrollPreviewQueryHandler(
-    IRepository<HrEmployee> employeeRepository,
+    IPayrollEmployeeStore employeeStore,
     ICurrentTenantService currentTenantService,
     ICountryStrategyFactory strategyFactory)
     : IRequestHandler<CalculatePayrollPreviewQuery, PayrollCalculationResultDto?>
@@ -43,8 +42,8 @@ public sealed class CalculatePayrollPreviewQueryHandler(
         CalculatePayrollPreviewQuery request,
         CancellationToken cancellationToken)
     {
-        var employee = await employeeRepository
-            .GetByIdAsync(
+        var employee = await employeeStore
+            .GetAsync(
                 request.EmployeeId,
                 cancellationToken)
             .ConfigureAwait(false);

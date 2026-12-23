@@ -2,9 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Payroll.Queries;
@@ -15,8 +14,8 @@ namespace FatturaFacile.Application.Features.Payroll.Queries;
 /// <remarks>
 /// Initializes a new instance of the <see cref="GetEmploymentChangesQueryHandler"/> class.
 /// </remarks>
-/// <param name="unitOfWork">The unit of work.</param>
-public sealed class GetEmploymentChangesQueryHandler(IUnitOfWork unitOfWork)
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class GetEmploymentChangesQueryHandler(IPayrollEmployeeStore employeeStore)
     : IRequestHandler<GetEmploymentChangesQuery, IReadOnlyList<EmploymentChangeDto>>
 {
     /// <inheritdoc/>
@@ -29,7 +28,7 @@ public sealed class GetEmploymentChangesQueryHandler(IUnitOfWork unitOfWork)
 
     private static bool InMonth(DateTime date, GetEmploymentChangesQuery request) => date.Year == request.Year && date.Month == request.Month;
 
-    private static string Recipients(HrEmployee employee, bool entry)
+    private static string Recipients(PayrollEmployee employee, bool entry)
     {
         List<string> recipients = ["Cassa di compensazione AVS", "Assicurazione infortuni (LAINF)", "Cassa pensione (LPP)"];
 
@@ -48,7 +47,7 @@ public sealed class GetEmploymentChangesQueryHandler(IUnitOfWork unitOfWork)
 
     private async Task<IReadOnlyList<EmploymentChangeDto>> HandleInternalAsync(GetEmploymentChangesQuery request, CancellationToken cancellationToken)
     {
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false);
+        var employees = await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false);
 
         List<EmploymentChangeDto> changes = [];
 

@@ -44,16 +44,6 @@ public sealed class DeletePayrollRecordCommandHandler<TEntity>(IUnitOfWork unitO
             throw new InvalidOperationException("I generi salariali di sistema non possono essere eliminati (disattivarli se non servono).");
         }
 
-        if (entity is HrEmployee employee)
-        {
-            var payslips = await unitOfWork.Repository<Payslip>().FindAsync(p => p.EmployeeId == employee.Id, cancellationToken).ConfigureAwait(false);
-
-            if (payslips.Count > 0)
-            {
-                throw new InvalidOperationException("Il dipendente ha già buste paga: registrare la data di uscita invece di eliminarlo.");
-            }
-        }
-
         repository.Delete(entity);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;

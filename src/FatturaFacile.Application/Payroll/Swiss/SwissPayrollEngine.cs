@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Globalization;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Payroll.Swiss;
@@ -52,7 +53,7 @@ public static class SwissPayrollEngine
     {
         private readonly List<PayslipLine> _lines = [];
         private readonly List<string> _warnings = [];
-        private readonly HrEmployee _employee = context.Employee;
+        private readonly PayrollEmployee _employee = context.Employee;
         private readonly SwissPayrollSettings _settings = context.Settings;
         private readonly DateTime _periodStart = new(context.Year, context.Month, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
@@ -215,7 +216,7 @@ public static class SwissPayrollEngine
             {
                 var annual = IsHourly
                     ? _employee.HourlyWage * _employee.WeeklyHours * 52m
-                    : _employee.BaseAnnualSalary;
+                    : _employee.BaseAnnualSalary + SalaryComponentInputs.AnnualAmount(_employee, _periodStart);
                 _bvgCoordinated = SwissPayrollRules.BvgCoordinatedSalary(annual);
             }
         }

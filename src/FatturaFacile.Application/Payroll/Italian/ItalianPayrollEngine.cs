@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Constants;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Swiss;
 using FatturaFacile.Domain.Entities;
 using P = FatturaFacile.Application.Strategies.Italian.ItalianPayrollParameters;
@@ -51,7 +52,7 @@ public static class ItalianPayrollEngine
     {
         private readonly List<PayslipLine> _lines = [];
         private readonly List<string> _warnings = [];
-        private readonly HrEmployee _employee = context.Employee;
+        private readonly PayrollEmployee _employee = context.Employee;
         private decimal _paidDays = ConventionalDays;
         private decimal _monthly;
         private decimal _inpsBasis;

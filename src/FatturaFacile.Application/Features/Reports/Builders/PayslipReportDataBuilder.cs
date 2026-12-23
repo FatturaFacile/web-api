@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Reporting;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Swiss;
 using FatturaFacile.Domain.Entities;
 
@@ -18,7 +19,8 @@ namespace FatturaFacile.Application.Features.Reports.Builders;
 /// Initializes a new instance of the <see cref="PayslipReportDataBuilder"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class PayslipReportDataBuilder(IUnitOfWork unitOfWork) : IReportDataBuilder
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class PayslipReportDataBuilder(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore) : IReportDataBuilder
 {
     /// <inheritdoc/>
     public ReportDocumentType DocumentType => ReportDocumentType.Payslip;
@@ -38,7 +40,7 @@ public sealed class PayslipReportDataBuilder(IUnitOfWork unitOfWork) : IReportDa
     /// <param name="tenant">The company.</param>
     /// <param name="employee">The employee.</param>
     /// <param name="culture">The culture.</param>
-    internal static void AddCompanyAndEmployee(ReportData data, Tenant? tenant, HrEmployee? employee, CultureInfo culture)
+    internal static void AddCompanyAndEmployee(ReportData data, Tenant? tenant, PayrollEmployee? employee, CultureInfo culture)
     {
         var country = tenant?.Country ?? "CH";
         data.Fields["Company_Name"] = tenant?.LegalName is { Length: > 0 } legal ? legal : tenant?.Name ?? string.Empty;
@@ -97,7 +99,7 @@ public sealed class PayslipReportDataBuilder(IUnitOfWork unitOfWork) : IReportDa
             return null;
         }
 
-        var employee = await unitOfWork.Repository<HrEmployee>().GetByIdAsync(payslip.EmployeeId, cancellationToken).ConfigureAwait(false);
+        var employee = await employeeStore.GetAsync(payslip.EmployeeId, cancellationToken).ConfigureAwait(false);
         var tenant = await unitOfWork.Repository<Tenant>().GetByIdAsync(payslip.TenantId, cancellationToken).ConfigureAwait(false);
         var run = await unitOfWork.Repository<PayrollRun>().GetByIdAsync(payslip.PayrollRunId, cancellationToken).ConfigureAwait(false);
         var lines = await unitOfWork.Repository<PayslipLine>().FindAsync(l => l.PayslipId == payslip.Id, cancellationToken).ConfigureAwait(false);

@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Reporting;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
 
@@ -19,7 +20,8 @@ namespace FatturaFacile.Application.Features.Reports.Builders;
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="calculator">The working time calculator.</param>
-public sealed class TimeSheetReportDataBuilder(IUnitOfWork unitOfWork, WorkingTimeCalculator calculator) : IPeriodReportDataBuilder
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class TimeSheetReportDataBuilder(IUnitOfWork unitOfWork, WorkingTimeCalculator calculator, IPayrollEmployeeStore employeeStore) : IPeriodReportDataBuilder
 {
     /// <inheritdoc/>
     public ReportDocumentType DocumentType => ReportDocumentType.TimeSheet;
@@ -50,7 +52,7 @@ public sealed class TimeSheetReportDataBuilder(IUnitOfWork unitOfWork, WorkingTi
             return null;
         }
 
-        var employee = await unitOfWork.Repository<HrEmployee>().GetByIdAsync(employeeId, cancellationToken).ConfigureAwait(false);
+        var employee = await employeeStore.GetAsync(employeeId, cancellationToken).ConfigureAwait(false);
         var tenant = employee is null ? null : await unitOfWork.Repository<Tenant>().GetByIdAsync(employee.TenantId, cancellationToken).ConfigureAwait(false);
 
         ReportData data = new()

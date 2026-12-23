@@ -1,15 +1,15 @@
-// <copyright file="HrEmployeeChild.cs" company="Fattura Facile">
+// <copyright file="PayrollChildRecord.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Domain.Common;
 
-namespace FatturaFacile.Domain.Entities;
+namespace FatturaFacile.Application.Payroll.Employees;
 
 /// <summary>
 /// A child of an employee, for family allowances (Kinder- und Ausbildungszulagen) and the withholding tax tariff.
 /// </summary>
-public class HrEmployeeChild : ITenantScopedEntity
+public sealed class PayrollChildRecord : ITenantScopedEntity
 {
     /// <summary>
     /// Gets or sets the primary key identifier.
