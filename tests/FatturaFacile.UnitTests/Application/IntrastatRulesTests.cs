@@ -114,7 +114,7 @@ public sealed class IntrastatRulesTests
         Assert.Null(IntrastatJson.Document(null));
         Assert.Null(IntrastatJson.Document(" "));
         Assert.Null(IntrastatJson.Document("{not json"));
-        Assert.Equal(3, IntrastatJson.Document("{\"a\":3}")!.Value.GetProperty("a").GetInt32());
+        Assert.Equal(3, IntrastatJson.Document(/*lang=json,strict*/ "{\"a\":3}")!.Value.GetProperty("a").GetInt32());
         Assert.Contains("\"documents_considered\":1", IntrastatJson.Write(new { DocumentsConsidered = 1 }), StringComparison.Ordinal);
     }
 

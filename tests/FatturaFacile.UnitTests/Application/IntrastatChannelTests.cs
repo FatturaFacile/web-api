@@ -44,7 +44,7 @@ public sealed class IntrastatChannelTests
     [InlineData("none", null)]
     public async Task Adm_PostsTheFile(string auth, string? scheme)
     {
-        using var handler = new StubHandler(HttpStatusCode.OK, "{\"protocol\":\"P-1\"}");
+        using var handler = new StubHandler(HttpStatusCode.OK, /*lang=json,strict*/ "{\"protocol\":\"P-1\"}");
         using var client = new HttpClient(handler);
 
         var receipt = await Channel(client, auth).TransmitAsync("F.I01", Content, CancellationToken.None);
@@ -60,11 +60,11 @@ public sealed class IntrastatChannelTests
     /// <param name="url">The endpoint.</param>
     /// <returns>A task.</returns>
     [Theory]
-    [InlineData(HttpStatusCode.BadRequest, "{\"protocol\":\"P\"}", "https://adm.test/x")]
+    [InlineData(HttpStatusCode.BadRequest, /*lang=json,strict*/ "{\"protocol\":\"P\"}", "https://adm.test/x")]
     [InlineData(HttpStatusCode.OK, "not json", "https://adm.test/x")]
-    [InlineData(HttpStatusCode.OK, "{}", "https://adm.test/x")]
-    [InlineData(HttpStatusCode.OK, "{\"protocol\":\"P\"}", "http://adm.test/x")]
-    [InlineData(HttpStatusCode.OK, "{\"protocol\":\"P\"}", null)]
+    [InlineData(HttpStatusCode.OK, /*lang=json,strict*/ "{}", "https://adm.test/x")]
+    [InlineData(HttpStatusCode.OK, /*lang=json,strict*/ "{\"protocol\":\"P\"}", "http://adm.test/x")]
+    [InlineData(HttpStatusCode.OK, /*lang=json,strict*/ "{\"protocol\":\"P\"}", null)]
     public async Task Adm_FailsWithoutAProtocol(HttpStatusCode status, string body, string? url)
     {
         using var handler = new StubHandler(status, body);

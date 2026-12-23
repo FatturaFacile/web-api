@@ -16,10 +16,34 @@ public static class IntrastatCountries
     public static IReadOnlyDictionary<string, IReadOnlyList<int>> VatLengths { get; } =
         new Dictionary<string, IReadOnlyList<int>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["AT"] = [9], ["BE"] = [10], ["BG"] = [9, 10], ["CY"] = [9], ["HR"] = [11], ["DK"] = [8], ["EE"] = [9], ["FI"] = [8], ["FR"] = [11],
-            ["DE"] = [9], ["EL"] = [9], ["IE"] = [8], ["XI"] = [5, 9, 12], ["IT"] = [11], ["LV"] = [11], ["LT"] = [9, 12], ["LU"] = [8], ["MT"] = [8],
-            ["NL"] = [12], ["PL"] = [10], ["PT"] = [9], ["CZ"] = [8, 9, 10], ["SK"] = [10], ["RO"] = [2, 3, 4, 5, 6, 7, 8, 9, 10], ["SI"] = [8],
-            ["ES"] = [9], ["SE"] = [12], ["HU"] = [8],
+            ["AT"] = [9],
+            ["BE"] = [10],
+            ["BG"] = [9, 10],
+            ["CY"] = [9],
+            ["HR"] = [11],
+            ["DK"] = [8],
+            ["EE"] = [9],
+            ["FI"] = [8],
+            ["FR"] = [11],
+            ["DE"] = [9],
+            ["EL"] = [9],
+            ["IE"] = [8],
+            ["XI"] = [5, 9, 12],
+            ["IT"] = [11],
+            ["LV"] = [11],
+            ["LT"] = [9, 12],
+            ["LU"] = [8],
+            ["MT"] = [8],
+            ["NL"] = [12],
+            ["PL"] = [10],
+            ["PT"] = [9],
+            ["CZ"] = [8, 9, 10],
+            ["SK"] = [10],
+            ["RO"] = [2, 3, 4, 5, 6, 7, 8, 9, 10],
+            ["SI"] = [8],
+            ["ES"] = [9],
+            ["SE"] = [12],
+            ["HU"] = [8],
         };
 
     /// <summary>Gets the code Tabella A uses for an ISO 3166-1 alpha-2 country code.</summary>
