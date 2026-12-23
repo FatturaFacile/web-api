@@ -172,7 +172,7 @@ public sealed class PrintPdfPicturesTests
     }
 
     [Fact]
-    public void EscPos_IgnoresPicturesAndFilledBoxes()
+    public void EscPos_IgnoresFilledBoxesAndPicturesThatAreNotThere()
     {
         PrintPrimitive[] primitives =
         [
@@ -182,7 +182,7 @@ public sealed class PrintPdfPicturesTests
             new(PrintPrimitiveKind.Text, 5, 40, 60, 5, "Ticket"),
         ];
 
-        var output = new PrintEscPosRenderer().Render(Model(primitives, NoImages()));
+        var output = new PrintEscPosRenderer(Barcodes()).Render(Model(primitives, NoImages()));
 
         Assert.Contains("Ticket", Encoding.Latin1.GetString(output.Content.Span), StringComparison.Ordinal);
     }

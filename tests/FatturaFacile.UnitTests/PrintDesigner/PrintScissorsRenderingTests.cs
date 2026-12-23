@@ -101,7 +101,7 @@ public sealed class PrintScissorsRenderingTests
     {
         var model = Model([new PrintPrimitive(PrintPrimitiveKind.Scissors, 10, 20, 5, 4, "right")]);
 
-        var output = new PrintEscPosRenderer().Render(model);
+        var output = new PrintEscPosRenderer(Barcodes()).Render(model);
 
         Assert.Equal(1, output.PageCount);
     }
