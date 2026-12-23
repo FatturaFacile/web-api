@@ -39,6 +39,10 @@ public sealed class RecordSdiNotificationCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Is(string? code, string expected) => string.Equals(code, expected, StringComparison.Ordinal);
+
+    private static bool IsDelivery(string? code) => Is(code, SdiNotificationTypes.Rc) || Is(code, SdiNotificationTypes.Dt);
+
     private static string? IgnoredReason(SelfInvoice invoice, RecordSdiNotificationCommand request)
     {
         if (!string.IsNullOrWhiteSpace(request.SdiIdentificativo)
@@ -50,25 +54,20 @@ public sealed class RecordSdiNotificationCommandHandler(
 
         var rejected = string.Equals(invoice.Status, SelfInvoiceStatuses.RejectedNs, StringComparison.Ordinal);
         var delivered = string.Equals(invoice.Status, SelfInvoiceStatuses.DeliveredRc, StringComparison.Ordinal);
-        var outOfOrder = request.NotificationType switch
-        {
-            SdiNotificationTypes.Rc or SdiNotificationTypes.Dt => rejected,
-            SdiNotificationTypes.Ns => delivered,
-            _ => false,
-        };
+        var outOfOrder = (rejected && IsDelivery(request.NotificationType)) || (delivered && Is(request.NotificationType, SdiNotificationTypes.Ns));
         return outOfOrder ? "RECEIPT_OUT_OF_ORDER" : null;
     }
 
     private static void Apply(SelfInvoice invoice, RecordSdiNotificationCommand request, DateTime now)
     {
         invoice.SdiIdentificativo = string.IsNullOrWhiteSpace(request.SdiIdentificativo) ? invoice.SdiIdentificativo : request.SdiIdentificativo;
-        if (request.NotificationType is SdiNotificationTypes.Rc or SdiNotificationTypes.Dt && !string.Equals(invoice.Status, SelfInvoiceStatuses.DeliveredRc, StringComparison.Ordinal))
+        if (IsDelivery(request.NotificationType) && !string.Equals(invoice.Status, SelfInvoiceStatuses.DeliveredRc, StringComparison.Ordinal))
         {
             invoice.Status = SelfInvoiceStatuses.DeliveredRc;
             invoice.SdiStatus = SdiTransmissionStatuses.DeliveredRc;
             invoice.DeliveredAt = now;
         }
-        else if (request.NotificationType is SdiNotificationTypes.Ns && !string.Equals(invoice.Status, SelfInvoiceStatuses.RejectedNs, StringComparison.Ordinal))
+        else if (Is(request.NotificationType, SdiNotificationTypes.Ns) && !string.Equals(invoice.Status, SelfInvoiceStatuses.RejectedNs, StringComparison.Ordinal))
         {
             invoice.Status = SelfInvoiceStatuses.RejectedNs;
             invoice.SdiStatus = SdiTransmissionStatuses.RejectedNs;
@@ -121,15 +120,15 @@ public sealed class RecordSdiNotificationCommandHandler(
             return;
         }
 
-        if (request.NotificationType is SdiNotificationTypes.Rc or SdiNotificationTypes.Dt)
+        if (IsDelivery(request.NotificationType))
         {
             _ = document.TryTransition(FpaStatuses.Delivered);
         }
-        else if (request.NotificationType is SdiNotificationTypes.Mc)
+        else if (Is(request.NotificationType, SdiNotificationTypes.Mc))
         {
             _ = document.TryTransition(FpaStatuses.Undelivered);
         }
-        else if (request.NotificationType is SdiNotificationTypes.Ns)
+        else if (Is(request.NotificationType, SdiNotificationTypes.Ns))
         {
             var error = new SdiReceiptError(request.ErrorCode ?? "NS", request.ErrorDescription ?? string.Empty);
             document.Reject(now, now + ResubmissionWindow, SdiReceiptError.ToJson([error]));

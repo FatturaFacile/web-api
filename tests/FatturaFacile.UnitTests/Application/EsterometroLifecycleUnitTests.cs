@@ -8,7 +8,6 @@ using FatturaFacile.Application.Messaging;
 using FatturaFacile.Domain.Esterometro;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application;
 

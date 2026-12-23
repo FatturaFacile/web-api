@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
@@ -103,7 +104,8 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
 
         var body = await invalid.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
-        Assert.True(body.HasError("document_type") && body.HasError("supplier_name") && body.HasError("supplier_country_code") && body.HasError("recipient_code") && body.HasError("notes"));
+        Assert.True(body.HasError("document_type") && body.HasError("supplier_name") && body.HasError("supplier_country_code"));
+        Assert.True(body.HasError("recipient_code") && body.HasError("notes"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, emptyCode.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, typed.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
@@ -157,7 +159,7 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
         var invoice = await reconciled.DataAsync();
         Assert.True(invoice.GetProperty("is_vat_reconciled").GetBoolean());
         Assert.NotNull(invoice.GetProperty("sales_vat_entry_id").GetString());
-        Assert.Contains(invoice.GetProperty("sdi_logs").EnumerateArray(), l => l.GetProperty("event_type").GetString() == "VAT_RECONCILED");
+        Assert.Contains(invoice.GetProperty("sdi_logs").EnumerateArray(), l => string.Equals(l.GetProperty("event_type").GetString(), "VAT_RECONCILED", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
@@ -312,7 +314,7 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
         var numbers = new List<string>();
         for (var index = 0; index < 3; index++)
         {
-            using var created = await client.PostJsonAsync(SelfInvoices, Manual("Berlin GmbH " + index));
+            using var created = await client.PostJsonAsync(SelfInvoices, Manual("Berlin GmbH " + index.ToString(CultureInfo.InvariantCulture)));
             numbers.Add((await created.DataAsync(HttpStatusCode.Created)).GetProperty("document_number").GetString()!);
         }
 
