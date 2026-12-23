@@ -23,7 +23,7 @@ public sealed class SaveSelfInvoiceSettingsCommandValidator : AbstractValidator<
     /// <summary>Initializes a new instance of the <see cref="SaveSelfInvoiceSettingsCommandValidator"/> class.</summary>
     public SaveSelfInvoiceSettingsCommandValidator()
     {
-        this.Check<SaveSelfInvoiceSettingsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "auto_generate_mode", command.AutoGenerateMode, Presence.RequiredWhenSent, GenerateModes);
             Flag(failures, "auto_post_vat_registers", command.AutoPostVatRegisters);

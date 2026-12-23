@@ -21,7 +21,7 @@ public sealed class UpdateSelfInvoiceCommandValidator : AbstractValidator<Update
     /// <summary>Initializes a new instance of the <see cref="UpdateSelfInvoiceCommandValidator"/> class.</summary>
     public UpdateSelfInvoiceCommandValidator()
     {
-        this.Check<UpdateSelfInvoiceCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "document_type", command.DocumentType, Presence.RequiredWhenSent, SelfInvoiceDocumentTypes.All);
             ContractRules.Text(failures, "override_reason", command.OverrideReason, Presence.Optional, 500);
