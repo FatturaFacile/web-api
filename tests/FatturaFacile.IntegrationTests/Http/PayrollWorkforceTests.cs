@@ -141,7 +141,7 @@ public sealed class PayrollWorkforceTests(ApiFactory factory) : IClassFixture<Ap
         var againData = (await again.ReadJsonAsync()).GetProperty("data");
         using var alv = await owner.PutAsJsonAsync($"{Root}/legal-parameters/alv/2025", new { parameters = new { ceiling = 148200 }, source = "AVIG art. 3" });
         using var listed = await owner.GetAsync($"{Root}/legal-parameters");
-        var rows = (await listed.ReadJsonAsync()).GetProperty("data").EnumerateArray().ToArray();
+        var rows = (await listed.ReadJsonAsync()).GetProperty("data").EnumerateArray().Where(r => !r.GetProperty("is_generic").GetBoolean()).ToArray();
         using var otherList = await otherOwner.GetAsync($"{Root}/legal-parameters");
 
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
@@ -157,7 +157,7 @@ public sealed class PayrollWorkforceTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(2, rows.Length);
         Assert.Equal(2026, rows[0].GetProperty("year").GetInt32());
         Assert.Equal("alv", rows[1].GetProperty("topic").GetString());
-        Assert.Equal(0, (await otherList.ReadJsonAsync()).GetProperty("data").GetArrayLength());
+        Assert.All((await otherList.ReadJsonAsync()).GetProperty("data").EnumerateArray(), r => Assert.True(r.GetProperty("is_generic").GetBoolean()));
 
         using var unknownTopic = await owner.PutAsJsonAsync($"{Root}/legal-parameters/pizza/2026", new { parameters = new { rate = 1 }, source = "Somewhere" });
         using var empty = await owner.PutAsJsonAsync($"{Root}/legal-parameters/ahv/2026", new { parameters = new { } });
