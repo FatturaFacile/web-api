@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
 
@@ -15,7 +16,7 @@ internal sealed class EmployeeDataContent
     /// <summary>
     /// Gets the employee.
     /// </summary>
-    public required HrEmployee Employee { get; init; }
+    public required PayrollEmployee Employee { get; init; }
 
     /// <summary>
     /// Gets the company name.
@@ -25,12 +26,12 @@ internal sealed class EmployeeDataContent
     /// <summary>
     /// Gets the family members.
     /// </summary>
-    public IReadOnlyList<HrEmployeeChild> Children { get; init; } = [];
+    public IReadOnlyList<PayrollChildRecord> Children { get; init; } = [];
 
     /// <summary>
     /// Gets the absences.
     /// </summary>
-    public IReadOnlyList<HrAbsence> Absences { get; init; } = [];
+    public IReadOnlyList<PayrollAbsenceRecord> Absences { get; init; } = [];
 
     /// <summary>
     /// Gets the clock events (also the logically deleted ones).

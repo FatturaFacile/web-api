@@ -32,6 +32,6 @@ public sealed class SelfInvoiceSettingConfiguration : IEntityTypeConfiguration<S
         _ = builder.Property(e => e.ClearingAccountId);
         _ = builder.Property(e => e.NonDeductibleAccountId);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
-        _ = builder.HasIndex(e => e.TenantId);
+        _ = builder.HasIndex(e => e.TenantId).IsUnique().HasFilter("deleted_at IS NULL").HasDatabaseName("sis_tenant_uq");
     }
 }

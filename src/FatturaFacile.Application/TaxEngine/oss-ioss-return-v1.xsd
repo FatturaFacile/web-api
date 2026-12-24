@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Structure of the quarterly VAT return of the EU One Stop Shop (Union scheme) and the Import One Stop Shop, as the engine exports it for the OSS / IOSS
+  portal of the Agenzia delle Entrate. It follows the data the Commission requires of the return (Implementing Regulation (EU) 2019/2026: Member State of
+  identification, period, supplies by Member State of consumption, rate and taxable amount, VAT due). The portal's own upload schema is published by the
+  Agenzia and may differ in element names: this file is the contract the engine validates against before an export is offered.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:fatturafacile:oss:return:v1" xmlns="urn:fatturafacile:oss:return:v1" elementFormDefault="qualified">
+  <xs:simpleType name="Iso2">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:fractionDigits value="2"/>
+      <xs:totalDigits value="16"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Rate">
+    <xs:restriction base="xs:decimal">
+      <xs:fractionDigits value="3"/>
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Scheme">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="OSS_UNION"/>
+      <xs:enumeration value="IOSS"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Category">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="standard"/>
+      <xs:enumeration value="reduced"/>
+      <xs:enumeration value="super_reduced"/>
+      <xs:enumeration value="hotel_special"/>
+      <xs:enumeration value="exempt"/>
+      <xs:enumeration value="reverse_charge"/>
+      <xs:enumeration value="out_of_scope"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="OssReturn">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Header">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Scheme" type="Scheme"/>
+              <xs:element name="IdentificationNumber" type="xs:string"/>
+              <xs:element name="MemberStateOfIdentification" type="Iso2"/>
+              <xs:element name="Period">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Year" type="xs:gYear"/>
+                    <xs:element name="Quarter">
+                      <xs:simpleType>
+                        <xs:restriction base="xs:integer">
+                          <xs:minInclusive value="1"/>
+                          <xs:maxInclusive value="4"/>
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:element>
+                    <xs:element name="StartDate" type="xs:date"/>
+                    <xs:element name="EndDate" type="xs:date"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Currency" type="xs:string" fixed="EUR"/>
+              <xs:element name="GeneratedAt" type="xs:dateTime"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Supplies">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Supply" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="ConsumptionMemberState" type="Iso2"/>
+                    <xs:element name="TaxCategory" type="Category"/>
+                    <xs:element name="VatRate" type="Rate"/>
+                    <xs:element name="TaxableAmount" type="Amount"/>
+                    <xs:element name="VatAmount" type="Amount"/>
+                    <xs:element name="DocumentCount" type="xs:nonNegativeInteger"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Totals">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TaxableAmount" type="Amount"/>
+              <xs:element name="VatPayable" type="Amount"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

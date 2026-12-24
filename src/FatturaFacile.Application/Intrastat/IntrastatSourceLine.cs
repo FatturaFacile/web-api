@@ -17,6 +17,8 @@ namespace FatturaFacile.Application.Intrastat;
 /// <param name="Cn8">The CN8 code of the goods, when the row carries one.</param>
 /// <param name="OriginCountry">The country of origin, when known.</param>
 /// <param name="DeliveryTerm">The delivery term of the invoice, when it has one.</param>
+/// <param name="ProductId">The product the row sells, when the row has one.</param>
+/// <param name="Quantity">The quantity of the row, in the units of the product.</param>
 public sealed record IntrastatSourceLine(
     string DocumentNumber,
     DateOnly DocumentDate,
@@ -29,4 +31,6 @@ public sealed record IntrastatSourceLine(
     DateOnly CorrectedDate,
     string? Cn8,
     string? OriginCountry,
-    string? DeliveryTerm);
+    string? DeliveryTerm,
+    Guid? ProductId = null,
+    decimal Quantity = 0m);

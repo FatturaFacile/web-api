@@ -75,6 +75,22 @@ public static class EsterometroErrors
     public static BusinessRuleViolationException VatReconciliationFailed(string reason) =>
         new("esterometro_vat_reconciliation_failed", $"The VAT registers could not be reconciled: {reason}", Parameters(("reason", reason)));
 
+    /// <summary>The self-invoice is in a status that does not allow the change.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException SelfInvoiceLocked(string status) =>
+        new("esterometro_self_invoice_locked", $"A self-invoice in the status {status} cannot be changed.", Parameters(("status", status)));
+
+    /// <summary>The type or the country cannot change once the VAT registers were posted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ReconciledTypeLocked() =>
+        new("esterometro_reconciled_type_locked", "The type and the country cannot change after the VAT registers were posted.");
+
+    /// <summary>The self-invoice has no file to download.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException XmlNotAvailable() =>
+        new("esterometro_xml_not_available", "The self-invoice has no FatturaPA file yet.", parameters: null);
+
     private static Dictionary<string, object?> Parameters(params (string Name, string Value)[] values) =>
         values.ToDictionary(v => v.Name, v => (object?)v.Value, StringComparer.Ordinal);
 }

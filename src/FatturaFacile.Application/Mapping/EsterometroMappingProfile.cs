@@ -16,6 +16,7 @@ public sealed class EsterometroMappingProfile : Profile
     {
         _ = CreateMap<SelfInvoiceClassificationRule, SelfInvoiceRuleDto>()
             .ForMember(d => d.IsGlobal, o => o.MapFrom(s => s.TenantId == null));
+        _ = CreateMap<SelfInvoiceSetting, SelfInvoiceSettingDto>();
         _ = CreateMap<SelfInvoiceLine, SelfInvoiceLineDto>();
         _ = CreateMap<SelfInvoiceSdiLog, SelfInvoiceSdiLogDto>();
         _ = CreateMap<SelfInvoice, SelfInvoiceDto>()

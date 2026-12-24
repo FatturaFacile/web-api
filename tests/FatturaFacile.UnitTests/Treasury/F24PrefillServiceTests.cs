@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Linq.Expressions;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using FatturaFacile.Application.Treasury.F24;
 using FatturaFacile.Domain.Entities;
@@ -67,7 +68,7 @@ public sealed class F24PrefillServiceTests
     private static PayslipLine Pay(Payslip slip, string code, decimal amount) => new() { PayslipId = slip.Id, WageTypeCode = code, Amount = amount };
 
     private static F24PrefillService Service(VatSettlement[] vat, WithholdingSettlement[] withholdings, WithholdingSettlementLine[] lines, AppUnitOfWork payroll) =>
-        new(Repository(vat), Repository(withholdings), Repository(lines), payroll);
+        new(Repository(vat), Repository(withholdings), Repository(lines), payroll, Employees());
 
     private static IRepository<T> Repository<T>(T[] rows)
         where T : class, FatturaFacile.Domain.Primitives.IEntity
@@ -83,9 +84,15 @@ public sealed class F24PrefillServiceTests
         var unitOfWork = new Mock<AppUnitOfWork>();
         Stub(unitOfWork, payslips);
         Stub(unitOfWork, lines);
-        Stub(unitOfWork, Array.Empty<HrEmployee>());
         Stub(unitOfWork, settings is null ? [] : new[] { settings });
         return unitOfWork.Object;
+    }
+
+    private static IPayrollEmployeeStore Employees()
+    {
+        var store = new Mock<IPayrollEmployeeStore>();
+        _ = store.Setup(s => s.ListAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        return store.Object;
     }
 
     private static void Stub<T>(Mock<AppUnitOfWork> unitOfWork, T[] rows)

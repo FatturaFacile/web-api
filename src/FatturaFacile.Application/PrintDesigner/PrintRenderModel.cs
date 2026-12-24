@@ -15,6 +15,9 @@ public sealed record PrintRenderModel(PrintPageGeometry Geometry, string Languag
     /// <summary>Gets the pictures the pages refer to, by data path.</summary>
     public IReadOnlyDictionary<string, PrintImage> Images { get; init; } = new Dictionary<string, PrintImage>(StringComparer.Ordinal);
 
+    /// <summary>Gets the Swiss QR-bill, for the outputs that cannot reproduce the layout of the payment part.</summary>
+    public PrintQrBillData? QrBill { get; init; }
+
     /// <summary>Gets the files embedded in a PDF.</summary>
     public IReadOnlyList<PrintAttachment> Attachments { get; init; } = [];
 }

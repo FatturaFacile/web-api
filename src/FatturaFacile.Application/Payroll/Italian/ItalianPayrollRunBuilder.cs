@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Payroll.Italian;
@@ -12,7 +13,8 @@ namespace FatturaFacile.Application.Payroll.Italian;
 /// Calculates the Italian monthly payroll run of the active company.
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class ItalianPayrollRunBuilder(IUnitOfWork unitOfWork)
+/// <param name="employeeStore">The payroll employees.</param>
+public sealed class ItalianPayrollRunBuilder(IUnitOfWork unitOfWork, IPayrollEmployeeStore employeeStore)
 {
     /// <summary>
     /// Calculates (or recalculates) the run of a month.
@@ -30,11 +32,12 @@ public sealed class ItalianPayrollRunBuilder(IUnitOfWork unitOfWork)
         var settings = (await unitOfWork.Repository<ItalianPayrollSettings>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         var agreements = await unitOfWork.Repository<CollectiveAgreement>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false);
         var levels = await unitOfWork.Repository<CollectiveAgreementLevel>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false);
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(
-            e => e.HireDate <= last && (e.TerminationDate == null || e.TerminationDate >= first) && e.DeletedAt == null,
-            cancellationToken).ConfigureAwait(false);
+        var employees = (await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(e => e.HireDate <= last && (e.TerminationDate == null || e.TerminationDate >= first));
         var inputs = await unitOfWork.Repository<PayrollInput>().FindAsync(i => i.Year == year && i.Month == month, cancellationToken).ConfigureAwait(false);
-        var absences = await unitOfWork.Repository<HrAbsence>().FindAsync(a => a.StartDate <= last && a.EndDate >= first, cancellationToken).ConfigureAwait(false);
+        var absences = (await employeeStore.ListAbsencesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(a => a.StartDate <= last && a.EndDate >= first)
+            .ToList();
         var previous = await unitOfWork.Repository<Payslip>().FindAsync(p => p.Year == year && p.Month < month, cancellationToken).ConfigureAwait(false);
         var previousIds = previous.Select(static p => p.Id).ToHashSet();
         var previousLines = await unitOfWork.Repository<PayslipLine>().FindAsync(l => previousIds.Contains(l.PayslipId), cancellationToken).ConfigureAwait(false);
@@ -46,6 +49,7 @@ public sealed class ItalianPayrollRunBuilder(IUnitOfWork unitOfWork)
             var employeeSlips = previous.Where(p => p.EmployeeId == employee.Id).ToList();
             var slipIds = employeeSlips.Select(static p => p.Id).ToHashSet();
 
+            var entered = inputs.Where(i => i.EmployeeId == employee.Id).ToList();
             ItalianPayrollContext context = new()
             {
                 Employee = employee,
@@ -56,7 +60,7 @@ public sealed class ItalianPayrollRunBuilder(IUnitOfWork unitOfWork)
                 Level = agreement is null
                     ? null
                     : levels.FirstOrDefault(l => l.AgreementId == agreement.Id && string.Equals(l.Level, employee.ContractLevel, StringComparison.OrdinalIgnoreCase)),
-                Inputs = [.. inputs.Where(i => i.EmployeeId == employee.Id)],
+                Inputs = [.. entered, .. SalaryComponentInputs.ForMonth(employee, year, month, entered)],
                 Absences = [.. absences.Where(a => a.EmployeeId == employee.Id)],
                 YearToDate = employeeSlips,
                 YearToDateLines = [.. previousLines.Where(l => slipIds.Contains(l.PayslipId))],

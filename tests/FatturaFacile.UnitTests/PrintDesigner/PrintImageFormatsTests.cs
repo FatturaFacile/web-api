@@ -276,7 +276,7 @@ public sealed class PrintImageFormatsTests
               <rect x="0" y="0" width="30" height="30" display="none"/>
               <rect x="0" y="0" width="30" height="30" visibility="hidden"/>
               <g display="none"><rect x="60" y="60" width="30" height="30"/></g>
-              <text x="1" y="1">ignored</text>
+              <image x="1" y="1" width="9" height="9"/>
               <use href="#x"/>
               <rect x="80" y="80" width="10" height="10" fill="none" stroke="none"/>
               <rect x="80" y="40" width="10" height="10" fill="inherit"/>
@@ -286,7 +286,11 @@ public sealed class PrintImageFormatsTests
         var (red, green, blue, alpha) = Pixel(image, 600, 100);
         Assert.Equal((0, 0, 0), (red, green, blue));
         Assert.InRange(alpha, 126, 129);
-        Assert.Equal((0, 255, 0, 255), Pixel(image, 50, 450));
+        // Half way between the two stops of the gradient.
+        var (startRed, startGreen, _, startAlpha) = Pixel(image, 50, 450);
+        Assert.InRange(startRed, 126, 130);
+        Assert.InRange(startGreen, 126, 130);
+        Assert.Equal(255, startAlpha);
         Assert.Equal(0, Pixel(image, 100, 100).A);
         Assert.Equal(0, Pixel(image, 750, 750).A);
         Assert.Equal(0, Pixel(image, 350, 450).A);

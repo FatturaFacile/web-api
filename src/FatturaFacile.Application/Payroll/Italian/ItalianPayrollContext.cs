@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Domain.Entities;
 
 namespace FatturaFacile.Application.Payroll.Italian;
@@ -14,7 +15,7 @@ public sealed class ItalianPayrollContext
     /// <summary>
     /// Gets the employee.
     /// </summary>
-    public required HrEmployee Employee { get; init; }
+    public required PayrollEmployee Employee { get; init; }
 
     /// <summary>
     /// Gets the payroll year.
@@ -49,7 +50,7 @@ public sealed class ItalianPayrollContext
     /// <summary>
     /// Gets the absences overlapping the month.
     /// </summary>
-    public IReadOnlyList<HrAbsence> Absences { get; init; } = [];
+    public IReadOnlyList<PayrollAbsenceRecord> Absences { get; init; } = [];
 
     /// <summary>
     /// Gets the payslips of the same year before this month.

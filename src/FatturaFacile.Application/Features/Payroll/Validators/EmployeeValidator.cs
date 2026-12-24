@@ -3,7 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Features.Payroll.Commands;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 using FluentValidation;
 
 namespace FatturaFacile.Application.Features.Payroll.Validators;
@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.Features.Payroll.Validators;
 /// <summary>
 /// Validates employee master data (Swiss and Italian payroll).
 /// </summary>
-public sealed class EmployeeValidator : AbstractValidator<SavePayrollRecordCommand<HrEmployee>>
+public sealed class EmployeeValidator : AbstractValidator<SavePayrollRecordCommand<PayrollEmployee>>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="EmployeeValidator"/> class.

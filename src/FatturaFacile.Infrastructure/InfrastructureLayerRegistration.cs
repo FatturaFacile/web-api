@@ -94,6 +94,7 @@ using FatturaFacile.Infrastructure.Iam.Scim;
 using FatturaFacile.Infrastructure.Iam.Sso;
 using FatturaFacile.Infrastructure.Idempotency;
 using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Intrastat;
 using FatturaFacile.Infrastructure.Inventory;
 using FatturaFacile.Infrastructure.ItalianVat;
 using FatturaFacile.Infrastructure.Ledger;
@@ -270,6 +271,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISignatureNotifier, LoggingSignatureNotifier>();
         _ = services.AddOptions<SignatureTrustListOptions>().Bind(configuration.GetSection(SignatureTrustListOptions.SectionName));
         _ = services.AddHttpClient<ITrustListFetcher, HttpTrustListFetcher>();
+        _ = services.AddIntrastatTransmission(configuration);
         services.TryAddSingleton<ISignedDocumentInspector, SignedDocumentInspector>();
         services.TryAddScoped<IProjectEvmAlertNotifier, LoggingProjectEvmAlertNotifier>();
         services.TryAddSingleton<IPayslipPdfSplitter, PdfPigPayslipSplitter>();
@@ -313,6 +315,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, FiscalRuleSeeder>();
         _ = services.AddScoped<IDataSeeder, PortfolioStampRuleSeeder>();
         _ = services.AddScoped<IDataSeeder, EsterometroClassificationRuleSeeder>();
+        _ = services.AddScoped<IDataSeeder, TaxEngineReferenceSeeder>();
         _ = services.AddOptions<PortfolioScanStorageOptions>().Bind(configuration.GetSection(PortfolioScanStorageOptions.SectionName));
         services.TryAddScoped<IPortfolioScanStore, FileSystemPortfolioScanStore>();
         _ = services.AddScoped<IDataSeeder, AcademyContentSeeder>();

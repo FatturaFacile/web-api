@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.Payroll.Italian;
 using FatturaFacile.Application.Payroll.Swiss;
 using FatturaFacile.Domain.Common;
@@ -22,11 +23,13 @@ namespace FatturaFacile.Application.Features.Payroll.Commands;
 /// <param name="tariffStore">The withholding tax tariffs.</param>
 /// <param name="currentTenantService">The current company.</param>
 /// <param name="italianRunBuilder">The Italian monthly payroll.</param>
+/// <param name="employeeStore">The payroll employees.</param>
 public sealed class CalculatePayrollRunCommandHandler(
     IUnitOfWork unitOfWork,
     IWithholdingTaxTariffStore tariffStore,
     ICurrentTenantService currentTenantService,
-    ItalianPayrollRunBuilder italianRunBuilder)
+    ItalianPayrollRunBuilder italianRunBuilder,
+    IPayrollEmployeeStore employeeStore)
     : IRequestHandler<CalculatePayrollRunCommand, Guid>
 {
     /// <inheritdoc/>
@@ -60,17 +63,19 @@ public sealed class CalculatePayrollRunCommandHandler(
             ?? throw new InvalidOperationException("Impostazioni paghe mancanti: aprire Paghe > Impostazioni.");
         var wageTypes = (await unitOfWork.Repository<PayrollWageType>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false))
             .ToDictionary(static w => w.Code, StringComparer.Ordinal);
-        var employees = await unitOfWork.Repository<HrEmployee>().FindAsync(
-            e => e.HireDate <= last && (e.TerminationDate == null || e.TerminationDate >= first) && e.DeletedAt == null,
-            cancellationToken).ConfigureAwait(false);
+        var employees = (await employeeStore.ListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(e => e.HireDate <= last && (e.TerminationDate == null || e.TerminationDate >= first));
         var inputs = await unitOfWork.Repository<PayrollInput>().FindAsync(i => i.Year == request.Year && i.Month == request.Month, cancellationToken).ConfigureAwait(false);
-        var absences = await unitOfWork.Repository<HrAbsence>().FindAsync(a => a.StartDate <= last && a.EndDate >= first, cancellationToken).ConfigureAwait(false);
-        var children = await unitOfWork.Repository<HrEmployeeChild>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false);
+        var absences = (await employeeStore.ListAbsencesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(a => a.StartDate <= last && a.EndDate >= first)
+            .ToList();
+        var children = await employeeStore.ListChildrenAsync(cancellationToken).ConfigureAwait(false);
         var allowanceRates = await unitOfWork.Repository<FamilyAllowanceRate>().FindAsync(static _ => true, cancellationToken).ConfigureAwait(false);
         var previous = await unitOfWork.Repository<Payslip>().FindAsync(p => p.Year == request.Year && p.Month < request.Month, cancellationToken).ConfigureAwait(false);
 
         foreach (var employee in employees)
         {
+            var entered = inputs.Where(i => i.EmployeeId == employee.Id).ToList();
             SwissPayrollContext context = new()
             {
                 Employee = employee,
@@ -78,7 +83,7 @@ public sealed class CalculatePayrollRunCommandHandler(
                 Year = request.Year,
                 Month = request.Month,
                 WageTypes = wageTypes,
-                Inputs = [.. inputs.Where(i => i.EmployeeId == employee.Id)],
+                Inputs = [.. entered, .. SalaryComponentInputs.ForMonth(employee, request.Year, request.Month, entered)],
                 Absences = [.. absences.Where(a => a.EmployeeId == employee.Id)],
                 Children = [.. children.Where(c => c.EmployeeId == employee.Id)],
                 FamilyAllowanceRates = allowanceRates,
@@ -146,7 +151,7 @@ public sealed class CalculatePayrollRunCommandHandler(
         return run;
     }
 
-    private async Task<IReadOnlyList<WithholdingTaxTariff>> LoadTariffsAsync(HrEmployee employee, SwissPayrollSettings settings, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<WithholdingTaxTariff>> LoadTariffsAsync(PayrollEmployee employee, SwissPayrollSettings settings, CancellationToken cancellationToken)
     {
         if (!employee.IsWithholdingTaxSubject || string.IsNullOrWhiteSpace(employee.WithholdingTaxCode))
         {

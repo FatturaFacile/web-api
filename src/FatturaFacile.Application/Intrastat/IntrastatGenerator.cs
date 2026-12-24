@@ -4,13 +4,15 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Intrastat;
+using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Intrastat;
 
-/// <summary>Generates the lines of a declaration from the invoices of its period.</summary>
+/// <summary>Generates the lines of a declaration from the invoices of its period and the INTRASTAT profiles of the products.</summary>
 /// <param name="reader">The reader of the invoices.</param>
+/// <param name="profiles">The INTRASTAT profiles of the products.</param>
 /// <param name="clock">The clock.</param>
-public sealed class IntrastatGenerator(IntrastatSourceReader reader, IDateTimeProvider clock)
+public sealed class IntrastatGenerator(IntrastatSourceReader reader, IRepository<IntrastatProductProfile> profiles, IDateTimeProvider clock)
 {
     /// <summary>Gets the first and last day of a period.</summary>
     /// <param name="year">The year.</param>
@@ -41,7 +43,11 @@ public sealed class IntrastatGenerator(IntrastatSourceReader reader, IDateTimePr
     {
         var (from, to) = WindowOf(declaration.Year, declaration.Periodicity, declaration.Period);
         var batch = await reader.ReadAsync(declaration.Flow, from, to, cancellationToken).ConfigureAwait(false);
-        var build = IntrastatLineBuilder.Build(batch.Lines, declaration.Periodicity, unclassifiedAs, defaults);
+        var known = (await profiles.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false))
+            .GroupBy(p => p.ProductId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(p => p.Id).First());
+        var statistical = IntrastatRules.RequiresStatisticalData(declaration.Flow, declaration.Periodicity, declaration.IncludesStatisticalData, declaration.HasAnnualFlowsAbove20Million);
+        var build = IntrastatLineBuilder.Build(batch.Lines, declaration.Periodicity, unclassifiedAs, defaults, known, statistical, declaration.HasAnnualFlowsAbove20Million);
         var report = new IntrastatGenerationReport(clock.UtcNow, from, to, batch.Documents, batch.Lines.Count, build.Lines.Count, build.Skipped, build.Warnings);
         return new IntrastatGeneration(build.Lines, report);
     }

@@ -47,6 +47,7 @@ public sealed record IntrastatDeclarationDto
     public bool IncludesStatisticalData { get; init; }
 
     /// <summary>Gets a value indicating whether the annual flows are above 20 million euro.</summary>
+    [JsonPropertyName("has_annual_flows_above_20_million")]
     public bool HasAnnualFlowsAbove20Million { get; init; }
 
     /// <summary>Gets the status.</summary>

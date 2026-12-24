@@ -5,8 +5,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using FatturaFacile.Infrastructure.Persistence.Migrations;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace FatturaFacile.Infrastructure.Persistence;
 
@@ -34,6 +39,7 @@ public static class DatabaseMigrator
         if (!context.Database.IsSqlite())
         {
             _ = await context.Database.EnsureCreatedAsync(cancellationToken).ConfigureAwait(false);
+            await ConsolidateEmployeesAsync(context, cancellationToken).ConfigureAwait(false);
             return null;
         }
 
@@ -47,6 +53,36 @@ public static class DatabaseMigrator
 
         await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         return backupPath;
+    }
+
+    /// <summary>
+    /// Databases without a migration history (PostgreSQL) get the employee consolidation when the previous employee
+    /// table is still there; EnsureCreated never alters an existing schema.
+    /// </summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task representing the upgrade.</returns>
+    private static async Task ConsolidateEmployeesAsync(FatturaFacileDbContext context, CancellationToken cancellationToken)
+    {
+        var legacy = await context.Database
+            .SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM information_schema.columns WHERE table_name = 'hr_employees' AND column_name = 'department_name'")
+            .SingleAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (legacy == 0)
+        {
+            return;
+        }
+
+        _20261223042357_ConsolidateEmployeeModels migration = new() { ActiveProvider = context.Database.ProviderName! };
+        var commands = context.GetService<IMigrationsSqlGenerator>()
+            .Generate(migration.UpOperations, context.GetService<IDesignTimeModel>().Model);
+
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await context.GetService<IMigrationCommandExecutor>()
+            .ExecuteNonQueryAsync(commands, context.GetService<IRelationalConnection>(), cancellationToken)
+            .ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<bool> LegacySchemaExistsAsync(FatturaFacileDbContext context, CancellationToken cancellationToken)

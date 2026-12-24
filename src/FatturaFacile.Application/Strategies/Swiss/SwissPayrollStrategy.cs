@@ -4,7 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Application.Payroll.Employees;
 using P = FatturaFacile.Application.Strategies.Swiss.SwissSocialInsuranceParameters;
 
 namespace FatturaFacile.Application.Strategies.Swiss;
@@ -39,13 +39,13 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
     }
 
     /// <inheritdoc/>
-    public PayrollCalculationResultDto CalculatePayroll(HrEmployee employee, DateTime targetMonth)
+    public PayrollCalculationResultDto CalculatePayroll(PayrollEmployee employee, DateTime targetMonth)
     {
         ArgumentNullException.ThrowIfNull(employee);
 
         var fte = employee.FteRatio > 0 ? employee.FteRatio : 1.0m;
         var installments = employee.SalaryInstallmentsPerYear > 0 ? employee.SalaryInstallmentsPerYear : 12;
-        var annualGross = employee.BaseAnnualSalary * fte;
+        var annualGross = (employee.BaseAnnualSalary * fte) + SalaryComponentInputs.AnnualAmount(employee, targetMonth);
         var monthlyGross = Round(annualGross / installments);
 
         var age = employee.DateOfBirth is { } birth ? targetMonth.Year - birth.Year : (int?)null;
@@ -132,7 +132,7 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
         };
     }
 
-    private static decimal ComputeBvgEmployee(HrEmployee employee, decimal annualGross, int? age, List<string> notes)
+    private static decimal ComputeBvgEmployee(PayrollEmployee employee, decimal annualGross, int? age, List<string> notes)
     {
         var coordinated = ComputeCoordinatedSalary(annualGross);
 

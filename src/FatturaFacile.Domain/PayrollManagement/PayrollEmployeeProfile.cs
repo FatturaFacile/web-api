@@ -9,6 +9,36 @@ namespace FatturaFacile.Domain.PayrollManagement;
 /// <summary>The payroll profile of an employee: residence, work canton, Swiss permit, withholding code and the cross-border (IT-CH) frontier fields.</summary>
 public sealed class PayrollEmployeeProfile : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Gets or sets the department name kept for employees that are not linked to a department.
+    /// </summary>
+    public string? DepartmentName { get; set; }
+
+    /// <summary>
+    /// Gets or sets the work schedule code.
+    /// </summary>
+    public string? WorkScheduleCode { get; set; }
+
+    /// <summary>
+    /// Gets or sets the working time recording mode (Swiss ordinance 1 on the Labour Act).
+    /// </summary>
+    public string? TimeRecordingMode { get; set; }
+
+    /// <summary>
+    /// Gets or sets the legal maximum weekly working time.
+    /// </summary>
+    public decimal? LegalMaxWeeklyHours { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of working days per week.
+    /// </summary>
+    public int? WorkDaysPerWeek { get; set; }
+
+    /// <summary>
+    /// Gets or sets the date of the agreement allowing a simplified or waived time recording.
+    /// </summary>
+    public DateOnly? TimeRecordingAgreementDate { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

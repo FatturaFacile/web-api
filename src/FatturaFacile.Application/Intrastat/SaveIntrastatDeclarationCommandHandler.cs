@@ -15,11 +15,13 @@ namespace FatturaFacile.Application.Intrastat;
 /// <param name="store">The declarations.</param>
 /// <param name="declarations">The declarations, to add one.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="company">The active company.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveIntrastatDeclarationCommandHandler(
     IntrastatDeclarationStore store,
     IRepository<IntrastatDeclaration> declarations,
     IntrastatDeclarationPresenter presenter,
+    IntrastatCompany company,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveIntrastatDeclarationCommand, IntrastatDeclarationDto>
 {
@@ -51,6 +53,11 @@ public sealed class SaveIntrastatDeclarationCommandHandler(
             ? await store.RequireEditableAsync(id, cancellationToken).ConfigureAwait(false)
             : new IntrastatDeclaration { Flow = request.Flow.Or(IntrastatFlows.Sales) ?? IntrastatFlows.Sales };
         Apply(declaration, request);
+        if (creating && declaration.ObligatedVatNumber is null)
+        {
+            declaration.ObligatedVatNumber = await company.VatNumberAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         var maxPeriod = IntrastatPeriodicities.MaxPeriod(declaration.Periodicity);
         if (declaration.Period > maxPeriod)
         {

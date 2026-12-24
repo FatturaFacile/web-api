@@ -29,6 +29,10 @@ public sealed class GetIntrastatCodesQueryHandler : IRequestHandler<GetIntrastat
             TransportModes = IntrastatCodes.TransportModes,
             SupplyModes = IntrastatCodes.SupplyModes,
             PaymentMethods = IntrastatCodes.PaymentMethods,
+            TransactionNatureColumnB = IntrastatCodes.TransactionNatureColumnB,
+            NotReportedTransactionNatures = IntrastatCodes.NotReportedTransactionNatures,
+            MemberStateVatLengths = IntrastatCountries.VatLengths,
+            SimplifiedCombinedNomenclatureCode = IntrastatCodes.SimplifiedCombinedNomenclatureCode,
         });
     }
 }

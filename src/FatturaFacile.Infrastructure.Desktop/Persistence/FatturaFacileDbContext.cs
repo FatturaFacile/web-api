@@ -304,11 +304,6 @@ public class FatturaFacileDbContext(
     public DbSet<GeneralLedgerLine> GeneralLedgerLines => Set<GeneralLedgerLine>();
 
     /// <summary>
-    /// Gets the HR employees table.
-    /// </summary>
-    public DbSet<HrEmployee> HrEmployees => Set<HrEmployee>();
-
-    /// <summary>
     /// Gets the warehouses table.
     /// </summary>
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
@@ -342,16 +337,6 @@ public class FatturaFacileDbContext(
     /// Gets the payroll inputs.
     /// </summary>
     public DbSet<PayrollInput> PayrollInputs => Set<PayrollInput>();
-
-    /// <summary>
-    /// Gets the hr absences.
-    /// </summary>
-    public DbSet<HrAbsence> HrAbsences => Set<HrAbsence>();
-
-    /// <summary>
-    /// Gets the hr employee children.
-    /// </summary>
-    public DbSet<HrEmployeeChild> HrEmployeeChildren => Set<HrEmployeeChild>();
 
     /// <summary>
     /// Gets the withholding tax tariffs.
@@ -472,6 +457,11 @@ public class FatturaFacileDbContext(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Meziantou.Analyzer", "MA0041:Make property static", Justification = "Read by name on the context instance by the query filters of the module ledger.")]
     public IList<Guid> CompanyScopeIds => [];
 
+    /// <summary>
+    /// Gets the active company of the context.
+    /// </summary>
+    internal ICurrentTenantService CurrentCompany => currentTenantService;
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -484,6 +474,7 @@ public class FatturaFacileDbContext(
         ConfigureAccountingEntities(modelBuilder);
         ModuleLedgerModel.Configure(modelBuilder, this);
         ConfigureInventoryAndHrEntities(modelBuilder);
+        EmployeeModelConfiguration.Configure(modelBuilder, currentTenantService);
         modelBuilder.ConfigureSync(currentTenantService);
         modelBuilder.ConfigureDss();
         modelBuilder.ConfigureProjectEvm();
@@ -630,18 +621,6 @@ public class FatturaFacileDbContext(
             MapToSnakeCase(b, "payroll_inputs");
             _ = b.HasQueryFilter(x => x.TenantId == currentTenantService.TenantId);
             _ = b.HasIndex(x => new { x.TenantId, x.Year, x.Month });
-        });
-
-        _ = modelBuilder.Entity<HrAbsence>(b =>
-        {
-            MapToSnakeCase(b, "hr_absences");
-            _ = b.HasQueryFilter(x => x.TenantId == currentTenantService.TenantId);
-        });
-
-        _ = modelBuilder.Entity<HrEmployeeChild>(b =>
-        {
-            MapToSnakeCase(b, "hr_employee_children");
-            _ = b.HasQueryFilter(x => x.TenantId == currentTenantService.TenantId);
         });
 
         _ = modelBuilder.Entity<WithholdingTaxTariff>(b =>
@@ -800,13 +779,7 @@ public class FatturaFacileDbContext(
         var encryptor = fieldEncryptor;
         ValueConverter<string?, string?> converter = new(v => encryptor.Encrypt(v), v => encryptor.Decrypt(v));
 
-        _ = modelBuilder.Entity<HrEmployee>(b =>
-        {
-            _ = b.Property(e => e.SocialSecurityNumber).HasConversion(converter);
-            _ = b.Property(e => e.Email).HasConversion(converter);
-            _ = b.Property(e => e.Phone).HasConversion(converter);
-            _ = b.Property(e => e.Iban).HasConversion(converter);
-        });
+        EmployeeModelConfiguration.Encrypt(modelBuilder, converter);
 
         _ = modelBuilder.Entity<Contact>(b => b.Property(c => c.Iban).HasConversion(converter));
     }
@@ -1217,75 +1190,6 @@ public class FatturaFacileDbContext(
 
     private void ConfigureInventoryAndHrEntities(ModelBuilder modelBuilder)
     {
-        _ = modelBuilder.Entity<HrEmployee>(b =>
-        {
-            _ = b.ToTable("hr_employees");
-            _ = b.HasKey(e => e.Id);
-            _ = b.Property(e => e.Id).HasColumnName("id").HasMaxLength(36);
-            _ = b.Property(e => e.TenantId).HasColumnName("tenant_id").IsRequired().HasMaxLength(36);
-            _ = b.Property(e => e.EmployeeNumber).HasColumnName("employee_number").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.FirstName).HasColumnName("first_name").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.LastName).HasColumnName("last_name").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.Email).HasColumnName("email").HasMaxLength(255);
-            _ = b.Property(e => e.Phone).HasColumnName("phone").HasMaxLength(255);
-            _ = b.Property(e => e.SocialSecurityNumber).HasColumnName("social_security_number").HasMaxLength(255);
-            _ = b.Property(e => e.DepartmentName).HasColumnName("department_name").HasMaxLength(255);
-            _ = b.Property(e => e.JobTitle).HasColumnName("job_title").HasMaxLength(255);
-            _ = b.Property(e => e.EmploymentStatus).HasColumnName("employment_status").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.EmploymentType).HasColumnName("employment_type").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.HireDate).HasColumnName("hire_date").IsRequired();
-            _ = b.Property(e => e.TerminationDate).HasColumnName("termination_date");
-            _ = b.Property(e => e.BaseAnnualSalary).HasColumnName("base_annual_salary");
-            _ = b.Property(e => e.HourlyCostRate).HasColumnName("hourly_cost_rate");
-            _ = b.Property(e => e.Currency).HasColumnName("currency").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.FteRatio).HasColumnName("fte_ratio");
-            _ = b.Property(e => e.WorkScheduleCode).HasColumnName("work_schedule_code").IsRequired().HasMaxLength(255);
-            _ = b.Property(e => e.DateOfBirth).HasColumnName("date_of_birth");
-            _ = b.Property(e => e.SalaryInstallmentsPerYear).HasColumnName("salary_installments_per_year");
-            _ = b.Property(e => e.IsFixedTermContract).HasColumnName("is_fixed_term_contract");
-            _ = b.Property(e => e.WorkCanton).HasColumnName("work_canton").HasMaxLength(2);
-            _ = b.Property(e => e.IsWithholdingTaxSubject).HasColumnName("is_withholding_tax_subject");
-            _ = b.Property(e => e.WithholdingTaxCode).HasColumnName("withholding_tax_code").HasMaxLength(8);
-            _ = b.Property(e => e.WithholdingTaxRatePercent).HasColumnName("withholding_tax_rate_percent");
-            _ = b.Property(e => e.NonOccupationalAccidentRatePercent).HasColumnName("nbu_rate_percent");
-            _ = b.Property(e => e.OccupationalAccidentRatePercent).HasColumnName("bu_rate_percent");
-            _ = b.Property(e => e.DailySicknessRatePercent).HasColumnName("ktg_rate_percent");
-            _ = b.Property(e => e.FamilyAllowanceFundRatePercent).HasColumnName("fak_rate_percent");
-            _ = b.Property(e => e.PensionFundEmployeeRatePercent).HasColumnName("pension_fund_employee_rate_percent");
-            _ = b.Property(e => e.RegionalSurchargeRatePercent).HasColumnName("regional_surcharge_rate_percent");
-            _ = b.Property(e => e.MunicipalSurchargeRatePercent).HasColumnName("municipal_surcharge_rate_percent");
-            _ = b.Property(e => e.Gender).HasColumnName("gender");
-            _ = b.Property(e => e.Nationality).HasColumnName("nationality");
-            _ = b.Property(e => e.ResidencePermit).HasColumnName("residence_permit");
-            _ = b.Property(e => e.ResidenceCountry).HasColumnName("residence_country");
-            _ = b.Property(e => e.ResidenceCanton).HasColumnName("residence_canton");
-            _ = b.Property(e => e.Street).HasColumnName("street");
-            _ = b.Property(e => e.HouseNumber).HasColumnName("house_number");
-            _ = b.Property(e => e.PostalCode).HasColumnName("postal_code");
-            _ = b.Property(e => e.City).HasColumnName("city");
-            _ = b.Property(e => e.CivilStatus).HasColumnName("civil_status");
-            _ = b.Property(e => e.ChurchTax).HasColumnName("church_tax");
-            _ = b.Property(e => e.PayType).HasColumnName("pay_type");
-            _ = b.Property(e => e.HourlyWage).HasColumnName("hourly_wage");
-            _ = b.Property(e => e.WeeklyHours).HasColumnName("weekly_hours");
-            _ = b.Property(e => e.HolidayWeeks).HasColumnName("holiday_weeks");
-            _ = b.Property(e => e.Iban).HasColumnName("iban");
-            _ = b.Property(e => e.TimeRecordingMode).HasColumnName("time_recording_mode");
-            _ = b.Property(e => e.LegalMaxWeeklyHours).HasColumnName("legal_max_weekly_hours");
-            _ = b.Property(e => e.WorkDaysPerWeek).HasColumnName("work_days_per_week");
-            _ = b.Property(e => e.TimeRecordingAgreementDate).HasColumnName("time_recording_agreement_date");
-            _ = b.Property(e => e.UserId).HasColumnName("user_id");
-            _ = b.Property(e => e.CollectiveAgreementCode).HasColumnName("collective_agreement_code").HasMaxLength(16);
-            _ = b.Property(e => e.ContractLevel).HasColumnName("contract_level").HasMaxLength(16);
-            _ = b.Property(e => e.InpsQualification).HasColumnName("inps_qualification").HasMaxLength(4);
-            _ = b.Property(e => e.RegionCode).HasColumnName("region_code").HasMaxLength(4);
-            _ = b.Property(e => e.MunicipalityCode).HasColumnName("municipality_code").HasMaxLength(4);
-            _ = b.Property(e => e.CreatedAt).HasColumnName("created_at");
-            _ = b.Property(e => e.UpdatedAt).HasColumnName("updated_at");
-            _ = b.Property(e => e.DeletedAt).HasColumnName("deleted_at");
-            _ = b.HasQueryFilter(e => e.TenantId == currentTenantService.TenantId);
-        });
-
         _ = modelBuilder.Entity<Warehouse>(b =>
         {
             _ = b.ToTable("warehouses");

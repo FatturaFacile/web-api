@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.HumanResources.WorkingTime;
+using FatturaFacile.Application.Payroll.Employees;
 using FatturaFacile.Application.TimeTracking;
 using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.HumanResources;
@@ -71,7 +72,7 @@ public sealed class TimeReportCalculator(
         var userNames = await names.ForAsync([userId], cancellationToken).ConfigureAwait(false);
         var hired = profile?.HireDate ?? hrEmployee?.HireDate;
         var ended = profile?.TerminationDate ?? hrEmployee?.TerminationDate;
-        var employee = new HrEmployee
+        var employee = new PayrollEmployee
         {
             Id = userId,
             FirstName = userNames.GetValueOrDefault(userId) ?? hrEmployee?.FullName ?? string.Empty,

@@ -30,6 +30,7 @@ using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.Customs;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
@@ -105,6 +106,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
+using FatturaFacile.Application.TaxEngine;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
@@ -197,7 +199,9 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.PrintDesigner",
         "FatturaFacile.Application.OcrExtraction",
         "FatturaFacile.Application.PagoPaEbillHub",
+        "FatturaFacile.Application.Customs",
         "FatturaFacile.Application.Intrastat",
+        "FatturaFacile.Application.TaxEngine",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.HumanResources",
@@ -335,7 +339,9 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OcrExtractionMappingProfile>();
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
+            cfg.AddProfile<CustomsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
+            cfg.AddProfile<TaxEngineMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
@@ -452,7 +458,9 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssistant();
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
+        _ = services.AddCustoms();
         _ = services.AddIntrastat();
+        _ = services.AddTaxEngine();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();

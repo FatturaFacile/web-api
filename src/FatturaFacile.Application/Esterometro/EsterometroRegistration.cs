@@ -19,6 +19,7 @@ public static class EsterometroRegistration
         _ = services.AddScoped<SelfInvoiceFx>();
         _ = services.AddScoped<SelfInvoiceSettingsReader>();
         _ = services.AddScoped<SelfInvoiceTenants>();
+        _ = services.AddScoped<SelfInvoiceFinder>();
         _ = services.AddScoped<SelfInvoiceWriter>();
         _ = services.AddScoped<SelfInvoicePresenter>();
         _ = services.AddScoped<SelfInvoiceVatReconciler>();

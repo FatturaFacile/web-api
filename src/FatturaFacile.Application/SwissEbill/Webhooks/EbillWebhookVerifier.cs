@@ -44,6 +44,22 @@ public static class EbillWebhookVerifier
         };
     }
 
+    /// <summary>
+    /// Determines whether a call carries the HMAC-SHA256 signature of the body (and of the timestamp, when it carries one) made with the secret.
+    /// </summary>
+    /// <param name="secret">The readable webhook secret; an empty secret rejects.</param>
+    /// <param name="call">The call.</param>
+    /// <param name="now">The current UTC instant.</param>
+    /// <param name="options">The options.</param>
+    /// <returns><see langword="true"/> when the signature is the right one.</returns>
+    public static bool IsHmacGenuine(string secret, EbillWebhookCall call, DateTime now, SwissEbillOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(secret);
+        ArgumentNullException.ThrowIfNull(call);
+        ArgumentNullException.ThrowIfNull(options);
+        return Hmac(secret, call, now, options);
+    }
+
     private static bool Hmac(string secret, EbillWebhookCall call, DateTime now, SwissEbillOptions options)
     {
         var header = call.Signature?.Trim() ?? string.Empty;

@@ -227,7 +227,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void EscPos_PlacesTextOnRows_AndCutsEveryPage()
     {
-        var output = new PrintEscPosRenderer().Render(ModelWithEveryPrimitive());
+        var output = new PrintEscPosRenderer(Barcodes()).Render(ModelWithEveryPrimitive());
 
         var bytes = output.Content.ToArray();
         var text = Encoding.Latin1.GetString(bytes);
@@ -239,14 +239,14 @@ public sealed class PrintRenderingTests
         Assert.Contains("Mid", text, StringComparison.Ordinal);
         Assert.Contains("------", text, StringComparison.Ordinal);
         Assert.Contains("ABC123", text, StringComparison.Ordinal);
-        Assert.Equal("escpos", new PrintEscPosRenderer().Format);
-        _ = Assert.Throws<ArgumentNullException>(() => new PrintEscPosRenderer().Render(null!));
+        Assert.Equal("escpos", new PrintEscPosRenderer(Barcodes()).Format);
+        _ = Assert.Throws<ArgumentNullException>(() => new PrintEscPosRenderer(Barcodes()).Render(null!));
     }
 
     [Fact]
     public void Engine_PicksTheRendererOfTheFormat()
     {
-        var engine = new PrintRenderEngine([new PrintZplRenderer(Barcodes()), new PrintEscPosRenderer()]);
+        var engine = new PrintRenderEngine([new PrintZplRenderer(Barcodes()), new PrintEscPosRenderer(Barcodes())]);
         var model = ModelWithEveryPrimitive();
 
         Assert.Equal(2, engine.Render("zpl", model).PageCount);

@@ -21,5 +21,8 @@ public sealed class IntrastatMappingProfile : Profile
             .ForMember(d => d.Lines, o => o.Ignore());
         _ = CreateMap<IntrastatDeclarationLine, IntrastatLineDto>()
             .ForMember(d => d.SourceDocuments, o => o.MapFrom(s => IntrastatJson.Strings(s.SourceDocuments)));
+        _ = CreateMap<IntrastatTransmission, IntrastatTransmissionDto>();
+        _ = CreateMap<IntrastatProductProfile, IntrastatProductProfileDto>()
+            .ForMember(d => d.ProductName, o => o.Ignore());
     }
 }
