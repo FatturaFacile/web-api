@@ -338,6 +338,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, TaxPaymentReferenceSeeder>();
         _ = services.AddOptions<PrintAssetStorageOptions>().Bind(configuration.GetSection(PrintAssetStorageOptions.SectionName));
         services.TryAddScoped<IPrintAssetStore, FileSystemPrintAssetStore>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
