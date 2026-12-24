@@ -234,6 +234,10 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.
+- International tax engine (T1-238, `international-tax-engine 1/2`, 10 routes under `/api/v1/tax-engine`, module `tax_engine`):
+  - Pro-rata, rules, settings, transaction recording and VAT rates are T1-239; until then nothing writes the ledger through the API, so returns and the summary are empty on a new company.
+  - Exchange rates live in their own table (`tax_engine_exchange_rates`), not in the settings exchange rates; amounts are decimals, not minor units. No EF migration (tables come from `EnsureCreated`).
+  - The unit and HTTP tests are written but have not been run (CI only).
 - Associations (T2-7, `associations 1/20`, 14 routes under `/api/v1/association-access` and `/api/v1/association-area`):
   - Remaining 272 routes (staff management, enrolment, fees/receipts, documents, authorizations sign, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-8..T2-26`.
   - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.
