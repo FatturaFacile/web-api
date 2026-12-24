@@ -21,6 +21,7 @@ public sealed class CustomsFinanceGate(IRepository<TenantMembership> memberships
     /// <summary>Refuses a caller who is not finance.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The caller is not finance.</exception>
     public async Task RequireAsync(CancellationToken cancellationToken)
     {
         if (user.UserId is { } userId && tenant.TenantId is { } tenantId)

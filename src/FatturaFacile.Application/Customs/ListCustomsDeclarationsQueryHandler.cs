@@ -55,7 +55,7 @@ public sealed class ListCustomsDeclarationsQueryHandler(IRepository<CustomsDecla
         return page.Map(d =>
         {
             var dto = store.Present(d, lines: null);
-            return decided.Contains(d.Id) ? dto with { WorkflowStage = CustomsWorkflowStages.Resolve(d.Status, hasAssessmentDecision: true) } : dto;
+            return decided.Contains(d.Id) ? dto.WithWorkflowStage(CustomsWorkflowStages.Resolve(d.Status, hasAssessmentDecision: true)) : dto;
         });
     }
 }

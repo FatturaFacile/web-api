@@ -3,8 +3,6 @@
 // </copyright>
 
 using System.Globalization;
-using FatturaFacile.Application.Customs.Documents;
-using FatturaFacile.Domain.Customs;
 using MediatR;
 
 namespace FatturaFacile.Application.Customs.Assessments;

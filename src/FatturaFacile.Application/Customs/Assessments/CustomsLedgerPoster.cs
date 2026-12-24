@@ -210,7 +210,11 @@ public sealed class CustomsLedgerPoster(
     private async Task<Guid?> OwnAccountAsync(Guid? accountId, CancellationToken cancellationToken) =>
         accountId is { } id && await accounts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is not null ? id : null;
 
-    // The account must be one the VAT return reads, otherwise the tax would be deducted by nobody.
+    /// <summary>The account must be one the VAT return reads, otherwise the tax would be deducted by nobody.</summary>
+    /// <param name="configured">The account of the customs settings.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">It is no input VAT account.</exception>
     private async Task<Guid> InputVatAccountAsync(Guid? configured, CancellationToken cancellationToken)
     {
         var values = await vatAccounts.SettingsAsync(cancellationToken).ConfigureAwait(false);
@@ -258,7 +262,12 @@ public sealed class CustomsLedgerPoster(
         return lines.Count == 0 ? [] : [.. lines, .. Pair(payable, -changed.Sum(g => CustomsDossierCalculator.Round(g.Amount)))];
     }
 
-    // The goods items must add up to the total the decision charges; a refund has none, so it states no rate (-1).
+    /// <summary>The goods items must add up to the total the decision charges; a refund has none, so it states no rate (-1).</summary>
+    /// <param name="decision">The decision.</param>
+    /// <param name="sign">-1 for a refund.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The groups.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The goods items do not add up.</exception>
     private async Task<List<CustomsVatGroup>> VatGroupsAsync(CustomsAssessmentDecision decision, decimal sign, CancellationToken cancellationToken)
     {
         var content = await archive.ReadAsync(decision.XmlPath, cancellationToken).ConfigureAwait(false);
@@ -271,11 +280,11 @@ public sealed class CustomsLedgerPoster(
             return [new CustomsVatGroup(-1m, 0m, total)];
         }
 
-        if (groups.Sum(g => g.Amount) == total)
+        if (groups.Sum(g => g.Amount) != total)
         {
-            return groups;
+            groups = groups.Count == 1 ? [groups[0] with { Amount = total }] : throw CustomsErrors.VatDoesNotAddUp();
         }
 
-        return groups.Count == 1 ? [groups[0] with { Amount = total }] : throw CustomsErrors.VatDoesNotAddUp();
+        return groups;
     }
 }

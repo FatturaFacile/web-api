@@ -21,11 +21,14 @@ public static class CustomsAssessmentParser
     private const int MrnLength = 30;
     private const int NumberLength = 22;
 
+#pragma warning disable S5332 // An XML namespace is an identifier, not a network endpoint.
     private static readonly XNamespace Ns = "http://www.e-dec.ch/xml/schema/edecReceiptResponse/v3";
+#pragma warning restore S5332
 
     /// <summary>Takes the decision out of a signed SOAP message; other content is returned as it is.</summary>
     /// <param name="content">The uploaded file.</param>
     /// <returns>The decision and, when there was one, the envelope.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The file cannot be read.</exception>
     public static CustomsRetrievedAssessment Open(ReadOnlyMemory<byte> content)
     {
         var root = Load(content).Root!;
@@ -42,6 +45,7 @@ public static class CustomsAssessmentParser
     /// <summary>Reads a decision.</summary>
     /// <param name="content">The XML.</param>
     /// <returns>The data.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The file holds no readable decision.</exception>
     public static CustomsParsedAssessment Parse(ReadOnlyMemory<byte> content)
     {
         var document = Load(content);
@@ -50,24 +54,13 @@ public static class CustomsAssessmentParser
             .FirstOrDefault(e => e.Name.Namespace == Ns && CustomsAssessmentDocumentTypes.All.Contains(e.Name.LocalName, StringComparer.Ordinal))
             ?? throw CustomsErrors.AssessmentUnreadable("The file holds no assessment decision.");
 
-        var mrn = Read(node, "documentInformation", "documentNumber");
-        var version = Read(node, "documentInformation", "documentVersion");
-        var date = Read(node, "documentInformation", "documentDate");
-        var number = Read(node, "traderDeclarationNumber");
-        if (mrn.Length is 0 or > MrnLength
-            || !int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedVersion)
-            || date.Length < 10
-            || !DateOnly.TryParseExact(date[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
-            || number.Length > NumberLength)
-        {
-            throw CustomsErrors.AssessmentUnreadable("The decision lacks its number, version or date.");
-        }
+        var (mrn, version, day, number) = Identity(node);
 
         return new CustomsParsedAssessment
         {
             DocumentType = node.Name.LocalName,
             Mrn = mrn,
-            Version = parsedVersion,
+            Version = version,
             DocumentDate = day,
             TraderDeclarationNumber = number.Length == 0 ? null : number,
             DutyAmount = Amount(Read(node, "valuationSummary", "dutyAndAdditionalTaxes", "totalAmount")),
@@ -76,6 +69,19 @@ public static class CustomsAssessmentParser
             VatByRate = VatByRate(node),
             SchemaErrors = EdecSchemaValidator.ReceiptErrors(document),
         };
+    }
+
+    private static (string Mrn, int Version, DateOnly Day, string Number) Identity(XElement node)
+    {
+        var mrn = Read(node, "documentInformation", "documentNumber");
+        var date = Read(node, "documentInformation", "documentDate");
+        var number = Read(node, "traderDeclarationNumber");
+        var sized = mrn.Length is > 0 and <= MrnLength && number.Length <= NumberLength;
+        var versioned = int.TryParse(Read(node, "documentInformation", "documentVersion"), NumberStyles.None, CultureInfo.InvariantCulture, out var version);
+        var dated = DateOnly.TryParseExact(date.Length < 10 ? date : date[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day);
+        return sized && versioned && dated
+            ? (mrn, version, day, number)
+            : throw CustomsErrors.AssessmentUnreadable("The decision lacks its number, version or date.");
     }
 
     private static XDocument Load(ReadOnlyMemory<byte> content)
@@ -113,10 +119,8 @@ public static class CustomsAssessmentParser
             return 0m;
         }
 
-        return decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed)
-            && Math.Abs(parsed) < 1_000_000_000_000m
-            ? parsed
-            : throw CustomsErrors.AssessmentUnreadable("An amount of the decision cannot be read.");
+        var readable = decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed);
+        return readable && Math.Abs(parsed) < 1_000_000_000_000m ? parsed : throw CustomsErrors.AssessmentUnreadable("An amount of the decision cannot be read.");
     }
 
     private static List<CustomsVatGroup> VatByRate(XElement decision) =>

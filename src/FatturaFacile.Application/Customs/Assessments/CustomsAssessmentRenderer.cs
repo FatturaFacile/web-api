@@ -3,8 +3,7 @@
 // </copyright>
 
 using System.Globalization;
-using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Application.Customs.Documents;
+using FatturaFacile.Application.VatCompliance;
 using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;

@@ -37,7 +37,7 @@ public sealed class CustomsAssessmentArchive(
     /// <param name="assessment">The decision.</param>
     /// <param name="gateway">The channel it came from.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The decision.</returns>
+    /// <returns>The archived decision and whether it is new.</returns>
     public Task<CustomsArchiveResult> StoreAsync(CustomsRetrievedAssessment assessment, string gateway, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(assessment);
@@ -59,6 +59,7 @@ public sealed class CustomsAssessmentArchive(
     /// <param name="path">The path, <see langword="null"/> when the decision has no such file.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The content.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">There is no such file.</exception>
     public async Task<byte[]> ReadAsync(string? path, CancellationToken cancellationToken) =>
         (path is null ? null : await files.ReadAsync(path, cancellationToken).ConfigureAwait(false))
         ?? throw CustomsErrors.AssessmentFileNotFound();

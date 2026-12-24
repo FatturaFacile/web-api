@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Customs;
 using FluentValidation;
 
 namespace FatturaFacile.Application.Customs.Assessments;
@@ -15,7 +16,7 @@ public sealed class ListCustomsAssessmentsQueryValidator : AbstractValidator<Lis
         _ = RuleFor(q => q.Mrn).MaximumLength(30).OverridePropertyName("mrn");
         _ = RuleFor(q => q.DocumentType).MaximumLength(40).OverridePropertyName("document_type");
         _ = RuleFor(q => q.Direction)
-            .Must(d => d is null or "import" or "export")
+            .Must(d => d is null || string.Equals(d, CustomsDeclarationTypes.Import, StringComparison.Ordinal) || string.Equals(d, CustomsDeclarationTypes.Export, StringComparison.Ordinal))
             .OverridePropertyName("direction")
             .WithMessage("The selected direction is invalid.");
     }

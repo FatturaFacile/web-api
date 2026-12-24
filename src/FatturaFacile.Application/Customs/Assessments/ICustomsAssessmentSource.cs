@@ -19,6 +19,6 @@ public interface ICustomsAssessmentSource
     /// <param name="channel">The channel of the company.</param>
     /// <param name="reference">The decision.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The decision.</returns>
+    /// <returns>The files of the decision.</returns>
     public Task<CustomsRetrievedAssessment> FetchAsync(string channel, CustomsAssessmentReference reference, CancellationToken cancellationToken);
 }

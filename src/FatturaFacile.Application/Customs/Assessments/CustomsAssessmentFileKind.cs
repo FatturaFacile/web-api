@@ -8,11 +8,11 @@ namespace FatturaFacile.Application.Customs.Assessments;
 public enum CustomsAssessmentFileKind
 {
     /// <summary>The decision.</summary>
-    Xml,
+    Xml = 0,
 
     /// <summary>The signed message.</summary>
-    SignedXml,
+    SignedXml = 1,
 
     /// <summary>The PDF, or a readable copy when customs gave none.</summary>
-    Pdf,
+    Pdf = 2,
 }

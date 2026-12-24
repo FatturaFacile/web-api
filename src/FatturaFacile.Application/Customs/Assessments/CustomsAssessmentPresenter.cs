@@ -19,6 +19,7 @@ public sealed class CustomsAssessmentPresenter(IRepository<CustomsAssessmentDeci
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The decision.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The company has no such decision.</exception>
     public async Task<CustomsAssessmentDecision> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await decisions.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CustomsErrors.AssessmentNotFound();
 

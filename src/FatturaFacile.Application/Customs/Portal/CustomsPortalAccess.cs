@@ -17,6 +17,7 @@ public sealed class CustomsPortalAccess(PortalTokenService tokens)
     /// <param name="token">The secret of the link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The link.</returns>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The link does not open the shipments.</exception>
     public async Task<PortalAccessToken> ResolveAsync(string? token, CancellationToken cancellationToken)
     {
         var access = await tokens.ResolveTokenAsync(token, requiredType: null, cancellationToken).ConfigureAwait(false);

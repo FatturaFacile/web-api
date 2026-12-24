@@ -28,7 +28,7 @@ public sealed class GetCustomsDeclarationQueryHandler(CustomsDeclarationStore st
         var decisions = await assessments.ListAsync(cancellationToken).ConfigureAwait(false);
         var dto = store.Present(declaration, lines);
         return decisions.Any(d => d.DeclarationId == declaration.Id)
-            ? dto with { WorkflowStage = CustomsWorkflowStages.Resolve(declaration.Status, hasAssessmentDecision: true) }
+            ? dto.WithWorkflowStage(CustomsWorkflowStages.Resolve(declaration.Status, hasAssessmentDecision: true))
             : dto;
     }
 }
