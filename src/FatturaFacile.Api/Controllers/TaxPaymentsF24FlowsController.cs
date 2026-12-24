@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -92,6 +93,7 @@ public sealed class TaxPaymentsF24FlowsController(ISender mediator, ResourceMess
     [ProducesResponseType<ApiResponse<TaxF24Dto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     public async Task<IActionResult> Quietanza(Guid id, [FromForm(Name = "receipt")] IFormFile? receipt, [FromServices] IValidator<ReconcileTaxF24Command> validator, CancellationToken cancellationToken)
     {
         var form = TreasuryFilingPayload.ToJson(await Request.ReadFormAsync(cancellationToken).ConfigureAwait(false));
