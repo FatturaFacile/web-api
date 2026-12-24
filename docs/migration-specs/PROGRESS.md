@@ -372,7 +372,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-237: `customs 6/6`
 - [x] T1-238: `international-tax-engine 1/2` - 10 routes under `/api/v1/tax-engine` (module `tax_engine`): `GET cross-border/summary`, `POST determine`, `GET dictionary`, `POST exchange-rates`, `GET oss-returns`, `POST oss-returns/compile`, `GET oss-returns/{id}`, `POST oss-returns/{id}/export-xml|submit`, `GET oss-returns/{id}/xml`; reference codes and decision matrix seeded. Left for T1-239: pro-rata, rules, settings `GET/PUT`, transactions (without it the ledger has no API writer), vat-rates (4 routes).
 - [ ] T1-239: `international-tax-engine 2/2`
-- [ ] T1-240: `multi-country-tax-engine`
+- [x] T1-240: `multi-country-tax-engine` - all 9 routes under `/api/v1/tax-engine` (module `tax_engine`): `GET jurisdictions`, `POST rate-versions`, `GET|POST rules-matrix`, `POST resolve|validate-vat|peppol-xml|vida-drr`, `GET periodic-summary`; jurisdictions, rates and rule matrix seeded, `TAX_ENGINE.*` texts in five locales. No route left; external VIES/UID, full Peppol invoice and DRR transmission are not implemented (as in Laravel).
 - [ ] T1-241: `tax-payment-compliance 1/3`
 - [ ] T1-242: `tax-payment-compliance 2/3`
 - [ ] T1-243: `tax-payment-compliance 3/3`
