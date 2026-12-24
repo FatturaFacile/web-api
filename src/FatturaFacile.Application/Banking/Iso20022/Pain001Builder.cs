@@ -134,7 +134,29 @@ public static class Pain001Builder
             new XElement(ns + "Amt", new XElement(ns + "InstdAmt", new XAttribute("Ccy", currency), Format(payment.Amount))),
             new XElement(ns + "Cdtr", new XElement(ns + "Nm", Cut(payment.CreditorName, NameMaxLength))),
             new XElement(ns + "CdtrAcct", new XElement(ns + "Id", new XElement(ns + "IBAN", payment.CreditorIban))),
-            new XElement(ns + "RmtInf", new XElement(ns + "Ustrd", Cut(payment.Remittance, RemittanceMaxLength))));
+            Remittance(ns, payment));
+
+    private static XElement Remittance(XNamespace ns, Pain001Payment payment)
+    {
+        var text = Cut(payment.Remittance, RemittanceMaxLength);
+        if (string.IsNullOrEmpty(payment.Reference) || payment.ReferenceType is not ("QRR" or "SCOR"))
+        {
+            return new XElement(ns + "RmtInf", new XElement(ns + "Ustrd", text));
+        }
+
+        var kind = string.Equals(payment.ReferenceType, "SCOR", StringComparison.Ordinal)
+            ? new XElement(ns + "Cd", "SCOR")
+            : new XElement(ns + "Prtry", "QRR");
+        return new XElement(
+            ns + "RmtInf",
+            new XElement(
+                ns + "Strd",
+                new XElement(
+                    ns + "CdtrRefInf",
+                    new XElement(ns + "Tp", new XElement(ns + "CdOrPrtry", kind)),
+                    new XElement(ns + "Ref", payment.Reference)),
+                new XElement(ns + "AddtlRmtInf", text)));
+    }
 
     private static string Cut(string value, int length) =>
         value.Length <= length ? value : value[..length];

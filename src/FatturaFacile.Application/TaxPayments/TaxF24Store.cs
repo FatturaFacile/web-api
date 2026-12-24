@@ -39,6 +39,11 @@ public sealed class TaxF24Store(
     /// <returns>The lines.</returns>
     public Task<IReadOnlyList<TaxF24Line>> LinesOfAsync(Guid delegationId, CancellationToken cancellationToken) => LinesCoreAsync(delegationId, cancellationToken);
 
+    /// <summary>Gets the active catalogue by code; a code of the company wins over a shared one.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The catalogue.</returns>
+    public Task<IReadOnlyDictionary<string, TaxPaymentCode>> CatalogAsync(CancellationToken cancellationToken) => CatalogCoreAsync(cancellationToken);
+
     /// <summary>Runs every check of a delegation.</summary>
     /// <param name="delegation">The delegation.</param>
     /// <param name="rows">The lines.</param>
@@ -72,11 +77,16 @@ public sealed class TaxF24Store(
         return [.. rows.OrderBy(l => l.Position).ThenBy(l => l.Id)];
     }
 
-    private async Task<IReadOnlyList<TaxF24IssueDto>> CheckCoreAsync(TaxF24Delegation delegation, IReadOnlyList<TaxF24Line> rows, CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<string, TaxPaymentCode>> CatalogCoreAsync(CancellationToken cancellationToken)
     {
         var active = await codes.ListAsync(c => c.IsActive, cancellationToken).ConfigureAwait(false);
-        var catalog = active.GroupBy(c => c.Code, StringComparer.Ordinal)
+        return active.GroupBy(c => c.Code, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.OrderBy(c => c.TenantId is null).First(), StringComparer.Ordinal);
+    }
+
+    private async Task<IReadOnlyList<TaxF24IssueDto>> CheckCoreAsync(TaxF24Delegation delegation, IReadOnlyList<TaxF24Line> rows, CancellationToken cancellationToken)
+    {
+        var catalog = await CatalogCoreAsync(cancellationToken).ConfigureAwait(false);
         var profile = await profiles.CurrentAsync(cancellationToken).ConfigureAwait(false);
         return TaxF24Rules.Check(delegation, rows, catalog, profile.OverdueTaxRollsAmount);
     }
