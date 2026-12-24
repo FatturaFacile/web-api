@@ -26,6 +26,7 @@ public sealed class CustomsDossierStore(
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The dossier.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The dossier does not exist in the company.</exception>
     public async Task<CustomsDossier> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await dossiers.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is { IsDeleted: false } found
             ? found
@@ -55,7 +56,7 @@ public sealed class CustomsDossierStore(
         }
 
         var all = await assessments.ListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. all.Where(a => ids.Contains(a.DeclarationId) && a.DocumentType != ICustomsAssessmentReader.ExportDocumentType)];
+        return [.. all.Where(a => ids.Contains(a.DeclarationId) && !string.Equals(a.DocumentType, ICustomsAssessmentReader.ExportDocumentType, StringComparison.Ordinal))];
     }
 
     /// <summary>Presents a dossier without its related rows.</summary>

@@ -17,9 +17,9 @@ public static class CustomsDossierCalculator
     public static CustomsDossierProfitabilityDto Profitability(string currency, IReadOnlyList<CustomsDossierCharge> charges)
     {
         ArgumentNullException.ThrowIfNull(charges);
-        var revenue = charges.Where(c => c.Kind == CustomsChargeKinds.Revenue).Sum(c => c.Amount);
-        var direct = charges.Where(c => c.Kind == CustomsChargeKinds.Cost && c.IsDirect).Sum(c => c.Amount);
-        var indirect = charges.Where(c => c.Kind == CustomsChargeKinds.Cost && !c.IsDirect).Sum(c => c.Amount);
+        var revenue = charges.Where(IsRevenue).Sum(c => c.Amount);
+        var direct = charges.Where(c => IsCost(c) && c.IsDirect).Sum(c => c.Amount);
+        var indirect = charges.Where(c => IsCost(c) && !c.IsDirect).Sum(c => c.Amount);
         var contribution = revenue - direct;
         var result = contribution - indirect;
         var percent = revenue == 0m ? 0m : result * 100m / revenue;
@@ -39,7 +39,8 @@ public static class CustomsDossierCalculator
     /// <param name="documentType">The document type.</param>
     /// <returns>Import VAT for the VAT documents, duty for the others.</returns>
     public static string CategoryOf(string documentType) =>
-        documentType is CustomsAssessmentDocumentTypes.Vat or CustomsAssessmentDocumentTypes.RefundVat
+        string.Equals(documentType, CustomsAssessmentDocumentTypes.Vat, StringComparison.Ordinal)
+        || string.Equals(documentType, CustomsAssessmentDocumentTypes.RefundVat, StringComparison.Ordinal)
             ? CustomsChargeCategories.ImportVat
             : CustomsChargeCategories.Duty;
 
@@ -49,8 +50,10 @@ public static class CustomsDossierCalculator
     public static decimal SignedAmount(CustomsAssessmentSummaryDto decision)
     {
         ArgumentNullException.ThrowIfNull(decision);
-        var amount = Round(CategoryOf(decision.DocumentType) == CustomsChargeCategories.ImportVat ? decision.VatAmount : decision.DutyAmount);
-        return decision.DocumentType is CustomsAssessmentDocumentTypes.RefundCustomsDuties or CustomsAssessmentDocumentTypes.RefundVat ? -amount : amount;
+        var amount = Round(string.Equals(CategoryOf(decision.DocumentType), CustomsChargeCategories.ImportVat, StringComparison.Ordinal) ? decision.VatAmount : decision.DutyAmount);
+        var refund = string.Equals(decision.DocumentType, CustomsAssessmentDocumentTypes.RefundCustomsDuties, StringComparison.Ordinal)
+            || string.Equals(decision.DocumentType, CustomsAssessmentDocumentTypes.RefundVat, StringComparison.Ordinal);
+        return refund ? -amount : amount;
     }
 
     /// <summary>Compares the duty and VAT billed with those assessed.</summary>
@@ -64,12 +67,30 @@ public static class CustomsDossierCalculator
         var lines = new List<CustomsBillingCheckLineDto>();
         foreach (var category in new[] { CustomsChargeCategories.Duty, CustomsChargeCategories.ImportVat })
         {
-            var assessed = latest.Where(d => !d.AmountNotCharged && CategoryOf(d.DocumentType) == category).Sum(SignedAmount);
-            var billed = charges.Where(c => c.Kind == CustomsChargeKinds.Revenue && c.Category == category).Sum(c => c.Amount);
+            var assessed = latest.Where(d => !d.AmountNotCharged && string.Equals(CategoryOf(d.DocumentType), category, StringComparison.Ordinal)).Sum(SignedAmount);
+            var billed = charges.Where(c => IsRevenue(c) && string.Equals(c.Category, category, StringComparison.Ordinal)).Sum(c => c.Amount);
             lines.Add(new CustomsBillingCheckLineDto(category, Round(assessed), Round(billed), Round(billed - assessed), billed == assessed));
         }
 
         return new CustomsBillingCheckDto(lines.TrueForAll(l => l.Matches), lines);
+    }
+
+    /// <summary>Determines whether a charge is a cost.</summary>
+    /// <param name="charge">The charge.</param>
+    /// <returns><see langword="true"/> for a cost.</returns>
+    public static bool IsCost(CustomsDossierCharge charge)
+    {
+        ArgumentNullException.ThrowIfNull(charge);
+        return string.Equals(charge.Kind, CustomsChargeKinds.Cost, StringComparison.Ordinal);
+    }
+
+    /// <summary>Determines whether a charge is a revenue.</summary>
+    /// <param name="charge">The charge.</param>
+    /// <returns><see langword="true"/> for a revenue.</returns>
+    public static bool IsRevenue(CustomsDossierCharge charge)
+    {
+        ArgumentNullException.ThrowIfNull(charge);
+        return string.Equals(charge.Kind, CustomsChargeKinds.Revenue, StringComparison.Ordinal);
     }
 
     /// <summary>Rounds money to two decimals, halves away from zero.</summary>

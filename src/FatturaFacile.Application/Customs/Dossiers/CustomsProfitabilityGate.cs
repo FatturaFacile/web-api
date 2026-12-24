@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Domain.Iam;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 

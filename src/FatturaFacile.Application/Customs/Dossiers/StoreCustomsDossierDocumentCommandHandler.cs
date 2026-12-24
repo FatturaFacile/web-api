@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using System.Security.Cryptography;
 using AutoMapper;
 using FatturaFacile.Domain.Customs;
@@ -20,6 +19,8 @@ namespace FatturaFacile.Application.Customs.Dossiers;
 public sealed class StoreCustomsDossierDocumentCommandHandler(CustomsDossierStore store, IRepository<CustomsDossierDocument> documents, ICustomsFileStore files, IMapper mapper, IUnitOfWork unitOfWork)
     : IRequestHandler<StoreCustomsDossierDocumentCommand, CustomsDossierDocumentDto>
 {
+    private const int NameLength = 250;
+
     /// <inheritdoc/>
     public Task<CustomsDossierDocumentDto> Handle(StoreCustomsDossierDocumentCommand request, CancellationToken cancellationToken)
     {
@@ -27,9 +28,9 @@ public sealed class StoreCustomsDossierDocumentCommandHandler(CustomsDossierStor
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private const int NameLength = 250;
-
-    // The validator has already limited the extension to the accepted ones.
+    /// <summary>Gets the lower case extension; the validator has already limited it to the accepted ones.</summary>
+    /// <param name="name">The file name.</param>
+    /// <returns>The extension with its dot.</returns>
     private static string Extension(string name) => string.Concat(Path.GetExtension(name).Select(char.ToLowerInvariant));
 
     private async Task<CustomsDossierDocumentDto> HandleCoreAsync(StoreCustomsDossierDocumentCommand request, CancellationToken cancellationToken)
@@ -43,9 +44,7 @@ public sealed class StoreCustomsDossierDocumentCommandHandler(CustomsDossierStor
             FileName = name.Length > NameLength ? name[..NameLength] : name,
             Sha256 = Convert.ToHexStringLower(SHA256.HashData(request.Content.Span)),
         };
-        document.StoragePath = string.Create(
-            CultureInfo.InvariantCulture,
-            $"customs/{dossier.TenantId}/dossiers/{dossier.Id}/{document.Id}{Extension(name)}");
+        document.StoragePath = $"customs/{dossier.TenantId}/dossiers/{dossier.Id}/{document.Id}{Extension(name)}";
         await files.SaveAsync(document.StoragePath, request.Content, cancellationToken).ConfigureAwait(false);
         await documents.AddAsync(document, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -20,6 +20,8 @@ namespace FatturaFacile.Application.Customs.Dossiers;
 public sealed class InvoiceCustomsDossierCommandHandler(CustomsDossierStore store, IRepository<CustomsDossierCharge> charges, IRepository<Contact> contacts, InvoiceIssuer issuer, InvoiceCompletion completion)
     : IRequestHandler<InvoiceCustomsDossierCommand, CustomsDossierInvoiceDto>
 {
+    private const int DueDays = 30;
+
     /// <inheritdoc/>
     public Task<CustomsDossierInvoiceDto> Handle(InvoiceCustomsDossierCommand request, CancellationToken cancellationToken)
     {
@@ -27,13 +29,11 @@ public sealed class InvoiceCustomsDossierCommandHandler(CustomsDossierStore stor
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private const int DueDays = 30;
-
     private async Task<CustomsDossierInvoiceDto> HandleCoreAsync(InvoiceCustomsDossierCommand request, CancellationToken cancellationToken)
     {
         var dossier = await store.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var open = (await store.ChargesAsync(dossier.Id, cancellationToken).ConfigureAwait(false))
-            .Where(c => c.Kind == CustomsChargeKinds.Revenue && c.InvoiceId is null)
+            .Where(c => CustomsDossierCalculator.IsRevenue(c) && c.InvoiceId is null)
             .ToList();
         if (open.Count == 0)
         {
@@ -48,7 +48,7 @@ public sealed class InvoiceCustomsDossierCommandHandler(CustomsDossierStore stor
         var contact = await contacts.GetByIdAsync(dossier.CustomerContactId, cancellationToken).ConfigureAwait(false)
             ?? throw CustomsErrors.InvalidReference("customer_contact_id");
         var date = request.Date.Value!.Value;
-        var drafts = open.Select(c => new InvoiceLineDraft(c.Description, 1m, c.Amount, c.TaxRate!.Value)).ToList();
+        var drafts = open.ConvertAll(c => new InvoiceLineDraft(c.Description, 1m, c.Amount, c.TaxRate!.Value));
         var invoice = await issuer.IssueAsync(
             dossier.CustomerContactId,
             InvoiceTypes.Standard,

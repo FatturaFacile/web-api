@@ -43,8 +43,8 @@ public sealed class ImportCustomsDossierAssessmentsCommandHandler(CustomsDossier
             }
 
             // A corrected decision updates the charge of its earlier version instead of adding to it.
-            var versions = all.Where(a => a.Mrn == decision.Mrn && a.DocumentType == decision.DocumentType).Select(a => a.Id).ToHashSet();
-            var charge = result.Find(c => c.Kind == CustomsChargeKinds.Cost && versions.Contains(c.AssessmentDecisionId!.Value));
+            var versions = all.Where(a => string.Equals(a.Mrn, decision.Mrn, StringComparison.Ordinal) && string.Equals(a.DocumentType, decision.DocumentType, StringComparison.Ordinal)).Select(a => a.Id).ToHashSet();
+            var charge = result.Find(c => CustomsDossierCalculator.IsCost(c) && versions.Contains(c.AssessmentDecisionId!.Value));
             if (charge is null)
             {
                 charge = new CustomsDossierCharge { DossierId = dossier.Id };

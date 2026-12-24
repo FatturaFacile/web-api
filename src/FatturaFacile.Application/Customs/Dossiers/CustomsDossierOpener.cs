@@ -20,9 +20,14 @@ public sealed class CustomsDossierOpener(IRepository<CustomsDossier> dossiers, I
     /// <param name="dossier">The dossier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task OpenAsync(CustomsDossier dossier, CancellationToken cancellationToken)
+    public Task OpenAsync(CustomsDossier dossier, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(dossier);
+        return OpenCoreAsync(dossier, cancellationToken);
+    }
+
+    private async Task OpenCoreAsync(CustomsDossier dossier, CancellationToken cancellationToken)
+    {
         var number = await sequence.NextAsync(DocumentTypes.CustomsDossier, clock.UtcNow.Year, cancellationToken).ConfigureAwait(false);
         dossier.DossierNumber = number.Number;
         dossier.Status = CustomsDossierStatuses.Open;

@@ -27,7 +27,7 @@ public sealed class RefuseCustomsShipmentRequestCommandHandler(IRepository<Custo
     {
         var shipment = await requests.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false)
             ?? throw CustomsErrors.ShipmentRequestNotFound();
-        if (shipment.Status != CustomsShipmentStatuses.Pending)
+        if (!string.Equals(shipment.Status, CustomsShipmentStatuses.Pending, StringComparison.Ordinal))
         {
             throw CustomsErrors.ShipmentRequestAnswered();
         }

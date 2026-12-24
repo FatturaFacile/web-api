@@ -2,8 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
