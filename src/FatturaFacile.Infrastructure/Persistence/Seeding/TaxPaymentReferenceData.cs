@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.TaxPayments;
+
 namespace FatturaFacile.Infrastructure.Persistence.Seeding;
 
 /// <summary>The reference data of the tax payment compliance module (Laravel "TaxPaymentReferenceData").</summary>
@@ -94,4 +96,86 @@ public static class TaxPaymentReferenceData
         (new DateOnly(2025, 1, 1), new DateOnly(2025, 12, 31), 2.0m, "Art. 1284 c.c. — DM 10/12/2024"),
         (new DateOnly(2026, 1, 1), null, 1.6m, "Art. 1284 c.c. — DM 2025"),
     ];
+
+    /// <summary>Gets the ravvedimento operoso bands of both sanction regimes (Art. 13 D.Lgs. 472/1997 before and after D.Lgs. 87/2024).</summary>
+    /// <returns>The bands.</returns>
+    public static IReadOnlyList<TaxRavvedimentoTierRule> RavvedimentoTiers() =>
+    [
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.1m, null)),
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.5m)),
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.6667m)),
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.75m)),
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 4.2857m)),
+        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 5.0m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.0833m, null)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.25m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.3889m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.125m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 3.5714m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 4.1667m)),
+    ];
+
+    /// <summary>Gets the due dates, interest rates and estimate rates of the Swiss authorities.</summary>
+    /// <returns>The rules.</returns>
+    public static IReadOnlyList<TaxSwissAuthorityRule> SwissRules() =>
+    [
+        Swiss(TaxSwissAuthorityLevels.FederalDirectTax, null, null, "+1:03-31", 0.25m, 3.0m, 360, 8.5m, 0m),
+        Swiss(TaxSwissAuthorityLevels.WithholdingTax, null, null, "+1:01-30", 0m, 5.0m, 365, 0m, 0m),
+        Swiss(TaxSwissAuthorityLevels.EstvMwSt, null, TaxpayerSwissVatMethods.EffectiveQuarterly, "+0:05-31,+0:08-31,+0:11-30,+1:02-28", 0.25m, 4.0m, 365, 0m, 0m),
+        Swiss(TaxSwissAuthorityLevels.EstvMwSt, null, TaxpayerSwissVatMethods.SaldoNetTaxRateSemiAnnual, "+0:08-31,+1:02-28", 0.25m, 4.0m, 365, 0m, 0m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "TI", null, "+0:06-30,+0:12-31", 0.5m, 3.0m, 365, 9.0m, 1.5m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZH", null, "+0:06-30,+0:12-31", 0.5m, 3.0m, 365, 8.0m, 0.75m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "GE", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 10.0m, 1.0m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "VD", null, "+0:06-30,+0:12-31", 0.25m, 3.5m, 365, 9.5m, 1.0m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 3.0m, 0.5m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BS", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.5m, 0.5m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BE", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 10.0m, 1.2m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "LU", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 3.5m, 0.75m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "SG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.0m, 0.75m),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "AG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.5m, 0.8m),
+    ];
+
+    private static TaxRavvedimentoTierRule Tier(
+        string regime,
+        DateOnly? from,
+        DateOnly? to,
+        decimal basePercent,
+        string reference,
+        (string Code, string Tier, int MinDays, int? MaxDays, decimal? PerDay, decimal? Fixed) band) => new()
+        {
+            Regime = regime,
+            ViolationFrom = from,
+            ViolationTo = to,
+            BaseSanctionPercent = basePercent,
+            LegalReference = reference,
+            Code = band.Code,
+            Tier = band.Tier,
+            MinDays = band.MinDays,
+            MaxDays = band.MaxDays,
+            PercentPerDay = band.PerDay,
+            FixedPercent = band.Fixed,
+        };
+
+    private static TaxSwissAuthorityRule Swiss(
+        string level,
+        string? canton,
+        string? vatMethod,
+        string dueDates,
+        decimal remunerative,
+        decimal late,
+        int basis,
+        decimal profit,
+        decimal capital) => new()
+        {
+            AuthorityLevel = level,
+            CantonCode = canton,
+            VatMethod = vatMethod,
+            TaxYearFrom = 2020,
+            DueDates = dueDates,
+            RemunerativeRate = remunerative,
+            DefaultRate = late,
+            DayBasis = basis,
+            ProfitTaxRate = profit,
+            CapitalTaxPermille = capital,
+        };
 }

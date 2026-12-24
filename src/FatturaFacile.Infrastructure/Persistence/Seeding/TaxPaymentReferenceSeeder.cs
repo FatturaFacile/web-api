@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FatturaFacile.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// The global codici tributo and statutory legal interest rates of the tax payment compliance module (Laravel
+/// The global codici tributo, statutory legal interest rates, ravvedimento bands and Swiss authority rules of the tax payment compliance module (Laravel
 /// "TaxPaymentComplianceReferenceSeeder"), idempotent. The descriptions are the "TAXPAY.CODE.*" texts of the built-in dictionaries.
 /// </summary>
 /// <param name="context">The database context.</param>
@@ -22,6 +22,8 @@ public sealed class TaxPaymentReferenceSeeder(ApplicationDbContext context) : ID
     {
         await SeedCodesAsync(cancellationToken).ConfigureAwait(false);
         await SeedRatesAsync(cancellationToken).ConfigureAwait(false);
+        await SeedTiersAsync(cancellationToken).ConfigureAwait(false);
+        await SeedSwissRulesAsync(cancellationToken).ConfigureAwait(false);
         _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -80,4 +82,40 @@ public sealed class TaxPaymentReferenceSeeder(ApplicationDbContext context) : ID
             rate.LegalReference = reference;
         }
     }
+
+    private async Task SeedTiersAsync(CancellationToken cancellationToken)
+    {
+        var existing = await context.Set<TaxRavvedimentoTierRule>()
+            .IgnoreQueryFilters()
+            .Where(r => r.TenantId == null)
+            .ToDictionaryAsync(r => r.Regime + "|" + r.Code, StringComparer.Ordinal, cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var row in TaxPaymentReferenceData.RavvedimentoTiers())
+        {
+            if (!existing.ContainsKey(row.Regime + "|" + row.Code))
+            {
+                row.AssignTenant(tenantId: null);
+                _ = context.Set<TaxRavvedimentoTierRule>().Add(row);
+            }
+        }
+    }
+
+    private async Task SeedSwissRulesAsync(CancellationToken cancellationToken)
+    {
+        var existing = await context.Set<TaxSwissAuthorityRule>()
+            .IgnoreQueryFilters()
+            .Where(r => r.TenantId == null)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var keys = existing.Select(Key).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var row in TaxPaymentReferenceData.SwissRules().Where(r => !keys.Contains(Key(r))))
+        {
+            row.AssignTenant(tenantId: null);
+            _ = context.Set<TaxSwissAuthorityRule>().Add(row);
+        }
+    }
+
+    private static string Key(TaxSwissAuthorityRule rule) => $"{rule.AuthorityLevel}|{rule.CantonCode}|{rule.VatMethod}|{rule.TaxYearFrom}";
 }
