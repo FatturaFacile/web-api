@@ -114,7 +114,7 @@ public sealed class TaxF24LedgerPoster(
         switch (group)
         {
             case "ravvedimento":
-                return taxCode.StartsWith('8')
+                return taxCode is ['8', ..]
                     ? await defaults.ByCodeAsync("6980", "Sanzioni tributarie (Tax Penalties)", LedgerAccountTypes.Expense, NormalBalances.Debit, cancellationToken).ConfigureAwait(false)
                     : await defaults.ByCodeAsync("7040", "Interessi passivi tributari (Tax Interest)", LedgerAccountTypes.Expense, NormalBalances.Debit, cancellationToken).ConfigureAwait(false);
             case "iva":

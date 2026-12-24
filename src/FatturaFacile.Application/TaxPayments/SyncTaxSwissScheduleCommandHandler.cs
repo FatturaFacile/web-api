@@ -42,10 +42,29 @@ public sealed class SyncTaxSwissScheduleCommandHandler(
 
     private static decimal Round(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 
+    private static decimal Estimate(SyncTaxSwissScheduleCommand request, TaxSwissAuthorityRule rule, string level, Dictionary<int, decimal> vat, decimal profit, decimal capital, DateOnly asOf)
+    {
+        if (string.Equals(level, TaxSwissAuthorityLevels.EstvMwSt, StringComparison.Ordinal))
+        {
+            return vat.Values.Sum();
+        }
+
+        if (string.Equals(level, TaxSwissAuthorityLevels.WithholdingTax, StringComparison.Ordinal))
+        {
+            return request.EstimatedAmount ?? 0m;
+        }
+
+        var projected = asOf.Year == request.TaxYear && request.YtdProfit is null ? profit * 365m / asOf.DayOfYear : profit;
+        return Math.Max(0m, Round((Math.Max(0m, projected) * rule.ProfitTaxRate / 100m) + (capital * rule.CapitalTaxPermille / 1000m)));
+    }
+
     /// <summary>"+1:03-31" = 31 March of the year after the tax year.</summary>
+    /// <param name="spec">The due date specification.</param>
+    /// <param name="year">The tax year.</param>
+    /// <returns>The due date.</returns>
     private static DateOnly DueDate(string spec, int year)
     {
-        var parts = spec.Split(':', '-');
+        var parts = spec.Split([':', '-'], StringSplitOptions.None);
         var target = year + int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
         var month = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
         var day = int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
@@ -88,7 +107,7 @@ public sealed class SyncTaxSwissScheduleCommandHandler(
         else
         {
             schedule = await store.RequireAsync(found[0].Id, cancellationToken).ConfigureAwait(false);
-            rows = await store.InstallmentsAsync(schedule.Id, cancellationToken).ConfigureAwait(false);
+            rows = [.. await store.InstallmentsAsync(schedule.Id, cancellationToken).ConfigureAwait(false)];
         }
 
         schedule.YtdProfit = profit;
@@ -132,22 +151,6 @@ public sealed class SyncTaxSwissScheduleCommandHandler(
         return (Round(income), capital);
     }
 
-    private static decimal Estimate(SyncTaxSwissScheduleCommand request, TaxSwissAuthorityRule rule, string level, Dictionary<int, decimal> vat, decimal profit, decimal capital, DateOnly asOf)
-    {
-        if (string.Equals(level, TaxSwissAuthorityLevels.EstvMwSt, StringComparison.Ordinal))
-        {
-            return vat.Values.Sum();
-        }
-
-        if (string.Equals(level, TaxSwissAuthorityLevels.WithholdingTax, StringComparison.Ordinal))
-        {
-            return request.EstimatedAmount ?? 0m;
-        }
-
-        var projected = asOf.Year == request.TaxYear && request.YtdProfit is null ? profit * 365m / asOf.DayOfYear : profit;
-        return Math.Max(0m, Round((Math.Max(0m, projected) * rule.ProfitTaxRate / 100m) + (capital * rule.CapitalTaxPermille / 1000m)));
-    }
-
     private async Task SyncInstallmentsAsync(TaxSwissSchedule schedule, List<TaxSwissInstallment> rows, TaxSwissAuthorityRule rule, Dictionary<int, decimal> vat, decimal estimate, CancellationToken cancellationToken)
     {
         var dueDates = rule.DueDates.Split(',').Select(spec => DueDate(spec, schedule.TaxYear)).ToList();
@@ -170,7 +173,9 @@ public sealed class SyncTaxSwissScheduleCommandHandler(
                 continue;
             }
 
-            var billed = isVat ? vat.GetValueOrDefault(number) : (--planned == 0 ? last : share);
+            var advance = --planned == 0 ? last : share;
+            var billed = isVat ? vat.GetValueOrDefault(number) : advance;
+
             if (byNumber.TryGetValue(number, out var item))
             {
                 item.DueDate = due;

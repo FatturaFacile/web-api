@@ -25,23 +25,6 @@ public sealed class TaxF24Writer(
     TaxCreditReservations reservations,
     TaxpayerProfiles profiles)
 {
-    /// <summary>Adds a delegation whose header defaults to the fiscal profile.</summary>
-    /// <param name="fiscalCode">The fiscal code that replaces the one of the profile.</param>
-    /// <param name="dueDate">The payment due date.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The new delegation.</returns>
-    public Task<TaxF24Delegation> CreateAsync(string? fiscalCode, DateOnly dueDate, CancellationToken cancellationToken) =>
-        CreateCoreAsync(fiscalCode, dueDate, cancellationToken);
-
-    /// <summary>Replaces the lines of a delegation, moving the credit reservations.</summary>
-    /// <param name="delegationId">The delegation.</param>
-    /// <param name="current">The stored lines.</param>
-    /// <param name="inputs">The new lines.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The new lines.</returns>
-    public Task<IReadOnlyList<TaxF24Line>> ReplaceAsync(Guid delegationId, IReadOnlyList<TaxF24Line> current, IReadOnlyList<TaxF24LineInput> inputs, CancellationToken cancellationToken) =>
-        ReplaceCoreAsync(delegationId, current, inputs, cancellationToken);
-
     /// <summary>Recomputes the totals, the net balance and the channel from the lines.</summary>
     /// <param name="delegation">The delegation.</param>
     /// <param name="rows">The lines.</param>
@@ -78,6 +61,27 @@ public sealed class TaxF24Writer(
             TaxCreditId = line.TaxCreditId,
             RavvedimentoReferenceId = line.RavvedimentoReferenceId,
         };
+    }
+
+    /// <summary>Adds a delegation whose header defaults to the fiscal profile.</summary>
+    /// <param name="fiscalCode">The fiscal code that replaces the one of the profile.</param>
+    /// <param name="dueDate">The payment due date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The new delegation.</returns>
+    public Task<TaxF24Delegation> CreateAsync(string? fiscalCode, DateOnly dueDate, CancellationToken cancellationToken) =>
+        CreateCoreAsync(fiscalCode, dueDate, cancellationToken);
+
+    /// <summary>Replaces the lines of a delegation, moving the credit reservations.</summary>
+    /// <param name="delegationId">The delegation.</param>
+    /// <param name="current">The stored lines.</param>
+    /// <param name="inputs">The new lines.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The stored rows.</returns>
+    public Task<IReadOnlyList<TaxF24Line>> ReplaceAsync(Guid delegationId, IReadOnlyList<TaxF24Line> current, IReadOnlyList<TaxF24LineInput> inputs, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(inputs);
+        return ReplaceCoreAsync(delegationId, current, inputs, cancellationToken);
     }
 
     private static TaxF24Line ToLine(Guid delegationId, TaxF24LineInput input, int position) => new()
