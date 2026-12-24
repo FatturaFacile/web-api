@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.TaxPayments;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,9 @@ public sealed class TaxPaymentReferenceSeeder(ApplicationDbContext context) : ID
         await SeedSwissRulesAsync(cancellationToken).ConfigureAwait(false);
         _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    private static string Key(TaxSwissAuthorityRule rule) =>
+        string.Create(CultureInfo.InvariantCulture, $"{rule.AuthorityLevel}|{rule.CantonCode}|{rule.VatMethod}|{rule.TaxYearFrom}");
 
     private async Task SeedCodesAsync(CancellationToken cancellationToken)
     {
@@ -116,6 +120,4 @@ public sealed class TaxPaymentReferenceSeeder(ApplicationDbContext context) : ID
             _ = context.Set<TaxSwissAuthorityRule>().Add(row);
         }
     }
-
-    private static string Key(TaxSwissAuthorityRule rule) => $"{rule.AuthorityLevel}|{rule.CantonCode}|{rule.VatMethod}|{rule.TaxYearFrom}";
 }
