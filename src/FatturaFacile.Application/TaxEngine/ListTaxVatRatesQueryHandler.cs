@@ -27,7 +27,7 @@ public sealed class ListTaxVatRatesQueryHandler(IRepository<TaxEngineVatCode> co
     }
 
     private static bool InCountry(string country, string filter) =>
-        filter.ToUpperInvariant() is var wanted && wanted is "EU" or "EU-27"
+        filter.ToUpperInvariant() is var wanted && (string.Equals(wanted, "EU", StringComparison.Ordinal) || string.Equals(wanted, "EU-27", StringComparison.Ordinal))
             ? EuMemberStates.Contains(country)
             : string.Equals(country, wanted, StringComparison.Ordinal);
 
@@ -72,9 +72,9 @@ public sealed class ListTaxVatRatesQueryHandler(IRepository<TaxEngineVatCode> co
                 code.TenantId is null,
                 name,
                 TaxTexts.Pick(wordings, language),
-                [.. Languages
+                Languages
                     .Where(l => names.ContainsKey(l) || wordings.ContainsKey(l))
-                    .Select(l => new TaxVatRateTextDto(l, names.GetValueOrDefault(l), wordings.GetValueOrDefault(l)))],
+                    .Select(l => new TaxVatRateTextDto(l, names.GetValueOrDefault(l), wordings.GetValueOrDefault(l))).ToList(),
                 active?.Rate,
                 [.. ordered.Select(mapper.Map<TaxVatRateIntervalRowDto>)]));
         }

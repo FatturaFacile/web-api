@@ -171,7 +171,7 @@ public sealed class TaxEngineAdministrationTests(ApiFactory factory) : IClassFix
         var copy = await created.DataAsync(HttpStatusCode.Created);
         Assert.False(copy.GetProperty("is_global").GetBoolean());
         Assert.NotEqual(shared.GetProperty("id").GetString(), copy.GetProperty("id").GetString());
-        var added = copy.GetProperty("intervals").EnumerateArray().Single(i => i.GetProperty("valid_from_date").GetString() == "2028-01-01");
+        var added = copy.GetProperty("intervals").EnumerateArray().Single(i => string.Equals(i.GetProperty("valid_from_date").GetString(), "2028-01-01", StringComparison.Ordinal));
 
         // A second change through the shared identifiers reaches the same copy.
         using var again = await client.PutJsonAsync(intervals + "/" + sharedInterval, new { valid_from_date = "2000-01-01", valid_to_date = "2000-12-31", percentage_rate = 16 });

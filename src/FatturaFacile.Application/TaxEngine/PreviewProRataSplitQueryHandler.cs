@@ -34,9 +34,9 @@ public sealed class PreviewProRataSplitQueryHandler(TaxReferenceReader reference
             end,
             currency,
             end.DayNumber - start.DayNumber + 1,
-            [.. code.Intervals
+            code.Intervals
                 .Where(i => i.ValidFrom <= end && (i.ValidTo is null || i.ValidTo >= start))
-                .Select(i => new TaxRateIntervalDto(i.Id, code.Code, i.ValidFrom, i.ValidTo, i.Rate, i.EstvFormCode, i.SdiNaturaCode))],
+                .Select(i => new TaxRateIntervalDto(i.Id, code.Code, i.ValidFrom, i.ValidTo, i.Rate, i.EstvFormCode, i.SdiNaturaCode)).ToList(),
             split.IsProRataSplit,
             split.BoundaryDates,
             split.AllocationMethod,

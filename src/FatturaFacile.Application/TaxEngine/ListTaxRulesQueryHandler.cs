@@ -15,7 +15,7 @@ public sealed class ListTaxRulesQueryHandler(TaxReferenceReader reference) : IRe
     {
         var language = TaxDeterminationService.RequestLocale().Language;
         var rules = await reference.RulesAsync(cancellationToken).ConfigureAwait(false);
-        return [.. rules.Select(r => new TaxRuleDto(
+        return rules.Select(r => new TaxRuleDto(
             r.Id,
             r.Key,
             r.Priority,
@@ -35,6 +35,6 @@ public sealed class ListTaxRulesQueryHandler(TaxReferenceReader reference) : IRe
             r.IsActive,
             r.TenantId is null,
             TaxTexts.Pick(TaxTexts.Map(r.Names), language) ?? r.Key,
-            TaxTexts.Pick(TaxTexts.Map(r.Explanations), language) ?? string.Empty))];
+            TaxTexts.Pick(TaxTexts.Map(r.Explanations), language) ?? string.Empty)).ToList();
     }
 }

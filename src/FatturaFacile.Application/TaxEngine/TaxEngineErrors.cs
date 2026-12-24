@@ -79,7 +79,7 @@ public static class TaxEngineErrors
 
     /// <summary>A shared reference rate cannot be deleted.</summary>
     /// <returns>The exception to throw.</returns>
-    public static ForbiddenAccessException GlobalReferenceReadOnly() => new("tax_engine_global_reference_read_only", "The global reference rates are read-only: change the copy of the company.", parameters: null);
+    public static ForbiddenAccessException GlobalReferenceReadOnly() => new("tax_engine_global_reference_read_only", "The global reference rates are read-only: change the copy of the company.");
 
     /// <summary>The XML does not match the schema.</summary>
     /// <returns>The exception to throw.</returns>

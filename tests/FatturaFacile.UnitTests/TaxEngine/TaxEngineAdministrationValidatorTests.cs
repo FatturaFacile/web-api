@@ -38,7 +38,7 @@ public sealed class TaxEngineAdministrationValidatorTests
     {
         var result = new RecordTaxTransactionCommandValidator().Validate(new RecordTaxTransactionCommand { DocumentType = "quote" });
 
-        Assert.Contains(result.Errors, e => e.PropertyName.EndsWith("SellerCountry", StringComparison.OrdinalIgnoreCase) || e.PropertyName == "seller_country");
+        Assert.Contains(result.Errors, e => e.PropertyName.EndsWith("SellerCountry", StringComparison.OrdinalIgnoreCase) || string.Equals(e.PropertyName, "seller_country", StringComparison.Ordinal));
         Assert.True(result.Errors.Count > 3);
     }
 

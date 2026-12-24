@@ -48,8 +48,9 @@ public sealed class SaveTaxVatRateIntervalCommandHandler(
             : throw TaxEngineErrors.VatCodeNotFound();
         var intervalId = request.IntervalId;
         var added = new HashSet<TaxEngineVatRateInterval>();
-        var shared = code.TenantId is null ? code : null;
-        if (shared is not null)
+        var isShared = code.TenantId is null;
+        var shared = code;
+        if (isShared)
         {
             var codeText = shared.Code;
             var copies = await codes.ListAsync(c => c.Code == codeText && c.TenantId != null, cancellationToken).ConfigureAwait(false);
@@ -58,7 +59,7 @@ public sealed class SaveTaxVatRateIntervalCommandHandler(
 
         var codeId = code.Id;
         var rows = (await intervals.ListAsync(i => i.VatCodeId == codeId, cancellationToken).ConfigureAwait(false)).ToList();
-        if (shared is not null)
+        if (isShared)
         {
             var sharedId = shared.Id;
             var sharedRows = await intervals.ListAsync(i => i.VatCodeId == sharedId, cancellationToken).ConfigureAwait(false);
@@ -76,11 +77,7 @@ public sealed class SaveTaxVatRateIntervalCommandHandler(
             // An interval of the shared code stands for the interval of the copy that starts on the same day.
             if (sharedRows.FirstOrDefault(i => i.Id == intervalId) is { } original)
             {
-                intervalId = rows.Find(i => i.ValidFrom == original.ValidFrom)?.Id;
-                if (intervalId is null)
-                {
-                    throw TaxEngineErrors.IntervalNotFound();
-                }
+                intervalId = rows.Find(i => i.ValidFrom == original.ValidFrom)?.Id ?? throw TaxEngineErrors.IntervalNotFound();
             }
         }
 
