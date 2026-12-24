@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.TaxPayments;
 /// <summary>Handles <see cref="ListTaxVstDeadlinesQuery"/>.</summary>
 /// <param name="declarations">The declarations.</param>
 /// <param name="claims">The claims.</param>
-/// <param name="store">The records.</param>
+/// <param name="store">The presentation.</param>
 public sealed class ListTaxVstDeadlinesQueryHandler(IRepository<TaxVstDeclaration> declarations, IRepository<TaxVstRefundClaim> claims, TaxVstStore store)
     : IRequestHandler<ListTaxVstDeadlinesQuery, IReadOnlyList<TaxVstDeadlineDto>>
 {
@@ -19,7 +19,7 @@ public sealed class ListTaxVstDeadlinesQueryHandler(IRepository<TaxVstDeclaratio
     public Task<IReadOnlyList<TaxVstDeadlineDto>> Handle(ListTaxVstDeadlinesQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
     private static TaxVstDeadlineDto Item(string kind, Guid id, DateOnly deadline, decimal amount, string status, DateOnly today)
@@ -28,7 +28,7 @@ public sealed class ListTaxVstDeadlinesQueryHandler(IRepository<TaxVstDeclaratio
         return new TaxVstDeadlineDto { Kind = kind, Id = id, Deadline = deadline, Amount = amount, Status = status, DaysRemaining = days, Overdue = days < 0 };
     }
 
-    private async Task<IReadOnlyList<TaxVstDeadlineDto>> HandleCoreAsync(ListTaxVstDeadlinesQuery request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<TaxVstDeadlineDto>> HandleCoreAsync(CancellationToken cancellationToken)
     {
         var unpaid = await declarations.ListAsync(d => d.Status != TaxVstStatuses.Paid, cancellationToken).ConfigureAwait(false);
         var unrefunded = await claims.ListAsync(c => c.Status != TaxVstStatuses.Refunded, cancellationToken).ConfigureAwait(false);

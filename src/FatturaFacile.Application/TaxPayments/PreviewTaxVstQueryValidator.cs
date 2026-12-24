@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.TaxPayments;
 using FluentValidation;
 
 namespace FatturaFacile.Application.TaxPayments;

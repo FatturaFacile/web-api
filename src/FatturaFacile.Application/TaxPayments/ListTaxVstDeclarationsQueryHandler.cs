@@ -10,8 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.TaxPayments;
 
 /// <summary>Handles <see cref="ListTaxVstDeclarationsQuery"/>.</summary>
-/// <param name="records">The records.</param>
-/// <param name="store">The records.</param>
+/// <param name="records">The stored rows.</param>
+/// <param name="store">The presentation.</param>
 /// <param name="gridQuery">The grid query.</param>
 public sealed class ListTaxVstDeclarationsQueryHandler(IRepository<TaxVstDeclaration> records, TaxVstStore store, IGridQuery gridQuery)
     : IRequestHandler<ListTaxVstDeclarationsQuery, GridResult<TaxVstDeclarationDto>>
