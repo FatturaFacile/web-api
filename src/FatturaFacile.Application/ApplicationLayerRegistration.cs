@@ -154,7 +154,11 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.Currencies.Exposure",
         "FatturaFacile.Application.Currencies.Rates",
+        "FatturaFacile.Application.Currencies.Revaluations",
+        "FatturaFacile.Application.Currencies.Settings",
+        "FatturaFacile.Application.Currencies.Sync",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
@@ -357,6 +361,14 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
+            cfg.AddProfile<WmsCrossDockMappingProfile>();
+            cfg.AddProfile<WmsManifestMappingProfile>();
+            cfg.AddProfile<WmsPackingMappingProfile>();
+            cfg.AddProfile<WmsPalletMappingProfile>();
+            cfg.AddProfile<WmsPickingTaskMappingProfile>();
+            cfg.AddProfile<WmsPickingWaveMappingProfile>();
+            cfg.AddProfile<WmsScanEventMappingProfile>();
+            cfg.AddProfile<WmsShipmentMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
