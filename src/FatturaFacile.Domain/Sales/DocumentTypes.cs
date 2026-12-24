@@ -159,6 +159,9 @@ public static class DocumentTypes
     /// <summary>A customs declaration (its trader declaration number).</summary>
     public const string CustomsDeclaration = "customs_declaration";
 
+    /// <summary>A forwarding dossier of customs.</summary>
+    public const string CustomsDossier = "customs_dossier";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -186,6 +189,7 @@ public static class DocumentTypes
         [DepositReceipt] = "CAP-",
         [Lease] = "LS-",
         [CustomsDeclaration] = "CUS-",
+        [CustomsDossier] = "DOS-",
     };
 
     /// <summary>

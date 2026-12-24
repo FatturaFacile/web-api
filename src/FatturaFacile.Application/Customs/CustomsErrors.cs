@@ -15,6 +15,46 @@ public static class CustomsErrors
     public static EntityNotFoundException DeclarationNotFound() =>
         new("customs_declaration_not_found", "The customs declaration does not exist.", parameters: null);
 
+    /// <summary>The dossier does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException DossierNotFound() =>
+        new("customs_dossier_not_found", "The dossier does not exist.", parameters: null);
+
+    /// <summary>The shipment request does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ShipmentRequestNotFound() =>
+        new("customs_shipment_request_not_found", "The shipment request does not exist.", parameters: null);
+
+    /// <summary>A request is answered once.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ShipmentRequestAnswered() =>
+        new("customs_shipment_request_answered", "The shipment request has already been answered.");
+
+    /// <summary>The deliveries are more than the packages.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DeliveriesExceedPackages() =>
+        new("customs_deliveries_exceed_packages", "The deliveries exceed the packages of the dossier.");
+
+    /// <summary>Assessment decisions are in Swiss francs.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DossierNotInFrancs() =>
+        new("customs_dossier_not_in_chf", "Assessment decisions are in CHF: the dossier is not.");
+
+    /// <summary>There is no revenue left to bill.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NothingToBill() =>
+        new("customs_nothing_to_bill", "The dossier has no revenue left to bill.");
+
+    /// <summary>A revenue without VAT rate cannot be billed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException RevenueWithoutTaxRate() =>
+        new("customs_revenue_without_tax_rate", "Every revenue line needs its tax rate before it is billed.");
+
+    /// <summary>Costs and results are for finance and the customs desk.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException ProfitabilityForbidden() =>
+        new("customs_profitability_forbidden", "You may not see the costs and results of a dossier.");
+
     /// <summary>The line to copy does not exist in the company.</summary>
     /// <returns>The exception to throw.</returns>
     public static EntityNotFoundException ItemNotFound() =>
