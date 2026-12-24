@@ -20,6 +20,7 @@ public static class TaxEngineRegistration
         _ = services.AddScoped<TaxCurrencyConverter>();
         _ = services.AddScoped<TaxDeterminationService>();
         _ = services.AddScoped<OssReturnStore>();
+        _ = services.AddScoped<TaxSettingsStore>();
 
         // The Swiss strategy first: it owns the Swiss sellers and the mail-order regime.
         _ = services.AddSingleton<ICrossBorderTaxStrategy, SwissTaxStrategy>();
