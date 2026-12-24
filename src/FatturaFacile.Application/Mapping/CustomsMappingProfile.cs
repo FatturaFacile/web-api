@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.Customs.Dossiers;
 using FatturaFacile.Domain.Customs;
 
 namespace FatturaFacile.Application.Mapping;
@@ -24,6 +25,15 @@ public sealed class CustomsMappingProfile : Profile
             .ForMember(d => d.Invoices, o => o.Ignore());
         _ = CreateMap<CustomsDeclarationItem, CustomsDeclarationItemDto>()
             .ForMember(d => d.ProducedDocuments, o => o.MapFrom(s => CustomsJson.Read<CustomsProducedDocument>(s.ProducedDocuments)));
+        _ = CreateMap<CustomsDossier, CustomsDossierDto>()
+            .ForMember(d => d.Charges, o => o.Ignore())
+            .ForMember(d => d.Documents, o => o.Ignore())
+            .ForMember(d => d.Deliveries, o => o.Ignore())
+            .ForMember(d => d.Declarations, o => o.Ignore());
+        _ = CreateMap<CustomsDossierCharge, CustomsDossierChargeDto>();
+        _ = CreateMap<CustomsDossierDocument, CustomsDossierDocumentDto>();
+        _ = CreateMap<CustomsDossierDelivery, CustomsDossierDeliveryDto>();
+        _ = CreateMap<CustomsShipmentRequest, CustomsShipmentRequestDto>();
         _ = CreateMap<CustomsTariffGroup, CustomsTariffHistoryDto>()
             .ForMember(d => d.LastItemId, o => o.Ignore());
     }

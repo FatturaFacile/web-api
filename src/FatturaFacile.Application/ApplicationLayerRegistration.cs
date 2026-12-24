@@ -65,6 +65,7 @@ using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.MrpPlanning;
 using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
+using FatturaFacile.Application.MultiCountryTaxEngine;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.PagoPa;
@@ -207,6 +208,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Customs",
         "FatturaFacile.Application.Intrastat",
         "FatturaFacile.Application.TaxEngine",
+        "FatturaFacile.Application.MultiCountryTaxEngine",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.HumanResources",
@@ -349,6 +351,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CustomsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<TaxEngineMappingProfile>();
+            cfg.AddProfile<MultiCountryTaxEngineMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
@@ -477,6 +480,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddTaxEngine();
+        _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();

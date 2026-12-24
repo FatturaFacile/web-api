@@ -39,6 +39,31 @@ public static class CustomsListings
         .Add("submitted_at", x => x.SubmittedAt)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the dossiers.</summary>
+    public static GridColumnMap<CustomsDossier> Dossiers { get; } = new GridColumnMap<CustomsDossier>()
+        .Add("id", x => x.Id)
+        .Add("dossier_number", x => x.DossierNumber)
+        .Add("status", x => x.Status)
+        .Add("customer_contact_id", x => x.CustomerContactId)
+        .Add("service_type", x => x.ServiceType)
+        .Add("direction", x => x.Direction)
+        .Add("origin_country", x => x.OriginCountry)
+        .Add("destination_country", x => x.DestinationCountry)
+        .Add("currency", x => x.Currency)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the shipment requests.</summary>
+    public static GridColumnMap<CustomsShipmentRequest> ShipmentRequests { get; } = new GridColumnMap<CustomsShipmentRequest>()
+        .Add("id", x => x.Id)
+        .Add("status", x => x.Status)
+        .Add("contact_id", x => x.ContactId)
+        .Add("service_type", x => x.ServiceType)
+        .Add("direction", x => x.Direction)
+        .Add("origin_country", x => x.OriginCountry)
+        .Add("destination_country", x => x.DestinationCountry)
+        .Add("pickup_on", x => x.PickupOn)
+        .Add("created_at", x => x.CreatedAt);
+
     /// <summary>Gets the columns of the tariff line history.</summary>
     public static GridColumnMap<CustomsTariffGroup> TariffHistory { get; } = new GridColumnMap<CustomsTariffGroup>()
         .Add("commodity_code", x => x.CommodityCode)

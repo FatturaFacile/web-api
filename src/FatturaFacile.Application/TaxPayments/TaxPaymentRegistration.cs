@@ -18,6 +18,14 @@ public static class TaxPaymentRegistration
         _ = services.AddScoped<TaxCreditReservations>();
         _ = services.AddScoped<TaxpayerProfiles>();
         _ = services.AddScoped<TaxF24Store>();
+        _ = services.AddScoped<TaxF24Writer>();
+        _ = services.AddScoped<TaxF24Compiler>();
+        _ = services.AddScoped<TaxF24SourceReader>();
+        _ = services.AddScoped<TaxF24CreditOffsetter>();
+        _ = services.AddScoped<TaxF24LedgerPoster>();
+        _ = services.AddScoped<TaxF24PdfComposer>();
+        _ = services.AddScoped<TaxRavvedimentoService>();
+        _ = services.AddScoped<TaxSwissSchedules>();
         return services;
     }
 }

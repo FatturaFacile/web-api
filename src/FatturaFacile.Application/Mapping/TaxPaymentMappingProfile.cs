@@ -29,6 +29,17 @@ public sealed class TaxPaymentMappingProfile : Profile
             .ForMember(d => d.HasPdf, o => o.MapFrom(s => s.PdfPath != null))
             .ForMember(d => d.HasQuietanza, o => o.MapFrom(s => s.QuietanzaPdfPath != null))
             .ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<TaxRavvedimentoCalculation, TaxRavvedimentoCalculationDto>()
+            .ForMember(d => d.F24Id, o => o.MapFrom(s => s.DelegationId))
+            .ForMember(d => d.InterestBreakdownByYear, o => o.MapFrom((s, _) => ReadBreakdown(s.InterestBreakdown)));
+        _ = CreateMap<TaxSwissSchedule, TaxSwissScheduleDto>()
+            .ForMember(d => d.Pain001ExportId, o => o.MapFrom(s => s.LastPain001ExportId))
+            .ForMember(d => d.Installments, o => o.Ignore());
+        _ = CreateMap<TaxSwissInstallment, TaxSwissInstallmentDto>()
+            .ForMember(d => d.HasQrBill, o => o.MapFrom(s => s.QrBillPayload != null))
+            .ForMember(d => d.QrBillCreditor, o => o.MapFrom(s => s.QrBillCreditorName));
+        _ = CreateMap<TaxPain001Export, TaxPain001ExportDto>()
+            .ForMember(d => d.InstallmentIds, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<List<Guid>>(s.InstallmentIds)));
     }
 
     private static IReadOnlyDictionary<string, TaxSectionSubtotal> ReadSubtotals(string? json)
@@ -36,6 +47,9 @@ public sealed class TaxPaymentMappingProfile : Profile
         var stored = json is null ? null : JsonSerializer.Deserialize<Dictionary<string, TaxSectionSubtotal>>(json);
         return stored ?? (IReadOnlyDictionary<string, TaxSectionSubtotal>)new Dictionary<string, TaxSectionSubtotal>(StringComparer.Ordinal);
     }
+
+    private static IReadOnlyList<TaxInterestYearDto> ReadBreakdown(string? json) =>
+        json is null ? [] : JsonSerializer.Deserialize<List<TaxInterestYearDto>>(json) ?? [];
 
     private static IReadOnlyList<string>? ReadSources(string? json) => json is null ? null : JsonSerializer.Deserialize<List<string>>(json);
 }

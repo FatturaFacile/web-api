@@ -29,4 +29,13 @@ public static class TaxPaymentListings
         .Add("status", x => x.Status)
         .Add("transmission_channel", x => x.TransmissionChannel)
         .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the Swiss installment plans.</summary>
+    public static GridColumnMap<TaxSwissSchedule> SwissSchedules { get; } = new GridColumnMap<TaxSwissSchedule>()
+        .Add("id", x => x.Id)
+        .Add("tax_year", x => x.TaxYear)
+        .Add("canton_code", x => x.CantonCode)
+        .Add("authority_level", x => x.AuthorityLevel)
+        .Add("vat_method", x => x.VatMethod)
+        .Add("created_at", x => x.CreatedAt);
 }
