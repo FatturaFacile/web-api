@@ -26,7 +26,6 @@ public sealed class HumanResourcesDossierTests(ApiFactory factory) : IClassFixtu
         var world = await factory.SeedPurchasesWorldAsync("HcmDossier");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        await SeedMunicipalityAsync("013075", "Como");
 
         var created = await client.CreateAsync(Dossiers, new
         {
@@ -98,7 +97,6 @@ public sealed class HumanResourcesDossierTests(ApiFactory factory) : IClassFixtu
     {
         var world = await factory.SeedPurchasesWorldAsync("HcmPermits");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        await SeedMunicipalityAsync("012133", "Varese");
         var created = await client.CreateAsync(Dossiers, new { first_name = "Leo", last_name = "Bianchi", work_email = "leo@example.test", domicile_municipality_code = "012133" });
         var item = $"{Dossiers}/{created.Id()}";
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -152,11 +150,4 @@ public sealed class HumanResourcesDossierTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(72800m, dossier.GetProperty("active_contract").GetProperty("base_annual_salary").GetDecimal());
         Assert.Equal("critical", dossier.GetProperty("permit_profile").GetProperty("telework_alert_level").GetString());
     }
-
-    private Task<bool> SeedMunicipalityAsync(string code, string name) => factory.InGlobalScopeAsync(async db =>
-    {
-        _ = db.Set<BorderMunicipality>().Add(new BorderMunicipality { IstatCode = code, MunicipalityName = name, ProvinceCode = "CO", CantonCode = "TI" });
-        _ = await db.SaveChangesAsync();
-        return true;
-    });
 }

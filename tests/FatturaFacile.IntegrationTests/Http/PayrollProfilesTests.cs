@@ -229,12 +229,14 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
         Assert.False(createdData.GetProperty("is_generic").GetBoolean());
         var id = createdData.GetProperty("id").GetString();
 
-        using var list = await owner.GetAsync($"{Root}/family-allowance-rates");
-        var rows = (await list.ReadJsonAsync()).GetProperty("data");
-        Assert.Equal(2, rows.GetArrayLength());
+        using var list = await owner.GetAsync($"{Root}/family-allowance-rates?per_page=200");
+        var rows = (await list.ReadJsonAsync()).GetProperty("data").EnumerateArray()
+            .Where(r => string.Equals(r.GetProperty("canton").GetString(), "TI", StringComparison.Ordinal))
+            .ToArray();
+        Assert.Equal(3, rows.Length);
         Assert.Equal("2026-01-01", rows[0].GetProperty("valid_from").GetString());
-        var shared = rows[1].GetProperty("id").GetString();
-        Assert.True(rows[1].GetProperty("is_generic").GetBoolean());
+        var shared = rows[2].GetProperty("id").GetString();
+        Assert.True(rows[2].GetProperty("is_generic").GetBoolean());
 
         using var updated = await owner.PutAsJsonAsync($"{Root}/family-allowance-rates/{id}", new { canton = "ZH", valid_from = "2026-02-01", child_allowance = 260, education_allowance = 310 });
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
@@ -264,9 +266,9 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
         Assert.True(lowErrors.HasError("education_allowance"));
 
         using var deleted = await owner.DeleteAsync($"{Root}/family-allowance-rates/{id}");
-        using var after = await owner.GetAsync($"{Root}/family-allowance-rates");
+        using var after = await owner.GetAsync($"{Root}/family-allowance-rates?per_page=200");
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        Assert.Equal(1, (await after.ReadJsonAsync()).GetProperty("data").GetArrayLength());
+        Assert.Equal(27, (await after.ReadJsonAsync()).GetProperty("data").GetArrayLength());
 
         using var forbiddenList = await member.GetAsync($"{Root}/family-allowance-rates");
         using var forbiddenCreate = await member.PostAsJsonAsync($"{Root}/family-allowance-rates", new { });
