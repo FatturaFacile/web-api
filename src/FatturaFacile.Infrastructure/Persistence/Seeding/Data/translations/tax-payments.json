@@ -7,7 +7,7 @@
     "problems.tax_payments_credit_insufficient": "Not enough residual credit: :requested requested, :available available.",
     "problems.tax_payments_credit_in_use": "The credit is used by an F24 delegation and cannot be deleted."
   },
-  "it": {
+  "it-CH": {
     "problems.tax_payments_f24_not_found": "Delega F24 non trovata.",
     "problems.tax_payments_f24_not_editable": "La delega F24 non è più modificabile (stato :status).",
     "problems.tax_payments_profile_missing": "Completare il profilo fiscale con il codice fiscale.",
@@ -15,7 +15,15 @@
     "problems.tax_payments_credit_insufficient": "Credito residuo insufficiente: richiesti :requested, disponibili :available.",
     "problems.tax_payments_credit_in_use": "Il credito è usato da una delega F24 e non può essere eliminato."
   },
-  "de": {
+  "it-IT": {
+    "problems.tax_payments_f24_not_found": "Delega F24 non trovata.",
+    "problems.tax_payments_f24_not_editable": "La delega F24 non è più modificabile (stato :status).",
+    "problems.tax_payments_profile_missing": "Completare il profilo fiscale con il codice fiscale.",
+    "problems.tax_payments_credit_not_found": "Credito tributario non trovato.",
+    "problems.tax_payments_credit_insufficient": "Credito residuo insufficiente: richiesti :requested, disponibili :available.",
+    "problems.tax_payments_credit_in_use": "Il credito è usato da una delega F24 e non può essere eliminato."
+  },
+  "de-CH": {
     "problems.tax_payments_f24_not_found": "F24-Vollmacht nicht gefunden.",
     "problems.tax_payments_f24_not_editable": "Die F24-Vollmacht kann nicht mehr bearbeitet werden (Status :status).",
     "problems.tax_payments_profile_missing": "Das Steuerprofil mit der Steuernummer vervollständigen.",
@@ -23,7 +31,7 @@
     "problems.tax_payments_credit_insufficient": "Restguthaben ungenügend: :requested verlangt, :available verfügbar.",
     "problems.tax_payments_credit_in_use": "Das Guthaben wird von einer F24-Vollmacht verwendet und kann nicht gelöscht werden."
   },
-  "fr": {
+  "fr-CH": {
     "problems.tax_payments_f24_not_found": "Délégation F24 introuvable.",
     "problems.tax_payments_f24_not_editable": "La délégation F24 n’est plus modifiable (statut :status).",
     "problems.tax_payments_profile_missing": "Compléter le profil fiscal avec le code fiscal.",
