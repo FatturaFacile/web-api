@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Customs.Documents;
+using FatturaFacile.Application.Customs.TradeCompliance;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Customs;
@@ -19,6 +21,11 @@ public static class CustomsRegistration
         _ = services.AddScoped<CustomsDeclarationNumbering>();
         _ = services.AddScoped<CustomsDeclarationChecker>();
         _ = services.AddScoped<CustomsPartyReader>();
+        _ = services.AddScoped<CustomsMessageComposer>();
+        _ = services.AddScoped<CustomsInvoiceLinks>();
+        _ = services.AddScoped<CustomsDocumentRenderer>();
+        _ = services.AddScoped<CustomsOriginTextReader>();
+        _ = services.AddScoped<ICustomsAssessmentReader, EmptyCustomsAssessmentReader>();
         return services;
     }
 }

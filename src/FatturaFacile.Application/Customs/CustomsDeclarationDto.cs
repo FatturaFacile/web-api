@@ -151,6 +151,19 @@ public sealed class CustomsDeclarationDto
     /// <summary>Gets the lines; <see langword="null"/> in lists.</summary>
     public IReadOnlyList<CustomsDeclarationItemDto>? Items { get; private set; }
 
+    /// <summary>Gets the linked invoices; only after they were linked.</summary>
+    public IReadOnlyList<CustomsLinkedInvoiceDto>? Invoices { get; private set; }
+
+    /// <summary>Copies the declaration with its linked invoices.</summary>
+    /// <param name="invoices">The invoices.</param>
+    /// <returns>The copy.</returns>
+    public CustomsDeclarationDto WithInvoices(IReadOnlyList<CustomsLinkedInvoiceDto> invoices)
+    {
+        var copy = (CustomsDeclarationDto)MemberwiseClone();
+        copy.Invoices = invoices;
+        return copy;
+    }
+
     /// <summary>Copies the declaration with its lines.</summary>
     /// <param name="items">The lines.</param>
     /// <returns>The copy.</returns>

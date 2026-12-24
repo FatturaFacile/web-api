@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.Customs.TradeCompliance;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Customs;
@@ -130,6 +131,37 @@ public static class CustomsPayload
             TransitDeadlineOn = reader.ReadDateOnly(body, "transit_deadline_on"),
             BorderCrossing = reader.ReadString(body, "border_crossing"),
             Items = reader.ReadArray(body, "items").Select((item, index) => Item(reader, item, index)),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="AssignCustomsMrnCommand"/>.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AssignCustomsMrnCommand> MrnAsync(Guid id, JsonElement body, IValidator<AssignCustomsMrnCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AssignCustomsMrnCommand { Id = id, Mrn = reader.ReadString(body, "mrn") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="LinkCustomsInvoicesCommand"/>.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<LinkCustomsInvoicesCommand> InvoicesAsync(Guid id, JsonElement body, IValidator<LinkCustomsInvoicesCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var invoices = reader.ReadStringList(body, "invoice_ids");
+        var command = new LinkCustomsInvoicesCommand
+        {
+            Id = id,
+            InvoiceIds = invoices.Value?.Select(value => Guid.TryParse(value, out var parsed) ? parsed : (Guid?)null).ToList(),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

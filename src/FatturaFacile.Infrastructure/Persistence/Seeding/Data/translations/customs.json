@@ -19,7 +19,18 @@
     "problems.customs_master_record_generic": "A generic customs code is read-only.",
     "problems.customs_declaration_locked": "A declaration in status :status cannot be changed.",
     "problems.customs_declaration_submitted": "A declaration sent to customs cannot be deleted.",
-    "problems.customs_transit_without_edec": "e-dec carries import and export declarations only: transit has no e-dec message."
+    "problems.customs_transit_without_edec": "e-dec carries import and export declarations only: transit has no e-dec message.",
+    "customs.message.declaration_submitted": "Customs declaration submitted.",
+    "customs.message.declaration_cancelled": "Customs declaration cancelled.",
+    "customs.message.trade_dashboard_loaded": "Foreign trade dashboard retrieved.",
+    "customs.message.mrn_assigned": "MRN recorded.",
+    "customs.message.invoices_linked": "Invoices linked.",
+    "customs.message.export_proof_loaded": "Proof of export retrieved.",
+    "customs.message.transit_discharged": "Transit discharged.",
+    "problems.customs_declaration_not_validated": "Only a validated declaration can be submitted.",
+    "problems.customs_declaration_not_cancellable": "A submitted declaration is corrected or annulled at customs, not here.",
+    "problems.customs_no_transit_document": "The declaration has no T1 or T2 transit document.",
+    "problems.customs_channel_unavailable": "Live transmission to BAZG is not available on this installation."
   },
   "de-CH": {
     "customs.message.settings_loaded": "Zolleinstellungen abgerufen.",
@@ -41,7 +52,18 @@
     "problems.customs_master_record_generic": "Ein allgemeiner Zollcode ist schreibgeschützt.",
     "problems.customs_declaration_locked": "Eine Anmeldung im Status :status kann nicht geändert werden.",
     "problems.customs_declaration_submitted": "Eine an den Zoll gesendete Anmeldung kann nicht gelöscht werden.",
-    "problems.customs_transit_without_edec": "e-dec übermittelt nur Einfuhr- und Ausfuhranmeldungen: Der Transit hat keine e-dec-Meldung."
+    "problems.customs_transit_without_edec": "e-dec übermittelt nur Einfuhr- und Ausfuhranmeldungen: Der Transit hat keine e-dec-Meldung.",
+    "customs.message.declaration_submitted": "Zollanmeldung übermittelt.",
+    "customs.message.declaration_cancelled": "Zollanmeldung storniert.",
+    "customs.message.trade_dashboard_loaded": "Übersicht Aussenhandel abgerufen.",
+    "customs.message.mrn_assigned": "MRN erfasst.",
+    "customs.message.invoices_linked": "Rechnungen verknüpft.",
+    "customs.message.export_proof_loaded": "Ausfuhrnachweis abgerufen.",
+    "customs.message.transit_discharged": "Versandverfahren erledigt.",
+    "problems.customs_declaration_not_validated": "Nur eine geprüfte Anmeldung kann übermittelt werden.",
+    "problems.customs_declaration_not_cancellable": "Eine übermittelte Anmeldung wird beim Zoll berichtigt oder annulliert, nicht hier.",
+    "problems.customs_no_transit_document": "Die Anmeldung hat kein Versandpapier T1 oder T2.",
+    "problems.customs_channel_unavailable": "Die Live-Übermittlung an das BAZG ist auf dieser Installation nicht verfügbar."
   },
   "fr-CH": {
     "customs.message.settings_loaded": "Paramètres douaniers récupérés.",
@@ -63,7 +85,18 @@
     "problems.customs_master_record_generic": "Un code douanier générique est en lecture seule.",
     "problems.customs_declaration_locked": "Une déclaration au statut :status ne peut pas être modifiée.",
     "problems.customs_declaration_submitted": "Une déclaration envoyée à la douane ne peut pas être supprimée.",
-    "problems.customs_transit_without_edec": "e-dec ne transmet que les importations et les exportations : le transit n’a pas de message e-dec."
+    "problems.customs_transit_without_edec": "e-dec ne transmet que les importations et les exportations : le transit n’a pas de message e-dec.",
+    "customs.message.declaration_submitted": "Déclaration en douane transmise.",
+    "customs.message.declaration_cancelled": "Déclaration en douane annulée.",
+    "customs.message.trade_dashboard_loaded": "Tableau de bord du commerce extérieur récupéré.",
+    "customs.message.mrn_assigned": "MRN enregistré.",
+    "customs.message.invoices_linked": "Factures liées.",
+    "customs.message.export_proof_loaded": "Preuve d’exportation récupérée.",
+    "customs.message.transit_discharged": "Transit déchargé.",
+    "problems.customs_declaration_not_validated": "Seule une déclaration validée peut être transmise.",
+    "problems.customs_declaration_not_cancellable": "Une déclaration transmise se corrige ou s’annule auprès de la douane, pas ici.",
+    "problems.customs_no_transit_document": "La déclaration n’a pas de document de transit T1 ou T2.",
+    "problems.customs_channel_unavailable": "La transmission réelle à l’OFDF n’est pas disponible sur cette installation."
   },
   "it-CH": {
     "customs.message.settings_loaded": "Impostazioni doganali recuperate.",
@@ -85,7 +118,18 @@
     "problems.customs_master_record_generic": "Un codice doganale generico è di sola lettura.",
     "problems.customs_declaration_locked": "Una dichiarazione in stato :status non può essere modificata.",
     "problems.customs_declaration_submitted": "Una dichiarazione inviata in dogana non può essere eliminata.",
-    "problems.customs_transit_without_edec": "e-dec trasmette solo importazioni ed esportazioni: il transito non ha un messaggio e-dec."
+    "problems.customs_transit_without_edec": "e-dec trasmette solo importazioni ed esportazioni: il transito non ha un messaggio e-dec.",
+    "customs.message.declaration_submitted": "Dichiarazione doganale trasmessa.",
+    "customs.message.declaration_cancelled": "Dichiarazione doganale annullata.",
+    "customs.message.trade_dashboard_loaded": "Cruscotto del commercio estero recuperato.",
+    "customs.message.mrn_assigned": "MRN registrato.",
+    "customs.message.invoices_linked": "Fatture collegate.",
+    "customs.message.export_proof_loaded": "Prova di esportazione recuperata.",
+    "customs.message.transit_discharged": "Transito appurato.",
+    "problems.customs_declaration_not_validated": "Solo una dichiarazione convalidata può essere trasmessa.",
+    "problems.customs_declaration_not_cancellable": "Una dichiarazione trasmessa si corregge o si annulla in dogana, non qui.",
+    "problems.customs_no_transit_document": "La dichiarazione non ha un documento di transito T1 o T2.",
+    "problems.customs_channel_unavailable": "La trasmissione effettiva all’UDSC non è disponibile su questa installazione."
   },
   "it-IT": {
     "customs.message.settings_loaded": "Impostazioni doganali recuperate.",
@@ -107,6 +151,17 @@
     "problems.customs_master_record_generic": "Un codice doganale generico è di sola lettura.",
     "problems.customs_declaration_locked": "Una dichiarazione in stato :status non può essere modificata.",
     "problems.customs_declaration_submitted": "Una dichiarazione inviata in dogana non può essere eliminata.",
-    "problems.customs_transit_without_edec": "e-dec trasmette solo importazioni ed esportazioni: il transito non ha un messaggio e-dec."
+    "problems.customs_transit_without_edec": "e-dec trasmette solo importazioni ed esportazioni: il transito non ha un messaggio e-dec.",
+    "customs.message.declaration_submitted": "Dichiarazione doganale trasmessa.",
+    "customs.message.declaration_cancelled": "Dichiarazione doganale annullata.",
+    "customs.message.trade_dashboard_loaded": "Cruscotto del commercio estero recuperato.",
+    "customs.message.mrn_assigned": "MRN registrato.",
+    "customs.message.invoices_linked": "Fatture collegate.",
+    "customs.message.export_proof_loaded": "Prova di esportazione recuperata.",
+    "customs.message.transit_discharged": "Transito appurato.",
+    "problems.customs_declaration_not_validated": "Solo una dichiarazione convalidata può essere trasmessa.",
+    "problems.customs_declaration_not_cancellable": "Una dichiarazione trasmessa si corregge o si annulla in dogana, non qui.",
+    "problems.customs_no_transit_document": "La dichiarazione non ha un documento di transito T1 o T2.",
+    "problems.customs_channel_unavailable": "La trasmissione effettiva all’UDSC non è disponibile su questa installazione."
   }
 }

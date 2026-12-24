@@ -10,4 +10,5 @@ namespace FatturaFacile.Application.Customs;
 /// <param name="PostalCode">The postal code.</param>
 /// <param name="City">The city.</param>
 /// <param name="Country">The country.</param>
-public sealed record CustomsParty(string? Name, string? Street, string? PostalCode, string? City, string? Country);
+/// <param name="VatNumber">The VAT number.</param>
+public sealed record CustomsParty(string? Name, string? Street, string? PostalCode, string? City, string? Country, string? VatNumber = null);
