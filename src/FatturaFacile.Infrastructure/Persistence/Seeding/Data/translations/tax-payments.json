@@ -1,0 +1,34 @@
+{
+  "en": {
+    "problems.tax_payments_f24_not_found": "The F24 delegation does not exist.",
+    "problems.tax_payments_f24_not_editable": "The F24 delegation can no longer be edited (status :status).",
+    "problems.tax_payments_profile_missing": "Complete the taxpayer profile with the fiscal code.",
+    "problems.tax_payments_credit_not_found": "The tax credit does not exist.",
+    "problems.tax_payments_credit_insufficient": "Not enough residual credit: :requested requested, :available available.",
+    "problems.tax_payments_credit_in_use": "The credit is used by an F24 delegation and cannot be deleted."
+  },
+  "it": {
+    "problems.tax_payments_f24_not_found": "Delega F24 non trovata.",
+    "problems.tax_payments_f24_not_editable": "La delega F24 non è più modificabile (stato :status).",
+    "problems.tax_payments_profile_missing": "Completare il profilo fiscale con il codice fiscale.",
+    "problems.tax_payments_credit_not_found": "Credito tributario non trovato.",
+    "problems.tax_payments_credit_insufficient": "Credito residuo insufficiente: richiesti :requested, disponibili :available.",
+    "problems.tax_payments_credit_in_use": "Il credito è usato da una delega F24 e non può essere eliminato."
+  },
+  "de": {
+    "problems.tax_payments_f24_not_found": "F24-Vollmacht nicht gefunden.",
+    "problems.tax_payments_f24_not_editable": "Die F24-Vollmacht kann nicht mehr bearbeitet werden (Status :status).",
+    "problems.tax_payments_profile_missing": "Das Steuerprofil mit der Steuernummer vervollständigen.",
+    "problems.tax_payments_credit_not_found": "Steuerguthaben nicht gefunden.",
+    "problems.tax_payments_credit_insufficient": "Restguthaben ungenügend: :requested verlangt, :available verfügbar.",
+    "problems.tax_payments_credit_in_use": "Das Guthaben wird von einer F24-Vollmacht verwendet und kann nicht gelöscht werden."
+  },
+  "fr": {
+    "problems.tax_payments_f24_not_found": "Délégation F24 introuvable.",
+    "problems.tax_payments_f24_not_editable": "La délégation F24 n’est plus modifiable (statut :status).",
+    "problems.tax_payments_profile_missing": "Compléter le profil fiscal avec le code fiscal.",
+    "problems.tax_payments_credit_not_found": "Crédit d’impôt introuvable.",
+    "problems.tax_payments_credit_insufficient": "Crédit résiduel insuffisant : :requested demandés, :available disponibles.",
+    "problems.tax_payments_credit_in_use": "Le crédit est utilisé par une délégation F24 et ne peut pas être supprimé."
+  }
+}

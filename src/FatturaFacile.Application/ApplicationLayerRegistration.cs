@@ -105,6 +105,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
+using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
@@ -249,6 +250,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Bezugsteuer",
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
+        "FatturaFacile.Application.TaxPayments",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
@@ -281,6 +283,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OperationsMappingProfile>();
             cfg.AddProfile<SettingsMappingProfile>();
             cfg.AddProfile<CatalogMappingProfile>();
+            cfg.AddProfile<TaxPaymentMappingProfile>();
             cfg.AddProfile<CrmMappingProfile>();
             cfg.AddProfile<SalesMappingProfile>();
             cfg.AddProfile<InvoicingMappingProfile>();
@@ -453,6 +456,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddIntrastat();
+        _ = services.AddTaxPayments();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
         _ = services.AddPayrollModule();

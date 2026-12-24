@@ -233,6 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Tax payment compliance (T1-241, `tax-payment-compliance 1/3`, 15 routes under `/api/v1/tax-payments`, module `tax_payments`: credits, tax codes, legal interest rates, taxpayer profile, F24 delegations):
+  - F24 export, telematic files, quietanza, compile from ERP, ravvedimento, Swiss schedules (T1-242) and Verrechnungssteuer (T1-243) are not migrated yet. New `tpc_*` tables have no EF migration (an existing development database must be recreated).
+  - Deviations: concurrent credit use and F24 numbering are guarded by optimistic concurrency instead of row locks; an F24 credit that does not exist answers 404.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
 - Associations (T2-7, `associations 1/20`, 14 routes under `/api/v1/association-access` and `/api/v1/association-area`):
   - Remaining 272 routes (staff management, enrolment, fees/receipts, documents, authorizations sign, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-8..T2-26`.
   - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.

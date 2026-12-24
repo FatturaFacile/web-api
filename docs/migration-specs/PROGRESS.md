@@ -373,7 +373,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-238: `international-tax-engine 1/2`
 - [ ] T1-239: `international-tax-engine 2/2`
 - [ ] T1-240: `multi-country-tax-engine`
-- [ ] T1-241: `tax-payment-compliance 1/3`
+- [x] T1-241: `tax-payment-compliance 1/3` (15 routes under `/api/v1/tax-payments`: credits list/drawer/create/update/delete, `tax-codes`, `legal-interest-rates`, `GET|PUT profile`, F24 list/create/show/update/delete/validate; seeded codes and rates; no EF migration, as for the previous slices. Planned split: T1-242 F24 compile, export, download, quietanza, ravvedimento and the Swiss schedules (15 routes); T1-243 Verrechnungssteuer (12 routes). Gaps: ERP compile sources, exports, penalty tiers and Swiss rules are not in this slice; tests compile only)
 - [ ] T1-242: `tax-payment-compliance 2/3`
 - [ ] T1-243: `tax-payment-compliance 3/3`
 - [ ] T1-244: `withholding-recipients 1/2`
