@@ -233,6 +233,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Multi-country tax engine (T1-240, `multi-country-tax-engine`, 9 routes under `/api/v1/tax-engine`: `jurisdictions`, `rate-versions`, `rules-matrix` (list and create), `resolve`, `validate-vat`, `peppol-xml`, `periodic-summary`, `vida-drr`):
+  - `validate-vat` checks the format only; VIES and the UID register are not called, and no trader name or consultation number is returned (Laravel invented placeholders).
+  - `peppol-xml` builds the header, tax and totals only (no parties, no lines), so it is not a sendable Peppol invoice although `en16931_compliant` stays `true` for contract parity.
+  - `vida-drr` records the submission with status `SUBMITTED`; nothing is transmitted to a tax authority.
+  - Differences from Laravel: a matrix rule with a sales threshold applies only once the threshold is reached; no exemption reason is written for the standard category; the two lists are grids (200 rows per page by default).
+  - As in Laravel, only Italian and Swiss sellers have matrix rules (an Italian business sale to Switzerland resolves as domestic), totals of the periodic summary add amounts of different currencies, and tenant rates or rules cannot be changed or deleted.
+  - The seeded rates are the Laravel reference values and must be verified against the national gazettes.
 - Customs 2/6 (T1-233: declaration `submit`, `cancel`, `message`, `pdf` and the 9 trade compliance routes): the `passar` and `aida` channels are sandboxes and `local` never leaves the application; `edec` answers 502 because the live SOAP transport with a client certificate is not built; the assessment decisions are not ported yet, so `export-proof` is always `has_proof: false` and every accepted export is listed as missing its eVV; no import-accepted event is raised; the PDFs are plain tabular documents (Latin-1 only). Tests are written but have not been run (CI only).
 - Customs dossiers: assessment decisions are not archived yet (import and billing check are empty until T1-235), shipment requests cannot be created until the portal routes, dossier files cannot be downloaded and dossier detail has no quotes yet (T1-237).
 - Tax payment compliance (T1-241, `tax-payment-compliance 1/3`, 15 routes under `/api/v1/tax-payments`, module `tax_payments`: credits, tax codes, legal interest rates, taxpayer profile, F24 delegations):
