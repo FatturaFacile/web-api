@@ -10,6 +10,7 @@ using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.Customs.Documents;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -180,6 +181,70 @@ public sealed class CustomsDeclarationsController(ISender mediator, ResourceMess
         var result = await mediator.Send(new ReuseCustomsDeclarationItemCommand(id, itemId), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("customs.message.item_reused", "Tariff line added.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Hands a validated declaration to the customs channel of the company.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("declarations/{id:guid}/submit", Name = "customs.declarations.submit")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CustomsDeclarationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> Submit(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SubmitCustomsDeclarationCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("customs.message.declaration_submitted", "Customs declaration submitted.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Cancels a declaration customs has not accepted.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("declarations/{id:guid}/cancel", Name = "customs.declarations.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CustomsDeclarationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new CancelCustomsDeclarationCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("customs.message.declaration_cancelled", "Customs declaration cancelled.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Shows the message for customs of a declaration, in the format of the channel of the company.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The XML message, or JSON on the AIDA channel.</returns>
+    [HttpGet("declarations/{id:guid}/message", Name = "customs.declarations.message")]
+    [ModuleAccess(Module)]
+    [Produces("application/xml", "application/json")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Message(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetCustomsDeclarationMessageQuery(id), cancellationToken).ConfigureAwait(false);
+        return Content(result.Content, result.ContentType);
+    }
+
+    /// <summary>Downloads the internal PDF copy of a declaration; it is not a customs document.</summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The PDF.</returns>
+    [HttpGet("declarations/{id:guid}/pdf", Name = "customs.declarations.pdf")]
+    [ModuleAccess(Module)]
+    [Produces("application/pdf")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Pdf(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new GetCustomsDocumentQuery(id, CustomsDocumentKinds.Declaration), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
 
     private async Task<IActionResult> CreatedAsync(CustomsDeclarationDto result, CancellationToken cancellationToken)

@@ -20,7 +20,8 @@ public sealed class CustomsMappingProfile : Profile
         _ = CreateMap<CustomsDeclaration, CustomsDeclarationDto>()
             .ForMember(d => d.WorkflowStage, o => o.MapFrom(s => CustomsWorkflowStages.Resolve(s.Status, hasAssessmentDecision: false)))
             .ForMember(d => d.ContainerNumbers, o => o.MapFrom(s => CustomsJson.Read<string>(s.ContainerNumbers)))
-            .ForMember(d => d.Items, o => o.Ignore());
+            .ForMember(d => d.Items, o => o.Ignore())
+            .ForMember(d => d.Invoices, o => o.Ignore());
         _ = CreateMap<CustomsDeclarationItem, CustomsDeclarationItemDto>()
             .ForMember(d => d.ProducedDocuments, o => o.MapFrom(s => CustomsJson.Read<CustomsProducedDocument>(s.ProducedDocuments)));
         _ = CreateMap<CustomsTariffGroup, CustomsTariffHistoryDto>()

@@ -54,6 +54,26 @@ public static class CustomsErrors
     public static BusinessRuleViolationException NoEdecMessageForTransit() =>
         new("customs_transit_without_edec", "e-dec carries import and export declarations only: transit has no e-dec message.");
 
+    /// <summary>Only a validated declaration can be sent.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DeclarationNotValidated() =>
+        new("customs_declaration_not_validated", "Only a validated declaration can be submitted.");
+
+    /// <summary>A declaration at customs is annulled there.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DeclarationNotCancellable() =>
+        new("customs_declaration_not_cancellable", "A submitted declaration is corrected or annulled at customs, not here.");
+
+    /// <summary>The declaration is not in transit.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NoTransitDocument() =>
+        new("customs_no_transit_document", "The declaration has no T1 or T2 transit document.");
+
+    /// <summary>The e-dec channel cannot transmit.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static UpstreamFailureException ChannelUnavailable() =>
+        new("customs_channel_unavailable", "Live transmission to BAZG is not available on this installation.");
+
     /// <summary>A request names a record that does not exist.</summary>
     /// <param name="field">The field.</param>
     /// <returns>The exception to throw.</returns>
