@@ -22,16 +22,16 @@ public sealed class TaxJurisdictionDto
     /// <summary>Gets or sets the currency.</summary>
     public string CurrencyCode { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the EU membership.</summary>
+    /// <summary>Gets or sets a value indicating whether the country is in the EU.</summary>
     public bool IsEuMember { get; set; }
 
-    /// <summary>Gets or sets the EEA membership.</summary>
+    /// <summary>Gets or sets a value indicating whether the country is in the EEA.</summary>
     public bool IsEeaMember { get; set; }
 
-    /// <summary>Gets or sets the OSS support.</summary>
+    /// <summary>Gets or sets a value indicating whether the One Stop Shop applies.</summary>
     public bool OssSupported { get; set; }
 
-    /// <summary>Gets or sets the IOSS support.</summary>
+    /// <summary>Gets or sets a value indicating whether the Import One Stop Shop applies.</summary>
     public bool IossSupported { get; set; }
 
     /// <summary>Gets or sets the distance selling threshold.</summary>

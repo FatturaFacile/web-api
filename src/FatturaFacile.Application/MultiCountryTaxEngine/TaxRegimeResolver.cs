@@ -22,6 +22,10 @@ public sealed class TaxRegimeResolver(
     private const decimal IossConsignmentLimit = 150m;
     private const decimal MailOrderThresholdChf = 100_000m;
     private const decimal DistanceSalesThresholdEur = 10_000m;
+    private const string Any = "ANY";
+    private const string Switzerland = "CH";
+
+    private static readonly string[] ZeroRateTypes = ["zero_rated", "exempt"];
 
     /// <summary>Resolves a validated supply.</summary>
     /// <param name="supply">The supply.</param>
@@ -35,30 +39,71 @@ public sealed class TaxRegimeResolver(
 
     private static string BuyerGroup(string seller, string buyer, TaxJurisdiction? buyerJurisdiction)
     {
-        if (string.Equals(seller, buyer, StringComparison.Ordinal))
+        var member = buyerJurisdiction is { IsEuMember: true } ? MultiCountryBuyerGroups.Eu : MultiCountryBuyerGroups.ExtraEu;
+        return buyer switch
         {
-            return MultiCountryBuyerGroups.Domestic;
-        }
-
-        if (string.Equals(buyer, "CH", StringComparison.Ordinal))
-        {
-            return MultiCountryBuyerGroups.Switzerland;
-        }
-
-        return buyerJurisdiction is { IsEuMember: true } ? MultiCountryBuyerGroups.Eu : MultiCountryBuyerGroups.ExtraEu;
+            _ when string.Equals(seller, buyer, StringComparison.Ordinal) => MultiCountryBuyerGroups.Domestic,
+            _ when string.Equals(buyer, Switzerland, StringComparison.Ordinal) => MultiCountryBuyerGroups.Switzerland,
+            _ => member,
+        };
     }
 
-    // A rule with a threshold applies only once the yearly sales in that currency reach it.
+    /// <summary>A rule with a threshold applies only once the yearly sales in that currency reach it.</summary>
+    /// <param name="rule">The rule.</param>
+    /// <param name="supply">The supply.</param>
+    /// <returns>Whether the threshold is reached.</returns>
     private static bool ThresholdReached(TaxMatrixRule rule, TaxSupplyCommand supply)
     {
-        if (rule.ThresholdAmount is not { } threshold)
-        {
-            return true;
-        }
-
+        var threshold = rule.ThresholdAmount.GetValueOrDefault();
+        var francs = supply.ChMailOrderSalesYtdChf.GetValueOrDefault();
+        var euros = supply.EuDistanceSalesYtdEur.GetValueOrDefault();
         return string.Equals(rule.ThresholdCurrency, "CHF", StringComparison.OrdinalIgnoreCase)
-            ? (supply.ChMailOrderSalesYtdChf ?? 0m) >= threshold
-            : supply.OssRegistered == true || (supply.EuDistanceSalesYtdEur ?? 0m) >= threshold;
+            ? francs >= threshold
+            : supply.OssRegistered == true || euros >= threshold;
+    }
+
+    private static bool IsConsumer(TaxSupplyCommand supply) =>
+        string.Equals(supply.BuyerType, MultiCountryBuyerTypes.Consumer, StringComparison.Ordinal);
+
+    private static bool IsConsumerGoods(TaxSupplyCommand supply) =>
+        IsConsumer(supply) && string.Equals(supply.ProductCategory, MultiCountryProductCategories.Goods, StringComparison.Ordinal);
+
+    private static bool IsImportOneStopShop(TaxSupplyCommand supply, TaxJurisdiction? seller, TaxJurisdiction? buyer)
+    {
+        var fromOutside = seller is { IsEuMember: false } && buyer is { IsEuMember: true };
+        var smallConsignment = supply.NetAmount <= IossConsignmentLimit && supply.IossRegistered == true;
+        return fromOutside && smallConsignment && IsConsumerGoods(supply);
+    }
+
+    private static bool IsSwissMailOrder(TaxSupplyCommand supply, string seller, string buyer)
+    {
+        var intoSwitzerland = !string.Equals(seller, Switzerland, StringComparison.Ordinal) && string.Equals(buyer, Switzerland, StringComparison.Ordinal);
+        var overThreshold = supply.ChMailOrderSalesYtdChf.GetValueOrDefault() >= MailOrderThresholdChf;
+        return intoSwitzerland && overThreshold && IsConsumerGoods(supply);
+    }
+
+    private static bool IsDistanceSale(TaxSupplyCommand supply, TaxJurisdiction? seller, TaxJurisdiction? buyer)
+    {
+        var betweenMembers = seller is { IsEuMember: true } && buyer is { IsEuMember: true };
+        var crossBorder = !string.Equals(seller?.CountryCode, buyer?.CountryCode, StringComparison.Ordinal);
+        return betweenMembers && crossBorder && IsConsumer(supply);
+    }
+
+    private static bool Covers(string value, string actual) =>
+        string.Equals(value, actual, StringComparison.Ordinal) || string.Equals(value, Any, StringComparison.Ordinal);
+
+    private static bool Targets(TaxMatrixRule rule, string buyer, string group) =>
+        rule.BuyerCountry is null
+            ? string.Equals(rule.BuyerCountryGroup, group, StringComparison.Ordinal)
+            : string.Equals(rule.BuyerCountry, buyer, StringComparison.Ordinal);
+
+    private static bool ValidOn(DateOnly from, DateOnly? to, DateOnly day) => from <= day && (to is null || to >= day);
+
+    private static bool Applies(TaxMatrixRule rule, TaxSupplyCommand supply, string buyer, string group, string status, DateOnly day)
+    {
+        var inScope = ValidOn(rule.ValidFrom, rule.ValidTo, day) && Targets(rule, buyer, group) && ThresholdReached(rule, supply);
+        var sameParties = Covers(rule.BuyerType, supply.BuyerType!) && Covers(rule.VatValidationStatus, status);
+        return inScope && sameParties && Covers(rule.ProductCategory, supply.ProductCategory!);
     }
 
     private async Task<TaxResolutionDto> ResolveCoreAsync(TaxSupplyCommand supply, CancellationToken cancellationToken)
@@ -77,24 +122,19 @@ public sealed class TaxRegimeResolver(
             status = validation.IsValid ? VatValidationStatuses.Valid : VatValidationStatuses.Invalid;
         }
 
-        var consumer = string.Equals(supply.BuyerType, MultiCountryBuyerTypes.Consumer, StringComparison.Ordinal);
-        var goods = string.Equals(supply.ProductCategory, MultiCountryProductCategories.Goods, StringComparison.Ordinal);
         var outcome = new Outcome(MultiCountryRegimes.Domestic, seller);
-
-        if (sellerJurisdiction is { IsEuMember: false } && buyerJurisdiction is { IsEuMember: true }
-            && consumer && goods && supply.NetAmount <= IossConsignmentLimit && supply.IossRegistered == true)
+        if (IsImportOneStopShop(supply, sellerJurisdiction, buyerJurisdiction))
         {
             outcome = new Outcome(MultiCountryRegimes.Ioss, buyer) { LegalNoticeKey = Notice + "OSS_DESTINATION_VAT" };
         }
-        else if (!string.Equals(seller, "CH", StringComparison.Ordinal) && string.Equals(buyer, "CH", StringComparison.Ordinal)
-            && consumer && goods && (supply.ChMailOrderSalesYtdChf ?? 0m) >= MailOrderThresholdChf)
+        else if (IsSwissMailOrder(supply, seller, buyer))
         {
             outcome = new Outcome(MultiCountryRegimes.SwissMailOrder, buyer) { LegalNoticeKey = Notice + "CH_MAIL_ORDER_100K" };
         }
-        else if (!string.Equals(seller, buyer, StringComparison.Ordinal)
-            && sellerJurisdiction is { IsEuMember: true } && buyerJurisdiction is { IsEuMember: true } && consumer)
+        else if (IsDistanceSale(supply, sellerJurisdiction, buyerJurisdiction))
         {
-            outcome = (supply.EuDistanceSalesYtdEur ?? 0m) >= DistanceSalesThresholdEur || supply.OssRegistered == true
+            var overThreshold = supply.OssRegistered == true || supply.EuDistanceSalesYtdEur.GetValueOrDefault() >= DistanceSalesThresholdEur;
+            outcome = overThreshold
                 ? new Outcome(MultiCountryRegimes.Oss, buyer) { LegalNoticeKey = Notice + "OSS_DESTINATION_VAT" }
                 : outcome;
         }
@@ -105,7 +145,7 @@ public sealed class TaxRegimeResolver(
             {
                 outcome = new Outcome(rule.Regime, string.Equals(rule.Regime, MultiCountryRegimes.Oss, StringComparison.Ordinal) ? buyer : seller)
                 {
-                    ZeroRateType = rule.RateType is "zero_rated" or "exempt" ? rule.RateType : null,
+                    ZeroRateType = ZeroRateTypes.Contains(rule.RateType, StringComparer.Ordinal) ? rule.RateType : null,
                     Category = rule.Uncl5305CategoryCode,
                     NaturaIvaCode = rule.NaturaIvaCode,
                     VatexCode = rule.VatexCode,
@@ -121,21 +161,11 @@ public sealed class TaxRegimeResolver(
     private async Task<TaxMatrixRule?> MatchAsync(TaxSupplyCommand supply, string seller, string buyer, string group, string status, CancellationToken cancellationToken)
     {
         var day = supply.SupplyDate!.Value;
-        var type = supply.BuyerType!;
-        var category = supply.ProductCategory!;
-        var candidates = await rules
-            .ListAsync(
-                r => r.IsActive && r.SellerCountry == seller && r.ValidFrom <= day && (r.ValidTo == null || r.ValidTo >= day)
-                    && (r.BuyerCountry == buyer || (r.BuyerCountry == null && r.BuyerCountryGroup == group))
-                    && (r.BuyerType == type || r.BuyerType == "ANY")
-                    && (r.VatValidationStatus == status || r.VatValidationStatus == "ANY")
-                    && (r.ProductCategory == category || r.ProductCategory == "ANY"),
-                cancellationToken)
-            .ConfigureAwait(false);
+        var candidates = await rules.ListAsync(r => r.IsActive && r.SellerCountry == seller, cancellationToken).ConfigureAwait(false);
 
         // At the same priority a rule of the company wins over the shared one.
         return candidates
-            .Where(r => ThresholdReached(r, supply))
+            .Where(r => Applies(r, supply, buyer, group, status, day))
             .OrderBy(r => r.Priority)
             .ThenBy(r => r.TenantId is null)
             .ThenByDescending(r => r.ValidFrom)
@@ -189,12 +219,14 @@ public sealed class TaxRegimeResolver(
 
         var jurisdictionId = found[0].Id;
         var candidates = await rates
-            .ListAsync(
-                r => r.JurisdictionId == jurisdictionId && r.RateType == rateType && r.IsActive
-                    && r.ValidFrom <= day && (r.ValidTo == null || r.ValidTo >= day),
-                cancellationToken)
+            .ListAsync(r => r.JurisdictionId == jurisdictionId && r.RateType == rateType && r.IsActive, cancellationToken)
             .ConfigureAwait(false);
-        return candidates.OrderBy(r => r.TenantId is null).ThenByDescending(r => r.ValidFrom).ThenByDescending(r => r.Id).FirstOrDefault();
+        return candidates
+            .Where(r => ValidOn(r.ValidFrom, r.ValidTo, day))
+            .OrderBy(r => r.TenantId is null)
+            .ThenByDescending(r => r.ValidFrom)
+            .ThenByDescending(r => r.Id)
+            .FirstOrDefault();
     }
 
     private sealed record Outcome(string Regime, string Country)

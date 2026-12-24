@@ -31,18 +31,20 @@ public static class PeppolInvoiceXml
     public static PeppolXmlDto Build(string number, DateOnly issueDate, string currency, TaxResolutionDto resolution)
     {
         ArgumentNullException.ThrowIfNull(resolution);
-        var day = Day(resolution.SupplyDate);
+        var day = IsoDate(resolution.SupplyDate);
+        var reasonCode = resolution.VatexCode is null ? null : new XElement(Cbc + "TaxExemptionReasonCode", resolution.VatexCode);
+
+        // EN 16931 (BR-S-10) forbids an exemption reason on the standard rate.
+        var standard = string.Equals(resolution.Uncl5305CategoryCode, "S", StringComparison.Ordinal);
+        var reason = resolution.LegalReference is null || standard ? null : new XElement(Cbc + "TaxExemptionReason", resolution.LegalReference);
+        var scheme = new XElement(Cac + "TaxScheme", new XElement(Cbc + "ID", "VAT"));
         var category = new XElement(
             Cac + "TaxCategory",
             new XElement(Cbc + "ID", resolution.Uncl5305CategoryCode),
             new XElement(Cbc + "Percent", Number(resolution.RatePercentage)),
-            resolution.VatexCode is null ? null : new XElement(Cbc + "TaxExemptionReasonCode", resolution.VatexCode),
-
-            // EN 16931 (BR-S-10) forbids an exemption reason on the standard rate.
-            resolution.LegalReference is null || string.Equals(resolution.Uncl5305CategoryCode, "S", StringComparison.Ordinal)
-                ? null
-                : new XElement(Cbc + "TaxExemptionReason", resolution.LegalReference),
-            new XElement(Cac + "TaxScheme", new XElement(Cbc + "ID", "VAT")));
+            reasonCode,
+            reason,
+            scheme);
 
         var root = new XElement(
             Invoice + "Invoice",
@@ -51,7 +53,7 @@ public static class PeppolInvoiceXml
             new XElement(Cbc + "CustomizationID", CustomizationId),
             new XElement(Cbc + "ProfileID", ProfileId),
             new XElement(Cbc + "ID", number),
-            new XElement(Cbc + "IssueDate", Day(issueDate)),
+            new XElement(Cbc + "IssueDate", IsoDate(issueDate)),
             new XElement(Cbc + "InvoiceTypeCode", "380"),
             new XElement(Cbc + "DocumentCurrencyCode", currency),
             new XElement(Cac + "InvoicePeriod", new XElement(Cbc + "StartDate", day), new XElement(Cbc + "EndDate", day)),
@@ -91,5 +93,5 @@ public static class PeppolInvoiceXml
 
     private static string Number(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
-    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string IsoDate(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

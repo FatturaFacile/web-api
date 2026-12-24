@@ -73,10 +73,10 @@ public sealed class MultiCountryTaxEngineRulesTests
         var rule = new CreateTaxMatrixRuleCommandValidator().Validate(new CreateTaxMatrixRuleCommand { BuyerType = "ANY", Priority = 0 });
         var number = new ValidateVatCommandValidator().Validate(new ValidateVatCommand("ITA", VatNumber: null));
 
-        Assert.Contains(supply.Errors, e => e.PropertyName == "BuyerType");
-        Assert.Contains(supply.Errors, e => e.PropertyName == "InvoiceNumber");
-        Assert.DoesNotContain(rule.Errors, e => e.PropertyName == "BuyerType");
-        Assert.Contains(rule.Errors, e => e.PropertyName == "Priority");
+        Assert.Contains(supply.Errors, e => string.Equals(e.PropertyName, "BuyerType", StringComparison.Ordinal));
+        Assert.Contains(supply.Errors, e => string.Equals(e.PropertyName, "InvoiceNumber", StringComparison.Ordinal));
+        Assert.DoesNotContain(rule.Errors, e => string.Equals(e.PropertyName, "BuyerType", StringComparison.Ordinal));
+        Assert.Contains(rule.Errors, e => string.Equals(e.PropertyName, "Priority", StringComparison.Ordinal));
         Assert.Equal(2, number.Errors.Count);
     }
 }

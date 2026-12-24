@@ -13,7 +13,7 @@ namespace FatturaFacile.Api.TaxEngine;
 public static class MultiCountryTaxPayload
 {
     /// <summary>Reads a request that describes a supply.</summary>
-    /// <typeparam name="T">The command.</typeparam>
+    /// <typeparam name="T">The type of the supply request.</typeparam>
     /// <param name="body">The request body.</param>
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

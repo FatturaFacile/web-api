@@ -40,9 +40,9 @@ public sealed class MultiCountryTaxEngineTests(ApiFactory factory) : IClassFixtu
         using var client = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var body = Supply(seller, buyer, type, 100m);
         body["buyer_vat_number"] = number;
-        body["oss_registered"] = extra == "oss";
-        body["ioss_registered"] = extra == "ioss";
-        body["ch_mail_order_sales_ytd_chf"] = extra == "mail" ? 100_000 : 0;
+        body["oss_registered"] = string.Equals(extra, "oss", StringComparison.Ordinal);
+        body["ioss_registered"] = string.Equals(extra, "ioss", StringComparison.Ordinal);
+        body["ch_mail_order_sales_ytd_chf"] = string.Equals(extra, "mail", StringComparison.Ordinal) ? 100_000 : 0;
 
         using var response = await client.PostJsonAsync(Root + "/resolve", body);
 
@@ -60,7 +60,7 @@ public sealed class MultiCountryTaxEngineTests(ApiFactory factory) : IClassFixtu
         var world = await factory.SeedInvoicingWorldAsync("McStore");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var jurisdictions = await client.GetAsync(new Uri(Root + "/jurisdictions?per_page=100", UriKind.Relative));
-        var italy = (await jurisdictions.DataAsync()).EnumerateArray().Single(j => j.GetProperty("country_code").GetString() == "IT");
+        var italy = (await jurisdictions.DataAsync()).EnumerateArray().Single(j => string.Equals(j.GetProperty("country_code").GetString(), "IT", StringComparison.Ordinal));
         Assert.NotEmpty(italy.GetProperty("rate_versions").EnumerateArray());
 
         using var rate = await client.PostJsonAsync(Root + "/rate-versions", new
