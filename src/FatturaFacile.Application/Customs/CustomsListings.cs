@@ -1,0 +1,51 @@
+// <copyright file="CustomsListings.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Domain.Customs;
+
+namespace FatturaFacile.Application.Customs;
+
+/// <summary>The grid columns of the lists of customs.</summary>
+public static class CustomsListings
+{
+    /// <summary>Gets the columns of the code tables.</summary>
+    public static GridColumnMap<CustomsMasterRecord> MasterData { get; } = new GridColumnMap<CustomsMasterRecord>()
+        .Add("id", x => x.Id)
+        .Add("code", x => x.Code)
+        .Add("tariff_code", x => x.TariffCode)
+        .Add("name_de", x => x.NameDe)
+        .Add("name_fr", x => x.NameFr)
+        .Add("name_it", x => x.NameIt)
+        .Add("name_en", x => x.NameEn)
+        .Add("valid_from", x => x.ValidFrom)
+        .Add("valid_to", x => x.ValidTo)
+        .Add("is_active", x => x.IsActive)
+        .Add("source", x => x.Source);
+
+    /// <summary>Gets the columns of the declarations.</summary>
+    public static GridColumnMap<CustomsDeclaration> Declarations { get; } = new GridColumnMap<CustomsDeclaration>()
+        .Add("id", x => x.Id)
+        .Add("declaration_type", x => x.DeclarationType)
+        .Add("customs_regime", x => x.CustomsRegime)
+        .Add("status", x => x.Status)
+        .Add("trader_declaration_number", x => x.TraderDeclarationNumber)
+        .Add("trader_reference", x => x.TraderReference)
+        .Add("mrn", x => x.Mrn)
+        .Add("dispatch_country", x => x.DispatchCountry)
+        .Add("destination_country", x => x.DestinationCountry)
+        .Add("declared_on", x => x.DeclaredOn)
+        .Add("submitted_at", x => x.SubmittedAt)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the tariff line history.</summary>
+    public static GridColumnMap<CustomsTariffGroup> TariffHistory { get; } = new GridColumnMap<CustomsTariffGroup>()
+        .Add("commodity_code", x => x.CommodityCode)
+        .Add("statistical_code", x => x.StatisticalCode)
+        .Add("origin_country", x => x.OriginCountry)
+        .Add("description", x => x.Description)
+        .Add("packaging_type", x => x.PackagingType)
+        .Add("times_used", x => x.TimesUsed)
+        .Add("last_used_at", x => x.LastUsedAt);
+}
