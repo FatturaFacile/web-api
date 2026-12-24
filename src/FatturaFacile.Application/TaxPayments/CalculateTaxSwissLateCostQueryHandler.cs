@@ -25,7 +25,7 @@ public sealed class CalculateTaxSwissLateCostQueryHandler(TaxSwissSchedules stor
         {
             DueDate = request.DueDate!.Value,
             BilledAmount = request.Amount!.Value,
-            PaidAmount = request.Amount!.Value,
+            PaidAmount = request.Amount.Value,
             PaymentDate = request.PaymentDate,
         };
         var interest = TaxSwissInterest.Calculate([installment], request.PaymentDate!.Value, rule);

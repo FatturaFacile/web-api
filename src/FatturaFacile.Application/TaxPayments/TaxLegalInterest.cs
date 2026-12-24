@@ -18,6 +18,7 @@ public static class TaxLegalInterest
     /// <param name="to">The day it is paid.</param>
     /// <param name="rates">The rates.</param>
     /// <returns>The total and the breakdown by year.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">No rate covers a day.</exception>
     public static (decimal Total, IReadOnlyList<TaxInterestYearDto> Years) Compute(decimal principal, DateOnly from, DateOnly to, IReadOnlyList<TaxLegalInterestRate> rates)
     {
         ArgumentNullException.ThrowIfNull(rates);

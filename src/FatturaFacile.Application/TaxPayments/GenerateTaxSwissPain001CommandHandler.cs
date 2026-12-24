@@ -59,7 +59,7 @@ public sealed class GenerateTaxSwissPain001CommandHandler(
         var currencies = new HashSet<string>(StringComparer.Ordinal);
         var authority = await TextAsync("TAXPAY.V.authority." + schedule.AuthorityLevel, cancellationToken).ConfigureAwait(false);
         var template = await TextAsync("TAXPAY.DOC.PAIN_REMITTANCE", cancellationToken).ConfigureAwait(false);
-        foreach (var item in rows.Where(i => !string.Equals(i.Status, TaxInstallmentStatuses.Paid, StringComparison.Ordinal) && (ids is null || ids.Contains(i.Id))))
+        foreach (var item in rows.Where(i => !string.Equals(i.Status, TaxInstallmentStatuses.Paid, StringComparison.Ordinal) && ids?.Contains(i.Id) != false))
         {
             if (item.QrBillIban is null)
             {
