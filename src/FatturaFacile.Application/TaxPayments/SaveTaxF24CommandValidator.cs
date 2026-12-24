@@ -50,11 +50,11 @@ public sealed class SaveTaxF24CommandValidator : AbstractValidator<SaveTaxF24Com
 
         for (var index = 0; index < lines.Count; index++)
         {
-            Line(context, string.Create(CultureInfo.InvariantCulture, $"lines.{index}."), lines[index]);
+            CheckLine(context, string.Create(CultureInfo.InvariantCulture, $"lines.{index}."), lines[index]);
         }
     }
 
-    private static void Line(ValidationContext<SaveTaxF24Command> context, string path, TaxF24LineInput line)
+    private static void CheckLine(ValidationContext<SaveTaxF24Command> context, string path, TaxF24LineInput line)
     {
         TaxPaymentChecks.OneOf(context, path + "section", line.Section, TaxF24Sections.All, required: true);
         TaxPaymentChecks.Text(context, path + "tax_code", line.TaxCode, 12, required: true);

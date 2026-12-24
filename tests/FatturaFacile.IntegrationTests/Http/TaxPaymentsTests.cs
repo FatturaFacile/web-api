@@ -190,11 +190,8 @@ public sealed class TaxPaymentsTests(ApiFactory factory) : IClassFixture<ApiFact
 
     private static async Task<JsonElement> DataAsync(HttpResponseMessage response, HttpStatusCode expected = HttpStatusCode.OK)
     {
-        using (response)
-        {
-            Assert.Equal(expected, response.StatusCode);
-            return (await response.ReadJsonAsync()).GetProperty("data");
-        }
+        Assert.Equal(expected, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("data");
     }
 
     private static async Task<string?> CodeAsync(HttpResponseMessage response, HttpStatusCode expected)

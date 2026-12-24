@@ -22,14 +22,18 @@ public sealed class ListTaxPaymentCodesQueryHandler(IRepository<TaxPaymentCode> 
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Matches(TaxPaymentCode code, ListTaxPaymentCodesQuery request) =>
+        IsSame(code.Section, request.Section)
+        && IsSame(code.TaxGroup, request.Group)
+        && (string.IsNullOrEmpty(request.Search) || code.Code.Contains(request.Search, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsSame(string value, string? filter) => string.IsNullOrEmpty(filter) || string.Equals(value, filter, StringComparison.Ordinal);
+
     private async Task<IReadOnlyList<TaxPaymentCodeDto>> HandleCoreAsync(ListTaxPaymentCodesQuery request, CancellationToken cancellationToken)
     {
         var rows = await codes.ListAsync(c => c.IsActive, cancellationToken).ConfigureAwait(false);
         var effective = rows.GroupBy(c => (c.Section, c.Code)).Select(g => g.OrderBy(c => c.TenantId is null).First());
-        var filtered = effective.Where(c =>
-            (string.IsNullOrEmpty(request.Section) || string.Equals(c.Section, request.Section, StringComparison.Ordinal))
-            && (string.IsNullOrEmpty(request.Group) || string.Equals(c.TaxGroup, request.Group, StringComparison.Ordinal))
-            && (string.IsNullOrEmpty(request.Search) || c.Code.Contains(request.Search, StringComparison.OrdinalIgnoreCase)));
+        var filtered = effective.Where(c => Matches(c, request));
         return [.. filtered.OrderBy(c => c.Section, StringComparer.Ordinal).ThenBy(c => c.Code, StringComparer.Ordinal).Select(mapper.Map<TaxPaymentCodeDto>)];
     }
 }

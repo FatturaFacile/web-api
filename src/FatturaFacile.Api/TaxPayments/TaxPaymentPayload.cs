@@ -74,6 +74,13 @@ public static class TaxPaymentPayload
     {
         var reader = new JsonFieldReader();
         var items = reader.ReadArray(body, "lines");
+        Optional<IReadOnlyList<TaxF24LineInput>?> lines = default;
+        if (items.HasValue)
+        {
+            IReadOnlyList<TaxF24LineInput>? inputs = items.Value is null ? null : [.. items.Value.Select((item, index) => Line(reader, item, index))];
+            lines = new Optional<IReadOnlyList<TaxF24LineInput>?>(inputs);
+        }
+
         var command = new SaveTaxF24Command
         {
             Id = id,
@@ -84,9 +91,7 @@ public static class TaxPaymentPayload
             TaxpayerName = reader.ReadString(body, "taxpayer_name").Value,
             TransmissionChannel = reader.ReadString(body, "transmission_channel").Value,
             BankAccountId = reader.ReadGuid(body, "bank_account_id").Value,
-            Lines = items.HasValue
-                ? new Optional<IReadOnlyList<TaxF24LineInput>?>(items.Value is null ? null : [.. items.Value.Select((item, index) => Line(reader, item, index))])
-                : default,
+            Lines = lines,
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

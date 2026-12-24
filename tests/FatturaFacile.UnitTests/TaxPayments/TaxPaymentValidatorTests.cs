@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.TaxPayments;
-using FatturaFacile.Application.Translations;
 
 namespace FatturaFacile.UnitTests.TaxPayments;
 
@@ -23,7 +22,7 @@ public sealed class TaxPaymentValidatorTests
             ExpiresOn = new(new DateOnly(2026, 1, 1)),
         };
 
-        var fields = new SaveTaxCreditCommandValidator().Validate(command).Errors.Select(e => e.PropertyName).ToList();
+        var fields = new SaveTaxCreditCommandValidator().Validate(command).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Equal(
             ["tax_code", "original_amount", "credit_type", "description", "credit_year", "expires_on"],

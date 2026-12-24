@@ -31,8 +31,11 @@ public sealed class TaxPaymentMappingProfile : Profile
             .ForMember(d => d.Lines, o => o.Ignore());
     }
 
-    private static Dictionary<string, TaxSectionSubtotal> ReadSubtotals(string? json) =>
-        json is null ? new(StringComparer.Ordinal) : JsonSerializer.Deserialize<Dictionary<string, TaxSectionSubtotal>>(json) ?? new(StringComparer.Ordinal);
+    private static IReadOnlyDictionary<string, TaxSectionSubtotal> ReadSubtotals(string? json)
+    {
+        var stored = json is null ? null : JsonSerializer.Deserialize<Dictionary<string, TaxSectionSubtotal>>(json);
+        return stored ?? (IReadOnlyDictionary<string, TaxSectionSubtotal>)new Dictionary<string, TaxSectionSubtotal>(StringComparer.Ordinal);
+    }
 
     private static IReadOnlyList<string>? ReadSources(string? json) => json is null ? null : JsonSerializer.Deserialize<List<string>>(json);
 }

@@ -24,6 +24,7 @@ public static class TaxPaymentChecks
     public static void Text<T>(ValidationContext<T> context, string field, string? value, int max, bool required = false)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(field);
         if (string.IsNullOrEmpty(value))
         {
             if (required)
@@ -47,6 +48,7 @@ public static class TaxPaymentChecks
     public static void OneOf<T>(ValidationContext<T> context, string field, string? value, IReadOnlyList<string> allowed, bool required = false)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(allowed);
         if (string.IsNullOrEmpty(value))
         {
@@ -70,6 +72,7 @@ public static class TaxPaymentChecks
     public static void Amount<T>(ValidationContext<T> context, string field, decimal? value, bool positive = false)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(field);
         if (value is not { } amount)
         {
             return;
@@ -95,6 +98,7 @@ public static class TaxPaymentChecks
     public static void Present<T, TValue>(ValidationContext<T> context, string field, Optional<TValue> value, bool required)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(field);
         if (value.HasValue ? value.Value is null : required)
         {
             context.AddFailure(field, $"The {Label(field)} field is required.");

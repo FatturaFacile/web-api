@@ -5,8 +5,8 @@
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
-using FatturaFacile.Api.TaxPayments;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.TaxPayments;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.TaxPayments;
@@ -88,7 +88,6 @@ public sealed class TaxPaymentsReferenceController(ISender mediator, ResourceMes
         var message = await MessageAsync("profile_saved", "Taxpayer profile saved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
-
 
     private Task<string> MessageAsync(string key, string fallback, CancellationToken cancellationToken) =>
         messages.TranslateAsync("TAXPAY.MSG." + key, fallback, cancellationToken);

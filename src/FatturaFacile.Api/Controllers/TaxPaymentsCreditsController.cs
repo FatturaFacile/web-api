@@ -8,8 +8,8 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Intrastat;
 using FatturaFacile.Api.Operations;
-using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.TaxPayments;
+using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Domain.Enums;
@@ -107,9 +107,8 @@ public sealed class TaxPaymentsCreditsController(ISender mediator, ResourceMessa
     {
         _ = await mediator.Send(new DeleteTaxCreditCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await MessageAsync("credit_deleted", "Tax credit deleted.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success<object?>(null, message));
+        return Ok(ApiResponse.Success<object?>(data: null, message));
     }
-
 
     private Task<string> MessageAsync(string key, string fallback, CancellationToken cancellationToken) =>
         messages.TranslateAsync("TAXPAY.MSG." + key, fallback, cancellationToken);

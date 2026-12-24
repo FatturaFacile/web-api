@@ -32,11 +32,11 @@ public sealed class TaxCreditReservations(IRepository<TaxCredit> credits)
     /// <returns>A task.</returns>
     public Task ReleaseAsync(IEnumerable<TaxF24Line> lines, CancellationToken cancellationToken) => ReleaseCoreAsync(lines, cancellationToken);
 
-    private static List<(Guid Credit, decimal Amount)> Usage(IEnumerable<TaxF24Line> lines) =>
-        [.. lines
-            .Where(l => l.TaxCreditId is not null && l.CreditAmount > 0)
-            .GroupBy(l => l.TaxCreditId!.Value)
-            .Select(g => (g.Key, g.Sum(l => l.CreditAmount)))];
+    private static List<(Guid Credit, decimal Amount)> Usage(IEnumerable<TaxF24Line> lines)
+    {
+        var offsets = lines.Where(l => l.TaxCreditId is not null && l.CreditAmount > 0);
+        return [.. offsets.GroupBy(l => l.TaxCreditId!.Value).Select(g => (g.Key, g.Sum(l => l.CreditAmount)))];
+    }
 
     private async Task<TaxCredit> RequireCoreAsync(Guid id, CancellationToken cancellationToken)
     {

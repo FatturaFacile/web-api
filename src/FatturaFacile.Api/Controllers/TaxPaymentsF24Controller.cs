@@ -8,8 +8,8 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Intrastat;
 using FatturaFacile.Api.Operations;
-using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.TaxPayments;
+using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Domain.Enums;
@@ -111,7 +111,7 @@ public sealed class TaxPaymentsF24Controller(ISender mediator, ResourceMessages 
     {
         _ = await mediator.Send(new DeleteTaxF24Command(id), cancellationToken).ConfigureAwait(false);
         var message = await MessageAsync("f24_deleted", "F24 delegation deleted.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success<object?>(null, message));
+        return Ok(ApiResponse.Success<object?>(data: null, message));
     }
 
     /// <summary>Checks a delegation against the catalogue rules and the offset checks.</summary>
@@ -128,7 +128,6 @@ public sealed class TaxPaymentsF24Controller(ISender mediator, ResourceMessages 
         var message = await MessageAsync("f24_validated", "F24 delegation validated.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
-
 
     private Task<string> MessageAsync(string key, string fallback, CancellationToken cancellationToken) =>
         messages.TranslateAsync("TAXPAY.MSG." + key, fallback, cancellationToken);
