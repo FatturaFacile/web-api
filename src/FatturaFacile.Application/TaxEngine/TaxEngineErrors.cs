@@ -65,6 +65,22 @@ public static class TaxEngineErrors
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException IdentificationNumberMissing() => new("tax_engine_identification_number_missing", "The VAT identification number of the company is missing.");
 
+    /// <summary>The seller and the destination are in the same country.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NotCrossBorder() => new("tax_engine_not_cross_border", "The seller and the destination are in the same country: the line is not a cross-border supply.");
+
+    /// <summary>The rate interval was not found.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException IntervalNotFound() => new("tax_engine_interval_not_found", "The rate interval was not found.", parameters: null);
+
+    /// <summary>The interval overlaps another interval of the code.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException IntervalOverlap() => new("tax_engine_interval_overlap", "The interval overlaps an existing interval of the code.");
+
+    /// <summary>A shared reference rate cannot be deleted.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException GlobalReferenceReadOnly() => new("tax_engine_global_reference_read_only", "The global reference rates are read-only: change the copy of the company.");
+
     /// <summary>The XML does not match the schema.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException OssXmlInvalid() => new("tax_engine_oss_xml_invalid", "The XML does not match the schema.");
