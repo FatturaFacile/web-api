@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.TaxEngine;
 
 /// <summary>The VAT treatment of a document line.</summary>
@@ -41,4 +43,9 @@ public sealed record TaxDeterminationDto(
     bool IsProRataSplit,
     ProRataDto ProRata,
     IReadOnlyList<TaxLineDto> LineItems,
-    TaxTotalsDto Totals);
+    TaxTotalsDto Totals)
+{
+    /// <summary>Gets the lines written to the ledger; only sent when the line is recorded.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<TaxLedgerEntryDto>? LedgerEntries { get; init; }
+}

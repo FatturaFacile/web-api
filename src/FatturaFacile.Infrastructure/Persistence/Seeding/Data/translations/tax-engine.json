@@ -21,7 +21,16 @@
     "problems.tax_engine_return_not_exported": "The return must be exported before it is marked as submitted.",
     "problems.tax_engine_xml_not_exported": "The return has no exported XML file.",
     "problems.tax_engine_identification_number_missing": "The VAT identification number of the company is missing.",
-    "problems.tax_engine_oss_xml_invalid": "The XML does not match the schema."
+    "problems.tax_engine_oss_xml_invalid": "The XML does not match the schema.",
+    "tax_engine.message.split_calculated": "The pro rata split was calculated.",
+    "tax_engine.message.transaction_recorded": "The cross-border transaction was recorded.",
+    "tax_engine.message.interval_saved": "The rate interval was saved.",
+    "tax_engine.message.interval_deleted": "The rate interval was deleted.",
+    "tax_engine.message.settings_saved": "The cross-border settings were saved.",
+    "problems.tax_engine_not_cross_border": "The seller and the destination are in the same country: the line is not a cross-border supply.",
+    "problems.tax_engine_interval_not_found": "The rate interval was not found.",
+    "problems.tax_engine_interval_overlap": "The interval overlaps an existing interval of the code.",
+    "problems.tax_engine_global_reference_read_only": "The global reference rates are read-only: change the copy of the company."
   },
   "it-CH": {
     "tax_engine.message.determined": "Il trattamento fiscale è stato determinato.",
@@ -45,7 +54,16 @@
     "problems.tax_engine_return_not_exported": "La dichiarazione deve essere esportata prima di essere segnata come inviata.",
     "problems.tax_engine_xml_not_exported": "La dichiarazione non ha un file XML esportato.",
     "problems.tax_engine_identification_number_missing": "Manca il numero di partita IVA dell'azienda.",
-    "problems.tax_engine_oss_xml_invalid": "Il file XML non rispetta lo schema."
+    "problems.tax_engine_oss_xml_invalid": "Il file XML non rispetta lo schema.",
+    "tax_engine.message.split_calculated": "Lo scorporo pro rata è stato calcolato.",
+    "tax_engine.message.transaction_recorded": "L'operazione transfrontaliera è stata registrata.",
+    "tax_engine.message.interval_saved": "L'intervallo di aliquota è stato salvato.",
+    "tax_engine.message.interval_deleted": "L'intervallo di aliquota è stato eliminato.",
+    "tax_engine.message.settings_saved": "Le impostazioni transfrontaliere sono state salvate.",
+    "problems.tax_engine_not_cross_border": "Venditore e destinazione sono nello stesso paese: la riga non è una cessione transfrontaliera.",
+    "problems.tax_engine_interval_not_found": "L'intervallo di aliquota non è stato trovato.",
+    "problems.tax_engine_interval_overlap": "L'intervallo si sovrappone a un intervallo esistente del codice.",
+    "problems.tax_engine_global_reference_read_only": "Le aliquote di riferimento globali sono di sola lettura: modificare la copia dell'azienda."
   },
   "it-IT": {
     "tax_engine.message.determined": "Il trattamento fiscale è stato determinato.",
@@ -69,7 +87,16 @@
     "problems.tax_engine_return_not_exported": "La dichiarazione deve essere esportata prima di essere segnata come inviata.",
     "problems.tax_engine_xml_not_exported": "La dichiarazione non ha un file XML esportato.",
     "problems.tax_engine_identification_number_missing": "Manca il numero di partita IVA dell'azienda.",
-    "problems.tax_engine_oss_xml_invalid": "Il file XML non rispetta lo schema."
+    "problems.tax_engine_oss_xml_invalid": "Il file XML non rispetta lo schema.",
+    "tax_engine.message.split_calculated": "Lo scorporo pro rata è stato calcolato.",
+    "tax_engine.message.transaction_recorded": "L'operazione transfrontaliera è stata registrata.",
+    "tax_engine.message.interval_saved": "L'intervallo di aliquota è stato salvato.",
+    "tax_engine.message.interval_deleted": "L'intervallo di aliquota è stato eliminato.",
+    "tax_engine.message.settings_saved": "Le impostazioni transfrontaliere sono state salvate.",
+    "problems.tax_engine_not_cross_border": "Venditore e destinazione sono nello stesso paese: la riga non è una cessione transfrontaliera.",
+    "problems.tax_engine_interval_not_found": "L'intervallo di aliquota non è stato trovato.",
+    "problems.tax_engine_interval_overlap": "L'intervallo si sovrappone a un intervallo esistente del codice.",
+    "problems.tax_engine_global_reference_read_only": "Le aliquote di riferimento globali sono di sola lettura: modificare la copia dell'azienda."
   },
   "de-CH": {
     "tax_engine.message.determined": "Die steuerliche Behandlung wurde bestimmt.",
@@ -93,7 +120,16 @@
     "problems.tax_engine_return_not_exported": "Die Erklärung muss exportiert werden, bevor sie als eingereicht markiert wird.",
     "problems.tax_engine_xml_not_exported": "Die Erklärung hat keine exportierte XML-Datei.",
     "problems.tax_engine_identification_number_missing": "Die USt-IdNr. des Unternehmens fehlt.",
-    "problems.tax_engine_oss_xml_invalid": "Die XML-Datei entspricht nicht dem Schema."
+    "problems.tax_engine_oss_xml_invalid": "Die XML-Datei entspricht nicht dem Schema.",
+    "tax_engine.message.split_calculated": "Die Pro-rata-Aufteilung wurde berechnet.",
+    "tax_engine.message.transaction_recorded": "Der grenzüberschreitende Umsatz wurde erfasst.",
+    "tax_engine.message.interval_saved": "Das Satzintervall wurde gespeichert.",
+    "tax_engine.message.interval_deleted": "Das Satzintervall wurde gelöscht.",
+    "tax_engine.message.settings_saved": "Die grenzüberschreitenden Einstellungen wurden gespeichert.",
+    "problems.tax_engine_not_cross_border": "Verkäufer und Bestimmungsland sind dasselbe Land: Die Zeile ist keine grenzüberschreitende Lieferung.",
+    "problems.tax_engine_interval_not_found": "Das Satzintervall wurde nicht gefunden.",
+    "problems.tax_engine_interval_overlap": "Das Intervall überschneidet sich mit einem bestehenden Intervall des Codes.",
+    "problems.tax_engine_global_reference_read_only": "Die globalen Referenzsätze sind schreibgeschützt: Die Kopie des Unternehmens ändern."
   },
   "fr-CH": {
     "tax_engine.message.determined": "Le traitement fiscal a été déterminé.",
@@ -117,6 +153,15 @@
     "problems.tax_engine_return_not_exported": "La déclaration doit être exportée avant d'être marquée comme déposée.",
     "problems.tax_engine_xml_not_exported": "La déclaration n'a pas de fichier XML exporté.",
     "problems.tax_engine_identification_number_missing": "Le numéro de TVA de l'entreprise est manquant.",
-    "problems.tax_engine_oss_xml_invalid": "Le fichier XML ne respecte pas le schéma."
+    "problems.tax_engine_oss_xml_invalid": "Le fichier XML ne respecte pas le schéma.",
+    "tax_engine.message.split_calculated": "La répartition pro rata a été calculée.",
+    "tax_engine.message.transaction_recorded": "L'opération transfrontalière a été enregistrée.",
+    "tax_engine.message.interval_saved": "L'intervalle de taux a été enregistré.",
+    "tax_engine.message.interval_deleted": "L'intervalle de taux a été supprimé.",
+    "tax_engine.message.settings_saved": "Les paramètres transfrontaliers ont été enregistrés.",
+    "problems.tax_engine_not_cross_border": "Le vendeur et la destination sont dans le même pays : la ligne n'est pas une livraison transfrontalière.",
+    "problems.tax_engine_interval_not_found": "L'intervalle de taux est introuvable.",
+    "problems.tax_engine_interval_overlap": "L'intervalle chevauche un intervalle existant du code.",
+    "problems.tax_engine_global_reference_read_only": "Les taux de référence globaux sont en lecture seule : modifier la copie de l'entreprise."
   }
 }
