@@ -25,6 +25,8 @@ public sealed class CustomsDossierTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var world = await factory.SeedSdiWorldAsync("CustomsDossier");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var year = await client.CreateFiscalYearAsync(2026);
+        _ = await client.CreateFiscalPeriodAsync(year.GetProperty("id").GetString()!, 2026, 3);
         var id = await OpenAsync(client, world.Customer);
         var one = $"{Dossiers}/{id}";
 

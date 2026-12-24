@@ -66,8 +66,8 @@ public sealed class CustomsDossierRulesTests
     [Fact]
     public void Validators_ReportMissingAndWrongFields()
     {
-        var open = new SaveCustomsDossierCommandValidator().Validate(new SaveCustomsDossierCommand { Status = "open" });
-        var charge = new AddCustomsDossierChargeCommandValidator().Validate(new AddCustomsDossierChargeCommand { Id = Guid.NewGuid(), Kind = "gift", Category = "none" });
+        var open = new SaveCustomsDossierCommandValidator().Validate(new SaveCustomsDossierCommand { Status = new("open") });
+        var charge = new AddCustomsDossierChargeCommandValidator().Validate(new AddCustomsDossierChargeCommand { Id = Guid.NewGuid(), Kind = new("gift"), Category = new("none") });
         var file = new StoreCustomsDossierDocumentCommandValidator().Validate(new StoreCustomsDossierDocumentCommand(Guid.NewGuid(), "a.exe", new byte[] { 1 }, "photo"));
         var summary = new GetCustomsDossierMonthlySummaryQueryValidator().Validate(new GetCustomsDossierMonthlySummaryQuery(null, 1999, 13));
         var invoice = new InvoiceCustomsDossierCommandValidator().Validate(new InvoiceCustomsDossierCommand());
