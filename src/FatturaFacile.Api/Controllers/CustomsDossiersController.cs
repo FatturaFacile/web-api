@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -176,6 +177,8 @@ public sealed class CustomsDossiersController(ISender mediator, ResourceMessages
     [ProducesResponseType<ApiResponse<CustomsDossierDocumentDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
+    [SuppressMessage("Security", "S5693:Limit the content length of HTTP requests", Justification = "Dossier documents of up to 20 MiB are accepted; the request stays limited just above that.")]
     public async Task<IActionResult> StoreDocument(Guid id, IFormFile? file, [FromForm(Name = "document_kind")] string? documentKind, CancellationToken cancellationToken)
     {
         var content = file is null ? [] : await ReadAsync(file, cancellationToken).ConfigureAwait(false);

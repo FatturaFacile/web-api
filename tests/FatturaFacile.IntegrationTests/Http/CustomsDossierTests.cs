@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -45,7 +46,7 @@ public sealed class CustomsDossierTests(ApiFactory factory) : IClassFixture<ApiF
         using var again = await client.PostJsonAsync(one + "/invoice", new { date = "2026-03-02" });
         using var shown = await client.GetAtAsync(one);
         var today = DateTime.UtcNow;
-        using var summary = await client.GetAtAsync($"{Dossiers}/monthly-summary?contact_id={world.Customer}&year={today.Year}&month={today.Month}");
+        using var summary = await client.GetAtAsync(string.Create(CultureInfo.InvariantCulture, $"{Dossiers}/monthly-summary?contact_id={world.Customer}&year={today.Year}&month={today.Month}"));
 
         Assert.Equal("in_transit", (await updated.DataAsync()).GetProperty("status").GetString());
         Assert.Equal(1, (await listed.DataAsync()).GetArrayLength());
@@ -87,7 +88,7 @@ public sealed class CustomsDossierTests(ApiFactory factory) : IClassFixture<ApiF
         using var charge = await client.PostJsonAsync(unknown + "/charges", new { kind = "cost", category = "other", description = "x", amount = 1 });
         using var badSummary = await client.GetAtAsync($"{Dossiers}/monthly-summary");
         using var hidden = await reader.GetAtAsync($"{Dossiers}/{id}/profitability");
-        using var summary = await reader.GetAtAsync($"{Dossiers}/monthly-summary?contact_id={world.Customer}&year={today.Year}&month={today.Month}");
+        using var summary = await reader.GetAtAsync(string.Create(CultureInfo.InvariantCulture, $"{Dossiers}/monthly-summary?contact_id={world.Customer}&year={today.Year}&month={today.Month}"));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, foreignCustomer.StatusCode);
