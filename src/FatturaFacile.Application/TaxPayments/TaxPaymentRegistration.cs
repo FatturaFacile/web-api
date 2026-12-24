@@ -24,6 +24,8 @@ public static class TaxPaymentRegistration
         _ = services.AddScoped<TaxF24PdfComposer>();
         _ = services.AddScoped<TaxRavvedimentoService>();
         _ = services.AddScoped<TaxSwissSchedules>();
+        _ = services.AddScoped<TaxVstRules>();
+        _ = services.AddScoped<TaxVstStore>();
         return services;
     }
 }
