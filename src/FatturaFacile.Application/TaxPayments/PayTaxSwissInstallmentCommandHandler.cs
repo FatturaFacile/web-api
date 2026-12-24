@@ -25,7 +25,7 @@ public sealed class PayTaxSwissInstallmentCommandHandler(TaxSwissSchedules store
     {
         var schedule = await store.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var rows = await store.InstallmentsAsync(schedule.Id, cancellationToken).ConfigureAwait(false);
-        var installment = rows.Find(i => i.Id == request.InstallmentId) ?? throw TaxPaymentErrors.InstallmentNotFound();
+        var installment = rows.FirstOrDefault(i => i.Id == request.InstallmentId) ?? throw TaxPaymentErrors.InstallmentNotFound();
         if (!string.IsNullOrEmpty(request.QrPayload))
         {
             TaxSwissQrBills.Attach(installment, request.QrPayload);

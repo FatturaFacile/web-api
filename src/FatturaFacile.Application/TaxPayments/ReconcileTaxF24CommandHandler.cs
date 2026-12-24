@@ -44,9 +44,9 @@ public sealed class ReconcileTaxF24CommandHandler(
             throw TaxPaymentErrors.F24NotExported();
         }
 
-        var parsed = request.Receipt is { } upload ? TaxQuietanzaReader.Read(upload.Content.Span) : default;
-        var protocol = string.IsNullOrEmpty(request.ProtocolNumber) ? parsed.Protocol : request.ProtocolNumber;
-        if (string.IsNullOrEmpty(protocol) || (request.PaidOn ?? parsed.PaidOn) is not { } paidOn)
+        var (parsedProtocol, parsedPaidOn) = request.Receipt is { } upload ? TaxQuietanzaReader.Read(upload.Content.Span) : default;
+        var protocol = string.IsNullOrEmpty(request.ProtocolNumber) ? parsedProtocol : request.ProtocolNumber;
+        if (string.IsNullOrEmpty(protocol) || (request.PaidOn ?? parsedPaidOn) is not { } paidOn)
         {
             throw TaxPaymentErrors.QuietanzaIncomplete();
         }

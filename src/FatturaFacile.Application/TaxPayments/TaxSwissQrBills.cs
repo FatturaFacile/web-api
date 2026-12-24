@@ -13,6 +13,7 @@ public static class TaxSwissQrBills
     /// <summary>Attaches a QR-bill.</summary>
     /// <param name="installment">The installment.</param>
     /// <param name="payload">The text of the QR code.</param>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The QR-bill is not valid.</exception>
     public static void Attach(TaxSwissInstallment installment, string payload)
     {
         ArgumentNullException.ThrowIfNull(installment);
