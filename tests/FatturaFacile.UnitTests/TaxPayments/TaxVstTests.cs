@@ -45,7 +45,7 @@ public sealed class TaxVstTests
             GrossAmount = 0m,
         });
 
-        var fields = result.Errors.Select(e => e.PropertyName).ToList();
+        var fields = result.Errors.ConvertAll(e => e.PropertyName);
         Assert.Equal(["form_code", "benefit_type", "tax_year", "beneficiary_country", "due_date", "gross_amount"], fields);
     }
 
