@@ -22,6 +22,10 @@ public sealed class TranslationParityTests
     [InlineData("RES.A.add_charge_rate")]
     [InlineData("SBC.TITLE")]
     [InlineData("scrap_metal.menu.title")]
+    [InlineData("memberAccess.module.wms")]
+    [InlineData("RMA.STATUS.AWAITING_ARRIVAL")]
+    [InlineData("TAX_ENGINE.REGIME.oss_union")]
+    [InlineData("system.backups.status.completed")]
     public void RestoredKeys_AreSeededInEverySupportedLocale(string key)
     {
         foreach (var locale in LocaleCode.Supported)

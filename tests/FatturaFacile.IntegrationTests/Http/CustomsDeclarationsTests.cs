@@ -70,7 +70,7 @@ public sealed class CustomsDeclarationsTests(ApiFactory factory) : IClassFixture
             declarant_country = "CH",
         });
         using var valid = await client.PostAtAsync($"{Declarations}/{id}/validate");
-        using var wrongCountry = await client.PostJsonAsync(CustomsTestSupport.Root + "/master-data/countries", new { code = "CH" });
+        using var wrongCountry = await client.PutJsonAsync($"{Declarations}/{id}", new { dispatch_country = "QQ" });
         using var again = await client.PostAtAsync($"{Declarations}/{id}/validate");
 
         var errors = (await missing.DataAsync()).GetProperty("errors").EnumerateArray().Select(e => e.GetProperty("field").GetString()).ToList();
