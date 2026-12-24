@@ -9,4 +9,17 @@ namespace FatturaFacile.Application.Customs.TradeCompliance;
 /// <param name="DeclarationId">The declaration.</param>
 /// <param name="DocumentType">The type of the document, "export" for the proof of export.</param>
 /// <param name="Version">The version of the decision.</param>
-public sealed record CustomsAssessmentSummaryDto(Guid Id, Guid DeclarationId, string DocumentType, int Version);
+public sealed record CustomsAssessmentSummaryDto(Guid Id, Guid DeclarationId, string DocumentType, int Version)
+{
+    /// <summary>Gets the movement reference number.</summary>
+    public string Mrn { get; init; } = string.Empty;
+
+    /// <summary>Gets the duty assessed.</summary>
+    public decimal DutyAmount { get; init; }
+
+    /// <summary>Gets the VAT assessed.</summary>
+    public decimal VatAmount { get; init; }
+
+    /// <summary>Gets a value indicating whether the amount is not collected.</summary>
+    public bool AmountNotCharged { get; init; }
+}

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Customs.Documents;
+using FatturaFacile.Application.Customs.Dossiers;
 using FatturaFacile.Application.Customs.TradeCompliance;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +19,9 @@ public static class CustomsRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CustomsDeclarationStore>();
+        _ = services.AddScoped<CustomsDossierStore>();
+        _ = services.AddScoped<CustomsDossierOpener>();
+        _ = services.AddScoped<CustomsProfitabilityGate>();
         _ = services.AddScoped<CustomsDeclarationNumbering>();
         _ = services.AddScoped<CustomsDeclarationChecker>();
         _ = services.AddScoped<CustomsPartyReader>();

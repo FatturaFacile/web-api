@@ -80,6 +80,7 @@ using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Cmms;
 using FatturaFacile.Infrastructure.Crm;
+using FatturaFacile.Infrastructure.Customs;
 using FatturaFacile.Infrastructure.DebtCollection;
 using FatturaFacile.Infrastructure.DigitalPreservation;
 using FatturaFacile.Infrastructure.DocumentManagement;
@@ -237,6 +238,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
         _ = services.AddArubaInfrastructure(configuration);
+        _ = services.AddCustomsInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
         _ = services.AddPagoPaInfrastructure(configuration);
