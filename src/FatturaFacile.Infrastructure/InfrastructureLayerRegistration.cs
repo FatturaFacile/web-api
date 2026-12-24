@@ -328,6 +328,12 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, FiscalDepreciationRateSeeder>();
         _ = services.AddScoped<IDataSeeder, ExpenseManagementReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, PayrollReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, BorderMunicipalitySeeder>();
+        _ = services.AddScoped<IDataSeeder, CustomsOriginReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, CustomsMasterDataSeeder>();
+        _ = services.AddScoped<IDataSeeder, ClmClauseTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, SwissVatTaxCodeSeeder>();
+        _ = services.AddScoped<IDataSeeder, CostAllocationDriverSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();

@@ -142,8 +142,8 @@ public sealed class CatalogEntityConfigurationTests
         }));
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.CustomsTaricCodes.Remove(await ctx.CustomsTaricCodes.SingleAsync());
-            ctx.FreeTradeAgreements.Remove(await ctx.FreeTradeAgreements.SingleAsync());
+            ctx.CustomsTaricCodes.Remove(await ctx.CustomsTaricCodes.SingleAsync(c => c.Code == "850440"));
+            ctx.FreeTradeAgreements.Remove(await ctx.FreeTradeAgreements.SingleAsync(a => a.Code == "EU-CH"));
             await ctx.SaveChangesAsync();
             ctx.CustomsTaricCodes.Add(new CustomsTaricCode("850440"));
             ctx.FreeTradeAgreements.Add(new FreeTradeAgreement("EU-CH"));
@@ -280,8 +280,8 @@ public sealed class CatalogEntityConfigurationTests
         var termsB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.PaymentTerms.Select(t => t.Code).ToListAsync());
         var brandsA = await db.InTenantAsync(tenantA, (ctx, _) => ctx.ProductBrands.Select(b => b.Name).ToListAsync());
         var brandsNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.ProductBrands.CountAsync());
-        var taricB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.CustomsTaricCodes.CountAsync());
-        var ftaNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.FreeTradeAgreements.CountAsync());
+        var taricB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.CustomsTaricCodes.CountAsync(c => c.Code == "850440"));
+        var ftaNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.FreeTradeAgreements.CountAsync(a => a.Code == "EU-CH"));
 
         Assert.Equal(["OWN", "PCS"], unitsA);
         Assert.Equal(["PCS"], unitsNone);
@@ -321,7 +321,7 @@ public sealed class CatalogEntityConfigurationTests
         }));
         var edited = await db.InTenantAsync(tenant, async (ctx, _) =>
         {
-            var code = await ctx.CustomsTaricCodes.SingleAsync();
+            var code = await ctx.CustomsTaricCodes.SingleAsync(c => c.Code == "850440");
             code.SetDutyRateNotes("edited by a tenant user");
             return await ctx.SaveChangesAsync();
         });
