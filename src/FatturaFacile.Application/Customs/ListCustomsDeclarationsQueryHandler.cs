@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Customs.TradeCompliance;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Repositories;
@@ -13,7 +14,8 @@ namespace FatturaFacile.Application.Customs;
 /// <param name="declarations">The declarations.</param>
 /// <param name="store">The presentation of a declaration.</param>
 /// <param name="gridQuery">The grid query.</param>
-public sealed class ListCustomsDeclarationsQueryHandler(IRepository<CustomsDeclaration> declarations, CustomsDeclarationStore store, IGridQuery gridQuery)
+/// <param name="assessments">The assessment decisions.</param>
+public sealed class ListCustomsDeclarationsQueryHandler(IRepository<CustomsDeclaration> declarations, CustomsDeclarationStore store, IGridQuery gridQuery, ICustomsAssessmentReader assessments)
     : IRequestHandler<ListCustomsDeclarationsQuery, GridResult<CustomsDeclarationDto>>
 {
     /// <inheritdoc/>
@@ -49,6 +51,11 @@ public sealed class ListCustomsDeclarationsQueryHandler(IRepository<CustomsDecla
 
         var ordered = query.OrderByDescending(d => d.CreatedAt).ThenByDescending(d => d.Id);
         var page = await gridQuery.ExecuteAsync(ordered, CustomsListings.Declarations, request.Grid, rows => rows, cancellationToken).ConfigureAwait(false);
-        return page.Map(d => store.Present(d, lines: null));
+        var decided = (await assessments.ListAsync(cancellationToken).ConfigureAwait(false)).Select(d => d.DeclarationId).ToHashSet();
+        return page.Map(d =>
+        {
+            var dto = store.Present(d, lines: null);
+            return decided.Contains(d.Id) ? dto with { WorkflowStage = CustomsWorkflowStages.Resolve(d.Status, hasAssessmentDecision: true) } : dto;
+        });
     }
 }

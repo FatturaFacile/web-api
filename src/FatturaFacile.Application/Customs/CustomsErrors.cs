@@ -114,6 +114,85 @@ public static class CustomsErrors
     public static UpstreamFailureException ChannelUnavailable() =>
         new("customs_channel_unavailable", "Live transmission to BAZG is not available on this installation.");
 
+    /// <summary>The decision does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AssessmentNotFound() =>
+        new("customs_assessment_not_found", "The assessment decision does not exist.", parameters: null);
+
+    /// <summary>The decision has no such file.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException AssessmentFileNotFound() =>
+        new("customs_assessment_file_not_found", "The assessment decision has no such file.", parameters: null);
+
+    /// <summary>The file is not an assessment decision.</summary>
+    /// <param name="reason">What is wrong.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException AssessmentUnreadable(string reason) =>
+        new(
+            "customs_assessment_unreadable",
+            reason,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason });
+
+    /// <summary>What is in the archive is never rewritten.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ArchiveConflict() =>
+        new("customs_archive_conflict", "The archive already holds different content for this decision.");
+
+    /// <summary>The ledger is for finance.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException LedgerForbidden() =>
+        new("customs_ledger_forbidden", "Only finance may post to or reconcile the ledger.");
+
+    /// <summary>Exports raise no charge.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ExportNotPostable() =>
+        new("customs_export_not_postable", "An export decision raises no duty or import VAT to post.");
+
+    /// <summary>The signature does not verify.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException SignatureInvalid() =>
+        new("customs_signature_invalid", "A decision whose signature does not verify cannot be posted.");
+
+    /// <summary>The archived file changed.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ArchiveAltered() =>
+        new("customs_archive_altered", "The archived file of the decision does not match its hash.");
+
+    /// <summary>The ledger is not in Swiss francs.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException LedgerNotInFrancs() =>
+        new("customs_ledger_not_in_chf", "Swiss assessment decisions are in CHF: the accounting currency of the company is not.");
+
+    /// <summary>No customs payable account.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException PayableAccountMissing() =>
+        new("customs_payable_account_missing", "The customs payable account is not configured in the customs settings.");
+
+    /// <summary>No duty expense account.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException DutyAccountMissing() =>
+        new("customs_duty_account_missing", "The duty expense account is not configured in the customs settings.");
+
+    /// <summary>The import VAT account is not read by the VAT return.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ImportVatAccountInvalid() =>
+        new("customs_import_vat_account_invalid", "The import VAT account must be an input VAT account of the VAT settings.");
+
+    /// <summary>A later version is in the ledger.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NewerVersionPosted() =>
+        new("customs_newer_version_posted", "A later version of this decision is already posted.");
+
+    /// <summary>The goods items contradict the total.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException VatDoesNotAddUp() =>
+        new("customs_vat_does_not_add_up", "The VAT of the goods items does not add up to the total of the decision.");
+
+    /// <summary>The link does not open the shipments.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException PortalLinkForbidden() =>
+        new("customs_portal_forbidden", "This link does not open the shipments of the portal.");
+
     /// <summary>A request names a record that does not exist.</summary>
     /// <param name="field">The field.</param>
     /// <returns>The exception to throw.</returns>
