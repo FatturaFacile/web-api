@@ -101,38 +101,38 @@ public static class TaxPaymentReferenceData
     /// <returns>The bands.</returns>
     public static IReadOnlyList<TaxRavvedimentoTierRule> RavvedimentoTiers() =>
     [
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.1m, null)),
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.5m)),
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.6667m)),
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.75m)),
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 4.2857m)),
-        Tier("legacy_472_1997", null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 5.0m)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.0833m, null)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.25m)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.3889m)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.125m)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 3.5714m)),
-        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 4.1667m)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.1m, null)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.5m)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.6667m)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.75m)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 4.2857m)),
+        Tier("legacy_472_1997", from: null, new DateOnly(2024, 8, 31), 30m, "Art. 13 D.Lgs. 472/1997 (violations until 31/08/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 5.0m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("sprint", "sprint_within_14_days", 1, 14, 0.0833m, null)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("breve", "breve_15_30_days", 15, 30, null, 1.25m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("intermedio", "intermedio_31_90_days", 31, 90, null, 1.3889m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lungo", "lungo_within_1_year", 91, 365, null, 3.125m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_2y", "lunghissimo_over_1_year", 366, 730, null, 3.5714m)),
+        Tier("dlgs_87_2024", new DateOnly(2024, 9, 1), to: null, 25m, "Art. 13 D.Lgs. 472/1997 as amended by D.Lgs. 87/2024 (violations from 01/09/2024)", ("lunghissimo_over_2y", "lunghissimo_over_1_year", 731, null, null, 4.1667m)),
     ];
 
     /// <summary>Gets the due dates, interest rates and estimate rates of the Swiss authorities.</summary>
     /// <returns>The rules.</returns>
     public static IReadOnlyList<TaxSwissAuthorityRule> SwissRules() =>
     [
-        Swiss(TaxSwissAuthorityLevels.FederalDirectTax, null, null, "+1:03-31", 0.25m, 3.0m, 360, 8.5m, 0m),
-        Swiss(TaxSwissAuthorityLevels.WithholdingTax, null, null, "+1:01-30", 0m, 5.0m, 365, 0m, 0m),
-        Swiss(TaxSwissAuthorityLevels.EstvMwSt, null, TaxpayerSwissVatMethods.EffectiveQuarterly, "+0:05-31,+0:08-31,+0:11-30,+1:02-28", 0.25m, 4.0m, 365, 0m, 0m),
-        Swiss(TaxSwissAuthorityLevels.EstvMwSt, null, TaxpayerSwissVatMethods.SaldoNetTaxRateSemiAnnual, "+0:08-31,+1:02-28", 0.25m, 4.0m, 365, 0m, 0m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "TI", null, "+0:06-30,+0:12-31", 0.5m, 3.0m, 365, 9.0m, 1.5m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZH", null, "+0:06-30,+0:12-31", 0.5m, 3.0m, 365, 8.0m, 0.75m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "GE", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 10.0m, 1.0m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "VD", null, "+0:06-30,+0:12-31", 0.25m, 3.5m, 365, 9.5m, 1.0m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 3.0m, 0.5m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BS", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.5m, 0.5m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BE", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 10.0m, 1.2m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "LU", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 3.5m, 0.75m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "SG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.0m, 0.75m),
-        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "AG", null, "+0:06-30,+0:12-31", 0.25m, 3.0m, 365, 6.5m, 0.8m),
+        Swiss(TaxSwissAuthorityLevels.FederalDirectTax, canton: null, vatMethod: null, "+1:03-31", (0.25m, 3.0m, 360), (8.5m, 0m)),
+        Swiss(TaxSwissAuthorityLevels.WithholdingTax, canton: null, vatMethod: null, "+1:01-30", (0m, 5.0m, 365), (0m, 0m)),
+        Swiss(TaxSwissAuthorityLevels.EstvMwSt, canton: null, TaxpayerSwissVatMethods.EffectiveQuarterly, "+0:05-31,+0:08-31,+0:11-30,+1:02-28", (0.25m, 4.0m, 365), (0m, 0m)),
+        Swiss(TaxSwissAuthorityLevels.EstvMwSt, canton: null, TaxpayerSwissVatMethods.SaldoNetTaxRateSemiAnnual, "+0:08-31,+1:02-28", (0.25m, 4.0m, 365), (0m, 0m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "TI", vatMethod: null, "+0:06-30,+0:12-31", (0.5m, 3.0m, 365), (9.0m, 1.5m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZH", vatMethod: null, "+0:06-30,+0:12-31", (0.5m, 3.0m, 365), (8.0m, 0.75m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "GE", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (10.0m, 1.0m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "VD", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.5m, 365), (9.5m, 1.0m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "ZG", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (3.0m, 0.5m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BS", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (6.5m, 0.5m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "BE", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (10.0m, 1.2m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "LU", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (3.5m, 0.75m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "SG", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (6.0m, 0.75m)),
+        Swiss(TaxSwissAuthorityLevels.CantonalAndMunicipalTax, "AG", vatMethod: null, "+0:06-30,+0:12-31", (0.25m, 3.0m, 365), (6.5m, 0.8m)),
     ];
 
     private static TaxRavvedimentoTierRule Tier(
@@ -161,21 +161,18 @@ public static class TaxPaymentReferenceData
         string? canton,
         string? vatMethod,
         string dueDates,
-        decimal remunerative,
-        decimal late,
-        int basis,
-        decimal profit,
-        decimal capital) => new()
+        (decimal Remunerative, decimal Late, int DayBasis) interest,
+        (decimal Profit, decimal Capital) estimate) => new()
         {
             AuthorityLevel = level,
             CantonCode = canton,
             VatMethod = vatMethod,
             TaxYearFrom = 2020,
             DueDates = dueDates,
-            RemunerativeRate = remunerative,
-            DefaultRate = late,
-            DayBasis = basis,
-            ProfitTaxRate = profit,
-            CapitalTaxPermille = capital,
+            RemunerativeRate = interest.Remunerative,
+            DefaultRate = interest.Late,
+            DayBasis = interest.DayBasis,
+            ProfitTaxRate = estimate.Profit,
+            CapitalTaxPermille = estimate.Capital,
         };
 }

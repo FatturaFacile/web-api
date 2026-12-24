@@ -57,9 +57,9 @@ public sealed class TaxF24FlowTests
     [InlineData("%PDF-1.7 99/99/2026", null, null)]
     public void Read_FindsProtocolAndDate(string content, string? protocol, string? day)
     {
-        var result = TaxQuietanzaReader.Read(Encoding.UTF8.GetBytes(content));
+        var (foundProtocol, paidOn) = TaxQuietanzaReader.Read(Encoding.UTF8.GetBytes(content));
 
-        Assert.Equal(protocol, result.Protocol);
-        Assert.Equal(day, result.PaidOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(protocol, foundProtocol);
+        Assert.Equal(day, paidOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
     }
 }
