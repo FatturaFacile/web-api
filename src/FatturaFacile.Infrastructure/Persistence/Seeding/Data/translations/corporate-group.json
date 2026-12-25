@@ -1,0 +1,32 @@
+{
+  "en": {
+    "problems.company_permission_denied": "Missing permission: :permission.",
+    "problems.company_admin_required": "Only the owner and the administrators of the organization can do this.",
+    "problems.company_site_not_found": "Company site not found.",
+    "problems.company_member_not_found": "Company member not found."
+  },
+  "it-CH": {
+    "problems.company_permission_denied": "Autorizzazione mancante: :permission.",
+    "problems.company_admin_required": "Solo il titolare e gli amministratori dell'organizzazione possono eseguire questa azione.",
+    "problems.company_site_not_found": "Sede aziendale non trovata.",
+    "problems.company_member_not_found": "Membro della società non trovato."
+  },
+  "it-IT": {
+    "problems.company_permission_denied": "Autorizzazione mancante: :permission.",
+    "problems.company_admin_required": "Solo il titolare e gli amministratori dell'organizzazione possono eseguire questa azione.",
+    "problems.company_site_not_found": "Sede aziendale non trovata.",
+    "problems.company_member_not_found": "Membro della società non trovato."
+  },
+  "de-CH": {
+    "problems.company_permission_denied": "Fehlende Berechtigung: :permission.",
+    "problems.company_admin_required": "Nur der Inhaber und die Administratoren der Organisation können dies tun.",
+    "problems.company_site_not_found": "Firmenstandort nicht gefunden.",
+    "problems.company_member_not_found": "Firmenmitglied nicht gefunden."
+  },
+  "fr-CH": {
+    "problems.company_permission_denied": "Autorisation manquante : :permission.",
+    "problems.company_admin_required": "Seuls le propriétaire et les administrateurs de l'organisation peuvent effectuer cette action.",
+    "problems.company_site_not_found": "Site de l'entreprise introuvable.",
+    "problems.company_member_not_found": "Membre de l'entreprise introuvable."
+  }
+}

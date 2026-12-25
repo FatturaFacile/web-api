@@ -80,8 +80,45 @@ public sealed class Company : BaseEnterpriseEntity, ITenantEntity
     /// </summary>
     public bool IsActive { get; private set; }
 
+    /// <summary>
+    /// Gets the consolidation method, one of <see cref="CompanyConsolidationMethods"/>.
+    /// </summary>
+    public string ConsolidationMethod { get; private set; } = CompanyConsolidationMethods.Full;
+
+    /// <summary>
+    /// Gets the percentage of the company the group owns.
+    /// </summary>
+    public decimal OwnershipPercentage { get; private set; } = 100m;
+
+    /// <summary>
+    /// Gets a value indicating whether customers and products are shared with the group.
+    /// </summary>
+    public bool SharesMasterData { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Sets how the company belongs to its group.
+    /// </summary>
+    /// <param name="consolidationMethod">The consolidation method.</param>
+    /// <param name="ownershipPercentage">The owned percentage, from 0 to 100.</param>
+    /// <param name="sharesMasterData">Whether the master data is shared with the group.</param>
+    /// <exception cref="ArgumentException">The method is unknown.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The percentage is out of range.</exception>
+    public void SetGroupStructure(string consolidationMethod, decimal ownershipPercentage, bool sharesMasterData)
+    {
+        if (!CompanyConsolidationMethods.All.Contains(consolidationMethod, StringComparer.Ordinal))
+        {
+            throw new ArgumentException("Unknown consolidation method.", nameof(consolidationMethod));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(ownershipPercentage);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(ownershipPercentage, 100m);
+        ConsolidationMethod = consolidationMethod;
+        OwnershipPercentage = ownershipPercentage;
+        SharesMasterData = sharesMasterData;
+    }
 
     /// <summary>
     /// Updates the registry data.

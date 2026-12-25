@@ -18,6 +18,7 @@ public static class TestMapper
             cfg =>
             {
                 cfg.AddProfile<PlatformMappingProfile>();
+                cfg.AddProfile<CorporateGroupMappingProfile>();
                 cfg.AddProfile<OperationsMappingProfile>();
                 cfg.AddProfile<SettingsMappingProfile>();
                 cfg.AddProfile<CatalogMappingProfile>();
