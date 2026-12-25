@@ -252,6 +252,11 @@ public static class ConsolidationVocabulary
     public const string RateAverage = "average";
 
     /// <summary>
+    /// The rate basis of the equity accounts when the group fixed a historical rate for the period.
+    /// </summary>
+    public const string RateHistorical = "historical";
+
+    /// <summary>
     /// Gets the statuses of a consolidation run.
     /// </summary>
     public static IReadOnlyList<string> RunStatuses { get; } = [StatusCompleted, StatusLocked];

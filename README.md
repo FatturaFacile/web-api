@@ -233,10 +233,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Guided consolidation (T1-252, `intercompany 3/4`):
+  - Manual adjustments appear only in the elimination journal: the consolidated statements of the general ledger do not include them (intercompany statements are T1-253).
+  - A fixed average rate or closing rate applies to the period end of the run; a fixed historical rate applies to equity accounts only.
+  - The frontend run screen also loads `nci-schedule` (T1-253), so it does not open completely yet.
+  - Rows of the new tables are not created by an EF migration, and the new tests are compiled but not run locally.
 - Intercompany mirror postings (T1-250, `intercompany 1/4`, 15 routes under `/api/v1/intercompany`):
   - Automatic mirroring and payment synchronisation were added by T1-251 (next entry).
   - A mirror is a supplier document without lines, so its cost goes to the default cost account. Split payment and withholding are not carried over.
-  - The fixed period rates are stored but not yet used by the consolidation translation.
+  - The consolidation translation uses the fixed period rates since T1-252.
   - Differences from Laravel: a party link contact must belong to the books of its entity; links whose entities left the group are not scanned or changed (`entity_not_in_group`); a removed party link is not restored, a new one is made.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Intercompany settlement (T1-251, `intercompany 2/4`, 15 routes: `transactions/{id}/sync-payment`, netting and reciprocal reconciliation):
