@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Analytics;
 using FatturaFacile.Domain.Associations;
+using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
@@ -1233,6 +1234,24 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association ballot votes.</summary>
     public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
+
+    /// <summary>Gets the business intelligence dashboards.</summary>
+    public DbSet<BiDashboard> BiDashboards => Set<BiDashboard>();
+
+    /// <summary>Gets the dashboard widgets.</summary>
+    public DbSet<BiDashboardWidget> BiDashboardWidgets => Set<BiDashboardWidget>();
+
+    /// <summary>Gets the saved queries.</summary>
+    public DbSet<BiSavedQuery> BiSavedQueries => Set<BiSavedQuery>();
+
+    /// <summary>Gets the calculated measures.</summary>
+    public DbSet<BiCalculatedMeasure> BiCalculatedMeasures => Set<BiCalculatedMeasure>();
+
+    /// <summary>Gets the shares of dashboards and saved queries.</summary>
+    public DbSet<BiShare> BiShares => Set<BiShare>();
+
+    /// <summary>Gets the business intelligence snapshots.</summary>
+    public DbSet<BiSnapshot> BiSnapshots => Set<BiSnapshot>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
