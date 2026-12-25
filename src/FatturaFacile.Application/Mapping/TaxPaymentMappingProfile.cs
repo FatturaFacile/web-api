@@ -38,6 +38,15 @@ public sealed class TaxPaymentMappingProfile : Profile
         _ = CreateMap<TaxSwissInstallment, TaxSwissInstallmentDto>()
             .ForMember(d => d.HasQrBill, o => o.MapFrom(s => s.QrBillPayload != null))
             .ForMember(d => d.QrBillCreditor, o => o.MapFrom(s => s.QrBillCreditorName));
+        _ = CreateMap<TaxVstDeclaration, TaxVstDeclarationDto>()
+            .ForMember(d => d.FormData, o => o.MapFrom((s, _) => ReadJson(s.FormData)))
+            .ForMember(d => d.DaysRemaining, o => o.Ignore())
+            .ForMember(d => d.Overdue, o => o.Ignore())
+            .ForMember(d => d.PaidLate, o => o.Ignore());
+        _ = CreateMap<TaxVstRefundClaim, TaxVstRefundClaimDto>()
+            .ForMember(d => d.FormData, o => o.MapFrom((s, _) => ReadJson(s.FormData)))
+            .ForMember(d => d.DaysRemaining, o => o.Ignore())
+            .ForMember(d => d.Expired, o => o.Ignore());
         _ = CreateMap<TaxPain001Export, TaxPain001ExportDto>()
             .ForMember(d => d.InstallmentIds, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<List<Guid>>(s.InstallmentIds)));
     }
@@ -47,6 +56,8 @@ public sealed class TaxPaymentMappingProfile : Profile
         var stored = json is null ? null : JsonSerializer.Deserialize<Dictionary<string, TaxSectionSubtotal>>(json);
         return stored ?? (IReadOnlyDictionary<string, TaxSectionSubtotal>)new Dictionary<string, TaxSectionSubtotal>(StringComparer.Ordinal);
     }
+
+    private static JsonElement? ReadJson(string? json) => json is null ? null : JsonSerializer.Deserialize<JsonElement>(json);
 
     private static IReadOnlyList<TaxInterestYearDto> ReadBreakdown(string? json) =>
         json is null ? [] : JsonSerializer.Deserialize<List<TaxInterestYearDto>>(json) ?? [];
