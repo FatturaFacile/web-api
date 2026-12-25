@@ -3810,3 +3810,12 @@ Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34)
 - `PortalServiceReport` and `PortalTicket` are portal-scoped tables (`portal_service_reports`, `portal_tickets`) rather than the not-yet-migrated `field-service` / `service-management` (`esm_tickets`) modules; service report PDFs are rendered with `PortalServiceReportPdfRenderer` (`SimplePdfWriter`).
 - `POST /api/v1/portal/quotes/{token}/approve` and `/reject` return JSON `PortalQuoteDto` (Blade HTML view fallback is omitted), and staff notification jobs/events are not wired yet.
 - Unit (`PortalMagicLinkQuotesTests`, `PortalServiceReportsAndTicketsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only).
+
+### Executive decision support system (T1-268, `analytics-dss`)
+
+The 9 routes under `/api/v1/analytics/dss` (overview, profitability-matrix, variance-bridge, drill-down, legal-entities, simulate, export-board-pack, admin/reconciliation, admin/consolidate). Known gaps:
+
+- Nothing is materialized: there are no data mart tables, snapshots or caches, so every request computes from the operational tables and reads the ledger history into memory. `admin/consolidate` writes nothing (it counts the source documents and reconciles) and `snapshot_variance` is always 0.
+- Stock movements have no company, so goods issued belong to the tenant itself; `on_time_delivery_pct` and the scorecard targets are not available; free cash flow deducts no capital expenditure.
+- The budget baseline uses the approved (else latest) ledger budget; budget lines are converted at the month-end rate of the tenant currency.
+- Unit (`Dss*Tests`) and HTTP integration tests (`AnalyticsDssTests`) are written but have not been run (CI only).

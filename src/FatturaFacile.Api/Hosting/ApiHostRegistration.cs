@@ -264,6 +264,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.SensitiveSystemPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("sensitive-system:" + PartitionKey(context), _ => Window(settings.SensitiveSystemPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.DssExportPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("dss-export:" + PartitionKey(context), _ => Window(settings.DssExportPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.SupportBootstrapPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("support-bootstrap:" + ClientAddress(context), _ => Window(settings.SupportBootstrapPermitsPerMinute)));
 
