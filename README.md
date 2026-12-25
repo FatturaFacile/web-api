@@ -234,11 +234,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - Intercompany mirror postings (T1-250, `intercompany 1/4`, 15 routes under `/api/v1/intercompany`):
-  - Documents are mirrored only on request (`transactions/scan` and `transactions/{id}/mirror`): the `auto_mirror`, `sync_payments` and `netting_enabled` settings are stored but drive nothing yet, and posting an invoice creates no mirror.
+  - Automatic mirroring and payment synchronisation were added by T1-251 (next entry).
   - A mirror is a supplier document without lines, so its cost goes to the default cost account. Split payment and withholding are not carried over.
   - The fixed period rates are stored but not yet used by the consolidation translation.
   - Differences from Laravel: a party link contact must belong to the books of its entity; links whose entities left the group are not scanned or changed (`entity_not_in_group`); a removed party link is not restored, a new one is made.
   - The unit and HTTP tests are written but have not been run (CI only).
+- Intercompany settlement (T1-251, `intercompany 2/4`, 15 routes: `transactions/{id}/sync-payment`, netting and reciprocal reconciliation):
+  - The automatic hook runs after a command handled by the application pipeline: an invoice posted or paid by any other path (a job or a direct database write) is picked up only by `transactions/scan` and `sync-payment`. A failure is logged and never undoes the posting. Payments are carried only when the issued invoice becomes `paid`, as in Laravel; partial payments need `sync-payment`.
+  - Payment synchronisation and netting update the paid amount of the mirror supplier document but post no payment in the ledger of the mirror entity. Netting does not mark the issued invoice as paid (as in Laravel).
+  - Netting converts with the published exchange rates of the group owner, not with the fixed period rates.
+  - Differences from Laravel: a payment sync counts the amounts already netted, so it does not undo a netting; confirming a netting whose documents changed since the proposal answers 409 `stale_version`; matching an item with no issued document answers 422 `item_without_source`; netting and batch lists are not paged.
 - Multi-country tax engine (T1-240, `multi-country-tax-engine`, 9 routes under `/api/v1/tax-engine`: `jurisdictions`, `rate-versions`, `rules-matrix` (list and create), `resolve`, `validate-vat`, `peppol-xml`, `periodic-summary`, `vida-drr`):
   - `validate-vat` checks the format only; VIES and the UID register are not called, and no trader name or consultation number is returned (Laravel invented placeholders).
   - `peppol-xml` builds the header, tax and totals only (no parties, no lines), so it is not a sendable Peppol invoice although `en16931_compliant` stays `true` for contract parity.
