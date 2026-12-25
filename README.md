@@ -262,11 +262,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Withholding recipients (T1-244, `withholding-recipients 1/2`, 15 routes under `/api/v1/withholding-recipients`: lookups, recipients, thresholds, certificates, simulator, settlements and batch):
-  - INL notifications cannot be created or sent through the API until T1-245, so occasional workers cannot be paid yet; the dashboard, annual returns and F24/UniEmens flows are also T1-245.
   - The Laravel `settle` permission (owner, admin, accountant; no HR) is not ported: posting needs write access on module `withholding_recipients`.
   - No EF migration, as for the previous slices. Deleting a compiled F24 draft frees its settlements for a new compilation.
   - The rates, thresholds, brackets and Swiss source-tax figures are ported from Laravel and must be reviewed by a tax advisor. Nothing is transmitted to INPS, INL or a bank.
   - Document numbers are a per-year count; two concurrent postings for different recipients can get the same number.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
+- Withholding recipients (T1-245, `withholding-recipients 2/2`, 12 routes: dashboard, annual returns, F24 and UniEmens flows, INL communications):
+  - The INL communication is only prepared and recorded: nothing is sent to the labour inspectorate, and `mark-sent` trusts the given `sent_at` (as in Laravel), which decides the payment gate.
+  - The CU records are totals and a CSV, not the telematic CU or 770 files; the UniEmens XML is the simplified Laravel layout, not validated against the INPS schema.
+  - The INL PDF is plain text in Helvetica: characters outside Latin-1 are written as question marks.
+  - The Laravel `settle` permission is not ported: the flows, generation and exports need write access on module `withholding_recipients`, so HR write access includes them.
+  - The dashboard is not paged (at most 1000 recipients) and reads the certificates and communications of the whole company.
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.

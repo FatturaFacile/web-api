@@ -21,6 +21,9 @@ public static class WithholdingRecipientRegistration
         _ = services.AddScoped<CompensationEngine>();
         _ = services.AddScoped<InlCoverage>();
         _ = services.AddScoped<RecipientPaymentPoster>();
+        _ = services.AddScoped<CuRecordViews>();
+        _ = services.AddScoped<RecipientMonthFlow>();
+        _ = services.AddScoped<InlPdfRenderer>();
         return services;
     }
 }

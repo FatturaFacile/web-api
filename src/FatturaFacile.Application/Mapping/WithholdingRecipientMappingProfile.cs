@@ -28,6 +28,10 @@ public sealed class WithholdingRecipientMappingProfile : Profile
         _ = CreateMap<OccasionalInlNotification, RecipientInlNotificationDto>()
             .ForMember(d => d.SentBeforeStart, o => o.MapFrom((s, _) => s.SentAt is { } at && DateOnly.FromDateTime(at) <= s.WorkStartDate))
             .ForMember(d => d.Payload, o => o.MapFrom((s, _) => ReadPayload(s.Payload)));
+        _ = CreateMap<CuAutonomousRecord, CuRecordDto>()
+            .ForMember(d => d.RecipientName, o => o.Ignore())
+            .ForMember(d => d.TaxCode, o => o.Ignore())
+            .ForMember(d => d.Payload, o => o.MapFrom((s, _) => ReadPayload(s.Payload)));
         _ = CreateMap<RecipientSettlement, RecipientSettlementDto>()
             .ForMember(d => d.RecipientName, o => o.Ignore())
             .ForMember(d => d.F24Lines, o => o.MapFrom((s, _) => ReadList<RecipientF24LineDto>(s.F24Lines)))
