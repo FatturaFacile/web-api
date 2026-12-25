@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.TransferPricing;
 
@@ -26,7 +27,7 @@ public sealed class DossierStore(
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The dossier.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">No such dossier.</exception>
+    /// <exception cref="EntityNotFoundException">No such dossier.</exception>
     public async Task<TransferPricingDossier> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await dossiers.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw TransferPricingErrors.DossierNotFound();
 
@@ -55,7 +56,7 @@ public sealed class DossierStore(
     /// <param name="persist">Whether to replace the stored one.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The dossier; not stored when <paramref name="persist"/> is false.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">No invoiced run, or the dossier is locked.</exception>
+    /// <exception cref="BusinessRuleViolationException">No invoiced run, or the dossier is locked.</exception>
     public async Task<TransferPricingDossier> ForFiscalYearAsync(int fiscalYear, bool persist, CancellationToken cancellationToken)
     {
         var invoiced = (await runs.ListAsync(r => r.FiscalYear == fiscalYear && r.Status == TransferPricingRunVocabulary.Invoiced, cancellationToken).ConfigureAwait(false))

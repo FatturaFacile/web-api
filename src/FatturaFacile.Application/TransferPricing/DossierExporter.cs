@@ -10,6 +10,7 @@ using FatturaFacile.Application.AgentCommissions.Exports;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Ledger.Export;
 using FatturaFacile.Application.VatCompliance;
+using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.TransferPricing;
 
@@ -34,7 +35,7 @@ public sealed class DossierExporter(ITranslator translator, ITabularPdfRenderer 
     /// <param name="section">The section.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The file.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The format or the section is unknown.</exception>
+    /// <exception cref="BusinessRuleViolationException">The format or the section is unknown.</exception>
     public Task<LedgerExportFile> ExportAsync(DossierDto dossier, string format, string section, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(dossier);
