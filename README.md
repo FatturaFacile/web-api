@@ -3834,7 +3834,7 @@ The 9 routes under `/api/v1/analytics/dss` (overview, profitability-matrix, vari
 - Not served yet: datasets, calculated measures, saved queries and the explorer (T1-270, on the analytics semantic layer of T1-266), adding and changing widgets, widget and dashboard data and snapshots (T1-271). Until then the Angular dashboard page shows its widgets without figures and no dashboard can get a widget through the API.
 - The six tables of the module are created now; nothing writes saved queries, calculated measures or snapshots yet, so their overview figures are zero.
 - `GET dashboards` also returns the widgets (the original only loaded the owner), because the Angular list counts them.
-- Removing a share answers `bi_share_not_found` for a second request; refusals are 403 `bi_access_denied`; the problem detail is translated by code, the per-field messages are in English.
+- Removing a share answers `bi_share_not_found` for a second request; refusals are 403 `bi_access_denied`; the problem detail is translated by code, while the per-field messages of the business rules are in English.
 - Member and owner names are read one account at a time (`IUserDirectory`).
 - Concurrent layout saves of one dashboard are not serialised (the original took an advisory lock).
 - Unit (`tests/FatturaFacile.UnitTests/BusinessIntelligence`) and HTTP integration tests (`BusinessIntelligenceTests`) are written but have not been run locally (CI only).
