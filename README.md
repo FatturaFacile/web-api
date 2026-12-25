@@ -245,6 +245,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - A write-down is limited by the next run to what is left of the goodwill in that year; one recorded for an entity without goodwill is dropped by the run.
   - Runs stored before this change hold no group account per row: the worksheet shows their source accounts until the consolidation is executed again.
   - `POST goodwill/{nodeId}/impairments` answers the recorded row, while the frontend types it as the whole goodwill (it reloads it anyway). The frontend orders the matrix by account class (`assets`, `liabilities`, ...), while the API (as Laravel) answers statement sections (`cash`, `receivables`, ...).
+- Corporate group 1/2 (T1-257, 13 routes under `/api/v1/corporate-group/companies`: companies, accounting settings, members, sites; module `platform_scale`, narrowed by the company permissions):
+  - The older `POST /api/v1/companies` still lets every member with `platform_scale` write access create a company, so the administrator rule of the corporate group route does not cover it.
+  - Creating and deleting companies and reading, adding and removing members are reserved to the tenant owner and admins; Laravel also lets a `company_admin` member delete the company and manage its members.
+  - A company membership (`company_user`) gates the corporate group routes only: it does not narrow the data of other modules (the role assignments still do). Access delegations are not considered by the company permissions.
+  - Deleting a company keeps its sites, members, settings and the parent links of its subsidiaries, as in Laravel. Sites do not check their cost and profit center identifiers.
+  - The screens send `name` (read as `legal_name`, and answered next to it); their edit form also sends `country` and `currency`, which an update ignores. Lists are paged by 25 while the screens do not page.
+  - New tables `company_user`, `company_sites`, `company_accounting_settings` and new `companies` columns (`consolidation_method`, `ownership_percentage`, `shares_master_data`) without an EF migration; the new tests are compiled but not run locally.
 - Group consolidation 2/3 (T1-255, 15 routes: reporting packages, account mappings, pre-run checks, translation, execute/finalize/reopen, journals):
   - The frontend translates `CONS.ERR.*` without parameters, so the texts of codes with `{row}`, `{value}`, `{line}`, `{variances}` and the like show their braces; the `problem` detail of the API is filled.
   - Spreadsheets are read from the first sheet as XLSX only (no XLS); extraction needs ledger read access in the company of the entity.

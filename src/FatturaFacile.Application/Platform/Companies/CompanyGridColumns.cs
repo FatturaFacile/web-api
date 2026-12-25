@@ -26,5 +26,7 @@ public static class CompanyGridColumns
         .Add("country", c => c.Country)
         .Add("currency", c => c.Currency)
         .Add("is_active", c => c.IsActive)
+        .Add("name", c => c.LegalName)
+        .Add("consolidation_method", c => c.ConsolidationMethod)
         .Add("created_at", c => c.CreatedAt);
 }

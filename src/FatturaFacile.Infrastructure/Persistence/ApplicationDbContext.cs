@@ -63,6 +63,15 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Company> Companies => Set<Company>();
 
+    /// <summary>Gets the sites of the companies.</summary>
+    public DbSet<CompanySite> CompanySites => Set<CompanySite>();
+
+    /// <summary>Gets the accesses of users to companies.</summary>
+    public DbSet<CompanyMember> CompanyMembers => Set<CompanyMember>();
+
+    /// <summary>Gets the intercompany accounts of the companies.</summary>
+    public DbSet<CompanyAccountingSetting> CompanyAccountingSettings => Set<CompanyAccountingSetting>();
+
     /// <summary>
     /// Gets the branches.
     /// </summary>
