@@ -2,12 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.Json;
 using FatturaFacile.Application.Taxation;
+using FatturaFacile.Application.WithholdingRecipients;
 using FatturaFacile.Domain.ItalianPayroll;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.TaxPayments;
+using FatturaFacile.Domain.WithholdingRecipients;
 
 namespace FatturaFacile.Application.TaxPayments;
 
@@ -19,6 +23,8 @@ namespace FatturaFacile.Application.TaxPayments;
 /// <param name="imports">The payroll accounting imports.</param>
 /// <param name="f24Lines">The F24 lines.</param>
 /// <param name="credits">The credits.</param>
+/// <param name="recipientSettlements">The settlements of the withholding recipients.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One repository per ERP source of the F24 lines.")]
 public sealed class TaxF24SourceReader(
     IRepository<VatSettlement> vatSettlements,
     IRepository<WithholdingSettlement> withholdingSettlements,
@@ -26,11 +32,13 @@ public sealed class TaxF24SourceReader(
     IRepository<ItalianPayrollPeriod> periods,
     IRepository<ItalianPayrollAccountingImport> imports,
     IRepository<TaxF24Line> f24Lines,
-    IRepository<TaxCredit> credits)
+    IRepository<TaxCredit> credits,
+    IRepository<RecipientSettlement> recipientSettlements)
 {
     private const string Vat = "vat";
     private const string Withholding = "withholding";
     private const string Payroll = "payroll";
+    private const string Recipients = "recipients";
     private const string VatCreditCode = "6099";
 
     /// <summary>Lines of the posted VAT settlements; registers the annual VAT credit.</summary>
@@ -101,6 +109,34 @@ public sealed class TaxF24SourceReader(
         }
 
         return lines;
+    }
+
+    /// <summary>Lines of the posted compensations of the withholding recipients, by payment month.</summary>
+    /// <param name="year">The tax year.</param>
+    /// <param name="months">The months of the period.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The lines.</returns>
+    internal async Task<List<TaxF24LineInput>> RecipientLinesAsync(int year, int[] months, CancellationToken cancellationToken)
+    {
+        var used = await UsedSourcesAsync(Recipients, cancellationToken).ConfigureAwait(false);
+        var found = await recipientSettlements.ListAsync(
+            s => s.TaxYear == year && s.Status == RecipientSettlementStatuses.Posted && s.F24DueDate != null,
+            cancellationToken).ConfigureAwait(false);
+        return
+        [
+            .. found.Where(s => months.Contains(s.PaymentDate.Month) && !used.Contains(s.Id))
+                .OrderBy(s => s.PaymentDate).ThenBy(s => s.Id)
+                .SelectMany(s => (JsonSerializer.Deserialize<List<RecipientF24LineDto>>(s.F24Lines ?? "[]") ?? []).Select(line => new TaxF24LineInput
+                {
+                    Section = line.Section,
+                    TaxCode = line.TaxCode,
+                    Installment = line.ReferenceMonth,
+                    ReferenceYear = Text(line.ReferenceYear),
+                    DebitAmount = line.Amount,
+                    Source = Recipients,
+                    SourceId = s.Id,
+                })),
+        ];
     }
 
     /// <summary>Lines of the payroll accounting imports.</summary>

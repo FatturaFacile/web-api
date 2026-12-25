@@ -112,6 +112,7 @@ using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
+using FatturaFacile.Application.WithholdingRecipients;
 using FatturaFacile.Application.Wms;
 using FluentValidation;
 using MediatR;
@@ -261,6 +262,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
         "FatturaFacile.Application.TaxPayments",
+        "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
@@ -294,6 +296,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<SettingsMappingProfile>();
             cfg.AddProfile<CatalogMappingProfile>();
             cfg.AddProfile<TaxPaymentMappingProfile>();
+            cfg.AddProfile<WithholdingRecipientMappingProfile>();
             cfg.AddProfile<CrmMappingProfile>();
             cfg.AddProfile<SalesMappingProfile>();
             cfg.AddProfile<InvoicingMappingProfile>();
@@ -479,6 +482,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCustoms();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
+        _ = services.AddWithholdingRecipients();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
