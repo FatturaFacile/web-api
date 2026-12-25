@@ -16,11 +16,13 @@ namespace FatturaFacile.Application.MultiBranch;
 /// <param name="activities">The separate activities.</param>
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="bankAccounts">The bank accounts.</param>
+/// <param name="priceLists">The geographic price lists.</param>
 public sealed class BranchReferences(
     IRepository<Branch> branches,
     IRepository<SeparateVatActivityArt36> activities,
     IRepository<Warehouse> warehouses,
-    IRepository<BankAccount> bankAccounts)
+    IRepository<BankAccount> bankAccounts,
+    IRepository<GeographicRegionalPriceList> priceLists)
 {
     /// <summary>Refuses a taken code and unknown references.</summary>
     /// <param name="command">The command.</param>
@@ -62,12 +64,7 @@ public sealed class BranchReferences(
         await ExistsAsync(warehouses, command.DefaultWarehouseId.Value, "default_warehouse_id", errors, cancellationToken).ConfigureAwait(false);
         await ExistsAsync(bankAccounts, command.BankAccountId.Value, "bank_account_id", errors, cancellationToken).ConfigureAwait(false);
         await ExistsAsync(bankAccounts, command.DefaultBankAccountId.Value, "default_bank_account_id", errors, cancellationToken).ConfigureAwait(false);
-
-        // Geographic price lists arrive with part 3 of the module: until then no identifier can name one.
-        if (command.DefaultGeoPriceListId.Value is not null)
-        {
-            Invalid(errors, "default_geo_price_list_id");
-        }
+        await ExistsAsync(priceLists, command.DefaultGeoPriceListId.Value, "default_geo_price_list_id", errors, cancellationToken).ConfigureAwait(false);
 
         if (errors.Count > 0)
         {

@@ -3,10 +3,12 @@
 // </copyright>
 
 using FatturaFacile.Domain.ItalianVat;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 using MediatR;
 
 namespace FatturaFacile.Application.MultiBranch;
@@ -18,6 +20,8 @@ namespace FatturaFacile.Application.MultiBranch;
 /// <param name="vatEntries">The VAT register entries.</param>
 /// <param name="sequences">The sectional sequences.</param>
 /// <param name="transfers">The internal transfers.</param>
+/// <param name="invoices">The invoices.</param>
+/// <param name="journalEntries">The journal entries.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteBranchCommandHandler(
     BranchRecords records,
@@ -26,6 +30,8 @@ public sealed class DeleteBranchCommandHandler(
     IRepository<ItalianVatRegisterEntry> vatEntries,
     IRepository<SectionalDocumentSequence> sequences,
     IRepository<Art36InternalTransfer> transfers,
+    IRepository<Invoice> invoices,
+    IRepository<JournalEntry> journalEntries,
     IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteBranchCommand, bool>
 {
@@ -40,10 +46,7 @@ public sealed class DeleteBranchCommandHandler(
     {
         var branch = await records.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var id = branch.Id;
-        if (await purchaseOrders.AnyAsync(o => o.BranchId == id, cancellationToken).ConfigureAwait(false)
-            || await vatEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false)
-            || await sequences.AnyAsync(s => s.BranchId == id && s.CurrentLastNumber > 0, cancellationToken).ConfigureAwait(false)
-            || await transfers.AnyAsync(t => t.BranchId == id, cancellationToken).ConfigureAwait(false))
+        if (await HasDocumentsAsync(id, cancellationToken).ConfigureAwait(false))
         {
             throw MultiBranchErrors.BranchHasDocuments();
         }
@@ -58,4 +61,18 @@ public sealed class DeleteBranchCommandHandler(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
+
+    private async Task<bool> HasDocumentsAsync(Guid id, CancellationToken cancellationToken) =>
+        await HasTradeDocumentsAsync(id, cancellationToken).ConfigureAwait(false)
+        || await HasNumberedDocumentsAsync(id, cancellationToken).ConfigureAwait(false);
+
+    private async Task<bool> HasTradeDocumentsAsync(Guid id, CancellationToken cancellationToken) =>
+        await purchaseOrders.AnyAsync(o => o.BranchId == id, cancellationToken).ConfigureAwait(false)
+        || await invoices.AnyAsync(i => i.BranchId == id, cancellationToken).ConfigureAwait(false)
+        || await journalEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false);
+
+    private async Task<bool> HasNumberedDocumentsAsync(Guid id, CancellationToken cancellationToken) =>
+        await vatEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false)
+        || await sequences.AnyAsync(s => s.BranchId == id && s.CurrentLastNumber > 0, cancellationToken).ConfigureAwait(false)
+        || await transfers.AnyAsync(t => t.BranchId == id, cancellationToken).ConfigureAwait(false);
 }

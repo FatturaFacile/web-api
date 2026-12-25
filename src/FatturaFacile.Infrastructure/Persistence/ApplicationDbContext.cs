@@ -80,6 +80,16 @@ public sealed class ApplicationDbContext(
     public DbSet<SectionalDocumentSequence> SectionalDocumentSequences => Set<SectionalDocumentSequence>();
 
     /// <summary>
+    /// Gets the geographic and regional price lists.
+    /// </summary>
+    public DbSet<GeographicRegionalPriceList> GeographicRegionalPriceLists => Set<GeographicRegionalPriceList>();
+
+    /// <summary>
+    /// Gets the item prices of the geographic price lists.
+    /// </summary>
+    public DbSet<GeographicPriceListItemOverride> GeographicPriceListItemOverrides => Set<GeographicPriceListItemOverride>();
+
+    /// <summary>
     /// Gets the internal transfer invoices between separate VAT activities.
     /// </summary>
     public DbSet<Art36InternalTransfer> Art36InternalTransfers => Set<Art36InternalTransfer>();

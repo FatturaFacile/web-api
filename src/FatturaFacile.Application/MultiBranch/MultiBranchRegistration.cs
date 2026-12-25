@@ -24,6 +24,9 @@ public static class MultiBranchRegistration
         _ = services.AddScoped<SequenceViews>();
         _ = services.AddScoped<BranchNumberAllocator>();
         _ = services.AddScoped<InternalTransferViews>();
+        _ = services.AddScoped<GeoPriceListViews>();
+        _ = services.AddScoped<GeoPriceOverrideWriter>();
+        _ = services.AddScoped<GeoPriceCurrencyConverter>();
         return services;
     }
 }

@@ -33,5 +33,11 @@ public sealed class MultiBranchMappingProfile : Profile
             .ForMember(d => d.DocumentTypeCode, o => o.MapFrom(_ => "TD27"))
             .ForMember(d => d.FromActivityCode, o => o.Ignore())
             .ForMember(d => d.ToActivityCode, o => o.Ignore());
+        _ = CreateMap<GeographicRegionalPriceList, GeoPriceListDto>()
+            .ForMember(d => d.RegionCantonOrBranchList, o => o.MapFrom(s => s.Zones))
+            .ForMember(d => d.TransportZoneWeightTiers, o => o.MapFrom(s => s.TransportZoneWeightTiers))
+            .ForMember(d => d.OverridesCount, o => o.Ignore())
+            .ForMember(d => d.Overrides, o => o.Ignore());
+        _ = CreateMap<GeographicPriceListItemOverride, GeoPriceOverrideDto>();
     }
 }
