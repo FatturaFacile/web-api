@@ -118,6 +118,30 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the audit trail of the perimeters.</summary>
     public DbSet<PerimeterAuditEvent> PerimeterAuditEvents => Set<PerimeterAuditEvent>();
 
+    /// <summary>Gets the account mappings of the perimeters.</summary>
+    public DbSet<PerimeterAccountMapping> PerimeterAccountMappings => Set<PerimeterAccountMapping>();
+
+    /// <summary>Gets the reporting packages.</summary>
+    public DbSet<ReportingPackage> ReportingPackages => Set<ReportingPackage>();
+
+    /// <summary>Gets the rows of the reporting packages.</summary>
+    public DbSet<ReportingPackageLine> ReportingPackageLines => Set<ReportingPackageLine>();
+
+    /// <summary>Gets the translated balances of the runs.</summary>
+    public DbSet<CurrencyTranslationRun> CurrencyTranslationRuns => Set<CurrencyTranslationRun>();
+
+    /// <summary>Gets the consolidation journals.</summary>
+    public DbSet<EliminationJournal> EliminationJournals => Set<EliminationJournal>();
+
+    /// <summary>Gets the lines of the consolidation journals.</summary>
+    public DbSet<EliminationJournalLine> EliminationJournalLines => Set<EliminationJournalLine>();
+
+    /// <summary>Gets the goodwill schedules.</summary>
+    public DbSet<GoodwillSchedule> GoodwillSchedules => Set<GoodwillSchedule>();
+
+    /// <summary>Gets the lots with unrealized profit.</summary>
+    public DbSet<InventoryProfitLot> InventoryProfitLots => Set<InventoryProfitLot>();
+
     /// <summary>
     /// Gets the internal transfer invoices between separate VAT activities.
     /// </summary>

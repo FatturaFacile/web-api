@@ -11,8 +11,9 @@ namespace FatturaFacile.Application.GroupConsolidation;
 
 /// <summary>Loads and presents the entities of the ownership trees.</summary>
 /// <param name="nodes">The nodes.</param>
+/// <param name="packages">The reporting packages.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class OwnershipNodeViews(IRepository<OwnershipNode> nodes, IMapper mapper)
+public sealed class OwnershipNodeViews(IRepository<OwnershipNode> nodes, IRepository<ReportingPackage> packages, IMapper mapper)
 {
     /// <summary>Loads a node.</summary>
     /// <param name="id">The node.</param>
@@ -34,24 +35,38 @@ public sealed class OwnershipNodeViews(IRepository<OwnershipNode> nodes, IMapper
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The views.</returns>
     public async Task<IReadOnlyList<NodeDto>> ListAsync(Guid perimeterId, CancellationToken cancellationToken) =>
-        Present(await RowsAsync(perimeterId, cancellationToken).ConfigureAwait(false));
+        await PresentAsync(await RowsAsync(perimeterId, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
-    /// <summary>Presents nodes; they must be all the nodes of their perimeter.</summary>
-    /// <param name="rows">The nodes.</param>
+    /// <summary>Presents the nodes with their effective shares and packages.</summary>
+    /// <param name="rows">The nodes of one perimeter.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The views.</returns>
-    public IReadOnlyList<NodeDto> Present(IReadOnlyList<OwnershipNode> rows)
+    public Task<IReadOnlyList<NodeDto>> PresentAsync(IReadOnlyList<OwnershipNode> rows, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rows);
+        return PresentCoreAsync(rows, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<NodeDto>> PresentCoreAsync(IReadOnlyList<OwnershipNode> rows, CancellationToken cancellationToken)
+    {
+        Guid[] ids = [.. rows.Select(n => n.Id)];
+        var present = (await packages.ListAsync(p => ids.Contains(p.NodeId), cancellationToken).ConfigureAwait(false))
+            .GroupBy(p => p.NodeId)
+            .ToDictionary(g => g.Key, g => g.MaxBy(p => p.ImportedAt));
         var tree = new OwnershipTree(rows);
         return
         [
             .. rows.Select(n =>
             {
                 var effective = tree.Effective(n.Id);
+                var package = present.GetValueOrDefault(n.Id);
                 return mapper.Map<NodeDto>(n) with
                 {
                     EffectiveOwnershipPct = AccrualAmounts.Text4(effective),
                     NciPct = AccrualAmounts.Text4(Math.Max(0m, 100m - effective)),
+                    HasPackage = package is not null,
+                    PackageSource = package?.Source,
+                    PackageBalanced = package?.IsBalanced,
                 };
             }),
         ];

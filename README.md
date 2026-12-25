@@ -233,12 +233,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Group consolidation 2/3 (T1-255, 15 routes: reporting packages, account mappings, pre-run checks, translation, execute/finalize/reopen, journals):
+  - The inventory lots and goodwill write-downs that a run reads have their tables but no routes until T1-256.
+  - Finalizing needs write access to `group_consolidation`; the Laravel role restriction (owner, admin, accountant or a `finalize` permission) is not enforced.
+  - The frontend translates `CONS.ERR.*` without parameters, so the texts of codes with `{row}`, `{value}`, `{line}`, `{variances}` and the like show their braces; the `problem` detail of the API is filled.
+  - Spreadsheets are read from the first sheet as XLSX only (no XLS); extraction needs ledger read access in the company of the entity.
 - Group consolidation 1/3 (T1-254, 15 routes under `/api/v1/group-consolidation`: lookups, perimeters and audit trail, ownership tree, exchange rates; module `group_consolidation`):
   - Separate from the general ledger consolidation groups and from intercompany: a perimeter has its own tree (which may hold external entities) and its own rates; the intercompany period rates are not copied into it.
   - The defaults the specification does not give are our own: holding = active company, tolerances 1.0000, method `full_100` above 50% direct ownership and `equity_method` otherwise, goodwill `impairment_only` under IFRS 10 and `amortize` over 5 years otherwise. A change of the tree, rates or figures of a perimeter sends it back to `draft`.
   - The group chart of accounts of `coa-presets` is the same for the three standards, built from the `CONS.ACC.*` keys; it was not compared with the Laravel presets.
-  - `has_package`, `package_source` and `package_balanced` stay empty until T1-255.
-  - Field errors answer 422 with code `validation_failed`, which the frontend shows as `CONS.ERR.VALIDATION_FAILED` (a text about the pre-run checks, with unfilled placeholders).
+  - Field errors answer 422 with code `validation_failed`, which the frontend shows as `CONS.ERR.VALIDATION_FAILED` (since T1-255 a text without placeholders that covers both field errors and failed pre-run checks).
   - Rows of the new tables are not created by an EF migration, and the new tests are compiled but not run locally.
 - Guided consolidation (T1-252, `intercompany 3/4`):
   - Manual adjustments appear in the elimination journal and in the intercompany statements (T1-253); the consolidated statements of the general ledger do not include them.

@@ -99,4 +99,110 @@ public static class GroupConsolidationPayload
 
         return reader.EnsureTypesAsync(new ReplaceExchangeRatesCommand(perimeterId, rates), validator, cancellationToken);
     }
+
+    /// <summary>Reads the body of <see cref="SaveAccountMappingsCommand"/>.</summary>
+    /// <param name="perimeterId">The perimeter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveAccountMappingsCommand> MappingsAsync(Guid perimeterId, JsonElement body, IValidator<SaveAccountMappingsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        List<AccountMappingInput>? mappings = null;
+        if (reader.ReadArray(body, "mappings").Value is { } items)
+        {
+            mappings = [];
+            for (var index = 0; index < items.Count; index++)
+            {
+                var prefix = string.Create(CultureInfo.InvariantCulture, $"mappings.{index}.");
+                mappings.Add(new AccountMappingInput(
+                    reader.ReadGuid(items[index], "node_id", prefix + "node_id").Value,
+                    reader.ReadString(items[index], "source_account_code", prefix + "source_account_code").Value,
+                    reader.ReadString(items[index], "group_account_code", prefix + "group_account_code").Value,
+                    reader.ReadString(items[index], "ic_tag", prefix + "ic_tag").Value,
+                    reader.ReadGuid(items[index], "counterparty_node_id", prefix + "counterparty_node_id").Value));
+            }
+        }
+
+        return reader.EnsureTypesAsync(new SaveAccountMappingsCommand(perimeterId, mappings), validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="CreateJournalCommand"/>.</summary>
+    /// <param name="perimeterId">The perimeter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateJournalCommand> JournalAsync(Guid perimeterId, JsonElement body, IValidator<CreateJournalCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        List<JournalLineInput>? lines = null;
+        if (reader.ReadArray(body, "lines").Value is { } items)
+        {
+            lines = [];
+            for (var index = 0; index < items.Count; index++)
+            {
+                var prefix = string.Create(CultureInfo.InvariantCulture, $"lines.{index}.");
+                lines.Add(new JournalLineInput(
+                    reader.ReadString(items[index], "account_code", prefix + "account_code").Value,
+                    reader.ReadGuid(items[index], "node_id", prefix + "node_id").Value,
+                    reader.ReadDecimal(items[index], "debit", prefix + "debit").Value,
+                    reader.ReadDecimal(items[index], "credit", prefix + "credit").Value));
+            }
+        }
+
+        var command = new CreateJournalCommand(perimeterId, reader.ReadString(body, "description").Value, reader.ReadString(body, "rationale").Value, lines);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ExecuteConsolidationCommand"/>.</summary>
+    /// <param name="perimeterId">The perimeter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ExecuteConsolidationCommand> ExecuteAsync(Guid perimeterId, JsonElement body, IValidator<ExecuteConsolidationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExecuteConsolidationCommand(
+            perimeterId,
+            reader.ReadBoolean(body, "finalize").Value ?? false,
+            reader.ReadBoolean(body, "translate_only").Value ?? false);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="FinalizePerimeterCommand"/>.</summary>
+    /// <param name="perimeterId">The perimeter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<FinalizePerimeterCommand> FinalizeAsync(Guid perimeterId, JsonElement body, IValidator<FinalizePerimeterCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new FinalizePerimeterCommand(perimeterId, reader.ReadBoolean(body, "force").Value ?? false);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads an uploaded file, never more than one byte beyond the accepted size.</summary>
+    /// <param name="file">The file, if any.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The content, empty without a file.</returns>
+    public static async Task<ReadOnlyMemory<byte>> FileAsync(IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (file is null)
+        {
+            return ReadOnlyMemory<byte>.Empty;
+        }
+
+        var buffer = new byte[(int)Math.Min(file.Length, ImportPackageCommandValidator.MaxBytes + 1L)];
+        var stream = file.OpenReadStream();
+        await using (stream.ConfigureAwait(false))
+        {
+            await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+        }
+
+        return buffer;
+    }
 }
