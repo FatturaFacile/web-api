@@ -401,9 +401,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-266: `analytics 2/3` (14 routes under `/api/v1/analytics`: `GET semantic/catalog`, `GET semantic/datasets`, `GET semantic/datasets/{dataset}`; `POST designer/run|export|pivot`; `GET|POST designed-reports`, `GET|PUT|DELETE designed-reports/{id}`, `POST designed-reports/{id}/run|pivot|export`. New table `analytics_designed_reports`, no EF migration; run, pivot and export of a saved report answer GET and POST. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-267: `analytics 3/3` (9 routes: `GET|POST export-schedules`, `POST export-schedules/cron-preview`, `GET|PUT|DELETE export-schedules/{id}`, `POST export-schedules/{id}/run`, `GET execution-logs` under `/api/v1/analytics`; `GET /api/v1/report-downloads/analytics/{run}`)
 - [x] T1-268: `analytics-dss`
-- [ ] T1-269: `business-intelligence 1/3`
-- [ ] T1-270: `business-intelligence 2/3`
-- [ ] T1-271: `business-intelligence 3/3`
+- [x] T1-269: `business-intelligence 1/3` (12 routes under `/api/v1/business-intelligence`: `GET overview`; `GET|POST dashboards`, `GET|PUT|DELETE dashboards/{id}`, `PUT dashboards/{id}/layout`; `DELETE widgets/{id}`; `GET members`, `GET|POST shares`, `DELETE shares/{id}`. New tables `bi_dashboards`, `bi_dashboard_widgets`, `bi_saved_queries`, `bi_calculated_measures`, `bi_shares`, `bi_snapshots`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-270: `business-intelligence 2/3` (14 routes, after T1-266 as they run on the analytics semantic layer: `GET datasets`, `GET datasets/{dataset}`; `GET|POST calculated-measures`, `GET|PUT|DELETE calculated-measures/{id}`; `GET|POST saved-queries`, `GET|PUT|DELETE saved-queries/{id}`, `GET saved-queries/{id}/run`; `POST explorer/run`)
+- [ ] T1-271: `business-intelligence 3/3` (9 routes, after T1-270: `POST dashboards/{dashboardId}/widgets`, `PUT widgets/{id}`, `GET widgets/{id}/data`, `GET dashboards/{id}/data`; `GET|POST snapshots`, `GET|DELETE snapshots/{id}`, `GET snapshots/{id}/compare`)
 - [ ] T1-272: `kpi-dashboards`
 - [ ] T1-273: `forecasting`
 - [ ] T1-274: `master-data-management`
