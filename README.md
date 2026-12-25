@@ -249,7 +249,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Deviations: concurrent credit use and F24 numbering are guarded by optimistic concurrency instead of row locks; an F24 credit that does not exist answers 404.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Tax payment compliance (T1-242, `tax-payment-compliance 2/3`, 15 routes: F24 compile, export, download, quietanza and ravvedimento, `ravvedimento`, Swiss late payment cost, schedules, QR-bills, pain.001 and payments):
-  - The `recipients` compile source adds no line (the withholdings of the recipients module are not migrated).
+  - The `recipients` compile source was added by T1-244.
   - Deleting or editing a compiled draft leaves its accrual journal entry, and a reconciled F24 does not mark the VAT or withholding settlements as paid (both as in Laravel), so check them before paying through another route.
   - The F24 PDF is a plain table, not the ministerial layout; a binary PDF receipt is not read, so send `protocol_number` and `paid_on`.
   - The seeded ravvedimento bands, legal interest rates and Swiss rates and due dates are ported from Laravel and must be reviewed by a tax advisor.
@@ -258,6 +258,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Nothing is transmitted to the ESTV: `declare` and `file` only record the state, and no form 102, 103 or 25 document is produced.
   - No ledger entry is written for the tax, its payment or the refund (as in Laravel); the refunded amount is not checked against the claim.
   - The deadlines list is not paged, and no reminder is sent.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
+- Withholding recipients (T1-244, `withholding-recipients 1/2`, 15 routes under `/api/v1/withholding-recipients`: lookups, recipients, thresholds, certificates, simulator, settlements and batch):
+  - INL notifications cannot be created or sent through the API until T1-245, so occasional workers cannot be paid yet; the dashboard, annual returns and F24/UniEmens flows are also T1-245.
+  - The Laravel `settle` permission (owner, admin, accountant; no HR) is not ported: posting needs write access on module `withholding_recipients`.
+  - No EF migration, as for the previous slices. Deleting a compiled F24 draft frees its settlements for a new compilation.
+  - The rates, thresholds, brackets and Swiss source-tax figures are ported from Laravel and must be reviewed by a tax advisor. Nothing is transmitted to INPS, INL or a bank.
+  - Document numbers are a per-year count; two concurrent postings for different recipients can get the same number.
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.
