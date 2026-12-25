@@ -290,6 +290,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Document numbers are a per-year count; two concurrent postings for different recipients can get the same number.
   - The unit and HTTP tests are written but have not been run (CI only).
 
+- Transfer pricing 1/4 (T1-259, 15 routes under `/api/v1/transfer-pricing`: agreements, benchmark studies and lookups; module `transfer_pricing`):
+  - The provider of an agreement is always the active entity. The recipient must be a member of a consolidation group of the tenant or an entity the user can reach (Laravel accepts any tenant).
+  - The recipient company is stored without verification, and the shared cost center ids are not checked against the analytical cost centers.
+  - An agreement can still be deleted when recharge runs will exist: the `agreement_in_use` refusal comes with the runs (T1-260).
+  - The seeded reference corridors (2025 to 2027) are indicative values, not a benchmark study.
+  - Signed contracts are kept on the file system (`TransferPricing:Storage:Directory`, default `App_Data/transfer-pricing`); a replaced or deleted file is not removed.
+  - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
   - `logo_media_id` is stored but not checked against a media.
   - A branch that breaks several registry rules reports only the first one.
