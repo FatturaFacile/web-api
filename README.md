@@ -234,10 +234,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - Statutory financial statements 1/2 (T1-263, 13 routes under `/api/v1/statutory-financials`: lookups, dossiers, status changes, threshold check, balance sheet, income statement, cash flow and notes; module `statutory_financials`):
-  - Preview, ratios and crisis indicators, XBRL, PDF/A and the deposit package are T1-264. Until then nothing sets the status `validated`, so a dossier cannot be locked or filed; `package` is null and `artifacts` is empty in the detail.
+  - Preview, ratios, XBRL and the deposit documents are described under 2/2 below.
   - The line catalogue, the account rules, the dimensional thresholds and the texts are statutory data ported from Laravel: check them against the law in force before a deposit. They are shipped with the build, not editable per tenant.
   - The amounts come from the statutory book of the company of the fiscal year. The registers behind the notes (assets, leases, employees, open items) follow the company of the request, and the open items are the ones open now, not at the balance sheet date.
   - The statements are stored as snapshots: later postings show only after `generate`. Off-balance commitments and related parties are entered by hand; deferred taxes are reported as zero.
+
+- Statutory financial statements 2/2 (T1-264, 9 routes under `/api/v1/statutory-financials/dossiers/{id}`: preview, indicators and simulation, package, XBRL export, documents, verification and download):
+  - **No PDF/A is produced.** `POST pdfa` (the name of the frontend contract, as are the `pdfa_*` kinds) writes ordinary PDF 1.4 files that say so on their first page: `pdfa_conformance` is always null. Real PDF/A needs a licensed embeddable font, an ICC output profile, XMP metadata and validation with a tool such as veraPDF. The documents use the standard Helvetica font, so characters outside Latin-1 are written as `?`, and they are not signed.
+  - `POST artifacts/{artifactId}/verify` checks integrity only (SHA-256, size, PDF framing or XML well-formedness), not a conformance profile.
+  - The XBRL instance is checked for structure and reconciliation only, not against the official taxonomy: element names come from the ported line catalogue and the Swiss namespace (`urn:fatturafacile:xbrl:ch-co:2024`) is our own. Check it with the filing tool (TEBENI) before a deposit; a valid report sets the dossier `validated`.
+  - Files are kept on the local disk (`StatutoryFinancials:Storage:Directory`, default `App_Data/statutory-financials`); a multi-node or container deployment needs a shared, persistent volume, and backups must include it. Deleting a dossier leaves its files.
 
 - Group consolidation 3/3 (T1-256, 14 routes: inventory eliminations, goodwill and write-downs, matrix and cell, reconciliation, statements, XLSX and XBRL exports; finalize and reopen also need module `group_consolidation_approval`: owner, admin, accountant or grant `group_consolidation.finalize`):
   - The XBRL instance uses an extension namespace (`urn:fatturafacile:consolidation:1`) and references no filing taxonomy.

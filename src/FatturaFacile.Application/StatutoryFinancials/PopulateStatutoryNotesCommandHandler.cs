@@ -97,12 +97,12 @@ public sealed class PopulateStatutoryNotesCommandHandler(
             notes.Update(workspace);
         }
 
+        DossierValidation.Invalidate(dossier);
         if (string.Equals(dossier.Status, StatutoryVocabulary.Reclassified, StringComparison.Ordinal))
         {
             dossier.Status = StatutoryVocabulary.NotesPopulated;
         }
 
-        dossier.ValidatedAt = null;
         dossiers.Update(dossier);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return NotesViews.ToDto(workspace);

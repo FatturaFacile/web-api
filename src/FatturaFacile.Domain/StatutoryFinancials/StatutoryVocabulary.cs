@@ -64,6 +64,12 @@ public static class StatutoryVocabulary
     /// <summary>The last validation found errors.</summary>
     public const string ValidationInvalid = "invalid";
 
+    /// <summary>The last validation passed.</summary>
+    public const string ValidationValid = "valid";
+
+    /// <summary>The last validation passed with warnings.</summary>
+    public const string ValidationWarnings = "warnings";
+
     /// <summary>Gets the accounting standards.</summary>
     public static IReadOnlyList<string> Standards { get; } = [ItOrdinary, ItAbbreviated, ItMicro, ChCo, ChFer];
 

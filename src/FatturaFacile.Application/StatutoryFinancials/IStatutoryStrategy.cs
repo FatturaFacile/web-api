@@ -22,6 +22,9 @@ public interface IStatutoryStrategy
     /// <summary>Gets the version of the taxonomy.</summary>
     public string TaxonomyVersion { get; }
 
+    /// <summary>Gets the taxonomy of the XBRL instance.</summary>
+    public XbrlTaxonomy Taxonomy { get; }
+
     /// <summary>Gets the income statement methods of a standard.</summary>
     /// <param name="standard">The standard.</param>
     /// <returns>The methods.</returns>

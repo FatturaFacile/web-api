@@ -129,6 +129,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the notes of the statutory dossiers.</summary>
     public DbSet<StatutoryNotes> StatutoryNotes => Set<StatutoryNotes>();
 
+    /// <summary>Gets the documents of the statutory dossiers.</summary>
+    public DbSet<StatutoryArtifact> StatutoryArtifacts => Set<StatutoryArtifact>();
+
+    /// <summary>Gets the deposit packages of the statutory dossiers.</summary>
+    public DbSet<StatutoryPackage> StatutoryPackages => Set<StatutoryPackage>();
+
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
 

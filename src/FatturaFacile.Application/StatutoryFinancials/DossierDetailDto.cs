@@ -47,10 +47,10 @@ public sealed record DossierDetailDto : DossierSummaryDto
     public NotesDto? Notes { get; init; }
 
     /// <summary>Gets the deposit package.</summary>
-    public JsonNode? Package { get; init; }
+    public StatutoryPackageDto? Package { get; init; }
 
     /// <summary>Gets the generated documents.</summary>
-    public IReadOnlyList<JsonNode> Artifacts { get; init; } = [];
+    public IReadOnlyList<StatutoryArtifactDto> Artifacts { get; init; } = [];
 
     /// <summary>Gets the reference of the filing.</summary>
     public string? FilingReference { get; init; }

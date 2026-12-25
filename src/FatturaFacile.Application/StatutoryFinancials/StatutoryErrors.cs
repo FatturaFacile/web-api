@@ -61,6 +61,15 @@ public static class StatutoryErrors
     /// <returns>The exception (422).</returns>
     public static BusinessRuleViolationException NotesNotPopulated() => new("notes_not_populated", "Populate the notes first.");
 
+    /// <summary>The document does not exist or its file is gone.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ArtifactMissing() => new("artifact_missing", "The file of the document is no longer available.", parameters: null);
+
+    /// <summary>The stored file no longer matches the recorded hash.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException ArtifactAltered() =>
+        new("artifact_integrity_failed", "The stored file no longer matches its recorded hash.", new Dictionary<string, object?>(StringComparer.Ordinal));
+
     private static Dictionary<string, object?> Parameters(params (string Name, string Value)[] values) =>
         values.ToDictionary(v => v.Name, v => (object?)v.Value, StringComparer.Ordinal);
 }
