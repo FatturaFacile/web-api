@@ -60985,6 +60985,7 @@
   "intercompany.message.nettingCancelled": "Compensation annulée.",
   "intercompany.message.nettingConfirmed": "Compensation appliquée.",
   "intercompany.message.nettingProposed": "Compensation proposée.",
+  "intercompany.message.packageGenerated": "Dossier généré.",
   "intercompany.message.partyLinkCreated": "Lien créé.",
   "intercompany.message.partyLinkDeleted": "Lien supprimé.",
   "intercompany.message.paymentSynced": "Paiement synchronisé.",

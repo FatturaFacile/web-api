@@ -60985,6 +60985,7 @@
   "intercompany.message.nettingCancelled": "Verrechnung storniert.",
   "intercompany.message.nettingConfirmed": "Verrechnung angewendet.",
   "intercompany.message.nettingProposed": "Verrechnung vorgeschlagen.",
+  "intercompany.message.packageGenerated": "Berichtspaket erstellt.",
   "intercompany.message.partyLinkCreated": "Verknüpfung erstellt.",
   "intercompany.message.partyLinkDeleted": "Verknüpfung entfernt.",
   "intercompany.message.paymentSynced": "Zahlung synchronisiert.",
