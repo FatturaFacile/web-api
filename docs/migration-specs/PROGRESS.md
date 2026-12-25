@@ -400,7 +400,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-265: `analytics 1/3` (15 routes under `/api/v1/analytics`: `GET due-calendar|revenue-comparison|breakdown/{dimension}`; `GET kpis|kpis-export|kpis/{kpi}|kpis/{kpi}/export|kpi-snapshots`; `GET|POST report-definitions`, `GET|PUT|DELETE report-definitions/{id}`, `GET report-definitions/{id}/run|export`. New tables `analytics_report_definitions`, `analytics_kpi_snapshots`, no EF migration; nightly snapshot refresh as a hosted service. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-266: `analytics 2/3` (14 routes under `/api/v1/analytics`: `GET semantic/catalog`, `GET semantic/datasets`, `GET semantic/datasets/{dataset}`; `POST designer/run|export|pivot`; `GET|POST designed-reports`, `GET|PUT|DELETE designed-reports/{id}`, `POST designed-reports/{id}/run|pivot|export`. New table `analytics_designed_reports`, no EF migration; run, pivot and export of a saved report answer GET and POST. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-267: `analytics 3/3` (9 routes: `GET|POST export-schedules`, `POST export-schedules/cron-preview`, `GET|PUT|DELETE export-schedules/{id}`, `POST export-schedules/{id}/run`, `GET execution-logs` under `/api/v1/analytics`; `GET /api/v1/report-downloads/analytics/{run}`)
-- [ ] T1-268: `analytics-dss`
+- [x] T1-268: `analytics-dss`
 - [ ] T1-269: `business-intelligence 1/3`
 - [ ] T1-270: `business-intelligence 2/3`
 - [ ] T1-271: `business-intelligence 3/3`

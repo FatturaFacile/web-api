@@ -140,6 +140,11 @@ public sealed class RateLimitingSettings
     public const string SensitiveSystemPolicy = "sensitive-system";
 
     /// <summary>
+    /// The policy of the executive board pack export (Laravel "throttle:20,1").
+    /// </summary>
+    public const string DssExportPolicy = "dss-export";
+
+    /// <summary>
     /// The policy of the support account bootstrap (Laravel "throttle:5,1").
     /// </summary>
     public const string SupportBootstrapPolicy = "support-bootstrap";
@@ -268,6 +273,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the sensitive system requests per minute and user (Laravel "sensitive-system").
     /// </summary>
     public int SensitiveSystemPermitsPerMinute { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the board pack exports per minute and user (Laravel "throttle:20,1").
+    /// </summary>
+    public int DssExportPermitsPerMinute { get; set; } = 20;
 
     /// <summary>
     /// Gets or sets the support account bootstrap requests per minute and client address (Laravel "throttle:5,1").
