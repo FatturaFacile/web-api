@@ -43,7 +43,7 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal("B", shown.GetProperty("cu_causal").GetString());
         Assert.Equal(0, shown.GetProperty("certificates").GetArrayLength());
         Assert.Equal(1, listed.GetArrayLength());
-        Assert.Equal("withholding_recipients_certificate_not_applicable", await CodeAsync(certificate, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("certificate_not_applicable", await CodeAsync(certificate, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
     }
@@ -107,8 +107,8 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal("Author", shown.GetProperty("recipient_name").GetString());
         Assert.Equal(1, register.GetArrayLength());
         Assert.Equal(0, thresholds.GetArrayLength());
-        Assert.Equal("withholding_recipients_regime_locked", await CodeAsync(locked, HttpStatusCode.UnprocessableEntity));
-        Assert.Equal("withholding_recipients_recipient_has_settlements", await CodeAsync(kept, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("regime_locked", await CodeAsync(locked, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("recipient_has_settlements", await CodeAsync(kept, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(120m, compiled.GetProperty("f24").GetProperty("final_net_balance").GetDecimal());
     }
@@ -131,12 +131,12 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
         var thresholds = await DataAsync(await client.GetAtAsync($"{Root}/recipients/{id}/thresholds?year=2026"));
         using var late = await client.PostJsonAsync($"{Root}/settlements", new { recipient_profile_id = id, gross_amount = 1, payment_date = "2026-06-15", service_date = "2026-06-16" });
 
-        Assert.Equal("withholding_recipients_recipient_inactive", await CodeAsync(refused, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("recipient_inactive", await CodeAsync(refused, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(0, empty.GetArrayLength());
         Assert.Equal(2000m, posted[1].GetProperty("inps_base").GetDecimal());
         Assert.Equal("CP-2026-00002", posted[1].GetProperty("document_number").GetString());
         Assert.Equal(9000m, thresholds[1].GetProperty("current").GetDecimal());
-        Assert.Equal("withholding_recipients_service_after_payment", await CodeAsync(late, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("service_after_payment", await CodeAsync(late, HttpStatusCode.UnprocessableEntity));
     }
 
     /// <summary>Occasional work is paid only with an INL communication sent before the work started.</summary>
@@ -156,9 +156,9 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
         var posted = await DataAsync(await client.PostJsonAsync($"{Root}/settlements", Payment(id, 800)), HttpStatusCode.Created);
         var shown = await DataAsync(await client.GetAtAsync($"{Root}/recipients/{id}"));
 
-        Assert.Equal("withholding_recipients_inl_notification_missing", await CodeAsync(missing, HttpStatusCode.UnprocessableEntity));
-        Assert.Equal("withholding_recipients_inl_notification_expired", await CodeAsync(expired, HttpStatusCode.UnprocessableEntity));
-        Assert.Equal("withholding_recipients_inl_notification_late", await CodeAsync(late, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_notification_missing", await CodeAsync(missing, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_notification_expired", await CodeAsync(expired, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_notification_late", await CodeAsync(late, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(638m, posted.GetProperty("net_payable").GetDecimal());
         Assert.NotEqual(JsonValueKind.Null, posted.GetProperty("inl_notification_id").ValueKind);
         Assert.Equal(2, shown.GetProperty("inl_notifications").GetArrayLength());
