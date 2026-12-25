@@ -39,12 +39,7 @@ public sealed class ItalianStatutoryStrategy : IStatutoryStrategy
     {
         var micro = Micro.ExceededBy(metrics);
         var abbreviated = Abbreviated.ExceededBy(metrics);
-        var (recommended, message) = (micro.Count, abbreviated.Count) switch
-        {
-            ( <= 1, _) => (StatutoryVocabulary.ItMicro, "eligibility.micro"),
-            (_, <= 1) => (StatutoryVocabulary.ItAbbreviated, "eligibility.abbreviated"),
-            _ => (StatutoryVocabulary.ItOrdinary, "eligibility.ordinary"),
-        };
+        var (recommended, message) = Recommend(micro.Count, abbreviated.Count);
         var isMicro = string.Equals(standard, StatutoryVocabulary.ItMicro, StringComparison.Ordinal);
         var isAbbreviated = string.Equals(standard, StatutoryVocabulary.ItAbbreviated, StringComparison.Ordinal);
         return new EligibilityDto
@@ -75,6 +70,18 @@ public sealed class ItalianStatutoryStrategy : IStatutoryStrategy
             Keys("criteri_valutazione", "immobilizzazioni", "crediti_debiti", "patrimonio_netto", "compensi", "dipendenti", "leasing", "impegni", "parti_correlate", "imposte", "fatti_successivi", "continuita", "destinazione_risultato"),
             ["fixed_assets", "equity", "maturity", "compensation", "leases", "off_balance", "workforce", "related_parties", "taxes"]),
     };
+
+    private static (string Standard, string Message) Recommend(int microExceeded, int abbreviatedExceeded)
+    {
+        if (microExceeded <= 1)
+        {
+            return (StatutoryVocabulary.ItMicro, "eligibility.micro");
+        }
+
+        return abbreviatedExceeded <= 1
+            ? (StatutoryVocabulary.ItAbbreviated, "eligibility.abbreviated")
+            : (StatutoryVocabulary.ItOrdinary, "eligibility.ordinary");
+    }
 
     private static List<EligibilityWarningDto> Override(string standard, string recommended)
     {
