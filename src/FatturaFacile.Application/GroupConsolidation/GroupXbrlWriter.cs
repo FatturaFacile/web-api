@@ -52,7 +52,7 @@ public static class GroupXbrlWriter
             var unit = "u" + perimeter.PresentationCurrency;
             foreach (var (account, nature, balance) in balances.Where(b => b.Balance != 0m))
             {
-                Fact(writer, "Account" + XmlConvert.EncodeLocalName(account), balance, string.Equals(nature, "revenue", StringComparison.Ordinal) || string.Equals(nature, "expense", StringComparison.Ordinal) ? Duration : Instant, unit);
+                Fact(writer, XmlConvert.EncodeLocalName("Account_" + account), balance, string.Equals(nature, "revenue", StringComparison.Ordinal) || string.Equals(nature, "expense", StringComparison.Ordinal) ? Duration : Instant, unit);
             }
 
             Fact(writer, "TotalAssets", statements.BalanceSheet.TotalAssets, Instant, unit);

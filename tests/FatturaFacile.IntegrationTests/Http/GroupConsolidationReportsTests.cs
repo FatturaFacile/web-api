@@ -73,6 +73,7 @@ public sealed class GroupConsolidationReportsTests(ApiFactory factory) : IClassF
         Assert.Equal(HttpStatusCode.OK, xbrl.StatusCode);
         var document = XDocument.Parse(await xbrl.Content.ReadAsStringAsync());
         Assert.NotEmpty(document.Descendants(XName.Get("TotalAssets", "urn:fatturafacile:consolidation:1")));
+        Assert.NotEmpty(document.Descendants(XName.Get("Account_1000", "urn:fatturafacile:consolidation:1")));
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
