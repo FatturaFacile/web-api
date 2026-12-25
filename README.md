@@ -3819,3 +3819,12 @@ Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34)
 - KPI names are sent in English, as in the original.
 - The Angular screen does not match this contract yet: due calendar (expects a flat list with `inflow`/`outflow`), revenue comparison (`revenue`/`previous_year_revenue`/`variance` field names), breakdown dimensions (`category|customer|region|payment_method` instead of `customer-type|product|purchases`), and the KPI period selector (`period_preset` is not a parameter of `kpis`).
 - Unit (`tests/FatturaFacile.UnitTests/Analytics`) and HTTP integration tests (`AnalyticsTests`) are written but have not been run locally (CI only).
+
+### Executive decision support system (T1-268, `analytics-dss`)
+
+The 9 routes under `/api/v1/analytics/dss` (overview, profitability-matrix, variance-bridge, drill-down, legal-entities, simulate, export-board-pack, admin/reconciliation, admin/consolidate). Known gaps:
+
+- Nothing is materialized: there are no data mart tables, snapshots or caches, so every request computes from the operational tables and reads the ledger history into memory. `admin/consolidate` writes nothing (it counts the source documents and reconciles) and `snapshot_variance` is always 0.
+- Stock movements have no company, so goods issued belong to the tenant itself; `on_time_delivery_pct` and the scorecard targets are not available; free cash flow deducts no capital expenditure.
+- The budget baseline uses the approved (else latest) ledger budget; budget lines are converted at the month-end rate of the tenant currency.
+- Unit (`Dss*Tests`) and HTTP integration tests (`AnalyticsDssTests`) are written but have not been run (CI only).
