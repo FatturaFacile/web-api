@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.ItalianVat;
+using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -15,12 +16,16 @@ namespace FatturaFacile.Application.MultiBranch;
 /// <param name="branches">The branches.</param>
 /// <param name="purchaseOrders">The purchase orders.</param>
 /// <param name="vatEntries">The VAT register entries.</param>
+/// <param name="sequences">The sectional sequences.</param>
+/// <param name="transfers">The internal transfers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteBranchCommandHandler(
     BranchRecords records,
     IRepository<Branch> branches,
     IRepository<PurchaseOrder> purchaseOrders,
     IRepository<ItalianVatRegisterEntry> vatEntries,
+    IRepository<SectionalDocumentSequence> sequences,
+    IRepository<Art36InternalTransfer> transfers,
     IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteBranchCommand, bool>
 {
@@ -36,9 +41,17 @@ public sealed class DeleteBranchCommandHandler(
         var branch = await records.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var id = branch.Id;
         if (await purchaseOrders.AnyAsync(o => o.BranchId == id, cancellationToken).ConfigureAwait(false)
-            || await vatEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false))
+            || await vatEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false)
+            || await sequences.AnyAsync(s => s.BranchId == id && s.CurrentLastNumber > 0, cancellationToken).ConfigureAwait(false)
+            || await transfers.AnyAsync(t => t.BranchId == id, cancellationToken).ConfigureAwait(false))
         {
             throw MultiBranchErrors.BranchHasDocuments();
+        }
+
+        // The sequences that never issued a number go with the branch.
+        foreach (var sequence in await sequences.ListAsync(s => s.BranchId == id, cancellationToken).ConfigureAwait(false))
+        {
+            sequences.Remove(sequence);
         }
 
         branches.Remove(branch);

@@ -73,4 +73,17 @@ public static class TenantContextHeaders
         string? fromQuery = request.Query[query];
         return string.IsNullOrWhiteSpace(fromQuery) ? null : fromQuery;
     }
+
+    /// <summary>
+    /// Reads the requested branch: the "X-Active-Branch-Id" header, then "X-Branch-Id", then the "branch_id" query
+    /// parameter, which lists also use as a filter and therefore comes last.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The raw branch identifier, or <see langword="null"/>.</returns>
+    public static string? ReadBranch(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string? active = request.Headers[ActiveBranchId];
+        return string.IsNullOrWhiteSpace(active) ? Read(request, BranchId, BranchIdQuery) : active;
+    }
 }
