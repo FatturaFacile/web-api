@@ -14,8 +14,9 @@ namespace FatturaFacile.Application.GroupConsolidation;
 /// <param name="views">The views.</param>
 /// <param name="nodeViews">The nodeViews.</param>
 /// <param name="auditor">The auditor.</param>
+/// <param name="eraser">Removes what the node holds.</param>
 /// <param name="unitOfWork">The unitOfWork.</param>
-public sealed class DeleteOwnershipNodeCommandHandler(IRepository<OwnershipNode> nodes, IRepository<PerimeterExchangeRate> rates, PerimeterViews views, OwnershipNodeViews nodeViews, PerimeterAuditor auditor, IUnitOfWork unitOfWork)
+public sealed class DeleteOwnershipNodeCommandHandler(IRepository<OwnershipNode> nodes, IRepository<PerimeterExchangeRate> rates, PerimeterViews views, OwnershipNodeViews nodeViews, PerimeterAuditor auditor, GroupDataEraser eraser, IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteOwnershipNodeCommand, bool>
 {
     /// <inheritdoc/>
@@ -39,6 +40,7 @@ public sealed class DeleteOwnershipNodeCommandHandler(IRepository<OwnershipNode>
             rates.Remove(rate);
         }
 
+        await eraser.EraseNodeAsync(perimeter.Id, node.Id, cancellationToken).ConfigureAwait(false);
         nodes.Remove(node);
         PerimeterViews.Invalidate(perimeter);
         await auditor.RecordAsync(perimeter.Id, "node_deleted", new { code = node.Code, name = node.Name }, cancellationToken).ConfigureAwait(false);

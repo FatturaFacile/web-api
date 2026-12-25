@@ -6835,7 +6835,7 @@
   "CONS.ERR.RATES_INCOMPLETE": "Mancano i tassi di cambio per {currency}.",
   "CONS.ERR.STANDARD_INVALID": "Principio contabile non valido.",
   "CONS.ERR.UNRESOLVED_VARIANCES": "Ci sono {variances} differenze reciproche oltre la tolleranza non risolte.",
-  "CONS.ERR.VALIDATION_FAILED": "Il perimetro non supera i controlli preliminari ({errors} errori, primo: {first}).",
+  "CONS.ERR.VALIDATION_FAILED": "I dati o i controlli preliminari del perimetro non sono validi: verifica i controlli.",
   "CONS.EXPORT.ACCOUNT": "Conto",
   "CONS.EXPORT.CREDIT": "Avere",
   "CONS.EXPORT.DEBIT": "Dare",

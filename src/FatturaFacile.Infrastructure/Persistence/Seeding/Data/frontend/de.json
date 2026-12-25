@@ -6835,7 +6835,7 @@
   "CONS.ERR.RATES_INCOMPLETE": "Für {currency} fehlen Wechselkurse.",
   "CONS.ERR.STANDARD_INVALID": "Ungültiger Rechnungslegungsstandard.",
   "CONS.ERR.UNRESOLVED_VARIANCES": "Es gibt {variances} ungeklärte gegenseitige Differenzen über der Toleranz.",
-  "CONS.ERR.VALIDATION_FAILED": "Der Konsolidierungskreis besteht die Vorprüfungen nicht ({errors} Fehler, erster: {first}).",
+  "CONS.ERR.VALIDATION_FAILED": "Die Angaben oder die Vorprüfungen des Konsolidierungskreises sind nicht gültig: Prüfen Sie die Kontrollen.",
   "CONS.EXPORT.ACCOUNT": "Konto",
   "CONS.EXPORT.CREDIT": "Haben",
   "CONS.EXPORT.DEBIT": "Soll",

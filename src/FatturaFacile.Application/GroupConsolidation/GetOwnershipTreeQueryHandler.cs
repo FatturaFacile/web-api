@@ -24,6 +24,7 @@ public sealed class GetOwnershipTreeQueryHandler(PerimeterViews views, Ownership
         var perimeter = await views.RequireAsync(request.PerimeterId, cancellationToken).ConfigureAwait(false);
         var rows = await nodeViews.RowsAsync(perimeter.Id, cancellationToken).ConfigureAwait(false);
         var tree = new OwnershipTree(rows);
-        return new OwnershipTreeDto { Roots = tree.Build(nodeViews.Present(rows)), Issues = tree.Issues() };
+        var presented = await nodeViews.PresentAsync(rows, cancellationToken).ConfigureAwait(false);
+        return new OwnershipTreeDto { Roots = tree.Build(presented), Issues = tree.Issues() };
     }
 }

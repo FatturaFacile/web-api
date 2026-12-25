@@ -6835,7 +6835,7 @@
   "CONS.ERR.RATES_INCOMPLETE": "Exchange rates are missing for {currency}.",
   "CONS.ERR.STANDARD_INVALID": "Invalid accounting standard.",
   "CONS.ERR.UNRESOLVED_VARIANCES": "There are {variances} unresolved reciprocal variances above the tolerance.",
-  "CONS.ERR.VALIDATION_FAILED": "The perimeter fails the pre-run checks ({errors} errors, first: {first}).",
+  "CONS.ERR.VALIDATION_FAILED": "The data or the pre-run checks of the perimeter are not valid: review the checks.",
   "CONS.EXPORT.ACCOUNT": "Account",
   "CONS.EXPORT.CREDIT": "Credit",
   "CONS.EXPORT.DEBIT": "Debit",

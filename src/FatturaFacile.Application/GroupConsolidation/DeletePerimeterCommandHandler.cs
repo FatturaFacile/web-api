@@ -14,8 +14,9 @@ namespace FatturaFacile.Application.GroupConsolidation;
 /// <param name="rates">The rates.</param>
 /// <param name="views">The views.</param>
 /// <param name="auditor">The auditor.</param>
+/// <param name="eraser">Removes what the perimeter holds.</param>
 /// <param name="unitOfWork">The unitOfWork.</param>
-public sealed class DeletePerimeterCommandHandler(IRepository<GroupPerimeter> perimeters, IRepository<OwnershipNode> nodes, IRepository<PerimeterExchangeRate> rates, PerimeterViews views, PerimeterAuditor auditor, IUnitOfWork unitOfWork)
+public sealed class DeletePerimeterCommandHandler(IRepository<GroupPerimeter> perimeters, IRepository<OwnershipNode> nodes, IRepository<PerimeterExchangeRate> rates, PerimeterViews views, PerimeterAuditor auditor, GroupDataEraser eraser, IUnitOfWork unitOfWork)
     : IRequestHandler<DeletePerimeterCommand, bool>
 {
     /// <inheritdoc/>
@@ -38,6 +39,7 @@ public sealed class DeletePerimeterCommandHandler(IRepository<GroupPerimeter> pe
             nodes.Remove(node);
         }
 
+        await eraser.ErasePerimeterAsync(perimeter.Id, cancellationToken).ConfigureAwait(false);
         perimeters.Remove(perimeter);
         await auditor.RecordAsync(perimeter.Id, "perimeter_deleted", new { code = perimeter.Code }, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

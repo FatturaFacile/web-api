@@ -19,6 +19,12 @@ public static class GroupConsolidationRegistration
         _ = services.AddScoped<OwnershipNodeViews>();
         _ = services.AddScoped<PerimeterAuditor>();
         _ = services.AddScoped<GroupCompanyDirectory>();
+        _ = services.AddScoped<GroupPackageStore>();
+        _ = services.AddScoped<GroupPackageExtractor>();
+        _ = services.AddScoped<GroupValidationService>();
+        _ = services.AddScoped<GroupRunStore>();
+        _ = services.AddScoped<GroupJournalViews>();
+        _ = services.AddScoped<GroupDataEraser>();
         return services;
     }
 }

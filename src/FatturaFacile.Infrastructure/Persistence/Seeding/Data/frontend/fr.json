@@ -6835,7 +6835,7 @@
   "CONS.ERR.RATES_INCOMPLETE": "Les taux de change de {currency} sont manquants.",
   "CONS.ERR.STANDARD_INVALID": "Référentiel comptable invalide.",
   "CONS.ERR.UNRESOLVED_VARIANCES": "Il reste {variances} écarts réciproques non résolus au-delà de la tolérance.",
-  "CONS.ERR.VALIDATION_FAILED": "Le périmètre échoue aux contrôles préalables ({errors} erreurs, première : {first}).",
+  "CONS.ERR.VALIDATION_FAILED": "Les données ou les contrôles préalables du périmètre ne sont pas valides : vérifiez les contrôles.",
   "CONS.EXPORT.ACCOUNT": "Compte",
   "CONS.EXPORT.CREDIT": "Crédit",
   "CONS.EXPORT.DEBIT": "Débit",
