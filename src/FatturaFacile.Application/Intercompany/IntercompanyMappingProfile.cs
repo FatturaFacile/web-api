@@ -37,6 +37,31 @@ public sealed class IntercompanyMappingProfile : Profile
             .ForMember(d => d.GrossAmount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.GrossAmount)))
             .ForMember(d => d.SyncedPaidAmount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.SyncedPaidAmount)))
             .ForMember(d => d.PaidVariance, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.PaidVariance)));
+        _ = CreateMap<IntercompanyNettingItem, IntercompanyNettingItemDto>()
+            .ForMember(d => d.OpenAmount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.OpenAmount)))
+            .ForMember(d => d.AppliedAmount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.AppliedAmount)))
+            .ForMember(d => d.FxRate, o => o.MapFrom(s => IntercompanyNumbers.Rate(s.FxRate)))
+            .ForMember(d => d.Variance, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Variance)));
+        _ = CreateMap<IntercompanyNettingRun, IntercompanyNettingRunDto>()
+            .ForMember(d => d.Items, o => o.Ignore())
+            .ForMember(d => d.ReceivableTotal, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.ReceivableTotal)))
+            .ForMember(d => d.PayableTotal, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.PayableTotal)))
+            .ForMember(d => d.NetAmount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.NetAmount)))
+            .ForMember(d => d.FxVariance, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.FxVariance)))
+            .ForMember(d => d.AmountVariance, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.AmountVariance)));
+        _ = CreateMap<IntercompanyReconciliationBatch, IntercompanyReconciliationBatchDto>()
+            .ForMember(d => d.Totals, o => o.Ignore())
+            .ForMember(d => d.Items, o => o.Ignore());
+        _ = CreateMap<IntercompanyReconciliationItem, IntercompanyReconciliationItemDto>()
+            .ForMember(d => d.EntityAName, o => o.Ignore())
+            .ForMember(d => d.EntityBName, o => o.Ignore())
+            .ForMember(d => d.AAmount, o => o.MapFrom(s => s.AAmount == null ? null : IntercompanyNumbers.Amount(s.AAmount.Value)))
+            .ForMember(d => d.ATax, o => o.MapFrom(s => s.ATax == null ? null : IntercompanyNumbers.Amount(s.ATax.Value)))
+            .ForMember(d => d.BAmount, o => o.MapFrom(s => s.BAmount == null ? null : IntercompanyNumbers.Amount(s.BAmount.Value)))
+            .ForMember(d => d.BTax, o => o.MapFrom(s => s.BTax == null ? null : IntercompanyNumbers.Amount(s.BTax.Value)))
+            .ForMember(d => d.Difference, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Difference)))
+            .ForMember(d => d.DifferenceGroupCurrency, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.DifferenceGroupCurrency)))
+            .ForMember(d => d.AdjustmentAmount, o => o.MapFrom(s => s.AdjustmentAmount == null ? null : IntercompanyNumbers.Amount(s.AdjustmentAmount.Value)));
     }
 
     private static JsonElement Parse(string json)

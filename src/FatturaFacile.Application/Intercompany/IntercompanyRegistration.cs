@@ -25,6 +25,25 @@ public static class IntercompanyRegistration
         _ = services.AddScoped<IntercompanyMirrorService>();
         _ = services.AddScoped<IntercompanyPresenter>();
         _ = services.AddScoped<IntercompanyTransactionAccess>();
+        _ = services.AddScoped<IntercompanyDocumentSignals>();
+        _ = services.AddScoped<IntercompanyHookReaders>();
+        _ = services.AddScoped<IntercompanyAutoMirror>();
+        _ = services.AddScoped<IntercompanyPaymentSync>();
+        _ = services.AddScoped<IntercompanyNettedAmounts>();
+        _ = services.AddScoped<IntercompanyMirrorPayments>();
+        _ = services.AddScoped<IntercompanyNettingRepositories>();
+        _ = services.AddScoped<IntercompanyNettingService>();
+        _ = services.AddScoped<IntercompanyNettingPresenter>();
+        _ = services.AddScoped<IntercompanyNettingAccess>();
+        _ = services.AddScoped<IntercompanyBooks>();
+        _ = services.AddScoped<IntercompanyGroupRates>();
+        _ = services.AddScoped<IntercompanyPairComparer>();
+        _ = services.AddScoped<IntercompanyReconciliationRepositories>();
+        _ = services.AddScoped<IntercompanyReconciliationEngine>();
+        _ = services.AddScoped<IntercompanyReconciliationResolver>();
+        _ = services.AddScoped<IntercompanyMatrixBuilder>();
+        _ = services.AddScoped<IntercompanyReconciliationPresenter>();
+        _ = services.AddScoped<IntercompanyReconciliationAccess>();
         return services;
     }
 }
