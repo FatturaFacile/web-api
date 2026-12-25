@@ -52,6 +52,28 @@ public static class CustomsListings
         .Add("currency", x => x.Currency)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the assessment decisions.</summary>
+    public static GridColumnMap<CustomsAssessmentDecision> Assessments { get; } = new GridColumnMap<CustomsAssessmentDecision>()
+        .Add("id", x => x.Id)
+        .Add("mrn", x => x.Mrn)
+        .Add("version", x => x.Version)
+        .Add("document_type", x => x.DocumentType)
+        .Add("direction", x => x.Direction)
+        .Add("document_date", x => x.DocumentDate)
+        .Add("trader_declaration_number", x => x.TraderDeclarationNumber)
+        .Add("signature_status", x => x.SignatureStatus)
+        .Add("gateway", x => x.Gateway)
+        .Add("retrieved_at", x => x.RetrievedAt);
+
+    /// <summary>Gets the columns of the retrieval runs.</summary>
+    public static GridColumnMap<CustomsRetrievalRun> RetrievalRuns { get; } = new GridColumnMap<CustomsRetrievalRun>()
+        .Add("id", x => x.Id)
+        .Add("gateway", x => x.Gateway)
+        .Add("status", x => x.Status)
+        .Add("date_from", x => x.DateFrom)
+        .Add("date_to", x => x.DateTo)
+        .Add("started_at", x => x.StartedAt);
+
     /// <summary>Gets the columns of the shipment requests.</summary>
     public static GridColumnMap<CustomsShipmentRequest> ShipmentRequests { get; } = new GridColumnMap<CustomsShipmentRequest>()
         .Add("id", x => x.Id)

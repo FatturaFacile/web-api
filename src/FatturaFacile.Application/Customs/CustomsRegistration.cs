@@ -2,10 +2,13 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Customs.Assessments;
 using FatturaFacile.Application.Customs.Documents;
 using FatturaFacile.Application.Customs.Dossiers;
+using FatturaFacile.Application.Customs.Portal;
 using FatturaFacile.Application.Customs.TradeCompliance;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.Customs;
 
@@ -29,7 +32,15 @@ public static class CustomsRegistration
         _ = services.AddScoped<CustomsInvoiceLinks>();
         _ = services.AddScoped<CustomsDocumentRenderer>();
         _ = services.AddScoped<CustomsOriginTextReader>();
-        _ = services.AddScoped<ICustomsAssessmentReader, EmptyCustomsAssessmentReader>();
+        _ = services.AddScoped<ICustomsAssessmentReader, CustomsAssessmentReader>();
+        _ = services.AddScoped<CustomsAssessmentArchive>();
+        _ = services.AddScoped<CustomsAssessmentPresenter>();
+        _ = services.AddScoped<CustomsAssessmentRenderer>();
+        _ = services.AddScoped<CustomsLedgerPoster>();
+        _ = services.AddScoped<CustomsFinanceGate>();
+        _ = services.AddScoped<CustomsPortalAccess>();
+        services.TryAddScoped<ICustomsAssessmentSource, SandboxCustomsAssessmentSource>();
+        services.TryAddScoped<ICustomsSignatureVerifier, UnverifiedCustomsSignatureVerifier>();
         return services;
     }
 }

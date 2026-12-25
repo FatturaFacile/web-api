@@ -92,10 +92,4 @@ public sealed class CustomsProcessingTests
         Assert.False(invoices.Validate(new LinkCustomsInvoicesCommand { InvoiceIds = [null] }).IsValid);
         Assert.True(invoices.Validate(new LinkCustomsInvoicesCommand { InvoiceIds = [Guid.NewGuid()] }).IsValid);
     }
-
-    /// <summary>Until decisions are archived, there are none.</summary>
-    /// <returns>A task.</returns>
-    [Fact]
-    public async Task Assessments_AreEmptyForNow() =>
-        Assert.Empty(await new EmptyCustomsAssessmentReader().ListAsync(CancellationToken.None));
 }

@@ -30,6 +30,26 @@ public static class TaxPaymentListings
         .Add("transmission_channel", x => x.TransmissionChannel)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the Verrechnungssteuer declarations.</summary>
+    public static GridColumnMap<TaxVstDeclaration> VstDeclarations { get; } = new GridColumnMap<TaxVstDeclaration>()
+        .Add("id", x => x.Id)
+        .Add("form_code", x => x.FormCode)
+        .Add("tax_year", x => x.TaxYear)
+        .Add("benefit_type", x => x.BenefitType)
+        .Add("beneficiary_name", x => x.BeneficiaryName)
+        .Add("due_date", x => x.DueDate)
+        .Add("payment_deadline", x => x.PaymentDeadline)
+        .Add("status", x => x.Status);
+
+    /// <summary>Gets the columns of the Verrechnungssteuer refund claims.</summary>
+    public static GridColumnMap<TaxVstRefundClaim> VstRefundClaims { get; } = new GridColumnMap<TaxVstRefundClaim>()
+        .Add("id", x => x.Id)
+        .Add("claimant_name", x => x.ClaimantName)
+        .Add("claim_year", x => x.ClaimYear)
+        .Add("due_date", x => x.DueDate)
+        .Add("claim_deadline", x => x.ClaimDeadline)
+        .Add("status", x => x.Status);
+
     /// <summary>Gets the columns of the Swiss installment plans.</summary>
     public static GridColumnMap<TaxSwissSchedule> SwissSchedules { get; } = new GridColumnMap<TaxSwissSchedule>()
         .Add("id", x => x.Id)

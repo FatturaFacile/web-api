@@ -239516,6 +239516,657 @@
         }
       }
     },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/preview": {
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Computes the tax and the deadlines of a benefit without storing anything.",
+        "operationId": "tax-payments.vst.preview",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstPreviewDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/deadlines": {
+      "get": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Lists the open payment and refund claim deadlines, nearest first.",
+        "operationId": "tax-payments.vst.deadlines",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfTaxVstDeadlineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/declarations": {
+      "get": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Lists the declarations.",
+        "operationId": "tax-payments.vst.declarations.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only this status.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tax_year",
+            "in": "query",
+            "description": "Only this year.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfTaxVstDeclarationDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Declares a taxable benefit (form 103 or 102). Send an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "tax-payments.vst.declarations.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstDeclarationDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/declarations/{id}": {
+      "get": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Shows a declaration.",
+        "operationId": "tax-payments.vst.declarations.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The declaration.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstDeclarationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/declarations/{id}/declare": {
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Marks a declaration as filed with the ESTV.",
+        "operationId": "tax-payments.vst.declarations.declare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The declaration.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstDeclarationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/declarations/{id}/payment": {
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Records the payment of the tax to the ESTV.",
+        "operationId": "tax-payments.vst.declarations.payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The declaration.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstDeclarationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/refund-claims": {
+      "get": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Lists the refund claims (form 25).",
+        "operationId": "tax-payments.vst.claims.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only this status.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tax_year",
+            "in": "query",
+            "description": "Only this year.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfTaxVstRefundClaimDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Prepares a refund claim. Send an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "tax-payments.vst.claims.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstRefundClaimDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}": {
+      "get": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Shows a refund claim.",
+        "operationId": "tax-payments.vst.claims.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The claim.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstRefundClaimDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/file": {
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Files a refund claim; refused once it has expired.",
+        "operationId": "tax-payments.vst.claims.file",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The claim.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstRefundClaimDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/refund": {
+      "post": {
+        "tags": [
+          "TaxPaymentsVerrechnungssteuer"
+        ],
+        "summary": "Records the refund received from the ESTV.",
+        "operationId": "tax-payments.vst.claims.refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The claim.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTaxVstRefundClaimDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/system/backups": {
       "get": {
         "tags": [
@@ -253387,703 +254038,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/recipients/{id}/certificates": {
-      "get": {
-        "tags": [
-          "WithholdingRecipientCertificates"
-        ],
-        "summary": "Lists the reduced-withholding declarations of an agent.",
-        "operationId": "withholding-recipients.certificates.index",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfRecipientCertificateDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "WithholdingRecipientCertificates"
-        ],
-        "summary": "Records the annual 20% declaration of an agent. Send an \"Idempotency-Key\" header to make retries safe.",
-        "operationId": "withholding-recipients.certificates.store",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientCertificateDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/certificates/{id}": {
-      "delete": {
-        "tags": [
-          "WithholdingRecipientCertificates"
-        ],
-        "summary": "Deletes a declaration.",
-        "operationId": "withholding-recipients.certificates.destroy",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The declaration.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/lookups": {
-      "get": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "The regimes, CU causals and statutory parameters.",
-        "operationId": "withholding-recipients.lookups",
-        "responses": {
-          "200": {
-            "description": "The response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfWithholdingLookupsDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/recipients": {
-      "get": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "Lists the recipients by name.",
-        "operationId": "withholding-recipients.recipients.index",
-        "responses": {
-          "200": {
-            "description": "The response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfRecipientDto"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "Registers a recipient. Send an \"Idempotency-Key\" header to make retries safe.",
-        "operationId": "withholding-recipients.recipients.store",
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/recipients/{id}": {
-      "get": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "Shows a recipient with its declarations and INL communications.",
-        "operationId": "withholding-recipients.recipients.show",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "Changes a recipient; a field that is not sent keeps its value.",
-        "operationId": "withholding-recipients.recipients.update",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "Deletes a recipient without posted compensations.",
-        "operationId": "withholding-recipients.recipients.destroy",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/recipients/{id}/thresholds": {
-      "get": {
-        "tags": [
-          "WithholdingRecipients"
-        ],
-        "summary": "The progress of a recipient against the statutory limits; \"meta.year\" is the year.",
-        "operationId": "withholding-recipients.recipients.thresholds",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The recipient.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfCompensationThreshold"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/compensations/simulate": {
-      "post": {
-        "tags": [
-          "WithholdingRecipientSettlements"
-        ],
-        "summary": "Simulates the withholdings and the net payable amount of a compensation; nothing is saved, so read access is enough.",
-        "operationId": "withholding-recipients.compensations.simulate",
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfCompensationSimulationDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/settlements": {
-      "get": {
-        "tags": [
-          "WithholdingRecipientSettlements"
-        ],
-        "summary": "The tax register of the posted compensations, latest payment first (25 per page by default).",
-        "operationId": "withholding-recipients.settlements.index",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfRecipientSettlementDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "WithholdingRecipientSettlements"
-        ],
-        "summary": "Posts the payment of a compensation and schedules the F24. Send an \"Idempotency-Key\" header to make retries safe.",
-        "operationId": "withholding-recipients.settlements.store",
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientSettlementDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/settlements/batch": {
-      "post": {
-        "tags": [
-          "WithholdingRecipientSettlements"
-        ],
-        "summary": "Posts several payments in one transaction. Send an \"Idempotency-Key\" header to make retries safe.",
-        "operationId": "withholding-recipients.settlements.batch",
-        "requestBody": {
-          "description": "The request body.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfRecipientSettlementDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/withholding-recipients/settlements/{id}": {
-      "get": {
-        "tags": [
-          "WithholdingRecipientSettlements"
-        ],
-        "summary": "Shows a posted compensation.",
-        "operationId": "withholding-recipients.settlements.show",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "The settlement.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfRecipientSettlementDto"
                 }
               }
             }
@@ -281068,38 +281022,6 @@
           }
         }
       },
-      "ApiResponseOfCompensationSimulationDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CompensationSimulationDto"
-              }
-            ]
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
       "ApiResponseOfComplaintDto": {
         "required": [
           "success",
@@ -297181,37 +297103,6 @@
           }
         }
       },
-      "ApiResponseOfIReadOnlyListOfCompensationThreshold": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CompensationThreshold"
-            }
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
       "ApiResponseOfIReadOnlyListOfComplaintDto": {
         "required": [
           "success",
@@ -310542,99 +310433,6 @@
           }
         }
       },
-      "ApiResponseOfIReadOnlyListOfRecipientCertificateDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/RecipientCertificateDto"
-            }
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
-      "ApiResponseOfIReadOnlyListOfRecipientDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/RecipientDto"
-            }
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
-      "ApiResponseOfIReadOnlyListOfRecipientSettlementDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/RecipientSettlementDto"
-            }
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
       "ApiResponseOfIReadOnlyListOfReconciliationRunDto": {
         "required": [
           "success",
@@ -315306,6 +315104,99 @@
             ],
             "items": {
               "$ref": "#/components/schemas/TaxVatRateCodeDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfTaxVstDeadlineDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TaxVstDeadlineDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfTaxVstDeclarationDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TaxVstDeclarationDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfTaxVstRefundClaimDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TaxVstRefundClaimDto"
             }
           },
           "meta": {
@@ -331163,102 +331054,6 @@
           }
         }
       },
-      "ApiResponseOfRecipientCertificateDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RecipientCertificateDto"
-              }
-            ]
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
-      "ApiResponseOfRecipientDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RecipientDto"
-              }
-            ]
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
-      "ApiResponseOfRecipientSettlementDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RecipientSettlementDto"
-              }
-            ]
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
       "ApiResponseOfReclassifiedStatementDto": {
         "required": [
           "success",
@@ -341300,6 +341095,102 @@
           }
         }
       },
+      "ApiResponseOfTaxVstDeclarationDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TaxVstDeclarationDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfTaxVstPreviewDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TaxVstPreviewDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfTaxVstRefundClaimDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TaxVstRefundClaimDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfTaxWithholdingReportDto": {
         "required": [
           "success",
@@ -344969,38 +344860,6 @@
               },
               {
                 "$ref": "#/components/schemas/WipValuationDto"
-              }
-            ]
-          },
-          "meta": {
-            "type": [
-              "null",
-              "object"
-            ]
-          }
-        }
-      },
-      "ApiResponseOfWithholdingLookupsDto": {
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/WithholdingLookupsDto"
               }
             ]
           },
@@ -368911,266 +368770,6 @@
             "format": "double"
           },
           "netCost": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "CompensationSimulationDto": {
-        "type": "object",
-        "properties": {
-          "currency": {
-            "type": "string"
-          },
-          "grossAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "flatRateDeduction": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "taxableBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "withholdingRate": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "irpefWithholding": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsTotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsWorker": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsCompany": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "stampDuty": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoAgent": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoCompany": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "firrAccrual": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsEmployee": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsEmployer": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "acquisitionExpenses": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sourceTax": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "nonTaxableAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "netPayable": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "companyCost": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "effectiveWithholdingRate": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "nonTaxableCode": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "cuCausal": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "thresholds": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompensationThreshold"
-            }
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "CompensationThreshold": {
-        "required": [
-          "key",
-          "current",
-          "limit",
-          "percent"
-        ],
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "current": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "percent": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "number",
@@ -469844,658 +469443,6 @@
           }
         }
       },
-      "RecipientCertificateDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "recipientProfileId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "fiscalYear": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "receivedOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validTo": {
-            "type": "string",
-            "format": "date"
-          },
-          "pecMessageId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "pecArchiveReference": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "notes": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "status": {
-            "type": "string"
-          },
-          "receivedInTime": {
-            "type": "boolean"
-          }
-        }
-      },
-      "RecipientDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "contactId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "regime": {
-            "type": "string"
-          },
-          "jurisdiction": {
-            "type": "string"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "taxCode": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "vatNumber": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "avsNumber": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "birthDate": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "countryOfResidence": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "canton": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "enasarcoMandate": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "firrEnabled": {
-            "type": "boolean"
-          },
-          "isCulturalSector": {
-            "type": "boolean"
-          },
-          "activityType": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "cuCausal": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "thirdPartyYtdIncome": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "thirdPartyIncomeYear": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "thirdPartyDeclaredOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "notes": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "certificates": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/RecipientCertificateDto"
-            }
-          },
-          "inlNotifications": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/RecipientInlNotificationDto"
-            }
-          }
-        }
-      },
-      "RecipientF24LineDto": {
-        "required": [
-          "taxCode",
-          "referenceMonth",
-          "referenceYear",
-          "amount",
-          "section"
-        ],
-        "type": "object",
-        "properties": {
-          "taxCode": {
-            "type": "string"
-          },
-          "referenceMonth": {
-            "type": "string"
-          },
-          "referenceYear": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "amount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "section": {
-            "type": "string"
-          }
-        }
-      },
-      "RecipientInlNotificationDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "recipientProfileId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "string"
-          },
-          "workStartDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "workEndDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "activityDescription": {
-            "type": "string"
-          },
-          "workPlace": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "estimatedCompensation": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sentAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "sentBeforeStart": {
-            "type": "boolean"
-          },
-          "protocolReference": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "payload": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/JsonElement"
-              }
-            ]
-          }
-        }
-      },
-      "RecipientRegimeDto": {
-        "required": [
-          "value",
-          "jurisdiction",
-          "currency",
-          "cuCausal"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "string"
-          },
-          "jurisdiction": {
-            "type": "string"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "cuCausal": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "RecipientSettlementBreakdownDto": {
-        "required": [
-          "thresholds",
-          "notes",
-          "effectiveWithholdingRate"
-        ],
-        "type": "object",
-        "properties": {
-          "thresholds": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompensationThreshold"
-            }
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "effectiveWithholdingRate": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "RecipientSettlementDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "recipientProfileId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "recipientName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "regime": {
-            "type": "string"
-          },
-          "jurisdiction": {
-            "type": "string"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "documentNumber": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "serviceDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "paymentDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "taxYear": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "accrualMonth": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "grossAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "flatRateDeduction": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "taxableBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "withholdingRate": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "irpefWithholding": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsTotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsWorker": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "inpsCompany": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "stampDuty": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoAgent": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoCompany": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "firrAccrual": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsEmployee": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "avsEmployer": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "acquisitionExpenses": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sourceTax": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "nonTaxableAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "netPayable": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "companyCost": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "nonTaxableCode": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "cuCausal": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "f24DueDate": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "f24Lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecipientF24LineDto"
-            }
-          },
-          "uniemensRequired": {
-            "type": "boolean"
-          },
-          "inlNotificationId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "paymentReference": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "breakdown": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RecipientSettlementBreakdownDto"
-              }
-            ]
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "notes": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "ReclassifiedRowDto": {
         "required": [
           "code",
@@ -510484,6 +509431,362 @@
           }
         }
       },
+      "TaxVstDeadlineDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "daysRemaining": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TaxVstDeclarationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "formCode": {
+            "type": "string"
+          },
+          "taxYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "benefitType": {
+            "type": "string"
+          },
+          "beneficiaryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "beneficiaryCountry": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolutionDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "grossAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ratePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "taxAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "netAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "paymentDeadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysRemaining": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "paidLate": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "declaredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "paidOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "paidAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "paymentReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "formData": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TaxVstPreviewDto": {
+        "type": "object",
+        "properties": {
+          "gross": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tax": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "net": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentDeadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "claimDeadline": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "TaxVstRefundClaimDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "declarationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "claimantName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "grossIncome": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ratePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "withheldAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "refundAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "claimDeadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysRemaining": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "filedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "refundedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "refundedAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "formData": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "TaxWithholdingReportDto": {
         "required": [
           "year",
@@ -524425,118 +523728,6 @@
           }
         }
       },
-      "WithholdingLookupsDto": {
-        "required": [
-          "regimes",
-          "cuCausals",
-          "activityTypes",
-          "enasarcoMandates",
-          "parameters"
-        ],
-        "type": "object",
-        "properties": {
-          "regimes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecipientRegimeDto"
-            }
-          },
-          "cuCausals": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "activityTypes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "enasarcoMandates": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/WithholdingParametersDto"
-          }
-        }
-      },
-      "WithholdingParametersDto": {
-        "required": [
-          "occasionalInpsThreshold",
-          "stampThreshold",
-          "stampAmount",
-          "sportsExemptThreshold",
-          "sportsIrpefThreshold",
-          "swissDeMinimis",
-          "enasarcoCeiling"
-        ],
-        "type": "object",
-        "properties": {
-          "occasionalInpsThreshold": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "stampThreshold": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "stampAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sportsExemptThreshold": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sportsIrpefThreshold": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "swissDeMinimis": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "enasarcoCeiling": {
-            "type": "object",
-            "additionalProperties": {
-              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-              "type": [
-                "number",
-                "string"
-              ],
-              "format": "double"
-            }
-          }
-        }
-      },
       "WithholdingSettlementDto": {
         "required": [
           "id",
@@ -528456,6 +527647,9 @@
       "name": "TaxPaymentsSwiss"
     },
     {
+      "name": "TaxPaymentsVerrechnungssteuer"
+    },
+    {
       "name": "TenantBackups"
     },
     {
@@ -528568,15 +527762,6 @@
     },
     {
       "name": "VatPeriodSettlements"
-    },
-    {
-      "name": "WithholdingRecipientCertificates"
-    },
-    {
-      "name": "WithholdingRecipientSettlements"
-    },
-    {
-      "name": "WithholdingRecipients"
     },
     {
       "name": "WmsCarrierServices"

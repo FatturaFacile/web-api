@@ -4,7 +4,9 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.Customs.Assessments;
 using FatturaFacile.Application.Customs.Dossiers;
+using FatturaFacile.Application.Customs.Portal;
 using FatturaFacile.Domain.Customs;
 
 namespace FatturaFacile.Application.Mapping;
@@ -34,6 +36,12 @@ public sealed class CustomsMappingProfile : Profile
         _ = CreateMap<CustomsDossierDocument, CustomsDossierDocumentDto>();
         _ = CreateMap<CustomsDossierDelivery, CustomsDossierDeliveryDto>();
         _ = CreateMap<CustomsShipmentRequest, CustomsShipmentRequestDto>();
+        _ = CreateMap<CustomsAssessmentDecision, CustomsAssessmentDecisionDto>()
+            .ForMember(d => d.LedgerPosting, o => o.Ignore());
+        _ = CreateMap<CustomsLedgerPosting, CustomsLedgerPostingDto>();
+        _ = CreateMap<CustomsRetrievalRun, CustomsRetrievalRunDto>()
+            .ForMember(d => d.Errors, o => o.Ignore());
+        _ = CreateMap<CustomsDossier, CustomsPortalDossierDto>();
         _ = CreateMap<CustomsTariffGroup, CustomsTariffHistoryDto>()
             .ForMember(d => d.LastItemId, o => o.Ignore());
     }
