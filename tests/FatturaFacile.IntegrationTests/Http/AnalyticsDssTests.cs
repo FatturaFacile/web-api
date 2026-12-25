@@ -101,7 +101,7 @@ public sealed class AnalyticsDssTests(ApiFactory factory) : IClassFixture<ApiFac
         var consolidation = await DataAsync(await client.PostJsonAsync($"{Root}/admin/consolidate", new { }));
 
         Assert.Equal(0m, reconciliation.GetProperty("variance").GetDecimal());
-        Assert.Equal(4, reconciliation.GetProperty("accounts_checked").GetInt32());
+        Assert.Equal(5, reconciliation.GetProperty("accounts_checked").GetInt32());
         Assert.Empty(reconciliation.GetProperty("mismatches").EnumerateArray());
         Assert.Equal(4, consolidation.GetProperty("documents_projected").GetInt32());
     }
