@@ -222,7 +222,8 @@ public sealed class TesseraSanitariaTests(ApiFactory factory) : IClassFixture<Ap
     {
         var world = await factory.SeedInvoicingWorldAsync("StsInvoice");
         using var client = await EnabledClientAsync(world.OwnerEmail);
-        var invoice = await factory.AddInvoiceAsync(world.Tenant, Guid.CreateVersion7(), "INV-STS-1");
+        var contact = await factory.AddItalianContactAsync(world.Tenant);
+        var invoice = await factory.AddInvoiceAsync(world.Tenant, contact, "INV-STS-1");
 
         var expense = await DataAsync(await client.PostJsonAsync($"{Root}/expenses", new { document_type = "invoice", document_id = invoice, expense_type = "SP", payment_date = "2026-03-02", amount = 12.345, tax_rate = 22, patient_fiscal_code = PatientCode, payment_traceable = true }), HttpStatusCode.Created);
 
