@@ -320,12 +320,19 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - No EF migration: an existing database needs the tables `tp_allocation_runs`, `tp_allocation_run_lines` and `tp_run_invoices` added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Transfer pricing 3/4 (T1-261, 11 routes: dossiers, corridor monitor, year-end adjustments; export needs module `transfer_pricing_export`: owner, admin, accountant or grant `tp_country_file.export`):
-  - There is no invested capital until the responsibility centers (T1-262): ROCE is listed only when the method of the agreement tests it, with value 0 as capital (`NO_DATA`).
+  - ROCE takes its capital from the responsibility centers linked to the shared cost centers of the agreement (T1-262); it is listed when the method tests it or such a capital exists, and is `NO_DATA` without one. The whole capital of a linked center counts, without apportionment by driver.
   - Companies of other entities are not readable, so the entity structure of the dossier takes name, country, currency and VAT number of the recipient from its tenant.
   - The invoice schedule of the dossier locked at approval is empty, as in Laravel: the invoices are raised after it. The fiscal year dossier lists them.
   - The PDF export is the plain text layout of `SimpleTabularPdfRenderer` (Latin-1 only); XLSX has one sheet per table, without the title row.
   - A year-end adjustment can be stored for any agreement, active or not, as in Laravel. Two concurrent requests are not serialised.
   - No EF migration: an existing database needs the table `tp_country_file_dossiers` added by hand.
+  - The unit and HTTP tests are written but have not been run (CI only).
+- Transfer pricing 4/4 (T1-262, 12 routes under `/api/v1/responsibility-centers`: centers, dictionary, tree, internal transfers, profit and loss; module `responsibility_centers`):
+  - The module spec does not define the profit and loss figures. Revenue and costs are the controlling ledger entries of the linked cost center (`direct_material` and `direct_labor` are direct; overheads and `opex` indirect), transfers credit the supplier and charge the receiver, and a center includes its descendants. Transfers inside a subtree are not eliminated (they net to zero in the EBIT).
+  - ROCE and ROI are the same figure (the frontend calls the EBIT "operating profit"); both are null for cost and revenue centers and without capital.
+  - No currency conversion: centers of different currencies are added at face value, and a transfer is in the currency of the supplying center.
+  - A cost center can be linked to one responsibility center only; `manager_user_id` is stored but not checked against a user.
+  - No EF migration: an existing database needs the tables `rc_responsibility_centers` and `rc_internal_transfers` added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
   - `logo_media_id` is stored but not checked against a media.

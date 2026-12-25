@@ -17,11 +17,13 @@ namespace FatturaFacile.Application.TransferPricing;
 /// <param name="studies">The benchmark studies.</param>
 /// <param name="tenants">The entities.</param>
 /// <param name="companies">The companies of the active entity.</param>
+/// <param name="capitals">The invested capital of the responsibility centers.</param>
 public sealed class DossierBuilder(
     RunInvoicingRepositories records,
     CorridorStudies studies,
     IRepository<Tenant> tenants,
-    IRepository<Company> companies)
+    IRepository<Company> companies,
+    InvestedCapitalReader capitals)
 {
     private const int WithholdingRate = 35;
 
@@ -64,9 +66,9 @@ public sealed class DossierBuilder(
             RunAmounts.Format(figures.Excluded + figures.PassThrough + figures.Eligible));
     }
 
-    private static DossierIndicator Position(TransferPricingAgreement agreement, RunFigures figures, BenchmarkCorridor? study, string indicator)
+    private static DossierIndicator Position(TransferPricingAgreement agreement, RunFigures figures, BenchmarkCorridor? study, string indicator, decimal capital)
     {
-        var value = CorridorEvaluator.Indicator(indicator, figures.Markup, figures.Eligible, figures.PassThrough, capital: 0m);
+        var value = CorridorEvaluator.Indicator(indicator, figures.Markup, figures.Eligible, figures.PassThrough, capital);
         var placed = study is null || value is null
             ? CorridorEvaluator.NoBenchmark
             : CorridorEvaluator.Status(value.Value, study.Q1Value, study.Q3Value, CorridorEvaluator.DefaultBufferPct);
@@ -94,6 +96,7 @@ public sealed class DossierBuilder(
             .OrderBy(a => a.ContractCode, StringComparer.Ordinal).ToList();
         var lines = await records.Lines.ListAsync(l => runIds.Contains(l.RunId), cancellationToken).ConfigureAwait(false);
         var library = await studies.ActiveAsync(cancellationToken).ConfigureAwait(false);
+        var capital = await capitals.ByAgreementAsync(agreements, cancellationToken).ConfigureAwait(false);
         var duplicated = await OtherChargesAsync(runIds, agreementIds, lines, cancellationToken).ConfigureAwait(false);
         var currency = runs[0].Currency;
 
@@ -139,7 +142,7 @@ public sealed class DossierBuilder(
 
             var indicator = CorridorStudies.PrimaryIndicator(agreement);
             var study = CorridorStudies.Match(library, agreement, indicator, fiscalYear);
-            var position = Position(agreement, figures, study, indicator);
+            var position = Position(agreement, figures, study, indicator, capital[agreement.Id]);
             indicators.Add(position);
             defense.Add(new DossierDefense(
                 agreement.Id, agreement.ContractCode, indicator, position.Value, position.Q1, position.Median, position.Q3, position.Status, markup));
@@ -156,7 +159,7 @@ public sealed class DossierBuilder(
 
             if (study is not null && IsOutside(position.Status))
             {
-                var required = CorridorEvaluator.MarkupForTarget(indicator, study.MedianValue, figures.Eligible, figures.PassThrough, capital: 0m);
+                var required = CorridorEvaluator.MarkupForTarget(indicator, study.MedianValue, figures.Eligible, figures.PassThrough, capital[agreement.Id]);
                 Risk(Math.Abs(required - figures.Markup), ReasonOf(position.Status));
             }
 

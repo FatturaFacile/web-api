@@ -27,6 +27,7 @@ public static class TransferPricingRegistration
         _ = services.AddScoped<RunInvoicing>();
         _ = services.AddScoped<RunApproval>();
         _ = services.AddScoped<RunCrediting>();
+        _ = services.AddScoped<InvestedCapitalReader>();
         _ = services.AddScoped<CorridorStudies>();
         _ = services.AddScoped<CorridorService>();
         _ = services.AddScoped<DossierBuilder>();
