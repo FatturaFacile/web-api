@@ -16,6 +16,17 @@ public static class TransferPricingRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<AgreementViews>();
+        _ = services.AddScoped<RunCostCollector>();
+        _ = services.AddScoped<RunSimulator>();
+        _ = services.AddScoped<RunWriter>();
+        _ = services.AddScoped<RunTexts>();
+        _ = services.AddScoped<RunViews>();
+        _ = services.AddScoped<RunParties>();
+        _ = services.AddScoped<RunInvoicingRepositories>();
+        _ = services.AddScoped<RunDocumentIssuers>();
+        _ = services.AddScoped<RunInvoicing>();
+        _ = services.AddScoped<RunApproval>();
+        _ = services.AddScoped<RunCrediting>();
         return services;
     }
 }
