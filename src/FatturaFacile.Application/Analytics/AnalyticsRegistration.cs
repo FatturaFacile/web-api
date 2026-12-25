@@ -2,6 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Analytics.Designer;
+using FatturaFacile.Application.Analytics.Export;
+using FatturaFacile.Application.Analytics.Semantic;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Analytics;
@@ -28,7 +31,24 @@ public static class AnalyticsRegistration
             .AddScoped<KpiCatalog>()
             .AddScoped<KpiReportService>()
             .AddScoped<IssuedInvoices>()
-            .AddScoped<ReportDefinitionAccess>();
+            .AddScoped<ReportDefinitionAccess>()
+            .AddScoped<SemanticLoader>()
+            .AddScoped<ISemanticSource, SalesDatasetSource>()
+            .AddScoped<ISemanticSource, PurchasesDatasetSource>()
+            .AddScoped<ISemanticSource, InventoryDatasetSource>()
+            .AddScoped<ISemanticSource, LedgerDatasetSource>()
+            .AddScoped<ISemanticSource, ProjectsDatasetSource>()
+            .AddScoped<ISemanticSource, HeadcountDatasetSource>()
+            .AddScoped<ISemanticSource, SalesLinesDatasetSource>()
+            .AddScoped<ISemanticSource, PurchaseLinesDatasetSource>()
+            .AddScoped<ISemanticSource, InventoryMovesDatasetSource>()
+            .AddScoped<ISemanticSource, TimesheetsDatasetSource>()
+            .AddScoped<SemanticCatalog>()
+            .AddScoped<ReportEngine>()
+            .AddScoped<ReportPlanner>()
+            .AddScoped<DesignedReportAccess>()
+            .AddScoped<PivotRunner>()
+            .AddScoped<ReportExporter>();
         return services;
     }
 }

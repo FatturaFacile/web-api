@@ -40,4 +40,33 @@ public static class AnalyticsErrors
     /// <returns>The exception (422).</returns>
     public static BusinessRuleViolationException SnapshotRangeTooLong() =>
         new("analytics_snapshot_range_too_long", "The range cannot exceed 400 days.");
+
+    /// <summary>The dataset does not exist.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException UnknownDataset() => new("analytics_unknown_dataset", "Unknown dataset.", parameters: null);
+
+    /// <summary>The designed report does not exist or is private to another user.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException DesignedReportNotFound() =>
+        new("analytics_designed_report_not_found", "Report not found.", parameters: null);
+
+    /// <summary>The caller cannot read the module of the dataset.</summary>
+    /// <returns>The exception (403).</returns>
+    public static ForbiddenAccessException DatasetForbidden() =>
+        new("analytics_dataset_forbidden", "Your role cannot read the data of this dataset.");
+
+    /// <summary>Only the owner or an administrator changes a designed report.</summary>
+    /// <returns>The exception (403).</returns>
+    public static ForbiddenAccessException DesignedReportNotManageable() =>
+        new("analytics_designed_report_not_manageable", "Only the owner or an administrator can change this report.");
+
+    /// <summary>There are too many records to aggregate.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException ReportTooLarge() =>
+        new("analytics_report_too_large", "There is too much data for this report: narrow the period.");
+
+    /// <summary>The matrix has too many cells.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException PivotTooLarge() =>
+        new("analytics_pivot_too_large", "The pivot table is too large: use fewer or coarser groupings.");
 }
