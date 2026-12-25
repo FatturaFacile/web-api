@@ -5,7 +5,6 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.BusinessIntelligence;
-using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
 namespace FatturaFacile.Api.BusinessIntelligence;
@@ -68,11 +67,12 @@ public static class DashboardPayload
     {
         var reader = new JsonFieldReader();
         var items = reader.ReadArray(body, "layout").Value;
+
+        // A value of another type stays null, so the validator reports it as missing under "layout[n].property".
         var command = new SaveDashboardLayoutCommand(id, items is null ? null : [.. items.Select(Placement)]);
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
-    // A value of another type stays null, so the validator reports it as missing under "layout[n].property".
     private static WidgetPlacement Placement(JsonElement item) => new(
         Property(item, "id") is { ValueKind: JsonValueKind.String } id && id.TryGetGuid(out var guid) ? guid : null,
         Number(item, "x"),

@@ -32,7 +32,7 @@ public sealed class BusinessIntelligenceTests(ApiFactory factory) : IClassFixtur
         var found = await DataAsync(await client.GetAtAsync($"{Root}/dashboards?search=SALES"));
         var none = await DataAsync(await client.GetAtAsync($"{Root}/dashboards?search=nothing"));
         var updated = await DataAsync(await client.PutJsonAsync($"{Root}/dashboards/{id}", new { description = "Figures", filters = (object?)null }));
-        using var badUpdate = await client.PutJsonAsync($"{Root}/dashboards/{id}", new { name = "" });
+        using var badUpdate = await client.PutJsonAsync($"{Root}/dashboards/{id}", new { name = string.Empty });
         using var hidden = await reader.GetAtAsync($"{Root}/dashboards/{id}");
         using var deleted = await client.DeleteAtAsync($"{Root}/dashboards/{id}");
         using var gone = await client.GetAtAsync($"{Root}/dashboards/{id}");

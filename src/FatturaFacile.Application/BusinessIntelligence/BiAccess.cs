@@ -68,14 +68,7 @@ public sealed class BiAccess(
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(permissions);
-        if (record.OwnerId == UserId)
-        {
-            return BiVocabulary.Owner;
-        }
-
-        return permissions.TryGetValue(record.Id, out var permission)
-            ? permission
-            : OpenLevel(record);
+        return record.OwnerId == UserId ? BiVocabulary.Owner : GrantedLevel(record, permissions);
     }
 
     /// <summary>Refuses a caller who cannot open the record.</summary>
@@ -163,8 +156,15 @@ public sealed class BiAccess(
         return names;
     }
 
-    private static string? OpenLevel(IBiShareable record) =>
-        string.Equals(record.Visibility, BiVocabulary.Company, StringComparison.Ordinal) ? BiVocabulary.View : null;
+    /// <summary>A share wins over the visibility, which only ever grants viewing.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="permissions">The shares of the caller.</param>
+    /// <returns>The level, or <see langword="null"/>.</returns>
+    private static string? GrantedLevel(IBiShareable record, IReadOnlyDictionary<Guid, string> permissions)
+    {
+        var open = string.Equals(record.Visibility, BiVocabulary.Company, StringComparison.Ordinal) ? BiVocabulary.View : null;
+        return permissions.TryGetValue(record.Id, out var permission) ? permission : open;
+    }
 
     private async Task<string> ViewLevelAsync(IBiShareable record, string resourceType, CancellationToken cancellationToken)
     {
