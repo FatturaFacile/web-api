@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Text.Json.Serialization;
+using FatturaFacile.Application.Customs.Quotes;
 
 namespace FatturaFacile.Application.Customs.Dossiers;
 
@@ -72,4 +73,8 @@ public sealed record CustomsDossierDto
     /// <summary>Gets the customs declarations of the dossier.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<CustomsDeclarationDto>? Declarations { get; init; }
+
+    /// <summary>Gets the quotes of the dossier.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CustomsQuoteDto>? Quotes { get; init; }
 }
