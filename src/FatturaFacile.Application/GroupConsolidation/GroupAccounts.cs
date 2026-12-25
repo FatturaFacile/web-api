@@ -10,6 +10,12 @@ public static class GroupAccounts
     /// <summary>Goods in transit.</summary>
     public const string GoodsInTransit = "1210";
 
+    /// <summary>Cash and cash equivalents.</summary>
+    public const string Cash = "1000";
+
+    /// <summary>Dividends distributed.</summary>
+    public const string Dividends = "3400";
+
     /// <summary>Inventory.</summary>
     public const string Inventory = "1200";
 

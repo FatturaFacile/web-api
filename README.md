@@ -233,9 +233,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Group consolidation 3/3 (T1-256, 14 routes: inventory eliminations, goodwill and write-downs, matrix and cell, reconciliation, statements, XLSX and XBRL exports; finalize and reopen also need module `group_consolidation_approval`: owner, admin, accountant or grant `group_consolidation.finalize`):
+  - The XBRL instance uses an extension namespace (`urn:fatturafacile:consolidation:1`) and references no filing taxonomy.
+  - Import of the intragroup sales takes their amounts as they are: the currency of a sale is not translated. Unlike Laravel, an import that finds nothing new leaves the run valid.
+  - A write-down is limited by the next run to what is left of the goodwill in that year; one recorded for an entity without goodwill is dropped by the run.
+  - Runs stored before this change hold no group account per row: the worksheet shows their source accounts until the consolidation is executed again.
+  - `POST goodwill/{nodeId}/impairments` answers the recorded row, while the frontend types it as the whole goodwill (it reloads it anyway). The frontend orders the matrix by account class (`assets`, `liabilities`, ...), while the API (as Laravel) answers statement sections (`cash`, `receivables`, ...).
 - Group consolidation 2/3 (T1-255, 15 routes: reporting packages, account mappings, pre-run checks, translation, execute/finalize/reopen, journals):
-  - The inventory lots and goodwill write-downs that a run reads have their tables but no routes until T1-256.
-  - Finalizing needs write access to `group_consolidation`; the Laravel role restriction (owner, admin, accountant or a `finalize` permission) is not enforced.
   - The frontend translates `CONS.ERR.*` without parameters, so the texts of codes with `{row}`, `{value}`, `{line}`, `{variances}` and the like show their braces; the `problem` detail of the API is filled.
   - Spreadsheets are read from the first sheet as XLSX only (no XLS); extraction needs ledger read access in the company of the entity.
 - Group consolidation 1/3 (T1-254, 15 routes under `/api/v1/group-consolidation`: lookups, perimeters and audit trail, ownership tree, exchange rates; module `group_consolidation`):
