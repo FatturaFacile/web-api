@@ -89,7 +89,8 @@ public sealed class GroupConsolidationRunsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpPost("perimeters/{id:guid}/finalize", Name = "group-consolidation.runs.finalize")]
-    [ModuleAccess(GroupConsolidationRoutes.Module, ModuleAccessLevel.Write)]
+    [ModuleAccess(GroupConsolidationRoutes.Module)]
+    [ModuleAccess(GroupConsolidationModules.Approval, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<PerimeterDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -107,7 +108,8 @@ public sealed class GroupConsolidationRunsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpPost("perimeters/{id:guid}/reopen", Name = "group-consolidation.runs.reopen")]
-    [ModuleAccess(GroupConsolidationRoutes.Module, ModuleAccessLevel.Write)]
+    [ModuleAccess(GroupConsolidationRoutes.Module)]
+    [ModuleAccess(GroupConsolidationModules.Approval, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<PerimeterDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

@@ -160,6 +160,40 @@ public static class GroupConsolidationErrors
     public static ConflictException UnresolvedVariances(int variances) =>
         new("unresolved_variances", "There are unresolved differences.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["variances"] = variances });
 
+    /// <summary>The error "lot_not_found".</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException LotNotFound() => new("lot_not_found", "Lot not found.", parameters: null);
+
+    /// <summary>The error "lot_nodes_invalid".</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException LotNodesInvalid() => new("lot_nodes_invalid", "Seller and buyer must be two different entities of the perimeter.");
+
+    /// <summary>The error "lot_margin_missing".</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException LotMarginMissing() => new("lot_margin_missing", "Give the carrying value of the seller or the margin.");
+
+    /// <summary>The write-down of an entity that has no goodwill: not part of the perimeter, or the holding.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException NodeNotSubsidiary() => new("node_not_found", "The entity is not a subsidiary of the perimeter.");
+
+    /// <summary>The error "impairment_amount_invalid".</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException ImpairmentAmountInvalid() => new("impairment_amount_invalid", "The write-down amount must be positive.");
+
+    /// <summary>The error "impairment_year_invalid".</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException ImpairmentYearInvalid() => new("impairment_year_invalid", "Invalid fiscal year for the write-down.");
+
+    /// <summary>The error "column_invalid".</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException ColumnInvalid() => new("column_invalid", "Invalid column.");
+
+    /// <summary>The error "rates_incomplete".</summary>
+    /// <param name="currency">The currency without rates.</param>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException RatesIncomplete(string currency) =>
+        new("rates_incomplete", "Exchange rates are missing.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["currency"] = currency });
+
     /// <summary>The error "validation_failed".</summary>
     /// <param name="errors">The errors.</param>
     /// <param name="first">The first.</param>

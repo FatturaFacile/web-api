@@ -34,6 +34,12 @@ public sealed class GroupRunStore(
     public static IReadOnlyList<TranslationLineDto> ReadLines(string json) =>
         string.IsNullOrEmpty(json) ? [] : JsonSerializer.Deserialize<List<TranslationLineDto>>(json, JsonOptions) ?? [];
 
+    /// <summary>Reads the stored rows with the group account and the tag.</summary>
+    /// <param name="json">The stored JSON.</param>
+    /// <returns>The rows.</returns>
+    public static IReadOnlyList<GroupStoredLine> ReadStoredLines(string json) =>
+        string.IsNullOrEmpty(json) ? [] : JsonSerializer.Deserialize<List<GroupStoredLine>>(json, JsonOptions) ?? [];
+
     /// <summary>Stores a run; the caller saves.</summary>
     /// <param name="perimeter">The perimeter.</param>
     /// <param name="result">The outcome of the engine.</param>
@@ -48,9 +54,11 @@ public sealed class GroupRunStore(
     }
 
     private static string LinesJson(IReadOnlyList<GroupTranslatedLine> rows) => JsonSerializer.Serialize(
-        rows.Select(l => new TranslationLineDto
+        rows.Select(l => new GroupStoredLine
         {
             AccountCode = l.AccountCode,
+            GroupAccountCode = l.GroupCode,
+            IcTag = l.IcTag,
             Nature = l.Nature,
             LocalBalance = GroupMath.Text(l.Local),
             RateTypeApplied = l.RateType,

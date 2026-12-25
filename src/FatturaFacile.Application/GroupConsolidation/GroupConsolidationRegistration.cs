@@ -25,6 +25,9 @@ public static class GroupConsolidationRegistration
         _ = services.AddScoped<GroupRunStore>();
         _ = services.AddScoped<GroupJournalViews>();
         _ = services.AddScoped<GroupDataEraser>();
+        _ = services.AddScoped<GroupLotViews>();
+        _ = services.AddScoped<GroupWorksheetService>();
+        _ = services.AddScoped<GroupMatrixBuilder>();
         return services;
     }
 }
