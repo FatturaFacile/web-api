@@ -49,6 +49,7 @@ using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
+using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
@@ -266,6 +267,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.MultiBranch",
         "FatturaFacile.Application.TaxPayments",
         "FatturaFacile.Application.HealthExpenses",
+        "FatturaFacile.Application.Intercompany",
         "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.Travel",
@@ -303,6 +305,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<TaxPaymentMappingProfile>();
             cfg.AddProfile<WithholdingRecipientMappingProfile>();
             cfg.AddProfile<HealthExpenseMappingProfile>();
+            cfg.AddProfile<IntercompanyMappingProfile>();
             cfg.AddProfile<CrmMappingProfile>();
             cfg.AddProfile<SalesMappingProfile>();
             cfg.AddProfile<InvoicingMappingProfile>();
@@ -490,6 +493,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();
         _ = services.AddHealthExpenses();
+        _ = services.AddIntercompany();
         _ = services.AddMultiBranch();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();

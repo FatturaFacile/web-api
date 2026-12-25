@@ -1,0 +1,53 @@
+// <copyright file="IntercompanyErrors.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Exceptions;
+
+namespace FatturaFacile.Application.Intercompany;
+
+/// <summary>
+/// Refusals of the intercompany module. The codes are the ones the frontend translates as "intercompany.error.&lt;code&gt;".
+/// </summary>
+public static class IntercompanyErrors
+{
+    /// <summary>A record that does not exist for the active tenant.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException Missing() => new("not_found", "The record does not exist.", parameters: null);
+
+    /// <summary>A user without access to every entity of the group.</summary>
+    /// <returns>The exception (403).</returns>
+    public static ForbiddenAccessException Forbidden() => new("forbidden", "You do not have access to every entity of this consolidation group.");
+
+    /// <summary>An entity outside the group.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException EntityNotInGroup() => new("entity_not_in_group", "The entity does not belong to the consolidation group.");
+
+    /// <summary>A party link that is already there.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException PartyLinkExists() => new("party_link_exists", "The party link already exists.");
+
+    /// <summary>A rate for the group currency.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException RateGroupCurrency() => new("rate_group_currency", "The group currency needs no rate.");
+
+    /// <summary>A rate that is not positive.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException RateInvalid() => new("rate_invalid", "The rate must be greater than zero.");
+
+    /// <summary>A mirror whose source is gone.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException SourceMissing() => new("source_missing", "The source document no longer exists.");
+
+    /// <summary>A mirror with no supplier contact.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException PartyLinkMissing() => new("party_link_missing", "The counterparty has no supplier contact for the issuing entity: add the party link.");
+
+    /// <summary>A confirmation of something that is not a draft mirror.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException MirrorNotDraft() => new("mirror_not_draft", "Only a draft mirror can be confirmed.");
+
+    /// <summary>A change based on an old version.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException StaleVersion() => new("stale_version", "The transaction was changed by someone else: reload it and try again.");
+}
