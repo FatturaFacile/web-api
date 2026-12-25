@@ -9,6 +9,7 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
+using FatturaFacile.Application.Analytics;
 using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
@@ -278,6 +279,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.TransferPricing",
         "FatturaFacile.Application.ResponsibilityCenters",
         "FatturaFacile.Application.StatutoryFinancials",
+        "FatturaFacile.Application.Analytics",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
@@ -307,6 +309,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<TransferPricingMappingProfile>();
             cfg.AddProfile<ResponsibilityCentersMappingProfile>();
             cfg.AddProfile<StatutoryFinancialsMappingProfile>();
+            cfg.AddProfile<AnalyticsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
@@ -514,6 +517,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTransferPricing();
         _ = services.AddResponsibilityCenters();
         _ = services.AddStatutoryFinancials();
+        _ = services.AddAnalytics();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
