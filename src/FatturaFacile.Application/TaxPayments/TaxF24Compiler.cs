@@ -10,8 +10,8 @@ namespace FatturaFacile.Application.TaxPayments;
 
 /// <summary>
 /// Compiles the periodic F24 from the ERP (Laravel "F24CompilerService"): posted VAT settlements, calculated withholding settlements and
-/// the payroll accounting imports. A source that already sits in an F24 is never taken twice; available credits are offset unless the
-/// overdue tax rolls forbid it. The withholdings of the recipients module are not available yet, so that source adds no line.
+/// the payroll accounting imports and the posted compensations of the withholding recipients. A source that already sits in an F24 is never
+/// taken twice; available credits are offset unless the overdue tax rolls forbid it.
 /// </summary>
 /// <param name="reader">The ERP sources.</param>
 /// <param name="offsetter">The credit offsets.</param>
@@ -72,6 +72,7 @@ public sealed class TaxF24Compiler(
             {
                 Vat => await reader.VatLinesAsync(year, months, cancellationToken).ConfigureAwait(false),
                 Withholding => await reader.WithholdingLinesAsync(year, months, cancellationToken).ConfigureAwait(false),
+                Recipients => await reader.RecipientLinesAsync(year, months, cancellationToken).ConfigureAwait(false),
                 Payroll => await reader.PayrollLinesAsync(year, months, profile, cancellationToken).ConfigureAwait(false),
                 _ => [],
             });
