@@ -207,9 +207,8 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
     private Task<int> NotifyAsync(Guid tenant, string? recipientId, DateOnly start, DateTime sentAt) =>
         factory.InGlobalScopeAsync(async context =>
         {
-            _ = context.Add(new OccasionalInlNotification
+            var entry = context.Add(new OccasionalInlNotification
             {
-                TenantId = tenant,
                 RecipientProfileId = Guid.Parse(recipientId!),
                 Status = InlNotificationStatuses.Sent,
                 WorkStartDate = start,
@@ -217,6 +216,7 @@ public sealed class WithholdingRecipientsTests(ApiFactory factory) : IClassFixtu
                 ActivityDescription = "Help",
                 SentAt = sentAt,
             });
+            entry.Property(n => n.TenantId).CurrentValue = tenant;
             return await context.SaveChangesAsync();
         });
 }

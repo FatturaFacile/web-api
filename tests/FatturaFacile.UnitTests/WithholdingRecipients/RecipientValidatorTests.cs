@@ -5,7 +5,6 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.WithholdingRecipients;
-using Moq;
 
 namespace FatturaFacile.UnitTests.WithholdingRecipients;
 
@@ -21,13 +20,13 @@ public sealed class RecipientValidatorTests
         var validator = new SaveRecipientCommandValidator(clock.Object);
         var command = new SaveRecipientCommand
         {
-            CountryOfResidence = "ITA",
-            BirthDate = new DateOnly(2027, 1, 1),
-            ThirdPartyYtdIncome = 10m,
-            CuCausal = "Z",
+            CountryOfResidence = new("ITA"),
+            BirthDate = new(new DateOnly(2027, 1, 1)),
+            ThirdPartyYtdIncome = new(10m),
+            CuCausal = new("Z"),
         };
 
-        var errors = validator.Validate(command).Errors.Select(e => e.PropertyName).ToList();
+        var errors = validator.Validate(command).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Equal(["display_name", "regime", "cu_causal", "country_of_residence", "birth_date", "third_party_income_year"], errors);
     }
@@ -39,7 +38,7 @@ public sealed class RecipientValidatorTests
         var validator = new SaveRecipientCertificateCommandValidator();
         var command = new SaveRecipientCertificateCommand { ValidFrom = new DateOnly(2026, 2, 1), ValidTo = new DateOnly(2026, 1, 1) };
 
-        var errors = validator.Validate(command).Errors.Select(e => e.PropertyName).ToList();
+        var errors = validator.Validate(command).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Equal(["fiscal_year", "received_on", "valid_to"], errors);
     }
