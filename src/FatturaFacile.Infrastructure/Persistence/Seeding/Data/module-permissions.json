@@ -3824,6 +3824,26 @@
       ]
     },
     {
+      "module": "transfer_pricing_approval",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "tp_runs.approve",
+        "tp_runs.*",
+        "transfer_pricing.*"
+      ]
+    },
+    {
       "module": "collection_remittances",
       "read": [
         "owner",

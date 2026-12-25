@@ -11,8 +11,9 @@ namespace FatturaFacile.Application.TransferPricing;
 /// <summary>Handles <see cref="DeleteAgreementCommand"/>.</summary>
 /// <param name="agreements">The agreements.</param>
 /// <param name="views">The agreement views.</param>
+/// <param name="runLines">The lines of the runs.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteAgreementCommandHandler(IRepository<TransferPricingAgreement> agreements, AgreementViews views, IUnitOfWork unitOfWork)
+public sealed class DeleteAgreementCommandHandler(IRepository<TransferPricingAgreement> agreements, AgreementViews views, IRepository<TransferPricingRunLine> runLines, IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteAgreementCommand, bool>
 {
     /// <inheritdoc/>
@@ -24,7 +25,14 @@ public sealed class DeleteAgreementCommandHandler(IRepository<TransferPricingAgr
 
     private async Task<bool> HandleCoreAsync(DeleteAgreementCommand request, CancellationToken cancellationToken)
     {
-        agreements.Remove(await views.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false));
+        var agreement = await views.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        var id = agreement.Id;
+        if (await runLines.AnyAsync(l => l.AgreementId == id, cancellationToken).ConfigureAwait(false))
+        {
+            throw TransferPricingErrors.AgreementInUse();
+        }
+
+        agreements.Remove(agreement);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }

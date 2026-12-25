@@ -94,6 +94,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the intercompany agreements of the transfer pricing module.</summary>
     public DbSet<TransferPricingAgreement> TransferPricingAgreements => Set<TransferPricingAgreement>();
 
+    /// <summary>Gets the transfer pricing allocation runs.</summary>
+    public DbSet<TransferPricingRun> TransferPricingRuns => Set<TransferPricingRun>();
+
+    /// <summary>Gets the lines of the allocation runs.</summary>
+    public DbSet<TransferPricingRunLine> TransferPricingRunLines => Set<TransferPricingRunLine>();
+
+    /// <summary>Gets the invoices of the allocation runs.</summary>
+    public DbSet<TransferPricingRunInvoice> TransferPricingRunInvoices => Set<TransferPricingRunInvoice>();
+
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
 

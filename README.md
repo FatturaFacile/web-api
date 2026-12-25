@@ -300,9 +300,17 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - Transfer pricing 1/4 (T1-259, 15 routes under `/api/v1/transfer-pricing`: agreements, benchmark studies and lookups; module `transfer_pricing`):
   - The provider of an agreement is always the active entity. The recipient must be a member of a consolidation group of the tenant or an entity the user can reach (Laravel accepts any tenant).
   - The recipient company is stored without verification, and the shared cost center ids are not checked against the analytical cost centers.
-  - An agreement can still be deleted when recharge runs will exist: the `agreement_in_use` refusal comes with the runs (T1-260).
   - The seeded reference corridors (2025 to 2027) are indicative values, not a benchmark study.
   - Signed contracts are kept on the file system (`TransferPricing:Storage:Directory`, default `App_Data/transfer-pricing`); a replaced or deleted file is not removed.
+  - The unit and HTTP tests are written but have not been run (CI only).
+- Transfer pricing 2/4 (T1-260, 9 routes under `/api/v1/transfer-pricing/runs`; approve and reverse also need module `transfer_pricing_approval`: owner, admin or grant `tp_runs.approve`):
+  - The run detail returns `dossier: null`: the benefit test dossier that Laravel creates and locks at approval comes with T1-261, and invoice notes carry no dossier reference.
+  - Approval needs an intercompany customer party link for the recipient contact of the agreement and access to the recipient and to the group owner; the whole approval is one transaction.
+  - Approval also refuses `cost_already_charged` when another approved run recharged a cost after this one was simulated (no Laravel counterpart).
+  - A run that raised a true-down credit note cannot be reversed (`run_not_editable`): it would need a debit note. True-down crediting is only reachable once year-end adjustment runs exist, and has no test.
+  - Run codes are numbered by counting the runs of the year; a concurrent creation fails on the unique index instead of retrying.
+  - An agreement is in use once a run has lines for it; a run that collected no cost does not block the delete.
+  - No EF migration: an existing database needs the tables `tp_allocation_runs`, `tp_allocation_run_lines` and `tp_run_invoices` added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
   - `logo_media_id` is stored but not checked against a media.
