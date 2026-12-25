@@ -28,6 +28,17 @@ public sealed class ItalianStatutoryStrategy : IStatutoryStrategy
     public string TaxonomyVersion => "PCI_2018-11-04";
 
     /// <inheritdoc/>
+#pragma warning disable S5332 // XBRL taxonomy namespaces and schemes are identifiers, not network endpoints.
+    public XbrlTaxonomy Taxonomy => new(
+        "itcc-ci",
+        "http://www.xbrl.org/it/fr/gaap/ci/cor/2018-11-04",
+        "http://www.infocamere.it/itnn/fr/itcc/ci/ep/2018-11-04/itcc-ci-ese-2018-11-04.xsd",
+        TaxonomyVersion,
+        "EUR",
+        "http://www.registroimprese.it");
+#pragma warning restore S5332
+
+    /// <inheritdoc/>
     public IReadOnlyList<string> IncomeStatementMethods(string standard) => [StatutoryVocabulary.TotalCost];
 
     /// <inheritdoc/>

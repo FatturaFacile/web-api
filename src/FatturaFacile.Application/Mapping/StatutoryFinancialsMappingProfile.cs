@@ -17,6 +17,8 @@ public sealed class StatutoryFinancialsMappingProfile : Profile
     public StatutoryFinancialsMappingProfile()
     {
         _ = CreateMap<FiscalYear, FiscalYearRefDto>();
+        _ = CreateMap<StatutoryArtifact, StatutoryArtifactDto>()
+            .ForMember(d => d.Verification, o => o.MapFrom((s, _) => StatutoryJson.Read<ArtifactVerificationDto>(s.VerificationJson)));
         _ = CreateMap<StatutoryDossier, DossierSummaryDto>()
             .ForMember(d => d.FiscalYear, o => o.Ignore())
             .ForMember(d => d.RoundingToUnitMode, o => o.MapFrom(s => s.RoundingMode))

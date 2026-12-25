@@ -42,7 +42,9 @@ public sealed class TransitionStatutoryDossierCommandHandler(
     {
         var dossier = await access.GetAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var target = request.Target!;
-        if (!Allowed(dossier.Status, target))
+        // A validated status without a validation date means the content changed after the XBRL export.
+        var unvalidated = string.Equals(dossier.Status, StatutoryVocabulary.Validated, StringComparison.Ordinal) && dossier.ValidatedAt is null;
+        if (unvalidated || !Allowed(dossier.Status, target))
         {
             throw StatutoryErrors.TransitionNotAllowed(dossier.Status, target);
         }
@@ -63,7 +65,7 @@ public sealed class TransitionStatutoryDossierCommandHandler(
                 break;
             default:
                 dossier.LockedAt = null;
-                dossier.ValidatedAt = null;
+                DossierValidation.Invalidate(dossier);
                 break;
         }
 

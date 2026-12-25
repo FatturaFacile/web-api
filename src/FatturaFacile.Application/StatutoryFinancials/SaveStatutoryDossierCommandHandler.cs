@@ -122,8 +122,8 @@ public sealed class SaveStatutoryDossierCommandHandler(
         var stale = before != (dossier.AccountingStandard, dossier.RoundingMode, dossier.IncomeStatementMethod, dossier.CashFlowMethod, dossier.ComparativePriorYearId);
         if (stale && !string.Equals(dossier.Status, StatutoryVocabulary.Draft, StringComparison.Ordinal))
         {
+            DossierValidation.Invalidate(dossier);
             dossier.Status = StatutoryVocabulary.Draft;
-            dossier.ValidatedAt = null;
         }
 
         // The allocation and the hidden reserves follow the changed wishes while the statements still fit the settings.

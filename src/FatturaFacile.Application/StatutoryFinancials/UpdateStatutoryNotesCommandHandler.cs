@@ -89,7 +89,7 @@ public sealed class UpdateStatutoryNotesCommandHandler(
         }
 
         notes.Update(workspace);
-        dossier.ValidatedAt = null;
+        DossierValidation.Invalidate(dossier);
         dossiers.Update(dossier);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return NotesViews.ToDto(workspace);

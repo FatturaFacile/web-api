@@ -384,7 +384,19 @@
     "sfs.ratio.CAPITAL_LOSS_725.label": "Capital coverage (art. 725a CO)",
     "sfs.ratio.CAPITAL_LOSS_725.description": "Equity as a percentage of share capital and legal reserves: below 50% there is a capital loss.",
     "sfs.ratio.OVERINDEBTEDNESS_725B.label": "Debt coverage (art. 725b CO)",
-    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Total assets / liabilities: below 100% liabilities are no longer covered."
+    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Total assets / liabilities: below 100% liabilities are no longer covered.",
+    "problems.artifact_missing": "The document file is not available.",
+    "problems.artifact_integrity_failed": "The stored file no longer matches its recorded hash.",
+    "statutoryFinancials.error.artifact_integrity_failed": "The stored file no longer matches its recorded hash.",
+    "statutoryFinancials.check.content_hash": "Content matches the recorded SHA-256 hash",
+    "statutoryFinancials.check.content_size": "Content size matches",
+    "statutoryFinancials.check.pdf_structure": "PDF file structure",
+    "statutoryFinancials.check.xml_well_formed": "Well-formed XML",
+    "sfs.template.report.not_pdfa.title": "This is an ordinary PDF file, not a PDF/A file.",
+    "sfs.template.alert.warning.title": "Warning",
+    "sfs.template.alert.warning.body": "{{label}} is {{value}}, beyond the warning threshold of {{threshold}}.",
+    "sfs.template.alert.critical.title": "Critical",
+    "sfs.template.alert.critical.body": "{{label}} is {{value}}, beyond the critical threshold of {{threshold}}."
   },
   "it-CH": {
     "problems.unsupported_standard": "Il principio contabile scelto non è supportato.",
@@ -771,7 +783,19 @@
     "sfs.ratio.CAPITAL_LOSS_725.label": "Copertura del capitale (art. 725a CO)",
     "sfs.ratio.CAPITAL_LOSS_725.description": "Capitale proprio in percentuale di capitale azionario e riserve legali: sotto il 50% vi è perdita di capitale.",
     "sfs.ratio.OVERINDEBTEDNESS_725B.label": "Copertura dei debiti (art. 725b CO)",
-    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Totale attivo / capitale di terzi: sotto il 100% i debiti non sono più coperti."
+    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Totale attivo / capitale di terzi: sotto il 100% i debiti non sono più coperti.",
+    "problems.artifact_missing": "Il file del documento non è disponibile.",
+    "problems.artifact_integrity_failed": "Il file archiviato non corrisponde più all'impronta registrata.",
+    "statutoryFinancials.error.artifact_integrity_failed": "Il file archiviato non corrisponde più all'impronta registrata.",
+    "statutoryFinancials.check.content_hash": "Il contenuto corrisponde all'impronta SHA-256 registrata",
+    "statutoryFinancials.check.content_size": "La dimensione del contenuto corrisponde",
+    "statutoryFinancials.check.pdf_structure": "Struttura del file PDF",
+    "statutoryFinancials.check.xml_well_formed": "XML ben formato",
+    "sfs.template.report.not_pdfa.title": "Questo è un normale file PDF, non un file PDF/A.",
+    "sfs.template.alert.warning.title": "Attenzione",
+    "sfs.template.alert.warning.body": "{{label}} è {{value}}, oltre la soglia di attenzione di {{threshold}}.",
+    "sfs.template.alert.critical.title": "Critico",
+    "sfs.template.alert.critical.body": "{{label}} è {{value}}, oltre la soglia critica di {{threshold}}."
   },
   "it-IT": {
     "problems.unsupported_standard": "Il principio contabile scelto non è supportato.",
@@ -1158,7 +1182,19 @@
     "sfs.ratio.CAPITAL_LOSS_725.label": "Copertura del capitale (art. 725a CO)",
     "sfs.ratio.CAPITAL_LOSS_725.description": "Capitale proprio in percentuale di capitale azionario e riserve legali: sotto il 50% vi è perdita di capitale.",
     "sfs.ratio.OVERINDEBTEDNESS_725B.label": "Copertura dei debiti (art. 725b CO)",
-    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Totale attivo / capitale di terzi: sotto il 100% i debiti non sono più coperti."
+    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Totale attivo / capitale di terzi: sotto il 100% i debiti non sono più coperti.",
+    "problems.artifact_missing": "Il file del documento non è disponibile.",
+    "problems.artifact_integrity_failed": "Il file archiviato non corrisponde più all'impronta registrata.",
+    "statutoryFinancials.error.artifact_integrity_failed": "Il file archiviato non corrisponde più all'impronta registrata.",
+    "statutoryFinancials.check.content_hash": "Il contenuto corrisponde all'impronta SHA-256 registrata",
+    "statutoryFinancials.check.content_size": "La dimensione del contenuto corrisponde",
+    "statutoryFinancials.check.pdf_structure": "Struttura del file PDF",
+    "statutoryFinancials.check.xml_well_formed": "XML ben formato",
+    "sfs.template.report.not_pdfa.title": "Questo è un normale file PDF, non un file PDF/A.",
+    "sfs.template.alert.warning.title": "Attenzione",
+    "sfs.template.alert.warning.body": "{{label}} è {{value}}, oltre la soglia di attenzione di {{threshold}}.",
+    "sfs.template.alert.critical.title": "Critico",
+    "sfs.template.alert.critical.body": "{{label}} è {{value}}, oltre la soglia critica di {{threshold}}."
   },
   "de-CH": {
     "problems.unsupported_standard": "Der gewählte Rechnungslegungsstandard wird nicht unterstützt.",
@@ -1545,7 +1581,19 @@
     "sfs.ratio.CAPITAL_LOSS_725.label": "Kapitaldeckung (Art. 725a OR)",
     "sfs.ratio.CAPITAL_LOSS_725.description": "Eigenkapital in Prozent von Aktienkapital und gesetzlichen Reserven: unter 50% liegt ein Kapitalverlust vor.",
     "sfs.ratio.OVERINDEBTEDNESS_725B.label": "Schuldendeckung (Art. 725b OR)",
-    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Bilanzsumme / Fremdkapital: unter 100% sind die Schulden nicht mehr gedeckt."
+    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Bilanzsumme / Fremdkapital: unter 100% sind die Schulden nicht mehr gedeckt.",
+    "problems.artifact_missing": "Die Dokumentdatei ist nicht verfügbar.",
+    "problems.artifact_integrity_failed": "Die gespeicherte Datei stimmt nicht mehr mit dem erfassten Hashwert überein.",
+    "statutoryFinancials.error.artifact_integrity_failed": "Die gespeicherte Datei stimmt nicht mehr mit dem erfassten Hashwert überein.",
+    "statutoryFinancials.check.content_hash": "Inhalt entspricht dem erfassten SHA-256-Hashwert",
+    "statutoryFinancials.check.content_size": "Grösse des Inhalts stimmt überein",
+    "statutoryFinancials.check.pdf_structure": "Struktur der PDF-Datei",
+    "statutoryFinancials.check.xml_well_formed": "Wohlgeformtes XML",
+    "sfs.template.report.not_pdfa.title": "Dies ist eine gewöhnliche PDF-Datei, keine PDF/A-Datei.",
+    "sfs.template.alert.warning.title": "Warnung",
+    "sfs.template.alert.warning.body": "{{label}} beträgt {{value}} und überschreitet die Warnschwelle von {{threshold}}.",
+    "sfs.template.alert.critical.title": "Kritisch",
+    "sfs.template.alert.critical.body": "{{label}} beträgt {{value}} und überschreitet die kritische Schwelle von {{threshold}}."
   },
   "fr-CH": {
     "problems.unsupported_standard": "La norme comptable choisie n’est pas prise en charge.",
@@ -1932,6 +1980,18 @@
     "sfs.ratio.CAPITAL_LOSS_725.label": "Couverture du capital (art. 725a CO)",
     "sfs.ratio.CAPITAL_LOSS_725.description": "Fonds propres en pourcentage du capital-actions et des réserves légales: sous 50%, il y a perte de capital.",
     "sfs.ratio.OVERINDEBTEDNESS_725B.label": "Couverture des dettes (art. 725b CO)",
-    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Total de l'actif / capitaux étrangers: sous 100%, les dettes ne sont plus couvertes."
+    "sfs.ratio.OVERINDEBTEDNESS_725B.description": "Total de l'actif / capitaux étrangers: sous 100%, les dettes ne sont plus couvertes.",
+    "problems.artifact_missing": "Le fichier du document n'est pas disponible.",
+    "problems.artifact_integrity_failed": "Le fichier enregistré ne correspond plus à l'empreinte consignée.",
+    "statutoryFinancials.error.artifact_integrity_failed": "Le fichier enregistré ne correspond plus à l'empreinte consignée.",
+    "statutoryFinancials.check.content_hash": "Le contenu correspond à l'empreinte SHA-256 consignée",
+    "statutoryFinancials.check.content_size": "La taille du contenu correspond",
+    "statutoryFinancials.check.pdf_structure": "Structure du fichier PDF",
+    "statutoryFinancials.check.xml_well_formed": "XML bien formé",
+    "sfs.template.report.not_pdfa.title": "Ceci est un fichier PDF ordinaire et non un fichier PDF/A.",
+    "sfs.template.alert.warning.title": "Avertissement",
+    "sfs.template.alert.warning.body": "{{label}} vaut {{value}}, au-delà du seuil d'alerte de {{threshold}}.",
+    "sfs.template.alert.critical.title": "Critique",
+    "sfs.template.alert.critical.body": "{{label}} vaut {{value}}, au-delà du seuil critique de {{threshold}}."
   }
 }

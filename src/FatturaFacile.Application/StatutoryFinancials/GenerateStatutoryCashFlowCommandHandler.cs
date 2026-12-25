@@ -36,12 +36,7 @@ public sealed class GenerateStatutoryCashFlowCommandHandler(
         var year = await access.YearAsync(dossier.FiscalYearId, cancellationToken).ConfigureAwait(false);
         dossier.CashFlowMethod = request.Method ?? dossier.CashFlowMethod;
         await processor.CashFlowAsync(dossier, bundle, year, cancellationToken).ConfigureAwait(false);
-        dossier.ValidatedAt = null;
-        if (string.Equals(dossier.Status, StatutoryVocabulary.Validated, StringComparison.Ordinal))
-        {
-            dossier.Status = StatutoryVocabulary.Reclassified;
-        }
-
+        DossierValidation.Invalidate(dossier);
         dossiers.Update(dossier);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await views.DetailAsync(dossier, cancellationToken).ConfigureAwait(false);
