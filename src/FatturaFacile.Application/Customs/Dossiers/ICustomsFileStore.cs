@@ -4,7 +4,7 @@
 
 namespace FatturaFacile.Application.Customs.Dossiers;
 
-/// <summary>Stores the files attached to the dossiers.</summary>
+/// <summary>Stores the files of customs.</summary>
 public interface ICustomsFileStore
 {
     /// <summary>Saves a file.</summary>
@@ -13,4 +13,10 @@ public interface ICustomsFileStore
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the file is stored.</returns>
     public Task SaveAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken);
+
+    /// <summary>Reads a file.</summary>
+    /// <param name="path">The relative storage path.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The content, <see langword="null"/> when the file does not exist.</returns>
+    public Task<byte[]?> ReadAsync(string path, CancellationToken cancellationToken);
 }

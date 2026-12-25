@@ -273,6 +273,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.PayslipPortalPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("payslip-portal:" + ClientAddress(context), _ => Window(settings.PayslipPortalPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.CustomsPortalPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("customs-portal:" + ClientAddress(context), _ => Window(settings.CustomsPortalPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.ElectronicSignaturePortalPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("electronic-signature-portal:" + ClientAddress(context), _ => Window(settings.ElectronicSignaturePortalPermitsPerMinute)));
 

@@ -13,7 +13,11 @@ public static class EdecSchemaValidator
 {
     private const string Resource = "FatturaFacile.Application.Customs.Edec.edec_v_4_0.xsd";
 
-    private static readonly Lazy<XmlSchemaSet> Schemas = new(Load);
+    private const string ReceiptResource = "FatturaFacile.Application.Customs.Edec.edecReceiptResponse_v_3_0.xsd";
+
+    private static readonly Lazy<XmlSchemaSet> Schemas = new(() => Load(Resource));
+
+    private static readonly Lazy<XmlSchemaSet> ReceiptSchemas = new(() => Load(ReceiptResource));
 
     /// <summary>Lists the schema violations of a message.</summary>
     /// <param name="xml">The message.</param>
@@ -26,9 +30,20 @@ public static class EdecSchemaValidator
         return errors;
     }
 
-    private static XmlSchemaSet Load()
+    /// <summary>Lists where an assessment decision departs from the edecReceipt response schema v3.0.</summary>
+    /// <param name="document">The decision.</param>
+    /// <returns>The violations.</returns>
+    public static IReadOnlyList<string> ReceiptErrors(XDocument document)
     {
-        using var stream = typeof(EdecSchemaValidator).Assembly.GetManifestResourceStream(Resource)
+        ArgumentNullException.ThrowIfNull(document);
+        var errors = new List<string>();
+        document.Validate(ReceiptSchemas.Value, (_, args) => errors.Add(args.Message));
+        return errors;
+    }
+
+    private static XmlSchemaSet Load(string resource)
+    {
+        using var stream = typeof(EdecSchemaValidator).Assembly.GetManifestResourceStream(resource)
             ?? throw new InvalidOperationException("The e-dec schema is missing from the assembly.");
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
         var schemas = new XmlSchemaSet { XmlResolver = null };
