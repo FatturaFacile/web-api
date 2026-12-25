@@ -16,6 +16,7 @@ using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Sales.BoundedContext;
 using FatturaFacile.Domain.Settings;
+using FatturaFacile.Domain.TransferPricing;
 using FatturaFacile.Infrastructure.Identity;
 using FatturaFacile.Infrastructure.Persistence.Conventions;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
@@ -88,6 +89,12 @@ public sealed class ApplicationDbContext(
     /// Gets the item prices of the geographic price lists.
     /// </summary>
     public DbSet<GeographicPriceListItemOverride> GeographicPriceListItemOverrides => Set<GeographicPriceListItemOverride>();
+
+    /// <summary>Gets the intercompany agreements of the transfer pricing module.</summary>
+    public DbSet<TransferPricingAgreement> TransferPricingAgreements => Set<TransferPricingAgreement>();
+
+    /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
+    public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
 
     /// <summary>
     /// Gets the internal transfer invoices between separate VAT activities.
