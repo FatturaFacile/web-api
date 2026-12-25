@@ -12,7 +12,8 @@ namespace FatturaFacile.Application.Customs.Tariffs;
 /// <summary>Handles <see cref="SaveCustomsTariffGridCommand"/>.</summary>
 /// <param name="store">The grids.</param>
 /// <param name="grids">The grid repository.</param>
-public sealed class SaveCustomsTariffGridCommandHandler(CustomsTariffStore store, IRepository<CustomsTariffGrid> grids)
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class SaveCustomsTariffGridCommandHandler(CustomsTariffStore store, IRepository<CustomsTariffGrid> grids, IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCustomsTariffGridCommand, CustomsTariffGridDto>
 {
     /// <inheritdoc/>
@@ -45,6 +46,8 @@ public sealed class SaveCustomsTariffGridCommandHandler(CustomsTariffStore store
             await grids.AddAsync(grid, cancellationToken).ConfigureAwait(false);
         }
 
+        // Saved before presenting, so that the answer carries the creation time.
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return store.Present(grid);
     }
 }

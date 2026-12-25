@@ -16,11 +16,13 @@ namespace FatturaFacile.Application.Customs.ImportBills;
 /// <param name="declarations">The declarations.</param>
 /// <param name="invoices">The supplier invoices.</param>
 /// <param name="store">The presentation of a bill.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class CreateCustomsImportBillCommandHandler(
     IRepository<CustomsImportBill> bills,
     IRepository<CustomsDeclaration> declarations,
     IRepository<PassiveInvoice> invoices,
-    CustomsImportBillStore store)
+    CustomsImportBillStore store,
+    IUnitOfWork unitOfWork)
     : IRequestHandler<CreateCustomsImportBillCommand, CustomsImportBillDto>
 {
     /// <inheritdoc/>
@@ -73,6 +75,9 @@ public sealed class CreateCustomsImportBillCommandHandler(
 
         var bill = Build(request);
         await bills.AddAsync(bill, cancellationToken).ConfigureAwait(false);
+
+        // Saved before presenting, so that the answer carries the creation time.
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return store.Present(bill);
     }
 }

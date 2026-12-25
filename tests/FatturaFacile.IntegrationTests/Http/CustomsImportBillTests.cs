@@ -39,6 +39,7 @@ public sealed class CustomsImportBillTests(ApiFactory factory) : IClassFixture<A
 
         Assert.Equal("CHF", bill.GetProperty("currency").GetString());
         Assert.Equal("draft", bill.GetProperty("status").GetString());
+        Assert.NotEqual(default, bill.GetProperty("created_at").GetDateTime());
         Assert.Equal(93.15m, bill.GetProperty("import_vat_amount").GetDecimal());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, duplicate.StatusCode);
         Assert.Equal("B-2", (await listed.DataAsync())[0].GetProperty("bill_number").GetString());
