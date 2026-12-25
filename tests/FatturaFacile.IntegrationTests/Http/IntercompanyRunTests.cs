@@ -20,8 +20,8 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
         var (http, group, period, runId, _, _, _) = await SetUpAsync("IcScope");
         using var client = http;
 
-        var byRun = await DataAsync(await client.GetAtAsync($"{Root}/runs/{runId}/scope-validation"));
-        var byGroup = await DataAsync(await client.GetAtAsync($"{Root}/groups/{group}/scope-validation?fiscal_period_id={period}"));
+        var byRun = await DataAsync(client, $"{Root}/runs/{runId}/scope-validation");
+        var byGroup = await DataAsync(client, $"{Root}/groups/{group}/scope-validation?fiscal_period_id={period}");
         using var noPeriod = await client.GetAtAsync($"{Root}/groups/{group}/scope-validation");
         using var unknown = await client.GetAtAsync($"{Root}/runs/{Guid.NewGuid()}/scope-validation");
 
@@ -38,7 +38,7 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
         using var client = http;
         var run = $"{Root}/runs/{runId}";
 
-        var draft = await DataAsync(await client.GetAtAsync(run + "/workflow"));
+        var draft = await DataAsync(client, run + "/workflow");
         using var illegal = await client.PostAsJsonAsync(run + "/workflow/advance", new { to = "locked", expected_version = 1 });
         using var stale = await client.PostAsJsonAsync(run + "/workflow/advance", new { to = "calculating", expected_version = 9 });
         using var empty = await client.PostAsJsonAsync(run + "/workflow/advance", new { });
@@ -47,8 +47,8 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
         var created = await client.PostIcAsync(run + "/manual-adjustments", Adjustment(10m, 10m), HttpStatusCode.Created);
         using var unbalanced = await client.PostAsJsonAsync(run + "/manual-adjustments", Adjustment(10m, 9m));
         using var badLines = await client.PostAsJsonAsync(run + "/manual-adjustments", new { reference = "ADJ", reason = "Year end correction", lines = new object[] { new { debit = "x" }, new { } } });
-        var ledger = await DataAsync(await client.GetAtAsync(run + "/elimination-ledger?type=manual"));
-        var listed = await DataAsync(await client.GetAtAsync(run + "/manual-adjustments"));
+        var ledger = await DataAsync(client, run + "/elimination-ledger?type=manual");
+        var listed = await DataAsync(client, run + "/manual-adjustments");
         var locked = await client.PostIcAsync(run + "/workflow/advance", new { to = "locked", expected_version = 3 });
         using var whileLocked = await client.PostAsJsonAsync(run + "/manual-adjustments", Adjustment(1m, 1m));
         using var noReason = await client.PostAsJsonAsync(run + "/reopen", new { expected_version = 4 });
@@ -116,13 +116,11 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
         },
     };
 
-    private static async Task<JsonElement> DataAsync(HttpResponseMessage response)
+    private static async Task<JsonElement> DataAsync(HttpClient client, string path)
     {
-        using (response)
-        {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            return (await response.ReadJsonAsync()).GetProperty("data").Clone();
-        }
+        using var response = await client.GetAtAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
     }
 
     private async Task<(HttpClient Client, string Group, string Period, string Run, string ReaderEmail, string Cash, string Revenue)> SetUpAsync(string label)

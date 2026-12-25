@@ -26,7 +26,7 @@ public sealed class IntercompanyScopeAndJournalTests
 
         Assert.True(result.Ready);
         Assert.Equal(12, result.Checks.Count);
-        Assert.Contains(result.Checks, c => string.Equals(c.Code, "rate_available", StringComparison.Ordinal) && c.Detail == "CHF/EUR");
+        Assert.Contains(result.Checks, c => string.Equals(c.Code, "rate_available", StringComparison.Ordinal) && string.Equals(c.Detail, "CHF/EUR", StringComparison.Ordinal));
     }
 
     [Fact]
