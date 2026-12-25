@@ -5,7 +5,9 @@
 using FatturaFacile.Application.Customs.Assessments;
 using FatturaFacile.Application.Customs.Documents;
 using FatturaFacile.Application.Customs.Dossiers;
+using FatturaFacile.Application.Customs.ImportBills;
 using FatturaFacile.Application.Customs.Portal;
+using FatturaFacile.Application.Customs.Tariffs;
 using FatturaFacile.Application.Customs.TradeCompliance;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -39,6 +41,9 @@ public static class CustomsRegistration
         _ = services.AddScoped<CustomsLedgerPoster>();
         _ = services.AddScoped<CustomsFinanceGate>();
         _ = services.AddScoped<CustomsPortalAccess>();
+        _ = services.AddScoped<CustomsTariffStore>();
+        _ = services.AddScoped<CustomsImportBillStore>();
+        _ = services.AddScoped<CustomsImportBillPoster>();
         services.TryAddScoped<ICustomsAssessmentSource, SandboxCustomsAssessmentSource>();
         services.TryAddScoped<ICustomsSignatureVerifier, UnverifiedCustomsSignatureVerifier>();
         return services;
