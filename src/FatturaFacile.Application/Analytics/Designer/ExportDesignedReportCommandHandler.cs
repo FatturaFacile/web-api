@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Analytics.Export;
+using FatturaFacile.Application.Analytics.Schedules;
 using MediatR;
 
 namespace FatturaFacile.Application.Analytics.Designer;
@@ -11,7 +12,8 @@ namespace FatturaFacile.Application.Analytics.Designer;
 /// <param name="access">The access rules.</param>
 /// <param name="planner">The planner.</param>
 /// <param name="exporter">The exporter.</param>
-public sealed class ExportDesignedReportCommandHandler(DesignedReportAccess access, ReportPlanner planner, ReportExporter exporter)
+/// <param name="recorder">The execution log.</param>
+public sealed class ExportDesignedReportCommandHandler(DesignedReportAccess access, ReportPlanner planner, ReportExporter exporter, ExportRunRecorder recorder)
     : IRequestHandler<ExportDesignedReportCommand, AnalyticsExport>
 {
     /// <inheritdoc/>
@@ -26,6 +28,9 @@ public sealed class ExportDesignedReportCommandHandler(DesignedReportAccess acce
         var report = await access.FindAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var plan = await planner.BuildAsync(StoredReport.Document(report), string.Empty, requirePivot: false, cancellationToken).ConfigureAwait(false);
         var export = new ExportRequest(plan, report.Name, report.Id, request.Format!, request.Locale);
-        return await exporter.ExportAsync(export, cancellationToken).ConfigureAwait(false);
+        var started = TimeProvider.System.GetTimestamp();
+        var file = await exporter.ExportAsync(export, cancellationToken).ConfigureAwait(false);
+        await recorder.RecordAsync(file, export, started, cancellationToken).ConfigureAwait(false);
+        return file;
     }
 }

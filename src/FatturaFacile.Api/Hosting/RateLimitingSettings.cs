@@ -145,6 +145,11 @@ public sealed class RateLimitingSettings
     public const string DssExportPolicy = "dss-export";
 
     /// <summary>
+    /// The policy of the signed report downloads (Laravel "throttle:30,1").
+    /// </summary>
+    public const string ReportDownloadPolicy = "report-download";
+
+    /// <summary>
     /// The policy of the support account bootstrap (Laravel "throttle:5,1").
     /// </summary>
     public const string SupportBootstrapPolicy = "support-bootstrap";
@@ -278,6 +283,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the board pack exports per minute and user (Laravel "throttle:20,1").
     /// </summary>
     public int DssExportPermitsPerMinute { get; set; } = 20;
+
+    /// <summary>
+    /// Gets or sets the signed report downloads per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int ReportDownloadPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the support account bootstrap requests per minute and client address (Laravel "throttle:5,1").

@@ -65,6 +65,21 @@ public static class AnalyticsErrors
     public static BusinessRuleViolationException ReportTooLarge() =>
         new("analytics_report_too_large", "There is too much data for this report: narrow the period.");
 
+    /// <summary>The schedule does not exist or is not the caller's.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ScheduleNotFound() =>
+        new("analytics_schedule_not_found", "Schedule not found.", parameters: null);
+
+    /// <summary>The download link is altered or expired.</summary>
+    /// <returns>The exception.</returns>
+    public static ForbiddenAccessException DownloadLinkInvalid() =>
+        new("analytics_download_link_invalid", "The download link is invalid or has expired.");
+
+    /// <summary>The file of the run does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException ExportFileNotFound() =>
+        new("analytics_export_file_not_found", "Export file not found.", parameters: null);
+
     /// <summary>The matrix has too many cells.</summary>
     /// <returns>The exception (422).</returns>
     public static BusinessRuleViolationException PivotTooLarge() =>
