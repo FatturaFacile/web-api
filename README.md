@@ -304,13 +304,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Signed contracts are kept on the file system (`TransferPricing:Storage:Directory`, default `App_Data/transfer-pricing`); a replaced or deleted file is not removed.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Transfer pricing 2/4 (T1-260, 9 routes under `/api/v1/transfer-pricing/runs`; approve and reverse also need module `transfer_pricing_approval`: owner, admin or grant `tp_runs.approve`):
-  - The run detail returns `dossier: null`: the benefit test dossier that Laravel creates and locks at approval comes with T1-261, and invoice notes carry no dossier reference.
   - Approval needs an intercompany customer party link for the recipient contact of the agreement and access to the recipient and to the group owner; the whole approval is one transaction.
   - Approval also refuses `cost_already_charged` when another approved run recharged a cost after this one was simulated (no Laravel counterpart).
-  - A run that raised a true-down credit note cannot be reversed (`run_not_editable`): it would need a debit note. True-down crediting is only reachable once year-end adjustment runs exist, and has no test.
+  - A run that raised a true-down credit note cannot be reversed (`run_not_editable`): it would need a debit note. True-down crediting is reached through the year-end adjustment runs of T1-261.
   - Run codes are numbered by counting the runs of the year; a concurrent creation fails on the unique index instead of retrying.
   - An agreement is in use once a run has lines for it; a run that collected no cost does not block the delete.
   - No EF migration: an existing database needs the tables `tp_allocation_runs`, `tp_allocation_run_lines` and `tp_run_invoices` added by hand.
+  - The unit and HTTP tests are written but have not been run (CI only).
+- Transfer pricing 3/4 (T1-261, 11 routes: dossiers, corridor monitor, year-end adjustments; export needs module `transfer_pricing_export`: owner, admin, accountant or grant `tp_country_file.export`):
+  - There is no invested capital until the responsibility centers (T1-262): ROCE is listed only when the method of the agreement tests it, with value 0 as capital (`NO_DATA`).
+  - Companies of other entities are not readable, so the entity structure of the dossier takes name, country, currency and VAT number of the recipient from its tenant.
+  - The invoice schedule of the dossier locked at approval is empty, as in Laravel: the invoices are raised after it. The fiscal year dossier lists them.
+  - The PDF export is the plain text layout of `SimpleTabularPdfRenderer` (Latin-1 only); XLSX has one sheet per table, without the title row.
+  - A year-end adjustment can be stored for any agreement, active or not, as in Laravel. Two concurrent requests are not serialised.
+  - No EF migration: an existing database needs the table `tp_country_file_dossiers` added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
   - `logo_media_id` is stored but not checked against a media.

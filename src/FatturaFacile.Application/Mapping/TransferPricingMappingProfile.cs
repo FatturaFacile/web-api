@@ -50,6 +50,12 @@ public sealed class TransferPricingMappingProfile : Profile
             .ForMember(d => d.MarkupAmount, o => o.MapFrom(s => RunAmounts.Format(s.MarkupAmount)))
             .ForMember(d => d.TotalLineAmount, o => o.MapFrom(s => RunAmounts.Format(s.TotalLineAmount)))
             .ForMember(d => d.BenefitTestEvidence, o => o.MapFrom((s, _) => Evidence(s.BenefitTestEvidenceJson)));
+        _ = CreateMap<TransferPricingDossier, DossierDto>()
+            .ForMember(d => d.RunCode, o => o.Ignore())
+            .ForMember(d => d.ItCountryFile, o => o.MapFrom((s, _) => DossierJson.Read<DossierItalianFile>(s.ItCountryFileJson)))
+            .ForMember(d => d.ChEstvDossier, o => o.MapFrom((s, _) => DossierJson.Read<DossierSwissFile>(s.ChEstvDossierJson)))
+            .ForMember(d => d.CostBaseReconciliation, o => o.MapFrom((s, _) => DossierJson.Read<DossierItalianFile>(s.ItCountryFileJson).CostBaseReconciliation))
+            .ForMember(d => d.BenefitTestEvidence, o => o.MapFrom((s, _) => DossierJson.Read<DossierEvidence>(s.BenefitTestEvidenceJson)));
         _ = CreateMap<TransferPricingRunInvoice, RunInvoiceDto>()
             .ForMember(d => d.NetAmount, o => o.MapFrom(s => RunAmounts.Format(s.NetAmount)))
             .ForMember(d => d.RecipientName, o => o.Ignore());

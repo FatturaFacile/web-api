@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Application.Ledger.Consolidation;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.TransferPricing;
@@ -32,13 +31,12 @@ public sealed class CreateRunCommandHandler(RunSimulator simulator, RunWriter wr
         var context = await simulator.ResolveAsync(request.Input, cancellationToken).ConfigureAwait(false);
         var allocation = await simulator.ComputeAsync(context, exceptRunId: null, cancellationToken).ConfigureAwait(false);
         var year = context.To.Year;
-        var sequence = (await runs.ListAsync(r => r.FiscalYear == year, cancellationToken).ConfigureAwait(false)).Count + 1;
         var run = new TransferPricingRun
         {
             GroupId = context.Agreements[0].GroupId,
             ProviderCompanyId = context.Agreements[0].ProviderCompanyId,
             ProviderTenantId = directory.ActiveTenantId!.Value,
-            RunCode = string.Create(CultureInfo.InvariantCulture, $"TP-{year}-{sequence:D4}"),
+            RunCode = await writer.NextCodeAsync(year, cancellationToken).ConfigureAwait(false),
             PeriodStart = context.From,
             PeriodEnd = context.To,
             FiscalYear = year,

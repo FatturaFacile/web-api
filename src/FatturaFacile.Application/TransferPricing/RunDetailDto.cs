@@ -20,5 +20,5 @@ public sealed record RunDetailDto : RunDto
     public IReadOnlyList<RunInvoiceDto> Invoices { get; init; } = [];
 
     /// <summary>Gets the benefit test dossier of the run; always empty until the dossiers are available.</summary>
-    public object? Dossier { get; init; }
+    public DossierDto? Dossier { get; init; }
 }
