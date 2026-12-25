@@ -3819,3 +3819,11 @@ Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34)
 - KPI names are sent in English, as in the original.
 - The Angular screen does not match this contract yet: due calendar (expects a flat list with `inflow`/`outflow`), revenue comparison (`revenue`/`previous_year_revenue`/`variance` field names), breakdown dimensions (`category|customer|region|payment_method` instead of `customer-type|product|purchases`), and the KPI period selector (`period_preset` is not a parameter of `kpis`).
 - Unit (`tests/FatturaFacile.UnitTests/Analytics`) and HTTP integration tests (`AnalyticsTests`) are written but have not been run locally (CI only).
+
+### Analytics: semantic layer, report designer and designed reports (T1-266, `analytics 2/3`)
+
+- Routes under `/api/v1/analytics`: `semantic/catalog|datasets|datasets/{dataset}`, `designer/run|export|pivot`, `designed-reports` (CRUD) and `designed-reports/{id}/run|pivot|export` (GET and POST). New table `analytics_designed_reports`, no EF migration.
+- Fields, filters and groupings are resolved through a fixed allow list per dataset; the rows are read through the repositories and aggregated in memory in decimal. A table that feeds a report is limited to 100,000 records (422 `analytics_report_too_large`), a report to 10,000 rows, a pivot to 100,000 cells and a PDF to 2,000 rows. There is no statement timeout.
+- Exports are built in memory and audit logged; export runs, stored files and schedules belong to T1-267. The workbook has one sheet (no parameters sheet, native formulas or chart) and the PDF has no logo, chart or filter summary.
+- Field errors of a definition are written in English. Deleted customers and suppliers show an empty name.
+- Unit and HTTP tests are written but have not been run locally (CI only).
