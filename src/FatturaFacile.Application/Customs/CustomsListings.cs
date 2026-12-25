@@ -86,6 +86,35 @@ public static class CustomsListings
         .Add("pickup_on", x => x.PickupOn)
         .Add("created_at", x => x.CreatedAt);
 
+    /// <summary>Gets the columns of the tariff grids.</summary>
+    public static GridColumnMap<CustomsTariffGrid> TariffGrids { get; } = new GridColumnMap<CustomsTariffGrid>()
+        .Add("id", x => x.Id)
+        .Add("name", x => x.Name)
+        .Add("service_type", x => x.ServiceType)
+        .Add("currency", x => x.Currency)
+        .Add("valid_from", x => x.ValidFrom)
+        .Add("valid_to", x => x.ValidTo)
+        .Add("is_active", x => x.IsActive)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the service discounts.</summary>
+    public static GridColumnMap<CustomsServiceDiscount> ServiceDiscounts { get; } = new GridColumnMap<CustomsServiceDiscount>()
+        .Add("id", x => x.Id)
+        .Add("contact_id", x => x.ContactId)
+        .Add("service_type", x => x.ServiceType)
+        .Add("discount_percent", x => x.DiscountPercent)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the import bills.</summary>
+    public static GridColumnMap<CustomsImportBill> ImportBills { get; } = new GridColumnMap<CustomsImportBill>()
+        .Add("id", x => x.Id)
+        .Add("bill_number", x => x.BillNumber)
+        .Add("bill_date", x => x.BillDate)
+        .Add("status", x => x.Status)
+        .Add("currency", x => x.Currency)
+        .Add("broker_invoice_reference", x => x.BrokerInvoiceReference)
+        .Add("created_at", x => x.CreatedAt);
+
     /// <summary>Gets the columns of the tariff line history.</summary>
     public static GridColumnMap<CustomsTariffGroup> TariffHistory { get; } = new GridColumnMap<CustomsTariffGroup>()
         .Add("commodity_code", x => x.CommodityCode)
