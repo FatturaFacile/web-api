@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
@@ -70,6 +71,24 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the intercompany accounts of the companies.</summary>
     public DbSet<CompanyAccountingSetting> CompanyAccountingSettings => Set<CompanyAccountingSetting>();
+
+    /// <summary>Gets the intercompany operations of the corporate groups.</summary>
+    public DbSet<CorporateIntercompanyTransaction> CorporateIntercompanyTransactions => Set<CorporateIntercompanyTransaction>();
+
+    /// <summary>Gets the documents of the corporate intercompany operations.</summary>
+    public DbSet<CorporateIntercompanyDocument> CorporateIntercompanyDocuments => Set<CorporateIntercompanyDocument>();
+
+    /// <summary>Gets the document counters of the companies.</summary>
+    public DbSet<CompanyDocumentSequence> CompanyDocumentSequences => Set<CompanyDocumentSequence>();
+
+    /// <summary>Gets the consolidation runs of the corporate groups.</summary>
+    public DbSet<CorporateConsolidationRun> CorporateConsolidationRuns => Set<CorporateConsolidationRun>();
+
+    /// <summary>Gets the accounts of the corporate consolidation runs.</summary>
+    public DbSet<CorporateConsolidationLine> CorporateConsolidationLines => Set<CorporateConsolidationLine>();
+
+    /// <summary>Gets the eliminations of the corporate consolidation runs.</summary>
+    public DbSet<CorporateConsolidationElimination> CorporateConsolidationEliminations => Set<CorporateConsolidationElimination>();
 
     /// <summary>
     /// Gets the branches.

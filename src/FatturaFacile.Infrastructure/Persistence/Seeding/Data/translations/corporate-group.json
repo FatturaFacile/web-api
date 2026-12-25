@@ -3,30 +3,70 @@
     "problems.company_permission_denied": "Missing permission: :permission.",
     "problems.company_admin_required": "Only the owner and the administrators of the organization can do this.",
     "problems.company_site_not_found": "Company site not found.",
-    "problems.company_member_not_found": "Company member not found."
+    "problems.company_member_not_found": "Company member not found.",
+    "problems.corporate_ic_transaction_not_found": "Intercompany transaction not found.",
+    "problems.corporate_consolidation_run_not_found": "Consolidation run not found.",
+    "problems.corporate_ic_company_inactive": "Both companies must be active.",
+    "problems.corporate_ic_currency_mismatch": "Cross-currency intercompany transactions are not supported: both companies must book in the transaction currency.",
+    "problems.corporate_ic_account_missing": "Company :company has no ':field' configured for intercompany postings.",
+    "problems.corporate_ic_already_cancelled": "The intercompany transaction is already cancelled.",
+    "problems.corporate_consolidation_no_company": "No company to consolidate.",
+    "problems.corporate_consolidation_rate_missing": "An exchange rate from :currency to :group is required."
   },
   "it-CH": {
     "problems.company_permission_denied": "Autorizzazione mancante: :permission.",
     "problems.company_admin_required": "Solo il titolare e gli amministratori dell'organizzazione possono eseguire questa azione.",
     "problems.company_site_not_found": "Sede aziendale non trovata.",
-    "problems.company_member_not_found": "Membro della società non trovato."
+    "problems.company_member_not_found": "Membro della società non trovato.",
+    "problems.corporate_ic_transaction_not_found": "Operazione infragruppo non trovata.",
+    "problems.corporate_consolidation_run_not_found": "Elaborazione di consolidamento non trovata.",
+    "problems.corporate_ic_company_inactive": "Entrambe le società devono essere attive.",
+    "problems.corporate_ic_currency_mismatch": "Le operazioni infragruppo in valute diverse non sono supportate: entrambe le società devono contabilizzare nella valuta dell'operazione.",
+    "problems.corporate_ic_account_missing": "La società :company non ha il conto ':field' configurato per le registrazioni infragruppo.",
+    "problems.corporate_ic_already_cancelled": "L'operazione infragruppo è già annullata.",
+    "problems.corporate_consolidation_no_company": "Nessuna società da consolidare.",
+    "problems.corporate_consolidation_rate_missing": "È richiesto un tasso di cambio da :currency a :group."
   },
   "it-IT": {
     "problems.company_permission_denied": "Autorizzazione mancante: :permission.",
     "problems.company_admin_required": "Solo il titolare e gli amministratori dell'organizzazione possono eseguire questa azione.",
     "problems.company_site_not_found": "Sede aziendale non trovata.",
-    "problems.company_member_not_found": "Membro della società non trovato."
+    "problems.company_member_not_found": "Membro della società non trovato.",
+    "problems.corporate_ic_transaction_not_found": "Operazione infragruppo non trovata.",
+    "problems.corporate_consolidation_run_not_found": "Elaborazione di consolidamento non trovata.",
+    "problems.corporate_ic_company_inactive": "Entrambe le società devono essere attive.",
+    "problems.corporate_ic_currency_mismatch": "Le operazioni infragruppo in valute diverse non sono supportate: entrambe le società devono contabilizzare nella valuta dell'operazione.",
+    "problems.corporate_ic_account_missing": "La società :company non ha il conto ':field' configurato per le registrazioni infragruppo.",
+    "problems.corporate_ic_already_cancelled": "L'operazione infragruppo è già annullata.",
+    "problems.corporate_consolidation_no_company": "Nessuna società da consolidare.",
+    "problems.corporate_consolidation_rate_missing": "È richiesto un tasso di cambio da :currency a :group."
   },
   "de-CH": {
     "problems.company_permission_denied": "Fehlende Berechtigung: :permission.",
     "problems.company_admin_required": "Nur der Inhaber und die Administratoren der Organisation können dies tun.",
     "problems.company_site_not_found": "Firmenstandort nicht gefunden.",
-    "problems.company_member_not_found": "Firmenmitglied nicht gefunden."
+    "problems.company_member_not_found": "Firmenmitglied nicht gefunden.",
+    "problems.corporate_ic_transaction_not_found": "Konzerninterne Transaktion nicht gefunden.",
+    "problems.corporate_consolidation_run_not_found": "Konsolidierungslauf nicht gefunden.",
+    "problems.corporate_ic_company_inactive": "Beide Gesellschaften müssen aktiv sein.",
+    "problems.corporate_ic_currency_mismatch": "Konzerninterne Transaktionen über verschiedene Währungen werden nicht unterstützt: Beide Gesellschaften müssen in der Transaktionswährung buchen.",
+    "problems.corporate_ic_account_missing": "Für die Gesellschaft :company ist ':field' für konzerninterne Buchungen nicht konfiguriert.",
+    "problems.corporate_ic_already_cancelled": "Die konzerninterne Transaktion ist bereits storniert.",
+    "problems.corporate_consolidation_no_company": "Keine Gesellschaft zu konsolidieren.",
+    "problems.corporate_consolidation_rate_missing": "Ein Wechselkurs von :currency nach :group ist erforderlich."
   },
   "fr-CH": {
     "problems.company_permission_denied": "Autorisation manquante : :permission.",
     "problems.company_admin_required": "Seuls le propriétaire et les administrateurs de l'organisation peuvent effectuer cette action.",
     "problems.company_site_not_found": "Site de l'entreprise introuvable.",
-    "problems.company_member_not_found": "Membre de l'entreprise introuvable."
+    "problems.company_member_not_found": "Membre de l'entreprise introuvable.",
+    "problems.corporate_ic_transaction_not_found": "Opération intragroupe introuvable.",
+    "problems.corporate_consolidation_run_not_found": "Exécution de consolidation introuvable.",
+    "problems.corporate_ic_company_inactive": "Les deux sociétés doivent être actives.",
+    "problems.corporate_ic_currency_mismatch": "Les opérations intragroupe en devises différentes ne sont pas prises en charge : les deux sociétés doivent comptabiliser dans la devise de l'opération.",
+    "problems.corporate_ic_account_missing": "La société :company n'a pas de ':field' configuré pour les écritures intragroupe.",
+    "problems.corporate_ic_already_cancelled": "L'opération intragroupe est déjà annulée.",
+    "problems.corporate_consolidation_no_company": "Aucune société à consolider.",
+    "problems.corporate_consolidation_rate_missing": "Un taux de change de :currency vers :group est requis."
   }
 }
