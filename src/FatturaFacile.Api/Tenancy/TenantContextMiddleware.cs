@@ -65,8 +65,7 @@ public sealed class TenantContextMiddleware(RequestDelegate next)
                     RequestedTenantId = TenantContextHeaders.Read(request, TenantContextHeaders.TenantId, TenantContextHeaders.TenantIdQuery),
                     DeclaredUserId = TenantContextHeaders.Read(request, TenantContextHeaders.UserId, TenantContextHeaders.UserIdQuery),
                     RequestedCompanyId = TenantContextHeaders.Read(request, TenantContextHeaders.CompanyId, TenantContextHeaders.CompanyIdQuery),
-                    RequestedBranchId = TenantContextHeaders.Read(request, TenantContextHeaders.ActiveBranchId, TenantContextHeaders.BranchIdQuery)
-                        ?? TenantContextHeaders.Read(request, TenantContextHeaders.BranchId, TenantContextHeaders.BranchIdQuery),
+                    RequestedBranchId = TenantContextHeaders.ReadBranch(request),
                     IsReadOnlySafeRoute = IsReadOnlySafeRoute(endpoint, tenancy),
                 },
                 context.RequestAborted).ConfigureAwait(false);

@@ -75,6 +75,16 @@ public sealed class ApplicationDbContext(
     public DbSet<SeparateVatActivityArt36> SeparateVatActivitiesArt36 => Set<SeparateVatActivityArt36>();
 
     /// <summary>
+    /// Gets the sectional numbering sequences of the branches.
+    /// </summary>
+    public DbSet<SectionalDocumentSequence> SectionalDocumentSequences => Set<SectionalDocumentSequence>();
+
+    /// <summary>
+    /// Gets the internal transfer invoices between separate VAT activities.
+    /// </summary>
+    public DbSet<Art36InternalTransfer> Art36InternalTransfers => Set<Art36InternalTransfer>();
+
+    /// <summary>
     /// Gets the RBAC roles.
     /// </summary>
     public DbSet<Role> TenantRoles => Set<Role>();

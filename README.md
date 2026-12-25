@@ -269,11 +269,19 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
-  - Sequences, separate-activity transfers and settlement (T1-248), geographic price lists and the branch profit and loss (T1-249) are not ported.
+  - Geographic price lists and the branch profit and loss (T1-249) are not ported.
   - `default_geo_price_list_id` is refused until price lists exist; `logo_media_id` is stored but not checked against a media.
   - A branch that breaks several registry rules reports only the first one.
-  - Only purchase orders and Italian VAT register entries block the deletion of a branch; other documents carry no branch yet.
+  - Only purchase orders, Italian VAT register entries, sequences that issued numbers and internal transfers block the deletion of a branch; other documents carry no branch yet.
   - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the new table and the new `company_branch_locations` columns added by hand.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
+- Multi-branch 2/3 (T1-248, 10 routes: sectional sequences, internal transfers and settlement of the separate VAT activities):
+  - Invoices, delivery notes and receipts do not take their numbers from these sequences; numbers are allocated through `sequences/allocate` and by internal transfers only.
+  - An internal transfer is booked in the Italian VAT registers only: no XML document (TD27) is built or sent and no journal entry is posted.
+  - `it-vat` register entries still refuse `branch_id` and `separate_vat_activity_art36_id`, so the settlement only sees lines booked by internal transfers (or written by another flow).
+  - The settlement recomputes every period of the year from the registers: nothing is stored or closed, and the F24 figures are not passed to the F24 module.
+  - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the two new tables added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Withholding recipients (T1-245, `withholding-recipients 2/2`, 12 routes: dashboard, annual returns, F24 and UniEmens flows, INL communications):
