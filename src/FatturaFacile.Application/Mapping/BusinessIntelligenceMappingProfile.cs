@@ -27,5 +27,13 @@ public sealed class BusinessIntelligenceMappingProfile : Profile
             .ForMember(d => d.Layout, o => o.MapFrom((s, _) => new WidgetLayoutDto(s.LayoutX, s.LayoutY, s.LayoutW, s.LayoutH)));
         _ = CreateMap<BiShare, ShareDto>()
             .ForMember(d => d.UserName, o => o.Ignore());
+        _ = CreateMap<BiCalculatedMeasure, CalculatedMeasureDto>();
+        _ = CreateMap<BiSavedQuery, SavedQueryDto>()
+            .ForMember(d => d.Spec, o => o.MapFrom((s, _) => s.SpecJson))
+            .ForMember(d => d.CalculatedMeasures, o => o.MapFrom((s, _) => s.CalculatedMeasuresJson ?? "[]"))
+            .ForMember(d => d.Pivot, o => o.MapFrom((s, _) => s.PivotJson))
+            .ForMember(d => d.OwnerName, o => o.Ignore())
+            .ForMember(d => d.IsOwner, o => o.Ignore())
+            .ForMember(d => d.CanEdit, o => o.Ignore());
     }
 }

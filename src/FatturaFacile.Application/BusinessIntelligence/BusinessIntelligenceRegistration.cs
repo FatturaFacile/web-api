@@ -18,7 +18,11 @@ public static class BusinessIntelligenceRegistration
         _ = services
             .AddScoped<BiAccess>()
             .AddScoped<BiResources>()
-            .AddScoped<DashboardPresenter>();
+            .AddScoped<DashboardPresenter>()
+            .AddScoped<BiDatasetReader>()
+            .AddScoped<BiQueryPlanner>()
+            .AddScoped<BiQueryRunner>()
+            .AddScoped<SavedQueryPresenter>();
         return services;
     }
 }
