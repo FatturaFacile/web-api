@@ -28,6 +28,7 @@ using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
+using FatturaFacile.Application.CorporateGroup;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Customs;
@@ -276,6 +277,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.TransferPricing",
         "FatturaFacile.Application.ResponsibilityCenters",
         "FatturaFacile.Application.GroupConsolidation",
+        "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.Treasury",
@@ -303,6 +305,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<TransferPricingMappingProfile>();
             cfg.AddProfile<ResponsibilityCentersMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
+            cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
@@ -508,6 +511,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTransferPricing();
         _ = services.AddResponsibilityCenters();
         _ = services.AddGroupConsolidation();
+        _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();

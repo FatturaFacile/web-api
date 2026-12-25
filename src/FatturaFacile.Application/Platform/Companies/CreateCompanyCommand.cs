@@ -52,6 +52,28 @@ public sealed record CreateCompanyCommand : ICommand<CompanyDto>, ITransactional
     /// </summary>
     public Guid? ParentCompanyId { get; init; }
 
+    /// <summary>
+    /// Gets the consolidation method: full (default), proportional or equity.
+    /// </summary>
+    public string? ConsolidationMethod { get; init; }
+
+    /// <summary>
+    /// Gets the percentage of the company the group owns, 100 by default.
+    /// </summary>
+    public decimal? OwnershipPercentage { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether customers and products are shared with the group.
+    /// </summary>
+    public bool? SharesMasterData { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether only tenant owners and administrators may create the company (set by the
+    /// corporate group routes, never by the client).
+    /// </summary>
+    [JsonIgnore]
+    public bool AdministratorsOnly { get; init; }
+
     /// <inheritdoc/>
     [JsonIgnore]
     public string? IdempotencyKey { get; init; }
