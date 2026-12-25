@@ -50,4 +50,41 @@ public static class IntercompanyErrors
     /// <summary>A change based on an old version.</summary>
     /// <returns>The exception (409).</returns>
     public static ConflictException StaleVersion() => new("stale_version", "The transaction was changed by someone else: reload it and try again.");
+
+    /// <summary>A netting of an entity with itself.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException SameEntity() => new("same_entity", "Netting needs two different entities.");
+
+    /// <summary>A netting in a group that has it off.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException NettingDisabled() => new("netting_disabled", "Netting is not enabled for this group.");
+
+    /// <summary>A change of a netting that is not a draft.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException NettingNotDraft() => new("netting_not_draft", "Only a draft netting can be confirmed or cancelled.");
+
+    /// <summary>A payment sync with no mirror.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException MirrorNotAvailable() => new("mirror_not_available", "The mirror document does not exist or was reversed: there is nothing to synchronise.");
+
+    /// <summary>A match with a document that is not in the books of the second entity.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException CounterpartMissing() => new("counterpart_missing", "The counterpart document does not exist in the books of the second entity.");
+
+    /// <summary>A match with a document that is already matched.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException CounterpartTaken() => new("counterpart_taken", "The counterpart document is already matched in this batch.");
+
+    /// <summary>A change of a closed item.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException ItemClosed() => new("item_closed", "The item is already closed.");
+
+    /// <summary>A match of an item that has no issued document.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException ItemWithoutSource() => new("item_without_source", "The item has no issued document: match the item of the issued document instead.");
+
+    /// <summary>A conversion with no published rate.</summary>
+    /// <param name="message">Which rate is missing.</param>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException RateMissing(string message) => new("rate_missing", message);
 }

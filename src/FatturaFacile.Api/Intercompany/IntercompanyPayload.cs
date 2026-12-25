@@ -143,6 +143,172 @@ public static class IntercompanyPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads a payment sync.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SyncIntercompanyPaymentCommand> SyncPaymentAsync(Guid id, JsonElement body, IValidator<SyncIntercompanyPaymentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SyncIntercompanyPaymentCommand(id)
+        {
+            ExpectedVersion = reader.ReadInt(body, "expected_version").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a netting proposal.</summary>
+    /// <param name="groupId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ProposeIntercompanyNettingCommand> NettingAsync(Guid groupId, JsonElement body, IValidator<ProposeIntercompanyNettingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ProposeIntercompanyNettingCommand(groupId)
+        {
+            EntityATenantId = reader.ReadGuid(body, "entity_a_tenant_id").Value,
+            EntityBTenantId = reader.ReadGuid(body, "entity_b_tenant_id").Value,
+            AsOfDate = reader.ReadDateOnly(body, "as_of_date").Value,
+            Currency = reader.ReadString(body, "currency").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a netting confirmation.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ConfirmIntercompanyNettingCommand> ConfirmNettingAsync(Guid id, JsonElement body, IValidator<ConfirmIntercompanyNettingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfirmIntercompanyNettingCommand(id)
+        {
+            ExpectedVersion = reader.ReadInt(body, "expected_version").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a netting cancellation.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CancelIntercompanyNettingCommand> CancelNettingAsync(Guid id, JsonElement body, IValidator<CancelIntercompanyNettingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CancelIntercompanyNettingCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason").Value,
+            ExpectedVersion = reader.ReadInt(body, "expected_version").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a reconciliation run.</summary>
+    /// <param name="groupId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RunIntercompanyReconciliationCommand> ReconciliationAsync(Guid groupId, JsonElement body, IValidator<RunIntercompanyReconciliationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RunIntercompanyReconciliationCommand(groupId)
+        {
+            AsOfDate = reader.ReadDateOnly(body, "as_of_date").Value,
+            AutoMatch = reader.ReadBoolean(body, "auto_match").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a manual match.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<MatchIntercompanyItemCommand> MatchAsync(Guid id, JsonElement body, IValidator<MatchIntercompanyItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new MatchIntercompanyItemCommand(id)
+        {
+            CounterpartDocumentId = reader.ReadGuid(body, "counterpart_document_id").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a dispute.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<DisputeIntercompanyItemCommand> DisputeAsync(Guid id, JsonElement body, IValidator<DisputeIntercompanyItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new DisputeIntercompanyItemCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a write off.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<WriteOffIntercompanyItemCommand> WriteOffAsync(Guid id, JsonElement body, IValidator<WriteOffIntercompanyItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new WriteOffIntercompanyItemCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads an adjustment.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AdjustIntercompanyItemCommand> AdjustAsync(Guid id, JsonElement body, IValidator<AdjustIntercompanyItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AdjustIntercompanyItemCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason").Value,
+            AdjustmentAmount = reader.ReadDecimal(body, "adjustment_amount").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the filters of the items of a batch.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetIntercompanyReconciliationBatchQuery Batch(Guid id, IQueryCollection query)
+    {
+        var reader = new QueryReader(query);
+        return new GetIntercompanyReconciliationBatchQuery(id)
+        {
+            AnomalyType = reader.ReadText("anomaly_type"),
+            Status = reader.ReadText("status"),
+            EntityATenantId = reader.ReadGuid("entity_a_tenant_id"),
+            EntityBTenantId = reader.ReadGuid("entity_b_tenant_id"),
+        };
+    }
+
     /// <summary>Reads the filters of the period rate list.</summary>
     /// <param name="groupId">The route identifier.</param>
     /// <param name="query">The query string.</param>

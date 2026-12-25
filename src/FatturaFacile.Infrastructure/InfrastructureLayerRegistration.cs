@@ -34,6 +34,7 @@ using FatturaFacile.Application.Iam.Pii;
 using FatturaFacile.Application.Iam.Policies;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Iam.TwoFactor;
+using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Inventory.Carriers;
 using FatturaFacile.Application.Inventory.SafetySheets;
 using FatturaFacile.Application.Inventory.Shared;
@@ -402,5 +403,11 @@ public static class InfrastructureLayerRegistration
                 provider.GetRequiredService<TenantStampingInterceptor>(),
                 provider.GetRequiredService<AuditableEntityInterceptor>())
             .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
+
+        // Added last so that new rows already carry their identifier and tenant; absent in compositions without the application layer.
+        if (provider.GetService<IntercompanyDocumentSignals>() is { } signals)
+        {
+            _ = options.AddInterceptors(new IntercompanyDocumentSignalInterceptor(signals));
+        }
     }
 }
