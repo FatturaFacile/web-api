@@ -44,17 +44,17 @@ public sealed class WithholdingRecipientReportingTests(ApiFactory factory) : ICl
         var listed = await DataAsync(await client.GetAtAsync($"{Root}/recipients/{id}/inl-notifications"));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
-        Assert.Equal("withholding_recipients_inl_not_applicable", await CodeAsync(refused, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_not_applicable", await CodeAsync(refused, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal("draft", draft.GetProperty("status").GetString());
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
         Assert.Contains("<Nominativo>Helper &lt;&amp;&gt;</Nominativo>", await xml.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Contains("\"destinatario\"", await json.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badFormat.StatusCode);
-        Assert.Equal("withholding_recipients_inl_notification_missing", await CodeAsync(unpaid, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_notification_missing", await CodeAsync(unpaid, HttpStatusCode.UnprocessableEntity));
         Assert.True(sent.GetProperty("sent_before_start").GetBoolean());
         Assert.Equal("cancelled", cancelled.GetProperty("status").GetString());
-        Assert.Equal("withholding_recipients_inl_cancelled", await CodeAsync(resent, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal("inl_cancelled", await CodeAsync(resent, HttpStatusCode.UnprocessableEntity));
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(1, listed.GetArrayLength());
     }
