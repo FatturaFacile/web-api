@@ -36,12 +36,8 @@ public sealed record CorporateActor(
     /// <returns><see langword="true"/> when the permission is held.</returns>
     public bool Allows(string permission, Guid? companyId)
     {
-        if (companyId is { } id && !CanReach(id))
-        {
-            return false;
-        }
-
-        return IsAdministrator || Grants.Any(g => IsTargeted(g, companyId) && Holds(g, permission));
+        var reachable = companyId is not { } id || CanReach(id);
+        return reachable && (IsAdministrator || Grants.Any(g => IsTargeted(g, companyId) && Holds(g, permission)));
     }
 
     /// <summary>Refuses a user who does not hold a permission.</summary>

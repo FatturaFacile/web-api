@@ -64,7 +64,7 @@ public sealed class CorporateGroupCompaniesController(ISender mediator) : Contro
     /// <summary>A company with its sites and intercompany accounts.</summary>
     /// <param name="id">The company.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The company.</returns>
+    /// <returns>The company, as answered.</returns>
     [HttpGet("{id:guid}", Name = "corporate-group.companies.show")]
     [ModuleAccess(CorporateGroupRoutes.Module)]
     [ProducesResponseType<ApiResponse<CompanyDetailDto>>(StatusCodes.Status200OK)]
@@ -81,7 +81,7 @@ public sealed class CorporateGroupCompaniesController(ISender mediator) : Contro
     /// <param name="body">The request body.</param>
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The company.</returns>
+    /// <returns>The company, as answered.</returns>
     [HttpPut("{id:guid}", Name = "corporate-group.companies.update")]
     [ModuleAccess(CorporateGroupRoutes.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<CompanyDto>>(StatusCodes.Status200OK)]
