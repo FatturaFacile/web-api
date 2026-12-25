@@ -233,10 +233,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Guided consolidation (T1-252, `intercompany 3/4`):
+  - Manual adjustments appear only in the elimination journal: the consolidated statements of the general ledger do not include them (intercompany statements are T1-253).
+  - A fixed average rate or closing rate applies to the period end of the run; a fixed historical rate applies to equity accounts only.
+  - The frontend run screen also loads `nci-schedule` (T1-253), so it does not open completely yet.
+  - Rows of the new tables are not created by an EF migration, and the new tests are compiled but not run locally.
 - Intercompany mirror postings (T1-250, `intercompany 1/4`, 15 routes under `/api/v1/intercompany`):
   - Automatic mirroring and payment synchronisation were added by T1-251 (next entry).
   - A mirror is a supplier document without lines, so its cost goes to the default cost account. Split payment and withholding are not carried over.
-  - The fixed period rates are stored but not yet used by the consolidation translation.
+  - The consolidation translation uses the fixed period rates since T1-252.
   - Differences from Laravel: a party link contact must belong to the books of its entity; links whose entities left the group are not scanned or changed (`entity_not_in_group`); a removed party link is not restored, a new one is made.
   - The unit and HTTP tests are written but have not been run (CI only).
 - Intercompany settlement (T1-251, `intercompany 2/4`, 15 routes: `transactions/{id}/sync-payment`, netting and reciprocal reconciliation):
@@ -279,6 +284,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Document numbers are a per-year count; two concurrent postings for different recipients can get the same number.
   - The unit and HTTP tests are written but have not been run (CI only).
 
+- Transfer pricing 1/4 (T1-259, 15 routes under `/api/v1/transfer-pricing`: agreements, benchmark studies and lookups; module `transfer_pricing`):
+  - The provider of an agreement is always the active entity. The recipient must be a member of a consolidation group of the tenant or an entity the user can reach (Laravel accepts any tenant).
+  - The recipient company is stored without verification, and the shared cost center ids are not checked against the analytical cost centers.
+  - An agreement can still be deleted when recharge runs will exist: the `agreement_in_use` refusal comes with the runs (T1-260).
+  - The seeded reference corridors (2025 to 2027) are indicative values, not a benchmark study.
+  - Signed contracts are kept on the file system (`TransferPricing:Storage:Directory`, default `App_Data/transfer-pricing`); a replaced or deleted file is not removed.
+  - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
   - `logo_media_id` is stored but not checked against a media.
   - A branch that breaks several registry rules reports only the first one.

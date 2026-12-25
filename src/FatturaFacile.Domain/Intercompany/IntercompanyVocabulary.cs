@@ -141,6 +141,24 @@ public static class IntercompanyVocabulary
     /// <summary>A pair made by hand.</summary>
     public const string ManualMatch = "manual";
 
+    /// <summary>A consolidation run that is being calculated.</summary>
+    public const string Calculating = "calculating";
+
+    /// <summary>A consolidation run under review.</summary>
+    public const string Review = "review";
+
+    /// <summary>A locked consolidation run.</summary>
+    public const string Locked = "locked";
+
+    /// <summary>A published consolidation run.</summary>
+    public const string Posted = "posted";
+
+    /// <summary>A manual adjustment that counts.</summary>
+    public const string Active = "active";
+
+    /// <summary>A voided manual adjustment.</summary>
+    public const string Voided = "void";
+
     /// <summary>Gets the mirror modes: a mirror is left as a draft or posted at once.</summary>
     public static IReadOnlyList<string> MirrorModes { get; } = [Draft, Confirmed];
 
@@ -166,7 +184,7 @@ public static class IntercompanyVocabulary
     public static IReadOnlyList<string> RateTypes { get; } = ["closing", "average", "historical"];
 
     /// <summary>Gets the statuses of a consolidation run workflow.</summary>
-    public static IReadOnlyList<string> RunStatuses { get; } = [Draft, "calculating", "review", "locked", "posted"];
+    public static IReadOnlyList<string> RunStatuses { get; } = [Draft, Calculating, Review, Locked, Posted];
 
     /// <summary>Gets the accounting standards.</summary>
     public static IReadOnlyList<string> Standards { get; } = [Fer30, "ifrs10", "oic17"];

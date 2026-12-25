@@ -62,6 +62,13 @@ public sealed class IntercompanyMappingProfile : Profile
             .ForMember(d => d.Difference, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Difference)))
             .ForMember(d => d.DifferenceGroupCurrency, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.DifferenceGroupCurrency)))
             .ForMember(d => d.AdjustmentAmount, o => o.MapFrom(s => s.AdjustmentAmount == null ? null : IntercompanyNumbers.Amount(s.AdjustmentAmount.Value)));
+        _ = CreateMap<IntercompanyRunWorkflowEvent, IntercompanyWorkflowEventDto>();
+        _ = CreateMap<IntercompanyManualLine, IntercompanyManualLineDto>()
+            .ForMember(d => d.Debit, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Debit)))
+            .ForMember(d => d.Credit, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Credit)));
+        _ = CreateMap<IntercompanyManualAdjustment, IntercompanyManualAdjustmentDto>()
+            .ForMember(d => d.Amount, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Amount)))
+            .ForMember(d => d.Lines, o => o.MapFrom(s => IntercompanyEliminationJournal.ReadLines(s.Lines)));
     }
 
     private static JsonElement Parse(string json)

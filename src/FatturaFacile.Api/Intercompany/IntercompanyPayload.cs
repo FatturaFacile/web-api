@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
@@ -293,6 +294,82 @@ public static class IntercompanyPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads a workflow advance.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AdvanceIntercompanyRunCommand> AdvanceRunAsync(Guid runId, JsonElement body, IValidator<AdvanceIntercompanyRunCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AdvanceIntercompanyRunCommand(runId)
+        {
+            To = reader.ReadString(body, "to").Value,
+            ExpectedVersion = reader.ReadInt(body, "expected_version").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a reopening.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ReopenIntercompanyRunCommand> ReopenRunAsync(Guid runId, JsonElement body, IValidator<ReopenIntercompanyRunCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ReopenIntercompanyRunCommand(runId)
+        {
+            Reason = reader.ReadString(body, "reason").Value,
+            ExpectedVersion = reader.ReadInt(body, "expected_version").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a manual adjustment; the errors of a line are reported as "lines.index.field".</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateIntercompanyManualAdjustmentCommand> ManualAdjustmentAsync(Guid runId, JsonElement body, IValidator<CreateIntercompanyManualAdjustmentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateIntercompanyManualAdjustmentCommand(runId)
+        {
+            Reference = reader.ReadString(body, "reference").Value,
+            Reason = reader.ReadString(body, "reason").Value,
+            Lines = reader.ReadArray(body, "lines").Value?.Select((line, index) => ManualLine(reader, line, index)).ToList(),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the filters of the elimination journal.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetIntercompanyEliminationLedgerQuery EliminationLedger(Guid runId, IQueryCollection query)
+    {
+        var reader = new QueryReader(query);
+        return new GetIntercompanyEliminationLedgerQuery(runId)
+        {
+            Type = reader.ReadText("type"),
+            EntityTenantId = reader.ReadGuid("entity_tenant_id"),
+        };
+    }
+
+    /// <summary>Reads the fiscal period of a scope validation.</summary>
+    /// <param name="groupId">The route identifier.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetIntercompanyGroupScopeValidationQuery ScopeValidation(Guid groupId, IQueryCollection query)
+    {
+        var reader = new QueryReader(query);
+        return new GetIntercompanyGroupScopeValidationQuery(groupId, reader.ReadGuid("fiscal_period_id"));
+    }
+
     /// <summary>Reads the filters of the items of a batch.</summary>
     /// <param name="id">The route identifier.</param>
     /// <param name="query">The query string.</param>
@@ -337,6 +414,20 @@ public static class IntercompanyPayload
             PaymentStatus = reader.ReadText("payment_status"),
             SourceTenantId = reader.ReadGuid("source_tenant_id"),
             MirrorTenantId = reader.ReadGuid("mirror_tenant_id"),
+        };
+    }
+
+    private static IntercompanyManualLineInput ManualLine(JsonFieldReader reader, JsonElement line, int index)
+    {
+        var prefix = "lines." + index.ToString(CultureInfo.InvariantCulture) + ".";
+        return new IntercompanyManualLineInput
+        {
+            EntityTenantId = reader.ReadGuid(line, "entity_tenant_id", prefix + "entity_tenant_id").Value,
+            AccountCode = reader.ReadString(line, "account_code", prefix + "account_code").Value,
+            AccountName = reader.ReadString(line, "account_name", prefix + "account_name").Value,
+            AccountType = reader.ReadString(line, "account_type", prefix + "account_type").Value,
+            Debit = reader.ReadDecimal(line, "debit", prefix + "debit").Value,
+            Credit = reader.ReadDecimal(line, "credit", prefix + "credit").Value,
         };
     }
 }

@@ -384,17 +384,17 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-249: `multi-branch 3/3` (8 routes under `/api/v1/multi-branch`: `geo-price-lists` list/create/show/update/delete/`overrides`/`resolve-price`; `reports/branch-profit-and-loss`; tables `geographic_regional_price_lists` and `geographic_price_list_item_overrides`; `default_geo_price_list_id` validated; invoices and journal entries carry the active branch and block its deletion; no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-250: `intercompany 1/4` (15 routes under `/api/v1/intercompany`: `lookups`; `GET|PUT groups/{groupId}/settings`; `GET|POST groups/{groupId}/party-links`, `DELETE party-links/{id}`; `GET|POST groups/{groupId}/period-rates`, `DELETE period-rates/{id}`; `GET groups/{groupId}/transactions`, `POST groups/{groupId}/transactions/scan`, `GET transactions/{id}`, `POST transactions/{id}/mirror|confirm|reverse`. New tables `ic_group_settings`, `ic_party_links`, `ic_period_rates`, `ic_transaction_links`, `ic_sync_events`, no EF migration. No dependency on multi-branch. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-251: `intercompany 2/4` (15 routes: `POST transactions/{id}/sync-payment`; netting (5); reconciliation (9: batch list and run, matrix, batch show, match, unmatch, dispute, write-off, adjust). Also the automatic mirroring on invoice posting and payment, which Laravel does with event listeners. New tables `ic_netting_runs`, `ic_netting_items`, `ic_reconciliation_batches`, `ic_reconciliation_items`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
-- [ ] T1-252: `intercompany 3/4` (planned, 8 routes: scope validation, run workflow, advance, reopen, elimination ledger, manual adjustments (list, create, delete). Also use the period rates of T1-250 in the consolidation translation. The frontend calls `GET runs/{runId}/scope-validation`, the Laravel route is `GET groups/{groupId}/scope-validation?fiscal_period_id=`)
+- [x] T1-252: `intercompany 3/4` (8 routes under `/api/v1/intercompany`: `GET runs/{runId}/scope-validation` (what the frontend calls) plus the Laravel shape `GET groups/{groupId}/scope-validation?fiscal_period_id=`; `GET runs/{runId}/workflow`, `POST runs/{runId}/workflow/advance`, `POST runs/{runId}/reopen`; `GET runs/{runId}/elimination-ledger`; `GET|POST runs/{runId}/manual-adjustments`, `DELETE manual-adjustments/{id}`. The consolidation translation uses the period rates of T1-250. New tables `ic_run_workflows`, `ic_run_workflow_events`, `ic_manual_adjustments`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-253: `intercompany 4/4` (planned, 8 routes: NCI schedule, shareholdings, statements, cash flow, consolidation packages (list, create, show, download))
 - [ ] T1-254: `group-consolidation 1/3`
 - [ ] T1-255: `group-consolidation 2/3`
 - [ ] T1-256: `group-consolidation 3/3`
 - [ ] T1-257: `corporate-group 1/2`
 - [ ] T1-258: `corporate-group 2/2`
-- [ ] T1-259: `transfer-pricing 1/4`
-- [ ] T1-260: `transfer-pricing 2/4`
-- [ ] T1-261: `transfer-pricing 3/4`
-- [ ] T1-262: `transfer-pricing 4/4`
+- [x] T1-259: `transfer-pricing 1/4` (15 routes under `/api/v1/transfer-pricing`: `dictionary`; `GET|POST agreements`, `GET|PUT|DELETE agreements/{id}`, `POST agreements/{id}/activate|suspend|benefit-test|attachment`, `GET agreements/{id}/attachment`; `GET|POST benchmarks`, `PUT|DELETE benchmarks/{id}`. New tables `tp_intercompany_agreements`, `tp_benchmark_corridors`, no EF migration, shared reference corridors seeded. Reads the consolidation groups and their members, changes nothing in intercompany or ledger consolidation. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-260: `transfer-pricing 2/4` (planned, 9 routes: recharge runs (list, create, preview, show, approve, lines, reclassify lines, recalculate, reverse). Approval raises the invoice and the intercompany transaction of T1-250/251; add the `agreement_in_use` refusal to the agreement delete)
+- [ ] T1-261: `transfer-pricing 3/4` (planned, 11 routes: documentation dossiers (8: list, by fiscal year, generate by year, show, export, verify, run dossier, generate run dossier), corridor monitor, year-end adjustment preview and store)
+- [ ] T1-262: `transfer-pricing 4/4` (planned, 12 routes: all of `responsibility_centers` in the module spec, with its dictionary, tree, internal transfers and profit and loss)
 - [ ] T1-263: `statutory-financials 1/2`
 - [ ] T1-264: `statutory-financials 2/2`
 - [ ] T1-265: `analytics 1/3`
