@@ -51,6 +51,40 @@ public static class IntercompanyErrors
     /// <returns>The exception (409).</returns>
     public static ConflictException StaleVersion() => new("stale_version", "The transaction was changed by someone else: reload it and try again.");
 
+    /// <summary>A change of a locked or posted consolidation run.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException RunLocked() => new("run_locked", "The consolidation is locked: reopen it with a reason before changing it.");
+
+    /// <summary>A reopening of a run that is not locked.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException RunNotLocked() => new("run_not_locked", "Only a locked or posted consolidation can be reopened.");
+
+    /// <summary>A status change that is not allowed.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The requested status.</param>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException IllegalTransition(string from, string to) => new("illegal_transition", $"The consolidation cannot move from {from} to {to}.");
+
+    /// <summary>A review of a run whose inputs are not the ones it was made from.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException InputsChanged() => new("inputs_changed", "The ledgers, exchange rates or group configuration changed since this run: create a new one.");
+
+    /// <summary>A fiscal period that is not one of the parent entity.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException PeriodInvalid() => new("period_invalid", "The fiscal period must belong to the parent entity of the group.");
+
+    /// <summary>A manual adjustment line without exactly one amount.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException AdjustmentLineInvalid() => new("adjustment_line_invalid", "Every line has either a debit or a credit amount.");
+
+    /// <summary>A manual adjustment whose debits and credits differ.</summary>
+    /// <returns>The exception (422).</returns>
+    public static BusinessRuleViolationException AdjustmentUnbalanced() => new("adjustment_unbalanced", "The adjustment does not balance: debits and credits must be equal.");
+
+    /// <summary>A void of a voided adjustment.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException AdjustmentVoid() => new("adjustment_void", "The adjustment is already void.");
+
     /// <summary>A netting of an entity with itself.</summary>
     /// <returns>The exception (422).</returns>
     public static BusinessRuleViolationException SameEntity() => new("same_entity", "Netting needs two different entities.");
