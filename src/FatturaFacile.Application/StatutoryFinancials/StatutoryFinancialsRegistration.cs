@@ -26,6 +26,9 @@ public static class StatutoryFinancialsRegistration
             .AddScoped<NotesTables>()
             .AddScoped<DossierAccess>()
             .AddScoped<DossierViews>()
-            .AddScoped<DossierProcessor>();
+            .AddScoped<DossierProcessor>()
+            .AddScoped<DepositPackages>()
+            .AddScoped<XbrlSources>()
+            .AddScoped<IndicatorService>();
     }
 }

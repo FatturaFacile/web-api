@@ -27,6 +27,15 @@ public sealed class SwissStatutoryStrategy : IStatutoryStrategy
     public string TaxonomyVersion => "CH_CO_959_2024";
 
     /// <inheritdoc/>
+    public XbrlTaxonomy Taxonomy => new(
+        "ch-co",
+        "urn:fatturafacile:xbrl:ch-co:2024",
+        "urn:fatturafacile:xbrl:ch-co:2024:entry-point.xsd",
+        TaxonomyVersion,
+        "CHF",
+        "https://www.uid.admin.ch");
+
+    /// <inheritdoc/>
     public IReadOnlyList<string> IncomeStatementMethods(string standard) => [StatutoryVocabulary.TotalCost, StatutoryVocabulary.CostOfSales];
 
     /// <inheritdoc/>

@@ -15,11 +15,13 @@ namespace FatturaFacile.Application.StatutoryFinancials;
 /// <param name="notes">The notes.</param>
 /// <param name="translator">The dictionary.</param>
 /// <param name="mapper">The mapper.</param>
+/// <param name="deposits">The deposit packages.</param>
 public sealed class DossierViews(
     IRepository<FiscalYear> years,
     IRepository<StatutoryNotes> notes,
     Abstractions.ITranslator translator,
-    IMapper mapper)
+    IMapper mapper,
+    DepositPackages deposits)
 {
     /// <summary>Shows dossiers in a list.</summary>
     /// <param name="dossiers">The dossiers.</param>
@@ -109,6 +111,8 @@ public sealed class DossierViews(
         var income = StatutoryJson.Read<IncomeStatementStatementDto>(dossier.IncomeStatementJson);
         var cash = StatutoryJson.Read<CashFlowStatementDto>(dossier.CashFlowJson);
         var workspace = (await notes.ListAsync(n => n.DossierId == dossier.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var package = await deposits.FindAsync(dossier.Id, cancellationToken).ConfigureAwait(false);
+        var documents = await deposits.ArtifactsAsync(dossier.Id, cancellationToken).ConfigureAwait(false);
         return new DossierDetailDto(summary)
         {
             ShareCapital = dossier.ShareCapital is { } capital ? SfMoney.Text(capital) : null,
@@ -124,6 +128,8 @@ public sealed class DossierViews(
             HiddenReservesConfig = HiddenReserves(dossier),
             CashFlowStatement = cash is null ? null : new CashFlowSummaryDto(cash.Method, cash.Reconciled, cash.StandardLabel),
             Notes = workspace is null ? null : NotesViews.ToDto(workspace),
+            Package = DepositPackages.View(dossier, package),
+            Artifacts = documents,
             FilingReference = dossier.FilingReference,
         };
     }

@@ -155,6 +155,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the daily KPI snapshots.</summary>
     public DbSet<KpiSnapshot> AnalyticsKpiSnapshots => Set<KpiSnapshot>();
 
+    /// <summary>Gets the documents of the statutory dossiers.</summary>
+    public DbSet<StatutoryArtifact> StatutoryArtifacts => Set<StatutoryArtifact>();
+
+    /// <summary>Gets the deposit packages of the statutory dossiers.</summary>
+    public DbSet<StatutoryPackage> StatutoryPackages => Set<StatutoryPackage>();
+
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
 
