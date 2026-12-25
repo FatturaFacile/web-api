@@ -193,6 +193,36 @@ public static class CustomsErrors
     public static ForbiddenAccessException PortalLinkForbidden() =>
         new("customs_portal_forbidden", "This link does not open the shipments of the portal.");
 
+    /// <summary>The tariff grid does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException TariffGridNotFound() =>
+        new("customs_tariff_grid_not_found", "The tariff grid does not exist.", parameters: null);
+
+    /// <summary>The grid has no such rate.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException TariffRateNotFound() =>
+        new("customs_tariff_rate_not_found", "The tariff grid has no such rate.", parameters: null);
+
+    /// <summary>The import bill does not exist in the company.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ImportBillNotFound() =>
+        new("customs_import_bill_not_found", "The import customs bill does not exist.", parameters: null);
+
+    /// <summary>A bill is posted in the accounting currency only.</summary>
+    /// <param name="currency">The currency of the bill.</param>
+    /// <param name="accounting">The accounting currency.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ImportBillNotInAccountingCurrency(string currency, string accounting) =>
+        new(
+            "customs_import_bill_currency",
+            $"The bill is in {currency}: the accounting currency of the company is {accounting}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["currency"] = currency, ["accounting"] = accounting });
+
+    /// <summary>There is no amount to post.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ImportBillNothingToPost() =>
+        new("customs_import_bill_nothing_to_post", "The bill holds neither duty nor import VAT to post.");
+
     /// <summary>A request names a record that does not exist.</summary>
     /// <param name="field">The field.</param>
     /// <returns>The exception to throw.</returns>
