@@ -1,0 +1,57 @@
+{
+  "en": {
+    "problems.perimeter_not_found": "Consolidation perimeter not found.",
+    "problems.perimeter_code_taken": "A perimeter with this code already exists.",
+    "problems.perimeter_finalized": "The perimeter is finalized: reopen it to change it.",
+    "problems.node_not_found": "Ownership node not found.",
+    "problems.node_code_taken": "A node with this code already exists.",
+    "problems.node_has_children": "The node has subsidiaries: remove them first.",
+    "problems.parent_not_found": "The parent is not part of the perimeter.",
+    "problems.ownership_cycle": "The ownership chain contains a cycle.",
+    "problems.company_not_found": "Company not found."
+  },
+  "it-CH": {
+    "problems.perimeter_not_found": "Perimetro di consolidamento non trovato.",
+    "problems.perimeter_code_taken": "Esiste già un perimetro con questo codice.",
+    "problems.perimeter_finalized": "Il perimetro è definitivo: riaprirlo per modificarlo.",
+    "problems.node_not_found": "Nodo della struttura partecipativa non trovato.",
+    "problems.node_code_taken": "Esiste già un nodo con questo codice.",
+    "problems.node_has_children": "Il nodo ha società controllate: rimuoverle prima.",
+    "problems.parent_not_found": "La società madre non fa parte del perimetro.",
+    "problems.ownership_cycle": "La catena partecipativa contiene un ciclo.",
+    "problems.company_not_found": "Società non trovata."
+  },
+  "de-CH": {
+    "problems.perimeter_not_found": "Konsolidierungskreis nicht gefunden.",
+    "problems.perimeter_code_taken": "Ein Konsolidierungskreis mit diesem Code existiert bereits.",
+    "problems.perimeter_finalized": "Der Konsolidierungskreis ist abgeschlossen: zum Ändern wieder öffnen.",
+    "problems.node_not_found": "Knoten der Beteiligungsstruktur nicht gefunden.",
+    "problems.node_code_taken": "Ein Knoten mit diesem Code existiert bereits.",
+    "problems.node_has_children": "Der Knoten hat Tochtergesellschaften: diese zuerst entfernen.",
+    "problems.parent_not_found": "Die Muttergesellschaft gehört nicht zum Konsolidierungskreis.",
+    "problems.ownership_cycle": "Die Beteiligungskette enthält einen Zyklus.",
+    "problems.company_not_found": "Gesellschaft nicht gefunden."
+  },
+  "fr-CH": {
+    "problems.perimeter_not_found": "Périmètre de consolidation introuvable.",
+    "problems.perimeter_code_taken": "Un périmètre avec ce code existe déjà.",
+    "problems.perimeter_finalized": "Le périmètre est finalisé : rouvrez-le pour le modifier.",
+    "problems.node_not_found": "Nœud de la structure de participation introuvable.",
+    "problems.node_code_taken": "Un nœud avec ce code existe déjà.",
+    "problems.node_has_children": "Le nœud a des filiales : supprimez-les d’abord.",
+    "problems.parent_not_found": "La société mère ne fait pas partie du périmètre.",
+    "problems.ownership_cycle": "La chaîne de participation contient un cycle.",
+    "problems.company_not_found": "Société introuvable."
+  },
+  "it-IT": {
+    "problems.perimeter_not_found": "Perimetro di consolidamento non trovato.",
+    "problems.perimeter_code_taken": "Esiste già un perimetro con questo codice.",
+    "problems.perimeter_finalized": "Il perimetro è definitivo: riaprirlo per modificarlo.",
+    "problems.node_not_found": "Nodo della struttura partecipativa non trovato.",
+    "problems.node_code_taken": "Esiste già un nodo con questo codice.",
+    "problems.node_has_children": "Il nodo ha società controllate: rimuoverle prima.",
+    "problems.parent_not_found": "La società madre non fa parte del perimetro.",
+    "problems.ownership_cycle": "La catena partecipativa contiene un ciclo.",
+    "problems.company_not_found": "Società non trovata."
+  }
+}

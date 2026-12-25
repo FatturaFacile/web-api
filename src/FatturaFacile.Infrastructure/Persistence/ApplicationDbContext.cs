@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Operations;
@@ -107,6 +108,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
+
+    /// <summary>Gets the consolidation perimeters.</summary>
+    public DbSet<GroupPerimeter> GroupPerimeters => Set<GroupPerimeter>();
+
+    /// <summary>Gets the nodes of the ownership trees.</summary>
+    public DbSet<OwnershipNode> OwnershipNodes => Set<OwnershipNode>();
+
+    /// <summary>Gets the exchange rates of the perimeters.</summary>
+    public DbSet<PerimeterExchangeRate> PerimeterExchangeRates => Set<PerimeterExchangeRate>();
+
+    /// <summary>Gets the audit trail of the perimeters.</summary>
+    public DbSet<PerimeterAuditEvent> PerimeterAuditEvents => Set<PerimeterAuditEvent>();
 
     /// <summary>
     /// Gets the internal transfer invoices between separate VAT activities.
