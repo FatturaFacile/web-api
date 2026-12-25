@@ -60985,6 +60985,7 @@
   "intercompany.message.nettingCancelled": "Netting cancelled.",
   "intercompany.message.nettingConfirmed": "Netting applied.",
   "intercompany.message.nettingProposed": "Netting proposed.",
+  "intercompany.message.packageGenerated": "Package generated.",
   "intercompany.message.partyLinkCreated": "Party link created.",
   "intercompany.message.partyLinkDeleted": "Party link removed.",
   "intercompany.message.paymentSynced": "Payment synchronised.",

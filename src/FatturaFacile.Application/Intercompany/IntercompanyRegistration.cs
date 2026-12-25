@@ -47,6 +47,13 @@ public static class IntercompanyRegistration
         _ = services.AddScoped<IntercompanyRunAccess>();
         _ = services.AddScoped<IntercompanyRunWorkflows>();
         _ = services.AddScoped<IntercompanyScopeValidator>();
+        _ = services.AddScoped<IntercompanyRunFigures>();
+        _ = services.AddScoped<IntercompanyRunSchedules>();
+        _ = services.AddScoped<IntercompanyCashFlows>();
+        _ = services.AddScoped<IntercompanyStatementsService>();
+        _ = services.AddScoped<IntercompanyJournalReader>();
+        _ = services.AddScoped<IntercompanyPackages>();
+        _ = services.AddScoped<IntercompanyPackageAccess>();
         return services;
     }
 }

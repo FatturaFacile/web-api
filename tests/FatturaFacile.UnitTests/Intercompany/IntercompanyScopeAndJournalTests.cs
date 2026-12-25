@@ -82,6 +82,6 @@ public sealed class IntercompanyScopeAndJournalTests
         _f.Data.PeriodRates.Items.Add(new IntercompanyPeriodRate { Currency = "CHF", GroupCurrency = "EUR", RateType = type, PeriodEnd = new DateOnly(2026, 1, 31), Rate = rate });
 
     private Task<IntercompanyEliminationLedgerDto> ReadAsync(string? type, Guid? entity) =>
-        new GetIntercompanyEliminationLedgerQueryHandler(_f.Access, _f.Harness.RunStore, _f.Harness.RunAdjustments, _f.Manual)
+        new GetIntercompanyEliminationLedgerQueryHandler(_f.Access, new IntercompanyJournalReader(_f.Harness.RunStore, _f.Harness.RunAdjustments, _f.Manual))
             .Handle(new(_f.Run.Id) { Type = type, EntityTenantId = entity }, default);
 }

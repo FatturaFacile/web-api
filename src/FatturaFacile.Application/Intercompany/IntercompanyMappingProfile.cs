@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.Ledger;
 using FatturaFacile.Domain.Intercompany;
 
 namespace FatturaFacile.Application.Intercompany;
@@ -62,6 +63,10 @@ public sealed class IntercompanyMappingProfile : Profile
             .ForMember(d => d.Difference, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Difference)))
             .ForMember(d => d.DifferenceGroupCurrency, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.DifferenceGroupCurrency)))
             .ForMember(d => d.AdjustmentAmount, o => o.MapFrom(s => s.AdjustmentAmount == null ? null : IntercompanyNumbers.Amount(s.AdjustmentAmount.Value)));
+        _ = CreateMap<IntercompanyConsolidationPackage, IntercompanyPackageDto>()
+            .ForMember(d => d.GeneratedAt, o => o.MapFrom(s => LedgerDateFormat.Instant(s.GeneratedAt)))
+            .ForMember(d => d.Sections, o => o.Ignore())
+            .ForMember(d => d.Payload, o => o.Ignore());
         _ = CreateMap<IntercompanyRunWorkflowEvent, IntercompanyWorkflowEventDto>();
         _ = CreateMap<IntercompanyManualLine, IntercompanyManualLineDto>()
             .ForMember(d => d.Debit, o => o.MapFrom(s => IntercompanyNumbers.Amount(s.Debit)))

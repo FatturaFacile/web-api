@@ -234,10 +234,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - Guided consolidation (T1-252, `intercompany 3/4`):
-  - Manual adjustments appear only in the elimination journal: the consolidated statements of the general ledger do not include them (intercompany statements are T1-253).
+  - Manual adjustments appear in the elimination journal and in the intercompany statements (T1-253); the consolidated statements of the general ledger do not include them.
   - A fixed average rate or closing rate applies to the period end of the run; a fixed historical rate applies to equity accounts only.
-  - The frontend run screen also loads `nci-schedule` (T1-253), so it does not open completely yet.
   - Rows of the new tables are not created by an EF migration, and the new tests are compiled but not run locally.
+- Intercompany consolidated reporting (T1-253, `intercompany 4/4`, 8 routes: `runs/{runId}/nci-schedule`, `shareholdings`, `statements`, `cash-flow`, `GET|POST runs/{runId}/packages`, `packages/{id}` and `packages/{id}/download`):
+  - The statements, the schedules, the cash flow and the packages include the active manual adjustments; the general ledger statements and the run totals do not.
+  - Non-controlling amounts are the lines of the minority interest accounts that name the entity. The consolidation engine books them only for a relation with an investment/equity mapping and uses the directly held share, so an entity below 100% without such a mapping shows zero, and a manual line on a minority account without an entity is in the statements but not in the schedule.
+  - The voting share is the capital held directly (the group stores no voting rights). The reciprocal reconciliation of a package is computed from the ledgers and configuration at generation time, not from the run snapshot.
+  - The cash flow takes the reporting class of each account from the chart of its entity (no default class); goodwill and other consolidation accounts count as unclassified. Without an earlier run the opening balances are nil (`opening_available` false).
+  - Differences from Laravel: a section `total` is the consolidated amount (the frontend model), with `total_standalone` and `total_eliminations` beside it; `is_balanced` is the text `true` or `false`; the package list returns the section names.
+  - The new table `ic_consolidation_packages` has no EF migration, and the new tests are compiled but not run locally.
 - Intercompany mirror postings (T1-250, `intercompany 1/4`, 15 routes under `/api/v1/intercompany`):
   - Automatic mirroring and payment synchronisation were added by T1-251 (next entry).
   - A mirror is a supplier document without lines, so its cost goes to the default cost account. Split payment and withholding are not carried over.

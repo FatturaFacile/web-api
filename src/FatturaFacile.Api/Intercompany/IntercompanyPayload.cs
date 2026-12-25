@@ -417,6 +417,48 @@ public static class IntercompanyPayload
         };
     }
 
+    /// <summary>Reads a package request.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateIntercompanyPackageCommand> PackageAsync(Guid runId, JsonElement body, IValidator<GenerateIntercompanyPackageCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateIntercompanyPackageCommand(runId)
+        {
+            Standard = reader.ReadString(body, "standard").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the filters of the statements.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetIntercompanyStatementsQuery Statements(Guid runId, IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new GetIntercompanyStatementsQuery(runId) { Standard = Filter(query, "standard"), Statement = Filter(query, "statement") };
+    }
+
+    /// <summary>Reads the filters of the cash flow statement.</summary>
+    /// <param name="runId">The route identifier.</param>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetIntercompanyCashFlowQuery CashFlow(Guid runId, IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new GetIntercompanyCashFlowQuery(runId) { Standard = Filter(query, "standard"), Statement = Filter(query, "statement") };
+    }
+
+    private static string? Filter(IQueryCollection query, string key)
+    {
+        var value = query[key].ToString();
+        return value.Length == 0 ? null : value;
+    }
+
     private static IntercompanyManualLineInput ManualLine(JsonFieldReader reader, JsonElement line, int index)
     {
         var prefix = "lines." + index.ToString(CultureInfo.InvariantCulture) + ".";

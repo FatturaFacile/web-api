@@ -1,5 +1,6 @@
 {
   "en": {
+    "intercompany.message.packageGenerated": "Package generated.",
     "intercompany.message.loaded": "Data loaded.",
     "intercompany.message.listed": "List loaded.",
     "intercompany.message.settingsSaved": "Settings updated.",
@@ -53,6 +54,7 @@
     "problems.adjustment_void": "The adjustment is already void."
   },
   "it-CH": {
+    "intercompany.message.packageGenerated": "Fascicolo generato.",
     "intercompany.message.loaded": "Dati caricati.",
     "intercompany.message.listed": "Elenco caricato.",
     "intercompany.message.settingsSaved": "Impostazioni aggiornate.",
@@ -106,6 +108,7 @@
     "problems.adjustment_void": "La rettifica è già annullata."
   },
   "de-CH": {
+    "intercompany.message.packageGenerated": "Berichtspaket erstellt.",
     "intercompany.message.loaded": "Daten geladen.",
     "intercompany.message.listed": "Liste geladen.",
     "intercompany.message.settingsSaved": "Einstellungen aktualisiert.",
@@ -159,6 +162,7 @@
     "problems.adjustment_void": "Die Anpassung ist bereits storniert."
   },
   "fr-CH": {
+    "intercompany.message.packageGenerated": "Dossier généré.",
     "intercompany.message.loaded": "Données chargées.",
     "intercompany.message.listed": "Liste chargée.",
     "intercompany.message.settingsSaved": "Paramètres mis à jour.",
@@ -212,6 +216,7 @@
     "problems.adjustment_void": "L’ajustement est déjà annulé."
   },
   "it-IT": {
+    "intercompany.message.packageGenerated": "Fascicolo generato.",
     "intercompany.message.loaded": "Dati caricati.",
     "intercompany.message.listed": "Elenco caricato.",
     "intercompany.message.settingsSaved": "Impostazioni aggiornate.",
