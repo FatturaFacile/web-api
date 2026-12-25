@@ -15,10 +15,10 @@ public sealed class TransferPricerTests
     [InlineData("TRANSFER_PRICE", "33.33", "45.00")]
     public void Price_AppliesTheRule(string rule, string standard, string amount)
     {
-        var result = TransferPricer.Price(rule, 3m, 11.11m, 10m, 15m);
+        var (standardCost, charged) = TransferPricer.Price(rule, 3m, 11.11m, 10m, 15m);
 
-        Assert.Equal(decimal.Parse(standard, System.Globalization.CultureInfo.InvariantCulture), result.StandardCost);
-        Assert.Equal(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), result.Amount);
+        Assert.Equal(decimal.Parse(standard, System.Globalization.CultureInfo.InvariantCulture), standardCost);
+        Assert.Equal(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), charged);
     }
 
     [Theory]

@@ -44,7 +44,7 @@ public sealed class ResponsibilityCenterValidatorTests
 
         Assert.All(
             ["from_center_id", "to_center_id", "transfer_date", "description", "unit_cost", "quantity", "pricing_rule", "markup_pct", "transfer_price"],
-            field => Assert.Contains(result.Errors, e => e.PropertyName == field));
+            field => Assert.Contains(result.Errors, e => string.Equals(e.PropertyName, field, StringComparison.Ordinal)));
     }
 
     [Fact]
