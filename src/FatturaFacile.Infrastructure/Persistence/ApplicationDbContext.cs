@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Analytics;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.CorporateGroup;
@@ -147,6 +148,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the notes of the statutory dossiers.</summary>
     public DbSet<StatutoryNotes> StatutoryNotes => Set<StatutoryNotes>();
+
+    /// <summary>Gets the saved analytics reports.</summary>
+    public DbSet<ReportDefinition> AnalyticsReportDefinitions => Set<ReportDefinition>();
+
+    /// <summary>Gets the daily KPI snapshots.</summary>
+    public DbSet<KpiSnapshot> AnalyticsKpiSnapshots => Set<KpiSnapshot>();
 
     /// <summary>Gets the documents of the statutory dossiers.</summary>
     public DbSet<StatutoryArtifact> StatutoryArtifacts => Set<StatutoryArtifact>();

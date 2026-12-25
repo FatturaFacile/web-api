@@ -3811,6 +3811,15 @@ Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34)
 - `POST /api/v1/portal/quotes/{token}/approve` and `/reject` return JSON `PortalQuoteDto` (Blade HTML view fallback is omitted), and staff notification jobs/events are not wired yet.
 - Unit (`PortalMagicLinkQuotesTests`, `PortalServiceReportsAndTicketsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only).
 
+### Analytics: due calendar, KPIs and saved reports (T1-265, `analytics 1/3`)
+
+- Outstanding amounts use the amount due of the document (net of withholding, split payment and Enasarco) minus what was paid, not the gross total the original used.
+- The pruning of KPI snapshots older than 800 days is not implemented, and there is no manual refresh command: the hosted service runs daily at 02:15 UTC (`Analytics:KpiSnapshots:Enabled=false` turns it off) and stores the previous day only.
+- Stock quants, open documents and invoice lines are aggregated in memory, because SQLite cannot sum or compare decimals in SQL; very large companies will need a provider-specific optimisation.
+- KPI names are sent in English, as in the original.
+- The Angular screen does not match this contract yet: due calendar (expects a flat list with `inflow`/`outflow`), revenue comparison (`revenue`/`previous_year_revenue`/`variance` field names), breakdown dimensions (`category|customer|region|payment_method` instead of `customer-type|product|purchases`), and the KPI period selector (`period_preset` is not a parameter of `kpis`).
+- Unit (`tests/FatturaFacile.UnitTests/Analytics`) and HTTP integration tests (`AnalyticsTests`) are written but have not been run locally (CI only).
+
 ### Executive decision support system (T1-268, `analytics-dss`)
 
 The 9 routes under `/api/v1/analytics/dss` (overview, profitability-matrix, variance-bridge, drill-down, legal-entities, simulate, export-board-pack, admin/reconciliation, admin/consolidate). Known gaps:
