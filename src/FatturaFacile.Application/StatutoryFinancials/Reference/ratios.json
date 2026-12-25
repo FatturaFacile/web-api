@@ -1,0 +1,20 @@
+[
+  {"code": "ROE", "family": "ALL", "unit": "percent", "direction": null, "warning_threshold": null, "critical_threshold": null, "is_crisis_indicator": false, "sort_order": 10},
+  {"code": "ROI", "family": "ALL", "unit": "percent", "direction": null, "warning_threshold": null, "critical_threshold": null, "is_crisis_indicator": false, "sort_order": 20},
+  {"code": "ROS", "family": "ALL", "unit": "percent", "direction": null, "warning_threshold": null, "critical_threshold": null, "is_crisis_indicator": false, "sort_order": 30},
+  {"code": "EBITDA", "family": "ALL", "unit": "amount", "direction": null, "warning_threshold": null, "critical_threshold": null, "is_crisis_indicator": false, "sort_order": 40},
+  {"code": "PFN", "family": "ALL", "unit": "amount", "direction": null, "warning_threshold": null, "critical_threshold": null, "is_crisis_indicator": false, "sort_order": 50},
+  {"code": "PFN_EBITDA", "family": "ALL", "unit": "ratio", "direction": "max", "warning_threshold": "3.0000", "critical_threshold": "5.0000", "is_crisis_indicator": false, "sort_order": 60},
+  {"code": "CURRENT_RATIO", "family": "ALL", "unit": "ratio", "direction": "min", "warning_threshold": "1.2000", "critical_threshold": "1.0000", "is_crisis_indicator": false, "sort_order": 70},
+  {"code": "QUICK_RATIO", "family": "ALL", "unit": "ratio", "direction": "min", "warning_threshold": "1.0000", "critical_threshold": "0.7000", "is_crisis_indicator": false, "sort_order": 80},
+  {"code": "EQUITY_RATIO", "family": "ALL", "unit": "percent", "direction": "min", "warning_threshold": "20.0000", "critical_threshold": "10.0000", "is_crisis_indicator": false, "sort_order": 90},
+  {"code": "DSCR_6M", "family": "ALL", "unit": "ratio", "direction": "min", "warning_threshold": "1.2000", "critical_threshold": "1.0000", "is_crisis_indicator": true, "sort_order": 100},
+  {"code": "NEGATIVE_EQUITY", "family": "ALL", "unit": "amount", "direction": "min", "warning_threshold": "0.0000", "critical_threshold": "0.0000", "is_crisis_indicator": true, "sort_order": 110},
+  {"code": "FIN_CHARGES_REVENUE", "family": "IT", "unit": "percent", "direction": "max", "warning_threshold": "2.0000", "critical_threshold": "3.0000", "is_crisis_indicator": true, "sort_order": 120},
+  {"code": "EQUITY_DEBT", "family": "IT", "unit": "percent", "direction": "min", "warning_threshold": "5.0000", "critical_threshold": "2.3000", "is_crisis_indicator": true, "sort_order": 130},
+  {"code": "CASH_FLOW_ASSETS", "family": "IT", "unit": "percent", "direction": "min", "warning_threshold": "1.0000", "critical_threshold": "0.5000", "is_crisis_indicator": true, "sort_order": 140},
+  {"code": "LIQUIDITY_SHORT", "family": "IT", "unit": "percent", "direction": "min", "warning_threshold": "100.0000", "critical_threshold": "70.0000", "is_crisis_indicator": true, "sort_order": 150},
+  {"code": "TAX_SOCIAL_DEBT_ASSETS", "family": "IT", "unit": "percent", "direction": "max", "warning_threshold": "10.0000", "critical_threshold": "14.0000", "is_crisis_indicator": true, "sort_order": 160},
+  {"code": "CAPITAL_LOSS_725", "family": "CH", "unit": "percent", "direction": "min", "warning_threshold": "60.0000", "critical_threshold": "50.0000", "is_crisis_indicator": true, "sort_order": 170},
+  {"code": "OVERINDEBTEDNESS_725B", "family": "CH", "unit": "percent", "direction": "min", "warning_threshold": "110.0000", "critical_threshold": "100.0000", "is_crisis_indicator": true, "sort_order": 180}
+]

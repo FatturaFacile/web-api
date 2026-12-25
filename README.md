@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Statutory financial statements 1/2 (T1-263, 13 routes under `/api/v1/statutory-financials`: lookups, dossiers, status changes, threshold check, balance sheet, income statement, cash flow and notes; module `statutory_financials`):
+  - Preview, ratios and crisis indicators, XBRL, PDF/A and the deposit package are T1-264. Until then nothing sets the status `validated`, so a dossier cannot be locked or filed; `package` is null and `artifacts` is empty in the detail.
+  - The line catalogue, the account rules, the dimensional thresholds and the texts are statutory data ported from Laravel: check them against the law in force before a deposit. They are shipped with the build, not editable per tenant.
+  - The amounts come from the statutory book of the company of the fiscal year. The registers behind the notes (assets, leases, employees, open items) follow the company of the request, and the open items are the ones open now, not at the balance sheet date.
+  - The statements are stored as snapshots: later postings show only after `generate`. Off-balance commitments and related parties are entered by hand; deferred taxes are reported as zero.
+
 - Group consolidation 3/3 (T1-256, 14 routes: inventory eliminations, goodwill and write-downs, matrix and cell, reconciliation, statements, XLSX and XBRL exports; finalize and reopen also need module `group_consolidation_approval`: owner, admin, accountant or grant `group_consolidation.finalize`):
   - The XBRL instance uses an extension namespace (`urn:fatturafacile:consolidation:1`) and references no filing taxonomy.
   - Import of the intragroup sales takes their amounts as they are: the currency of a sale is not translated. Unlike Laravel, an import that finds nothing new leaves the run valid.

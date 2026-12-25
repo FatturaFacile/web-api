@@ -18,6 +18,7 @@ using FatturaFacile.Domain.ResponsibilityCenters;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Sales.BoundedContext;
 using FatturaFacile.Domain.Settings;
+using FatturaFacile.Domain.StatutoryFinancials;
 using FatturaFacile.Domain.TransferPricing;
 using FatturaFacile.Infrastructure.Identity;
 using FatturaFacile.Infrastructure.Persistence.Conventions;
@@ -121,6 +122,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the internal transfers between responsibility centers.</summary>
     public DbSet<InternalTransfer> InternalTransfers => Set<InternalTransfer>();
+
+    /// <summary>Gets the statutory financial statement dossiers.</summary>
+    public DbSet<StatutoryDossier> StatutoryDossiers => Set<StatutoryDossier>();
+
+    /// <summary>Gets the notes of the statutory dossiers.</summary>
+    public DbSet<StatutoryNotes> StatutoryNotes => Set<StatutoryNotes>();
 
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
