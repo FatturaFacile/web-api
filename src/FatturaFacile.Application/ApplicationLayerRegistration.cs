@@ -66,6 +66,7 @@ using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.MrpPlanning;
 using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
+using FatturaFacile.Application.MultiBranch;
 using FatturaFacile.Application.MultiCountryTaxEngine;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
@@ -262,6 +263,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Bezugsteuer",
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
+        "FatturaFacile.Application.MultiBranch",
         "FatturaFacile.Application.TaxPayments",
         "FatturaFacile.Application.HealthExpenses",
         "FatturaFacile.Application.WithholdingRecipients",
@@ -289,6 +291,7 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
@@ -487,6 +490,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();
         _ = services.AddHealthExpenses();
+        _ = services.AddMultiBranch();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
