@@ -274,6 +274,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Document numbers are a per-year count; two concurrent postings for different recipients can get the same number.
   - The unit and HTTP tests are written but have not been run (CI only).
 
+- Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
+  - Sequences, separate-activity transfers and settlement (T1-248), geographic price lists and the branch profit and loss (T1-249) are not ported.
+  - `default_geo_price_list_id` is refused until price lists exist; `logo_media_id` is stored but not checked against a media.
+  - A branch that breaks several registry rules reports only the first one.
+  - Only purchase orders and Italian VAT register entries block the deletion of a branch; other documents carry no branch yet.
+  - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the new table and the new `company_branch_locations` columns added by hand.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
 - Withholding recipients (T1-245, `withholding-recipients 2/2`, 12 routes: dashboard, annual returns, F24 and UniEmens flows, INL communications):
   - The INL communication is only prepared and recorded: nothing is sent to the labour inspectorate, and `mark-sent` trusts the given `sent_at` (as in Laravel), which decides the payment gate.
   - The CU records are totals and a CSV, not the telematic CU or 770 files; the UniEmens XML is the simplified Laravel layout, not validated against the INPS schema.
