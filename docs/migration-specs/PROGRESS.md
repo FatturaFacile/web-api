@@ -391,10 +391,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-256: `group-consolidation 3/3`
 - [ ] T1-257: `corporate-group 1/2`
 - [ ] T1-258: `corporate-group 2/2`
-- [ ] T1-259: `transfer-pricing 1/4`
-- [ ] T1-260: `transfer-pricing 2/4`
-- [ ] T1-261: `transfer-pricing 3/4`
-- [ ] T1-262: `transfer-pricing 4/4`
+- [x] T1-259: `transfer-pricing 1/4` (15 routes under `/api/v1/transfer-pricing`: `dictionary`; `GET|POST agreements`, `GET|PUT|DELETE agreements/{id}`, `POST agreements/{id}/activate|suspend|benefit-test|attachment`, `GET agreements/{id}/attachment`; `GET|POST benchmarks`, `PUT|DELETE benchmarks/{id}`. New tables `tp_intercompany_agreements`, `tp_benchmark_corridors`, no EF migration, shared reference corridors seeded. Reads the consolidation groups and their members, changes nothing in intercompany or ledger consolidation. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-260: `transfer-pricing 2/4` (planned, 9 routes: recharge runs (list, create, preview, show, approve, lines, reclassify lines, recalculate, reverse). Approval raises the invoice and the intercompany transaction of T1-250/251; add the `agreement_in_use` refusal to the agreement delete)
+- [ ] T1-261: `transfer-pricing 3/4` (planned, 11 routes: documentation dossiers (8: list, by fiscal year, generate by year, show, export, verify, run dossier, generate run dossier), corridor monitor, year-end adjustment preview and store)
+- [ ] T1-262: `transfer-pricing 4/4` (planned, 12 routes: all of `responsibility_centers` in the module spec, with its dictionary, tree, internal transfers and profit and loss)
 - [ ] T1-263: `statutory-financials 1/2`
 - [ ] T1-264: `statutory-financials 2/2`
 - [ ] T1-265: `analytics 1/3`

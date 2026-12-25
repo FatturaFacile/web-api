@@ -113,6 +113,7 @@ using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
 using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Application.TenantBackups;
+using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
 using FatturaFacile.Application.WithholdingRecipients;
@@ -270,6 +271,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Intercompany",
         "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
+        "FatturaFacile.Application.TransferPricing",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.Treasury",
@@ -294,6 +296,7 @@ public static class ApplicationLayerRegistration
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
+            cfg.AddProfile<TransferPricingMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
@@ -496,6 +499,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddHealthExpenses();
         _ = services.AddIntercompany();
         _ = services.AddMultiBranch();
+        _ = services.AddTransferPricing();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
