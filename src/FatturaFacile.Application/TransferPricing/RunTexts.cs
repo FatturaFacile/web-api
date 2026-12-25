@@ -28,10 +28,11 @@ public sealed class RunTexts(ITranslator translator)
     /// <summary>Builds the note of an invoice of a run.</summary>
     /// <param name="runCode">The run.</param>
     /// <param name="contract">The contract code.</param>
+    /// <param name="dossier">The reference of the benefit test dossier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The note.</returns>
-    public Task<string> ReferenceAsync(string runCode, string contract, CancellationToken cancellationToken) =>
-        TextAsync(Prefix + "reference", "Allocation :run, contract :contract.", cancellationToken, ("run", runCode), ("contract", contract));
+    public Task<string> ReferenceAsync(string runCode, string contract, string dossier, CancellationToken cancellationToken) =>
+        TextAsync(Prefix + "reference", "Allocation :run, contract :contract. Benefit test dossier ref. :dossier", cancellationToken, ("run", runCode), ("contract", contract), ("dossier", dossier));
 
     /// <summary>Builds the description of a year-end true-down.</summary>
     /// <param name="contract">The contract code.</param>
