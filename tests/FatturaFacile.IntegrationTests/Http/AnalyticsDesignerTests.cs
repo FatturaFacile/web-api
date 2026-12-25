@@ -31,6 +31,7 @@ public sealed class AnalyticsDesignerTests(ApiFactory factory) : IClassFixture<A
         using var unknown = await client.GetAtAsync($"{Root}/semantic/datasets/users");
 
         Assert.Equal(10, catalog.GetProperty("datasets").GetArrayLength());
+        Assert.Equal(4, catalog.GetProperty("options").GetProperty("max_dimensions").GetInt32());
         Assert.Equal(10, datasets.GetArrayLength());
         Assert.True(sales.GetProperty("supports_period").GetBoolean());
         Assert.DoesNotContain(restricted.EnumerateArray(), d => string.Equals(d.GetProperty("key").GetString(), "sales", StringComparison.Ordinal));
