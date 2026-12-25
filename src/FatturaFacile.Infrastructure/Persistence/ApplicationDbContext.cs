@@ -7,6 +7,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
@@ -67,6 +68,11 @@ public sealed class ApplicationDbContext(
     /// Gets the branch assignments.
     /// </summary>
     public DbSet<UserBranchAssignment> UserBranchAssignments => Set<UserBranchAssignment>();
+
+    /// <summary>
+    /// Gets the separate VAT activities of art. 36 DPR 633/72.
+    /// </summary>
+    public DbSet<SeparateVatActivityArt36> SeparateVatActivitiesArt36 => Set<SeparateVatActivityArt36>();
 
     /// <summary>
     /// Gets the RBAC roles.

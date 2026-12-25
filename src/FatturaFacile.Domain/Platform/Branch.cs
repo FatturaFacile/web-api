@@ -40,59 +40,124 @@ public sealed class Branch : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
     public Guid? CompanyId { get; private set; }
 
     /// <summary>
-    /// Gets the branch code, unique within the tenant.
+    /// Gets or sets the branch code, unique within the tenant.
     /// </summary>
-    public string BranchCode { get; }
+    public string BranchCode { get; set; }
 
     /// <summary>
-    /// Gets the display name.
+    /// Gets or sets the display name.
     /// </summary>
-    public string Name { get; private set; }
+    public string Name { get; set; }
 
     /// <summary>
-    /// Gets the kind of location.
+    /// Gets or sets the kind of location.
     /// </summary>
-    public BranchType BranchType { get; }
+    public BranchType BranchType { get; set; }
 
     /// <summary>
-    /// Gets the Swiss canton code, when the branch is in Switzerland.
+    /// Gets or sets the Swiss canton code, when the branch is in Switzerland.
     /// </summary>
-    public string? CantonCode { get; private set; }
+    public string? CantonCode { get; set; }
 
     /// <summary>
-    /// Gets the default document language of the branch.
+    /// Gets or sets the default document language of the branch.
     /// </summary>
-    public string DefaultLanguage { get; private set; }
+    public string DefaultLanguage { get; set; }
 
     /// <summary>
-    /// Gets the street address.
+    /// Gets or sets the street address.
     /// </summary>
-    public string? AddressStreet { get; private set; }
+    public string? AddressStreet { get; set; }
 
     /// <summary>
-    /// Gets the city.
+    /// Gets or sets the city.
     /// </summary>
-    public string? AddressCity { get; private set; }
+    public string? AddressCity { get; set; }
 
     /// <summary>
-    /// Gets the postal code.
+    /// Gets or sets the postal code.
     /// </summary>
-    public string? AddressPostalCode { get; private set; }
+    public string? AddressPostalCode { get; set; }
 
     /// <summary>
-    /// Gets the ISO 3166-1 alpha-2 country of the address.
+    /// Gets or sets the ISO 3166-1 alpha-2 country of the address.
     /// </summary>
-    public string AddressCountry { get; private set; }
+    public string AddressCountry { get; set; }
 
     /// <summary>
-    /// Gets a value indicating whether the branch is active; inactive branches cannot be selected as active branch.
+    /// Gets or sets a value indicating whether the branch is active; inactive branches cannot be selected as active branch.
     /// </summary>
-    public bool IsActive { get; private set; }
+    public bool IsActive { get; set; }
 
     /// <summary>
-    /// Gets a value indicating whether the branch is the headquarters.
+    /// Gets or sets a value indicating whether the branch is the headquarters.
     /// </summary>
-    public bool IsHeadquarters { get; private set; }
+    public bool IsHeadquarters { get; set; }
+
+    /// <summary>
+    /// Gets or sets the BUR number or REE establishment number of a Swiss branch.
+    /// </summary>
+    public string? BurReeEstablishmentId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the ZEFIX UID of a Swiss branch.
+    /// </summary>
+    public string? ZefixBranchUid { get; set; }
+
+    /// <summary>
+    /// Gets or sets the QR-IBAN of the QR-bills of the branch.
+    /// </summary>
+    public string? QrIban { get; set; }
+
+    /// <summary>
+    /// Gets or sets the bank account of the QR-IBAN.
+    /// </summary>
+    public Guid? BankAccountId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the province of the REA office of an Italian local unit.
+    /// </summary>
+    public string? ReaOfficeProvince { get; set; }
+
+    /// <summary>
+    /// Gets or sets the REA number of an Italian local unit.
+    /// </summary>
+    public string? ReaLocalUnitNumber { get; set; }
+
+    /// <summary>
+    /// Gets or sets the separate VAT activity of art. 36 DPR 633/72 of the branch.
+    /// </summary>
+    public Guid? SeparateVatActivityArt36Id { get; set; }
+
+    /// <summary>
+    /// Gets or sets the default warehouse.
+    /// </summary>
+    public Guid? DefaultWarehouseId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the default bank account.
+    /// </summary>
+    public Guid? DefaultBankAccountId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the default geographic price list.
+    /// </summary>
+    public Guid? DefaultGeoPriceListId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the header of the documents of the branch, as HTML.
+    /// </summary>
+    public string? LetterheadHeaderHtml { get; set; }
+
+    /// <summary>
+    /// Gets or sets the footer of the documents of the branch, as HTML.
+    /// </summary>
+    public string? LetterheadFooterHtml { get; set; }
+
+    /// <summary>
+    /// Gets or sets the media of the logo.
+    /// </summary>
+    public Guid? LogoMediaId { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

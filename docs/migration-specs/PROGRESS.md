@@ -379,9 +379,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-244: `withholding-recipients 1/2` (15 routes under `/api/v1/withholding-recipients`: `lookups`; recipients list/create/show/update/delete and `thresholds`; certificates list/create/delete; `compensations/simulate`; settlements list/create/`batch`/show; F24 compile source `recipients` wired; no EF migration. Planned split: T1-245 the other 12 routes (`dashboard`; annual returns list/generate/export; `flows/f24`, `flows/f24/export`, `flows/uniemens`; INL notifications list/create/mark-sent/cancel/download). Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-245: `withholding-recipients 2/2` (12 routes under `/api/v1/withholding-recipients`: `dashboard`; annual returns list/generate/export; `flows/f24`, `flows/f24/export`, `flows/uniemens`; INL notifications list/create/mark-sent/cancel/download; table `fiscal_cu_autonomous_records`; INL gate unchanged; no EF migration. Gaps: nothing is transmitted to INL, INPS or the Agenzia delle Entrate; CU and UniEmens files are not the official tracks; plain text PDF; see README "Known gaps"; tests compile only)
 - [ ] T1-246: `health-expenses`
-- [ ] T1-247: `multi-branch 1/3`
-- [ ] T1-248: `multi-branch 2/3`
-- [ ] T1-249: `multi-branch 3/3`
+- [x] T1-247: `multi-branch 1/3` (14 routes under `/api/v1/multi-branch`: `context`; `users/{userId}/branch-assignments` read/replace; `branches` list/create/show/update/delete/`letterhead`; `art36/activities` list/create/show/update/delete; table `separate_vat_activities_art36` and new columns on `company_branch_locations`; `X-Active-Branch-Id` accepted; no EF migration. Planned split of the 32 routes: T1-248 and T1-249. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-248: `multi-branch 2/3` (planned, 10 routes: `sequences` list/create/show/update/delete/`allocate`/`preview`; `art36` internal transfers list/issue; `art36` settlement; also block the deletion of branches and activities used by sequences or transfers)
+- [ ] T1-249: `multi-branch 3/3` (planned, 8 routes: `geo-price-lists` list/create/show/update/delete/`overrides`/`resolve-price`; `reports/branch-profit-and-loss`; also validate `default_geo_price_list_id`)
 - [ ] T1-250: `intercompany 1/4`
 - [ ] T1-251: `intercompany 2/4`
 - [ ] T1-252: `intercompany 3/4`

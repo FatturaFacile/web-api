@@ -1,0 +1,48 @@
+// <copyright file="DeleteBranchCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.ItalianVat;
+using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Repositories;
+using MediatR;
+
+namespace FatturaFacile.Application.MultiBranch;
+
+/// <summary>Handles <see cref="DeleteBranchCommand"/>.</summary>
+/// <param name="records">The branches the user may work on.</param>
+/// <param name="branches">The branches.</param>
+/// <param name="purchaseOrders">The purchase orders.</param>
+/// <param name="vatEntries">The VAT register entries.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class DeleteBranchCommandHandler(
+    BranchRecords records,
+    IRepository<Branch> branches,
+    IRepository<PurchaseOrder> purchaseOrders,
+    IRepository<ItalianVatRegisterEntry> vatEntries,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<DeleteBranchCommand, bool>
+{
+    /// <inheritdoc/>
+    public Task<bool> Handle(DeleteBranchCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<bool> HandleCoreAsync(DeleteBranchCommand request, CancellationToken cancellationToken)
+    {
+        var branch = await records.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        var id = branch.Id;
+        if (await purchaseOrders.AnyAsync(o => o.BranchId == id, cancellationToken).ConfigureAwait(false)
+            || await vatEntries.AnyAsync(e => e.BranchId == id, cancellationToken).ConfigureAwait(false))
+        {
+            throw MultiBranchErrors.BranchHasDocuments();
+        }
+
+        branches.Remove(branch);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+}

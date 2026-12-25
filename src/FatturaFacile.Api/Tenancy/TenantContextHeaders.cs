@@ -30,6 +30,11 @@ public static class TenantContextHeaders
     public const string BranchId = "X-Branch-Id";
 
     /// <summary>
+    /// The header the branch selector of the frontend sends; it wins over <see cref="BranchId"/>.
+    /// </summary>
+    public const string ActiveBranchId = "X-Active-Branch-Id";
+
+    /// <summary>
     /// The query parameter naming the active tenant.
     /// </summary>
     public const string TenantIdQuery = "tenant_id";

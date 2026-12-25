@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Enums;
+using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Platform;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -36,9 +37,23 @@ public sealed class BranchConfiguration : IEntityTypeConfiguration<Branch>
         _ = builder.Property(b => b.AddressCountry).HasMaxLength(2).IsRequired();
         _ = builder.Property(b => b.IsActive);
         _ = builder.Property(b => b.IsHeadquarters);
+        _ = builder.Property(b => b.BurReeEstablishmentId).HasMaxLength(30);
+        _ = builder.Property(b => b.ZefixBranchUid).HasMaxLength(30);
+        _ = builder.Property(b => b.QrIban).HasMaxLength(40);
+        _ = builder.Property(b => b.BankAccountId);
+        _ = builder.Property(b => b.ReaOfficeProvince).HasMaxLength(2);
+        _ = builder.Property(b => b.ReaLocalUnitNumber).HasMaxLength(20);
+        _ = builder.Property(b => b.SeparateVatActivityArt36Id);
+        _ = builder.Property(b => b.DefaultWarehouseId);
+        _ = builder.Property(b => b.DefaultBankAccountId);
+        _ = builder.Property(b => b.DefaultGeoPriceListId);
+        _ = builder.Property(b => b.LetterheadHeaderHtml).HasMaxLength(20000);
+        _ = builder.Property(b => b.LetterheadFooterHtml).HasMaxLength(20000);
+        _ = builder.Property(b => b.LogoMediaId);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(b => b.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Company>().WithMany().HasForeignKey(b => b.CompanyId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasOne<SeparateVatActivityArt36>().WithMany().HasForeignKey(b => b.SeparateVatActivityArt36Id).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(b => new { b.TenantId, b.BranchCode }).IsUnique().HasFilter("deleted_at IS NULL");
     }
 }

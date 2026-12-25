@@ -1,0 +1,28 @@
+// <copyright file="MultiBranchMappingProfile.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using AutoMapper;
+using FatturaFacile.Application.MultiBranch;
+using FatturaFacile.Domain.Enums;
+using FatturaFacile.Domain.MultiBranch;
+using FatturaFacile.Domain.Platform;
+
+namespace FatturaFacile.Application.Mapping;
+
+/// <summary>Maps the multi-branch entities to their DTOs.</summary>
+public sealed class MultiBranchMappingProfile : Profile
+{
+    /// <summary>Initializes a new instance of the <see cref="MultiBranchMappingProfile"/> class.</summary>
+    public MultiBranchMappingProfile()
+    {
+        _ = CreateMap<Branch, CompanyBranchDto>()
+            .ForMember(d => d.BranchType, o => o.MapFrom(s => BranchTypeCodes.ToCode(s.BranchType)))
+            .ForMember(d => d.SeparateVatActivityCode, o => o.Ignore());
+        _ = CreateMap<Branch, BranchContextBranchDto>()
+            .ForMember(d => d.BranchType, o => o.MapFrom(s => BranchTypeCodes.ToCode(s.BranchType)));
+        _ = CreateMap<UserBranchAssignment, BranchAssignmentDto>()
+            .ForMember(d => d.BranchCode, o => o.Ignore());
+        _ = CreateMap<SeparateVatActivityArt36, VatActivityDto>();
+    }
+}
