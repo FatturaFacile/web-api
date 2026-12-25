@@ -68,4 +68,19 @@ public static class WithholdingRecipientErrors
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException InlExpired() =>
         new("withholding_recipients_inl_notification_expired", "Payment blocked: the INL communication does not cover the date of the service.");
+
+    /// <summary>The INL communication does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException InlNotificationNotFound() =>
+        new("withholding_recipients_inl_notification_not_found", "The INL communication does not exist.", parameters: null);
+
+    /// <summary>Only occasional workers have INL communications.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException InlNotApplicable() =>
+        new("withholding_recipients_inl_not_applicable", "Only occasional workers need the INL communication.");
+
+    /// <summary>A cancelled communication cannot be sent.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException InlCancelled() =>
+        new("withholding_recipients_inl_cancelled", "A cancelled communication cannot be sent.");
 }

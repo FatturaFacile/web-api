@@ -12,6 +12,13 @@ namespace FatturaFacile.Application.WithholdingRecipients;
 /// <param name="notifications">The communications.</param>
 public sealed class InlCoverage(IRepository<OccasionalInlNotification> notifications)
 {
+    /// <summary>Tells whether a service date is covered, without failing (for the compliance alerts).</summary>
+    /// <param name="sent">The communications sent for a worker.</param>
+    /// <param name="serviceDate">The date of the service.</param>
+    /// <returns><see langword="true"/> when one covers it.</returns>
+    public static bool IsCovered(IEnumerable<OccasionalInlNotification> sent, DateOnly serviceDate) =>
+        sent.Any(n => serviceDate >= n.WorkStartDate && serviceDate <= n.WorkEndDate && SentInTime(n));
+
     /// <summary>Gets the communication that covers a service, or refuses the payment.</summary>
     /// <param name="recipientId">The recipient.</param>
     /// <param name="serviceDate">The service date.</param>
@@ -27,7 +34,10 @@ public sealed class InlCoverage(IRepository<OccasionalInlNotification> notificat
         }
 
         var inPeriod = sent.Where(n => serviceDate >= n.WorkStartDate && serviceDate <= n.WorkEndDate).OrderByDescending(n => n.WorkStartDate).ToList();
-        var covering = inPeriod.Find(n => n.SentAt is { } at && DateOnly.FromDateTime(at) <= n.WorkStartDate);
+        var covering = inPeriod.Find(SentInTime);
         return covering ?? throw (inPeriod.Count > 0 ? WithholdingRecipientErrors.InlLate() : WithholdingRecipientErrors.InlExpired());
     }
+
+    private static bool SentInTime(OccasionalInlNotification notification) =>
+        notification.SentAt is { } at && DateOnly.FromDateTime(at) <= notification.WorkStartDate;
 }

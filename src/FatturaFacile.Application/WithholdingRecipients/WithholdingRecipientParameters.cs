@@ -91,6 +91,9 @@ public static class WithholdingRecipientParameters
     /// <summary>The day of the following month the F24 is due.</summary>
     public const int F24DueDay = 16;
 
+    /// <summary>The certified mail address of the labour inspectorate for the occasional work communications.</summary>
+    public const string InlRecipientEmail = "comunicazioni.occasionali@pec.ispettorato.gov.it";
+
     private static readonly (int From, decimal Rate)[] InpsRates = [(2026, 33.72m), (2025, 33.72m), (2024, 33.72m)];
 
     /// <summary>Gets the progressive IRPEF brackets; a null upper bound means no limit.</summary>

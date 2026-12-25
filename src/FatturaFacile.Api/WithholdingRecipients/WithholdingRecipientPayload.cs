@@ -129,6 +129,52 @@ public static class WithholdingRecipientPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of an INL communication.</summary>
+    /// <param name="recipientId">The recipient.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator of the command.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateInlNotificationCommand> InlAsync(Guid recipientId, JsonElement body, IValidator<GenerateInlNotificationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateInlNotificationCommand
+        {
+            RecipientId = recipientId,
+            WorkStartDate = reader.ReadDateOnly(body, "work_start_date").Value,
+            WorkEndDate = reader.ReadDateOnly(body, "work_end_date").Value,
+            ActivityDescription = reader.ReadString(body, "activity_description").Value,
+            WorkPlace = reader.ReadString(body, "work_place").Value,
+            EstimatedCompensation = reader.ReadDecimal(body, "estimated_compensation").Value,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body that records a sent INL communication.</summary>
+    /// <param name="id">The communication.</param>
+    /// <param name="body">The request body; it may be empty.</param>
+    /// <param name="validator">The validator of the command.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<MarkInlNotificationSentCommand> MarkSentAsync(Guid id, JsonElement body, IValidator<MarkInlNotificationSentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new MarkInlNotificationSentCommand(id, reader.ReadString(body, "protocol_reference").Value, reader.ReadDate(body, "sent_at").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body that generates the annual records.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator of the command.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateCuRecordsCommand> AnnualAsync(JsonElement body, IValidator<GenerateCuRecordsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateCuRecordsCommand(reader.ReadInt(body, "tax_year").Value, reader.ReadGuid(body, "recipient_profile_id").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static RecipientPaymentInput Payment(JsonFieldReader reader, JsonElement body, string prefix) => new()
     {
         RecipientProfileId = reader.ReadGuid(body, "recipient_profile_id", prefix + "recipient_profile_id").Value,
