@@ -14,7 +14,7 @@ public sealed class GroupConsolidationValidatorTests
     [Fact]
     public void Perimeter_RequiresTheFieldsOnCreate()
     {
-        var fields = new SavePerimeterCommandValidator().Validate(new SavePerimeterCommand()).Errors.Select(e => e.PropertyName).ToList();
+        var fields = new SavePerimeterCommandValidator().Validate(new SavePerimeterCommand()).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Contains("code", fields);
         Assert.Contains("fiscal_year", fields);
@@ -32,7 +32,7 @@ public sealed class GroupConsolidationValidatorTests
             FiscalYear = new Optional<int?>(1999),
         };
 
-        var fields = new SavePerimeterCommandValidator().Validate(command).Errors.Select(e => e.PropertyName).ToList();
+        var fields = new SavePerimeterCommandValidator().Validate(command).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Equal(["presentation_currency", "fiscal_year"], fields);
     }
@@ -50,7 +50,7 @@ public sealed class GroupConsolidationValidatorTests
             GoodwillAmortizationYears = new Optional<int?>(4),
         };
 
-        var fields = new SaveOwnershipNodeCommandValidator().Validate(command).Errors.Select(e => e.PropertyName).ToList();
+        var fields = new SaveOwnershipNodeCommandValidator().Validate(command).Errors.ConvertAll(e => e.PropertyName);
 
         Assert.Equal(["country", "consolidation_method", "direct_ownership_pct", "goodwill_amortization_years"], fields);
     }

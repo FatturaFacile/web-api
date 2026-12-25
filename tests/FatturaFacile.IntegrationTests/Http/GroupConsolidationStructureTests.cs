@@ -24,9 +24,9 @@ public sealed class GroupConsolidationStructureTests(ApiFactory factory) : IClas
         using var http = client;
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
-        var dictionary = await DataAsync(await client.GetAtAsync(Root + "/dictionary"));
-        var all = await DataAsync(await client.GetAtAsync(Root + "/coa-presets"));
-        var one = await DataAsync(await client.GetAtAsync(Root + "/coa-presets?standard=ifrs_10"));
+        var dictionary = await DataAsync(() => client.GetAtAsync(Root + "/dictionary"));
+        var all = await DataAsync(() => client.GetAtAsync(Root + "/coa-presets"));
+        var one = await DataAsync(() => client.GetAtAsync(Root + "/coa-presets?standard=ifrs_10"));
         using var read = await reader.GetAtAsync(Perimeters);
         using var write = await reader.PostJsonAsync(Perimeters, Perimeter("RO"));
 
@@ -46,15 +46,15 @@ public sealed class GroupConsolidationStructureTests(ApiFactory factory) : IClas
         var (world, client) = await factory.SeedIntercompanyWorldAsync("GcCrud");
         using var http = client;
 
-        var created = await DataAsync(await client.PostJsonAsync(Perimeters, Perimeter("G-1")), HttpStatusCode.Created);
+        var created = await DataAsync(() => client.PostJsonAsync(Perimeters, Perimeter("G-1")), HttpStatusCode.Created);
         var path = Perimeters + "/" + created.GetProperty("id").GetString();
         using var duplicate = await client.PostJsonAsync(Perimeters, Perimeter("G-1"));
         using var empty = await client.PostJsonAsync(Perimeters, new { });
         using var backwards = await client.PutJsonAsync(path, new { period_end = "2020-01-01" });
         using var stranger = await client.PutJsonAsync(path, new { holding_tenant_id = Guid.NewGuid() });
-        var changed = await DataAsync(await client.PutJsonAsync(path, new { name = "Renamed" }));
-        var listed = await DataAsync(await client.GetAtAsync(Perimeters + "?fiscal_year=2026&status=draft"));
-        var audit = await DataAsync(await client.GetAtAsync(path + "/audit-trail"));
+        var changed = await DataAsync(() => client.PutJsonAsync(path, new { name = "Renamed" }));
+        var listed = await DataAsync(() => client.GetAtAsync(Perimeters + "?fiscal_year=2026&status=draft"));
+        var audit = await DataAsync(() => client.GetAtAsync(path + "/audit-trail"));
         using var deleted = await client.DeleteAtAsync(path);
         using var gone = await client.GetAtAsync(path);
 
@@ -79,31 +79,31 @@ public sealed class GroupConsolidationStructureTests(ApiFactory factory) : IClas
     {
         var (world, client) = await factory.SeedIntercompanyWorldAsync("GcTree");
         using var http = client;
-        var perimeter = await DataAsync(await client.PostJsonAsync(Perimeters, Perimeter("T-1")), HttpStatusCode.Created);
+        var perimeter = await DataAsync(() => client.PostJsonAsync(Perimeters, Perimeter("T-1")), HttpStatusCode.Created);
         var path = Perimeters + "/" + perimeter.GetProperty("id").GetString();
         var nodes = path + "/nodes";
 
-        var holding = await DataAsync(await client.PostJsonAsync(nodes, Node("H", parent: null, 100, world.Parent)), HttpStatusCode.Created);
+        var holding = await DataAsync(() => client.PostJsonAsync(nodes, Node("H", parent: null, 100, world.Parent)), HttpStatusCode.Created);
         var holdingId = holding.GetProperty("id").GetGuid();
-        var sub = await DataAsync(await client.PostJsonAsync(nodes, Node("S", holdingId, 40, company: null)), HttpStatusCode.Created);
+        var sub = await DataAsync(() => client.PostJsonAsync(nodes, Node("S", holdingId, 40, company: null)), HttpStatusCode.Created);
         var subId = sub.GetProperty("id").GetGuid();
         using var taken = await client.PostJsonAsync(nodes, Node("S", holdingId, 10, company: null));
         using var reused = await client.PostJsonAsync(nodes, Node("X", holdingId, 10, world.Parent));
         using var unknownParent = await client.PostJsonAsync(nodes, Node("Y", Guid.NewGuid(), 10, company: null));
         using var unknownCompany = await client.PostJsonAsync(nodes, Node("Z", holdingId, 10, Guid.NewGuid()));
         using var cycle = await client.PutJsonAsync($"{Root}/nodes/{holdingId}", new { parent_node_id = subId });
-        var changed = await DataAsync(await client.PutJsonAsync($"{Root}/nodes/{subId}", new { direct_ownership_pct = 75, consolidation_method = "full_100" }));
-        var listed = await DataAsync(await client.GetAtAsync(nodes));
+        var changed = await DataAsync(() => client.PutJsonAsync($"{Root}/nodes/{subId}", new { direct_ownership_pct = 75, consolidation_method = "full_100" }));
+        var listed = await DataAsync(() => client.GetAtAsync(nodes));
         using var treeResponse = await client.GetAtAsync(path + "/ownership-tree");
         var tree = await treeResponse.ReadJsonAsync();
-        var rates = await DataAsync(await client.PutJsonAsync(
+        var rates = await DataAsync(() => client.PutJsonAsync(
             path + "/fx-rates",
             new { rates = new object[] { new { currency = "EUR", rate_type = "closing", rate = "0.94" }, new { node_id = subId, currency = "EUR", rate_type = "historical", rate = 0.97, rate_date = "2024-05-01" } } }));
-        var stored = await DataAsync(await client.GetAtAsync(path + "/fx-rates"));
+        var stored = await DataAsync(() => client.GetAtAsync(path + "/fx-rates"));
         using var foreignNode = await client.PutJsonAsync(path + "/fx-rates", new { rates = new[] { new { node_id = Guid.NewGuid(), currency = "EUR", rate_type = "historical", rate = 1 } } });
         using var parentFirst = await client.DeleteAtAsync($"{Root}/nodes/{holdingId}");
         using var removed = await client.DeleteAtAsync($"{Root}/nodes/{subId}");
-        var left = await DataAsync(await client.GetAtAsync(path + "/fx-rates"));
+        var left = await DataAsync(() => client.GetAtAsync(path + "/fx-rates"));
         using var gone = await client.DeleteAtAsync($"{Root}/nodes/{subId}");
 
         Assert.False(holding.GetProperty("is_external").GetBoolean());
@@ -151,13 +151,11 @@ public sealed class GroupConsolidationStructureTests(ApiFactory factory) : IClas
         direct_ownership_pct = direct,
     };
 
-    private static async Task<JsonElement> DataAsync(HttpResponseMessage response, HttpStatusCode expected = HttpStatusCode.OK)
+    private static async Task<JsonElement> DataAsync(Func<Task<HttpResponseMessage>> send, HttpStatusCode expected = HttpStatusCode.OK)
     {
-        using (response)
-        {
-            Assert.Equal(expected, response.StatusCode);
-            return (await response.ReadJsonAsync()).GetProperty("data");
-        }
+        using var response = await send();
+        Assert.Equal(expected, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("data");
     }
 
     private static async Task<string?> CodeAsync(HttpResponseMessage response, HttpStatusCode expected)
