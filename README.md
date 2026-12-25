@@ -275,6 +275,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The dashboard is not paged (at most 1000 recipients) and reads the certificates and communications of the whole company.
   - The unit and HTTP tests are written but have not been run (CI only).
 
+- Health expenses (T1-246, `health-expenses`, 8 routes under `/api/v1/tessera-sanitaria`, module `health_expenses`: settings, flagged expenses, summary, export):
+  - The export is a data layer (`format_status` = `unverified_data_layer`), not the Sistema TS file: the XSD was not verified, fiscal codes are not encrypted for the Sistema TS and nothing is transmitted, so `transmission_status` is only `pending` or `opposed`. As in Laravel.
+  - Fiscal codes are stored protected by ASP.NET Core Data Protection (the key ring must be persisted) and are only returned by the export, which needs read access on the module. Deleting a flag soft deletes the row and erases the patient fiscal code. No EF migration.
+  - The web application also reads `format=csv` as JSON, so its CSV preview fails: the CSV is a file download, as in Laravel. It does not show fiscal codes, which the API never returns.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
 - Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.
 - International tax engine (T1-238, `international-tax-engine 1/2`, 10 routes under `/api/v1/tax-engine`, module `tax_engine`):
   - T1-239 (`international-tax-engine 2/2`, the remaining 9 routes: pro-rata, rules, settings, transactions, VAT rates and intervals): VAT codes store no description, so the list has none; the rule and rate lists are plain arrays, not grids; the error of an overlapping interval does not name the conflicting dates; a company copy of a shared VAT code no longer receives later seeder updates.
