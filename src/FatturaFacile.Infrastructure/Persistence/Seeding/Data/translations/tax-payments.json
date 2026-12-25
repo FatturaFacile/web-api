@@ -26,7 +26,18 @@
     "problems.tax_payments_pain001_reference_missing": "Installment :number has no QR-bill.",
     "problems.tax_payments_pain001_no_installments": "No installment can be paid.",
     "problems.tax_payments_pain001_rejected": "The installments have different currencies.",
-    "problems.tax_payments_pain001_export_not_found": "The payment order does not exist."
+    "problems.tax_payments_pain001_export_not_found": "The payment order does not exist.",
+    "problems.tax_payments_vst_declaration_not_found": "The declaration does not exist.",
+    "problems.tax_payments_vst_claim_not_found": "The refund claim does not exist.",
+    "problems.tax_payments_vst_unknown_declaration": "The selected declaration is invalid.",
+    "problems.tax_payments_vst_already_declared": "The declaration has already been filed.",
+    "problems.tax_payments_vst_not_declared": "File the declaration with the ESTV first.",
+    "problems.tax_payments_vst_already_paid": "The tax has already been paid.",
+    "problems.tax_payments_vst_payment_insufficient": "The payment is below the tax due (:due).",
+    "problems.tax_payments_vst_claim_already_filed": "The refund claim has already been filed.",
+    "problems.tax_payments_vst_claim_expired": "The right to the refund expired on :deadline.",
+    "problems.tax_payments_vst_claim_not_filed": "File the refund claim first.",
+    "problems.tax_payments_vst_claim_already_refunded": "The refund has already been recorded."
   },
   "it-CH": {
     "problems.tax_payments_f24_not_found": "Delega F24 non trovata.",
@@ -55,7 +66,18 @@
     "problems.tax_payments_pain001_reference_missing": "La rata :number non ha una QR-fattura.",
     "problems.tax_payments_pain001_no_installments": "Nessuna rata è pagabile.",
     "problems.tax_payments_pain001_rejected": "Le rate hanno valute diverse.",
-    "problems.tax_payments_pain001_export_not_found": "L'ordine di pagamento non esiste."
+    "problems.tax_payments_pain001_export_not_found": "L'ordine di pagamento non esiste.",
+    "problems.tax_payments_vst_declaration_not_found": "La dichiarazione non esiste.",
+    "problems.tax_payments_vst_claim_not_found": "La richiesta di rimborso non esiste.",
+    "problems.tax_payments_vst_unknown_declaration": "La dichiarazione selezionata non è valida.",
+    "problems.tax_payments_vst_already_declared": "La dichiarazione è già stata inviata.",
+    "problems.tax_payments_vst_not_declared": "Invia prima la dichiarazione all'AFC.",
+    "problems.tax_payments_vst_already_paid": "L'imposta è già stata pagata.",
+    "problems.tax_payments_vst_payment_insufficient": "Il pagamento è inferiore all'imposta dovuta (:due).",
+    "problems.tax_payments_vst_claim_already_filed": "La richiesta di rimborso è già stata inoltrata.",
+    "problems.tax_payments_vst_claim_expired": "Il diritto al rimborso è scaduto il :deadline.",
+    "problems.tax_payments_vst_claim_not_filed": "Inoltra prima la richiesta di rimborso.",
+    "problems.tax_payments_vst_claim_already_refunded": "Il rimborso è già stato registrato."
   },
   "it-IT": {
     "problems.tax_payments_f24_not_found": "Delega F24 non trovata.",
@@ -84,7 +106,18 @@
     "problems.tax_payments_pain001_reference_missing": "La rata :number non ha una QR-fattura.",
     "problems.tax_payments_pain001_no_installments": "Nessuna rata è pagabile.",
     "problems.tax_payments_pain001_rejected": "Le rate hanno valute diverse.",
-    "problems.tax_payments_pain001_export_not_found": "L'ordine di pagamento non esiste."
+    "problems.tax_payments_pain001_export_not_found": "L'ordine di pagamento non esiste.",
+    "problems.tax_payments_vst_declaration_not_found": "La dichiarazione non esiste.",
+    "problems.tax_payments_vst_claim_not_found": "La richiesta di rimborso non esiste.",
+    "problems.tax_payments_vst_unknown_declaration": "La dichiarazione selezionata non è valida.",
+    "problems.tax_payments_vst_already_declared": "La dichiarazione è già stata inviata.",
+    "problems.tax_payments_vst_not_declared": "Invia prima la dichiarazione all'AFC.",
+    "problems.tax_payments_vst_already_paid": "L'imposta è già stata pagata.",
+    "problems.tax_payments_vst_payment_insufficient": "Il pagamento è inferiore all'imposta dovuta (:due).",
+    "problems.tax_payments_vst_claim_already_filed": "La richiesta di rimborso è già stata inoltrata.",
+    "problems.tax_payments_vst_claim_expired": "Il diritto al rimborso è scaduto il :deadline.",
+    "problems.tax_payments_vst_claim_not_filed": "Inoltra prima la richiesta di rimborso.",
+    "problems.tax_payments_vst_claim_already_refunded": "Il rimborso è già stato registrato."
   },
   "de-CH": {
     "problems.tax_payments_f24_not_found": "F24-Vollmacht nicht gefunden.",
@@ -113,7 +146,18 @@
     "problems.tax_payments_pain001_reference_missing": "Rate :number hat keine QR-Rechnung.",
     "problems.tax_payments_pain001_no_installments": "Keine Rate kann bezahlt werden.",
     "problems.tax_payments_pain001_rejected": "Die Raten haben unterschiedliche Währungen.",
-    "problems.tax_payments_pain001_export_not_found": "Der Zahlungsauftrag existiert nicht."
+    "problems.tax_payments_pain001_export_not_found": "Der Zahlungsauftrag existiert nicht.",
+    "problems.tax_payments_vst_declaration_not_found": "Die Deklaration existiert nicht.",
+    "problems.tax_payments_vst_claim_not_found": "Der Rückerstattungsantrag existiert nicht.",
+    "problems.tax_payments_vst_unknown_declaration": "Die ausgewählte Deklaration ist ungültig.",
+    "problems.tax_payments_vst_already_declared": "Die Deklaration wurde bereits eingereicht.",
+    "problems.tax_payments_vst_not_declared": "Reichen Sie die Deklaration zuerst bei der ESTV ein.",
+    "problems.tax_payments_vst_already_paid": "Die Steuer wurde bereits bezahlt.",
+    "problems.tax_payments_vst_payment_insufficient": "Die Zahlung liegt unter der geschuldeten Steuer (:due).",
+    "problems.tax_payments_vst_claim_already_filed": "Der Rückerstattungsantrag wurde bereits eingereicht.",
+    "problems.tax_payments_vst_claim_expired": "Der Rückerstattungsanspruch ist am :deadline erloschen.",
+    "problems.tax_payments_vst_claim_not_filed": "Reichen Sie den Rückerstattungsantrag zuerst ein.",
+    "problems.tax_payments_vst_claim_already_refunded": "Die Rückerstattung wurde bereits erfasst."
   },
   "fr-CH": {
     "problems.tax_payments_f24_not_found": "Délégation F24 introuvable.",
@@ -142,6 +186,17 @@
     "problems.tax_payments_pain001_reference_missing": "L'acompte :number n'a pas de QR-facture.",
     "problems.tax_payments_pain001_no_installments": "Aucun acompte ne peut être payé.",
     "problems.tax_payments_pain001_rejected": "Les acomptes ont des monnaies différentes.",
-    "problems.tax_payments_pain001_export_not_found": "L'ordre de paiement n'existe pas."
+    "problems.tax_payments_pain001_export_not_found": "L'ordre de paiement n'existe pas.",
+    "problems.tax_payments_vst_declaration_not_found": "La déclaration n'existe pas.",
+    "problems.tax_payments_vst_claim_not_found": "La demande de remboursement n'existe pas.",
+    "problems.tax_payments_vst_unknown_declaration": "La déclaration sélectionnée n'est pas valide.",
+    "problems.tax_payments_vst_already_declared": "La déclaration a déjà été déposée.",
+    "problems.tax_payments_vst_not_declared": "Déposez d'abord la déclaration auprès de l'AFC.",
+    "problems.tax_payments_vst_already_paid": "L'impôt a déjà été payé.",
+    "problems.tax_payments_vst_payment_insufficient": "Le paiement est inférieur à l'impôt dû (:due).",
+    "problems.tax_payments_vst_claim_already_filed": "La demande de remboursement a déjà été déposée.",
+    "problems.tax_payments_vst_claim_expired": "Le droit au remboursement s'est éteint le :deadline.",
+    "problems.tax_payments_vst_claim_not_filed": "Déposez d'abord la demande de remboursement.",
+    "problems.tax_payments_vst_claim_already_refunded": "Le remboursement a déjà été enregistré."
   }
 }
