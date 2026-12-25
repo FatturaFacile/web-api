@@ -14,6 +14,7 @@ using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.ResponsibilityCenters;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Sales.BoundedContext;
 using FatturaFacile.Domain.Settings;
@@ -105,6 +106,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the benefit test dossiers.</summary>
     public DbSet<TransferPricingDossier> TransferPricingDossiers => Set<TransferPricingDossier>();
+
+    /// <summary>Gets the responsibility centers.</summary>
+    public DbSet<ResponsibilityCenter> ResponsibilityCenters => Set<ResponsibilityCenter>();
+
+    /// <summary>Gets the internal transfers between responsibility centers.</summary>
+    public DbSet<InternalTransfer> InternalTransfers => Set<InternalTransfer>();
 
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
