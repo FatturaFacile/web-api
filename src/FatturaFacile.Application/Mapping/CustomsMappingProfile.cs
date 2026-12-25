@@ -5,9 +5,12 @@
 using AutoMapper;
 using FatturaFacile.Application.Customs;
 using FatturaFacile.Application.Customs.Assessments;
+using FatturaFacile.Application.Customs.Consolidations;
 using FatturaFacile.Application.Customs.Dossiers;
 using FatturaFacile.Application.Customs.ImportBills;
+using FatturaFacile.Application.Customs.OriginCertificates;
 using FatturaFacile.Application.Customs.Portal;
+using FatturaFacile.Application.Customs.Quotes;
 using FatturaFacile.Application.Customs.Tariffs;
 using FatturaFacile.Domain.Customs;
 
@@ -33,7 +36,19 @@ public sealed class CustomsMappingProfile : Profile
             .ForMember(d => d.Charges, o => o.Ignore())
             .ForMember(d => d.Documents, o => o.Ignore())
             .ForMember(d => d.Deliveries, o => o.Ignore())
-            .ForMember(d => d.Declarations, o => o.Ignore());
+            .ForMember(d => d.Declarations, o => o.Ignore())
+            .ForMember(d => d.Quotes, o => o.Ignore());
+        _ = CreateMap<CustomsQuote, CustomsQuoteDto>()
+            .ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<CustomsQuoteLine, CustomsQuoteLineDto>();
+        _ = CreateMap<CustomsConsolidation, CustomsConsolidationDto>()
+            .ForMember(d => d.Dossiers, o => o.Ignore());
+        _ = CreateMap<CustomsOriginCertificate, CustomsCertificateDto>()
+            .ForMember(d => d.IsExpired, o => o.Ignore())
+            .ForMember(d => d.Evaluation, o => o.Ignore())
+            .ForMember(d => d.Lines, o => o.Ignore())
+            .ForMember(d => d.LinesCount, o => o.Ignore());
+        _ = CreateMap<CustomsOriginCertificateLine, CustomsCertificateLineDto>();
         _ = CreateMap<CustomsDossierCharge, CustomsDossierChargeDto>();
         _ = CreateMap<CustomsDossierDocument, CustomsDossierDocumentDto>();
         _ = CreateMap<CustomsDossierDelivery, CustomsDossierDeliveryDto>();

@@ -3,10 +3,13 @@
 // </copyright>
 
 using FatturaFacile.Application.Customs.Assessments;
+using FatturaFacile.Application.Customs.Consolidations;
 using FatturaFacile.Application.Customs.Documents;
 using FatturaFacile.Application.Customs.Dossiers;
 using FatturaFacile.Application.Customs.ImportBills;
+using FatturaFacile.Application.Customs.OriginCertificates;
 using FatturaFacile.Application.Customs.Portal;
+using FatturaFacile.Application.Customs.Quotes;
 using FatturaFacile.Application.Customs.Tariffs;
 using FatturaFacile.Application.Customs.TradeCompliance;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +47,11 @@ public static class CustomsRegistration
         _ = services.AddScoped<CustomsTariffStore>();
         _ = services.AddScoped<CustomsImportBillStore>();
         _ = services.AddScoped<CustomsImportBillPoster>();
+        _ = services.AddScoped<CustomsQuoteStore>();
+        _ = services.AddScoped<CustomsQuoteWriter>();
+        _ = services.AddScoped<CustomsConsolidationStore>();
+        _ = services.AddScoped<CustomsCertificateStore>();
+        _ = services.AddScoped<CustomsCertificateEvaluator>();
         services.TryAddScoped<ICustomsAssessmentSource, SandboxCustomsAssessmentSource>();
         services.TryAddScoped<ICustomsSignatureVerifier, UnverifiedCustomsSignatureVerifier>();
         return services;

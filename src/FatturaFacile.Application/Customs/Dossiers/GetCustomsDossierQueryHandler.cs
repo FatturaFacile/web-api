@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Customs.Quotes;
 using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -15,8 +16,9 @@ namespace FatturaFacile.Application.Customs.Dossiers;
 /// <param name="deliveries">The deliveries.</param>
 /// <param name="declarations">The declarations.</param>
 /// <param name="declarationStore">The presentation of a declaration.</param>
+/// <param name="quoteStore">The quotes.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class GetCustomsDossierQueryHandler(CustomsDossierStore store, IRepository<CustomsDossierDocument> documents, IRepository<CustomsDossierDelivery> deliveries, IRepository<CustomsDeclaration> declarations, CustomsDeclarationStore declarationStore, IMapper mapper)
+public sealed class GetCustomsDossierQueryHandler(CustomsDossierStore store, IRepository<CustomsDossierDocument> documents, IRepository<CustomsDossierDelivery> deliveries, IRepository<CustomsDeclaration> declarations, CustomsDeclarationStore declarationStore, CustomsQuoteStore quoteStore, IMapper mapper)
     : IRequestHandler<GetCustomsDossierQuery, CustomsDossierDto>
 {
     /// <inheritdoc/>
@@ -34,12 +36,14 @@ public sealed class GetCustomsDossierQueryHandler(CustomsDossierStore store, IRe
         var files = await documents.ListAsync(d => d.DossierId == id, cancellationToken).ConfigureAwait(false);
         var parts = await deliveries.ListAsync(d => d.DossierId == id, cancellationToken).ConfigureAwait(false);
         var linked = await declarations.ListAsync(d => d.DossierId == id, cancellationToken).ConfigureAwait(false);
+        var quotes = await quoteStore.OfDossierAsync(id, cancellationToken).ConfigureAwait(false);
         return store.Present(dossier) with
         {
             Charges = [.. charges.Select(store.Present)],
             Documents = [.. files.OrderBy(d => d.CreatedAt).ThenBy(d => d.Id).Select(mapper.Map<CustomsDossierDocumentDto>)],
             Deliveries = [.. parts.OrderBy(d => d.CreatedAt).ThenBy(d => d.Id).Select(mapper.Map<CustomsDossierDeliveryDto>)],
             Declarations = [.. linked.OrderBy(d => d.CreatedAt).ThenBy(d => d.Id).Select(d => declarationStore.Present(d, lines: null))],
+            Quotes = quotes,
         };
     }
 }
