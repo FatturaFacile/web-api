@@ -223,6 +223,98 @@ public static class CustomsErrors
     public static BusinessRuleViolationException ImportBillNothingToPost() =>
         new("customs_import_bill_nothing_to_post", "The bill holds neither duty nor import VAT to post.");
 
+    /// <summary>The quote does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException QuoteNotFound() =>
+        new("customs_quote_not_found", "The quote does not exist.", parameters: null);
+
+    /// <summary>The consolidation does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ConsolidationNotFound() =>
+        new("customs_consolidation_not_found", "The consolidation does not exist.", parameters: null);
+
+    /// <summary>The origin certificate does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CertificateNotFound() =>
+        new("customs_certificate_not_found", "The origin certificate does not exist.", parameters: null);
+
+    /// <summary>No tariff grid of this service and currency is valid today.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoValidTariffGrid() =>
+        new("customs_no_valid_tariff_grid", "No tariff grid of this service and currency is valid today.");
+
+    /// <summary>The tariff grid has no rate for this weight, volume and destination.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoTariffRate() =>
+        new("customs_no_tariff_rate", "The tariff grid has no rate for this weight, volume and destination.");
+
+    /// <summary>The quote has already been answered.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException QuoteAnswered() =>
+        new("customs_quote_answered", "The quote has already been answered.");
+
+    /// <summary>The freight of this consolidation has already been shared out.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ConsolidationAllocated() =>
+        new("customs_consolidation_allocated", "The freight of this consolidation has already been shared out.");
+
+    /// <summary>The dossiers of the consolidation have no weight to share the freight by.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ConsolidationWithoutWeight() =>
+        new("customs_consolidation_no_weight", "The dossiers of the consolidation have no weight to share the freight by.");
+
+    /// <summary>A dossier of the consolidation is in another currency.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException ConsolidationCurrencyMismatch() =>
+        new("customs_consolidation_currency", "A dossier of the consolidation is in another currency.");
+
+    /// <summary>No free trade agreement covers this destination.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoTradeAgreement() =>
+        new("customs_no_trade_agreement", "No free trade agreement covers this destination.");
+
+    /// <summary>The invoice has no line marked as preferential origin.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoPreferentialLines() =>
+        new("customs_no_preferential_lines", "The invoice has no line marked as preferential origin.");
+
+    /// <summary>A rule of the origin certificates was broken.</summary>
+    /// <param name="agreement">The agreement.</param>
+    /// <param name="type">The type.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException CertificateTypeNotProvided(string agreement, string type) =>
+        new(
+            "customs_certificate_type_not_provided",
+            $"The agreement {agreement} does not provide the {type} certificate.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["agreement"] = agreement, ["type"] = type });
+
+    /// <summary>A rule of the origin certificates was broken.</summary>
+    /// <param name="lines">The lines.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException TariffCodeMissing(string lines) =>
+        new(
+            "customs_tariff_code_missing",
+            $"These lines have no tariff code: {lines}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["lines"] = lines });
+
+    /// <summary>A rule of the origin certificates was broken.</summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException CertificateExists(string type) =>
+        new(
+            "customs_certificate_exists",
+            $"A valid {type} certificate of this invoice already exists: replace or cancel it first.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["type"] = type });
+
+    /// <summary>A rule of the origin certificates was broken.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException CertificateNotValid(string status) =>
+        new(
+            "customs_certificate_not_valid",
+            $"The certificate is {status}: only a valid certificate can be cancelled or replaced.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
     /// <summary>A request names a record that does not exist.</summary>
     /// <param name="field">The field.</param>
     /// <returns>The exception to throw.</returns>

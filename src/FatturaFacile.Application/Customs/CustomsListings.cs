@@ -124,4 +124,27 @@ public static class CustomsListings
         .Add("packaging_type", x => x.PackagingType)
         .Add("times_used", x => x.TimesUsed)
         .Add("last_used_at", x => x.LastUsedAt);
+
+    /// <summary>Gets the columns of the consolidations.</summary>
+    public static GridColumnMap<CustomsConsolidation> Consolidations { get; } = new GridColumnMap<CustomsConsolidation>()
+        .Add("id", x => x.Id)
+        .Add("reference", x => x.Reference)
+        .Add("status", x => x.Status)
+        .Add("carrier_name", x => x.CarrierName)
+        .Add("departure_on", x => x.DepartureOn)
+        .Add("freight_cost", x => x.FreightCost)
+        .Add("currency", x => x.Currency)
+        .Add("created_at", x => x.CreatedAt);
+
+    /// <summary>Gets the columns of the origin certificates.</summary>
+    public static GridColumnMap<CustomsOriginCertificate> OriginCertificates { get; } = new GridColumnMap<CustomsOriginCertificate>()
+        .Add("id", x => x.Id)
+        .Add("certificate_number", x => x.CertificateNumber)
+        .Add("certificate_type", x => x.CertificateType)
+        .Add("status", x => x.Status)
+        .Add("consignee_name", x => x.ConsigneeName)
+        .Add("destination_country", x => x.DestinationCountry)
+        .Add("issued_on", x => x.IssuedOn)
+        .Add("valid_until", x => x.ValidUntil)
+        .Add("created_at", x => x.CreatedAt);
 }

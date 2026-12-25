@@ -35,6 +35,7 @@ public sealed class CustomsDossierConfiguration : IEntityTypeConfiguration<Custo
         _ = builder.Property(e => e.Currency).HasMaxLength(3).IsRequired();
         _ = builder.Property(e => e.Notes);
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(e => e.CustomerContactId).OnDelete(DeleteBehavior.Restrict);
+        _ = builder.HasOne<CustomsConsolidation>().WithMany().HasForeignKey(e => e.ConsolidationId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => new { e.TenantId, e.DossierNumber }).IsUnique();
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
         _ = builder.HasIndex(e => new { e.TenantId, e.CustomerContactId });

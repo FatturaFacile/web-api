@@ -162,6 +162,9 @@ public static class DocumentTypes
     /// <summary>A forwarding dossier of customs.</summary>
     public const string CustomsDossier = "customs_dossier";
 
+    /// <summary>A freight quote of a customs dossier.</summary>
+    public const string FreightQuote = "freight_quote";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -190,6 +193,7 @@ public static class DocumentTypes
         [Lease] = "LS-",
         [CustomsDeclaration] = "CUS-",
         [CustomsDossier] = "DOS-",
+        [FreightQuote] = "FRE-",
     };
 
     /// <summary>
