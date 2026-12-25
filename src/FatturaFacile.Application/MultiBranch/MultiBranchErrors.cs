@@ -141,6 +141,54 @@ public static class MultiBranchErrors
     public static FieldRuleViolationException PeriodInvalid() =>
         new("period_invalid", "period", "The period is not valid.");
 
+    /// <summary>No geographic price list applies.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException PriceListNotFound() =>
+        new("price_list_not_found", "No geographic price list applies.", parameters: null);
+
+    /// <summary>No list prices the product.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException PriceNotFound() =>
+        new("price_not_found", "No price found for the product in the applicable price lists.", parameters: null);
+
+    /// <summary>The product does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException ProductNotFound() =>
+        new("product_not_found", "Product not found.", parameters: null);
+
+    /// <summary>The list is the default list of a branch.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException PriceListInUse() =>
+        new("price_list_in_use", "The price list is the default price list of a branch and cannot be deleted.");
+
+    /// <summary>A product appears twice with the same quantity.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException OverrideDuplicate() =>
+        new("override_duplicate", "overrides", "The same product appears twice with the same minimum quantity.");
+
+    /// <summary>The per weight tier surcharge has no tier.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException WeightTiersRequired() =>
+        new("weight_tiers_required", "transport_zone_weight_tiers", "The per weight tier surcharge needs at least one tier.");
+
+    /// <summary>The percentage surcharge is out of range.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException SurchargePercentageInvalid() =>
+        new("surcharge_percentage_invalid", "transport_zone_surcharge_value", "The surcharge percentage must be between 0 and 100.");
+
+    /// <summary>The validity ends before it starts.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException ValidityWindowInvalid() =>
+        new("validity_window_invalid", "valid_to", "The end of validity precedes its start.");
+
+    /// <summary>A reference rate is missing.</summary>
+    /// <param name="from">The source currency.</param>
+    /// <param name="to">The target currency.</param>
+    /// <param name="date">The day.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException ExchangeRateMissing(string from, string to, string date) =>
+        new("exchange_rate_missing", "The exchange rate is missing.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["base"] = from, ["quote"] = to, ["from"] = from, ["to"] = to, ["date"] = date });
+
     /// <summary>A registry rule of the jurisdiction is broken.</summary>
     /// <param name="issue">The broken rule.</param>
     /// <returns>The exception to throw.</returns>
