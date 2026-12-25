@@ -63,6 +63,84 @@ public static class IntercompanyVocabulary
     /// <summary>A mirror failed.</summary>
     public const string Error = "error";
 
+    /// <summary>A cancelled netting.</summary>
+    public const string Cancelled = "cancelled";
+
+    /// <summary>A partly paid document.</summary>
+    public const string Partial = "partial";
+
+    /// <summary>A paid document.</summary>
+    public const string Paid = "paid";
+
+    /// <summary>A payment was carried to a mirror.</summary>
+    public const string PaymentSynced = "payment_synced";
+
+    /// <summary>A payment left a variance.</summary>
+    public const string PaymentVariance = "payment_variance";
+
+    /// <summary>A netting settled a document.</summary>
+    public const string NettingApplied = "netting_applied";
+
+    /// <summary>The first side of a netting.</summary>
+    public const string SideA = "a";
+
+    /// <summary>The second side of a netting.</summary>
+    public const string SideB = "b";
+
+    /// <summary>A netting that leaves nothing to pay.</summary>
+    public const string Balanced = "balanced";
+
+    /// <summary>The first entity still pays.</summary>
+    public const string APaysB = "a_pays_b";
+
+    /// <summary>The second entity still pays.</summary>
+    public const string BPaysA = "b_pays_a";
+
+    /// <summary>An open reconciliation batch.</summary>
+    public const string Open = "open";
+
+    /// <summary>An item without a match.</summary>
+    public const string Unmatched = "unmatched";
+
+    /// <summary>A matched item.</summary>
+    public const string Matched = "matched";
+
+    /// <summary>A disputed item.</summary>
+    public const string Disputed = "disputed";
+
+    /// <summary>A written off item.</summary>
+    public const string WrittenOff = "written_off";
+
+    /// <summary>An adjusted item.</summary>
+    public const string Adjusted = "adjusted";
+
+    /// <summary>No anomaly.</summary>
+    public const string NoAnomaly = "none";
+
+    /// <summary>A difference of time.</summary>
+    public const string TimingAnomaly = "timing";
+
+    /// <summary>A difference of exchange.</summary>
+    public const string FxAnomaly = "fx";
+
+    /// <summary>A difference of amount.</summary>
+    public const string AmountAnomaly = "amount";
+
+    /// <summary>A difference of tax.</summary>
+    public const string TaxAnomaly = "tax";
+
+    /// <summary>A document with no counterpart.</summary>
+    public const string MissingCounterpartAnomaly = "missing_counterpart";
+
+    /// <summary>A pair found by its mirror or number.</summary>
+    public const string ExactMatch = "exact";
+
+    /// <summary>A pair found within the tolerances.</summary>
+    public const string ToleranceMatch = "tolerance";
+
+    /// <summary>A pair made by hand.</summary>
+    public const string ManualMatch = "manual";
+
     /// <summary>Gets the mirror modes: a mirror is left as a draft or posted at once.</summary>
     public static IReadOnlyList<string> MirrorModes { get; } = [Draft, Confirmed];
 

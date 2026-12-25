@@ -84,6 +84,20 @@ public sealed class IntercompanyMirrorService(
         return ScanCoreAsync(group, entities, from, to, cancellationToken);
     }
 
+    /// <summary>Links and mirrors one issued document. A document that already has its mirror is left as it is.</summary>
+    /// <param name="group">The group.</param>
+    /// <param name="party">The customer party link that covers the document.</param>
+    /// <param name="invoice">The issued document.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The link, failed when the mirror could not be made.</returns>
+    public Task<IntercompanyTransactionLink> MirrorIssuedAsync(ConsolidationGroup group, IntercompanyPartyLink party, Invoice invoice, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(party);
+        ArgumentNullException.ThrowIfNull(invoice);
+        return MirrorIssuedCoreAsync(group, party, invoice, cancellationToken);
+    }
+
     /// <summary>Creates the mirror of a link, or retries a failed one. A link that has its mirror is returned as it is.</summary>
     /// <param name="group">The group.</param>
     /// <param name="link">The tracked link.</param>
@@ -156,6 +170,16 @@ public sealed class IntercompanyMirrorService(
         }
 
         return (created, skipped);
+    }
+
+    private async Task<IntercompanyTransactionLink> MirrorIssuedCoreAsync(ConsolidationGroup group, IntercompanyPartyLink party, Invoice invoice, CancellationToken cancellationToken)
+    {
+        var key = IdempotencyKey(party.EntityTenantId, invoice.Id, KindOf(invoice));
+        var existing = (await repositories.Links.ListAsync(l => l.IdempotencyKey == key, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var link = existing is null
+            ? await LinkAsync(group, party, invoice, key, cancellationToken).ConfigureAwait(false)
+            : await repositories.Links.GetByIdAsync(existing.Id, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();
+        return await ApplyAsync(group, link, mode: null, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<IntercompanyTransactionLink> ApplyCoreAsync(ConsolidationGroup group, IntercompanyTransactionLink link, string? mode, CancellationToken cancellationToken)

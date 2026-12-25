@@ -19,7 +19,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
-/// Intercompany accounting of a consolidation group: settings, party links, period rates and mirror postings. The active
+/// Intercompany accounting of a consolidation group: settings, party links, period rates, mirror postings and payment sync. The active
 /// tenant owns the group and the user must reach every entity in it.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
@@ -320,6 +320,28 @@ public sealed class IntercompanyController(ISender mediator, ResourceMessages me
         var command = await IntercompanyPayload.ReverseAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await MessageAsync("reversed", "Mirror reversed.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Carries the payment of the source document to its mirror.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpPost("transactions/{id:guid}/sync-payment", Name = "intercompany.transactions.sync-payment")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IntercompanyTransactionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage(CsrfCategory, CsrfRule, Justification = CsrfReason)]
+    public async Task<IActionResult> SyncPayment(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SyncIntercompanyPaymentCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await IntercompanyPayload.SyncPaymentAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await MessageAsync("paymentSynced", "Payment synchronised.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
 

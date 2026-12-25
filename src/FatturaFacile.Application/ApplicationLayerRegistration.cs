@@ -394,6 +394,7 @@ public static class ApplicationLayerRegistration
             _ = cfg.AddOpenBehavior(typeof(RequestValidationBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(IdempotencyBehavior<,>));
             _ = cfg.AddBehavior<IPipelineBehavior<ShipPickListCommand, ShipPickListResultDto>, PreShipmentReleaseBehavior>();
+            _ = cfg.AddOpenBehavior(typeof(IntercompanyMirroringBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
         });
 
