@@ -202,23 +202,26 @@ public sealed class IntercompanyMirrorService(
         }
     }
 
-    private async Task ConfirmCoreAsync(IntercompanyTransactionLink link, CancellationToken cancellationToken)
+    private Task ConfirmCoreAsync(IntercompanyTransactionLink link, CancellationToken cancellationToken)
     {
+#pragma warning disable IDE0046 // The guard reads better than a conditional around the whole step.
         if (link.MirrorDocumentId is not { } documentId || !string.Equals(link.Status, IntercompanyVocabulary.Drafted, StringComparison.Ordinal))
         {
             throw IntercompanyErrors.MirrorNotDraft();
         }
 
-        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        await using (transaction.ConfigureAwait(false))
-        {
-            _ = await PostAsync(link.MirrorTenantId, documentId, cancellationToken).ConfigureAwait(false);
-            Confirmed(link);
-            link.Version++;
-            await log.RecordAsync(link, IntercompanyVocabulary.MirrorConfirmed, Context(("mirror_document_id", documentId)), cancellationToken).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        }
+#pragma warning restore IDE0046
+
+        return AtomicallyAsync(
+            async () =>
+            {
+                _ = await PostAsync(link.MirrorTenantId, documentId, cancellationToken).ConfigureAwait(false);
+                Confirmed(link);
+                link.Version++;
+                await log.RecordAsync(link, IntercompanyVocabulary.MirrorConfirmed, Context(("mirror_document_id", documentId)), cancellationToken).ConfigureAwait(false);
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
     }
 
     private async Task ReverseCoreAsync(IntercompanyTransactionLink link, string reason, CancellationToken cancellationToken)
@@ -228,22 +231,22 @@ public sealed class IntercompanyMirrorService(
             return;
         }
 
-        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        await using (transaction.ConfigureAwait(false))
-        {
-            var context = new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason };
-            if (link.MirrorDocumentId is not null)
+        await AtomicallyAsync(
+            async () =>
             {
-                context["offset_document_id"] = await tenantScope.RunAsAsync(link.MirrorTenantId, () => documents.RemoveAsync(link, cancellationToken)).ConfigureAwait(false);
-            }
+                var context = new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason };
+                if (link.MirrorDocumentId is not null)
+                {
+                    context["offset_document_id"] = await tenantScope.RunAsAsync(link.MirrorTenantId, () => documents.RemoveAsync(link, cancellationToken)).ConfigureAwait(false);
+                }
 
-            link.Status = IntercompanyVocabulary.Reversed;
-            link.ErrorMessage = null;
-            link.Version++;
-            await log.RecordAsync(link, IntercompanyVocabulary.MirrorReversed, context, cancellationToken).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        }
+                link.Status = IntercompanyVocabulary.Reversed;
+                link.ErrorMessage = null;
+                link.Version++;
+                await log.RecordAsync(link, IntercompanyVocabulary.MirrorReversed, context, cancellationToken).ConfigureAwait(false);
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
     }
 
     private Task<bool> PostAsync(Guid tenantId, Guid documentId, CancellationToken cancellationToken) =>
@@ -290,39 +293,58 @@ public sealed class IntercompanyMirrorService(
         return link;
     }
 
-    private async Task DraftAsync(IntercompanyTransactionLink link, string mode, CancellationToken cancellationToken)
+    private Task DraftAsync(IntercompanyTransactionLink link, string mode, CancellationToken cancellationToken)
     {
+        return AtomicallyAsync(
+            async () =>
+            {
+                var source = await tenantScope.RunAsAsync(link.SourceTenantId, () => SourceAsync(link.SourceDocumentId, cancellationToken)).ConfigureAwait(false)
+                    ?? throw IntercompanyErrors.SourceMissing();
+                var supplier = (await repositories.PartyLinks.ListAsync(
+                    p => p.GroupId == link.GroupId
+                        && p.EntityTenantId == link.MirrorTenantId
+                        && p.CounterpartyTenantId == link.SourceTenantId
+                        && p.Role == IntercompanyVocabulary.Supplier,
+                    cancellationToken).ConfigureAwait(false)).FirstOrDefault()
+                    ?? throw IntercompanyErrors.PartyLinkMissing();
+                var passive = await tenantScope.RunAsAsync(link.MirrorTenantId, () => documents.CreateAsync(link, source, supplier.ContactId, cancellationToken)).ConfigureAwait(false);
+
+                link.MirrorDocumentId = passive.Id;
+                link.MirrorDocumentNumber = passive.InvoiceNumber;
+                link.MirrorStatus = IntercompanyVocabulary.Draft;
+                link.Status = IntercompanyVocabulary.Drafted;
+                link.ErrorMessage = null;
+                link.Version++;
+                await log.RecordAsync(link, IntercompanyVocabulary.MirrorCreated, Context(("mirror_document_id", passive.Id), ("mode", mode)), cancellationToken, link.GrossAmount).ConfigureAwait(false);
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+                if (string.Equals(mode, IntercompanyVocabulary.Confirmed, StringComparison.Ordinal))
+                {
+                    _ = await PostAsync(link.MirrorTenantId, passive.Id, cancellationToken).ConfigureAwait(false);
+                    Confirmed(link);
+                    await log.RecordAsync(link, IntercompanyVocabulary.MirrorConfirmed, Context(("mirror_document_id", passive.Id)), cancellationToken).ConfigureAwait(false);
+                    _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                }
+            },
+            cancellationToken);
+    }
+
+    /// <summary>Runs work in a transaction; an already open one, such as that of a transfer pricing run, is joined.</summary>
+    /// <param name="work">The work.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the work is done.</returns>
+    private async Task AtomicallyAsync(Func<Task> work, CancellationToken cancellationToken)
+    {
+        if (unitOfWork.HasActiveTransaction)
+        {
+            await work().ConfigureAwait(false);
+            return;
+        }
+
         var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         await using (transaction.ConfigureAwait(false))
         {
-            var source = await tenantScope.RunAsAsync(link.SourceTenantId, () => SourceAsync(link.SourceDocumentId, cancellationToken)).ConfigureAwait(false)
-                ?? throw IntercompanyErrors.SourceMissing();
-            var supplier = (await repositories.PartyLinks.ListAsync(
-                p => p.GroupId == link.GroupId
-                    && p.EntityTenantId == link.MirrorTenantId
-                    && p.CounterpartyTenantId == link.SourceTenantId
-                    && p.Role == IntercompanyVocabulary.Supplier,
-                cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-                ?? throw IntercompanyErrors.PartyLinkMissing();
-            var passive = await tenantScope.RunAsAsync(link.MirrorTenantId, () => documents.CreateAsync(link, source, supplier.ContactId, cancellationToken)).ConfigureAwait(false);
-
-            link.MirrorDocumentId = passive.Id;
-            link.MirrorDocumentNumber = passive.InvoiceNumber;
-            link.MirrorStatus = IntercompanyVocabulary.Draft;
-            link.Status = IntercompanyVocabulary.Drafted;
-            link.ErrorMessage = null;
-            link.Version++;
-            await log.RecordAsync(link, IntercompanyVocabulary.MirrorCreated, Context(("mirror_document_id", passive.Id), ("mode", mode)), cancellationToken, link.GrossAmount).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            if (string.Equals(mode, IntercompanyVocabulary.Confirmed, StringComparison.Ordinal))
-            {
-                _ = await PostAsync(link.MirrorTenantId, passive.Id, cancellationToken).ConfigureAwait(false);
-                Confirmed(link);
-                await log.RecordAsync(link, IntercompanyVocabulary.MirrorConfirmed, Context(("mirror_document_id", passive.Id)), cancellationToken).ConfigureAwait(false);
-                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            }
-
+            await work().ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
     }
