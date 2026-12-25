@@ -2,10 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Ledger.Consolidation;
-using FatturaFacile.Domain.Intercompany;
-using FatturaFacile.Domain.Ledger;
-using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Intercompany;
@@ -14,14 +10,8 @@ namespace FatturaFacile.Application.Intercompany;
 /// Handles <see cref="GetIntercompanyEliminationLedgerQuery"/>.
 /// </summary>
 /// <param name="access">The run access.</param>
-/// <param name="store">The run rows.</param>
-/// <param name="adjustments">The adjustments of the runs.</param>
-/// <param name="manual">The manual adjustments.</param>
-public sealed class GetIntercompanyEliminationLedgerQueryHandler(
-    IntercompanyRunAccess access,
-    ConsolidationRunStore store,
-    IRepository<ConsolidationAdjustment> adjustments,
-    IRepository<IntercompanyManualAdjustment> manual)
+/// <param name="journal">The journal.</param>
+public sealed class GetIntercompanyEliminationLedgerQueryHandler(IntercompanyRunAccess access, IntercompanyJournalReader journal)
     : IRequestHandler<GetIntercompanyEliminationLedgerQuery, IntercompanyEliminationLedgerDto>
 {
     /// <inheritdoc />
@@ -34,13 +24,6 @@ public sealed class GetIntercompanyEliminationLedgerQueryHandler(
     private async Task<IntercompanyEliminationLedgerDto> HandleCoreAsync(GetIntercompanyEliminationLedgerQuery request, CancellationToken cancellationToken)
     {
         var (run, _) = await access.GetAsync(request.RunId, cancellationToken).ConfigureAwait(false);
-        return IntercompanyEliminationJournal.Build(
-            run,
-            await store.BalancesAsync(run.Id, cancellationToken).ConfigureAwait(false),
-            await adjustments.ListAsync(a => a.RunId == run.Id, cancellationToken).ConfigureAwait(false),
-            await store.LinesAsync(run.Id, cancellationToken).ConfigureAwait(false),
-            await manual.ListAsync(m => m.RunId == run.Id && m.Status == IntercompanyVocabulary.Active, cancellationToken).ConfigureAwait(false),
-            request.Type,
-            request.EntityTenantId);
+        return await journal.ReadAsync(run, request.Type, request.EntityTenantId, cancellationToken).ConfigureAwait(false);
     }
 }
