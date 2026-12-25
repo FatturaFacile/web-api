@@ -100,6 +100,7 @@ using FatturaFacile.Application.Rebates;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.ResourceCapacity;
+using FatturaFacile.Application.ResponsibilityCenters;
 using FatturaFacile.Application.Returns;
 using FatturaFacile.Application.RmaEngine;
 using FatturaFacile.Application.Sales;
@@ -273,6 +274,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.TransferPricing",
+        "FatturaFacile.Application.ResponsibilityCenters",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
@@ -299,6 +301,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
+            cfg.AddProfile<ResponsibilityCentersMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
@@ -503,6 +506,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddIntercompany();
         _ = services.AddMultiBranch();
         _ = services.AddTransferPricing();
+        _ = services.AddResponsibilityCenters();
         _ = services.AddGroupConsolidation();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();

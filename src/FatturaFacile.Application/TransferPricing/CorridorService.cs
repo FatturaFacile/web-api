@@ -17,12 +17,14 @@ namespace FatturaFacile.Application.TransferPricing;
 /// <param name="studies">The benchmark studies.</param>
 /// <param name="costs">The cost collector.</param>
 /// <param name="directory">The directory of the entities.</param>
+/// <param name="capitals">The invested capital of the responsibility centers.</param>
 /// <param name="clock">The clock.</param>
 public sealed class CorridorService(
     RunInvoicingRepositories records,
     CorridorStudies studies,
     RunCostCollector costs,
     ConsolidationTenantDirectory directory,
+    InvestedCapitalReader capitals,
     IDateTimeProvider clock)
 {
     private const int MonthsOfYear = 12;
@@ -46,7 +48,9 @@ public sealed class CorridorService(
         var figures = await FiguresAsync(active, fiscalYear, date, cancellationToken).ConfigureAwait(false);
         var library = await studies.ActiveAsync(cancellationToken).ConfigureAwait(false);
         var names = await directory.NamesAsync([.. active.Select(a => a.RecipientTenantId).Distinct()], cancellationToken).ConfigureAwait(false);
-        var entries = active.Select(agreement => Entry(agreement, fiscalYear, figures[agreement.Id], library, buffer, names.GetValueOrDefault(agreement.RecipientTenantId)));
+        var capital = await capitals.ByAgreementAsync(active, cancellationToken).ConfigureAwait(false);
+        var entries = active.Select(agreement => Entry(
+            agreement, fiscalYear, figures[agreement.Id] with { Capital = capital[agreement.Id] }, library, buffer, names.GetValueOrDefault(agreement.RecipientTenantId)));
         return new CorridorMonitorDto(fiscalYear, date, MonthsElapsed(fiscalYear, date), buffer, [.. entries]);
     }
 
@@ -79,8 +83,8 @@ public sealed class CorridorService(
         var primary = CorridorStudies.PrimaryIndicator(agreement);
         List<string> codes = [CorridorEvaluator.NetCostPlus, CorridorEvaluator.Ros, CorridorEvaluator.Berry];
 
-        // There is no invested capital yet (responsibility centers), so ROCE appears only when the method tests it.
-        if (string.Equals(primary, CorridorEvaluator.Roce, StringComparison.Ordinal))
+        // ROCE appears when the method tests it, or when a responsibility center gives the capital to measure it.
+        if (figures.Capital > 0m || string.Equals(primary, CorridorEvaluator.Roce, StringComparison.Ordinal))
         {
             codes.Add(CorridorEvaluator.Roce);
         }
@@ -114,9 +118,10 @@ public sealed class CorridorService(
         var study = CorridorStudies.Match(library, agreement, indicator, fiscalYear);
         var revenue = figures.Revenue + figures.PendingEligible + figures.PendingPassThrough + figures.PendingMarkup;
         CorridorAdjustmentDto? adjustment = null;
-        if (study is not null && figures.Eligible > 0m)
+        var measurable = figures.Capital > 0m || !string.Equals(indicator, CorridorEvaluator.Roce, StringComparison.Ordinal);
+        if (study is not null && figures.Eligible > 0m && measurable)
         {
-            var required = CorridorEvaluator.MarkupForTarget(indicator, study.MedianValue, figures.Eligible, figures.PassThrough, capital: 0m);
+            var required = CorridorEvaluator.MarkupForTarget(indicator, study.MedianValue, figures.Eligible, figures.PassThrough, figures.Capital);
             var amount = required - (figures.Revenue - figures.Eligible - figures.PassThrough);
             adjustment = new CorridorAdjustmentDto(
                 study.MedianValue,
@@ -153,7 +158,9 @@ public sealed class CorridorService(
     private static CorridorPositionDto Position(string indicator, decimal revenue, CorridorFigures figures, BenchmarkCorridor? study, decimal buffer, decimal scale)
     {
         var profit = revenue - figures.Eligible - figures.PassThrough;
-        var value = CorridorEvaluator.Indicator(indicator, profit, figures.Eligible, figures.PassThrough, capital: 0m);
+        // The capital is a stock: only the projected ROCE scales the profit to the full year, the other ratios are scale free.
+        var measuredProfit = string.Equals(indicator, CorridorEvaluator.Roce, StringComparison.Ordinal) ? profit * scale : profit;
+        var value = CorridorEvaluator.Indicator(indicator, measuredProfit, figures.Eligible, figures.PassThrough, figures.Capital);
         var measured = revenue == 0m && figures.Eligible == 0m ? null : value;
         var status = measured is { } known ? Against(known, study, buffer) : CorridorEvaluator.NoData;
 
@@ -170,7 +177,9 @@ public sealed class CorridorService(
     {
         var figures = await FiguresAsync([agreement], fiscalYear, Today(), cancellationToken).ConfigureAwait(false);
         var library = await studies.ActiveAsync(cancellationToken).ConfigureAwait(false);
-        return Result(agreement, indicator ?? CorridorStudies.PrimaryIndicator(agreement), fiscalYear, figures[agreement.Id], library, CorridorEvaluator.DefaultBufferPct);
+        var capital = await capitals.ByAgreementAsync([agreement], cancellationToken).ConfigureAwait(false);
+        var own = figures[agreement.Id] with { Capital = capital[agreement.Id] };
+        return Result(agreement, indicator ?? CorridorStudies.PrimaryIndicator(agreement), fiscalYear, own, library, CorridorEvaluator.DefaultBufferPct);
     }
 
     private async Task<Dictionary<Guid, CorridorFigures>> FiguresAsync(

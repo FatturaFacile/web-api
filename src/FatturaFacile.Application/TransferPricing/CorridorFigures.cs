@@ -19,4 +19,8 @@ public sealed record CorridorFigures(
     decimal PendingMarkup,
     decimal PendingEligible,
     decimal PendingPassThrough,
-    decimal Factor);
+    decimal Factor)
+{
+    /// <summary>Gets the invested capital behind the agreement; zero when no responsibility center gives it.</summary>
+    public decimal Capital { get; init; }
+}

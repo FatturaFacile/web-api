@@ -59,6 +59,41 @@ public sealed class TransferPricingDossierTests(ApiFactory factory) : IClassFixt
         Assert.Equal("LOCKED", approved.GetProperty("dossier").GetProperty("status").GetString());
     }
 
+    /// <summary>The capital of a responsibility center linked to a shared cost center gives the ROCE.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task Monitor_MeasuresRoce_WithInvestedCapital()
+    {
+        var (world, client) = await factory.SeedIntercompanyWorldAsync("TpRoce");
+        using var http = client;
+        await client.AddPartyLinksAsync(world);
+        var agreementId = await InvoicedAgreementAsync(client, world, "TPR-1");
+        var agreement = await DataAsync(await client.GetAtAsync($"{Agreements}/{agreementId}"));
+        var monitor = $"{Root}/corridor-monitor?fiscal_year=2026&as_of=2026-01-31";
+        var before = await DataAsync(await client.GetAtAsync(monitor));
+
+        _ = await DataAsync(
+            await client.PostJsonAsync("/api/v1/responsibility-centers", new
+            {
+                code = "INV",
+                name = "Investment center",
+                center_type = "INVESTMENT",
+                invested_capital = 10000,
+                currency = agreement.GetProperty("currency").GetString(),
+                analytical_cost_center_id = agreement.GetProperty("shared_cost_center_ids")[0].GetGuid(),
+            }),
+            HttpStatusCode.Created);
+        var after = await DataAsync(await client.GetAtAsync(monitor));
+
+        Assert.DoesNotContain(
+            before.GetProperty("entries")[0].GetProperty("indicators").EnumerateArray(),
+            i => string.Equals(i.GetProperty("indicator").GetString(), "ROCE", StringComparison.Ordinal));
+        var roce = Assert.Single(
+            after.GetProperty("entries")[0].GetProperty("indicators").EnumerateArray(),
+            i => string.Equals(i.GetProperty("indicator").GetString(), "ROCE", StringComparison.Ordinal));
+        Assert.Equal(JsonValueKind.Number, roce.GetProperty("ytd").GetProperty("value").ValueKind);
+    }
+
     /// <summary>A margin above the range is credited on the latest invoice, after which the run cannot be reversed.</summary>
     /// <returns>A task.</returns>
     [Fact]
