@@ -30,7 +30,15 @@
     "problems.perimeter_not_executed": "Run the eliminations first.",
     "problems.perimeter_not_finalized": "The perimeter is not finalized.",
     "problems.consolidation_not_executed": "The consolidation has not been run.",
-    "problems.unresolved_variances": "There are :variances unresolved differences."
+    "problems.unresolved_variances": "There are :variances unresolved differences.",
+    "problems.lot_not_found": "Lot not found.",
+    "problems.lot_nodes_invalid": "Seller and buyer must be two different entities of the perimeter.",
+    "problems.lot_margin_missing": "Give the carrying value of the seller or the margin.",
+    "problems.impairment_amount_invalid": "The write-down amount must be positive.",
+    "problems.impairment_year_invalid": "Invalid fiscal year for the write-down.",
+    "problems.column_invalid": "Invalid column.",
+    "problems.rates_incomplete": "Exchange rates are missing for :currency.",
+    "memberAccess.module.group_consolidation_approval": "Group consolidation: approvals"
   },
   "it-CH": {
     "problems.perimeter_not_found": "Perimetro di consolidamento non trovato.",
@@ -63,7 +71,15 @@
     "problems.perimeter_not_executed": "Esegui prima le eliminazioni.",
     "problems.perimeter_not_finalized": "Il perimetro non è chiuso in via definitiva.",
     "problems.consolidation_not_executed": "Il consolidamento non è stato eseguito.",
-    "problems.unresolved_variances": "Ci sono :variances differenze non risolte."
+    "problems.unresolved_variances": "Ci sono :variances differenze non risolte.",
+    "problems.lot_not_found": "Lotto non trovato.",
+    "problems.lot_nodes_invalid": "Venditore e acquirente devono essere due entità diverse del perimetro.",
+    "problems.lot_margin_missing": "Indicare il valore contabile del venditore o il margine.",
+    "problems.impairment_amount_invalid": "L’importo della svalutazione deve essere positivo.",
+    "problems.impairment_year_invalid": "Esercizio della svalutazione non valido.",
+    "problems.column_invalid": "Colonna non valida.",
+    "problems.rates_incomplete": "Mancano i tassi di cambio per :currency.",
+    "memberAccess.module.group_consolidation_approval": "Consolidato di gruppo: approvazioni"
   },
   "de-CH": {
     "problems.perimeter_not_found": "Konsolidierungskreis nicht gefunden.",
@@ -96,7 +112,15 @@
     "problems.perimeter_not_executed": "Führen Sie zuerst die Eliminierungen durch.",
     "problems.perimeter_not_finalized": "Der Konsolidierungskreis ist nicht abgeschlossen.",
     "problems.consolidation_not_executed": "Die Konsolidierung wurde nicht durchgeführt.",
-    "problems.unresolved_variances": "Es gibt :variances ungeklärte Differenzen."
+    "problems.unresolved_variances": "Es gibt :variances ungeklärte Differenzen.",
+    "problems.lot_not_found": "Posten nicht gefunden.",
+    "problems.lot_nodes_invalid": "Verkäufer und Käufer müssen zwei verschiedene Gesellschaften des Konsolidierungskreises sein.",
+    "problems.lot_margin_missing": "Geben Sie den Buchwert des Verkäufers oder die Marge an.",
+    "problems.impairment_amount_invalid": "Der Abschreibungsbetrag muss positiv sein.",
+    "problems.impairment_year_invalid": "Ungültiges Geschäftsjahr für die Abschreibung.",
+    "problems.column_invalid": "Ungültige Spalte.",
+    "problems.rates_incomplete": "Für :currency fehlen Wechselkurse.",
+    "memberAccess.module.group_consolidation_approval": "Konzernkonsolidierung: Freigaben"
   },
   "fr-CH": {
     "problems.perimeter_not_found": "Périmètre de consolidation introuvable.",
@@ -129,7 +153,15 @@
     "problems.perimeter_not_executed": "Exécutez d'abord les éliminations.",
     "problems.perimeter_not_finalized": "Le périmètre n'est pas finalisé.",
     "problems.consolidation_not_executed": "La consolidation n'a pas été exécutée.",
-    "problems.unresolved_variances": "Il y a :variances écarts non résolus."
+    "problems.unresolved_variances": "Il y a :variances écarts non résolus.",
+    "problems.lot_not_found": "Lot introuvable.",
+    "problems.lot_nodes_invalid": "Le vendeur et l’acheteur doivent être deux entités différentes du périmètre.",
+    "problems.lot_margin_missing": "Indiquez la valeur comptable du vendeur ou la marge.",
+    "problems.impairment_amount_invalid": "Le montant de la dépréciation doit être positif.",
+    "problems.impairment_year_invalid": "Exercice non valide pour la dépréciation.",
+    "problems.column_invalid": "Colonne non valide.",
+    "problems.rates_incomplete": "Des taux de change manquent pour :currency.",
+    "memberAccess.module.group_consolidation_approval": "Consolidation de groupe : approbations"
   },
   "it-IT": {
     "problems.perimeter_not_found": "Perimetro di consolidamento non trovato.",
@@ -162,6 +194,14 @@
     "problems.perimeter_not_executed": "Esegui prima le eliminazioni.",
     "problems.perimeter_not_finalized": "Il perimetro non è chiuso in via definitiva.",
     "problems.consolidation_not_executed": "Il consolidamento non è stato eseguito.",
-    "problems.unresolved_variances": "Ci sono :variances differenze non risolte."
+    "problems.unresolved_variances": "Ci sono :variances differenze non risolte.",
+    "problems.lot_not_found": "Lotto non trovato.",
+    "problems.lot_nodes_invalid": "Venditore e acquirente devono essere due entità diverse del perimetro.",
+    "problems.lot_margin_missing": "Indicare il valore contabile del venditore o il margine.",
+    "problems.impairment_amount_invalid": "L’importo della svalutazione deve essere positivo.",
+    "problems.impairment_year_invalid": "Esercizio della svalutazione non valido.",
+    "problems.column_invalid": "Colonna non valida.",
+    "problems.rates_incomplete": "Mancano i tassi di cambio per :currency.",
+    "memberAccess.module.group_consolidation_approval": "Consolidato di gruppo: approvazioni"
   }
 }

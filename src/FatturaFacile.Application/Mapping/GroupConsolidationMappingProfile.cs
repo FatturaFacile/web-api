@@ -36,6 +36,58 @@ public sealed class GroupConsolidationMappingProfile : Profile
             .ForMember(d => d.Rate, o => o.MapFrom(s => AccrualAmounts.Text8(s.Rate)));
         CreatePackageMaps();
         CreateJournalMaps();
+        CreateLotMaps();
+        CreateWorksheetMaps();
+    }
+
+    private void CreateLotMaps()
+    {
+        _ = CreateMap<InventoryProfitLot, LotDto>()
+            .ForMember(d => d.SellerName, o => o.Ignore())
+            .ForMember(d => d.BuyerName, o => o.Ignore())
+            .ForMember(d => d.OriginalQuantity, o => o.MapFrom(s => AccrualAmounts.Text4(s.OriginalQuantity)))
+            .ForMember(d => d.RemainingQuantity, o => o.MapFrom(s => AccrualAmounts.Text4(s.RemainingQuantity)))
+            .ForMember(d => d.UnitTransferPrice, o => o.MapFrom(s => AccrualAmounts.Text4(s.UnitTransferPrice)))
+            .ForMember(d => d.RemainingValue, o => o.MapFrom(s => AccrualAmounts.Text4(s.RemainingValue)))
+            .ForMember(d => d.SellerCarryingValue, o => o.MapFrom(s => s.SellerCarryingValue == null ? null : AccrualAmounts.Text4(s.SellerCarryingValue.Value)))
+            .ForMember(d => d.SellerMarginPct, o => o.MapFrom(s => AccrualAmounts.Text4(s.SellerMarginPct)))
+            .ForMember(d => d.YearsElapsed, o => o.MapFrom(s => s.YearsElapsed == null ? null : GroupMath.Percent(s.YearsElapsed.Value)))
+            .ForMember(d => d.BuyerTaxRatePct, o => o.MapFrom(s => AccrualAmounts.Text4(s.BuyerTaxRatePct)))
+            .ForMember(d => d.UpiAmount, o => o.MapFrom(s => AccrualAmounts.Text4(s.UpiAmount)))
+            .ForMember(d => d.DtaAmount, o => o.MapFrom(s => AccrualAmounts.Text4(s.DtaAmount)))
+            .ForMember(d => d.DepreciationAdjustment, o => o.MapFrom(s => AccrualAmounts.Text4(s.DepreciationAdjustment)));
+        _ = CreateMap<InventoryProfitLot, CalculatedLotDto>()
+            .IncludeBase<InventoryProfitLot, LotDto>()
+            .ForMember(d => d.NetUnrealized, o => o.Ignore())
+            .ForMember(d => d.Factor, o => o.Ignore());
+    }
+
+    private void CreateWorksheetMaps()
+    {
+        _ = CreateMap<GoodwillSchedule, GoodwillRowDto>()
+            .ForMember(d => d.Opening, o => o.MapFrom(s => AccrualAmounts.Text4(s.Opening)))
+            .ForMember(d => d.Amortization, o => o.MapFrom(s => AccrualAmounts.Text4(s.Amortization)))
+            .ForMember(d => d.Impairment, o => o.MapFrom(s => AccrualAmounts.Text4(s.Impairment)))
+            .ForMember(d => d.AccumulatedAmortization, o => o.MapFrom(s => AccrualAmounts.Text4(s.AccumulatedAmortization)))
+            .ForMember(d => d.NetBookValue, o => o.MapFrom(s => AccrualAmounts.Text4(s.NetBookValue)));
+        _ = CreateMap<GoodwillSchedule, ImpairmentDto>()
+            .ForMember(d => d.Impairment, o => o.MapFrom(s => AccrualAmounts.Text4(s.Impairment)));
+        _ = CreateMap<EliminationJournalLine, CellEntryDto>()
+            .ForMember(d => d.LineId, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.Debit, o => o.MapFrom(s => AccrualAmounts.Text4(s.Debit)))
+            .ForMember(d => d.Credit, o => o.MapFrom(s => AccrualAmounts.Text4(s.Credit)))
+            .ForMember(d => d.FxRate, o => o.MapFrom(s => s.FxRate == null ? null : AccrualAmounts.Text8(s.FxRate.Value)))
+            .ForMember(d => d.Number, o => o.Ignore())
+            .ForMember(d => d.Phase, o => o.Ignore())
+            .ForMember(d => d.Description, o => o.Ignore())
+            .ForMember(d => d.SourceDetail, o => o.Ignore());
+        _ = CreateMap<GroupReconciliationPair, ReconciliationPairDto>()
+            .ForMember(d => d.AmountA, o => o.MapFrom(s => AccrualAmounts.Text4(s.AmountA)))
+            .ForMember(d => d.AmountB, o => o.MapFrom(s => AccrualAmounts.Text4(s.AmountB)))
+            .ForMember(d => d.Difference, o => o.MapFrom(s => AccrualAmounts.Text4(s.Difference)))
+            .ForMember(d => d.InTransit, o => o.MapFrom(s => AccrualAmounts.Text4(s.InTransit)))
+            .ForMember(d => d.FxDifference, o => o.MapFrom(s => AccrualAmounts.Text4(s.FxDifference)))
+            .ForMember(d => d.Residual, o => o.MapFrom(s => AccrualAmounts.Text4(s.Residual)));
     }
 
     private void CreatePackageMaps()

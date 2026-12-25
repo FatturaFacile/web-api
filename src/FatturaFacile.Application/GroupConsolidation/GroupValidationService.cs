@@ -191,29 +191,6 @@ public sealed class GroupValidationService(
             : new GroupRates { Closing = closing.Value, Average = average.Value, Historical = historical.Value, Opening = Find("opening", nodeId: null) };
     }
 
-    private static GroupNodeInfo Info(OwnershipNode node, OwnershipTree tree)
-    {
-        var effective = tree.Effective(node.Id);
-        return new GroupNodeInfo
-        {
-            Id = node.Id,
-            Name = node.Name,
-            ParentId = node.ParentNodeId,
-            Currency = node.FunctionalCurrency,
-            DirectPct = node.DirectOwnershipPct,
-            EffectivePct = effective,
-            NciPct = Math.Max(0m, 100m - effective),
-            Method = node.ConsolidationMethod,
-            AcquisitionDate = node.AcquisitionDate,
-            AcquisitionCost = node.AcquisitionCost,
-            NetEquityAtAcquisition = node.NetEquityAtAcquisition,
-            FairValueStepUp = node.FairValueStepup,
-            GoodwillPolicy = node.GoodwillPolicy,
-            GoodwillYears = node.GoodwillAmortizationYears,
-            TaxRatePct = node.TaxRatePct,
-        };
-    }
-
     private async Task<(ConsolidationValidationDto Report, GroupEngineInput Input)> CheckCoreAsync(GroupPerimeter perimeter, CancellationToken cancellationToken)
     {
         List<OwnershipNode> rows = [.. (await nodes.ListAsync(n => n.PerimeterId == perimeter.Id, cancellationToken).ConfigureAwait(false)).OrderBy(n => n.Code, StringComparer.Ordinal)];
@@ -257,7 +234,7 @@ public sealed class GroupValidationService(
 
         var input = new GroupEngineInput
         {
-            Nodes = [.. rows.Select(n => Info(n, tree))],
+            Nodes = [.. rows.Select(n => GroupNodeInfoFactory.Create(n, tree))],
             Packages = present.ToDictionary(
                 p => p.Key,
                 p => TrialBalance(rowsByPackage[p.Value.Id])),

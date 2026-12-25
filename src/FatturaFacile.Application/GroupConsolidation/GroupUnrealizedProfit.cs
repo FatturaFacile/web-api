@@ -10,7 +10,8 @@ namespace FatturaFacile.Application.GroupConsolidation;
 /// <summary>Phase 2: eliminates the unrealized profit of the intragroup stocks and fixed assets, with the deferred tax.</summary>
 public static class GroupUnrealizedProfit
 {
-    private const string Inventory = "inventory";
+    /// <summary>The kind of a lot held in stock.</summary>
+    public const string Inventory = "inventory";
 
     /// <summary>Calculates the unrealized profit and its journals.</summary>
     /// <param name="lots">The lots.</param>
@@ -49,8 +50,12 @@ public static class GroupUnrealizedProfit
         return (journals, books.Results, books.Upi, books.Dta);
     }
 
-    private static (decimal Gain, decimal Depreciation, decimal Net, decimal MarginPct) Amounts(InventoryProfitLot lot)
+    /// <summary>The unrealized profit of one lot, before the share of the parties.</summary>
+    /// <param name="lot">The lot.</param>
+    /// <returns>The profit, the depreciation to reverse, what is left and the margin in percent.</returns>
+    public static (decimal Gain, decimal Depreciation, decimal Net, decimal MarginPct) Amounts(InventoryProfitLot lot)
     {
+        ArgumentNullException.ThrowIfNull(lot);
         var value = GroupMath.Round(lot.RemainingValue);
         if (string.Equals(lot.Kind, Inventory, StringComparison.Ordinal))
         {
@@ -69,8 +74,14 @@ public static class GroupUnrealizedProfit
         return (gain, depreciation, gain - depreciation, margin);
     }
 
-    private static decimal PartyShare(GroupNodeInfo node) =>
-        string.Equals(node.Method, GroupConsolidationVocabulary.MethodFull, StringComparison.Ordinal) ? 1m : node.EffectivePct / 100m;
+    /// <summary>The share of a party in the elimination: all of a fully consolidated entity, the effective share of the others.</summary>
+    /// <param name="node">The party.</param>
+    /// <returns>A share between 0 and 1.</returns>
+    public static decimal PartyShare(GroupNodeInfo node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return string.Equals(node.Method, GroupConsolidationVocabulary.MethodFull, StringComparison.Ordinal) ? 1m : node.EffectivePct / 100m;
+    }
 
     private static bool IsAtEquity(GroupNodeInfo node) => string.Equals(node.Method, GroupConsolidationVocabulary.MethodEquity, StringComparison.Ordinal);
 

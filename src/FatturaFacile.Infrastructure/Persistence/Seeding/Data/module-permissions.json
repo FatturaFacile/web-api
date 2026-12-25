@@ -4071,6 +4071,26 @@
       ]
     },
     {
+      "module": "group_consolidation_approval",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "group_consolidation.finalize",
+        "group_consolidation.*"
+      ]
+    },
+    {
       "module": "grants",
       "read": [
         "owner",

@@ -39,6 +39,57 @@ public static class GroupConsolidationPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the body of <see cref="SaveLotCommand"/>.</summary>
+    /// <param name="lotId">The lot to change; <see langword="null"/> to create one.</param>
+    /// <param name="perimeterId">The perimeter of a new lot.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveLotCommand> LotAsync(Guid? lotId, Guid? perimeterId, JsonElement body, IValidator<SaveLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveLotCommand
+        {
+            LotId = lotId,
+            PerimeterId = perimeterId,
+            Kind = reader.ReadString(body, "kind"),
+            SellerNodeId = reader.ReadGuid(body, "seller_node_id"),
+            BuyerNodeId = reader.ReadGuid(body, "buyer_node_id"),
+            ItemReference = reader.ReadString(body, "item_reference"),
+            LotReference = reader.ReadString(body, "lot_reference"),
+            OriginalQuantity = reader.ReadDecimal(body, "original_quantity"),
+            RemainingQuantity = reader.ReadDecimal(body, "remaining_quantity"),
+            UnitTransferPrice = reader.ReadDecimal(body, "unit_transfer_price"),
+            RemainingValue = reader.ReadDecimal(body, "remaining_value"),
+            SellerCarryingValue = reader.ReadDecimal(body, "seller_carrying_value"),
+            SellerMarginPct = reader.ReadDecimal(body, "seller_margin_pct"),
+            UsefulLifeYears = reader.ReadInt(body, "useful_life_years"),
+            YearsElapsed = reader.ReadDecimal(body, "years_elapsed"),
+            BuyerTaxRatePct = reader.ReadDecimal(body, "buyer_tax_rate_pct"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="RecordImpairmentCommand"/>.</summary>
+    /// <param name="perimeterId">The perimeter.</param>
+    /// <param name="nodeId">The entity.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RecordImpairmentCommand> ImpairmentAsync(Guid perimeterId, Guid nodeId, JsonElement body, IValidator<RecordImpairmentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordImpairmentCommand(
+            perimeterId,
+            nodeId,
+            reader.ReadDecimal(body, "amount").Or(fallback: null),
+            reader.ReadString(body, "reason").Or(fallback: null),
+            reader.ReadInt(body, "fiscal_year").Or(fallback: null));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     /// <summary>Reads the body of <see cref="SaveOwnershipNodeCommand"/>.</summary>
     /// <param name="nodeId">The node to change; <see langword="null"/> to create one.</param>
     /// <param name="perimeterId">The perimeter of a new node.</param>

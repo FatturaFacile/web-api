@@ -2,6 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Domain.Enums;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -15,7 +19,9 @@ namespace FatturaFacile.Application.GroupConsolidation;
 /// <param name="auditor">The auditor.</param>
 /// <param name="unitOfWork">The unitOfWork.</param>
 /// <param name="time">The clock.</param>
-public sealed class ExecuteConsolidationCommandHandler(PerimeterViews views, GroupValidationService validation, GroupRunStore store, PerimeterAuditor auditor, IUnitOfWork unitOfWork, TimeProvider time)
+/// <param name="gate">The module permissions.</param>
+/// <param name="currentUser">The signed in user.</param>
+public sealed class ExecuteConsolidationCommandHandler(PerimeterViews views, GroupValidationService validation, GroupRunStore store, PerimeterAuditor auditor, IUnitOfWork unitOfWork, TimeProvider time, IModuleAccessGate gate, ICurrentUserService currentUser)
     : IRequestHandler<ExecuteConsolidationCommand, ExecutionResultDto>
 {
     /// <inheritdoc/>
@@ -25,9 +31,20 @@ public sealed class ExecuteConsolidationCommandHandler(PerimeterViews views, Gro
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private async Task EnsureMayFinalizeAsync(ExecuteConsolidationCommand request, GroupPerimeter perimeter, CancellationToken cancellationToken)
+    {
+        // Running needs write access; closing the perimeter in the same step also needs the right to finalize.
+        if (request.Finalize && !request.TranslateOnly
+            && !await gate.AllowsAsync(currentUser.UserId, perimeter.TenantId, GroupConsolidationModules.Approval, ModuleAccessLevel.Write, cancellationToken).ConfigureAwait(false))
+        {
+            throw new ForbiddenAccessException();
+        }
+    }
+
     private async Task<ExecutionResultDto> HandleCoreAsync(ExecuteConsolidationCommand request, CancellationToken cancellationToken)
     {
         var perimeter = await views.RequireOpenAsync(request.PerimeterId, cancellationToken).ConfigureAwait(false);
+        await EnsureMayFinalizeAsync(request, perimeter, cancellationToken).ConfigureAwait(false);
         var (report, input) = await validation.CheckAsync(perimeter, cancellationToken).ConfigureAwait(false);
         if (!report.Ready)
         {
