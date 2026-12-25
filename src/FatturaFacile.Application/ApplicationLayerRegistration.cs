@@ -45,6 +45,7 @@ using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
@@ -264,6 +265,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Setup",
         "FatturaFacile.Application.MultiBranch",
         "FatturaFacile.Application.TaxPayments",
+        "FatturaFacile.Application.HealthExpenses",
         "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.Travel",
@@ -300,6 +302,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CatalogMappingProfile>();
             cfg.AddProfile<TaxPaymentMappingProfile>();
             cfg.AddProfile<WithholdingRecipientMappingProfile>();
+            cfg.AddProfile<HealthExpenseMappingProfile>();
             cfg.AddProfile<CrmMappingProfile>();
             cfg.AddProfile<SalesMappingProfile>();
             cfg.AddProfile<InvoicingMappingProfile>();
@@ -486,6 +489,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();
+        _ = services.AddHealthExpenses();
         _ = services.AddMultiBranch();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();

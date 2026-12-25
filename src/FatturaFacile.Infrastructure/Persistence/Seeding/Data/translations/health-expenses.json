@@ -1,0 +1,67 @@
+{
+  "en": {
+    "healthExpenses.message.listed": "List loaded.",
+    "healthExpenses.message.loaded": "Data loaded.",
+    "healthExpenses.message.settingsSaved": "Settings updated.",
+    "healthExpenses.message.flagged": "Health expense flagged.",
+    "healthExpenses.message.removed": "Health expense flag removed.",
+    "healthExpenses.message.exported": "Health expense data exported.",
+    "problems.tessera_sanitaria_expense_not_found": "The health expense does not exist.",
+    "problems.tessera_sanitaria_document_not_found": "The document does not exist.",
+    "problems.tessera_sanitaria_disabled": "Tessera Sanitaria is not enabled for this company.",
+    "problems.tessera_sanitaria_already_flagged": "This document is already flagged as a health expense.",
+    "problems.tessera_sanitaria_payment_before_issue": "The payment date is before the issue date: mark it as an advance payment."
+  },
+  "it-CH": {
+    "healthExpenses.message.listed": "Elenco caricato.",
+    "healthExpenses.message.loaded": "Dati caricati.",
+    "healthExpenses.message.settingsSaved": "Impostazioni aggiornate.",
+    "healthExpenses.message.flagged": "Spesa sanitaria registrata.",
+    "healthExpenses.message.removed": "Marcatura di spesa sanitaria rimossa.",
+    "healthExpenses.message.exported": "Dati delle spese sanitarie esportati.",
+    "problems.tessera_sanitaria_expense_not_found": "La spesa sanitaria non esiste.",
+    "problems.tessera_sanitaria_document_not_found": "Il documento non esiste.",
+    "problems.tessera_sanitaria_disabled": "La Tessera Sanitaria non è abilitata per questa azienda.",
+    "problems.tessera_sanitaria_already_flagged": "Questo documento è già segnalato come spesa sanitaria.",
+    "problems.tessera_sanitaria_payment_before_issue": "La data di pagamento precede la data di emissione: indicare che si tratta di un pagamento anticipato."
+  },
+  "it-IT": {
+    "healthExpenses.message.listed": "Elenco caricato.",
+    "healthExpenses.message.loaded": "Dati caricati.",
+    "healthExpenses.message.settingsSaved": "Impostazioni aggiornate.",
+    "healthExpenses.message.flagged": "Spesa sanitaria registrata.",
+    "healthExpenses.message.removed": "Marcatura di spesa sanitaria rimossa.",
+    "healthExpenses.message.exported": "Dati delle spese sanitarie esportati.",
+    "problems.tessera_sanitaria_expense_not_found": "La spesa sanitaria non esiste.",
+    "problems.tessera_sanitaria_document_not_found": "Il documento non esiste.",
+    "problems.tessera_sanitaria_disabled": "La Tessera Sanitaria non è abilitata per questa azienda.",
+    "problems.tessera_sanitaria_already_flagged": "Questo documento è già segnalato come spesa sanitaria.",
+    "problems.tessera_sanitaria_payment_before_issue": "La data di pagamento precede la data di emissione: indicare che si tratta di un pagamento anticipato."
+  },
+  "de-CH": {
+    "healthExpenses.message.listed": "Liste geladen.",
+    "healthExpenses.message.loaded": "Daten geladen.",
+    "healthExpenses.message.settingsSaved": "Einstellungen aktualisiert.",
+    "healthExpenses.message.flagged": "Gesundheitsausgabe erfasst.",
+    "healthExpenses.message.removed": "Kennzeichnung als Gesundheitsausgabe entfernt.",
+    "healthExpenses.message.exported": "Daten der Gesundheitsausgaben exportiert.",
+    "problems.tessera_sanitaria_expense_not_found": "Die Gesundheitsausgabe existiert nicht.",
+    "problems.tessera_sanitaria_document_not_found": "Das Dokument existiert nicht.",
+    "problems.tessera_sanitaria_disabled": "Die Tessera Sanitaria ist für dieses Unternehmen nicht aktiviert.",
+    "problems.tessera_sanitaria_already_flagged": "Dieses Dokument ist bereits als Gesundheitsausgabe gekennzeichnet.",
+    "problems.tessera_sanitaria_payment_before_issue": "Das Zahlungsdatum liegt vor dem Ausstellungsdatum: als Vorauszahlung kennzeichnen."
+  },
+  "fr-CH": {
+    "healthExpenses.message.listed": "Liste chargée.",
+    "healthExpenses.message.loaded": "Données chargées.",
+    "healthExpenses.message.settingsSaved": "Paramètres mis à jour.",
+    "healthExpenses.message.flagged": "Dépense de santé enregistrée.",
+    "healthExpenses.message.removed": "Marquage de dépense de santé supprimé.",
+    "healthExpenses.message.exported": "Données des dépenses de santé exportées.",
+    "problems.tessera_sanitaria_expense_not_found": "La dépense de santé n'existe pas.",
+    "problems.tessera_sanitaria_document_not_found": "Le document n'existe pas.",
+    "problems.tessera_sanitaria_disabled": "La Tessera Sanitaria n'est pas activée pour cette entreprise.",
+    "problems.tessera_sanitaria_already_flagged": "Ce document est déjà signalé comme dépense de santé.",
+    "problems.tessera_sanitaria_payment_before_issue": "La date de paiement précède la date d'émission : indiquez qu'il s'agit d'un paiement anticipé."
+  }
+}
