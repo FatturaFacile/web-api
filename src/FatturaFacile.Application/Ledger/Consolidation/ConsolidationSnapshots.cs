@@ -70,6 +70,9 @@ public static class ConsolidationSnapshots
                     inputs.Group.GroupCurrency,
                     ClosingRate = ConsolidationNumbers.RateText(m.ClosingRate),
                     AverageRate = ConsolidationNumbers.RateText(m.AverageRate),
+                    Closing = ConsolidationNumbers.RateText(m.ClosingRate),
+                    Average = ConsolidationNumbers.RateText(m.AverageRate),
+                    Historical = ConsolidationNumbers.RateText(m.HistoricalRate ?? m.ClosingRate),
                 }),
             Options);
     }

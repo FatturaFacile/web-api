@@ -39,7 +39,18 @@
     "problems.counterpart_missing": "The counterpart document does not exist in the books of the second entity.",
     "problems.counterpart_taken": "The counterpart document is already matched in this batch.",
     "problems.item_closed": "The item is already closed.",
-    "problems.item_without_source": "The item has no issued document: match the item of the issued document instead."
+    "problems.item_without_source": "The item has no issued document: match the item of the issued document instead.",
+    "intercompany.message.runAdvanced": "Consolidation advanced.",
+    "intercompany.message.runReopened": "Consolidation reopened.",
+    "intercompany.message.adjustmentCreated": "Manual adjustment added.",
+    "intercompany.message.adjustmentVoided": "Manual adjustment voided.",
+    "problems.run_locked": "The consolidation is locked: reopen it with a reason before changing it.",
+    "problems.run_not_locked": "Only a locked or posted consolidation can be reopened.",
+    "problems.illegal_transition": "This status change is not allowed.",
+    "problems.inputs_changed": "The ledgers, rates or configuration changed: create a new consolidation.",
+    "problems.adjustment_unbalanced": "The adjustment does not balance: debits and credits must be equal.",
+    "problems.adjustment_line_invalid": "Every line has either a debit or a credit amount.",
+    "problems.adjustment_void": "The adjustment is already void."
   },
   "it-CH": {
     "intercompany.message.loaded": "Dati caricati.",
@@ -81,7 +92,18 @@
     "problems.counterpart_missing": "Il documento di contropartita non esiste nei libri della seconda entità.",
     "problems.counterpart_taken": "Il documento di contropartita è già abbinato in questo lotto.",
     "problems.item_closed": "La partita è già chiusa.",
-    "problems.item_without_source": "La partita non ha un documento emesso: abbini la partita del documento emesso."
+    "problems.item_without_source": "La partita non ha un documento emesso: abbini la partita del documento emesso.",
+    "intercompany.message.runAdvanced": "Consolidamento avanzato.",
+    "intercompany.message.runReopened": "Consolidamento riaperto.",
+    "intercompany.message.adjustmentCreated": "Rettifica manuale aggiunta.",
+    "intercompany.message.adjustmentVoided": "Rettifica manuale annullata.",
+    "problems.run_locked": "Il consolidamento è bloccato: riaprirlo con una motivazione per modificarlo.",
+    "problems.run_not_locked": "Si può riaprire solo un consolidamento bloccato o pubblicato.",
+    "problems.illegal_transition": "Questo cambio di stato non è consentito.",
+    "problems.inputs_changed": "Registrazioni, cambi o configurazione sono cambiati: creare un nuovo consolidamento.",
+    "problems.adjustment_unbalanced": "La rettifica non quadra: dare e avere devono essere uguali.",
+    "problems.adjustment_line_invalid": "Ogni riga ha un importo in dare oppure in avere.",
+    "problems.adjustment_void": "La rettifica è già annullata."
   },
   "de-CH": {
     "intercompany.message.loaded": "Daten geladen.",
@@ -123,7 +145,18 @@
     "problems.counterpart_missing": "Der Gegenbeleg existiert nicht in den Büchern der zweiten Einheit.",
     "problems.counterpart_taken": "Der Gegenbeleg ist in diesem Lauf bereits zugeordnet.",
     "problems.item_closed": "Der Posten ist bereits abgeschlossen.",
-    "problems.item_without_source": "Der Posten hat keinen ausgestellten Beleg: Ordnen Sie den Posten des ausgestellten Belegs zu."
+    "problems.item_without_source": "Der Posten hat keinen ausgestellten Beleg: Ordnen Sie den Posten des ausgestellten Belegs zu.",
+    "intercompany.message.runAdvanced": "Konsolidierung weitergeführt.",
+    "intercompany.message.runReopened": "Konsolidierung wieder geöffnet.",
+    "intercompany.message.adjustmentCreated": "Manuelle Anpassung hinzugefügt.",
+    "intercompany.message.adjustmentVoided": "Manuelle Anpassung storniert.",
+    "problems.run_locked": "Die Konsolidierung ist gesperrt: Öffnen Sie sie mit einer Begründung, um sie zu ändern.",
+    "problems.run_not_locked": "Nur eine gesperrte oder veröffentlichte Konsolidierung kann wieder geöffnet werden.",
+    "problems.illegal_transition": "Dieser Statuswechsel ist nicht zulässig.",
+    "problems.inputs_changed": "Buchungen, Kurse oder Konfiguration haben sich geändert: Erstellen Sie eine neue Konsolidierung.",
+    "problems.adjustment_unbalanced": "Die Anpassung ist nicht ausgeglichen: Soll und Haben müssen gleich sein.",
+    "problems.adjustment_line_invalid": "Jede Zeile hat entweder einen Soll- oder einen Habenbetrag.",
+    "problems.adjustment_void": "Die Anpassung ist bereits storniert."
   },
   "fr-CH": {
     "intercompany.message.loaded": "Données chargées.",
@@ -165,7 +198,18 @@
     "problems.counterpart_missing": "Le document de contrepartie n'existe pas dans les livres de la seconde entité.",
     "problems.counterpart_taken": "Le document de contrepartie est déjà rapproché dans ce lot.",
     "problems.item_closed": "Le poste est déjà clos.",
-    "problems.item_without_source": "Le poste n'a pas de document émis : rapprochez le poste du document émis."
+    "problems.item_without_source": "Le poste n'a pas de document émis : rapprochez le poste du document émis.",
+    "intercompany.message.runAdvanced": "Consolidation avancée.",
+    "intercompany.message.runReopened": "Consolidation rouverte.",
+    "intercompany.message.adjustmentCreated": "Ajustement manuel ajouté.",
+    "intercompany.message.adjustmentVoided": "Ajustement manuel annulé.",
+    "problems.run_locked": "La consolidation est verrouillée : rouvrez-la avec un motif pour la modifier.",
+    "problems.run_not_locked": "Seule une consolidation verrouillée ou publiée peut être rouverte.",
+    "problems.illegal_transition": "Ce changement de statut n’est pas autorisé.",
+    "problems.inputs_changed": "Les écritures, les cours ou la configuration ont changé : créez une nouvelle consolidation.",
+    "problems.adjustment_unbalanced": "L’ajustement n’est pas équilibré : débits et crédits doivent être égaux.",
+    "problems.adjustment_line_invalid": "Chaque ligne comporte un montant au débit ou au crédit.",
+    "problems.adjustment_void": "L’ajustement est déjà annulé."
   },
   "it-IT": {
     "intercompany.message.loaded": "Dati caricati.",
@@ -207,6 +251,17 @@
     "problems.counterpart_missing": "Il documento di contropartita non esiste nei libri della seconda entità.",
     "problems.counterpart_taken": "Il documento di contropartita è già abbinato in questo lotto.",
     "problems.item_closed": "La partita è già chiusa.",
-    "problems.item_without_source": "La partita non ha un documento emesso: abbini la partita del documento emesso."
+    "problems.item_without_source": "La partita non ha un documento emesso: abbini la partita del documento emesso.",
+    "intercompany.message.runAdvanced": "Consolidamento avanzato.",
+    "intercompany.message.runReopened": "Consolidamento riaperto.",
+    "intercompany.message.adjustmentCreated": "Rettifica manuale aggiunta.",
+    "intercompany.message.adjustmentVoided": "Rettifica manuale annullata.",
+    "problems.run_locked": "Il consolidamento è bloccato: riaprirlo con una motivazione per modificarlo.",
+    "problems.run_not_locked": "Si può riaprire solo un consolidamento bloccato o pubblicato.",
+    "problems.illegal_transition": "Questo cambio di stato non è consentito.",
+    "problems.inputs_changed": "Registrazioni, cambi o configurazione sono cambiati: creare un nuovo consolidamento.",
+    "problems.adjustment_unbalanced": "La rettifica non quadra: dare e avere devono essere uguali.",
+    "problems.adjustment_line_invalid": "Ogni riga ha un importo in dare oppure in avere.",
+    "problems.adjustment_void": "La rettifica è già annullata."
   }
 }

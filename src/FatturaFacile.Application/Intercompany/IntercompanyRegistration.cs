@@ -44,6 +44,9 @@ public static class IntercompanyRegistration
         _ = services.AddScoped<IntercompanyMatrixBuilder>();
         _ = services.AddScoped<IntercompanyReconciliationPresenter>();
         _ = services.AddScoped<IntercompanyReconciliationAccess>();
+        _ = services.AddScoped<IntercompanyRunAccess>();
+        _ = services.AddScoped<IntercompanyRunWorkflows>();
+        _ = services.AddScoped<IntercompanyScopeValidator>();
         return services;
     }
 }
