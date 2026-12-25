@@ -45,6 +45,7 @@ using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.GroupConsolidation;
 using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
@@ -272,6 +273,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.TransferPricing",
+        "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.Treasury",
@@ -297,6 +299,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
+            cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
@@ -500,6 +503,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddIntercompany();
         _ = services.AddMultiBranch();
         _ = services.AddTransferPricing();
+        _ = services.AddGroupConsolidation();
         _ = services.AddTaxEngine();
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
