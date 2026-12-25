@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.TransferPricing;
@@ -14,6 +15,16 @@ namespace FatturaFacile.Application.TransferPricing;
 /// <param name="simulator">The simulator.</param>
 public sealed class RunWriter(IRepository<TransferPricingRun> runs, IRepository<TransferPricingRunLine> lines, RunSimulator simulator)
 {
+    /// <summary>Gets the code of the next run of a fiscal year.</summary>
+    /// <param name="year">The fiscal year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The code.</returns>
+    public async Task<string> NextCodeAsync(int year, CancellationToken cancellationToken)
+    {
+        var sequence = (await runs.ListAsync(r => r.FiscalYear == year, cancellationToken).ConfigureAwait(false)).Count + 1;
+        return string.Create(CultureInfo.InvariantCulture, $"TP-{year}-{sequence:D4}");
+    }
+
     /// <summary>Reads a run of the active tenant.</summary>
     /// <param name="id">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

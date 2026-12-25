@@ -41,12 +41,13 @@ public sealed class RunInvoicing(
 
     /// <summary>Issues the invoices of every recipient of a run.</summary>
     /// <param name="run">The run.</param>
+    /// <param name="dossier">The reference of the benefit test dossier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the invoices are stored.</returns>
-    public Task IssueAsync(TransferPricingRun run, CancellationToken cancellationToken)
+    public Task IssueAsync(TransferPricingRun run, string dossier, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return IssueCoreAsync(run, cancellationToken);
+        return IssueCoreAsync(run, dossier, cancellationToken);
     }
 
     private static string Jurisdiction(TransferPricingAgreement agreement, string currency)
@@ -79,18 +80,18 @@ public sealed class RunInvoicing(
         }
     }
 
-    private async Task IssueCoreAsync(TransferPricingRun run, CancellationToken cancellationToken)
+    private async Task IssueCoreAsync(TransferPricingRun run, string dossier, CancellationToken cancellationToken)
     {
         // Every recipient is checked before the first document is written.
         foreach (var charge in await ChargesAsync(run, cancellationToken).ConfigureAwait(false))
         {
             if (charge.Figures.Recharge < 0m)
             {
-                await CreditLatestAsync(run, charge, cancellationToken).ConfigureAwait(false);
+                await CreditLatestAsync(run, charge, dossier, cancellationToken).ConfigureAwait(false);
             }
             else
             {
-                await InvoiceAsync(run, charge, cancellationToken).ConfigureAwait(false);
+                await InvoiceAsync(run, charge, dossier, cancellationToken).ConfigureAwait(false);
             }
         }
     }
@@ -115,10 +116,10 @@ public sealed class RunInvoicing(
         return charges;
     }
 
-    private async Task InvoiceAsync(TransferPricingRun run, RunCharge charge, CancellationToken cancellationToken)
+    private async Task InvoiceAsync(TransferPricingRun run, RunCharge charge, string dossier, CancellationToken cancellationToken)
     {
         var agreement = charge.Agreement;
-        var reference = await texts.ReferenceAsync(run.RunCode, agreement.ContractCode, cancellationToken).ConfigureAwait(false);
+        var reference = await texts.ReferenceAsync(run.RunCode, agreement.ContractCode, dossier, cancellationToken).ConfigureAwait(false);
         var items = await texts.ItemsAsync(agreement, charge.Figures, cancellationToken).ConfigureAwait(false);
         var own = await accounting.CodeAsync(cancellationToken).ConfigureAwait(false);
         InvoiceLineDraft[] drafts = [.. items.Select(i => new InvoiceLineDraft(i.Description, 1m, decimal.Parse(i.Amount, CultureInfo.InvariantCulture), agreement.VatRate))];
@@ -135,12 +136,12 @@ public sealed class RunInvoicing(
         await StoreAsync(run, charge, invoice, link, creditNoteId: null, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task CreditLatestAsync(TransferPricingRun run, RunCharge charge, CancellationToken cancellationToken)
+    private async Task CreditLatestAsync(TransferPricingRun run, RunCharge charge, string dossier, CancellationToken cancellationToken)
     {
         var agreement = charge.Agreement;
         var original = await LatestInvoiceAsync(run, agreement, cancellationToken).ConfigureAwait(false);
         var description = await texts.TrueDownAsync(agreement.ContractCode, run.FiscalYear, cancellationToken).ConfigureAwait(false);
-        var reference = await texts.ReferenceAsync(run.RunCode, agreement.ContractCode, cancellationToken).ConfigureAwait(false);
+        var reference = await texts.ReferenceAsync(run.RunCode, agreement.ContractCode, dossier, cancellationToken).ConfigureAwait(false);
         var item = new InvoiceLineInput(ProductId: null, description, 1m, -charge.Figures.Recharge, agreement.VatRate, DiscountPercentage: null);
         var note = await documents.Notes.IssueAsync(
             new CorrectiveNoteRequest(original.Id, CorrectiveNoteKind.Credit, Date: null, DueDate: null, reference, [item], original.VatNature),

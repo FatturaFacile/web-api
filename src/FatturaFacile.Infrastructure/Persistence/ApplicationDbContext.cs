@@ -103,6 +103,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the invoices of the allocation runs.</summary>
     public DbSet<TransferPricingRunInvoice> TransferPricingRunInvoices => Set<TransferPricingRunInvoice>();
 
+    /// <summary>Gets the benefit test dossiers.</summary>
+    public DbSet<TransferPricingDossier> TransferPricingDossiers => Set<TransferPricingDossier>();
+
     /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
     public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
 

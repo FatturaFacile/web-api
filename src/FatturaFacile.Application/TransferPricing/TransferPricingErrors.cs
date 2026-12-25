@@ -129,6 +129,32 @@ public static class TransferPricingErrors
     /// <returns>The exception (403).</returns>
     public static ForbiddenAccessException GlobalReadOnly() => new("global_read_only", "The shared reference studies are read-only.");
 
+    /// <summary>The dossier does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DossierNotFound() => new("dossier_not_found", "Dossier not found.", parameters: null);
+
+    /// <summary>A locked dossier is never rebuilt.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException DossierLocked() => new("dossier_locked", "The dossier is locked and cannot be regenerated.");
+
+    /// <summary>A fiscal year without invoiced runs.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoLedgerData() => new("no_ledger_data", "There is no invoiced run for the requested year.");
+
+    /// <summary>Unknown export format or section.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException InvalidExport() => new("invalid_export", "Invalid export format or section.");
+
+    /// <summary>The margin is already on the median.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException NoAdjustmentNeeded() =>
+        new("no_adjustment_needed", "No adjustment needed: the margin is already on the median.");
+
+    /// <summary>A year has one year-end adjustment per agreement.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException AdjustmentExists() =>
+        new("adjustment_exists", "A year-end adjustment already exists for this agreement.");
+
     private static BusinessRuleViolationException ForContract(string code, string message, string contract) =>
         new(code, message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["contract"] = contract });
 }

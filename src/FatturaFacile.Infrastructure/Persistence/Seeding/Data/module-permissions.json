@@ -3844,6 +3844,24 @@
       ]
     },
     {
+      "module": "transfer_pricing_export",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "tp_country_file.export",
+        "tp_country_file.*",
+        "transfer_pricing.*"
+      ],
+      "writeGrants": []
+    },
+    {
       "module": "collection_remittances",
       "read": [
         "owner",

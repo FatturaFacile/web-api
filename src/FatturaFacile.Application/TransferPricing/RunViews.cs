@@ -15,6 +15,7 @@ namespace FatturaFacile.Application.TransferPricing;
 /// <param name="invoices">The run invoices.</param>
 /// <param name="directory">The directory of the entities.</param>
 /// <param name="texts">The invoice wording.</param>
+/// <param name="dossiers">The dossiers.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class RunViews(
     IRepository<TransferPricingAgreement> agreements,
@@ -22,6 +23,7 @@ public sealed class RunViews(
     IRepository<TransferPricingRunInvoice> invoices,
     ConsolidationTenantDirectory directory,
     RunTexts texts,
+    DossierStore dossiers,
     IMapper mapper)
 {
     /// <summary>Builds the detail of a run from its stored lines.</summary>
@@ -100,8 +102,10 @@ public sealed class RunViews(
         var documents = await invoices.ListAsync(i => i.RunId == runId, cancellationToken).ConfigureAwait(false);
         var names = await directory.NamesAsync([.. scope.Select(a => a.RecipientTenantId).Concat(documents.Select(d => d.RecipientTenantId)).Distinct()], cancellationToken).ConfigureAwait(false);
         var figures = new RunFigures(run.ExcludedShareholderCosts, run.PassthroughCosts, run.EligibleCostBase, run.AppliedMarkupAmount);
+        var dossier = await dossiers.FindForRunAsync(runId, cancellationToken).ConfigureAwait(false);
         return mapper.Map<RunDetailDto>(run) with
         {
+            Dossier = dossier is null ? null : await dossiers.ViewAsync(dossier, cancellationToken).ConfigureAwait(false),
             ByAgreement =
             [
                 .. scope.Select(a =>
