@@ -382,10 +382,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-247: `multi-branch 1/3`
 - [ ] T1-248: `multi-branch 2/3`
 - [ ] T1-249: `multi-branch 3/3`
-- [ ] T1-250: `intercompany 1/4`
-- [ ] T1-251: `intercompany 2/4`
-- [ ] T1-252: `intercompany 3/4`
-- [ ] T1-253: `intercompany 4/4`
+- [x] T1-250: `intercompany 1/4` (15 routes under `/api/v1/intercompany`: `lookups`; `GET|PUT groups/{groupId}/settings`; `GET|POST groups/{groupId}/party-links`, `DELETE party-links/{id}`; `GET|POST groups/{groupId}/period-rates`, `DELETE period-rates/{id}`; `GET groups/{groupId}/transactions`, `POST groups/{groupId}/transactions/scan`, `GET transactions/{id}`, `POST transactions/{id}/mirror|confirm|reverse`. New tables `ic_group_settings`, `ic_party_links`, `ic_period_rates`, `ic_transaction_links`, `ic_sync_events`, no EF migration. No dependency on multi-branch. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-251: `intercompany 2/4` (planned, 15 routes: `POST transactions/{id}/sync-payment`; netting (5); reconciliation (9: batch list and run, matrix, batch show, match, unmatch, dispute, write-off, adjust). Also the automatic mirroring on invoice posting and payment, which Laravel does with event listeners)
+- [ ] T1-252: `intercompany 3/4` (planned, 8 routes: scope validation, run workflow, advance, reopen, elimination ledger, manual adjustments (list, create, delete). Also use the period rates of T1-250 in the consolidation translation. The frontend calls `GET runs/{runId}/scope-validation`, the Laravel route is `GET groups/{groupId}/scope-validation?fiscal_period_id=`)
+- [ ] T1-253: `intercompany 4/4` (planned, 8 routes: NCI schedule, shareholdings, statements, cash flow, consolidation packages (list, create, show, download))
 - [ ] T1-254: `group-consolidation 1/3`
 - [ ] T1-255: `group-consolidation 2/3`
 - [ ] T1-256: `group-consolidation 3/3`
