@@ -17,12 +17,12 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
     [Fact]
     public async Task ScopeValidation_AnswersForARunAndForAGroupPeriod()
     {
-        var setup = await SetUpAsync("IcScope");
-        using var client = setup.Client;
+        var (http, group, period, runId, _, _, _) = await SetUpAsync("IcScope");
+        using var client = http;
 
-        var byRun = await DataAsync(await client.GetAtAsync($"{Root}/runs/{setup.Run}/scope-validation"));
-        var byGroup = await DataAsync(await client.GetAtAsync($"{Root}/groups/{setup.Group}/scope-validation?fiscal_period_id={setup.Period}"));
-        using var noPeriod = await client.GetAtAsync($"{Root}/groups/{setup.Group}/scope-validation");
+        var byRun = await DataAsync(await client.GetAtAsync($"{Root}/runs/{runId}/scope-validation"));
+        var byGroup = await DataAsync(await client.GetAtAsync($"{Root}/groups/{group}/scope-validation?fiscal_period_id={period}"));
+        using var noPeriod = await client.GetAtAsync($"{Root}/groups/{group}/scope-validation");
         using var unknown = await client.GetAtAsync($"{Root}/runs/{Guid.NewGuid()}/scope-validation");
 
         Assert.False(byRun.GetProperty("ready").GetBoolean());
@@ -34,9 +34,9 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
     [Fact]
     public async Task Workflow_Advances_Locks_Reopens_AndKeepsTheManualAdjustments()
     {
-        var setup = await SetUpAsync("IcFlow");
-        using var client = setup.Client;
-        var run = $"{Root}/runs/{setup.Run}";
+        var (http, _, _, runId, _, _, _) = await SetUpAsync("IcFlow");
+        using var client = http;
+        var run = $"{Root}/runs/{runId}";
 
         var draft = await DataAsync(await client.GetAtAsync(run + "/workflow"));
         using var illegal = await client.PostAsJsonAsync(run + "/workflow/advance", new { to = "locked", expected_version = 1 });
@@ -80,11 +80,11 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
     [Fact]
     public async Task Review_RefusesARunWhoseInputsChanged()
     {
-        var setup = await SetUpAsync("IcChanged");
-        using var client = setup.Client;
-        var path = $"{Root}/runs/{setup.Run}/workflow/advance";
+        var (http, _, _, runId, _, cash, revenue) = await SetUpAsync("IcChanged");
+        using var client = http;
+        var path = $"{Root}/runs/{runId}/workflow/advance";
         _ = await client.PostIcAsync(path, new { to = "calculating", expected_version = 1 });
-        await LedgerActivity.PostAsync(client, "2026-01-20", [new { account_id = setup.Cash, debit_amount = 50 }, new { account_id = setup.Revenue, credit_amount = 50 }]);
+        await LedgerActivity.PostAsync(client, "2026-01-20", [new { account_id = cash, debit_amount = 50 }, new { account_id = revenue, credit_amount = 50 }]);
 
         using var response = await client.PostAsJsonAsync(path, new { to = "review", expected_version = 2 });
 
@@ -94,12 +94,12 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
     [Fact]
     public async Task Access_NeedsEveryEntity_AndTheWritePermission()
     {
-        var setup = await SetUpAsync("IcRunAccess");
-        using var client = setup.Client;
-        using var reader = await factory.CreateBearerClientAsync(setup.ReaderEmail);
+        var (http, _, _, runId, readerEmail, _, _) = await SetUpAsync("IcRunAccess");
+        using var client = http;
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
 
-        using var partial = await reader.GetAtAsync($"{Root}/runs/{setup.Run}/workflow");
-        using var write = await reader.PostAsJsonAsync($"{Root}/runs/{setup.Run}/workflow/advance", new { to = "calculating", expected_version = 1 });
+        using var partial = await reader.GetAtAsync($"{Root}/runs/{runId}/workflow");
+        using var write = await reader.PostAsJsonAsync($"{Root}/runs/{runId}/workflow/advance", new { to = "calculating", expected_version = 1 });
 
         Assert.Equal(HttpStatusCode.Forbidden, partial.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, write.StatusCode);

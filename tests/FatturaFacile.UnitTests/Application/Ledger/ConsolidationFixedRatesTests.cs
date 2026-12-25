@@ -61,6 +61,6 @@ public sealed class ConsolidationFixedRatesTests
         Assert.Equal((1.1m, 1.1m, 1.3m), (member.ClosingRate, member.AverageRate, member.HistoricalRate));
     }
 
-    private static IntercompanyPeriodRate Rate(string type, decimal rate) =>
-        new() { Currency = "CHF", GroupCurrency = "EUR", RateType = type, PeriodEnd = PeriodEnd, Rate = rate };
+    private static IntercompanyPeriodRate Rate(string type, decimal value) =>
+        new() { Currency = "CHF", GroupCurrency = "EUR", RateType = type, PeriodEnd = PeriodEnd, Rate = value };
 }

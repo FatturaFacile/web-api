@@ -26,7 +26,7 @@ public sealed class IntercompanyScopeAndJournalTests
 
         Assert.True(result.Ready);
         Assert.Equal(12, result.Checks.Count);
-        Assert.Contains(result.Checks, c => c.Code == "rate_available" && c.Detail == "CHF/EUR");
+        Assert.Contains(result.Checks, c => string.Equals(c.Code, "rate_available", StringComparison.Ordinal) && c.Detail == "CHF/EUR");
     }
 
     [Fact]
@@ -37,8 +37,8 @@ public sealed class IntercompanyScopeAndJournalTests
         var result = await new GetIntercompanyGroupScopeValidationQueryHandler(_f.Scope, _f.Validator).Handle(new(_f.Group.Id, _f.Data.Period.Id), default);
 
         Assert.False(result.Ready);
-        Assert.Contains(result.Checks, c => c.Code == "rate_available" && !c.Passed && c.EntityTenantId == _f.Harness.Subsidiary.Id);
-        Assert.Contains(result.Checks, c => c.Code == "trial_balance_ready" && !c.Passed);
+        Assert.Contains(result.Checks, c => string.Equals(c.Code, "rate_available", StringComparison.Ordinal) && !c.Passed && c.EntityTenantId == _f.Harness.Subsidiary.Id);
+        Assert.Contains(result.Checks, c => string.Equals(c.Code, "trial_balance_ready", StringComparison.Ordinal) && !c.Passed);
     }
 
     [Fact]
