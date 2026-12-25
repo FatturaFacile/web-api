@@ -10,6 +10,7 @@ using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
 using FatturaFacile.Application.Analytics;
+using FatturaFacile.Application.AnalyticsDss;
 using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
@@ -281,6 +282,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ResponsibilityCenters",
         "FatturaFacile.Application.StatutoryFinancials",
         "FatturaFacile.Application.Analytics",
+        "FatturaFacile.Application.AnalyticsDss",
         "FatturaFacile.Application.BusinessIntelligence",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
@@ -312,6 +314,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ResponsibilityCentersMappingProfile>();
             cfg.AddProfile<StatutoryFinancialsMappingProfile>();
             cfg.AddProfile<AnalyticsMappingProfile>();
+            cfg.AddProfile<AnalyticsDssMappingProfile>();
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -521,6 +524,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddResponsibilityCenters();
         _ = services.AddStatutoryFinancials();
         _ = services.AddAnalytics();
+        _ = services.AddAnalyticsDss();
         _ = services.AddBusinessIntelligence();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
