@@ -5,7 +5,9 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.MultiBranch;
+using FatturaFacile.Domain.MultiBranch;
 using FluentValidation;
 
 namespace FatturaFacile.Api.MultiBranch;
@@ -173,6 +175,125 @@ public static class MultiBranchPayload
             BranchId = reader.ReadGuid(body, "branch_id").Value,
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SaveGeoPriceListCommand"/>.</summary>
+    /// <param name="id">The list to change; <see langword="null"/> to create one.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveGeoPriceListCommand> GeoPriceListAsync(Guid? id, JsonElement body, IValidator<SaveGeoPriceListCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveGeoPriceListCommand
+        {
+            Id = id,
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            CurrencyCode = reader.ReadString(body, "currency_code"),
+            BasePriceListId = reader.ReadGuid(body, "base_price_list_id"),
+            Zones = Zones(reader, body),
+            RegionalMarkupOrDiscountPct = reader.ReadDecimal(body, "regional_markup_or_discount_pct"),
+            TransportZoneSurchargeType = reader.ReadString(body, "transport_zone_surcharge_type"),
+            TransportZoneSurchargeValue = reader.ReadDecimal(body, "transport_zone_surcharge_value"),
+            TransportZoneWeightTiers = Tiers(reader, body),
+            Priority = reader.ReadInt(body, "priority"),
+            ValidFrom = reader.ReadDateOnly(body, "valid_from"),
+            ValidTo = reader.ReadDateOnly(body, "valid_to"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Overrides = Overrides(reader, body),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="SyncGeoPriceOverridesCommand"/>.</summary>
+    /// <param name="id">The list.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SyncGeoPriceOverridesCommand> GeoOverridesAsync(Guid id, JsonElement body, IValidator<SyncGeoPriceOverridesCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SyncGeoPriceOverridesCommand(id, Overrides(reader, body).Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of <see cref="ResolveGeoPriceQuery"/>.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The query.</returns>
+    public static Task<ResolveGeoPriceQuery> ResolvePriceAsync(JsonElement body, IValidator<ResolveGeoPriceQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new ResolveGeoPriceQuery
+        {
+            ProductId = reader.ReadGuid(body, "product_id").Value,
+            Quantity = reader.ReadDecimal(body, "quantity").Value,
+            Date = reader.ReadDateOnly(body, "date").Value,
+            Country = reader.ReadString(body, "country").Value,
+            Canton = reader.ReadString(body, "canton").Value,
+            Region = reader.ReadString(body, "region").Value,
+            Province = reader.ReadString(body, "province").Value,
+            BranchId = reader.ReadGuid(body, "branch_id").Value,
+            Currency = reader.ReadString(body, "currency").Value,
+            WeightKg = reader.ReadDecimal(body, "weight_kg").Value,
+            PriceListId = reader.ReadGuid(body, "price_list_id").Value,
+        };
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    private static Optional<GeoZones?> Zones(JsonFieldReader reader, JsonElement body)
+    {
+        var sent = reader.ReadStructure(body, "region_canton_or_branch_list");
+        return !sent.HasValue ? default : new Optional<GeoZones?>(Parse(reader, sent.Value));
+    }
+
+    private static GeoZones? Parse(JsonFieldReader reader, JsonElement? value) =>
+        value is { ValueKind: JsonValueKind.Object } zones
+            ? new GeoZones(
+                Codes(reader, zones, "countries"),
+                Codes(reader, zones, "cantons"),
+                Codes(reader, zones, "regions"),
+                Codes(reader, zones, "provinces"),
+                Codes(reader, zones, "branch_ids"))
+            : null;
+
+    private static IReadOnlyList<string> Codes(JsonFieldReader reader, JsonElement zones, string name)
+    {
+        var items = reader.ReadArray(zones, name, "region_canton_or_branch_list." + name).Value ?? [];
+        return [.. items.Select(static item => item.ValueKind == JsonValueKind.String ? item.GetString()!.Trim() : item.GetRawText())];
+    }
+
+    private static Optional<IReadOnlyList<GeoWeightTierInput>?> Tiers(JsonFieldReader reader, JsonElement body)
+    {
+        var sent = reader.ReadArray(body, "transport_zone_weight_tiers");
+        return sent.HasValue
+            ? new Optional<IReadOnlyList<GeoWeightTierInput>?>(sent.Value?.Select((item, index) =>
+            {
+                var prefix = string.Create(CultureInfo.InvariantCulture, $"transport_zone_weight_tiers.{index}.");
+                return new GeoWeightTierInput(
+                    reader.ReadDecimal(item, "up_to_kg", prefix + "up_to_kg").Value,
+                    reader.ReadDecimal(item, "amount", prefix + "amount").Value);
+            }).ToList())
+            : default;
+    }
+
+    private static Optional<IReadOnlyList<GeoPriceOverrideInput>?> Overrides(JsonFieldReader reader, JsonElement body)
+    {
+        var sent = reader.ReadArray(body, "overrides");
+        return sent.HasValue
+            ? new Optional<IReadOnlyList<GeoPriceOverrideInput>?>(sent.Value?.Select((item, index) =>
+            {
+                var prefix = string.Create(CultureInfo.InvariantCulture, $"overrides.{index}.");
+                return new GeoPriceOverrideInput(
+                    reader.ReadGuid(item, "product_id", prefix + "product_id").Value,
+                    reader.ReadDecimal(item, "override_unit_price", prefix + "override_unit_price").Value,
+                    reader.ReadDecimal(item, "min_quantity", prefix + "min_quantity").Value);
+            }).ToList())
+            : default;
     }
 
     private static BranchAssignmentInput Assignment(JsonFieldReader reader, JsonElement item, int index)

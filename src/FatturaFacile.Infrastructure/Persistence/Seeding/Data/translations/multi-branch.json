@@ -43,7 +43,15 @@
     "problems.branch_required_for_transfer": "Name the branch that issues the internal transfer.",
     "problems.vat_section_missing": "The VAT register (sectional) to book the internal transfer is missing.",
     "problems.no_art36_activities": "No active separate activity: configure at least one.",
-    "problems.period_invalid": "The period is not valid."
+    "problems.period_invalid": "The period is not valid.",
+    "problems.price_list_not_found": "No geographic price list applies.",
+    "problems.price_not_found": "No price found for the product in the applicable price lists.",
+    "problems.product_not_found": "Product not found.",
+    "problems.price_list_in_use": "The price list is the default price list of a branch and cannot be deleted.",
+    "problems.override_duplicate": "The same product appears twice with the same minimum quantity.",
+    "problems.weight_tiers_required": "The per weight tier surcharge needs at least one tier.",
+    "problems.surcharge_percentage_invalid": "The surcharge percentage must be between 0 and 100.",
+    "problems.validity_window_invalid": "The end of validity precedes its start."
   },
   "it-CH": {
     "problems.branch_not_found": "Sede non trovata.",
@@ -89,7 +97,15 @@
     "problems.branch_required_for_transfer": "Indicare la sede che emette il passaggio interno.",
     "problems.vat_section_missing": "Manca il registro IVA (sezionale) su cui annotare il passaggio interno.",
     "problems.no_art36_activities": "Nessuna attività separata attiva: configurarne almeno una.",
-    "problems.period_invalid": "Il periodo non è valido."
+    "problems.period_invalid": "Il periodo non è valido.",
+    "problems.price_list_not_found": "Nessun listino geografico applicabile.",
+    "problems.price_not_found": "Nessun prezzo trovato per il prodotto nei listini applicabili.",
+    "problems.product_not_found": "Prodotto non trovato.",
+    "problems.price_list_in_use": "Il listino è il listino predefinito di una sede e non può essere eliminato.",
+    "problems.override_duplicate": "Lo stesso prodotto compare due volte con la stessa quantità minima.",
+    "problems.weight_tiers_required": "Il supplemento per fascia di peso richiede almeno una fascia.",
+    "problems.surcharge_percentage_invalid": "La percentuale del supplemento deve essere tra 0 e 100.",
+    "problems.validity_window_invalid": "La data di fine validità precede quella di inizio."
   },
   "de-CH": {
     "problems.branch_not_found": "Standort nicht gefunden.",
@@ -135,7 +151,15 @@
     "problems.branch_required_for_transfer": "Geben Sie die Niederlassung an, die die interne Übertragung ausstellt.",
     "problems.vat_section_missing": "Das MWST-Register (Sektion) zur Verbuchung der internen Übertragung fehlt.",
     "problems.no_art36_activities": "Keine aktive getrennte Tätigkeit: Konfigurieren Sie mindestens eine.",
-    "problems.period_invalid": "Die Periode ist ungültig."
+    "problems.period_invalid": "Die Periode ist ungültig.",
+    "problems.price_list_not_found": "Keine geografische Preisliste anwendbar.",
+    "problems.price_not_found": "Kein Preis für das Produkt in den anwendbaren Preislisten gefunden.",
+    "problems.product_not_found": "Produkt nicht gefunden.",
+    "problems.price_list_in_use": "Die Preisliste ist die Standardpreisliste eines Standorts und kann nicht gelöscht werden.",
+    "problems.override_duplicate": "Dasselbe Produkt kommt zweimal mit derselben Mindestmenge vor.",
+    "problems.weight_tiers_required": "Der Zuschlag pro Gewichtsstufe erfordert mindestens eine Stufe.",
+    "problems.surcharge_percentage_invalid": "Der Zuschlagsprozentsatz muss zwischen 0 und 100 liegen.",
+    "problems.validity_window_invalid": "Das Ende der Gültigkeit liegt vor dem Beginn."
   },
   "fr-CH": {
     "problems.branch_not_found": "Site introuvable.",
@@ -181,7 +205,15 @@
     "problems.branch_required_for_transfer": "Indiquez la succursale qui émet le transfert interne.",
     "problems.vat_section_missing": "Le registre TVA (section) pour enregistrer le transfert interne est manquant.",
     "problems.no_art36_activities": "Aucune activité séparée active : configurez-en au moins une.",
-    "problems.period_invalid": "La période n’est pas valide."
+    "problems.period_invalid": "La période n’est pas valide.",
+    "problems.price_list_not_found": "Aucune liste de prix géographique applicable.",
+    "problems.price_not_found": "Aucun prix trouvé pour le produit dans les listes de prix applicables.",
+    "problems.product_not_found": "Produit introuvable.",
+    "problems.price_list_in_use": "La liste de prix est la liste par défaut d’un site et ne peut pas être supprimée.",
+    "problems.override_duplicate": "Le même produit apparaît deux fois avec la même quantité minimale.",
+    "problems.weight_tiers_required": "Le supplément par tranche de poids requiert au moins une tranche.",
+    "problems.surcharge_percentage_invalid": "Le pourcentage du supplément doit être compris entre 0 et 100.",
+    "problems.validity_window_invalid": "La fin de validité précède son début."
   },
   "it-IT": {
     "problems.branch_not_found": "Sede non trovata.",
@@ -227,6 +259,14 @@
     "problems.branch_required_for_transfer": "Indicare la sede che emette il passaggio interno.",
     "problems.vat_section_missing": "Manca il registro IVA (sezionale) su cui annotare il passaggio interno.",
     "problems.no_art36_activities": "Nessuna attività separata attiva: configurarne almeno una.",
-    "problems.period_invalid": "Il periodo non è valido."
+    "problems.period_invalid": "Il periodo non è valido.",
+    "problems.price_list_not_found": "Nessun listino geografico applicabile.",
+    "problems.price_not_found": "Nessun prezzo trovato per il prodotto nei listini applicabili.",
+    "problems.product_not_found": "Prodotto non trovato.",
+    "problems.price_list_in_use": "Il listino è il listino predefinito di una sede e non può essere eliminato.",
+    "problems.override_duplicate": "Lo stesso prodotto compare due volte con la stessa quantità minima.",
+    "problems.weight_tiers_required": "Il supplemento per fascia di peso richiede almeno una fascia.",
+    "problems.surcharge_percentage_invalid": "La percentuale del supplemento deve essere tra 0 e 100.",
+    "problems.validity_window_invalid": "La data di fine validità precede quella di inizio."
   }
 }

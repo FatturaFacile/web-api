@@ -19,7 +19,7 @@ namespace FatturaFacile.Domain.Sales;
 /// <param name="invoiceType">The invoice type (see <see cref="InvoiceTypes"/>).</param>
 /// <param name="date">The document date.</param>
 /// <param name="currency">The ISO 4217 currency code (three characters).</param>
-public sealed class Invoice(Guid contactId, string invoiceNumber, string invoiceType, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity
+public sealed class Invoice(Guid contactId, string invoiceNumber, string invoiceType, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity, IBranchDocument
 {
     /// <summary>
     /// The code of an invalid status change.
@@ -68,6 +68,14 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Gets the customer contact.
     /// </summary>
     public Guid ContactId { get; } = contactId;
+
+    /// <inheritdoc/>
+    public Guid? BranchId { get; private set; }
+
+    /// <summary>
+    /// Gets the part of the net total charged for the transport zone (Mod 185).
+    /// </summary>
+    public decimal TransportSurchargeAmount { get; private set; }
 
     /// <summary>
     /// Gets the invoice type (see <see cref="InvoiceTypes"/>).
@@ -449,6 +457,15 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Gets what is left to collect (Laravel "outstandingAmount").
     /// </summary>
     public decimal OutstandingAmount => Math.Round(AmountDue - TotalPaid, 2, MidpointRounding.AwayFromZero);
+
+    /// <inheritdoc/>
+    public void AssignBranch(Guid? branchId) => BranchId = branchId;
+
+    /// <summary>
+    /// Records the transport zone surcharge included in the net total.
+    /// </summary>
+    /// <param name="amount">The surcharge.</param>
+    public void SetTransportSurcharge(decimal amount) => TransportSurchargeAmount = amount;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

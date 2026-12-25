@@ -275,10 +275,9 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Multi-branch 1/3 (T1-247, 14 routes under `/api/v1/multi-branch`: context, branch assignments, branches, separate VAT activities; module `multi_branch`):
-  - Geographic price lists and the branch profit and loss (T1-249) are not ported.
-  - `default_geo_price_list_id` is refused until price lists exist; `logo_media_id` is stored but not checked against a media.
+  - `logo_media_id` is stored but not checked against a media.
   - A branch that breaks several registry rules reports only the first one.
-  - Only purchase orders, Italian VAT register entries, sequences that issued numbers and internal transfers block the deletion of a branch; other documents carry no branch yet.
+  - Only purchase orders, Italian VAT register entries, invoices, journal entries, sequences that issued numbers and internal transfers block the deletion of a branch; other documents carry no branch yet.
   - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the new table and the new `company_branch_locations` columns added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 
@@ -288,6 +287,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `it-vat` register entries still refuse `branch_id` and `separate_vat_activity_art36_id`, so the settlement only sees lines booked by internal transfers (or written by another flow).
   - The settlement recomputes every period of the year from the registers: nothing is stored or closed, and the F24 figures are not passed to the F24 module.
   - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the two new tables added by hand.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
+- Multi-branch 3/3 (T1-249, 8 routes: geographic price lists, price simulator and branch profit and loss):
+  - Sales documents do not use the geographic price lists: prices are resolved by `geo-price-lists/resolve-price` only, and nothing writes `invoices.transport_surcharge_amount`.
+  - Invoices and journal entries take the active branch when they are created (a reversal takes the branch of the original entry, a credit note the active one); sales orders, delivery notes and stock movements carry no branch, and lists of documents are not narrowed by branch.
+  - A base price list is read without its parent lists or price adjustment, and the weight of a line comes from the stock item of the product (zero without one).
+  - The report takes revenues from approved and posted invoices (proforma excluded) and costs from the `cogs` and `expense` accounts.
+  - No EF migration: `EnsureCreated` builds new databases, but an existing database needs the two new tables and the columns `invoices.branch_id`, `invoices.transport_surcharge_amount` and `journal_entries.branch_id` added by hand.
   - The unit and HTTP tests are written but have not been run (CI only).
 
 - Withholding recipients (T1-245, `withholding-recipients 2/2`, 12 routes: dashboard, annual returns, F24 and UniEmens flows, INL communications):

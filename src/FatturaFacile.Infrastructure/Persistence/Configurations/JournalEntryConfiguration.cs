@@ -25,6 +25,8 @@ public sealed class JournalEntryConfiguration : IEntityTypeConfiguration<Journal
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.CompanyId);
         _ = builder.Property(e => e.BatchId);
+        _ = builder.Property(e => e.BranchId);
+        _ = builder.HasIndex(e => e.BranchId);
         _ = builder.Property(e => e.FiscalPeriodId).IsRequired();
         _ = builder.Property(e => e.FiscalYearId);
         _ = builder.Property(e => e.EntryNumber).HasMaxLength(JournalTypes.EntryNumberMaxLength).IsRequired();
