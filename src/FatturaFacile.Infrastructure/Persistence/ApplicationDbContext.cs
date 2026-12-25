@@ -153,6 +153,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the saved analytics reports.</summary>
     public DbSet<ReportDefinition> AnalyticsReportDefinitions => Set<ReportDefinition>();
 
+    /// <summary>Gets the designed analytics reports.</summary>
+    public DbSet<DesignedReport> AnalyticsDesignedReports => Set<DesignedReport>();
+
     /// <summary>Gets the daily KPI snapshots.</summary>
     public DbSet<KpiSnapshot> AnalyticsKpiSnapshots => Set<KpiSnapshot>();
 
