@@ -110,6 +110,7 @@ using FatturaFacile.Application.Sdi;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Application.ShopFloor;
+using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
@@ -276,6 +277,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Translations",
         "FatturaFacile.Application.TransferPricing",
         "FatturaFacile.Application.ResponsibilityCenters",
+        "FatturaFacile.Application.StatutoryFinancials",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
@@ -304,6 +306,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
             cfg.AddProfile<ResponsibilityCentersMappingProfile>();
+            cfg.AddProfile<StatutoryFinancialsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
@@ -510,6 +513,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddMultiBranch();
         _ = services.AddTransferPricing();
         _ = services.AddResponsibilityCenters();
+        _ = services.AddStatutoryFinancials();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
