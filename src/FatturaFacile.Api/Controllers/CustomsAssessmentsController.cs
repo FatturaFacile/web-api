@@ -163,7 +163,8 @@ public sealed class CustomsAssessmentsController(ISender mediator, ResourceMessa
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Xml(Guid id, CancellationToken cancellationToken)
     {
-        var signed = new QueryReader(Request.Query).ReadText("signed") is "1" or "true";
+        var flag = new QueryReader(Request.Query).ReadText("signed");
+        var signed = string.Equals(flag, "1", StringComparison.Ordinal) || string.Equals(flag, "true", StringComparison.Ordinal);
         return FileAsync(id, signed ? CustomsAssessmentFileKind.SignedXml : CustomsAssessmentFileKind.Xml, cancellationToken);
     }
 

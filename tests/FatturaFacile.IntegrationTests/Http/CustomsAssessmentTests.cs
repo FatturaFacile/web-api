@@ -2,12 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using FatturaFacile.Domain.Customs;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
