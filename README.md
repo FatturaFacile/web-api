@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Intercompany mirror postings (T1-250, `intercompany 1/4`, 15 routes under `/api/v1/intercompany`):
+  - Documents are mirrored only on request (`transactions/scan` and `transactions/{id}/mirror`): the `auto_mirror`, `sync_payments` and `netting_enabled` settings are stored but drive nothing yet, and posting an invoice creates no mirror.
+  - A mirror is a supplier document without lines, so its cost goes to the default cost account. Split payment and withholding are not carried over.
+  - The fixed period rates are stored but not yet used by the consolidation translation.
+  - Differences from Laravel: a party link contact must belong to the books of its entity; links whose entities left the group are not scanned or changed (`entity_not_in_group`); a removed party link is not restored, a new one is made.
+  - The unit and HTTP tests are written but have not been run (CI only).
 - Multi-country tax engine (T1-240, `multi-country-tax-engine`, 9 routes under `/api/v1/tax-engine`: `jurisdictions`, `rate-versions`, `rules-matrix` (list and create), `resolve`, `validate-vat`, `peppol-xml`, `periodic-summary`, `vida-drr`):
   - `validate-vat` checks the format only; VIES and the UID register are not called, and no trader name or consultation number is returned (Laravel invented placeholders).
   - `peppol-xml` builds the header, tax and totals only (no parties, no lines), so it is not a sendable Peppol invoice although `en16931_compliant` stays `true` for contract parity.
