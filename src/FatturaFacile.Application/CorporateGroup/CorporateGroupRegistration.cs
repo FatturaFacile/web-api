@@ -16,6 +16,11 @@ public static class CorporateGroupRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CorporateAccess>();
+        _ = services.AddScoped<CorporateCompanyScope>();
+        _ = services.AddScoped<CompanyDocumentNumbering>();
+        _ = services.AddScoped<CorporateIntercompanyLedger>();
+        _ = services.AddScoped<IntercompanyPresenter>();
+        _ = services.AddScoped<ConsolidationBooksReader>();
         return services;
     }
 }
