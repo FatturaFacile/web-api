@@ -44,6 +44,103 @@ public static class MultiBranchErrors
     public static EntityNotFoundException UserNotFound() =>
         new("user_not_found", "The selected user id is invalid.", parameters: null);
 
+    /// <summary>The sequence does not exist or the user cannot work on its branch.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException SequenceNotFound() =>
+        new("sequence_not_found", "Sequence not found.", parameters: null);
+
+    /// <summary>The sequence has issued numbers.</summary>
+    /// <param name="field">The field that cannot be changed.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException SequenceInUse(string field) =>
+        new("sequence_in_use", "The sequence has already issued numbers.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["field"] = field });
+
+    /// <summary>Another operation moved the counter.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException SequenceConflict() =>
+        new("sequence_conflict", "The numbering was changed by another operation: try again.");
+
+    /// <summary>The branch already has that pattern.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException SequenceDuplicate() =>
+        new("sequence_duplicate", "prefix_pattern", "A sequence with the same pattern already exists for this branch, document type and year.");
+
+    /// <summary>The pattern has unknown placeholders.</summary>
+    /// <param name="tokens">The unknown placeholders.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PatternTokenUnknown(string tokens) =>
+        new("pattern_token_unknown", "prefix_pattern", "Unsupported placeholders in the pattern.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["tokens"] = tokens });
+
+    /// <summary>The pattern needs an activity.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PatternActivityMissing() =>
+        new("pattern_activity_missing", "prefix_pattern", "The pattern uses the activity code but the sequence has no separate activity.");
+
+    /// <summary>The date is outside the fiscal year.</summary>
+    /// <param name="date">The date.</param>
+    /// <param name="year">The fiscal year.</param>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException DocumentDateOutsideFiscalYear(DateOnly date, int year) =>
+        new("document_date_outside_fiscal_year", "document_date", "The date is not in the fiscal year of the sequence.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = date, ["year"] = year });
+
+    /// <summary>The date is before the newest document.</summary>
+    /// <param name="date">The date.</param>
+    /// <param name="lastDate">The newest date.</param>
+    /// <param name="lastNumber">The newest number.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException ChronologicalOrderViolated(DateOnly date, DateOnly lastDate, string lastNumber) =>
+        new("chronological_order_violated", "The document cannot be dated before the newest one of the sequence.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = date, ["last_date"] = lastDate, ["last_number"] = lastNumber });
+
+    /// <summary>The branch is not active.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException BranchInactive() =>
+        new("branch_inactive", "The branch is not active.");
+
+    /// <summary>The user cannot work on the branch.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ForbiddenAccessException ActiveBranchForbidden() =>
+        new("active_branch_forbidden", "You cannot work on this branch.");
+
+    /// <summary>The activity is not active.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static ConflictException ActivityInactive() =>
+        new("art36_activity_inactive", "The separate activity is not active.");
+
+    /// <summary>The activities are the same.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException SameActivity() =>
+        new("art36_same_activity", "to_activity_id", "The internal transfer needs two different separate activities.");
+
+    /// <summary>The amount is not positive.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException AmountInvalid() =>
+        new("amount_invalid", "taxable_amount", "The taxable amount must be greater than zero.");
+
+    /// <summary>The rate is out of range.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException VatRateInvalid() =>
+        new("vat_rate_invalid", "vat_rate", "The VAT rate must be greater than zero and at most 100.");
+
+    /// <summary>No branch can issue the transfer.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException BranchRequiredForTransfer() =>
+        new("branch_required_for_transfer", "branch_id", "Name the branch that issues the internal transfer.");
+
+    /// <summary>No active register can take the line.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException VatSectionMissing() =>
+        new("vat_section_missing", "The VAT register (sectional) to book the internal transfer is missing.");
+
+    /// <summary>There is no active activity.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException NoActivities() =>
+        new("no_art36_activities", "No active separate activity: configure at least one.");
+
+    /// <summary>The period does not exist for the periodicity.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static FieldRuleViolationException PeriodInvalid() =>
+        new("period_invalid", "period", "The period is not valid.");
+
     /// <summary>A registry rule of the jurisdiction is broken.</summary>
     /// <param name="issue">The broken rule.</param>
     /// <returns>The exception to throw.</returns>

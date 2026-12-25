@@ -24,5 +24,14 @@ public sealed class MultiBranchMappingProfile : Profile
         _ = CreateMap<UserBranchAssignment, BranchAssignmentDto>()
             .ForMember(d => d.BranchCode, o => o.Ignore());
         _ = CreateMap<SeparateVatActivityArt36, VatActivityDto>();
+        _ = CreateMap<SectionalDocumentSequence, SectionalSequenceDto>()
+            .ForMember(d => d.BranchCode, o => o.Ignore())
+            .ForMember(d => d.ActivityCode, o => o.Ignore())
+            .ForMember(d => d.LastFormattedNumber, o => o.Ignore())
+            .ForMember(d => d.NextFormattedNumber, o => o.Ignore());
+        _ = CreateMap<Art36InternalTransfer, InternalTransferDto>()
+            .ForMember(d => d.DocumentTypeCode, o => o.MapFrom(_ => "TD27"))
+            .ForMember(d => d.FromActivityCode, o => o.Ignore())
+            .ForMember(d => d.ToActivityCode, o => o.Ignore());
     }
 }

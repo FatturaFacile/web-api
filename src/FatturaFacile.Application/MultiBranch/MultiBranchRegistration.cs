@@ -20,6 +20,10 @@ public static class MultiBranchRegistration
         _ = services.AddScoped<BranchViews>();
         _ = services.AddScoped<BranchReferences>();
         _ = services.AddScoped<BranchAssignmentViews>();
+        _ = services.AddScoped<SequenceRecords>();
+        _ = services.AddScoped<SequenceViews>();
+        _ = services.AddScoped<BranchNumberAllocator>();
+        _ = services.AddScoped<InternalTransferViews>();
         return services;
     }
 }
