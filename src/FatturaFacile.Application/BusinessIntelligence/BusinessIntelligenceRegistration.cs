@@ -1,0 +1,24 @@
+// <copyright file="BusinessIntelligenceRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.BusinessIntelligence;
+
+/// <summary>Registers the business intelligence services.</summary>
+public static class BusinessIntelligenceRegistration
+{
+    /// <summary>Adds the business intelligence services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same services.</returns>
+    public static IServiceCollection AddBusinessIntelligence(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services
+            .AddScoped<BiAccess>()
+            .AddScoped<BiResources>()
+            .AddScoped<DashboardPresenter>();
+        return services;
+    }
+}
