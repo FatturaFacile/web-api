@@ -32,14 +32,16 @@ public sealed class OpenApiSchemaIdsTests
     public void Create_GivesEveryApplicationTypeItsOwnId()
     {
         var ids = typeof(ApplicationLayerRegistration).Assembly.GetTypes()
-            .Where(type => type.Name.EndsWith("Dto", StringComparison.Ordinal))
-            .Where(type => type.IsVisible && !type.IsGenericType)
-            .Where(type => !type.IsInterface && !type.IsAbstract)
+            .Where(IsConcreteDto)
             .Select(Create)
             .ToList();
 
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
     }
+
+    private static bool IsConcreteDto(Type type) =>
+        type is { IsVisible: true, IsGenericType: false, IsInterface: false, IsAbstract: false }
+        && type.Name.EndsWith("Dto", StringComparison.Ordinal);
 
     private static string? Create(Type type) => OpenApiSchemaIds.Create(JsonSerializerOptions.Default.GetTypeInfo(type));
 }
