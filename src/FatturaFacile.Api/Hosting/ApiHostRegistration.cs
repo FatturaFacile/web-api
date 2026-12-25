@@ -193,7 +193,7 @@ public static class ApiHostRegistration
                 options.SubstituteApiVersionInUrl = true;
             });
 
-        _ = services.AddOpenApi("v1");
+        _ = services.AddOpenApi("v1", options => options.CreateSchemaReferenceId = OpenApiSchemaIds.Create);
     }
 
     private static void AddRealtime(IServiceCollection services)
