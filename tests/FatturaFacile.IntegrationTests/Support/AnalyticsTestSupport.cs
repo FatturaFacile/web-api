@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Sales;
 
@@ -49,4 +50,16 @@ internal static class AnalyticsTestSupport
         });
         return world;
     }
+
+    /// <summary>Adds an accountant who reads analytics but not invoicing.</summary>
+    /// <param name="factory">The application factory.</param>
+    /// <param name="world">The world.</param>
+    /// <returns>The e-mail of the user.</returns>
+    public static Task<string> AddAccountantWithoutInvoicingAsync(this ApiFactory factory, CatalogWorld world) =>
+        factory.InGlobalScopeAsync(async ctx =>
+        {
+            var user = await TestData.AddUserAsync(ctx, $"restricted-{Guid.NewGuid():N}@api.test", activeTenantId: world.Tenant);
+            await TestData.AddMembershipAsync(ctx, world.Tenant, user.Id, TenantRoles.Accountant, "deny:invoicing");
+            return user.Email!;
+        });
 }

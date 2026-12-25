@@ -3,7 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Analytics;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Platform;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

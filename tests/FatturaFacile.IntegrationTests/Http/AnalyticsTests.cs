@@ -59,7 +59,7 @@ public sealed class AnalyticsTests(ApiFactory factory) : IClassFixture<ApiFactor
     {
         var world = await factory.SeedAnalyticsWorldAsync("AnaKpis");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
+        using var denied = await factory.CreateBearerClientAsync(await factory.AddAccountantWithoutInvoicingAsync(world));
 
         var report = await DataAsync(await client.GetAtAsync($"{Root}/kpis?{Period}&compare=previous_year"));
         var sales = await DataAsync(await client.GetAtAsync($"{Root}/kpis/sales?{Period}"));
