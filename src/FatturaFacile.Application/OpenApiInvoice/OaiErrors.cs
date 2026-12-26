@@ -1,0 +1,76 @@
+// <copyright file="OaiErrors.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Exceptions;
+
+namespace FatturaFacile.Application.OpenApiInvoice;
+
+/// <summary>The refusals of the endpoints.</summary>
+public static class OaiErrors
+{
+    /// <summary>No token is stored.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException TokenMissing() => new(409, "token_missing", "No OpenAPI.com token is stored for this company.");
+
+    /// <summary>The integration is off.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException IntegrationDisabled() => new(409, "integration_disabled", "The integration is disabled for this company.");
+
+    /// <summary>The domain has no callback events.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException NoCallbackEvents() => new(422, "no_callback_events", "This domain has no callback events.");
+
+    /// <summary>The configuration does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ConfigurationNotFound() => new("configuration_not_found", "Configuration not found.", parameters: null);
+
+    /// <summary>The logged call does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException LogNotFound() => new("record_not_found", "Record not found.", parameters: null);
+
+    /// <summary>Translates an error answer of the service.</summary>
+    /// <param name="reply">The answer.</param>
+    /// <returns>The exception.</returns>
+    public static OaiException FromReply(OaiGatewayReply reply)
+    {
+        ArgumentNullException.ThrowIfNull(reply);
+        var code = CodeFor(reply.Status);
+        var extensions = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["remote_status"] = reply.Status,
+            ["remote_message"] = reply.ErrorMessage,
+            ["remote_code"] = reply.ErrorCode,
+            ["remote_errors"] = reply.Body?["data"]?.DeepClone(),
+        };
+        return new OaiException(StatusFor(reply.Status), code, reply.ErrorMessage, extensions);
+    }
+
+    /// <summary>Gets the stable code of a remote status.</summary>
+    /// <param name="status">The remote status, 0 when unreachable.</param>
+    /// <returns>The code.</returns>
+    public static string CodeFor(int status) => status switch
+    {
+        0 => "gateway_unreachable",
+        401 => "gateway_unauthorized",
+        402 => "gateway_payment_required",
+        403 => "gateway_forbidden",
+        404 => "gateway_not_found",
+        409 => "gateway_conflict",
+        422 => "gateway_rejected",
+        424 => "gateway_dependency_failed",
+        429 => "gateway_rate_limited",
+        >= 500 => "gateway_unavailable",
+        _ => "gateway_error",
+    };
+
+    private static int StatusFor(int status) => status switch
+    {
+        0 => 503,
+        404 => 404,
+        409 => 409,
+        429 => 429,
+        >= 500 => 502,
+        _ => 422,
+    };
+}

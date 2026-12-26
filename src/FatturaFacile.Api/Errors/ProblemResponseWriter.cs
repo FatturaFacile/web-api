@@ -76,7 +76,7 @@ public sealed class ProblemResponseWriter(IProblemDetailsService problemDetailsS
         var locale = ResolveLocale(context);
         var title = await TranslateAsync("http.status_" + problem.Status.ToString(CultureInfo.InvariantCulture), locale, parameters: null, context.RequestAborted).ConfigureAwait(false)
             ?? ReasonPhrases.GetReasonPhrase(problem.Status);
-        var detail = await TranslateAsync("problems." + problem.Code, locale, problem.Parameters, context.RequestAborted).ConfigureAwait(false)
+        var detail = await TranslateAsync(problem.DetailKey ?? ("problems." + problem.Code), locale, problem.Parameters, context.RequestAborted).ConfigureAwait(false)
             ?? problem.Message;
 
         context.Response.StatusCode = problem.Status;

@@ -6,6 +6,7 @@ using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.ArubaEInvoicing;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.ArubaEInvoicing;
@@ -82,6 +83,7 @@ public sealed class ArubaConfigurationController(ISender mediator, ResourceMessa
     /// <returns>The response.</returns>
     [HttpPost("webhook-secret/rotate", Name = "aruba.configuration.rotate-secret")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [RedactStoredResponse("webhook_secret")]
     [ProducesResponseType<ApiResponse<ArubaConfigurationDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

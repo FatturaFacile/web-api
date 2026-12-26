@@ -1347,6 +1347,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the API keys.</summary>
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
 
+    /// <summary>Gets the OpenAPI.com Invoice connections.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiSetting> OaiSettings => Set<Domain.OpenApiInvoice.OaiSetting>();
+
+    /// <summary>Gets the companies registered at OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiCompanyConfiguration> OaiCompanyConfigurations => Set<Domain.OpenApiInvoice.OaiCompanyConfiguration>();
+
+    /// <summary>Gets the recorded OpenAPI.com calls.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiApiLog> OaiApiLogs => Set<Domain.OpenApiInvoice.OaiApiLog>();
+
     /// <summary>Gets the webhook endpoints.</summary>
     public DbSet<WebhookEndpoint> WebhookEndpoints => Set<WebhookEndpoint>();
 

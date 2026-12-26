@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
+using FatturaFacile.Application.OpenApiInvoice;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.SwissEbill.Payload;
@@ -75,6 +76,7 @@ public static class ProblemMapper
             {
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["issues"] = roster.Issues },
             },
+            OaiException oai => FromDomain(oai, oai.Status) with { DetailKey = "openapi_invoice.errors." + oai.Code, Extensions = oai.Extensions },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),
             _ => new ProblemDescriptor(StatusCodes.Status500InternalServerError, ServerError, "Server Error"),
