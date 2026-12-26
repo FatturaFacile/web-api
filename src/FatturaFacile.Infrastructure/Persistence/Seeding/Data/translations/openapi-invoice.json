@@ -26,7 +26,18 @@
     "openapi_invoice.errors.gateway_unavailable": "OpenAPI.com is temporarily unavailable.",
     "openapi_invoice.errors.gateway_error": "OpenAPI.com answered with an error.",
     "problems.configuration_not_found": "Configuration not found.",
-    "problems.record_not_found": "Record not found."
+    "problems.record_not_found": "Record not found.",
+    "openapi_invoice.messages.cashier_created": "Cashier created.",
+    "openapi_invoice.messages.cashier_deleted": "Cashier removed.",
+    "openapi_invoice.messages.annuaire_deleted": "Company removed from the Annuaire.",
+    "openapi_invoice.messages.webhook_received": "Callback received.",
+    "openapi_invoice.errors.italian_only": "Stores and cash registers exist for Italian companies only.",
+    "openapi_invoice.errors.french_only": "The Annuaire exists for French companies only.",
+    "openapi_invoice.errors.unknown_webhook": "Unknown webhook endpoint.",
+    "openapi_invoice.errors.invalid_signature": "The webhook secret is not valid.",
+    "openapi_invoice.errors.invalid_payload": "The callback body must be a JSON object.",
+    "problems.cashier_not_found": "Cashier not found.",
+    "problems.webhook_event_not_found": "Callback not found."
   },
   "it-CH": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -55,7 +66,18 @@
     "openapi_invoice.errors.gateway_unavailable": "OpenAPI.com è temporaneamente non disponibile.",
     "openapi_invoice.errors.gateway_error": "OpenAPI.com ha risposto con un errore.",
     "problems.configuration_not_found": "Configurazione non trovata.",
-    "problems.record_not_found": "Record non trovato."
+    "problems.record_not_found": "Record non trovato.",
+    "openapi_invoice.messages.cashier_created": "Cassiere creato.",
+    "openapi_invoice.messages.cashier_deleted": "Cassiere rimosso.",
+    "openapi_invoice.messages.annuaire_deleted": "Azienda rimossa dall’Annuaire.",
+    "openapi_invoice.messages.webhook_received": "Callback ricevuto.",
+    "openapi_invoice.errors.italian_only": "Punti vendita e registratori di cassa esistono solo per le aziende italiane.",
+    "openapi_invoice.errors.french_only": "L’Annuaire esiste solo per le aziende francesi.",
+    "openapi_invoice.errors.unknown_webhook": "Endpoint webhook sconosciuto.",
+    "openapi_invoice.errors.invalid_signature": "Il segreto del webhook non è valido.",
+    "openapi_invoice.errors.invalid_payload": "Il corpo del callback deve essere un oggetto JSON.",
+    "problems.cashier_not_found": "Cassiere non trovato.",
+    "problems.webhook_event_not_found": "Callback non trovato."
   },
   "de-CH": {
     "openapi_invoice.messages.listed": "Datensätze geladen.",
@@ -84,7 +106,18 @@
     "openapi_invoice.errors.gateway_unavailable": "OpenAPI.com ist vorübergehend nicht verfügbar.",
     "openapi_invoice.errors.gateway_error": "OpenAPI.com hat mit einem Fehler geantwortet.",
     "problems.configuration_not_found": "Konfiguration nicht gefunden.",
-    "problems.record_not_found": "Datensatz nicht gefunden."
+    "problems.record_not_found": "Datensatz nicht gefunden.",
+    "openapi_invoice.messages.cashier_created": "Kassierer erstellt.",
+    "openapi_invoice.messages.cashier_deleted": "Kassierer entfernt.",
+    "openapi_invoice.messages.annuaire_deleted": "Unternehmen aus dem Annuaire entfernt.",
+    "openapi_invoice.messages.webhook_received": "Callback empfangen.",
+    "openapi_invoice.errors.italian_only": "Verkaufsstellen und Registrierkassen gibt es nur für italienische Unternehmen.",
+    "openapi_invoice.errors.french_only": "Das Annuaire gibt es nur für französische Unternehmen.",
+    "openapi_invoice.errors.unknown_webhook": "Unbekannter Webhook-Endpunkt.",
+    "openapi_invoice.errors.invalid_signature": "Das Webhook-Geheimnis ist ungültig.",
+    "openapi_invoice.errors.invalid_payload": "Der Inhalt des Callbacks muss ein JSON-Objekt sein.",
+    "problems.cashier_not_found": "Kassierer nicht gefunden.",
+    "problems.webhook_event_not_found": "Callback nicht gefunden."
   },
   "fr-CH": {
     "openapi_invoice.messages.listed": "Enregistrements chargés.",
@@ -113,7 +146,18 @@
     "openapi_invoice.errors.gateway_unavailable": "OpenAPI.com est temporairement indisponible.",
     "openapi_invoice.errors.gateway_error": "OpenAPI.com a répondu par une erreur.",
     "problems.configuration_not_found": "Configuration introuvable.",
-    "problems.record_not_found": "Enregistrement introuvable."
+    "problems.record_not_found": "Enregistrement introuvable.",
+    "openapi_invoice.messages.cashier_created": "Caissier créé.",
+    "openapi_invoice.messages.cashier_deleted": "Caissier supprimé.",
+    "openapi_invoice.messages.annuaire_deleted": "Entreprise retirée de l’Annuaire.",
+    "openapi_invoice.messages.webhook_received": "Notification reçue.",
+    "openapi_invoice.errors.italian_only": "Les points de vente et les caisses enregistreuses n’existent que pour les entreprises italiennes.",
+    "openapi_invoice.errors.french_only": "L’Annuaire n’existe que pour les entreprises françaises.",
+    "openapi_invoice.errors.unknown_webhook": "Point de terminaison webhook inconnu.",
+    "openapi_invoice.errors.invalid_signature": "Le secret du webhook n’est pas valide.",
+    "openapi_invoice.errors.invalid_payload": "Le corps de la notification doit être un objet JSON.",
+    "problems.cashier_not_found": "Caissier introuvable.",
+    "problems.webhook_event_not_found": "Notification introuvable."
   },
   "it-IT": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -142,6 +186,17 @@
     "openapi_invoice.errors.gateway_unavailable": "OpenAPI.com è temporaneamente non disponibile.",
     "openapi_invoice.errors.gateway_error": "OpenAPI.com ha risposto con un errore.",
     "problems.configuration_not_found": "Configurazione non trovata.",
-    "problems.record_not_found": "Record non trovato."
+    "problems.record_not_found": "Record non trovato.",
+    "openapi_invoice.messages.cashier_created": "Cassiere creato.",
+    "openapi_invoice.messages.cashier_deleted": "Cassiere rimosso.",
+    "openapi_invoice.messages.annuaire_deleted": "Azienda rimossa dall’Annuaire.",
+    "openapi_invoice.messages.webhook_received": "Callback ricevuto.",
+    "openapi_invoice.errors.italian_only": "Punti vendita e registratori di cassa esistono solo per le aziende italiane.",
+    "openapi_invoice.errors.french_only": "L’Annuaire esiste solo per le aziende francesi.",
+    "openapi_invoice.errors.unknown_webhook": "Endpoint webhook sconosciuto.",
+    "openapi_invoice.errors.invalid_signature": "Il segreto del webhook non è valido.",
+    "openapi_invoice.errors.invalid_payload": "Il corpo del callback deve essere un oggetto JSON.",
+    "problems.cashier_not_found": "Cassiere non trovato.",
+    "problems.webhook_event_not_found": "Callback non trovato."
   }
 }

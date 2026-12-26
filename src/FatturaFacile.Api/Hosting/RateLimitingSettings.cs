@@ -55,6 +55,11 @@ public sealed class RateLimitingSettings
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
 
     /// <summary>
+    /// The policy of the anonymous OpenAPI.com Invoice webhook.
+    /// </summary>
+    public const string OpenApiInvoiceWebhookPolicy = "openapi-invoice-webhook";
+
+    /// <summary>
     /// The policy of the signed calls of edge gateways and the MES Core.
     /// </summary>
     public const string ManufacturingMachinePolicy = "manufacturing-machine";
@@ -203,6 +208,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EcommerceWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the OpenAPI.com Invoice webhook calls per minute and client address (Laravel "throttle:300,1").
+    /// </summary>
+    public int OpenApiInvoiceWebhookPermitsPerMinute { get; set; } = 300;
 
     /// <summary>
     /// Gets or sets the kiosk and badge terminal calls per minute and client address (Laravel "throttle:240,1").
