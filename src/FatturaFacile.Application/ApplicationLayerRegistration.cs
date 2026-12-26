@@ -34,6 +34,7 @@ using FatturaFacile.Application.Controlling;
 using FatturaFacile.Application.CorporateGroup;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Customs;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
@@ -170,6 +171,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.CustomFields",
         "FatturaFacile.Application.Currencies.Exposure",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Currencies.Revaluations",
@@ -328,6 +330,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ForecastingMappingProfile>();
             cfg.AddProfile<WorkflowMappingProfile>();
             cfg.AddProfile<KpiMappingProfile>();
+            cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
@@ -526,6 +529,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddCustoms();
+        _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();

@@ -9,6 +9,7 @@ using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
@@ -1286,6 +1287,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the business intelligence snapshots.</summary>
     public DbSet<BiSnapshot> BiSnapshots => Set<BiSnapshot>();
+
+    /// <summary>Gets the custom field definitions.</summary>
+    public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();
+
+    /// <summary>Gets the custom fields form layouts.</summary>
+    public DbSet<CustomFormLayout> CustomFormLayouts => Set<CustomFormLayout>();
 
     /// <summary>Gets the KPI cockpit layouts.</summary>
     public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
