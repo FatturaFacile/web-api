@@ -55,4 +55,23 @@ public static class BiErrors
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException NotInDashboard(string field) =>
         new("bi_widget_not_in_dashboard", field, "This widget does not belong to the dashboard.");
+
+    /// <summary>The calculated measure does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CalculatedMeasureNotFound() => new("bi_calculated_measure_not_found", "Calculated measure not found.", parameters: null);
+
+    /// <summary>The key is used by another measure or dimension of the dataset.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MeasureKeyTaken() =>
+        new("bi_measure_key_taken", "key", "This key is already used on the dataset.");
+
+    /// <summary>The formula cannot be parsed or names no measure.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException FormulaInvalid() =>
+        new("bi_formula_invalid", "formula", "The formula is not valid: use measures, numbers, + - * / and parentheses.");
+
+    /// <summary>The formula names a measure the dataset does not have.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException FormulaUnknownMeasure() =>
+        new("bi_formula_unknown_measure", "formula", "The formula names a measure the dataset does not have.");
 }
