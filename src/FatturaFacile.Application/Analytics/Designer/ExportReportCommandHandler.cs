@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Analytics.Export;
+using FatturaFacile.Application.Analytics.Schedules;
 using MediatR;
 
 namespace FatturaFacile.Application.Analytics.Designer;
@@ -10,7 +11,8 @@ namespace FatturaFacile.Application.Analytics.Designer;
 /// <summary>Exports a report that is not saved.</summary>
 /// <param name="planner">The planner.</param>
 /// <param name="exporter">The exporter.</param>
-public sealed class ExportReportCommandHandler(ReportPlanner planner, ReportExporter exporter)
+/// <param name="recorder">The execution log.</param>
+public sealed class ExportReportCommandHandler(ReportPlanner planner, ReportExporter exporter, ExportRunRecorder recorder)
     : IRequestHandler<ExportReportCommand, AnalyticsExport>
 {
     /// <inheritdoc/>
@@ -24,6 +26,9 @@ public sealed class ExportReportCommandHandler(ReportPlanner planner, ReportExpo
     {
         var plan = await planner.BuildAsync(request.Document, "spec.", requirePivot: false, cancellationToken).ConfigureAwait(false);
         var export = new ExportRequest(plan, Name: null, ReportId: null, request.Format!, request.Locale);
-        return await exporter.ExportAsync(export, cancellationToken).ConfigureAwait(false);
+        var started = TimeProvider.System.GetTimestamp();
+        var file = await exporter.ExportAsync(export, cancellationToken).ConfigureAwait(false);
+        await recorder.RecordAsync(file, export, started, cancellationToken).ConfigureAwait(false);
+        return file;
     }
 }

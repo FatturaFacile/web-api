@@ -164,6 +164,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<CmmsScheduleHostedService>();
         _ = services.AddSingleton<KpiSnapshotRunner>();
         _ = services.AddHostedService<KpiSnapshotHostedService>();
+        _ = services.AddSingleton<ExportScheduleRunner>();
+        _ = services.AddHostedService<ExportScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
@@ -273,6 +275,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.DssExportPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("dss-export:" + PartitionKey(context), _ => Window(settings.DssExportPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.ReportDownloadPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("report-download:" + ClientAddress(context), _ => Window(settings.ReportDownloadPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.SupportBootstrapPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("support-bootstrap:" + ClientAddress(context), _ => Window(settings.SupportBootstrapPermitsPerMinute)));

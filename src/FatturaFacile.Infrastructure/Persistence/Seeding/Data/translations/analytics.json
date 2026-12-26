@@ -1,5 +1,6 @@
 {
   "en": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Custom (cron)",
     "problems.analytics_unknown_indicator": "Unknown indicator.",
     "problems.analytics_unknown_dimension": "Unknown dimension.",
     "problems.analytics_report_not_found": "Saved report not found.",
@@ -131,9 +132,21 @@
     "analytics.semantic.field.billable_hours": "Billable hours",
     "analytics.semantic.field.total_cost": "Cost",
     "analytics.semantic.field.total_charge": "Charge",
-    "analytics.semantic.field.entry_count": "Entries"
+    "analytics.semantic.field.entry_count": "Entries",
+    "problems.analytics_schedule_not_found": "Schedule not found.",
+    "problems.analytics_download_link_invalid": "The download link is invalid or has expired.",
+    "problems.analytics_export_file_not_found": "Export file not found.",
+    "analytics.message.schedulesListed": "Schedules retrieved",
+    "analytics.message.scheduleLoaded": "Schedule retrieved",
+    "analytics.message.scheduleSaved": "Schedule saved",
+    "analytics.message.scheduleUpdated": "Schedule updated",
+    "analytics.message.scheduleDeleted": "Schedule deleted",
+    "analytics.message.scheduleRun": "Schedule executed",
+    "analytics.message.cronPreviewed": "Next runs calculated",
+    "analytics.message.logsListed": "Execution log retrieved"
   },
   "it-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personalizzata (cron)",
     "problems.analytics_unknown_indicator": "Indicatore sconosciuto.",
     "problems.analytics_unknown_dimension": "Dimensione sconosciuta.",
     "problems.analytics_report_not_found": "Report salvato non trovato.",
@@ -265,9 +278,21 @@
     "analytics.semantic.field.billable_hours": "Ore fatturabili",
     "analytics.semantic.field.total_cost": "Costo",
     "analytics.semantic.field.total_charge": "Addebito",
-    "analytics.semantic.field.entry_count": "Registrazioni"
+    "analytics.semantic.field.entry_count": "Registrazioni",
+    "problems.analytics_schedule_not_found": "Pianificazione non trovata.",
+    "problems.analytics_download_link_invalid": "Il link di download non è valido o è scaduto.",
+    "problems.analytics_export_file_not_found": "File di esportazione non trovato.",
+    "analytics.message.schedulesListed": "Pianificazioni caricate",
+    "analytics.message.scheduleLoaded": "Pianificazione caricata",
+    "analytics.message.scheduleSaved": "Pianificazione salvata",
+    "analytics.message.scheduleUpdated": "Pianificazione aggiornata",
+    "analytics.message.scheduleDeleted": "Pianificazione eliminata",
+    "analytics.message.scheduleRun": "Pianificazione eseguita",
+    "analytics.message.cronPreviewed": "Prossime esecuzioni calcolate",
+    "analytics.message.logsListed": "Registro delle esecuzioni caricato"
   },
   "it-IT": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personalizzata (cron)",
     "problems.analytics_unknown_indicator": "Indicatore sconosciuto.",
     "problems.analytics_unknown_dimension": "Dimensione sconosciuta.",
     "problems.analytics_report_not_found": "Report salvato non trovato.",
@@ -399,9 +424,21 @@
     "analytics.semantic.field.billable_hours": "Ore fatturabili",
     "analytics.semantic.field.total_cost": "Costo",
     "analytics.semantic.field.total_charge": "Addebito",
-    "analytics.semantic.field.entry_count": "Registrazioni"
+    "analytics.semantic.field.entry_count": "Registrazioni",
+    "problems.analytics_schedule_not_found": "Pianificazione non trovata.",
+    "problems.analytics_download_link_invalid": "Il link di download non è valido o è scaduto.",
+    "problems.analytics_export_file_not_found": "File di esportazione non trovato.",
+    "analytics.message.schedulesListed": "Pianificazioni caricate",
+    "analytics.message.scheduleLoaded": "Pianificazione caricata",
+    "analytics.message.scheduleSaved": "Pianificazione salvata",
+    "analytics.message.scheduleUpdated": "Pianificazione aggiornata",
+    "analytics.message.scheduleDeleted": "Pianificazione eliminata",
+    "analytics.message.scheduleRun": "Pianificazione eseguita",
+    "analytics.message.cronPreviewed": "Prossime esecuzioni calcolate",
+    "analytics.message.logsListed": "Registro delle esecuzioni caricato"
   },
   "de-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Benutzerdefiniert (Cron)",
     "problems.analytics_unknown_indicator": "Unbekannte Kennzahl.",
     "problems.analytics_unknown_dimension": "Unbekannte Dimension.",
     "problems.analytics_report_not_found": "Gespeicherter Bericht nicht gefunden.",
@@ -533,9 +570,21 @@
     "analytics.semantic.field.billable_hours": "Verrechenbare Stunden",
     "analytics.semantic.field.total_cost": "Kosten",
     "analytics.semantic.field.total_charge": "Verrechnung",
-    "analytics.semantic.field.entry_count": "Einträge"
+    "analytics.semantic.field.entry_count": "Einträge",
+    "problems.analytics_schedule_not_found": "Zeitplan nicht gefunden.",
+    "problems.analytics_download_link_invalid": "Der Download-Link ist ungültig oder abgelaufen.",
+    "problems.analytics_export_file_not_found": "Exportdatei nicht gefunden.",
+    "analytics.message.schedulesListed": "Zeitpläne geladen",
+    "analytics.message.scheduleLoaded": "Zeitplan geladen",
+    "analytics.message.scheduleSaved": "Zeitplan gespeichert",
+    "analytics.message.scheduleUpdated": "Zeitplan aktualisiert",
+    "analytics.message.scheduleDeleted": "Zeitplan gelöscht",
+    "analytics.message.scheduleRun": "Zeitplan ausgeführt",
+    "analytics.message.cronPreviewed": "Nächste Ausführungen berechnet",
+    "analytics.message.logsListed": "Ausführungsprotokoll geladen"
   },
   "fr-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personnalisée (cron)",
     "problems.analytics_unknown_indicator": "Indicateur inconnu.",
     "problems.analytics_unknown_dimension": "Dimension inconnue.",
     "problems.analytics_report_not_found": "Rapport enregistré introuvable.",
@@ -667,6 +716,17 @@
     "analytics.semantic.field.billable_hours": "Heures facturables",
     "analytics.semantic.field.total_cost": "Coût",
     "analytics.semantic.field.total_charge": "Montant facturé",
-    "analytics.semantic.field.entry_count": "Saisies"
+    "analytics.semantic.field.entry_count": "Saisies",
+    "problems.analytics_schedule_not_found": "Planification introuvable.",
+    "problems.analytics_download_link_invalid": "Le lien de téléchargement est invalide ou a expiré.",
+    "problems.analytics_export_file_not_found": "Fichier d’export introuvable.",
+    "analytics.message.schedulesListed": "Planifications chargées",
+    "analytics.message.scheduleLoaded": "Planification chargée",
+    "analytics.message.scheduleSaved": "Planification enregistrée",
+    "analytics.message.scheduleUpdated": "Planification mise à jour",
+    "analytics.message.scheduleDeleted": "Planification supprimée",
+    "analytics.message.scheduleRun": "Planification exécutée",
+    "analytics.message.cronPreviewed": "Prochaines exécutions calculées",
+    "analytics.message.logsListed": "Journal d’exécution chargé"
   }
 }
