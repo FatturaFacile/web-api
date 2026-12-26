@@ -120,7 +120,7 @@ public sealed class BulkOperationsTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal("rolled_back", removed.GetProperty("status").GetString());
     }
 
-    /// <summary>Referenced records block a rollback; bad requests are refused; tenants are isolated.</summary>
+    /// <summary>Referenced records block a rollback; bad requests are refused.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task Import_Refusals()
