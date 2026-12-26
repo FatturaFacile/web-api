@@ -3858,8 +3858,6 @@ The 9 routes under `/api/v1/analytics/dss` (overview, profitability-matrix, vari
 
 ### Business intelligence: dashboards, layout and sharing (T1-269, `business-intelligence 1/3`)
 
-- Not served yet: adding and changing widgets, widget and dashboard data and snapshots (T1-271). Until then the Angular dashboard page shows its widgets without figures and no dashboard can get a widget through the API.
-- The six tables of the module are created now; nothing writes snapshots yet, so the failed snapshots of the overview are empty.
 - `GET dashboards` also returns the widgets (the original only loaded the owner), because the Angular list counts them.
 - Removing a share answers `bi_share_not_found` for a second request; refusals are 403 `bi_access_denied`; the problem detail is translated by code, while the per-field messages of the business rules are in English.
 - Member and owner names are read one account at a time (`IUserDirectory`).
@@ -3872,8 +3870,20 @@ The 14 routes under `/api/v1/business-intelligence`: `datasets`, `datasets/{data
 
 - Calculated measures are company wide: anyone with write access to the module and read access to the dataset can change them (the table has no owner). Deleting one that a saved query uses makes that query answer 422 until it is edited.
 - A formula names base measures only (not other calculated measures); percentages are not multiplied by 100 for you.
-- `snapshot_frequency` stores the next due day, but nothing takes snapshots yet (T1-271). Deleting a saved query removes its shares, not the widgets or snapshots that point to it (T1-271).
 - A pivot shows row and column totals for additive measures only; the period comparison applies to the flat result, not to the pivot.
 - Results are aggregated in memory with the limits of the semantic layer (100,000 source records, 10,000 rows, 100,000 pivot cells). Running and `explorer/run` use the rights of the caller, never those of the owner; `explorer/run` needs write access to the module, as in the original.
 - Field errors of a specification are written in English.
 - Unit (`Bi*Tests`) and HTTP integration tests (`BusinessIntelligenceQueryTests`) are written but have not been run locally (CI only).
+
+### Business intelligence: widgets, data and snapshots (T1-271, `business-intelligence 3/3`)
+
+The 9 routes under `/api/v1/business-intelligence`: `dashboards/{dashboardId}/widgets`, `widgets/{id}`, `widgets/{id}/data`, `dashboards/{id}/data`, `snapshots`, `snapshots/{id}` and `snapshots/{id}/compare`. A daily job (03:15 UTC, `BusinessIntelligence:Snapshots:Enabled`) takes the due snapshots of the scheduled saved queries with the rights of their owner. Deleting a saved query removes the widgets and snapshots that point to it; deleting a dashboard removes its snapshots. Known gaps:
+
+- A widget with a drill path groups by one level of the path at a time (the first level replaces its own dimensions); pivot and KPI widgets are not drillable, and a drilled widget has no pivot.
+- The viewer's filters on a dimension a widget's dataset does not have, and periods on datasets without one, are ignored for that widget.
+- A snapshot holds the figures of whoever took it (the scheduled ones: of the owner of the query). Reading it needs read access to its datasets and to every company it covers; branch restrictions of the reader are not checked.
+- Only snapshots of saved queries can be compared, and only while the query groups by the same dimensions. The comparison covers the flat result, not the pivot.
+- Dashboard snapshots are manual only (saved queries alone have a schedule), and there is no retention: snapshots are kept until deleted.
+- The schedule runs once a day with no catch-up; a run that crashes is logged and waits for the next due day. Several API instances would each run the job.
+- Field errors and failure texts without a translation key are in English; the error stored on a failed snapshot uses the locale of the job.
+- Unit (`Widget*Tests`, `SnapshotComparerTests`) and HTTP integration tests (`BusinessIntelligenceWidgetTests`, `BusinessIntelligenceSnapshotTests`) are written but have not been run locally (CI only).

@@ -12,11 +12,13 @@ namespace FatturaFacile.Application.BusinessIntelligence;
 /// <param name="dashboards">The dashboards.</param>
 /// <param name="widgets">The widgets.</param>
 /// <param name="shares">The shares.</param>
+/// <param name="snapshots">The snapshots.</param>
 /// <param name="access">Who reaches what.</param>
 public sealed class DeleteDashboardCommandHandler(
     IRepository<BiDashboard> dashboards,
     IRepository<BiDashboardWidget> widgets,
     IRepository<BiShare> shares,
+    IRepository<BiSnapshot> snapshots,
     BiAccess access)
     : IRequestHandler<DeleteDashboardCommand, Unit>
 {
@@ -40,6 +42,11 @@ public sealed class DeleteDashboardCommandHandler(
         foreach (var share in await shares.ListAsync(s => s.ResourceType == BiVocabulary.DashboardResource && s.ResourceId == id, cancellationToken).ConfigureAwait(false))
         {
             shares.Remove(share);
+        }
+
+        foreach (var snapshot in await snapshots.ListAsync(s => s.SourceType == BiVocabulary.DashboardResource && s.SourceId == id, cancellationToken).ConfigureAwait(false))
+        {
+            snapshots.Remove(snapshot);
         }
 
         dashboards.Remove(dashboard);
