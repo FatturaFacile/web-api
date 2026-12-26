@@ -6,6 +6,7 @@ using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Analytics;
 using FatturaFacile.Application.Analytics.Designer;
+using FatturaFacile.Application.Analytics.Schedules;
 using FatturaFacile.Domain.Analytics;
 
 namespace FatturaFacile.Application.Mapping;
@@ -28,7 +29,19 @@ public sealed class AnalyticsMappingProfile : Profile
             .ForMember(d => d.SharedRoleIds, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<string[]>(s.SharedRoleIdsJson) ?? []))
             .ForMember(d => d.SharedWith, o => o.Ignore())
             .ForMember(d => d.IsOwner, o => o.Ignore());
+        _ = CreateMap<ExportSchedule, ExportScheduleDto>()
+            .ForMember(d => d.Recipients, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<string[]>(s.RecipientsJson) ?? []))
+            .ForMember(d => d.RecipientUserIds, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<Guid[]>(s.RecipientUserIdsJson) ?? []))
+            .ForMember(d => d.ExternalEmails, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<string[]>(s.ExternalEmailsJson) ?? []))
+            .ForMember(d => d.DeliveryChannels, o => o.MapFrom((s, _) => JsonSerializer.Deserialize<ScheduleChannelsDto>(s.ChannelsJson)))
+            .ForMember(d => d.NextRunAt, o => o.MapFrom((s, _) => Utc(s.NextRunAt)))
+            .ForMember(d => d.LastRunAt, o => o.MapFrom((s, _) => Utc(s.LastRunAt)))
+            .ForMember(d => d.WebhookSecretSet, o => o.MapFrom((s, _) => s.WebhookSecretProtected is not null))
+            .ForMember(d => d.Sftp, o => o.Ignore());
     }
+
+    private static DateTimeOffset? Utc(DateTime? value) =>
+        value is { } time ? new DateTimeOffset(DateTime.SpecifyKind(time, DateTimeKind.Utc)) : null;
 
     private static JsonElement? Json(string? text)
     {

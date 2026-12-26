@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Analytics.Designer;
 using FatturaFacile.Application.Analytics.Export;
+using FatturaFacile.Application.Analytics.Schedules;
 using FatturaFacile.Application.Analytics.Semantic;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,7 +49,12 @@ public static class AnalyticsRegistration
             .AddScoped<ReportPlanner>()
             .AddScoped<DesignedReportAccess>()
             .AddScoped<PivotRunner>()
-            .AddScoped<ReportExporter>();
+            .AddScoped<ReportExporter>()
+            .AddScoped<ExportScheduleAccess>()
+            .AddScoped<ExportScheduleMapper>()
+            .AddScoped<ExportDownloadLinks>()
+            .AddScoped<ExportRunRecorder>()
+            .AddScoped<ScheduleExecutor>();
         return services;
     }
 }
