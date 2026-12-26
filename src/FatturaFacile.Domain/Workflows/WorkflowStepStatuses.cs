@@ -25,6 +25,9 @@ public static class WorkflowStepStatuses
     /// <summary>No longer needed: the node was already decided.</summary>
     public const string Skipped = "skipped";
 
+    /// <summary>Not decided in time.</summary>
+    public const string TimedOut = "timed_out";
+
     /// <summary>Closed with the instance.</summary>
     public const string Cancelled = "cancelled";
 }

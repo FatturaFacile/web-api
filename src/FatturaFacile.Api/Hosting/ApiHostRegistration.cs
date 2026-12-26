@@ -20,6 +20,7 @@ using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Workflows;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.FiscalEngine;
@@ -166,6 +167,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<CmmsScheduleHostedService>();
         _ = services.AddSingleton<KpiSnapshotRunner>();
         _ = services.AddHostedService<KpiSnapshotHostedService>();
+        _ = services.AddSingleton<WorkflowClockRunner>();
+        _ = services.AddHostedService<WorkflowClockHostedService>();
         _ = services.AddSingleton<ExportScheduleRunner>();
         _ = services.AddHostedService<ExportScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()

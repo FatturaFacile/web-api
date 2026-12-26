@@ -14,8 +14,9 @@ namespace FatturaFacile.Application.Workflows;
 
 /// <summary>Writes the fields of a node and checks what needs the database.</summary>
 /// <param name="memberships">The members of the companies.</param>
+/// <param name="rules">The escalation rules.</param>
 /// <param name="tenant">The current company.</param>
-public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships, ITenantProvider tenant)
+public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships, IRepository<WorkflowEscalationRule> rules, ITenantProvider tenant)
 {
     /// <summary>Applies the fields that were sent.</summary>
     /// <param name="node">The node.</param>
@@ -60,8 +61,8 @@ public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships
 
     private async Task ApplyCoreAsync(WorkflowNode node, WorkflowNodeFields fields, string prefix, CancellationToken cancellationToken)
     {
-        // No escalation rule can exist until the escalation rule endpoints are ported.
-        if (fields.EscalationRuleId.Value is not null)
+        if (fields.EscalationRuleId.Value is { } ruleId
+            && !await rules.AnyAsync(r => r.Id == ruleId, cancellationToken).ConfigureAwait(false))
         {
             throw RequestValidationException.ForField(prefix + "escalation_rule_id", "The selected escalation rule id is invalid.");
         }

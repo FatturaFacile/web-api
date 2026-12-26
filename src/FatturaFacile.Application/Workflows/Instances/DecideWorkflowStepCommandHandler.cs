@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Workflows;
@@ -10,7 +11,7 @@ using MediatR;
 
 namespace FatturaFacile.Application.Workflows.Instances;
 
-/// <summary>Records a decision. Only the assignee decides, never on the own request; the version of the instance serialises concurrent votes.</summary>
+/// <summary>Records a decision. Only the assignee or a delegate decides, never on the own request; the version of the instance serialises concurrent votes.</summary>
 /// <param name="steps">The steps.</param>
 /// <param name="instances">The instances.</param>
 /// <param name="decisions">The decisions.</param>
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Workflows.Instances;
 /// <param name="presenter">The presenter.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="delegations">Who the caller stands in for.</param>
 public sealed class DecideWorkflowStepCommandHandler(
     IRepository<WorkflowInstanceStep> steps,
     IRepository<WorkflowInstance> instances,
@@ -33,7 +35,8 @@ public sealed class DecideWorkflowStepCommandHandler(
     WorkflowAuditTrail trail,
     WorkflowInstancePresenter presenter,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    WorkflowDelegations delegations)
     : IRequestHandler<DecideWorkflowStepCommand, WorkflowInstanceStepDto>
 {
     /// <inheritdoc/>
@@ -54,6 +57,8 @@ public sealed class DecideWorkflowStepCommandHandler(
     private async Task<WorkflowInstanceStepDto> HandleCoreAsync(DecideWorkflowStepCommand request, CancellationToken cancellationToken)
     {
         var (run, step) = await AuthorizeAsync(request.StepId, cancellationToken).ConfigureAwait(false);
+        // A delegate votes as themselves; the effective user is the assignee being replaced.
+        var onBehalfOf = step.AssignedUserId is { } assignee && assignee != caller.UserId ? assignee : (Guid?)null;
         var decision = WorkflowDecisionSpellings.Canonical(request.Decision.Value!);
         var comment = string.IsNullOrWhiteSpace(request.Comment.Value) ? null : request.Comment.Value.Trim();
         await (string.Equals(decision, WorkflowDecisionTypes.Reassign, StringComparison.Ordinal)
@@ -65,7 +70,7 @@ public sealed class DecideWorkflowStepCommandHandler(
             WorkflowInstanceId = run.Instance.Id,
             WorkflowInstanceStepId = step.Id,
             UserId = caller.UserId,
-            EffectiveUserId = caller.UserId,
+            EffectiveUserId = onBehalfOf ?? caller.UserId,
             Decision = decision,
             Comment = comment,
             IpAddress = request.IpAddress,
@@ -87,6 +92,7 @@ public sealed class DecideWorkflowStepCommandHandler(
                 ["decision"] = decision,
                 ["comment"] = comment,
                 ["assignee"] = reassigned ? step.AssignedUserId : null,
+                ["on_behalf_of"] = onBehalfOf,
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -121,7 +127,7 @@ public sealed class DecideWorkflowStepCommandHandler(
         var role = await caller.RoleAsync(cancellationToken).ConfigureAwait(false);
         var assigned = step.AssignedUserId == me
             || (step.AssignedUserId is null && string.Equals(step.AssignedRole, role, StringComparison.Ordinal));
-        if (!assigned)
+        if (!assigned && !await IsDelegateAsync(step, instance, cancellationToken).ConfigureAwait(false))
         {
             throw WorkflowErrors.StepNotAssigned();
         }
@@ -144,6 +150,22 @@ public sealed class DecideWorkflowStepCommandHandler(
 
         var run = await loader.LoadAsync(instance, cancellationToken).ConfigureAwait(false);
         return (run, run.Steps.First(s => s.Id == stepId));
+    }
+
+    private async Task<bool> IsDelegateAsync(WorkflowInstanceStep step, WorkflowInstance instance, CancellationToken cancellationToken)
+    {
+        if (step.AssignedUserId is not { } assignee)
+        {
+            return false;
+        }
+
+        var active = await delegations.ActiveAsync(cancellationToken).ConfigureAwait(false);
+        return WorkflowDelegationGraph.StandsIn(
+            active,
+            assignee,
+            caller.UserId,
+            instance.ApprovableType,
+            WorkflowDelegations.Amount(instance.ContextSnapshotJson));
     }
 
     private Task<bool> HasVotedAsync(WorkflowRun run, WorkflowInstanceStep step, Guid userId, CancellationToken cancellationToken)

@@ -115,6 +115,45 @@ public static class WorkflowErrors
             "The workflow cannot be started for this document.",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason });
 
+    /// <summary>An approval matrix that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException MatrixNotFound() => new("workflow_matrix_not_found", "The approval matrix does not exist.", parameters: null);
+
+    /// <summary>A code used by another matrix.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MatrixCodeTaken() => new("workflow_matrix_code_taken", "code", "Another approval matrix has this code.");
+
+    /// <summary>A delegation the caller did not give.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DelegationNotFound() => new("workflow_delegation_not_found", "The delegation does not exist.", parameters: null);
+
+    /// <summary>A delegation to the caller.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DelegationToSelf() => new("workflow_delegation_self", "delegate_user_id", "You cannot delegate to yourself.");
+
+    /// <summary>A delegation back to someone who delegates to the caller.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CircularDelegation() =>
+        new("workflow_delegation_circular", "delegate_user_id", "This member already delegates to you.");
+
+    /// <summary>A delegation closing a longer loop.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DelegationCycle() => new("workflow_delegation_cycle", "delegate_user_id", "The delegation would close a loop.");
+
+    /// <summary>Two delegations of the same period and scope.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DelegationOverlap() =>
+        new("workflow_delegation_overlap", "starts_at", "You already delegate this scope in this period.");
+
+    /// <summary>An escalation rule that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException EscalationRuleNotFound() =>
+        new("workflow_escalation_rule_not_found", "The escalation rule does not exist.", parameters: null);
+
+    /// <summary>A rule that a node still uses.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException EscalationRuleInUse() => new("workflow_escalation_rule_in_use", "A workflow node still uses this escalation rule.");
+
     /// <summary>A decision on a step that was already decided.</summary>
     /// <param name="last">The latest decision, when there is one.</param>
     /// <returns>The error.</returns>

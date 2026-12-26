@@ -50,6 +50,7 @@ public sealed class StartWorkflowInstanceCommandHandler(
     {
         var context = JsonNode.Parse(sent ?? "{}")!.AsObject();
         _ = context.Remove("amount");
+        _ = context.Remove("amount_functional");
         _ = context.Remove("currency");
         if (facts.Amount is { } amount)
         {

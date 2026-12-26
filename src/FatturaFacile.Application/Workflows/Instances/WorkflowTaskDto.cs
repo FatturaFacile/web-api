@@ -49,7 +49,7 @@ public sealed record WorkflowTaskDto
     /// <summary>Gets the assigned role.</summary>
     public string? AssignedRole { get; init; }
 
-    /// <summary>Gets the delegator (delegations are not available yet).</summary>
+    /// <summary>Gets the assignee the caller stands in for.</summary>
     public Guid? ViaDelegationFrom { get; init; }
 
     /// <summary>Gets the step status.</summary>

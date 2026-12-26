@@ -19,6 +19,7 @@ namespace FatturaFacile.Application.Workflows.Instances;
 /// <param name="people">The member names.</param>
 /// <param name="labels">The document labels.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="caller">The caller.</param>
 public sealed class ListMyTasksQueryHandler(
     WorkflowTaskQueries tasks,
     IRepository<WorkflowApprovalDecision> decisions,
@@ -26,7 +27,8 @@ public sealed class ListMyTasksQueryHandler(
     IQueryExecutor executor,
     IWorkflowPeopleDirectory people,
     WorkflowSubjectLabels labels,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    WorkflowCaller caller)
     : IRequestHandler<ListMyTasksQuery, WorkflowTaskPage>
 {
     private static readonly GridColumnMap<WorkflowTaskRow> _columns = new GridColumnMap<WorkflowTaskRow>()
@@ -57,12 +59,13 @@ public sealed class ListMyTasksQueryHandler(
         var breached = await executor.CountAsync(open.Where(r => r.DueAt != null && r.DueAt < now), cancellationToken).ConfigureAwait(false);
         var escalated = await executor.CountAsync(open.Where(r => r.EscalatedAt != null), cancellationToken).ConfigureAwait(false);
 
+        var me = caller.UserId;
         var selection = open;
         selection = request.State switch
         {
             WorkflowTaskStates.Overdue => selection.Where(r => r.DueAt != null && r.DueAt < now),
             WorkflowTaskStates.Escalated => selection.Where(r => r.EscalatedAt != null),
-            WorkflowTaskStates.Delegated => selection.Where(_ => false),
+            WorkflowTaskStates.Delegated => selection.Where(r => r.AssignedUserId != null && r.AssignedUserId != me),
             _ => selection,
         };
         if (!string.IsNullOrWhiteSpace(request.DefinitionCode))
@@ -123,6 +126,7 @@ public sealed class ListMyTasksQueryHandler(
                 EscalationLevel = r.EscalationLevel,
                 EscalatedAt = r.EscalatedAt,
                 CreatedAt = r.CreatedAt,
+                ViaDelegationFrom = r.AssignedUserId is { } assignee && assignee != caller.UserId ? assignee : null,
             }),
         ];
     }

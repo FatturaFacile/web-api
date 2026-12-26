@@ -1279,6 +1279,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the audit chain of the workflow instances.</summary>
     public DbSet<WorkflowAuditEntry> WorkflowAuditEntries => Set<WorkflowAuditEntry>();
 
+    /// <summary>Gets the approval matrices.</summary>
+    public DbSet<WorkflowApprovalMatrix> WorkflowApprovalMatrices => Set<WorkflowApprovalMatrix>();
+
+    /// <summary>Gets the approval delegations.</summary>
+    public DbSet<WorkflowDelegation> WorkflowDelegations => Set<WorkflowDelegation>();
+
+    /// <summary>Gets the escalation rules.</summary>
+    public DbSet<WorkflowEscalationRule> WorkflowEscalationRules => Set<WorkflowEscalationRule>();
+
     /// <summary>Gets the SKU demand forecasts.</summary>
     public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();
 
