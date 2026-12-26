@@ -421,7 +421,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-286: `integrations 1/3` (10 routes: `integrations/api-key-scopes`, `integrations/api-keys` list, create, `{id}/rotate`, `{id}` delete; `public/invoices` list, create, `{id}`, `public/clients`, `public/f24/deadlines`; plus the real `IReportingApiKeyVerifier`. `public/templates` waits for the communication module. New table `api_keys`, no EF migration. Tests compile only. T1-287 starts at `GET integrations/webhook-events` (webhooks: events, endpoints, deliveries); T1-288 has payment gateway, payment links, the payment webhook and `openapi.json`/`yaml`. Gaps: see README.)
 - [ ] T1-287: `integrations 2/3`
 - [ ] T1-288: `integrations 3/3`
-- [ ] T1-289: `open-api-invoice 1/5`
+- [x] T1-289: `open-api-invoice 1/5` (15 routes under `/api/v1/openapi-invoice`: `meta`, `settings` GET/PUT, `settings/test-connection`, `settings/rotate-webhook-secret`, `configurations` index, store, sync, show, refresh, update, destroy, callbacks; `api-logs` index, show. New tables `oai_settings`, `oai_company_configurations`, `oai_api_logs`, no EF migration. Tests compile only. Next: T1-290 starts at `PATCH configurations/{id}/stores/{storeId}`, `.../cash-registers/{cashRegisterId}` and `configurations/{id}/annuaire`; `dashboard` waits for the invoice and receipt tables. See README Known gaps.)
 - [ ] T1-290: `open-api-invoice 2/5`
 - [ ] T1-291: `open-api-invoice 3/5`
 - [ ] T1-292: `open-api-invoice 4/5`

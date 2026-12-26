@@ -117,6 +117,7 @@ using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.LiquidityPlanning;
 using FatturaFacile.Infrastructure.MasterData;
 using FatturaFacile.Infrastructure.Mobile;
+using FatturaFacile.Infrastructure.OpenApiInvoice;
 using FatturaFacile.Infrastructure.Operations;
 using FatturaFacile.Infrastructure.PagoPa;
 using FatturaFacile.Infrastructure.Payables;
@@ -267,6 +268,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddCustomsInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
+        _ = services.AddOpenApiInvoiceInfrastructure(configuration);
         _ = services.AddPagoPaInfrastructure(configuration);
         _ = services.AddDocumentTrustInfrastructure();
         _ = services.AddDigitalPreservationInfrastructure();

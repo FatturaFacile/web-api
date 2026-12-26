@@ -83,6 +83,7 @@ using FatturaFacile.Application.MrpPlanning.Schedule;
 using FatturaFacile.Application.MultiBranch;
 using FatturaFacile.Application.MultiCountryTaxEngine;
 using FatturaFacile.Application.OcrExtraction;
+using FatturaFacile.Application.OpenApiInvoice;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.PagoPaEbillHub;
@@ -187,6 +188,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Sync",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DataExport",
+        "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
         "FatturaFacile.Application.DocumentTrust",
@@ -344,6 +346,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<DataExportMappingProfile>();
             cfg.AddProfile<DataMigrationMappingProfile>();
             cfg.AddProfile<IntegrationsMappingProfile>();
+            cfg.AddProfile<OpenApiInvoiceMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -547,6 +550,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDataExport();
         _ = services.AddDataMigration();
         _ = services.AddIntegrations();
+        _ = services.AddOpenApiInvoice();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
