@@ -32,7 +32,7 @@ public sealed class DataExportSchedulesController(ISender mediator, ResourceMess
     /// <returns>The stored schedules.</returns>
     [HttpGet(Name = "exports.schedules.index")]
     [ModuleAccess(DataExportRoutes.Module)]
-    [ProducesResponseType<ApiResponse<IReadOnlyList<ExportScheduleDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<DataExportScheduleDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListExportSchedulesQuery(), cancellationToken).ConfigureAwait(false);
@@ -46,7 +46,7 @@ public sealed class DataExportSchedulesController(ISender mediator, ResourceMess
     /// <returns>The stored schedule.</returns>
     [HttpPost(Name = "exports.schedules.store")]
     [ModuleAccess(DataExportRoutes.Module, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<ExportScheduleDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ApiResponse<DataExportScheduleDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
     public async Task<IActionResult> Store([FromBody] ExportScheduleRequest request, CancellationToken cancellationToken)
@@ -64,7 +64,7 @@ public sealed class DataExportSchedulesController(ISender mediator, ResourceMess
     /// <returns>The stored schedule.</returns>
     [HttpPut("{id:guid}", Name = "exports.schedules.update")]
     [ModuleAccess(DataExportRoutes.Module, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<ExportScheduleDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<DataExportScheduleDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]

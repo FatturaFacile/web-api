@@ -24,16 +24,16 @@ public sealed class SaveExportScheduleCommandHandler(
     ITenantCalendar calendar,
     DataExportAudit audit,
     IMapper mapper)
-    : IRequestHandler<SaveExportScheduleCommand, ExportScheduleDto>
+    : IRequestHandler<SaveExportScheduleCommand, DataExportScheduleDto>
 {
     /// <inheritdoc/>
-    public Task<ExportScheduleDto> Handle(SaveExportScheduleCommand request, CancellationToken cancellationToken)
+    public Task<DataExportScheduleDto> Handle(SaveExportScheduleCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private async Task<ExportScheduleDto> HandleCoreAsync(SaveExportScheduleCommand request, CancellationToken cancellationToken)
+    private async Task<DataExportScheduleDto> HandleCoreAsync(SaveExportScheduleCommand request, CancellationToken cancellationToken)
     {
         DataExportSchedule schedule;
         if (request.Id is { } id)
@@ -63,6 +63,6 @@ public sealed class SaveExportScheduleCommandHandler(
             schedule.Id.ToString("D"),
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["dataset"] = schedule.Dataset, ["frequency"] = schedule.Frequency, ["period"] = schedule.Period, ["is_active"] = schedule.IsActive },
             cancellationToken).ConfigureAwait(false);
-        return mapper.Map<ExportScheduleDto>(schedule);
+        return mapper.Map<DataExportScheduleDto>(schedule);
     }
 }

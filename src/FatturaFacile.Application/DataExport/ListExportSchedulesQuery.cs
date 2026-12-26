@@ -7,4 +7,4 @@ using MediatR;
 namespace FatturaFacile.Application.DataExport;
 
 /// <summary>Lists the recurring exports.</summary>
-public sealed record ListExportSchedulesQuery : IRequest<IReadOnlyList<ExportScheduleDto>>;
+public sealed record ListExportSchedulesQuery : IRequest<IReadOnlyList<DataExportScheduleDto>>;

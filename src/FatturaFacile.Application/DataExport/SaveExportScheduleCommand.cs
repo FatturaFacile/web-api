@@ -13,4 +13,4 @@ namespace FatturaFacile.Application.DataExport;
 /// <param name="Period">The period.</param>
 /// <param name="IsActive">Whether it runs.</param>
 public sealed record SaveExportScheduleCommand(Guid? Id, string? Dataset, string? Frequency, string? Period, bool? IsActive)
-    : ICommand<ExportScheduleDto>, ITransactionalRequest;
+    : ICommand<DataExportScheduleDto>, ITransactionalRequest;

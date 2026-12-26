@@ -1,11 +1,11 @@
-// <copyright file="ExportScheduleDto.cs" company="Fattura Facile">
+// <copyright file="DataExportScheduleDto.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 namespace FatturaFacile.Application.DataExport;
 
 /// <summary>A recurring export.</summary>
-public sealed record ExportScheduleDto
+public sealed record DataExportScheduleDto
 {
     /// <summary>Gets the identifier.</summary>
     public required Guid Id { get; init; }

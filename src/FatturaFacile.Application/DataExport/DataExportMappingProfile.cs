@@ -14,6 +14,6 @@ public sealed class DataExportMappingProfile : Profile
     public DataExportMappingProfile()
     {
         _ = CreateMap<DataExportJob, ExportJobDto>().ForMember(d => d.IsDownloadable, o => o.Ignore());
-        _ = CreateMap<DataExportSchedule, ExportScheduleDto>();
+        _ = CreateMap<DataExportSchedule, DataExportScheduleDto>();
     }
 }
