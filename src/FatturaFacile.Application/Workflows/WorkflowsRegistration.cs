@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Engine;
+using FatturaFacile.Application.Workflows.Instances;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Workflows;
@@ -18,7 +20,18 @@ public static class WorkflowsRegistration
         _ = services
             .AddScoped<WorkflowDefinitionReader>()
             .AddScoped<WorkflowNodeWriter>()
-            .AddScoped<WorkflowPublisher>();
+            .AddScoped<WorkflowPublisher>()
+            .AddScoped<WorkflowCaller>()
+            .AddScoped<WorkflowApproverResolver>()
+            .AddScoped<WorkflowAuditTrail>()
+            .AddScoped<WorkflowEngine>()
+            .AddScoped<WorkflowRunLoader>()
+            .AddScoped<WorkflowSubjectLabels>()
+            .AddScoped<WorkflowInstancePresenter>()
+            .AddScoped<WorkflowInstanceListing>()
+            .AddScoped<WorkflowInstanceCloser>()
+            .AddScoped<WorkflowTaskQueries>()
+            .AddScoped<WorkflowVisibility>();
         return services;
     }
 }

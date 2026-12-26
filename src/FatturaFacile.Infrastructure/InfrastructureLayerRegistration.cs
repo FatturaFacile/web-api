@@ -74,6 +74,7 @@ using FatturaFacile.Application.Treasury.SddCollections;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.Vlm;
 using FatturaFacile.Application.Workflows;
+using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.AdventureParks;
 using FatturaFacile.Infrastructure.AgentCommissions;
@@ -221,6 +222,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IRoutingProbe, UnavailableRoutingProbe>();
         services.TryAddScoped<IRoutingPolicyHistory, EfRoutingPolicyHistory>();
         services.TryAddScoped<IWorkflowDefinitionHistory, EfWorkflowDefinitionHistory>();
+        services.TryAddScoped<IWorkflowPeopleDirectory, EfWorkflowPeopleDirectory>();
+        services.TryAddScoped<IWorkflowSubjectDirectory, EfWorkflowSubjectDirectory>();
         services.TryAddScoped<IAiProviderDriver, UnavailableAiProviderDriver>();
         _ = services.AddScoped<IAssistantReadOnlyRunner, EfAssistantReadOnlyRunner>();
         _ = services.AddReceivablesInfrastructure();

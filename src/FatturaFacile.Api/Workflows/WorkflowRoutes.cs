@@ -8,6 +8,12 @@ namespace FatturaFacile.Api.Workflows;
 public static class WorkflowRoutes
 {
     /// <summary>The route of the definitions.</summary>
+    public const string Root = "api/v{version:apiVersion}/workflows";
+
+    /// <summary>The route of the instances.</summary>
+    public const string Instances = Root + "/instances";
+
+    /// <summary>The route of the definitions.</summary>
     public const string Definitions = "api/v{version:apiVersion}/workflows/definitions";
 
     /// <summary>The module everybody reads with.</summary>

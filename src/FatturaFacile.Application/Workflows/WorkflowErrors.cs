@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Workflows;
 
 namespace FatturaFacile.Application.Workflows;
 
@@ -39,4 +40,92 @@ public static class WorkflowErrors
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException CodeImmutable() =>
         new("workflow_definition_code_immutable", "code", "The code of a definition cannot be changed.");
+
+    /// <summary>An instance that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException InstanceNotFound() => new("workflow_instance_not_found", "The workflow instance does not exist.", parameters: null);
+
+    /// <summary>A step that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException StepNotFound() => new("workflow_step_not_found", "The approval step does not exist.", parameters: null);
+
+    /// <summary>An instance the caller cannot see or change.</summary>
+    /// <returns>The error.</returns>
+    public static ForbiddenAccessException InstanceForbidden() => new("workflow_instance_forbidden", "You cannot see or change this approval.");
+
+    /// <summary>A subject type the caller cannot read.</summary>
+    /// <returns>The error.</returns>
+    public static ForbiddenAccessException SubjectForbidden() => new("workflow_subject_forbidden", "You cannot put this kind of document under approval.");
+
+    /// <summary>A decision by someone else than the assignee.</summary>
+    /// <returns>The error.</returns>
+    public static ForbiddenAccessException StepNotAssigned() => new("workflow_step_not_assigned", "This approval step is not assigned to you.");
+
+    /// <summary>A decision on the own request.</summary>
+    /// <returns>The error.</returns>
+    public static ForbiddenAccessException SelfApproval() => new("workflow_self_approval", "You cannot decide on your own request.");
+
+    /// <summary>A change of a closed instance.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException InstanceClosed() => new("workflow_instance_closed", "The approval is already closed.");
+
+    /// <summary>A second approval of a pending document.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException AlreadyRunning() => new("workflow_instance_already_running", "This document is already waiting for an approval.");
+
+    /// <summary>A second vote of the same member on a node.</summary>
+    /// <returns>The error.</returns>
+    public static ConflictException DuplicateVote() => new("workflow_duplicate_vote", "You have already voted on this approval step.");
+
+    /// <summary>A document that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SubjectMissing() => new("workflow_subject_not_found", "approvable_id", "The document does not exist.");
+
+    /// <summary>A definition for another subject type.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SubjectMismatch() => new("workflow_subject_type_mismatch", "approvable_type", "The workflow applies to another kind of document.");
+
+    /// <summary>A code without an active published version.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DefinitionUnavailable() => new("workflow_definition_unavailable", "workflow_code", "No published and active workflow has this code.");
+
+    /// <summary>A hand-over to a member who cannot take the step.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReassignmentInvalid() => new("workflow_reassignment_invalid", "reassign_to_user_id", "The step cannot be handed to this member.");
+
+    /// <summary>An abstention in a sequential approval.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException AbstentionNotAllowed() => new("workflow_abstention_not_allowed", "decision", "A sequential approval does not allow abstentions.");
+
+    /// <summary>A cancellation by an administrator without a reason.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CancelReasonRequired() => new("workflow_cancel_reason_required", "reason", "Give a reason for cancelling a request of another member.");
+
+    /// <summary>Deleting a definition with pending instances.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PendingInstances() => new("workflow_definition_has_pending_instances", "definition", "The definition has approvals in progress and cannot be deleted.");
+
+    /// <summary>A start that no approver or transition can serve.</summary>
+    /// <param name="reason">Why the engine stopped.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CannotStart(string reason) =>
+        new(
+            "workflow_cannot_start",
+            "workflow_code",
+            "The workflow cannot be started for this document.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason });
+
+    /// <summary>A decision on a step that was already decided.</summary>
+    /// <param name="last">The latest decision, when there is one.</param>
+    /// <returns>The error.</returns>
+    public static ConflictException StepDecided(WorkflowApprovalDecision? last) =>
+        new(
+            "workflow_step_already_decided",
+            "The approval step was already decided.",
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["decision"] = last?.Decision,
+                ["decided_by"] = last?.UserId,
+                ["decided_at"] = last?.DecidedAt,
+            });
 }
