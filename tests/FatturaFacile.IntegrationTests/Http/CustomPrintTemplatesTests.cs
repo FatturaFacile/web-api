@@ -32,6 +32,8 @@ public sealed class CustomPrintTemplatesTests(ApiFactory factory) : IClassFixtur
         var demoted = await DataAsync(await client.GetAtAsync($"{Root}/{first.Id()}"));
         var copy = await DataAsync(await client.PostAsJsonAsync($"{Root}/{standard.Id()}/duplicate", new { }));
         var promoted = await DataAsync(await client.PostAsJsonAsync($"{Root}/{standard.Id()}/default", new { }));
+        var claimed = await DataAsync(await client.PostAsJsonAsync($"{Root}/{second.Id()}/default", new { }));
+        var stored = await DataAsync(await client.GetAtAsync($"{Root}/{second.Id()}"));
         using var readOnly = await client.PutJsonAsync($"{Root}/{standard.Id()}", new { name = "x" });
         using var kept = await client.DeleteAtAsync($"{Root}/{standard.Id()}");
         using var deleted = await client.DeleteAtAsync($"{Root}/{first.Id()}");
@@ -52,6 +54,8 @@ public sealed class CustomPrintTemplatesTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.UnprocessableEntity, kept.StatusCode);
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+        Assert.Equal(second.Id(), claimed.Id());
+        Assert.True(stored.GetProperty("is_default").GetBoolean());
         Assert.Equal("my-invoice-3", third.GetProperty("code").GetString());
     }
 

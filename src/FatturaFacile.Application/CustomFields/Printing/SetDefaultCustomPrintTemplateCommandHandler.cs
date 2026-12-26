@@ -30,14 +30,20 @@ public sealed class SetDefaultCustomPrintTemplateCommandHandler(
     private async Task<PrintTemplateDto> HandleCoreAsync(SetDefaultCustomPrintTemplateCommand request, CancellationToken cancellationToken)
     {
         var template = await templates.GetAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (template.IsSystem || template.TenantId is null)
+        // A new copy is saved as added; only a stored template read without tracking needs an update.
+        var copied = template.IsSystem || template.TenantId is null;
+        if (copied)
         {
             template = await templates.CopyAsync(template, cancellationToken).ConfigureAwait(false);
         }
 
         template.IsDefault = true;
         template.IsActive = true;
-        repository.Update(template);
+        if (!copied)
+        {
+            repository.Update(template);
+        }
+
         await templates.ClaimDefaultAsync(template, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return PrintTemplateDtos.Of(mapper, template, full: true);
