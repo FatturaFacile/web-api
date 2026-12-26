@@ -39,6 +39,7 @@ using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Customs;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DataExport;
+using FatturaFacile.Application.DataMigration;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
 using FatturaFacile.Application.DocumentManagement;
@@ -176,6 +177,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.CustomFields",
+        "FatturaFacile.Application.DataMigration",
         "FatturaFacile.Application.Currencies.Exposure",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Currencies.Revaluations",
@@ -338,6 +340,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<BulkOperationsMappingProfile>();
             cfg.AddProfile<DataExportMappingProfile>();
+            cfg.AddProfile<DataMigrationMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -539,6 +542,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCustoms();
         _ = services.AddBulkOperations();
         _ = services.AddDataExport();
+        _ = services.AddDataMigration();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
