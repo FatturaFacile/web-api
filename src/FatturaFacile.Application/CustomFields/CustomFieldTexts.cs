@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 
@@ -12,6 +13,14 @@ namespace FatturaFacile.Application.CustomFields;
 public sealed class CustomFieldTexts(ITranslator translator)
 {
     private const string Group = "CUSTOM_FIELDS.";
+
+    /// <summary>Builds the message of a generic validation rule about a custom field.</summary>
+    /// <param name="rule">The key under VAL.</param>
+    /// <param name="label">The label of the field.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The message.</returns>
+    public Task<string> RuleAsync(string rule, string label, CancellationToken cancellationToken) =>
+        TextAsync("VAL." + rule, new Dictionary<string, object?>(StringComparer.Ordinal) { ["attribute"] = label }, cancellationToken);
 
     /// <summary>Gets an API message.</summary>
     /// <param name="key">The key under MSG.</param>
@@ -52,7 +61,8 @@ public sealed class CustomFieldTexts(ITranslator translator)
 
     private async Task<string> ValidationCoreAsync(string rule, string field, CancellationToken cancellationToken)
     {
-        var name = field[(field.AsSpan().LastIndexOf('.') + 1)..];
+        // An item of a list ("columns.0") is named after its list.
+        var name = field.Split('.').Last(part => !int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out _));
         var label = await TextAsync("FIELD." + name, parameters: null, cancellationToken).ConfigureAwait(false);
         var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

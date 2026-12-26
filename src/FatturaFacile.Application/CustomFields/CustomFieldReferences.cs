@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Domain.Catalog;
@@ -68,10 +69,94 @@ public sealed class CustomFieldReferences(
         };
     }
 
+    /// <summary>
+    /// Resolves the records the values point to. A reference that is not a record of the company has no entry.
+    /// </summary>
+    /// <param name="definitions">The definitions of the fields.</param>
+    /// <param name="values">The values of one or more records.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The labels by target and value.</returns>
+    public Task<IReadOnlyDictionary<(string Target, string Value), string>> LabelsAsync(
+        IReadOnlyList<CustomFieldDefinition> definitions,
+        IReadOnlyList<IReadOnlyDictionary<string, object?>> values,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(values);
+        return LabelsCoreAsync(definitions, values, cancellationToken);
+    }
+
     private static CustomFieldReferenceDto Option(Guid id, params string?[] parts)
     {
         var label = string.Join(" - ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
         return new CustomFieldReferenceDto(id, label.Length > 0 ? label : id.ToString());
+    }
+
+    private static string CustomerLabel(Guid id, string? company, string? first, string? last) =>
+        (string.IsNullOrWhiteSpace(company) ? Option(id, $"{first} {last}") : Option(id, company)).Label;
+
+    private async Task<IReadOnlyDictionary<(string Target, string Value), string>> LabelsCoreAsync(
+        IReadOnlyList<CustomFieldDefinition> definitions,
+        IReadOnlyList<IReadOnlyDictionary<string, object?>> values,
+        CancellationToken cancellationToken)
+    {
+        var wanted = new List<(string Target, string Value, Guid Id)>();
+        foreach (var definition in definitions.Where(d => string.Equals(d.Type, CustomFieldTypes.EntityReference, StringComparison.Ordinal)))
+        {
+            var config = CustomFieldJson.ParseObject(definition.ConfigJson);
+            var target = config.TryGetProperty("target_entity", out var raw) && raw.ValueKind == JsonValueKind.String ? raw.GetString()! : string.Empty;
+            foreach (var record in values)
+            {
+                if (record.GetValueOrDefault(definition.Key) is string value && Guid.TryParse(value, out var id))
+                {
+                    wanted.Add((target, value, id));
+                }
+            }
+        }
+
+        var labels = new Dictionary<(string Target, string Value), string>();
+        foreach (var group in wanted.GroupBy(w => w.Target, StringComparer.Ordinal))
+        {
+            var found = await FindAsync(group.Key, [.. group.Select(w => w.Id).Distinct()], cancellationToken).ConfigureAwait(false);
+            foreach (var (target, value, id) in group)
+            {
+                if (found.TryGetValue(id, out var label))
+                {
+                    labels[(target, value)] = label;
+                }
+            }
+        }
+
+        return labels;
+    }
+
+    private async Task<Dictionary<Guid, string>> FindAsync(string target, List<Guid> ids, CancellationToken cancellationToken)
+    {
+        switch (target)
+        {
+            case CustomFieldEntities.Customer:
+                var customers = await contacts.ListAsync(c => ids.Contains(c.Id), cancellationToken).ConfigureAwait(false);
+                return customers.ToDictionary(c => c.Id, c => CustomerLabel(c.Id, c.CompanyName, c.FirstName, c.LastName));
+            case CustomFieldEntities.Product:
+                var items = await products.ListAsync(p => ids.Contains(p.Id), cancellationToken).ConfigureAwait(false);
+                return items.ToDictionary(p => p.Id, p => Option(p.Id, p.Sku, p.Name).Label);
+            case CustomFieldEntities.Quote:
+                var offers = await quotes.ListAsync(q => ids.Contains(q.Id), cancellationToken).ConfigureAwait(false);
+                return offers.ToDictionary(q => q.Id, q => Option(q.Id, q.QuoteNumber).Label);
+            case CustomFieldEntities.Invoice:
+                var bills = await invoices.ListAsync(i => ids.Contains(i.Id), cancellationToken).ConfigureAwait(false);
+                return bills.ToDictionary(i => i.Id, i => Option(i.Id, i.InvoiceNumber).Label);
+            case CustomFieldEntities.DeliveryNote:
+                var notes = await deliveryNotes.ListAsync(n => ids.Contains(n.Id), cancellationToken).ConfigureAwait(false);
+                return notes.ToDictionary(n => n.Id, n => Option(n.Id, n.DdtNumber).Label);
+            case UserTarget:
+                var tenantId = tenant.TenantId ?? Guid.Empty;
+                var rows = await memberships.ListAsync(m => m.TenantId == tenantId && ids.Contains(m.UserId), cancellationToken).ConfigureAwait(false);
+                var accounts = await members.ListAsync([.. rows.Select(m => m.UserId)], cancellationToken).ConfigureAwait(false);
+                return accounts.ToDictionary(a => a.Id, a => Option(a.Id, a.Name).Label);
+            default:
+                return [];
+        }
     }
 
     [SuppressMessage("Globalization", "CA1304:Specify CultureInfo", Justification = "The expression is translated to SQL UPPER() by EF Core.")]

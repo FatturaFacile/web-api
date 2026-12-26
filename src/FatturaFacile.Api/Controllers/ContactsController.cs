@@ -6,6 +6,7 @@ using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Crm;
+using FatturaFacile.Api.CustomFields;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
@@ -48,7 +49,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Clients(CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Clients), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Clients, CustomFields: CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.clients_retrieved", "Clients retrieved", cancellationToken).ConfigureAwait(false);
     }
 
@@ -62,7 +63,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Suppliers(CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Suppliers), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Suppliers, CustomFields: CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.suppliers_retrieved", "Suppliers retrieved", cancellationToken).ConfigureAwait(false);
     }
 
@@ -83,7 +84,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
         [FromQuery] string? search,
         CancellationToken cancellationToken)
     {
-        var query = new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.All, type, country, search);
+        var query = new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.All, type, country, search, CustomFieldQueryReader.Read(Request.Query));
         var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.contacts_retrieved", "Contacts retrieved successfully", cancellationToken).ConfigureAwait(false);
     }

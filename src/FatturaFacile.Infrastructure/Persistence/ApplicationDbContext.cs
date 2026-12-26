@@ -1294,6 +1294,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the custom fields form layouts.</summary>
     public DbSet<CustomFormLayout> CustomFormLayouts => Set<CustomFormLayout>();
 
+    /// <summary>Gets the custom field values of records.</summary>
+    public DbSet<CustomFieldValue> CustomFieldValues => Set<CustomFieldValue>();
+
     /// <summary>Gets the KPI cockpit layouts.</summary>
     public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
 

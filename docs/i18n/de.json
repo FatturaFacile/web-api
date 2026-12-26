@@ -67667,6 +67667,7 @@
   "problems.currency_vat_method_not_allowed": "Die Methode des MwSt-Satzes ist für das Land :country nicht zulässig.",
   "problems.custom_field_definition_not_found": "Das benutzerdefinierte Feld ist nicht vorhanden.",
   "problems.custom_field_entity_not_found": "Diese Entität hat keine benutzerdefinierten Felder.",
+  "problems.custom_field_record_locked": "Ein ausgestellter Beleg kann nicht geändert werden.",
   "problems.custom_field_reference_target_not_found": "Dieses Referenzziel ist nicht vorhanden.",
   "problems.custom_key_not_100": "Der individuelle Schlüssel muss 100.00% ergeben, nicht :sum%.",
   "problems.customer_return_not_found": "Die Kundenretoure existiert nicht.",

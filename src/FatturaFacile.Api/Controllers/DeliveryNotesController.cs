@@ -4,6 +4,7 @@
 
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.CustomFields;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
@@ -42,7 +43,7 @@ public sealed class DeliveryNotesController(ISender mediator, ResourceMessages m
     [ProducesResponseType<ApiResponse<IReadOnlyList<DeliveryNoteDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Index([FromQuery] string? billable, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListDeliveryNotesQuery(GridRequestReader.Read(Request.Query), IsTruthy(billable)), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListDeliveryNotesQuery(GridRequestReader.Read(Request.Query), IsTruthy(billable), CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         if (result.IsValues)
         {
             return Ok(ApiResponse.Values(result.Values!));

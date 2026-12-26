@@ -4,8 +4,10 @@
 
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using MediatR;
@@ -21,12 +23,14 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="contacts">The contact repository.</param>
 /// <param name="gridQuery">The grid engine.</param>
 /// <param name="mapper">The mapper.</param>
+/// <param name="customFields">The custom field filters.</param>
 public sealed class ListInvoicesQueryHandler(
     IRepository<Invoice> invoices,
     IRepository<InvoiceItem> items,
     IRepository<Contact> contacts,
     IGridQuery gridQuery,
-    IMapper mapper)
+    IMapper mapper,
+    CustomFieldListSearch customFields)
     : IRequestHandler<ListInvoicesQuery, GridResult<InvoiceDto>>
 {
     /// <inheritdoc/>
@@ -56,8 +60,9 @@ public sealed class ListInvoicesQueryHandler(
             query = await FilterBySearchAsync(query, request.Search.Trim(), cancellationToken).ConfigureAwait(false);
         }
 
+        var ordered = await customFields.ApplyAsync(CustomFieldEntities.Invoice, query.OrderByDescending(i => i.Date).ThenByDescending(i => i.CreatedAt).ThenBy(i => i.Id), request.CustomFields, cancellationToken).ConfigureAwait(false);
         var result = await gridQuery.ExecuteAsync(
-            query.OrderByDescending(i => i.Date).ThenByDescending(i => i.CreatedAt).ThenBy(i => i.Id),
+            ordered,
             InvoiceListing.Columns,
             request.Grid,
             rows => rows.ProjectTo<InvoiceDto>(mapper.ConfigurationProvider),

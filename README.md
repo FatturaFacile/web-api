@@ -233,9 +233,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Custom field values (T1-276, 15 routes: `GET|PUT records/{entity}/{id}` and `GET export/{entity}`):
+  - Values live in the new `custom_field_values` table (one row per record and key), not in a JSON column of the owning tables.
+  - The create and update routes of customers, products, quotes, invoices and delivery notes ignore `custom_fields`, and their list and detail responses carry neither `custom_fields` nor `custom_fields_display`: the frontend has to use the record routes until the owning modules add them. Default values are therefore never applied.
+  - `cf_filter`/`cf_sort` work on the contact, quote, invoice and delivery note lists and on every export. There is no catalog product list endpoint, so products are filtered on export only.
+  - A posted invoice refuses the save (409 `custom_field_record_locked`); a global product only accepts it from a platform administrator.
+  - Rows of a deleted record are kept (records are soft deleted).
 - Custom fields 1/3 (T1-275, 13 routes under `/api/v1/custom-fields`: definitions, dictionary, forms, layouts, formula preview and references; module `custom_fields`):
-  - Records hold no custom field values yet: reading, writing and validating them (required, visibility and required rules, formulas, `cf_filter`/`cf_sort`, export) is T1-276; print templates and document PDFs are T1-277.
-  - Condition rules are checked for structure and referenced fields only; they are evaluated from T1-276 on.
+  - Print templates and document PDFs are T1-277.
   - No EF migration for the two new tables.
   - The unit and HTTP tests are written but have not been run (CI only).
 
