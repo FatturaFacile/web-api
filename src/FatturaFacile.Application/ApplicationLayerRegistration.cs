@@ -69,6 +69,7 @@ using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.MasterData;
 using FatturaFacile.Application.MasterSchedule;
 using FatturaFacile.Application.MasterSchedule.Common;
 using FatturaFacile.Application.Mobile.Common;
@@ -290,6 +291,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.BusinessIntelligence",
         "FatturaFacile.Application.Forecasting",
         "FatturaFacile.Application.KpiDashboards",
+        "FatturaFacile.Application.MasterData",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
@@ -315,6 +317,7 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<MasterDataMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
             cfg.AddProfile<ResponsibilityCentersMappingProfile>();
@@ -537,6 +540,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddBusinessIntelligence();
         _ = services.AddForecasting();
         _ = services.AddKpiDashboards();
+        _ = services.AddMasterData();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
