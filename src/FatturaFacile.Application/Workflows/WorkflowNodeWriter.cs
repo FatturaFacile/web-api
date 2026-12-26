@@ -16,7 +16,12 @@ namespace FatturaFacile.Application.Workflows;
 /// <param name="memberships">The members of the companies.</param>
 /// <param name="rules">The escalation rules.</param>
 /// <param name="tenant">The current company.</param>
-public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships, IRepository<WorkflowEscalationRule> rules, ITenantProvider tenant)
+/// <param name="calendars">The business calendars.</param>
+public sealed class WorkflowNodeWriter(
+    IRepository<TenantMembership> memberships,
+    IRepository<WorkflowEscalationRule> rules,
+    ITenantProvider tenant,
+    IRepository<WorkflowBusinessCalendar> calendars)
 {
     /// <summary>Applies the fields that were sent.</summary>
     /// <param name="node">The node.</param>
@@ -67,6 +72,12 @@ public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships
             throw RequestValidationException.ForField(prefix + "escalation_rule_id", "The selected escalation rule id is invalid.");
         }
 
+        if (fields.BusinessCalendarId.Value is { } calendarId
+            && !await calendars.AnyAsync(c => c.Id == calendarId, cancellationToken).ConfigureAwait(false))
+        {
+            throw RequestValidationException.ForField(prefix + "business_calendar_id", "The selected business calendar id is invalid.");
+        }
+
         node.NodeKey = fields.NodeKey.Value ?? node.NodeKey;
         node.Name = fields.Name.Value ?? node.Name;
         node.NodeType = fields.NodeType.Value ?? node.NodeType;
@@ -75,6 +86,7 @@ public sealed class WorkflowNodeWriter(IRepository<TenantMembership> memberships
         node.AssigneeId = fields.AssigneeId.Or(node.AssigneeId);
         node.TimeoutHours = fields.TimeoutHours.Or(node.TimeoutHours);
         node.EscalationRuleId = fields.EscalationRuleId.Or(node.EscalationRuleId);
+        node.BusinessCalendarId = fields.BusinessCalendarId.Or(node.BusinessCalendarId);
         node.UiMetadataJson = MergeMetadata(node.UiMetadataJson, fields);
         if (fields.ConfigJson.HasValue)
         {

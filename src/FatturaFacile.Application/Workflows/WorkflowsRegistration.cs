@@ -2,11 +2,14 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Calendars;
 using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Application.Workflows.Escalations;
 using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Application.Workflows.Matrices;
+using FatturaFacile.Application.Workflows.Remote;
+using FatturaFacile.Application.Workflows.Reports;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Workflows;
@@ -38,7 +41,15 @@ public static class WorkflowsRegistration
             .AddScoped<WorkflowDelegations>()
             .AddScoped<WorkflowEscalationRuleWriter>()
             .AddScoped<WorkflowMatrixEvaluator>()
-            .AddScoped<WorkflowMatrixWriter>();
+            .AddScoped<WorkflowMatrixWriter>()
+            .AddScoped<WorkflowCalendars>()
+            .AddScoped<WorkflowCalendarWriter>()
+            .AddScoped<WorkflowHolidayWriter>()
+            .AddScoped<WorkflowDecisionRecorder>()
+            .AddScoped<WorkflowApprovalNotifier>()
+            .AddScoped<WorkflowRemoteApprovalGate>()
+            .AddScoped<WorkflowSlaReportBuilder>();
+        _ = services.AddOptions<WorkflowTokenOptions>();
         return services;
     }
 }

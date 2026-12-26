@@ -30,6 +30,7 @@ public sealed class WorkflowNodeConfiguration : IEntityTypeConfiguration<Workflo
         _ = builder.Property(e => e.AssigneeId).HasMaxLength(255);
         _ = builder.Property(e => e.TimeoutHours);
         _ = builder.Property(e => e.EscalationRuleId);
+        _ = builder.Property(e => e.BusinessCalendarId);
         _ = builder.Property(e => e.UiMetadataJson).IsRequired();
         _ = builder.Property(e => e.ConfigJson).IsRequired();
         _ = builder.HasIndex(e => new { e.WorkflowDefinitionId, e.NodeKey }).IsUnique().HasFilter("deleted_at IS NULL");

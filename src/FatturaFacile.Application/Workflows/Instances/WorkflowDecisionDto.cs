@@ -33,4 +33,7 @@ public sealed record WorkflowDecisionDto
 
     /// <summary>Gets the decision time.</summary>
     public DateTime DecidedAt { get; init; }
+
+    /// <summary>Gets how the decision was taken; null means in the application.</summary>
+    public string? Channel { get; init; }
 }

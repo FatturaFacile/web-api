@@ -29,6 +29,7 @@ public sealed class WorkflowApprovalDecisionConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.Comment).HasMaxLength(2000);
         _ = builder.Property(e => e.IpAddress).HasMaxLength(64);
         _ = builder.Property(e => e.UserAgent).HasMaxLength(512);
+        _ = builder.Property(e => e.Channel).HasMaxLength(20);
         _ = builder.Property(e => e.SignaturePayloadJson);
         _ = builder.Property(e => e.DecidedAt);
         _ = builder.HasIndex(e => e.WorkflowInstanceId);

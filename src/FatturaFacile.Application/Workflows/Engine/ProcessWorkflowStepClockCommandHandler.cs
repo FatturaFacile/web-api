@@ -3,14 +3,16 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Workflows.Calendars;
 using FatturaFacile.Application.Workflows.Instances;
+using FatturaFacile.Application.Workflows.Remote;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Workflows;
 using MediatR;
 
 namespace FatturaFacile.Application.Workflows.Engine;
 
-/// <summary>Handles <see cref="ProcessWorkflowStepClockCommand"/>; the hours of a rule count from the moment the step opened.</summary>
+/// <summary>Handles <see cref="ProcessWorkflowStepClockCommand"/>; the working hours of a rule count from the moment the step opened.</summary>
 /// <param name="steps">The steps.</param>
 /// <param name="instances">The instances.</param>
 /// <param name="rules">The escalation rules.</param>
@@ -22,6 +24,8 @@ namespace FatturaFacile.Application.Workflows.Engine;
 /// <param name="trail">The audit chain.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="calendars">The business calendars.</param>
+/// <param name="notifier">The approval links.</param>
 public sealed class ProcessWorkflowStepClockCommandHandler(
     IRepository<WorkflowInstanceStep> steps,
     IRepository<WorkflowInstance> instances,
@@ -33,7 +37,9 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
     WorkflowEngine engine,
     WorkflowAuditTrail trail,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    WorkflowCalendars calendars,
+    WorkflowApprovalNotifier notifier)
     : IRequestHandler<ProcessWorkflowStepClockCommand, bool>
 {
     /// <inheritdoc/>
@@ -79,6 +85,14 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
 
         if (changed)
         {
+            // Escalated steps have a new approver, like the steps the timeout path opened.
+            List<WorkflowInstanceStep> assigned = [.. run.Added];
+            if (step.EscalatedAt == now)
+            {
+                assigned.Add(step);
+            }
+
+            await notifier.NotifyAsync(instance, assigned, cancellationToken).ConfigureAwait(false);
             await engine.SaveStepsAsync(run, cancellationToken).ConfigureAwait(false);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -130,7 +144,8 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
     {
         var opened = step.CreatedAt ?? now;
         var changed = false;
-        if (step.RemindedAt is null && opened.AddHours(rule.ReminderHours) <= now)
+        var time = await calendars.ForAsync(run.Nodes[step.WorkflowNodeId].BusinessCalendarId, cancellationToken).ConfigureAwait(false);
+        if (step.RemindedAt is null && time.Add(opened, rule.ReminderHours) <= now)
         {
             step.RemindedAt = now;
             await trail.RecordAsync(
@@ -143,7 +158,7 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
             changed = true;
         }
 
-        if (step.EscalatedAt is null && opened.AddHours(rule.EscalationHours) <= now)
+        if (step.EscalatedAt is null && time.Add(opened, rule.EscalationHours) <= now)
         {
             await EscalateAsync(run, step, rule, now, cancellationToken).ConfigureAwait(false);
             changed = true;
@@ -186,7 +201,9 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
         {
             step.AssignedUserId = approver.UserId;
             step.AssignedRole = approver.Role;
-            step.DueAt = run.Nodes[step.WorkflowNodeId].TimeoutHours is { } hours ? now.AddHours(hours) : null;
+            var node = run.Nodes[step.WorkflowNodeId];
+            var time = await calendars.ForAsync(node.BusinessCalendarId, cancellationToken).ConfigureAwait(false);
+            step.DueAt = node.TimeoutHours is { } hours ? time.Add(now, hours) : null;
         }
 
         await trail.RecordAsync(

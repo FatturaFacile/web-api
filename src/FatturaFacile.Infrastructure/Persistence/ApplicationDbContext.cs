@@ -1288,6 +1288,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the escalation rules.</summary>
     public DbSet<WorkflowEscalationRule> WorkflowEscalationRules => Set<WorkflowEscalationRule>();
 
+    /// <summary>Gets the business calendars of the approvals.</summary>
+    public DbSet<WorkflowBusinessCalendar> WorkflowBusinessCalendars => Set<WorkflowBusinessCalendar>();
+
+    /// <summary>Gets the holidays of the business calendars.</summary>
+    public DbSet<WorkflowCalendarHoliday> WorkflowCalendarHolidays => Set<WorkflowCalendarHoliday>();
+
+    /// <summary>Gets the single-use approval links.</summary>
+    public DbSet<WorkflowApprovalToken> WorkflowApprovalTokens => Set<WorkflowApprovalToken>();
+
     /// <summary>Gets the SKU demand forecasts.</summary>
     public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();
 

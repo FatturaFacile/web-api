@@ -104,6 +104,7 @@ public static class WorkflowPayload
             AssigneeId = node.AssigneeId,
             TimeoutHours = node.TimeoutHours,
             EscalationRuleId = node.EscalationRuleId,
+            BusinessCalendarId = node.BusinessCalendarId,
             UiMetadataJson = node.UiMetadataJson,
             ConfigJson = node.ConfigJson,
             PositionX = node.PositionX,
@@ -140,6 +141,7 @@ public static class WorkflowPayload
             AssigneeId = node.AssigneeId,
             TimeoutHours = node.TimeoutHours,
             EscalationRuleId = node.EscalationRuleId,
+            BusinessCalendarId = node.BusinessCalendarId,
             UiMetadataJson = node.UiMetadataJson,
             ConfigJson = node.ConfigJson,
             PositionX = node.PositionX,
@@ -240,6 +242,12 @@ public static class WorkflowPayload
             escalation = reader.ReadGuid(settings, "escalation_rule_id", prefix + "config.escalation_rule_id");
         }
 
+        var calendar = reader.ReadGuid(body, "business_calendar_id", prefix + "business_calendar_id");
+        if (!calendar.HasValue && settings.ValueKind == JsonValueKind.Object)
+        {
+            calendar = reader.ReadGuid(settings, "business_calendar_id", prefix + "config.business_calendar_id");
+        }
+
         return new WorkflowNodeFields
         {
             NodeKey = reader.ReadString(body, "node_key", prefix + "node_key"),
@@ -250,6 +258,7 @@ public static class WorkflowPayload
             AssigneeId = Text("assignee_id"),
             TimeoutHours = timeout,
             EscalationRuleId = escalation,
+            BusinessCalendarId = calendar,
             UiMetadataJson = Json(reader, body, "ui_metadata", prefix + "ui_metadata"),
             ConfigJson = config.HasValue ? new Optional<string?>(config.Value?.GetRawText()) : default,
             PositionX = reader.ReadInt(body, "position_x", prefix + "position_x"),

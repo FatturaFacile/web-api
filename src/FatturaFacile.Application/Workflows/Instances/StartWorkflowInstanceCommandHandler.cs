@@ -5,6 +5,7 @@
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Workflows.Engine;
+using FatturaFacile.Application.Workflows.Remote;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Workflows;
 using MediatR;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Workflows.Instances;
 /// <param name="presenter">The presenter.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="notifier">The approval links.</param>
 public sealed class StartWorkflowInstanceCommandHandler(
     IRepository<WorkflowDefinition> definitions,
     IRepository<WorkflowInstance> instances,
@@ -32,7 +34,8 @@ public sealed class StartWorkflowInstanceCommandHandler(
     WorkflowAuditTrail trail,
     WorkflowInstancePresenter presenter,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    WorkflowApprovalNotifier notifier)
     : IRequestHandler<StartWorkflowInstanceCommand, WorkflowInstanceDto>
 {
     /// <inheritdoc/>
@@ -123,6 +126,7 @@ public sealed class StartWorkflowInstanceCommandHandler(
             throw WorkflowErrors.CannotStart(reason);
         }
 
+        await notifier.NotifyAsync(instance, run.Added, cancellationToken).ConfigureAwait(false);
         await engine.SaveStepsAsync(run, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await presenter.ReadAsync(instance, cancellationToken).ConfigureAwait(false);
