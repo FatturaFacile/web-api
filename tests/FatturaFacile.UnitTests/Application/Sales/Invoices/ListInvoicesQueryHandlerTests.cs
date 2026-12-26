@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.UnitTests.CustomFields;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Sales.Invoices;
@@ -107,5 +108,5 @@ public sealed class ListInvoicesQueryHandlerTests
         await Assert.ThrowsAsync<ArgumentNullException>(() => Handler().Handle(null!, CancellationToken.None));
 
     private ListInvoicesQueryHandler Handler() =>
-        new(_invoices.Invoices, _invoices.InvoiceItems, _invoices.Sales.Contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create());
+        new(_invoices.Invoices, _invoices.InvoiceItems, _invoices.Sales.Contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create(), CustomFieldSearchStub.Create());
 }

@@ -18,7 +18,11 @@ public static class CustomFieldsRegistration
         _ = services
             .AddScoped<CustomFieldTexts>()
             .AddScoped<CustomFieldLayouts>()
-            .AddScoped<CustomFieldReferences>();
+            .AddScoped<CustomFieldReferences>()
+            .AddScoped<CustomFieldValueStore>()
+            .AddScoped<CustomFieldListSearch>()
+            .AddScoped<CustomFieldRecords>()
+            .AddScoped<CustomFieldPresenter>();
         return services;
     }
 }

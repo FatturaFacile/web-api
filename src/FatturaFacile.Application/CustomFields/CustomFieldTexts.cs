@@ -13,6 +13,14 @@ public sealed class CustomFieldTexts(ITranslator translator)
 {
     private const string Group = "CUSTOM_FIELDS.";
 
+    /// <summary>Builds the message of a generic validation rule about a custom field.</summary>
+    /// <param name="rule">The key under VAL.</param>
+    /// <param name="label">The label of the field.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The message.</returns>
+    public Task<string> RuleAsync(string rule, string label, CancellationToken cancellationToken) =>
+        TextAsync("VAL." + rule, new Dictionary<string, object?>(StringComparer.Ordinal) { ["attribute"] = label }, cancellationToken);
+
     /// <summary>Gets an API message.</summary>
     /// <param name="key">The key under MSG.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

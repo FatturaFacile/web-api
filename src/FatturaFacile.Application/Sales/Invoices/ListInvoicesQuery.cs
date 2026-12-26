@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Messaging;
 
@@ -15,5 +16,6 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="PaymentStatus">The exact payment status filter, or <see langword="null"/>.</param>
 /// <param name="Jurisdiction">The jurisdiction filter (case-insensitive), or <see langword="null"/>.</param>
 /// <param name="Search">The text searched in the number and in the name of the customer, or <see langword="null"/>.</param>
-public sealed record ListInvoicesQuery(GridRequest Grid, string? PaymentStatus = null, string? Jurisdiction = null, string? Search = null)
+/// <param name="CustomFields">The custom field filters and sort.</param>
+public sealed record ListInvoicesQuery(GridRequest Grid, string? PaymentStatus = null, string? Jurisdiction = null, string? Search = null, CustomFieldListQuery? CustomFields = null)
     : IQuery<GridResult<InvoiceDto>>;
