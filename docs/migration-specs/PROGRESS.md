@@ -406,7 +406,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-271: `business-intelligence 3/3` (9 routes: `POST dashboards/{dashboardId}/widgets`, `PUT widgets/{id}`, `GET widgets/{id}/data`, `GET dashboards/{id}/data`; `GET|POST snapshots`, `GET|DELETE snapshots/{id}`, `GET snapshots/{id}/compare`; plus the daily snapshot schedule. No new tables, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-272: `kpi-dashboards` (8 routes under `/api/v1/kpi-dashboards`: `GET cockpit`, `GET drill-down/{kpi}`, `GET catalog`, `POST layout`; `POST cubes/refresh`, `GET|POST alerts`, `POST alerts/{id}/acknowledge`. 24 KPIs across the role cockpits. New tables `kpi_dashboards`, `kpi_widgets`, `kpi_threshold_rules`, `kpi_threshold_alert_logs`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-273: `forecasting`
-- [ ] T1-274: `master-data-management`
+- [x] T1-274: `master-data-management` (8 routes under `/api/v1/mdm`: `GET registry-lookup`, `POST detect-duplicates`, `GET duplicates`, `POST duplicates/{id}/resolve`, `GET merge-preview`, `POST merge`, `GET merge-audits`, `POST batch-enrich`. New tables `mdm_duplicate_candidates`, `mdm_merge_audits`, no EF migration; merging is one transaction that moves the references of every module and soft-deletes the absorbed partner. No registry driver is configured. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-275: `custom-fields 1/3`
 - [ ] T1-276: `custom-fields 2/3`
 - [ ] T1-277: `custom-fields 3/3`

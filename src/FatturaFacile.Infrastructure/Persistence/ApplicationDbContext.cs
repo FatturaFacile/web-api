@@ -12,6 +12,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.KpiDashboards;
+using FatturaFacile.Domain.MasterData;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
@@ -1265,6 +1266,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the KPI cockpit layouts.</summary>
     public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
+
+    /// <summary>Gets the duplicate candidates.</summary>
+    public DbSet<DuplicateCandidate> DuplicateCandidates => Set<DuplicateCandidate>();
+
+    /// <summary>Gets the partner merge records.</summary>
+    public DbSet<PartnerMergeAudit> PartnerMergeAudits => Set<PartnerMergeAudit>();
 
     /// <summary>Gets the KPI cockpit widgets.</summary>
     public DbSet<KpiWidget> KpiWidgets => Set<KpiWidget>();
