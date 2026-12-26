@@ -9,6 +9,7 @@ using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.KpiDashboards;
@@ -1245,6 +1246,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association ballot votes.</summary>
     public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
+
+    /// <summary>Gets the payment behaviour models of the customers.</summary>
+    public DbSet<CustomerPaymentModel> CustomerPaymentModels => Set<CustomerPaymentModel>();
+
+    /// <summary>Gets the expected collection dates of the open receivables.</summary>
+    public DbSet<InvoiceExpectedCollection> InvoiceExpectedCollections => Set<InvoiceExpectedCollection>();
+
+    /// <summary>Gets the stored liquidity projections.</summary>
+    public DbSet<LiquidityForecastRun> LiquidityForecastRuns => Set<LiquidityForecastRun>();
+
+    /// <summary>Gets the SKU demand forecasts.</summary>
+    public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();
 
     /// <summary>Gets the business intelligence dashboards.</summary>
     public DbSet<BiDashboard> BiDashboards => Set<BiDashboard>();
