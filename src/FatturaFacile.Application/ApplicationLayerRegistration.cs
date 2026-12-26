@@ -327,6 +327,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
             cfg.AddProfile<ForecastingMappingProfile>();
             cfg.AddProfile<KpiMappingProfile>();
+            cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
