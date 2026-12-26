@@ -405,7 +405,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-270: `business-intelligence 2/3` (14 routes under `/api/v1/business-intelligence` on the analytics semantic layer: `GET datasets`, `GET datasets/{dataset}`; `GET|POST calculated-measures`, `GET|PUT|DELETE calculated-measures/{id}`; `GET|POST saved-queries`, `GET|PUT|DELETE saved-queries/{id}`, `GET saved-queries/{id}/run`; `POST explorer/run`. No new tables, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-271: `business-intelligence 3/3` (9 routes: `POST dashboards/{dashboardId}/widgets`, `PUT widgets/{id}`, `GET widgets/{id}/data`, `GET dashboards/{id}/data`; `GET|POST snapshots`, `GET|DELETE snapshots/{id}`, `GET snapshots/{id}/compare`; plus the daily snapshot schedule. No new tables, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-272: `kpi-dashboards`
-- [ ] T1-273: `forecasting`
+- [x] T1-273: `forecasting` (8 routes under `/api/v1/forecasting`: `GET payment-models`, `POST payment-models/train`; `POST liquidity/simulate`, `GET liquidity/confidence-bands`; `GET demand/forecasts`, `GET demand/accuracy`, `POST demand/generate`, `POST demand/apply-reorder-rules`. New tables `customer_payment_behavior_models`, `invoice_expected_collections`, `ai_liquidity_forecast_runs`, `sku_demand_forecasts`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-274: `master-data-management`
 - [ ] T1-275: `custom-fields 1/3`
 - [ ] T1-276: `custom-fields 2/3`

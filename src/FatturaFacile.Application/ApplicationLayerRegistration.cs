@@ -46,6 +46,7 @@ using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.Esterometro;
 using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
+using FatturaFacile.Application.Forecasting;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
@@ -284,6 +285,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Analytics",
         "FatturaFacile.Application.AnalyticsDss",
         "FatturaFacile.Application.BusinessIntelligence",
+        "FatturaFacile.Application.Forecasting",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
@@ -316,6 +318,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AnalyticsMappingProfile>();
             cfg.AddProfile<AnalyticsDssMappingProfile>();
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
+            cfg.AddProfile<ForecastingMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
@@ -526,6 +529,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAnalytics();
         _ = services.AddAnalyticsDss();
         _ = services.AddBusinessIntelligence();
+        _ = services.AddForecasting();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
