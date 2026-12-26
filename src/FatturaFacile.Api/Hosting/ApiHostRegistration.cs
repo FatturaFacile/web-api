@@ -178,6 +178,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<ExportScheduleHostedService>();
         _ = services.AddSingleton<DataExportRunner>();
         _ = services.AddHostedService<DataExportHostedService>();
+        _ = services.AddSingleton<WebhookDeliveryRunner>();
+        _ = services.AddHostedService<WebhookDeliveryHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
@@ -215,6 +217,7 @@ public static class ApiHostRegistration
             });
 
         _ = services.AddOpenApi("v1", options => options.CreateSchemaReferenceId = OpenApiSchemaIds.Create);
+        OpenApiXmlCommentCache.Prime();
     }
 
     private static void AddRealtime(IServiceCollection services)

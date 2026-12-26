@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.DataExport;
+using FatturaFacile.Application.Integrations.Webhooks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -20,7 +21,14 @@ public static class IntegrationsRegistration
         _ = services
             .AddScoped<ApiKeyScopeGuard>()
             .AddScoped<ApiKeyIssuer>()
-            .AddScoped<ApiKeyAuthenticator>();
+            .AddScoped<ApiKeyAuthenticator>()
+            .AddScoped<WebhookEndpointGate>()
+            .AddScoped<WebhookSecrets>()
+            .AddScoped<WebhookAudit>()
+            .AddScoped<WebhookEndpointDisabler>()
+            .AddScoped<WebhookDeliveryFactory>()
+            .AddScoped<WebhookDeliveryReader>()
+            .AddScoped<WebhookAttemptRunner>();
         _ = services.RemoveAll<IReportingApiKeyVerifier>();
         _ = services.AddScoped<IReportingApiKeyVerifier, ApiKeyReportingVerifier>();
         return services;
