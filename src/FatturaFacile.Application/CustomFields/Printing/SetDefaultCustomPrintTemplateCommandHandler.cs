@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -12,10 +13,12 @@ namespace FatturaFacile.Application.CustomFields.Printing;
 /// <param name="templates">The templates.</param>
 /// <param name="unitOfWork">The unitOfWork.</param>
 /// <param name="mapper">The mapper.</param>
+/// <param name="repository">The repository.</param>
 public sealed class SetDefaultCustomPrintTemplateCommandHandler(
     CustomPrintTemplates templates,
     IUnitOfWork unitOfWork,
-    IMapper mapper) : IRequestHandler<SetDefaultCustomPrintTemplateCommand, PrintTemplateDto>
+    IMapper mapper,
+    IRepository<CustomPrintTemplate> repository) : IRequestHandler<SetDefaultCustomPrintTemplateCommand, PrintTemplateDto>
 {
     /// <inheritdoc/>
     public Task<PrintTemplateDto> Handle(SetDefaultCustomPrintTemplateCommand request, CancellationToken cancellationToken)
@@ -34,6 +37,7 @@ public sealed class SetDefaultCustomPrintTemplateCommandHandler(
 
         template.IsDefault = true;
         template.IsActive = true;
+        repository.Update(template);
         await templates.ClaimDefaultAsync(template, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return PrintTemplateDtos.Of(mapper, template, full: true);

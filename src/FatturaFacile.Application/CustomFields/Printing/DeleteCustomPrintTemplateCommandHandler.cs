@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -13,11 +14,13 @@ namespace FatturaFacile.Application.CustomFields.Printing;
 /// <param name="unitOfWork">The unitOfWork.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="user">The user.</param>
+/// <param name="repository">The repository.</param>
 public sealed class DeleteCustomPrintTemplateCommandHandler(
     CustomPrintTemplates templates,
     IUnitOfWork unitOfWork,
     IDateTimeProvider clock,
-    ICurrentUserService user) : IRequestHandler<DeleteCustomPrintTemplateCommand, bool>
+    ICurrentUserService user,
+    IRepository<CustomPrintTemplate> repository) : IRequestHandler<DeleteCustomPrintTemplateCommand, bool>
 {
     /// <inheritdoc/>
     public Task<bool> Handle(DeleteCustomPrintTemplateCommand request, CancellationToken cancellationToken)
@@ -31,6 +34,7 @@ public sealed class DeleteCustomPrintTemplateCommandHandler(
         var template = await templates.GetAsync(request.Id, cancellationToken).ConfigureAwait(false);
         await templates.EnsureWritableAsync(template, cancellationToken).ConfigureAwait(false);
         template.MarkDeleted(clock.UtcNow, user.UserId);
+        repository.Update(template);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }

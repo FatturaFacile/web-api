@@ -63,6 +63,7 @@ public sealed class AssignCustomDocumentTemplateCommandHandler(
             && (await quotes.ListAsync(q => q.Id == documentId, cancellationToken).ConfigureAwait(false)).FirstOrDefault() is { } quote)
         {
             quote.AssignPrintTemplate(request.PrintTemplateId);
+            quotes.Update(quote);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
