@@ -233,6 +233,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Custom fields 1/3 (T1-275, 13 routes under `/api/v1/custom-fields`: definitions, dictionary, forms, layouts, formula preview and references; module `custom_fields`):
+  - Records hold no custom field values yet: reading, writing and validating them (required, visibility and required rules, formulas, `cf_filter`/`cf_sort`, export) is T1-276; print templates and document PDFs are T1-277.
+  - Condition rules are checked for structure and referenced fields only; they are evaluated from T1-276 on.
+  - No EF migration for the two new tables.
+  - The unit and HTTP tests are written but have not been run (CI only).
+
+
 - KPI dashboards (T1-272, 8 routes under `/api/v1/kpi-dashboards`: cockpit, drill-down, catalog, layout, cube refresh, alerts and acknowledgement; modules `kpi_dashboards` and `kpi_dashboards_admin`):
   - Figures are computed live from the documents on every request. There is no payload cache or automatic cube invalidation: `POST cubes/refresh` only raises a per-process data version.
   - Push and e-mail alert channels are recorded and logged, not delivered. Rules are evaluated when a cockpit is computed, not in the background.
