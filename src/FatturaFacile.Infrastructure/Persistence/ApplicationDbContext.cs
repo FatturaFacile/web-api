@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Analytics;
 using FatturaFacile.Domain.Associations;
+using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.CorporateGroup;
@@ -1308,6 +1309,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the business intelligence snapshots.</summary>
     public DbSet<BiSnapshot> BiSnapshots => Set<BiSnapshot>();
+
+    /// <summary>Gets the bulk operations.</summary>
+    public DbSet<BulkOperation> BulkOperations => Set<BulkOperation>();
+
+    /// <summary>Gets the snapshots of bulk operations.</summary>
+    public DbSet<BulkOperationSnapshot> BulkOperationSnapshots => Set<BulkOperationSnapshot>();
+
+    /// <summary>Gets the rejected rows of bulk operations.</summary>
+    public DbSet<BulkOperationError> BulkOperationErrors => Set<BulkOperationError>();
+
+    /// <summary>Gets the parked duplicates of bulk operations.</summary>
+    public DbSet<BulkDuplicateReview> BulkDuplicateReviews => Set<BulkDuplicateReview>();
 
     /// <summary>Gets the custom field definitions.</summary>
     public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();
