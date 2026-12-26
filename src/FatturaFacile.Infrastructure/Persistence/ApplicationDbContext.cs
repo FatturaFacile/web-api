@@ -1267,6 +1267,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the transitions of the workflow definitions.</summary>
     public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
 
+    /// <summary>Gets the workflow instances.</summary>
+    public DbSet<WorkflowInstance> WorkflowInstances => Set<WorkflowInstance>();
+
+    /// <summary>Gets the approval steps of the workflow instances.</summary>
+    public DbSet<WorkflowInstanceStep> WorkflowInstanceSteps => Set<WorkflowInstanceStep>();
+
+    /// <summary>Gets the recorded approval decisions.</summary>
+    public DbSet<WorkflowApprovalDecision> WorkflowApprovalDecisions => Set<WorkflowApprovalDecision>();
+
+    /// <summary>Gets the audit chain of the workflow instances.</summary>
+    public DbSet<WorkflowAuditEntry> WorkflowAuditEntries => Set<WorkflowAuditEntry>();
+
     /// <summary>Gets the SKU demand forecasts.</summary>
     public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();
 

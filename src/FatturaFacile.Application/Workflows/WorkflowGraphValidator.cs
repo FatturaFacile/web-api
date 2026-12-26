@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Conditions;
 using FatturaFacile.Domain.Workflows;
 
 namespace FatturaFacile.Application.Workflows;
@@ -43,6 +44,10 @@ public static class WorkflowGraphValidator
         problems.AddRange(transitions
             .Where(t => !string.IsNullOrWhiteSpace(t.ConditionExpression) && string.Equals(t.ConditionRulesJson, "[]", StringComparison.Ordinal))
             .Select(t => $"Transition {t.Id} has a condition expression, which is never evaluated: express it as condition rules."));
+
+        problems.AddRange(transitions
+            .Where(t => !WorkflowConditions.IsSupported(WorkflowJson.Element(t.ConditionRulesJson)))
+            .Select(t => $"Transition {t.Id} has condition rules that are not a list of field, operator and value."));
 
         foreach (var node in nodes)
         {

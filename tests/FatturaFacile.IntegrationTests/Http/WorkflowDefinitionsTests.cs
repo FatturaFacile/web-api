@@ -81,7 +81,7 @@ public sealed class WorkflowDefinitionsTests(ApiFactory factory) : IClassFixture
 
         using var last = await client.PostJsonAsync($"{Root}/{id}/transitions", new { from_node_id = approval.Id(), to_node_id = end.Id(), label = "ok" });
         var transition = await DataAsync(last);
-        using var changed = await client.PatchJsonAsync($"{Root}/{id}/transitions/{transition.Id()}", new { priority = 5, condition_rules = new[] { new { field = "amount" } } });
+        using var changed = await client.PatchJsonAsync($"{Root}/{id}/transitions/{transition.Id()}", new { priority = 5, condition_rules = new[] { new { field = "amount", @operator = "gte", value = 0 } } });
         Assert.Equal(5, (await DataAsync(changed)).GetProperty("priority").GetInt32());
 
         using var stale = await client.SendAsync(Matching(HttpMethod.Put, $"{Root}/{id}", "\"99\"", new { name = "Stale" }));

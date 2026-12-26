@@ -130,6 +130,7 @@ using FatturaFacile.Application.Treasury;
 using FatturaFacile.Application.WithholdingRecipients;
 using FatturaFacile.Application.Wms;
 using FatturaFacile.Application.Workflows;
+using FatturaFacile.Application.Workflows.Instances;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -329,6 +330,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
             cfg.AddProfile<ForecastingMappingProfile>();
             cfg.AddProfile<WorkflowMappingProfile>();
+            cfg.AddProfile<WorkflowInstanceMappingProfile>();
             cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
