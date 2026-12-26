@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FatturaFacile.Domain.OpenApiInvoice;
@@ -13,6 +14,7 @@ namespace FatturaFacile.Application.OpenApiInvoice;
 public sealed class OaiBodyRules(Action<string, string> fail)
 {
     private const int MaxStores = 50;
+    private const int MaxRows = 1000;
 
     /// <summary>Requires a JSON boolean when the member is present.</summary>
     /// <param name="source">The object.</param>
@@ -59,7 +61,7 @@ public sealed class OaiBodyRules(Action<string, string> fail)
         }
         else if (value.Length > max)
         {
-            fail(path, $"The {path} field must not be greater than {max.ToString(System.Globalization.CultureInfo.InvariantCulture)} characters.");
+            fail(path, $"The {path} field must not be greater than {max.ToString(CultureInfo.InvariantCulture)} characters.");
         }
     }
 
@@ -109,11 +111,11 @@ public sealed class OaiBodyRules(Action<string, string> fail)
         Boolean(source, "legal_storage");
         foreach (var (store, index) in Objects(source, "stores", "stores", MaxStores))
         {
-            var path = "stores." + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var path = "stores." + index.ToString(CultureInfo.InvariantCulture);
             Text(store, "label", path + ".label", 120, required: true);
             foreach (var (register, position) in Objects(store, "cash_registers", path + ".cash_registers", MaxStores))
             {
-                Text(register, "label", path + ".cash_registers." + position.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".label", 120, required: true);
+                Text(register, "label", path + ".cash_registers." + position.ToString(CultureInfo.InvariantCulture) + ".label", 120, required: true);
             }
         }
 
@@ -140,7 +142,7 @@ public sealed class OaiBodyRules(Action<string, string> fail)
         var events = OaiCountries.CallbackEvents(country);
         foreach (var (binding, index) in Objects(source, "api_configurations", "api_configurations", MaxStores))
         {
-            var path = "api_configurations." + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var path = "api_configurations." + index.ToString(CultureInfo.InvariantCulture);
             if (!events.Contains(OaiText.Read(binding, "event"), StringComparer.Ordinal))
             {
                 fail(path + ".event", "The selected event is invalid.");
@@ -169,6 +171,145 @@ public sealed class OaiBodyRules(Action<string, string> fail)
         }
     }
 
+    /// <summary>Checks a member against the accepted values.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <param name="accepted">The accepted values.</param>
+    /// <param name="required">Whether it must be present.</param>
+    public void OneOf(JsonObject source, string name, string path, IReadOnlyCollection<string> accepted, bool required)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(accepted);
+        if (source[name] is null)
+        {
+            Missing(path, required);
+        }
+        else if (!accepted.Contains(OaiText.Read(source, name), StringComparer.Ordinal))
+        {
+            fail(path, $"The selected {path} is invalid.");
+        }
+    }
+
+    /// <summary>Checks a date or date and time.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <param name="required">Whether it must be present.</param>
+    /// <returns>The instant, when it is valid.</returns>
+    public DateTimeOffset? Date(JsonObject source, string name, string path, bool required)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source[name] is null)
+        {
+            Missing(path, required);
+            return null;
+        }
+
+        if (DateTimeOffset.TryParse(OaiText.Read(source, name), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date))
+        {
+            return date;
+        }
+
+        fail(path, $"The {path} field must be a valid date.");
+        return null;
+    }
+
+    /// <summary>Checks a day written as year, month and day.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <param name="required">Whether it must be present.</param>
+    public void Day(JsonObject source, string name, string path, bool required)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source[name] is null)
+        {
+            Missing(path, required);
+        }
+        else if (!DateOnly.TryParseExact(OaiText.Read(source, name), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            fail(path, $"The {path} field must match the format Y-m-d.");
+        }
+    }
+
+    /// <summary>Requires a number.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    public void Number(JsonObject source, string name, string path)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source[name] is null)
+        {
+            Missing(path, required: true);
+        }
+        else if (!decimal.TryParse(OaiText.Read(source, name), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        {
+            fail(path, $"The {path} field must be a number.");
+        }
+    }
+
+    /// <summary>Checks a whole number that is not negative.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <param name="required">Whether it must be present.</param>
+    public void Count(JsonObject source, string name, string path, bool required)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source[name] is null)
+        {
+            Missing(path, required);
+        }
+        else if (!int.TryParse(OaiText.Read(source, name), NumberStyles.None, CultureInfo.InvariantCulture, out _))
+        {
+            fail(path, $"The {path} field must be an integer of at least 0.");
+        }
+    }
+
+    /// <summary>Gets a member that must be an object when present.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <returns>The object, or <see langword="null"/>.</returns>
+    public JsonObject? Section(JsonObject source, string name, string path)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source[name] is { } node && node is not JsonObject)
+        {
+            fail(path, $"The {path} field must be an object.");
+        }
+
+        return source[name] as JsonObject;
+    }
+
+    /// <summary>Gets the objects of a list with their dotted paths.</summary>
+    /// <param name="source">The object.</param>
+    /// <param name="name">The member.</param>
+    /// <param name="path">The dotted path.</param>
+    /// <param name="required">Whether at least one object must be there.</param>
+    /// <returns>The objects.</returns>
+    public IReadOnlyList<(JsonObject Item, string Path)> Rows(JsonObject source, string name, string path, bool required)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var found = Objects(source, name, path, MaxRows);
+        if (required && found.Count == 0 && source[name] is null or JsonArray { Count: 0 })
+        {
+            Missing(path, required: true);
+        }
+
+        return [.. found.Select(f => (f.Item, path + "." + f.Index.ToString(CultureInfo.InvariantCulture)))];
+    }
+
+    private void Missing(string path, bool required)
+    {
+        if (required)
+        {
+            fail(path, $"The {path} field is required.");
+        }
+    }
+
     private List<(JsonObject Item, int Index)> Objects(JsonObject source, string name, string path, int max)
     {
         var node = source[name];
@@ -179,7 +320,7 @@ public sealed class OaiBodyRules(Action<string, string> fail)
 
         if (node is not JsonArray list || list.Count > max || list.Any(i => i is not JsonObject))
         {
-            fail(path, $"The {path} field must be a list of at most {max.ToString(System.Globalization.CultureInfo.InvariantCulture)} objects.");
+            fail(path, $"The {path} field must be a list of at most {max.ToString(CultureInfo.InvariantCulture)} objects.");
             return [];
         }
 

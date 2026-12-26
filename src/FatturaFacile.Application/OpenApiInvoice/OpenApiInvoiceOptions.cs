@@ -28,6 +28,9 @@ public sealed class OpenApiInvoiceOptions
     /// <summary>Gets or sets the default timeout of a call, in seconds.</summary>
     public int TimeoutSeconds { get; set; } = 30;
 
+    /// <summary>Gets or sets the most pages of 100 rows a synchronisation reads.</summary>
+    public int SyncMaxPages { get; set; } = 20;
+
     /// <summary>Gets the address of an environment.</summary>
     /// <param name="environment">The environment.</param>
     /// <returns>The address without a trailing slash.</returns>
