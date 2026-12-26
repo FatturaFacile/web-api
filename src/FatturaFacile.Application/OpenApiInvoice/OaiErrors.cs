@@ -49,6 +49,14 @@ public static class OaiErrors
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException WebhookEventNotFound() => new("webhook_event_not_found", "Callback not found.", parameters: null);
 
+    /// <summary>The store event does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException StoreEventNotFound() => new("store_event_not_found", "Event not found.", parameters: null);
+
+    /// <summary>The French report does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException EreportNotFound() => new("ereport_not_found", "Report not found.", parameters: null);
+
     /// <summary>No enabled company has this webhook address.</summary>
     /// <returns>The exception (404).</returns>
     public static OaiException UnknownWebhook() => new(404, "unknown_webhook", "Unknown webhook endpoint.");

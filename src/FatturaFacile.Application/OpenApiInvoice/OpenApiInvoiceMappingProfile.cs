@@ -21,6 +21,11 @@ public sealed class OpenApiInvoiceMappingProfile : Profile
             .ForMember(d => d.ApiConfigurations, o => o.MapFrom((s, _) => Element(s.ApiConfigurationsJson, "[]")))
             .ForMember(d => d.Annuaire, o => o.MapFrom((s, _) => Element(s.AnnuaireJson, fallback: null)));
         _ = CreateMap<OaiCashier, OaiCashierDto>();
+        _ = CreateMap<OaiStoreEvent, OaiStoreEventDto>()
+            .ForMember(d => d.RequestData, o => o.MapFrom((s, _) => Element(s.RequestDataJson, fallback: null)))
+            .ForMember(d => d.Response, o => o.MapFrom((s, _) => Element(s.ResponseJson, fallback: null)));
+        _ = CreateMap<OaiEreport, OaiEreportDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom((s, _) => Element(s.PayloadJson, fallback: null)));
         _ = CreateMap<OaiWebhookEvent, OaiWebhookEventDto>()
             .ForMember(d => d.Payload, o => o.MapFrom((s, _) => Element(s.PayloadJson, fallback: null)));
         _ = CreateMap<OaiApiLog, OaiApiLogDto>()

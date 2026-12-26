@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace FatturaFacile.IntegrationTests.OpenApiInvoice;
 
-/// <summary>An in-memory stand-in of the OpenAPI.com company configurations and cashiers. Nothing leaves the process.</summary>
+/// <summary>An in-memory stand-in of the OpenAPI.com company configurations, cashiers, stores and French reporting. Nothing leaves the process.</summary>
 public sealed class FakeOpenApiProvider : HttpMessageHandler
 {
     private readonly Lock _gate = new();
@@ -16,6 +16,8 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     private readonly Dictionary<string, JsonObject> _rows = new(StringComparer.Ordinal);
 #pragma warning restore IDE0028
     private readonly List<string> _requests = [];
+    private readonly List<JsonObject> _storeEvents = [];
+    private readonly List<JsonObject> _reports = [];
 #pragma warning disable IDE0028 // The dictionary needs its comparer.
     private readonly Dictionary<string, JsonObject> _cashiers = new(StringComparer.Ordinal);
 #pragma warning restore IDE0028
@@ -34,6 +36,9 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
 
     /// <summary>Gets the last request body.</summary>
     public string? LastBody { get; private set; }
+
+    /// <summary>Gets the query string of the last call.</summary>
+    public string? LastQuery { get; private set; }
 
     /// <summary>Gets or sets the status every following call fails with.</summary>
     public HttpStatusCode? FailWith { get; set; }
@@ -57,6 +62,26 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         lock (_gate)
         {
             _cashiers[id] = new JsonObject { ["id"] = id, ["name"] = name, ["email"] = "remote@alpha.example", ["fiscal_id"] = "01234567890" };
+        }
+    }
+
+    /// <summary>Adds a store event behind the back of the API.</summary>
+    /// <param name="id">The remote identifier.</param>
+    /// <param name="storeId">The store.</param>
+    public void AddStoreEvent(string id, string storeId)
+    {
+        lock (_gate)
+        {
+            _storeEvents.Add(new JsonObject
+            {
+                ["id"] = id,
+                ["store_id"] = storeId,
+                ["action"] = "close",
+                ["pem_serial"] = "PEM-1",
+                ["created_at"] = "2026-03-01T10:00:00Z",
+                ["request_data"] = new JsonObject(),
+                ["response"] = new JsonObject { ["ok"] = true },
+            });
         }
     }
 
@@ -84,6 +109,20 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     private static HttpResponseMessage Envelope(JsonNode? data) =>
         Answer(HttpStatusCode.OK, new JsonObject { ["success"] = true, ["data"] = data });
 
+    private static HttpResponseMessage Store(HttpMethod method, string storeId, string[] segments, string? body)
+    {
+        if (segments.Length > 2)
+        {
+            var answer = new JsonObject { ["success"] = true, ["data"] = new JsonObject(), ["event_id"] = "event-" + storeId + "-" + segments[2] };
+            return Answer(HttpStatusCode.OK, answer);
+        }
+
+        var sent = string.IsNullOrEmpty(body) ? [] : JsonNode.Parse(body)!.AsObject();
+        sent["store_id"] = storeId;
+        sent["status"] = method == HttpMethod.Delete ? "discarded" : "active";
+        return Envelope(sent);
+    }
+
     private async Task<HttpResponseMessage> AnswerAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
@@ -93,6 +132,7 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         {
             _requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
             LastBody = body ?? LastBody;
+            LastQuery = request.RequestUri.Query;
             return Gate(request.Headers.Authorization?.Parameter)
                 ?? Dispatch(request.Method, segments, country, body);
         }
@@ -104,9 +144,39 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         return segments switch
         {
             ["IT-cashiers", ..] => Cashiers(method, id, body),
+            ["IT-store", _, ..] => Store(method, id!, segments, body),
+            ["IT-store-events"] => Envelope(new JsonArray([.. _storeEvents.Select(e => e.DeepClone())])),
+            ["FR-ereporting", ..] => Ereporting(method, id, body),
+            ["FR-payment-notifications"] => Envelope(new JsonObject { ["id"] = "payment-1", ["status"] = "accepted" }),
             { Length: > 2 } => Nested(method, country, id!, segments[2], body),
             _ => Route(method, country, id, body),
         };
+    }
+
+    private HttpResponseMessage Ereporting(HttpMethod method, string? id, string? body)
+    {
+        if (id is null && method == HttpMethod.Get)
+        {
+            return Envelope(new JsonArray([.. _reports.Select(r => r.DeepClone())]));
+        }
+
+        if (id is null)
+        {
+            var created = JsonNode.Parse(body!)!.AsObject();
+            created["id"] = "report-" + Guid.NewGuid().ToString("N");
+            created["state"] = "NEW";
+            _reports.Add(created);
+            return Envelope(created.DeepClone());
+        }
+
+        var row = _reports.Find(r => string.Equals(r["id"]!.GetValue<string>(), id, StringComparison.Ordinal));
+        if (row is null)
+        {
+            return Answer(HttpStatusCode.NotFound, new JsonObject { ["success"] = false, ["message"] = "Unknown" });
+        }
+
+        row["state"] = "DONE";
+        return Envelope(row.DeepClone());
     }
 
     private HttpResponseMessage Cashiers(HttpMethod method, string? id, string? body)

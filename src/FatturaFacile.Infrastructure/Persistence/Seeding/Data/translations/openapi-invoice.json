@@ -37,7 +37,14 @@
     "openapi_invoice.errors.invalid_signature": "The webhook secret is not valid.",
     "openapi_invoice.errors.invalid_payload": "The callback body must be a JSON object.",
     "problems.cashier_not_found": "Cashier not found.",
-    "problems.webhook_event_not_found": "Callback not found."
+    "problems.webhook_event_not_found": "Callback not found.",
+    "openapi_invoice.messages.store_discarded": "Store discarded.",
+    "openapi_invoice.messages.store_activated": "Store activated.",
+    "openapi_invoice.messages.store_action_done": "Store action completed.",
+    "openapi_invoice.messages.ereport_created": "Report submitted.",
+    "openapi_invoice.messages.payment_notified": "Payment notification recorded.",
+    "problems.store_event_not_found": "Event not found.",
+    "problems.ereport_not_found": "Report not found."
   },
   "it-CH": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -77,7 +84,14 @@
     "openapi_invoice.errors.invalid_signature": "Il segreto del webhook non è valido.",
     "openapi_invoice.errors.invalid_payload": "Il corpo del callback deve essere un oggetto JSON.",
     "problems.cashier_not_found": "Cassiere non trovato.",
-    "problems.webhook_event_not_found": "Callback non trovato."
+    "problems.webhook_event_not_found": "Callback non trovato.",
+    "openapi_invoice.messages.store_discarded": "Punto vendita dismesso.",
+    "openapi_invoice.messages.store_activated": "Punto vendita attivato.",
+    "openapi_invoice.messages.store_action_done": "Operazione sul punto vendita eseguita.",
+    "openapi_invoice.messages.ereport_created": "Report inviato.",
+    "openapi_invoice.messages.payment_notified": "Notifica di pagamento registrata.",
+    "problems.store_event_not_found": "Evento non trovato.",
+    "problems.ereport_not_found": "Report non trovato."
   },
   "de-CH": {
     "openapi_invoice.messages.listed": "Datensätze geladen.",
@@ -117,7 +131,14 @@
     "openapi_invoice.errors.invalid_signature": "Das Webhook-Geheimnis ist ungültig.",
     "openapi_invoice.errors.invalid_payload": "Der Inhalt des Callbacks muss ein JSON-Objekt sein.",
     "problems.cashier_not_found": "Kassierer nicht gefunden.",
-    "problems.webhook_event_not_found": "Callback nicht gefunden."
+    "problems.webhook_event_not_found": "Callback nicht gefunden.",
+    "openapi_invoice.messages.store_discarded": "Verkaufsstelle stillgelegt.",
+    "openapi_invoice.messages.store_activated": "Verkaufsstelle aktiviert.",
+    "openapi_invoice.messages.store_action_done": "Aktion der Verkaufsstelle ausgeführt.",
+    "openapi_invoice.messages.ereport_created": "Report gesendet.",
+    "openapi_invoice.messages.payment_notified": "Zahlungsmitteilung erfasst.",
+    "problems.store_event_not_found": "Ereignis nicht gefunden.",
+    "problems.ereport_not_found": "Report nicht gefunden."
   },
   "fr-CH": {
     "openapi_invoice.messages.listed": "Enregistrements chargés.",
@@ -157,7 +178,14 @@
     "openapi_invoice.errors.invalid_signature": "Le secret du webhook n’est pas valide.",
     "openapi_invoice.errors.invalid_payload": "Le corps de la notification doit être un objet JSON.",
     "problems.cashier_not_found": "Caissier introuvable.",
-    "problems.webhook_event_not_found": "Notification introuvable."
+    "problems.webhook_event_not_found": "Notification introuvable.",
+    "openapi_invoice.messages.store_discarded": "Point de vente supprimé.",
+    "openapi_invoice.messages.store_activated": "Point de vente activé.",
+    "openapi_invoice.messages.store_action_done": "Action sur le point de vente exécutée.",
+    "openapi_invoice.messages.ereport_created": "Rapport envoyé.",
+    "openapi_invoice.messages.payment_notified": "Notification de paiement enregistrée.",
+    "problems.store_event_not_found": "Événement introuvable.",
+    "problems.ereport_not_found": "Rapport introuvable."
   },
   "it-IT": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -197,6 +225,13 @@
     "openapi_invoice.errors.invalid_signature": "Il segreto del webhook non è valido.",
     "openapi_invoice.errors.invalid_payload": "Il corpo del callback deve essere un oggetto JSON.",
     "problems.cashier_not_found": "Cassiere non trovato.",
-    "problems.webhook_event_not_found": "Callback non trovato."
+    "problems.webhook_event_not_found": "Callback non trovato.",
+    "openapi_invoice.messages.store_discarded": "Punto vendita dismesso.",
+    "openapi_invoice.messages.store_activated": "Punto vendita attivato.",
+    "openapi_invoice.messages.store_action_done": "Operazione sul punto vendita eseguita.",
+    "openapi_invoice.messages.ereport_created": "Report inviato.",
+    "openapi_invoice.messages.payment_notified": "Notifica di pagamento registrata.",
+    "problems.store_event_not_found": "Evento non trovato.",
+    "problems.ereport_not_found": "Report non trovato."
   }
 }
