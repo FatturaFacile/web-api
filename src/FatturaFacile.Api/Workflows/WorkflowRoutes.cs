@@ -1,0 +1,21 @@
+// <copyright file="WorkflowRoutes.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+namespace FatturaFacile.Api.Workflows;
+
+/// <summary>The route and modules of the workflow endpoints.</summary>
+public static class WorkflowRoutes
+{
+    /// <summary>The route of the definitions.</summary>
+    public const string Definitions = "api/v{version:apiVersion}/workflows/definitions";
+
+    /// <summary>The module everybody reads with.</summary>
+    public const string Module = "workflow";
+
+    /// <summary>The module that designs the workflows: owners and administrators write.</summary>
+    public const string DesignModule = "workflow_design";
+
+    /// <summary>The prefix of the translated messages.</summary>
+    public const string Messages = "workflowApi.message.";
+}

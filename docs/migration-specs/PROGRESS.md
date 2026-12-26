@@ -410,10 +410,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-275: `custom-fields 1/3`
 - [ ] T1-276: `custom-fields 2/3`
 - [ ] T1-277: `custom-fields 3/3`
-- [ ] T1-278: `workflow 1/4`
-- [ ] T1-279: `workflow 2/4`
-- [ ] T1-280: `workflow 3/4`
-- [ ] T1-281: `workflow 4/4`
+- [x] T1-278: `workflow 1/4` (15 routes, definitions and graph under `/api/v1/workflows/definitions`: index, show, store, update (PUT, PATCH), destroy, publish (7); `{id}/nodes` store, update (PUT, PATCH), destroy (4); `{id}/transitions` store, update (PUT, PATCH), destroy (4). New tables `workflow_definitions`, `workflow_nodes`, `workflow_transitions`, `EnsureCreated`. See README Known gaps. Next: T1-279.)
+- [ ] T1-279: `workflow 2/4` (15 routes: `instances` index, store, show, audit-trail, audit-trail/verify, cancel, withdraw, timeline; `steps/{stepId}/decide`; `my-tasks`, `my-pending`, `my-history`, `my-requests`, `pending-count`; `subject-types`. Add to the definition delete the refusal of a definition with pending instances)
+- [ ] T1-280: `workflow 3/4` (13 routes: `matrices` index, store, simulate, show, update, destroy; `delegations` index, store, destroy; `escalation-rules` index, store, update, destroy. Replace the refusal of `escalation_rule_id` on nodes with the lookup of the rule)
+- [ ] T1-281: `workflow 4/4` (13 routes: `calendars` index, store, update, holidays index, holidays store, holidays destroy, seed-holidays; `remote-approval` consume, show, confirm; `sla-report`, `sla-report/export`; `instances/{id}/evidence`)
 - [ ] T1-282: `bulk-operations 1/2`
 - [ ] T1-283: `bulk-operations 2/2`
 - [ ] T1-284: `data-export`

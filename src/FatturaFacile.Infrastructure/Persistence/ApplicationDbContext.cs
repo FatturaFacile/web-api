@@ -25,6 +25,7 @@ using FatturaFacile.Domain.Sales.BoundedContext;
 using FatturaFacile.Domain.Settings;
 using FatturaFacile.Domain.StatutoryFinancials;
 using FatturaFacile.Domain.TransferPricing;
+using FatturaFacile.Domain.Workflows;
 using FatturaFacile.Infrastructure.Identity;
 using FatturaFacile.Infrastructure.Persistence.Conventions;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
@@ -1254,6 +1255,15 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the stored liquidity projections.</summary>
     public DbSet<LiquidityForecastRun> LiquidityForecastRuns => Set<LiquidityForecastRun>();
+
+    /// <summary>Gets the workflow definitions.</summary>
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+
+    /// <summary>Gets the nodes of the workflow definitions.</summary>
+    public DbSet<WorkflowNode> WorkflowNodes => Set<WorkflowNode>();
+
+    /// <summary>Gets the transitions of the workflow definitions.</summary>
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
 
     /// <summary>Gets the SKU demand forecasts.</summary>
     public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();

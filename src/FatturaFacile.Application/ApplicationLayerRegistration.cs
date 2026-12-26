@@ -127,6 +127,7 @@ using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
 using FatturaFacile.Application.WithholdingRecipients;
 using FatturaFacile.Application.Wms;
+using FatturaFacile.Application.Workflows;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -293,6 +294,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.Treasury",
+        "FatturaFacile.Application.Workflows",
     ];
 
     /// <summary>
@@ -321,6 +323,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AnalyticsDssMappingProfile>();
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
             cfg.AddProfile<ForecastingMappingProfile>();
+            cfg.AddProfile<WorkflowMappingProfile>();
             cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -533,6 +536,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAnalyticsDss();
         _ = services.AddBusinessIntelligence();
         _ = services.AddForecasting();
+        _ = services.AddWorkflows();
         _ = services.AddKpiDashboards();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
