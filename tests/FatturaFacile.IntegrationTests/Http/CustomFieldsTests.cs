@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
 
@@ -172,12 +171,9 @@ public sealed class CustomFieldsTests(ApiFactory factory) : IClassFixture<ApiFac
 
     private static async Task<JsonElement> DataAsync(HttpResponseMessage response)
     {
-        using (response)
-        {
-            var body = await response.ReadJsonAsync();
-            Assert.True(response.IsSuccessStatusCode, body.GetRawText());
-            return body.GetProperty("data");
-        }
+        var body = await response.ReadJsonAsync();
+        Assert.True(response.IsSuccessStatusCode, body.GetRawText());
+        return body.GetProperty("data");
     }
 
     private static async Task<string?> CodeAsync(HttpResponseMessage response, HttpStatusCode status)

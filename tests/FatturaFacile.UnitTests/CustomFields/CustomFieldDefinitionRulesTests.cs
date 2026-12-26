@@ -39,14 +39,14 @@ public sealed class CustomFieldDefinitionRulesTests
     [InlineData("formula", """{"expression":"sale_price * custom.base"}""", "")]
     [InlineData("formula", """{"expression":"loop + 1"}""", "formula_cycle")]
     [InlineData("date", "{}", "")]
-    public void Config(string type, string config, string code)
+    public void Settings(string type, string config, string code)
     {
-        var existing = new List<CustomFieldDefinition>
-        {
+        List<CustomFieldDefinition> existing =
+        [
             Field("base", "number", "{}"),
             Field("loop", "formula", """{"expression":"custom.new_field"}"""),
             Field("broken", "formula", """{"expression":"("}"""),
-        };
+        ];
 
         var problems = DefinitionConfigValidator.Validate(Field("new_field", type, config), visibilityRule: null, requiredRule: null, existing);
 
@@ -69,7 +69,7 @@ public sealed class CustomFieldDefinitionRulesTests
     public void Rules(string rule, bool valid)
     {
         using var document = JsonDocument.Parse(rule);
-        var existing = new List<CustomFieldDefinition> { Field("base", "number", "{}") };
+        List<CustomFieldDefinition> existing = [Field("base", "number", "{}")];
 
         var problems = DefinitionConfigValidator.Validate(Field("new_field", "text", "{}"), document.RootElement, document.RootElement, existing);
 
@@ -88,7 +88,9 @@ public sealed class CustomFieldDefinitionRulesTests
 
         using var document = JsonDocument.Parse(rule);
 
-        Assert.False(ConditionRuleInspector.Inspect(document.RootElement, new List<string>()));
+        List<string> fields = [];
+
+        Assert.False(ConditionRuleInspector.Inspect(document.RootElement, fields));
     }
 
     /// <summary>The map parses the stored JSON.</summary>

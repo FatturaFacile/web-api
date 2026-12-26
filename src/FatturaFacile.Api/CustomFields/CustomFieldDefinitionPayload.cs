@@ -83,7 +83,9 @@ public static class CustomFieldDefinitionPayload
     private static Optional<JsonElement?> Any(JsonElement body, string name)
     {
         return body.ValueKind == JsonValueKind.Object && body.TryGetProperty(name, out var value)
-            ? new Optional<JsonElement?>(value.ValueKind == JsonValueKind.Null ? null : value.Clone())
+            ? new Optional<JsonElement?>(Detached(value))
             : default;
     }
+
+    private static JsonElement? Detached(JsonElement value) => value.ValueKind == JsonValueKind.Null ? null : value.Clone();
 }
