@@ -233,6 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Data export (T1-284, 15 routes under `/api/v1/exports`, `/api/v1/export-downloads/{job}` and `/api/v1/reporting/feed/{dataset}`; module `exports`):
+  - The reporting feed answers 401 to every request until the integrations module registers an `IReportingApiKeyVerifier` (there are no API keys yet).
+  - Invoices, purchases, payments and contacts are exported for the whole tenant (they have no company); export jobs and schedules belong to a company.
+  - Stored export files are not encrypted at rest (`DataExport:Storage:Directory`, removed after 7 days). One export holds at most 200000 rows, one archive 20000 documents.
+  - The worker (`DataExport:Worker:Enabled`, every 15 seconds) is not distributed: run it on one instance only.
 - Bulk operations (T1-282, 11 of 20 routes; exports, bulk updates and data quality follow in T1-283):
   - Imports, dry-runs and rollbacks run inside the request, not on a queue: uploads are limited to 10 MB and 20,000 rows.
   - Employees, assets, invoices and journal entries are not importable. The .NET catalog has no HS code, country of origin or weights.

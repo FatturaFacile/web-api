@@ -12,6 +12,7 @@ using FatturaFacile.Api.Analytics;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.Cmms;
+using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
@@ -171,6 +172,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<WorkflowClockHostedService>();
         _ = services.AddSingleton<ExportScheduleRunner>();
         _ = services.AddHostedService<ExportScheduleHostedService>();
+        _ = services.AddSingleton<DataExportRunner>();
+        _ = services.AddHostedService<DataExportHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
