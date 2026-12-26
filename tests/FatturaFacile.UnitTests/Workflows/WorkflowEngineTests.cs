@@ -2,11 +2,17 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Linq.Expressions;
+using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AuditLedger.Common;
+using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Application.Workflows.Instances;
+using FatturaFacile.Application.Workflows.Matrices;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Settings;
 using FatturaFacile.Domain.Workflows;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +26,7 @@ public sealed class WorkflowEngineTests
     private readonly Guid _second = Guid.NewGuid();
     private readonly List<WorkflowAuditEntry> _chain = [];
     private readonly Mock<IWorkflowPeopleDirectory> _people = new();
+    private readonly List<WorkflowApprovalMatrix> _matrices = [];
     private readonly WorkflowEngine _engine;
     private readonly WorkflowAuditTrail _trail;
 
@@ -35,8 +42,23 @@ public sealed class WorkflowEngineTests
             .Returns(Task.CompletedTask);
         var keyring = new AuditKeyring(Options.Create(new AuditLedgerOptions { AllowDevelopmentFallbackKey = true }));
         _trail = new WorkflowAuditTrail(entries.Object, keyring, clock.Object);
+        _ = _people.Setup(p => p.MembersWithRoleAsync("admin", It.IsAny<CancellationToken>())).ReturnsAsync([_second]);
+        var matrices = new Mock<IRepository<WorkflowApprovalMatrix>>();
+        _ = matrices.Setup(r => r.ListAsync(It.IsAny<Expression<Func<WorkflowApprovalMatrix, bool>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(_matrices);
+        var tenant = new Mock<ITenantProvider>();
+        _ = tenant.SetupGet(t => t.TenantId).Returns(Guid.NewGuid());
+        var evaluator = new WorkflowMatrixEvaluator(
+            matrices.Object,
+            new Mock<IRepository<Tenant>>().Object,
+            tenant.Object,
+            new ExchangeRateResolver(new Mock<IRepository<ExchangeRate>>().Object));
         _engine = new WorkflowEngine(
-            new WorkflowApproverResolver(_people.Object), _trail, new Mock<IRepository<WorkflowInstanceStep>>().Object, clock.Object);
+            new WorkflowApproverResolver(_people.Object),
+            evaluator,
+            _trail,
+            new Mock<IRepository<WorkflowInstanceStep>>().Object,
+            clock.Object);
     }
 
     [Fact]
@@ -85,14 +107,66 @@ public sealed class WorkflowEngineTests
         Assert.Empty(run.Steps);
     }
 
-    [Fact]
-    public async Task MatrixAssignee_IsNotServedYet()
+    [Theory]
+    [InlineData(WorkflowAssigneeTypes.MatrixLookup, 2)]
+    [InlineData(WorkflowAssigneeTypes.MatrixSequential, 1)]
+    public async Task MatrixAssignee_AsksTheTiers(string assigneeType, int opened)
     {
-        var run = Linear(Approval(WorkflowAssigneeTypes.MatrixLookup, null));
+        _matrices.Add(Matrix(_first));
+        var run = Linear(Approval(assigneeType, null));
 
         await _engine.StartAsync(run, default);
+        Assert.Equal(opened, run.Steps.Count);
 
-        Assert.NotNull(run.Instance.BlockedReason);
+        for (var i = 0; i < run.Steps.Count; i++)
+        {
+            await VoteAsync(run, run.Steps[i], WorkflowStepStatuses.Approved);
+        }
+
+        Assert.Equal(2, run.Steps.Count);
+        Assert.Equal(WorkflowInstanceStatuses.Approved, run.Instance.Status);
+    }
+
+    [Fact]
+    public async Task MatrixAssignee_WithoutAMatrixOrAnApprover_BlocksTheRun()
+    {
+        var none = Linear(Approval(WorkflowAssigneeTypes.MatrixLookup, null));
+        await _engine.StartAsync(none, default);
+
+        _matrices.Add(Matrix(_initiator));
+        var self = Linear(Approval(WorkflowAssigneeTypes.MatrixLookup, null));
+        await _engine.StartAsync(self, default);
+
+        Assert.NotNull(none.Instance.BlockedReason);
+        Assert.NotNull(self.Instance.BlockedReason);
+    }
+
+    [Theory]
+    [InlineData("or_parallel", "expired")]
+    [InlineData("and_parallel", "expired")]
+    public async Task TimeOut_WithoutVotes_ExpiresTheRun(string approvalType, string expected)
+    {
+        var node = Approval(WorkflowAssigneeTypes.UserList, $"{_first},{_second}");
+        node.ApprovalType = approvalType;
+        var run = Linear(node);
+        await _engine.StartAsync(run, default);
+
+        await _engine.TimeOutAsync(run, run.Steps[0], default);
+        Assert.Equal(WorkflowInstanceStatuses.Pending, run.Instance.Status);
+        await _engine.TimeOutAsync(run, run.Steps[1], default);
+
+        Assert.Equal(expected, run.Instance.Status);
+    }
+
+    [Fact]
+    public async Task TimeOut_TakesTheTimeoutPath()
+    {
+        var run = Linear(Approval(WorkflowAssigneeTypes.DirectUser, _first.ToString()), WorkflowActionTriggers.Timeout);
+        await _engine.StartAsync(run, default);
+
+        await _engine.TimeOutAsync(run, run.Steps[0], default);
+
+        Assert.Equal(WorkflowInstanceStatuses.Approved, run.Instance.Status);
     }
 
     [Fact]
@@ -118,7 +192,16 @@ public sealed class WorkflowEngineTests
         return node;
     }
 
-    private WorkflowRun Linear(WorkflowNode approval)
+    private static WorkflowApprovalMatrix Matrix(Guid first) => new()
+    {
+        TiersJson = JsonSerializer.Serialize(new WorkflowMatrixTier[]
+        {
+            new() { TierLevel = 1, ApproverType = "user", ApproverValue = first.ToString() },
+            new() { TierLevel = 2, ApproverType = "role", ApproverValue = "admin" },
+        }),
+    };
+
+    private WorkflowRun Linear(WorkflowNode approval, string trigger = WorkflowActionTriggers.Approved)
     {
         var start = Node("start", WorkflowNodeTypes.Start);
         var end = Node("end", WorkflowNodeTypes.End);
@@ -129,7 +212,7 @@ public sealed class WorkflowEngineTests
             [start, approval, end],
             [
                 new WorkflowTransition { FromNodeId = start.Id, ToNodeId = approval.Id, ActionTrigger = WorkflowActionTriggers.Start },
-                new WorkflowTransition { FromNodeId = approval.Id, ToNodeId = end.Id, ActionTrigger = WorkflowActionTriggers.Approved },
+                new WorkflowTransition { FromNodeId = approval.Id, ToNodeId = end.Id, ActionTrigger = trigger },
             ],
             []);
     }

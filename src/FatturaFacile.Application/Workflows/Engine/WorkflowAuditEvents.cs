@@ -31,6 +31,18 @@ public static class WorkflowAuditEvents
     /// <summary>The instance was withdrawn.</summary>
     public const string Withdrawn = "instance_withdrawn";
 
+    /// <summary>A step was not decided in time.</summary>
+    public const string TimedOut = "step_timed_out";
+
+    /// <summary>The assignee of a step was reminded.</summary>
+    public const string Reminded = "step_reminder_sent";
+
+    /// <summary>A step was escalated.</summary>
+    public const string Escalated = "step_escalated";
+
+    /// <summary>The instance expired because nobody decided in time.</summary>
+    public const string Expired = "instance_expired";
+
     /// <summary>The engine could not go on.</summary>
     public const string Blocked = "instance_blocked";
 }

@@ -32,6 +32,8 @@ public sealed class WorkflowInstanceStepConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.CompletedAt);
         _ = builder.Property(e => e.EscalatedAt);
         _ = builder.Property(e => e.EscalationLevel);
+        _ = builder.Property(e => e.RemindedAt);
+        _ = builder.Property(e => e.PendingTiersJson);
         _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.HasIndex(e => e.WorkflowInstanceId);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status, e.AssignedUserId });

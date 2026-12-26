@@ -39,7 +39,13 @@ public sealed class WorkflowInstanceStep : BaseEnterpriseEntity, ITenantEntity, 
     /// <summary>Gets or sets the decision time.</summary>
     public DateTime? CompletedAt { get; set; }
 
-    /// <summary>Gets or sets the escalation time (escalation is not run yet).</summary>
+    /// <summary>Gets or sets when the reminder of the escalation rule was recorded.</summary>
+    public DateTime? RemindedAt { get; set; }
+
+    /// <summary>Gets or sets the matrix tiers that open after this level, as a JSON list; null when there are none.</summary>
+    public string? PendingTiersJson { get; set; }
+
+    /// <summary>Gets or sets the escalation time.</summary>
     public DateTime? EscalatedAt { get; set; }
 
     /// <summary>Gets or sets the escalation level.</summary>

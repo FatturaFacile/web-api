@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Workflows;
 
@@ -13,24 +14,29 @@ namespace FatturaFacile.Application.Workflows.Instances;
 /// <param name="nodes">The nodes.</param>
 /// <param name="definitions">The definitions.</param>
 /// <param name="caller">The caller.</param>
+/// <param name="delegations">Who the caller stands in for.</param>
 public sealed class WorkflowTaskQueries(
     IRepository<WorkflowInstance> instances,
     IRepository<WorkflowInstanceStep> steps,
     IRepository<WorkflowNode> nodes,
     IRepository<WorkflowDefinition> definitions,
-    WorkflowCaller caller)
+    WorkflowCaller caller,
+    WorkflowDelegations delegations)
 {
-    /// <summary>The open steps assigned to the caller or to the role of the caller, never of the own requests.</summary>
+    /// <summary>The open steps of the caller, of the role of the caller or delegated to the caller, never of the own requests.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     public async Task<IQueryable<WorkflowTaskRow>> OpenAsync(CancellationToken cancellationToken)
     {
         var me = caller.UserId;
         var role = await caller.RoleAsync(cancellationToken).ConfigureAwait(false);
+        List<Guid> delegated = [.. (await delegations.StepsForAsync(me, cancellationToken).ConfigureAwait(false)).Select(s => s.StepId)];
+        var mine = steps.Query()
+            .Where(s => s.AssignedUserId == me || (s.AssignedUserId == null && s.AssignedRole == role))
+            .Select(s => s.Id);
         return
             from step in steps.Query()
-            where step.Status == WorkflowStepStatuses.Pending
-                && (step.AssignedUserId == me || (step.AssignedUserId == null && step.AssignedRole == role))
+            where step.Status == WorkflowStepStatuses.Pending && (mine.Contains(step.Id) || delegated.Contains(step.Id))
             join instance in instances.Query() on step.WorkflowInstanceId equals instance.Id
             where instance.Status == WorkflowInstanceStatuses.Pending && instance.InitiatorUserId != me
             join node in nodes.Query() on step.WorkflowNodeId equals node.Id

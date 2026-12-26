@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Workflows;
@@ -13,11 +14,13 @@ namespace FatturaFacile.Application.Workflows.Instances;
 /// <param name="steps">The steps.</param>
 /// <param name="decisions">The decisions.</param>
 /// <param name="caller">The caller.</param>
+/// <param name="delegations">Who the caller stands in for.</param>
 public sealed class WorkflowVisibility(
     IRepository<WorkflowInstance> instances,
     IRepository<WorkflowInstanceStep> steps,
     IRepository<WorkflowApprovalDecision> decisions,
-    WorkflowCaller caller)
+    WorkflowCaller caller,
+    WorkflowDelegations delegations)
 {
     /// <summary>Narrows a query to what the caller sees.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -41,12 +44,16 @@ public sealed class WorkflowVisibility(
 
         var me = caller.UserId;
         var role = await caller.RoleAsync(cancellationToken).ConfigureAwait(false);
-        var tasks = steps.Query();
-        var votes = decisions.Query();
+        List<Guid> delegated = [.. (await delegations.StepsForAsync(me, cancellationToken).ConfigureAwait(false)).Select(s => s.InstanceId)];
+        // Instances where the caller holds, held or may decide a step, or has voted.
+        var involved = steps.Query()
+            .Where(s => s.AssignedUserId == me || (s.AssignedUserId == null && s.AssignedRole == role))
+            .Select(s => s.WorkflowInstanceId)
+            .Union(decisions.Query().Where(d => d.UserId == me).Select(d => d.WorkflowInstanceId));
         return query.Where(i => i.InitiatorUserId == me
             || types.Contains(i.ApprovableType)
-            || tasks.Any(s => s.WorkflowInstanceId == i.Id && (s.AssignedUserId == me || (s.AssignedUserId == null && s.AssignedRole == role)))
-            || votes.Any(d => d.WorkflowInstanceId == i.Id && d.UserId == me));
+            || involved.Contains(i.Id)
+            || delegated.Contains(i.Id));
     }
 
     /// <summary>The instance, when it exists and the caller sees it.</summary>
@@ -88,6 +95,7 @@ public sealed class WorkflowVisibility(
         return await steps.AnyAsync(
                 s => s.WorkflowInstanceId == id && (s.AssignedUserId == me || (s.AssignedUserId == null && s.AssignedRole == role)),
                 cancellationToken).ConfigureAwait(false)
-            || await decisions.AnyAsync(d => d.WorkflowInstanceId == id && d.UserId == me, cancellationToken).ConfigureAwait(false);
+            || await decisions.AnyAsync(d => d.WorkflowInstanceId == id && d.UserId == me, cancellationToken).ConfigureAwait(false)
+            || (await delegations.StepsForAsync(me, cancellationToken).ConfigureAwait(false)).Any(s => s.InstanceId == id);
     }
 }

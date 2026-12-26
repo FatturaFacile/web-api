@@ -2,8 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Application.Workflows.Engine;
+using FatturaFacile.Application.Workflows.Escalations;
 using FatturaFacile.Application.Workflows.Instances;
+using FatturaFacile.Application.Workflows.Matrices;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Workflows;
@@ -31,7 +34,11 @@ public static class WorkflowsRegistration
             .AddScoped<WorkflowInstanceListing>()
             .AddScoped<WorkflowInstanceCloser>()
             .AddScoped<WorkflowTaskQueries>()
-            .AddScoped<WorkflowVisibility>();
+            .AddScoped<WorkflowVisibility>()
+            .AddScoped<WorkflowDelegations>()
+            .AddScoped<WorkflowEscalationRuleWriter>()
+            .AddScoped<WorkflowMatrixEvaluator>()
+            .AddScoped<WorkflowMatrixWriter>();
         return services;
     }
 }

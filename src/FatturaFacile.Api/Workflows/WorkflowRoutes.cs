@@ -16,6 +16,15 @@ public static class WorkflowRoutes
     /// <summary>The route of the definitions.</summary>
     public const string Definitions = "api/v{version:apiVersion}/workflows/definitions";
 
+    /// <summary>The route of the approval matrices.</summary>
+    public const string Matrices = Root + "/matrices";
+
+    /// <summary>The route of the delegations.</summary>
+    public const string Delegations = Root + "/delegations";
+
+    /// <summary>The route of the escalation rules.</summary>
+    public const string EscalationRules = Root + "/escalation-rules";
+
     /// <summary>The module everybody reads with.</summary>
     public const string Module = "workflow";
 

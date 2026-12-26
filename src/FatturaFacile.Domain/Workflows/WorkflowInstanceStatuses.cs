@@ -22,7 +22,7 @@ public static class WorkflowInstanceStatuses
     /// <summary>Cancelled or withdrawn.</summary>
     public const string Cancelled = "cancelled";
 
-    /// <summary>Expired (accepted as a filter only).</summary>
+    /// <summary>Closed because nobody decided in time.</summary>
     public const string Expired = "expired";
 
     /// <summary>Gets all values accepted as a filter.</summary>
