@@ -108,7 +108,14 @@ public sealed class PartnerColumn<TEntity>(IEntityType entity, IProperty propert
     {
         var query = context.Set<TEntity>().IgnoreQueryFilters().Where(Holds(Property, id));
         var tenant = Entity.FindProperty(nameof(ITenantEntity.TenantId));
-        return tenant?.ClrType == typeof(Guid?) ? query.Where(Holds(tenant, context.CurrentTenantId)) : query;
+        if (tenant is null)
+        {
+            return query;
+        }
+
+        // Both the optional and the required tenant column are narrowed: the query filters are off for this query.
+        object? current = tenant.ClrType == typeof(Guid?) ? context.CurrentTenantId : context.CurrentTenantId.GetValueOrDefault();
+        return query.Where(Holds(tenant, current));
     }
 
     private async Task<bool> CollidesAsync(ApplicationDbContext context, TEntity row, Guid to, CancellationToken cancellationToken)
