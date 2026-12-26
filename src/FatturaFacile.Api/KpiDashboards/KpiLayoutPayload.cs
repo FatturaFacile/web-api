@@ -29,7 +29,7 @@ public static class KpiLayoutPayload
             CustomTitle = reader.ReadString(body, "custom_title"),
             RefreshIntervalSeconds = reader.ReadInt(body, "refresh_interval_seconds"),
             ExpectedVersion = reader.ReadInt(body, "expected_version"),
-            Widgets = [.. widgets.Select((item, index) => Widget(reader, item, string.Create(CultureInfo.InvariantCulture, $"widgets.{index}.")))],
+            Widgets = [.. widgets.Select((item, index) => Widget(reader, item, string.Create(CultureInfo.InvariantCulture, $"widgets[{index}].")))],
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

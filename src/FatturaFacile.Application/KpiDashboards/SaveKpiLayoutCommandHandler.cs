@@ -32,7 +32,7 @@ public sealed class SaveKpiLayoutCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static string Field(int index, string name) => string.Create(CultureInfo.InvariantCulture, $"widgets.{index}.{name}");
+    private static string Field(int index, string name) => string.Create(CultureInfo.InvariantCulture, $"widgets[{index}].{name}");
 
     private static void Check(IReadOnlyList<KpiWidgetInput> items, KpiAccess access)
     {
