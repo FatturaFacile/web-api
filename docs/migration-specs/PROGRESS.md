@@ -407,9 +407,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-272: `kpi-dashboards` (8 routes under `/api/v1/kpi-dashboards`: `GET cockpit`, `GET drill-down/{kpi}`, `GET catalog`, `POST layout`; `POST cubes/refresh`, `GET|POST alerts`, `POST alerts/{id}/acknowledge`. 24 KPIs across the role cockpits. New tables `kpi_dashboards`, `kpi_widgets`, `kpi_threshold_rules`, `kpi_threshold_alert_logs`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [x] T1-273: `forecasting` (8 routes under `/api/v1/forecasting`: `GET payment-models`, `POST payment-models/train`; `POST liquidity/simulate`, `GET liquidity/confidence-bands`; `GET demand/forecasts`, `GET demand/accuracy`, `POST demand/generate`, `POST demand/apply-reorder-rules`. New tables `customer_payment_behavior_models`, `invoice_expected_collections`, `ai_liquidity_forecast_runs`, `sku_demand_forecasts`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
 - [ ] T1-274: `master-data-management`
-- [ ] T1-275: `custom-fields 1/3`
-- [ ] T1-276: `custom-fields 2/3`
-- [ ] T1-277: `custom-fields 3/3`
+- [x] T1-275: `custom-fields 1/3` (13 routes under `/api/v1/custom-fields`: `GET|POST definitions`, `POST definitions/reorder`, `GET|PUT|DELETE definitions/{id}`, `POST definitions/{id}/restore`, `GET dictionary`, `GET forms/{entity}`, `POST formula/evaluate`, `GET references/{target}`, `GET|PUT layouts/{entity}`. New tables `custom_field_definitions`, `custom_form_layouts`, no EF migration. Gaps: see README "Known gaps"; tests compile only)
+- [ ] T1-276: `custom-fields 2/3` (15 routes: `GET|PUT records/{entity}/{id}` for `customer`, `product`, `quote`, `invoice` and `delivery_note` (10) and the 5 `export` routes; with the record value validation and the `cf_filter`/`cf_sort` list filters)
+- [ ] T1-277: `custom-fields 3/3` (16 routes: `print-templates` (10) and the document `pdf`/`template` routes (6))
 - [ ] T1-278: `workflow 1/4`
 - [ ] T1-279: `workflow 2/4`
 - [ ] T1-280: `workflow 3/4`

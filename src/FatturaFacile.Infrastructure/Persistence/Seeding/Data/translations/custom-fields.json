@@ -1,0 +1,27 @@
+{
+  "en": {
+    "problems.custom_field_definition_not_found": "The custom field does not exist.",
+    "problems.custom_field_entity_not_found": "This entity has no custom fields.",
+    "problems.custom_field_reference_target_not_found": "This reference target does not exist."
+  },
+  "it-CH": {
+    "problems.custom_field_definition_not_found": "Il campo personalizzato non esiste.",
+    "problems.custom_field_entity_not_found": "Questa entità non ha campi personalizzati.",
+    "problems.custom_field_reference_target_not_found": "Questo tipo di riferimento non esiste."
+  },
+  "it-IT": {
+    "problems.custom_field_definition_not_found": "Il campo personalizzato non esiste.",
+    "problems.custom_field_entity_not_found": "Questa entità non ha campi personalizzati.",
+    "problems.custom_field_reference_target_not_found": "Questo tipo di riferimento non esiste."
+  },
+  "de-CH": {
+    "problems.custom_field_definition_not_found": "Das benutzerdefinierte Feld ist nicht vorhanden.",
+    "problems.custom_field_entity_not_found": "Diese Entität hat keine benutzerdefinierten Felder.",
+    "problems.custom_field_reference_target_not_found": "Dieses Referenzziel ist nicht vorhanden."
+  },
+  "fr-CH": {
+    "problems.custom_field_definition_not_found": "Le champ personnalisé n'existe pas.",
+    "problems.custom_field_entity_not_found": "Cette entité n'a pas de champs personnalisés.",
+    "problems.custom_field_reference_target_not_found": "Ce type de référence n'existe pas."
+  }
+}
