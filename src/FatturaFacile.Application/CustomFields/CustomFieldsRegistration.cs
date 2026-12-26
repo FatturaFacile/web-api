@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.CustomFields.Printing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.CustomFields;
@@ -22,7 +23,11 @@ public static class CustomFieldsRegistration
             .AddScoped<CustomFieldValueStore>()
             .AddScoped<CustomFieldListSearch>()
             .AddScoped<CustomFieldRecords>()
-            .AddScoped<CustomFieldPresenter>();
+            .AddScoped<CustomFieldPresenter>()
+            .AddScoped<CustomPrintTemplates>()
+            .AddScoped<PrintDocumentReader>()
+            .AddScoped<PrintDocumentDataBuilder>()
+            .AddScoped<CustomPrintRenderer>();
         return services;
     }
 }

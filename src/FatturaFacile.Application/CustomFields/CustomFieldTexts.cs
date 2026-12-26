@@ -22,6 +22,14 @@ public sealed class CustomFieldTexts(ITranslator translator)
     public Task<string> RuleAsync(string rule, string label, CancellationToken cancellationToken) =>
         TextAsync("VAL." + rule, new Dictionary<string, object?>(StringComparer.Ordinal) { ["attribute"] = label }, cancellationToken);
 
+    /// <summary>
+    /// Gets a label.
+    /// </summary>
+    /// <param name="key">The key under CUSTOM_FIELDS.LBL.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The text.</returns>
+    public Task<string> LabelAsync(string key, CancellationToken cancellationToken) => TextAsync("LBL." + key, parameters: null, cancellationToken);
+
     /// <summary>Gets an API message.</summary>
     /// <param name="key">The key under MSG.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -76,7 +84,8 @@ public sealed class CustomFieldTexts(ITranslator translator)
         var text = await TextAsync("ERR." + problem.Code, parameters: null, cancellationToken).ConfigureAwait(false);
         return problem.Name is null
             ? text
-            : text.Replace("{name}", problem.Name, StringComparison.Ordinal).Replace("{key}", problem.Name, StringComparison.Ordinal);
+            : text.Replace("{name}", problem.Name, StringComparison.Ordinal).Replace("{key}", problem.Name, StringComparison.Ordinal)
+                .Replace("{type}", problem.Name, StringComparison.Ordinal);
     }
 
     private async Task<RequestValidationException> RejectionCoreAsync(IReadOnlyList<CustomFieldProblem> problems, CancellationToken cancellationToken)
