@@ -27,7 +27,7 @@ public sealed record DecideWorkflowStepCommand : ICommand<WorkflowInstanceStepDt
     /// <summary>Gets the key sent in the body.</summary>
     public Optional<string?> BodyKey { get; init; }
 
-    /// <summary>Gets the key that makes a retry safe: the header, or else the body field.</summary>
+    /// <summary>Gets the key that makes a retry safe when it was sent in the body; the header is handled by the HTTP host.</summary>
     public string? IdempotencyKey { get; init; }
 
     /// <summary>Gets the client address.</summary>

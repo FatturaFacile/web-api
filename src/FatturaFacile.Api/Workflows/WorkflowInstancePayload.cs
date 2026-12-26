@@ -56,7 +56,6 @@ public static class WorkflowInstancePayload
         var reader = new JsonFieldReader();
         var signature = reader.ReadStructure(body, "signature_payload");
         var bodyKey = reader.ReadString(body, "idempotency_key");
-        var header = request.Headers["Idempotency-Key"].ToString();
         var command = new DecideWorkflowStepCommand
         {
             StepId = stepId,
@@ -65,7 +64,8 @@ public static class WorkflowInstancePayload
             ReassignToUserId = reader.ReadGuid(body, "reassign_to_user_id"),
             SignaturePayloadJson = signature.HasValue ? new Optional<string?>(signature.Value?.GetRawText()) : default,
             BodyKey = bodyKey,
-            IdempotencyKey = string.IsNullOrWhiteSpace(header) ? bodyKey.Value : header,
+            // A header key is handled by the HTTP middleware; only a key sent in the body is left to the pipeline.
+            IdempotencyKey = request.Headers.ContainsKey("Idempotency-Key") ? null : bodyKey.Value,
             IpAddress = request.HttpContext.Connection.RemoteIpAddress?.ToString(),
             UserAgent = request.Headers.UserAgent.ToString(),
         };
