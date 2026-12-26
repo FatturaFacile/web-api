@@ -233,6 +233,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- KPI dashboards (T1-272, 8 routes under `/api/v1/kpi-dashboards`: cockpit, drill-down, catalog, layout, cube refresh, alerts and acknowledgement; modules `kpi_dashboards` and `kpi_dashboards_admin`):
+  - Figures are computed live from the documents on every request. There is no payload cache or automatic cube invalidation: `POST cubes/refresh` only raises a per-process data version.
+  - Push and e-mail alert channels are recorded and logged, not delivered. Rules are evaluated when a cockpit is computed, not in the background.
+  - The CRM opportunities module is not ported: weighted pipeline and win rate use the sales opportunity forecasts (expected close date as win date, no stage identifiers).
+  - Sales and supplier invoices carry no legal entity or cost center, so those filters narrow the ledger, budget and HR figures only.
+  - On time in full takes the last update of the order as its delivery date.
+  - As in the previous backend, the headcount widget of the HR cockpit follows the CEO cockpit access, so an HR manager does not see it.
+  - No EF migration for the four new tables.
+
 - Statutory financial statements 1/2 (T1-263, 13 routes under `/api/v1/statutory-financials`: lookups, dossiers, status changes, threshold check, balance sheet, income statement, cash flow and notes; module `statutory_financials`):
   - Preview, ratios, XBRL and the deposit documents are described under 2/2 below.
   - The line catalogue, the account rules, the dimensional thresholds and the texts are statutory data ported from Laravel: check them against the law in force before a deposit. They are shipped with the build, not editable per tenant.
