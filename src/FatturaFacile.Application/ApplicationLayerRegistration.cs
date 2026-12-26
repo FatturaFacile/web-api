@@ -58,6 +58,7 @@ using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.IndustrialCosting;
+using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
@@ -170,6 +171,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Budgeting",
         "FatturaFacile.Application.IndustrialCosting",
+        "FatturaFacile.Application.Integrations",
         "FatturaFacile.Application.BulkOperations",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.CreditManagement",
@@ -338,6 +340,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<BulkOperationsMappingProfile>();
             cfg.AddProfile<DataExportMappingProfile>();
+            cfg.AddProfile<IntegrationsMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -539,6 +542,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCustoms();
         _ = services.AddBulkOperations();
         _ = services.AddDataExport();
+        _ = services.AddIntegrations();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();

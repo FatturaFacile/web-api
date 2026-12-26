@@ -14,6 +14,7 @@ using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.DataExport;
 using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.GroupConsolidation;
+using FatturaFacile.Domain.Integrations;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.KpiDashboards;
 using FatturaFacile.Domain.MasterData;
@@ -1342,6 +1343,9 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the recurring data exports.</summary>
     public DbSet<DataExportSchedule> DataExportSchedules => Set<DataExportSchedule>();
+
+    /// <summary>Gets the API keys.</summary>
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
 
     /// <summary>Gets the custom field definitions.</summary>
     public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();

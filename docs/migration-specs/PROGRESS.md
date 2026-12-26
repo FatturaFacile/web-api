@@ -418,7 +418,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-283: `bulk-operations 2/2` (9 routes under `/api/v1/bulk-operations`: `exports`, `operations/{id}/download`, `bulk-updates`, `bulk-updates/preview`, `data-quality/rules` (GET, PUT), `data-quality/audit`, `data-quality/duplicates`, `data-quality/merge`. New table `bulk_data_quality_rules`, no EF migration. Tests compile only. Gaps: see README)
 - [x] T1-284: `data-export` (all 15 routes: `export-downloads/{job}` (signed), `exports/accountant-archive`, `exports/csv/{dataset}`, `exports/imports`, `exports/imports/preview`, `exports/jobs` list, store, show, link, retry, `exports/schedules` list, store, update, delete, `reporting/feed/{dataset}`. New tables `export_jobs`, `export_schedules`, no EF migration. Tests compile only. Gaps: see README.)
 - [ ] T1-285: `data-migration`
-- [ ] T1-286: `integrations 1/3`
+- [x] T1-286: `integrations 1/3` (10 routes: `integrations/api-key-scopes`, `integrations/api-keys` list, create, `{id}/rotate`, `{id}` delete; `public/invoices` list, create, `{id}`, `public/clients`, `public/f24/deadlines`; plus the real `IReportingApiKeyVerifier`. `public/templates` waits for the communication module. New table `api_keys`, no EF migration. Tests compile only. T1-287 starts at `GET integrations/webhook-events` (webhooks: events, endpoints, deliveries); T1-288 has payment gateway, payment links, the payment webhook and `openapi.json`/`yaml`. Gaps: see README.)
 - [ ] T1-287: `integrations 2/3`
 - [ ] T1-288: `integrations 3/3`
 - [ ] T1-289: `open-api-invoice 1/5`
