@@ -22,6 +22,7 @@ using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.BillsPortfolio;
 using FatturaFacile.Application.Budgeting;
+using FatturaFacile.Application.BulkOperations;
 using FatturaFacile.Application.BusinessIntelligence;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
@@ -167,6 +168,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Budgeting",
         "FatturaFacile.Application.IndustrialCosting",
+        "FatturaFacile.Application.BulkOperations",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.DebtCollection",
@@ -330,6 +332,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ForecastingMappingProfile>();
             cfg.AddProfile<WorkflowMappingProfile>();
             cfg.AddProfile<KpiMappingProfile>();
+            cfg.AddProfile<BulkOperationsMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -529,6 +532,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddCustoms();
+        _ = services.AddBulkOperations();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();

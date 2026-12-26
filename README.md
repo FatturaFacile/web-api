@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Bulk operations (T1-282, 11 of 20 routes; exports, bulk updates and data quality follow in T1-283):
+  - Imports, dry-runs and rollbacks run inside the request, not on a queue: uploads are limited to 10 MB and 20,000 rows.
+  - Employees, assets, invoices and journal entries are not importable. The .NET catalog has no HS code, country of origin or weights.
+  - Quality rule severities are the built-in defaults until the rule routes arrive.
+  - A rollback soft-deletes created records where the entity supports it, and is refused while other records point at them.
+
 - Print templates and document PDFs (T1-277, 16 routes: `print-templates` (10) and `documents/{invoice|quote|delivery_note}/{id}/{pdf,template}` (6)):
   - The PDF is written by the print designer renderer: monochrome Helvetica, Latin-1 only. `palette`, font families, `custom_css` and block `style` apply to the HTML preview only; free HTML prints as plain text. Google fonts are never fetched.
   - User HTML is rebuilt from an allow list and CSS is filtered; only `data:` images are kept, so templates cannot load remote or local resources.
