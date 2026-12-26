@@ -868,7 +868,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `master-production-schedule` (slice T1-129, 14 endpoints under `/api/v1/mps`): horizons, item schedules, demand import, matrix edits, rough-cut capacity and
   release to MRP. New tables `mps_planning_horizons`, `mps_item_schedules`, `mps_time_buckets`, `mps_override_logs`, `mps_rccp_loads`, `mps_lines`
   (`EnsureCreated`, so an existing database must be recreated). Limits and deviations:
-  - The statistical forecast is `mfg_demand_forecasts` (the SKU forecasting module is not ported), one date per row and without a warehouse.
+  - The statistical forecast is `mfg_demand_forecasts` (the SKU forecasts of the `forecasting` module are separate and not used here), one date per row and without a warehouse.
   - Sales quotas are the sales targets; representative targets win over team targets and the currency is not converted.
   - No recalculated, released or frozen-override events; errors answer with `code` problem details.
   - Release is all or nothing over the chosen schedules; runs are synchronous with no lock against concurrent edits.
@@ -2344,8 +2344,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Analytics questions need the closed registry and governed executor of the `copilot` module, which is not migrated: `IGovernedQueryExecutor` has a
     default with an empty registry that refuses every query (422 `ai_query_refused`); in `auto` mode the question falls back to the index. Replace it
     when the copilot module lands.
-  - The cash flow bands, payment behaviour models and reorder rules belong to the `forecasting` and inventory modules: `IPredictiveSignals` has a
-    default without signals, so `cash_flow` is null and `payment_risk` empty and only churn and the anomaly guard (duplicates, supplier IBAN change, non
+  - The cash flow bands and payment behaviour models come from the `forecasting` module (T1-273); reorder candidates are not provided. Without a
+    liquidity run `cash_flow` is null and without trained models `payment_risk` is empty; churn and the anomaly guard (duplicates, supplier IBAN change, non
     statutory VAT rates, missing QR-bill/SDI fields) produce findings. The line level VAT nature of the previous implementation is replaced by the invoice level nature.
   - `facts` of a draft must be a JSON object; the other filters of the shared list request are not validated on the dashboard.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
@@ -3887,3 +3887,14 @@ The 9 routes under `/api/v1/business-intelligence`: `dashboards/{dashboardId}/wi
 - The schedule runs once a day with no catch-up; a run that crashes is logged and waits for the next due day. Several API instances would each run the job.
 - Field errors and failure texts without a translation key are in English; the error stored on a failed snapshot uses the locale of the job.
 - Unit (`Widget*Tests`, `SnapshotComparerTests`) and HTTP integration tests (`BusinessIntelligenceWidgetTests`, `BusinessIntelligenceSnapshotTests`) are written but have not been run locally (CI only).
+
+### Forecasting: payment behaviour, liquidity and SKU demand (T1-273, `forecasting`)
+
+The 8 routes under `/api/v1/forecasting`: `payment-models`, `payment-models/train`, `liquidity/simulate`, `liquidity/confidence-bands`, `demand/forecasts`, `demand/accuracy`, `demand/generate` and `demand/apply-reorder-rules` (module `forecasting`; applying needs `forecasting_wms`). New tables `customer_payment_behavior_models`, `invoice_expected_collections`, `ai_liquidity_forecast_runs` and `sku_demand_forecasts` (`EnsureCreated`, so an existing database must be recreated). The module also feeds `IPredictiveSignals` with the latest liquidity run and the payment models. Known gaps and deviations:
+
+- The three nightly jobs of the previous implementation (training, liquidity refresh, demand generation) are not ported: the figures change only when the routes are called.
+- A sales order line has no warehouse: the demand takes the warehouse of the order, else of its first delivery note, else the primary (or only) active warehouse. Lines without a product or without such a warehouse are ignored, and cancelled quantities of a line are not known.
+- The statutory calendar rolls weekends to Monday and does not know public holidays. Amounts are estimated from payslips, VAT settlements (Swiss VAT returns when there are none) and the `forecasting` company setting, which has no write route.
+- The expected collection date is kept in its own table and not written on the invoice. The projection uses the receivables and supplier bills in the company currency only.
+- The reorder candidates of the predictive signals stay empty.
+- Unit (`Forecasting/*Tests`) and HTTP integration tests (`ForecastingLiquidityTests`, `ForecastingDemandTests`) are written but have not been run locally (CI only).
