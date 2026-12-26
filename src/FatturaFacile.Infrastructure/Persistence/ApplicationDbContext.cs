@@ -160,6 +160,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the daily KPI snapshots.</summary>
     public DbSet<KpiSnapshot> AnalyticsKpiSnapshots => Set<KpiSnapshot>();
 
+    /// <summary>Gets the analytics export schedules.</summary>
+    public DbSet<ExportSchedule> AnalyticsExportSchedules => Set<ExportSchedule>();
+
+    /// <summary>Gets the analytics export runs.</summary>
+    public DbSet<ExportRun> AnalyticsExportRuns => Set<ExportRun>();
+
     /// <summary>Gets the documents of the statutory dossiers.</summary>
     public DbSet<StatutoryArtifact> StatutoryArtifacts => Set<StatutoryArtifact>();
 

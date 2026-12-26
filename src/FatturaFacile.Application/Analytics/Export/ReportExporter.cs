@@ -98,7 +98,7 @@ public sealed partial class ReportExporter(
             cancellationToken).ConfigureAwait(false);
 
         var stamp = today.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-        return new AnalyticsExport($"{Slug(request.Name ?? request.Plan.Dataset.Key)}-{stamp}.{extension}", content, truncated);
+        return new AnalyticsExport($"{Slug(request.Name ?? request.Plan.Dataset.Key)}-{stamp}.{extension}", content, truncated, table.Rows.Count);
     }
 
     private async Task<ExportTable> TableAsync(ExportRequest request, LocaleCode? locale, ExportWords words, DateOnly today, CancellationToken cancellationToken)
