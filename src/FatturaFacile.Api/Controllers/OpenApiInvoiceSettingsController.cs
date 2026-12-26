@@ -4,6 +4,7 @@
 
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.OpenApiInvoice;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
@@ -82,6 +83,7 @@ public sealed class OpenApiInvoiceSettingsController(ISender mediator, ResourceM
     /// <returns>The settings with the secret.</returns>
     [HttpPost("settings/rotate-webhook-secret", Name = "openapi-invoice.settings.rotate-webhook-secret")]
     [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [RedactStoredResponse("webhook_secret")]
     [ProducesResponseType<ApiResponse<OaiSettingDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> RotateWebhookSecret(CancellationToken cancellationToken)
     {
