@@ -3898,3 +3898,15 @@ The 8 routes under `/api/v1/forecasting`: `payment-models`, `payment-models/trai
 - The expected collection date is kept in its own table and not written on the invoice. The projection uses the receivables and supplier bills in the company currency only.
 - The reorder candidates of the predictive signals stay empty.
 - Unit (`Forecasting/*Tests`) and HTTP integration tests (`ForecastingLiquidityTests`, `ForecastingDemandTests`) are written but have not been run locally (CI only).
+
+### Master data management (T1-274, `master-data-management`)
+
+The 8 routes under `/api/v1/mdm`: `registry-lookup`, `detect-duplicates`, `duplicates`, `duplicates/{id}/resolve`, `merge-preview`, `merge`, `merge-audits` and `batch-enrich`. Partners are the CRM contacts and their supplier profiles. A merge runs in one transaction, moves every column named like a partner reference whose value is the absorbed partner, fills the survivor and soft-deletes the absorbed partner. Known gaps:
+
+- No official registry driver (ZEFIX, Registro Imprese, VIES): `registry-lookup` answers no results with an `unavailable` warning and the batch enrichment changes nothing until a host registers `IBusinessRegistrySearch`. There is no registry cache or circuit breaker.
+- Partner identifiers kept inside JSON or text columns are not moved. Rows of audit, history, snapshot and log tables, rows whose unique value the survivor already holds and columns that are part of a key stay on the archived partner (`reassigned_relations_summary.retained`).
+- There is no undo of a merge.
+- A member restricted to some companies cannot merge partners that have documents in another one (403 `mdm_merge_outside_company_scope`).
+- The batch queue is in memory (lost on restart, one per instance). Detection and the scan compare the partners in memory, and the scan caps each block of similar keys at 200 partners.
+- `POST merge` takes `survivor_partner_id` and `absorbed_partner_ids` (the Angular contract) or `partner_ids` with the survivor first (the specification).
+- Unit (`PartnerTextTests`, `PartnerRulesTests`) and HTTP integration tests (`MasterDataTests`) are written but have not been run locally (CI only).
