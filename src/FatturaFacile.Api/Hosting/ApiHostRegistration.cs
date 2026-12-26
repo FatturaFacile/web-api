@@ -29,6 +29,7 @@ using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
 using FatturaFacile.Application.Integrations;
+using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.PagoPa;
@@ -76,6 +77,9 @@ public static class ApiHostRegistration
         _ = services.AddInfrastructure(configuration);
         _ = services.Configure<ApiKeyOptions>(configuration.GetSection(ApiKeyOptions.SectionName));
         _ = services.AddSingleton<ApiKeyRateLimiter>();
+        _ = services.AddSingleton<OpenApiSpecProvider>();
+        _ = services.AddOptions<PaymentGatewayOptions>()
+            .Configure<IHostEnvironment>((options, environment) => options.AllowLocalProvider = environment.IsDevelopment() || environment.IsEnvironment("Testing"));
         _ = services.Configure<MesIntegrationOptions>(configuration.GetSection(MesIntegrationOptions.SectionName));
         _ = services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.SectionName));
         _ = services.Configure<FiscalEngineOptions>(configuration.GetSection(FiscalEngineOptions.SectionName));
@@ -336,6 +340,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("ebill-hub-webhook:" + ClientAddress(context), _ => Window(settings.EbillHubWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PagoPaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("pagopa-webhook:" + ClientAddress(context), _ => Window(settings.PagoPaWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.PaymentLinkWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("payment-link-webhook:" + ClientAddress(context), _ => Window(settings.PaymentLinkWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ecommerce-webhook:" + ClientAddress(context), _ => Window(settings.EcommerceWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.OpenApiInvoiceWebhookPolicy, context =>

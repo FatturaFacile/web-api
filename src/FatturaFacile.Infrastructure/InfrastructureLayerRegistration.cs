@@ -38,6 +38,7 @@ using FatturaFacile.Application.Iam.Pii;
 using FatturaFacile.Application.Iam.Policies;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Iam.TwoFactor;
+using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.Integrations.Webhooks;
 using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Inventory.Carriers;
@@ -289,6 +290,10 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddSingleton<IWebhookTransport, WebhookHttpTransport>();
+        _ = services.AddHttpClient(StripePaymentLinkGateway.ClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+            .RemoveAllLoggers();
+        _ = services.AddSingleton<IPaymentLinkGateway, StripePaymentLinkGateway>();
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         services.TryAddScoped<IVlmGateway, LoggingVlmGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));

@@ -50,6 +50,11 @@ public sealed class RateLimitingSettings
     public const string PagoPaWebhookPolicy = "pagopa-webhook";
 
     /// <summary>
+    /// The policy of the anonymous payment provider webhook.
+    /// </summary>
+    public const string PaymentLinkWebhookPolicy = "payment-link-webhook";
+
+    /// <summary>
     /// The policy of the anonymous e-commerce shop webhook.
     /// </summary>
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
@@ -203,6 +208,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the PagoPA receipt webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int PagoPaWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>Gets or sets the permits per minute and client of the payment provider webhook.</summary>
+    public int PaymentLinkWebhookPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").
