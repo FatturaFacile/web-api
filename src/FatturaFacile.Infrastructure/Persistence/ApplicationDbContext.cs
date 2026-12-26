@@ -11,6 +11,7 @@ using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.KpiDashboards;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
@@ -1261,6 +1262,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the business intelligence snapshots.</summary>
     public DbSet<BiSnapshot> BiSnapshots => Set<BiSnapshot>();
+
+    /// <summary>Gets the KPI cockpit layouts.</summary>
+    public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
+
+    /// <summary>Gets the KPI cockpit widgets.</summary>
+    public DbSet<KpiWidget> KpiWidgets => Set<KpiWidget>();
+
+    /// <summary>Gets the KPI threshold rules.</summary>
+    public DbSet<KpiThresholdRule> KpiThresholdRules => Set<KpiThresholdRule>();
+
+    /// <summary>Gets the KPI threshold breaches.</summary>
+    public DbSet<KpiThresholdAlert> KpiThresholdAlerts => Set<KpiThresholdAlert>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.

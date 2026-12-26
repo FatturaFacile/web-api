@@ -59,6 +59,7 @@ using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.ItalianVat;
+using FatturaFacile.Application.KpiDashboards;
 using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Ledger;
@@ -284,6 +285,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Analytics",
         "FatturaFacile.Application.AnalyticsDss",
         "FatturaFacile.Application.BusinessIntelligence",
+        "FatturaFacile.Application.KpiDashboards",
         "FatturaFacile.Application.GroupConsolidation",
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
@@ -316,6 +318,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AnalyticsMappingProfile>();
             cfg.AddProfile<AnalyticsDssMappingProfile>();
             cfg.AddProfile<BusinessIntelligenceMappingProfile>();
+            cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
@@ -526,6 +529,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAnalytics();
         _ = services.AddAnalyticsDss();
         _ = services.AddBusinessIntelligence();
+        _ = services.AddKpiDashboards();
         _ = services.AddGroupConsolidation();
         _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
