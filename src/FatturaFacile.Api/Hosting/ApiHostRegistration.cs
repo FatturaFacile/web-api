@@ -15,6 +15,7 @@ using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
+using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
@@ -158,6 +159,7 @@ public static class ApiHostRegistration
         _ = services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
         _ = services.AddSingleton<BiSnapshotRunner>();
         _ = services.AddHostedService<BiSnapshotHostedService>();
+        _ = services.AddHostedService<MdmBatchHostedService>();
         _ = services.AddSingleton<QmcScheduleRunner>();
         _ = services.AddHostedService<QmcScheduleHostedService>();
         _ = services.AddSingleton<CmmsScheduleRunner>();
