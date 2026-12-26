@@ -4,7 +4,7 @@
 
 namespace FatturaFacile.Application.DataExport;
 
-/// <summary>Verifies the API keys of the reporting feed. The integrations module provides the real one.</summary>
+/// <summary>Verifies the API keys of the reporting feed. Implemented by the API keys of the integrations module.</summary>
 public interface IReportingApiKeyVerifier
 {
     /// <summary>Verifies a token.</summary>

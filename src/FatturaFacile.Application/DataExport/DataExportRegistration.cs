@@ -3,7 +3,6 @@
 // </copyright>
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.DataExport;
 
@@ -23,7 +22,6 @@ public static class DataExportRegistration
             .AddScoped<DataExportBuilder>()
             .AddScoped<AccountantArchiveBuilder>()
             .AddScoped<ExportJobPresenter>();
-        services.TryAddSingleton<IReportingApiKeyVerifier, DisabledReportingApiKeyVerifier>();
         return services;
     }
 }

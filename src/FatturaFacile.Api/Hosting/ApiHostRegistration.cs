@@ -15,6 +15,7 @@ using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
+using FatturaFacile.Api.Integrations;
 using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
@@ -27,6 +28,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
+using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.PagoPa;
@@ -72,6 +74,8 @@ public static class ApiHostRegistration
 
         _ = services.AddApplication(options => configuration.GetSection("Application").Bind(options));
         _ = services.AddInfrastructure(configuration);
+        _ = services.Configure<ApiKeyOptions>(configuration.GetSection(ApiKeyOptions.SectionName));
+        _ = services.AddSingleton<ApiKeyRateLimiter>();
         _ = services.Configure<MesIntegrationOptions>(configuration.GetSection(MesIntegrationOptions.SectionName));
         _ = services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.SectionName));
         _ = services.Configure<FiscalEngineOptions>(configuration.GetSection(FiscalEngineOptions.SectionName));

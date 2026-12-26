@@ -245,8 +245,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `dry_run` on `data-quality/merge` is an addition to the previous contract.
   - A rollback soft-deletes created records where the entity supports it, and is refused while other records point at them.
 
+- Integrations 1/3 (T1-286, 10 routes under `/api/v1/integrations` and `/api/v1/public`; keys are managed by owners and admins):
+  - `public/templates` is not available: there are no communication templates yet (the `templates:read` scope can already be assigned). Webhooks, payment links, the payment gateway and the public OpenAPI files come with T1-287 and T1-288.
+  - API keys are tenant wide (no company). The request limits are counted in memory, per instance. The public API has no `Idempotency-Key`: a retried draft creates a second draft. A retried key creation or rotation with the same `Idempotency-Key` does not repeat the token.
+  - Public drafts hold only description, quantity, price, tax rate and discount per line. A standard draft has a provisional `DRAFT-` number until it is posted. New table `api_keys`; no EF migration.
+
 - Data export (T1-284, 15 routes under `/api/v1/exports`, `/api/v1/export-downloads/{job}` and `/api/v1/reporting/feed/{dataset}`; module `exports`):
-  - The reporting feed answers 401 to every request until the integrations module registers an `IReportingApiKeyVerifier` (there are no API keys yet).
+  - The reporting feed accepts API keys with the `reporting.read` scope (see the integrations below).
   - Invoices, purchases, payments and contacts are exported for the whole tenant (they have no company); export jobs and schedules belong to a company.
   - Stored export files are not encrypted at rest (`DataExport:Storage:Directory`, removed after 7 days). One export holds at most 200000 rows, one archive 20000 documents.
   - The worker (`DataExport:Worker:Enabled`, every 15 seconds) is not distributed: run it on one instance only.
