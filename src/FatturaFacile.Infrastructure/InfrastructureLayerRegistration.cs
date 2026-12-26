@@ -243,6 +243,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
         _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
         _ = services.AddScoped<ICustomFieldDefinitionStore, EfCustomFieldDefinitionStore>();
+        _ = services.AddScoped<FatturaFacile.Application.CustomFields.Printing.ICustomPrintTemplateStore, EfCustomPrintTemplateStore>();
         _ = services.AddScoped<IPlatformAdminDirectory, PlatformAdminDirectory>();
         _ = services.AddOpenBankingInfrastructure(configuration);
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
@@ -355,6 +356,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, CostAllocationDriverSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, CustomPrintTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxPaymentReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, TransferPricingReferenceSeeder>();

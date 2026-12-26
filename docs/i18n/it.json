@@ -67670,6 +67670,8 @@
   "problems.custom_field_record_locked": "Un documento emesso non può essere modificato.",
   "problems.custom_field_reference_target_not_found": "Questo tipo di riferimento non esiste.",
   "problems.custom_key_not_100": "La chiave personalizzata deve sommare al 100.00%, non a :sum%.",
+  "problems.custom_print_document_not_found": "Il documento non esiste.",
+  "problems.custom_print_template_not_found": "Il modello di stampa non esiste.",
   "problems.customer_return_not_found": "Il reso del cliente non esiste.",
   "problems.customs_archive_altered": "Il file archiviato non corrisponde al suo hash.",
   "problems.customs_archive_conflict": "L'archivio contiene già un contenuto diverso per questa decisione.",

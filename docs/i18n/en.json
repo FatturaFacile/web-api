@@ -67670,6 +67670,8 @@
   "problems.custom_field_record_locked": "An issued document cannot be changed.",
   "problems.custom_field_reference_target_not_found": "This reference target does not exist.",
   "problems.custom_key_not_100": "The custom key must add up to 100.00%, not :sum%.",
+  "problems.custom_print_document_not_found": "The document does not exist.",
+  "problems.custom_print_template_not_found": "The print template does not exist.",
   "problems.customer_return_not_found": "The customer return does not exist.",
   "problems.customs_archive_altered": "The archived file of the decision does not match its hash.",
   "problems.customs_archive_conflict": "The archive already holds different content for this decision.",

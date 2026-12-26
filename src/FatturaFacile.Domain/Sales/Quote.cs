@@ -204,7 +204,7 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// <summary>
     /// Gets the print template of the document.
     /// </summary>
-    public Guid? PrintTemplateId { get; }
+    public Guid? PrintTemplateId { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether the quote can still be revised or expired.
@@ -215,6 +215,12 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// Gets a value indicating whether the customer already signed the quote.
     /// </summary>
     public bool IsSigned => SignedAt is not null;
+
+    /// <summary>
+    /// Chooses or clears the print template of the document.
+    /// </summary>
+    /// <param name="printTemplateId">The template.</param>
+    public void AssignPrintTemplate(Guid? printTemplateId) => PrintTemplateId = printTemplateId;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

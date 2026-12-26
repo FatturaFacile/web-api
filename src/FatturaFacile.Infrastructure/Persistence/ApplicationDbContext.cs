@@ -1297,6 +1297,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the custom field values of records.</summary>
     public DbSet<CustomFieldValue> CustomFieldValues => Set<CustomFieldValue>();
 
+    /// <summary>Gets the print templates of documents.</summary>
+    public DbSet<CustomPrintTemplate> CustomPrintTemplates => Set<CustomPrintTemplate>();
+
+    /// <summary>Gets the print templates chosen for single documents.</summary>
+    public DbSet<DocumentPrintTemplate> DocumentPrintTemplates => Set<DocumentPrintTemplate>();
+
     /// <summary>Gets the KPI cockpit layouts.</summary>
     public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
 
