@@ -61,6 +61,15 @@ public record BulkOperationDto
     /// <summary>Gets the dry-run result.</summary>
     public BulkDryRunSummary? DryRun { get; init; }
 
+    /// <summary>Gets how an export was produced.</summary>
+    public BulkExportOptions? Export { get; init; }
+
+    /// <summary>Gets the changes of a bulk update.</summary>
+    public IReadOnlyList<BulkAppliedChange>? Changes { get; init; }
+
+    /// <summary>Gets what a merge did.</summary>
+    public BulkMergeInfo? Merge { get; init; }
+
     /// <summary>Gets why the operation failed.</summary>
     public string? FailureReason { get; init; }
 

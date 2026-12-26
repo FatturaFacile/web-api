@@ -18,7 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
-/// <summary>The history, error reports, rollback and duplicate review of bulk operations.</summary>
+/// <summary>The history, downloads, error reports, rollback and duplicate review of bulk operations.</summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The messages.</param>
 [ApiController]
@@ -80,6 +80,20 @@ public sealed class BulkOperationsController(ISender mediator, ResourceMessages 
     public async Task<IActionResult> ErrorReport(Guid id, [FromQuery] string? format, CancellationToken cancellationToken)
     {
         var file = await mediator.Send(new GetBulkErrorReportQuery(id, format), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
+    }
+
+    /// <summary>Downloads the file of an export.</summary>
+    /// <param name="id">The operation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/download", Name = "downloadBulkExport")]
+    [ModuleAccess(BulkOperationRoutes.Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Download(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new DownloadBulkOutputQuery(id), cancellationToken).ConfigureAwait(false);
         return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
 

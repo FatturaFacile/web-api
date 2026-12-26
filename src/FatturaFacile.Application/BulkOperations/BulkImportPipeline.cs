@@ -6,7 +6,8 @@ namespace FatturaFacile.Application.BulkOperations;
 
 /// <summary>Builds what is needed to process the rows of an import.</summary>
 /// <param name="adapters">The adapters.</param>
-public sealed class BulkImportPipeline(BulkRecordAdapters adapters)
+/// <param name="quality">The quality rules of the tenant.</param>
+public sealed class BulkImportPipeline(BulkRecordAdapters adapters, BulkQualityRules quality)
 {
     /// <summary>Marks the rows that match a record or an earlier row.</summary>
     /// <param name="index">The duplicate index.</param>
@@ -71,6 +72,7 @@ public sealed class BulkImportPipeline(BulkRecordAdapters adapters)
             lookups[source] = await adapters.For(source).LookupAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        return new BulkRowProcessor(entity, headers, options.Mapping, options.Normalizations, lookups);
+        var rules = await quality.ForAsync(entity, cancellationToken).ConfigureAwait(false);
+        return new BulkRowProcessor(entity, headers, options.Mapping, options.Normalizations, lookups, rules);
     }
 }

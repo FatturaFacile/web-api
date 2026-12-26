@@ -4,7 +4,8 @@
 
 namespace FatturaFacile.Application.BulkOperations;
 
-/// <summary>An existing record of an entity.</summary>
-/// <param name="Id">The id.</param>
+/// <summary>A stored record as the bulk engine sees it.</summary>
+/// <param name="Id">The record.</param>
 /// <param name="Values">The values by column.</param>
-public sealed record BulkRecord(Guid Id, IReadOnlyDictionary<string, string?> Values);
+/// <param name="UpdatedAt">When the record last changed.</param>
+public sealed record BulkRecord(Guid Id, IReadOnlyDictionary<string, string?> Values, DateTime? UpdatedAt = null);

@@ -1322,6 +1322,11 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the parked duplicates of bulk operations.</summary>
     public DbSet<BulkDuplicateReview> BulkDuplicateReviews => Set<BulkDuplicateReview>();
 
+    /// <summary>
+    /// Gets the data quality rules of the bulk engine.
+    /// </summary>
+    public DbSet<BulkDataQualityRule> BulkDataQualityRules => Set<BulkDataQualityRule>();
+
     /// <summary>Gets the custom field definitions.</summary>
     public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();
 

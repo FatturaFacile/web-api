@@ -5,11 +5,8 @@
 namespace FatturaFacile.Application.BulkOperations;
 
 /// <summary>Reads and writes the records of one importable entity.</summary>
-public interface IBulkRecordAdapter
+public interface IBulkRecordAdapter : IBulkExportSource
 {
-    /// <summary>Gets the entity keys served.</summary>
-    public IReadOnlyList<string> Entities { get; }
-
     /// <summary>Gets the stored entity type.</summary>
     public Type RecordType { get; }
 
@@ -22,16 +19,15 @@ public interface IBulkRecordAdapter
     /// <returns>The stored form.</returns>
     public string? Canonical(string column, string? value);
 
-    /// <summary>Lists the records the tenant owns.</summary>
-    /// <param name="entity">The entity key.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The records.</returns>
-    public Task<IReadOnlyList<BulkRecord>> ListAsync(string entity, CancellationToken cancellationToken);
-
     /// <summary>Maps upper-cased labels to ids for lookup fields.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The ids.</returns>
     public Task<IReadOnlyDictionary<string, Guid>> LookupAsync(CancellationToken cancellationToken);
+
+    /// <summary>Maps ids to the label lookup fields show, global records included.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The labels.</returns>
+    public Task<IReadOnlyDictionary<Guid, string>> LabelsAsync(CancellationToken cancellationToken);
 
     /// <summary>Adds a record; the caller saves.</summary>
     /// <param name="entity">The entity key.</param>

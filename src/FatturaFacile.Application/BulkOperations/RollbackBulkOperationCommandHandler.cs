@@ -16,9 +16,10 @@ namespace FatturaFacile.Application.BulkOperations;
 /// <param name="reviews">The reviews.</param>
 /// <param name="adapters">The adapters.</param>
 /// <param name="references">The reference finder.</param>
+/// <param name="guard">The scope guard.</param>
 /// <param name="currentUser">The user.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class RollbackBulkOperationCommandHandler(BulkOperationReader reader, IRepository<BulkOperation> operations, IRepository<BulkOperationSnapshot> snapshots, IRepository<BulkDuplicateReview> reviews, BulkRecordAdapters adapters, IBulkReferenceInspector references, ICurrentUserService currentUser, IUnitOfWork unitOfWork) : IRequestHandler<RollbackBulkOperationCommand, BulkOperationDto>
+public sealed class RollbackBulkOperationCommandHandler(BulkOperationReader reader, IRepository<BulkOperation> operations, IRepository<BulkOperationSnapshot> snapshots, IRepository<BulkDuplicateReview> reviews, BulkRecordAdapters adapters, IBulkReferenceInspector references, BulkScopeGuard guard, ICurrentUserService currentUser, IUnitOfWork unitOfWork) : IRequestHandler<RollbackBulkOperationCommand, BulkOperationDto>
 {
     /// <inheritdoc/>
     public Task<BulkOperationDto> Handle(RollbackBulkOperationCommand request, CancellationToken cancellationToken)
@@ -32,6 +33,12 @@ public sealed class RollbackBulkOperationCommandHandler(BulkOperationReader read
         var operation = await reader.GetAsync(request.Id, cancellationToken).ConfigureAwait(false);
         if (!BulkOperationRules.CanRollback(operation))
         {
+            throw BulkTexts.Conflict("not_reversible");
+        }
+
+        if (!guard.Covers(operation.EntityType, BulkJson.Deserialize<BulkOperationMetadata>(operation.MetadataJson).Scope))
+        {
+            // The records of another company or branch cannot be seen, so they cannot be restored.
             throw BulkTexts.Conflict("not_reversible");
         }
 

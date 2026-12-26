@@ -23,7 +23,7 @@ public sealed class ContactBulkAdapter(IRepository<Contact> repository, IQueryEx
     public override IReadOnlyList<string> Entities { get; } = ["customers", Suppliers];
 
     /// <inheritdoc/>
-    public override IReadOnlyList<string> ReferenceSuffixes { get; } = ["ContactId", "CustomerId", "SupplierId", "PartnerId", "ParentId"];
+    public override IReadOnlyList<string> ReferenceSuffixes { get; } = ["ContactId", "CustomerId", "SupplierId", "PartnerId", "ParentId", "VendorId", "CounterpartyId", "RecipientId"];
 
     /// <inheritdoc/>
     public override string? Canonical(string column, string? value) =>
