@@ -3917,3 +3917,14 @@ The 8 routes under `/api/v1/mdm`: `registry-lookup`, `detect-duplicates`, `dupli
 - The batch queue is in memory (lost on restart, one per instance). Detection and the scan compare the partners in memory, and the scan caps each block of similar keys at 200 partners.
 - `POST merge` takes `survivor_partner_id` and `absorbed_partner_ids` (the Angular contract) or `partner_ids` with the survivor first (the specification).
 - Unit (`PartnerTextTests`, `PartnerRulesTests`) and HTTP integration tests (`MasterDataTests`) are written but have not been run locally (CI only).
+
+### Workflow definitions (T1-278, `workflow 1/4`)
+
+The 15 routes under `/api/v1/workflows/definitions`: list, show, create (optionally with nodes, transitions and `publish`), update (PUT, PATCH), delete, publish, and the nodes and transitions of a draft (create, PUT, PATCH, delete). Everybody with the `workflow` module reads, only `workflow_design` (owners and administrators) writes. New tables `workflow_definitions`, `workflow_nodes` and `workflow_transitions` (`EnsureCreated`, so an existing database must be recreated). Show, create, update and publish send the lock version as `ETag`; an update with a different `If-Match` answers 409. Known gaps and deviations:
+
+- No engine yet: nothing starts an instance, and the existing approval flows (procurement approval matrices, leave, expenses, contracts) are unchanged. Deleting a definition does not yet check for running instances (T1-279).
+- Escalation rules arrive with T1-280: any `escalation_rule_id` is refused (422). `target_entity_type` is free text (the subject type list arrives with T1-279). The default definitions of the Laravel seeding command are not seeded.
+- Responses use the `data` envelope of this API on every route (Laravel answered the definition unwrapped).
+- For the designer of the application: `config`, `position_x` and `position_y` are accepted and echoed on nodes (`approval_type`, `assignee_type`, `assignee_id`, `timeout_hours` and `escalation_rule_id` inside `config` apply when not sent on their own); a transition without `action_trigger` takes the outcome of its source (`start`, `approved`, else `*`); `label` and `condition_expression` are stored. A `condition_expression` is never evaluated, and publishing refuses a transition that has one without `condition_rules`. `condition_rules` are stored as data and their content is not validated. An update accepts the unchanged `code`.
+- The designer creates approval nodes without an assignee, so its wizard graphs cannot be published until an assignee is set in the node `config`.
+- Unit (`Workflows/*Tests`) and HTTP integration tests (`WorkflowDefinitionsTests`) are written but have not been run locally (CI only).
