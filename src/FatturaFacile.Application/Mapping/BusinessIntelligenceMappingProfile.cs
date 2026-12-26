@@ -25,6 +25,8 @@ public sealed class BusinessIntelligenceMappingProfile : Profile
             .ForMember(d => d.CalculatedMeasures, o => o.MapFrom((s, _) => s.CalculatedMeasuresJson ?? "[]"))
             .ForMember(d => d.Config, o => o.MapFrom((s, _) => s.ConfigJson ?? "{}"))
             .ForMember(d => d.Layout, o => o.MapFrom((s, _) => new WidgetLayoutDto(s.LayoutX, s.LayoutY, s.LayoutW, s.LayoutH)));
+        _ = CreateMap<BiSnapshot, SnapshotDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom((s, _) => s.PayloadJson));
         _ = CreateMap<BiShare, ShareDto>()
             .ForMember(d => d.UserName, o => o.Ignore());
         _ = CreateMap<BiCalculatedMeasure, CalculatedMeasureDto>();

@@ -10,6 +10,7 @@ using System.Threading.RateLimiting;
 using Asp.Versioning;
 using FatturaFacile.Api.Analytics;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
@@ -77,6 +78,7 @@ public static class ApiHostRegistration
         _ = services.AddHttpContextAccessor();
         _ = services.AddScoped<HttpCurrentUserService>();
         _ = services.Replace(ServiceDescriptor.Scoped<ICurrentUserService>(provider => provider.GetRequiredService<HttpCurrentUserService>()));
+        _ = services.AddScoped<IActingUser>(provider => provider.GetRequiredService<HttpCurrentUserService>());
 
         AddIdentity(services, configuration);
         AddErrorHandling(services);
@@ -154,6 +156,8 @@ public static class ApiHostRegistration
 
         _ = services.AddScoped<IAuthorizationHandler, ModuleAccessHandler>();
         _ = services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
+        _ = services.AddSingleton<BiSnapshotRunner>();
+        _ = services.AddHostedService<BiSnapshotHostedService>();
         _ = services.AddSingleton<QmcScheduleRunner>();
         _ = services.AddHostedService<QmcScheduleHostedService>();
         _ = services.AddSingleton<CmmsScheduleRunner>();

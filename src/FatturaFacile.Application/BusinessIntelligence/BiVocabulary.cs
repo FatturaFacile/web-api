@@ -34,6 +34,18 @@ public static class BiVocabulary
     /// <summary>A snapshot that could not be taken.</summary>
     public const string Failed = "failed";
 
+    /// <summary>A snapshot or a widget that could be calculated.</summary>
+    public const string Ok = "ok";
+
+    /// <summary>A widget that could not be calculated.</summary>
+    public const string Error = "error";
+
+    /// <summary>A snapshot somebody asked for.</summary>
+    public const string Manual = "manual";
+
+    /// <summary>A snapshot the schedule took.</summary>
+    public const string Scheduled = "scheduled";
+
     /// <summary>Gets the visibilities a user can choose; "shared" is derived from the shares.</summary>
     public static IReadOnlyList<string> SelectableVisibilities { get; } = [Private, Company];
 

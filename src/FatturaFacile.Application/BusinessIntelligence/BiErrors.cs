@@ -74,4 +74,46 @@ public static class BiErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException FormulaUnknownMeasure() =>
         new("bi_formula_unknown_measure", "formula", "The formula names a measure the dataset does not have.");
+
+    /// <summary>The snapshot does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException SnapshotNotFound() =>
+        new("bi_snapshot_not_found", "Snapshot not found.", parameters: null);
+
+    /// <summary>A widget with two sources.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WidgetSourceConflict() =>
+        new("bi_widget_source_conflict", "saved_query_id", "Choose a saved query or a specification of its own, not both.");
+
+    /// <summary>A widget without a source.</summary>
+    /// <param name="field">The field.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WidgetSourceRequired(string field) =>
+        new("bi_widget_source_required", field, "Choose a saved query, or a dataset with a specification.");
+
+    /// <summary>The dashboard is full.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException WidgetLimit() =>
+        new("bi_widget_limit", "layout", "A dashboard can have at most 30 widgets.");
+
+    /// <summary>A drill path or step that does not fit.</summary>
+    /// <param name="field">The field.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException DrillPathInvalid(string field) =>
+        new("bi_drill_invalid", field, "The drill-down does not follow the drill path of the widget.");
+
+    /// <summary>A dashboard snapshot cannot be compared.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SnapshotNotComparable() =>
+        new("bi_snapshot_not_comparable", "id", "Only snapshots of saved queries can be compared.");
+
+    /// <summary>A failed snapshot cannot be compared.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SnapshotFailed() =>
+        new("bi_snapshot_failed", "id", "This snapshot holds no figures to compare.");
+
+    /// <summary>The dimensions of the query changed.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException SnapshotDefinitionChanged() =>
+        new("bi_snapshot_definition_changed", "id", "The query groups differently than when the snapshot was taken.");
 }
