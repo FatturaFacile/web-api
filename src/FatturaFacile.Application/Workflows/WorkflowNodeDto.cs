@@ -39,6 +39,9 @@ public sealed record WorkflowNodeDto
     /// <summary>Gets the escalation rule.</summary>
     public Guid? EscalationRuleId { get; init; }
 
+    /// <summary>Gets the business calendar.</summary>
+    public Guid? BusinessCalendarId { get; init; }
+
     /// <summary>Gets the designer metadata.</summary>
     public JsonElement UiMetadata { get; init; }
 

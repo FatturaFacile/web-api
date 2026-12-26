@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Procurement.Rfqs;
+using FatturaFacile.Application.Workflows.Calendars;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Application.Workflows.Matrices;
@@ -53,12 +54,17 @@ public sealed class WorkflowEngineTests
             new Mock<IRepository<Tenant>>().Object,
             tenant.Object,
             new ExchangeRateResolver(new Mock<IRepository<ExchangeRate>>().Object));
+        var calendars = new Mock<IRepository<WorkflowBusinessCalendar>>();
+        _ = calendars
+            .Setup(c => c.ListAsync(It.IsAny<System.Linq.Expressions.Expression<Func<WorkflowBusinessCalendar, bool>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
         _engine = new WorkflowEngine(
             new WorkflowApproverResolver(_people.Object),
             evaluator,
             _trail,
             new Mock<IRepository<WorkflowInstanceStep>>().Object,
-            clock.Object);
+            clock.Object,
+            new WorkflowCalendars(calendars.Object, new Mock<IRepository<WorkflowCalendarHoliday>>().Object));
     }
 
     [Fact]

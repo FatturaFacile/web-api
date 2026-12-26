@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Workflows.Calendars;
 using FatturaFacile.Application.Workflows.Conditions;
 using FatturaFacile.Application.Workflows.Matrices;
 using FatturaFacile.Domain.Repositories;
@@ -18,12 +19,14 @@ namespace FatturaFacile.Application.Workflows.Engine;
 /// <param name="trail">The audit chain.</param>
 /// <param name="steps">The steps.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="calendars">The business calendars of the time limits.</param>
 public sealed class WorkflowEngine(
     WorkflowApproverResolver resolver,
     WorkflowMatrixEvaluator matrices,
     WorkflowAuditTrail trail,
     IRepository<WorkflowInstanceStep> steps,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    WorkflowCalendars calendars)
 {
     private const int MaxHops = 200;
 
@@ -338,7 +341,7 @@ public sealed class WorkflowEngine(
         await FollowAsync(run, node, WorkflowActionTriggers.Approved, 0, cancellationToken).ConfigureAwait(false);
     }
 
-    private Task CreateStepAsync(
+    private async Task CreateStepAsync(
         WorkflowRun run,
         WorkflowNode node,
         WorkflowApprover approver,
@@ -356,17 +359,28 @@ public sealed class WorkflowEngine(
             TierLevel = tier,
             Activation = activation,
             PendingTiersJson = pendingTiers,
-            DueAt = node.TimeoutHours is { } hours ? clock.UtcNow.AddHours(hours) : null,
+            DueAt = await DueAsync(node, cancellationToken).ConfigureAwait(false),
         };
         step.AssignTenant(run.Instance.TenantId);
         run.Add(step);
-        return trail.RecordAsync(
+        await trail.RecordAsync(
             run.Instance,
             WorkflowAuditEvents.Assigned,
             actorId: null,
             step.Id,
             Data(("node", node.NodeKey), ("user_id", approver.UserId), ("role", approver.Role)),
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<DateTime?> DueAsync(WorkflowNode node, CancellationToken cancellationToken)
+    {
+        if (node.TimeoutHours is not { } hours)
+        {
+            return null;
+        }
+
+        var time = await calendars.ForAsync(node.BusinessCalendarId, cancellationToken).ConfigureAwait(false);
+        return time.Add(clock.UtcNow, hours);
     }
 
     private async Task SettleCoreAsync(WorkflowRun run, WorkflowInstanceStep step, CancellationToken cancellationToken)

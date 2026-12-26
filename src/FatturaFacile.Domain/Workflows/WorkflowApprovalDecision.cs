@@ -39,6 +39,9 @@ public sealed class WorkflowApprovalDecision : BaseEnterpriseEntity, ITenantEnti
     /// <summary>Gets or sets the signature payload, as JSON.</summary>
     public string? SignaturePayloadJson { get; set; }
 
+    /// <summary>Gets or sets how the decision was taken; null means in the application.</summary>
+    public string? Channel { get; set; }
+
     /// <summary>Gets or sets the decision time.</summary>
     public DateTime DecidedAt { get; set; }
 

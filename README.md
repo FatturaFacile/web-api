@@ -3963,6 +3963,19 @@ The 15 routes of running approvals under `/api/v1/workflows`: `instances` (list,
 - New tables `workflow_approval_matrices`, `workflow_delegations`, `workflow_escalation_rules` and new columns on `workflow_instance_steps`; a local SQLite database must be recreated. Conditions and tiers of a matrix are JSON columns.
 - Matrix nodes: one step per tier (a role step is decided by one holder of the role). The voting rule is the `approval_type` of the node; the `approval_type` of a tier is stored and returned but not used. The later levels of `matrix_sequential` are recorded with the step, so changing a matrix does not change a running approval. Without a matching matrix or an eligible approver the instance is blocked.
 - Matrix conditions read `amount`, `amount_functional`, `currency` and whatever the client sent in the context of the instance; no other document field (cost center, category, supplier) is filled by the server, and the cost center rules of Laravel are not ported.
-- A background service applies the clock every 5 minutes (`Workflows:Timeouts:Enabled`, default on). Hours are calendar hours. Reminders, escalations and time-outs are written to the audit chain only: no notification is sent. A step that times out follows the `timeout` transition, else the node is settled with the votes given, else the instance is `expired`.
+- A background service applies the clock every 5 minutes (`Workflows:Timeouts:Enabled`, default on). Hours are working hours of the business calendar of the node, else of the default calendar, else calendar hours (T1-281). Reminders, escalations and time-outs are written to the audit chain; only a new approver gets an approval link (T1-281). A step that times out follows the `timeout` transition, else the node is settled with the votes given, else the instance is `expired`.
 - Delegations are followed up to three hops and never let the initiator decide. Not ported: delegations created from approved leave, and the reassignment of steps whose assignee left the company.
 - Unit (`Workflows/*Tests`) and HTTP integration tests (`WorkflowConfigurationTests`) are written but have not been run locally (CI only).
+
+### Workflow calendars, remote approval and SLA (T1-281, `workflow 4/4`)
+
+13 routes under `/api/v1/workflows`: `GET|POST calendars`, `PUT calendars/{id}`, `GET|POST calendars/{id}/holidays`, `DELETE calendars/{id}/holidays/{holidayId}`, `POST calendars/{id}/seed-holidays`, `POST remote-approval`, `GET remote-approval/{token}`, `POST remote-approval/{token}/confirm`, `GET sla-report`, `GET sla-report/export`, `GET instances/{id}/evidence`. This completes the workflow module. New tables `workflow_business_calendars`, `workflow_calendar_holidays`, `workflow_approval_tokens` and new columns `business_calendar_id` (nodes) and `channel` (decisions); a local SQLite database must be recreated.
+
+The remote approval routes are anonymous and limited to 30 requests per minute and client address. A link carries a random secret stored as SHA-256, takes one decision, expires after `Workflows:Tokens:TtlHours` (72) and above `Workflows:Tokens:ReauthThreshold` (5000) needs the approver signed in with password or second factor; five failures lock it. Known gaps and deviations:
+
+- `POST remote-approval` does not require a signed address as in Laravel: the secret is the credential.
+- Links are sent only as mobile push messages (the default gateway only logs), to members with a registered device; no e-mail. The push is sent before the changes are committed.
+- A change of a calendar does not move the due times of open steps. A calendar needs one working day. No default calendar is created for a new company.
+- The SLA report is computed in memory over the steps of the period.
+- Unit (`Workflows/*Tests`) and HTTP integration tests (`WorkflowCalendarAndRemoteApprovalTests`) are written but have not been run locally (CI only).
+

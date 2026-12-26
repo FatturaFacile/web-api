@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Workflows;
 
@@ -153,6 +154,48 @@ public static class WorkflowErrors
     /// <summary>A rule that a node still uses.</summary>
     /// <returns>The error.</returns>
     public static ConflictException EscalationRuleInUse() => new("workflow_escalation_rule_in_use", "A workflow node still uses this escalation rule.");
+
+    /// <summary>A calendar that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException CalendarNotFound() => new("workflow_calendar_not_found", "The business calendar does not exist.", parameters: null);
+
+    /// <summary>A holiday that does not belong to the calendar.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException HolidayNotFound() => new("workflow_holiday_not_found", "The holiday does not exist.", parameters: null);
+
+    /// <summary>An unknown approval link.</summary>
+    /// <returns>The error (410).</returns>
+    public static GoneException LinkInvalid() => new("workflow_link_invalid", "The approval link is not valid.");
+
+    /// <summary>A consumed approval link.</summary>
+    /// <returns>The error (410).</returns>
+    public static GoneException LinkUsed() => new("workflow_link_used", "The approval link was already used.");
+
+    /// <summary>An expired approval link.</summary>
+    /// <returns>The error (410).</returns>
+    public static GoneException LinkExpired() => new("workflow_link_expired", "The approval link has expired.");
+
+    /// <summary>A link of another member than the one signed in.</summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException LinkOfAnotherUser() =>
+        new("workflow_link_wrong_user", "The approval link was issued to another user.");
+
+    /// <summary>A link asked for another decision than the one it carries.</summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException LinkWrongAction() =>
+        new("workflow_link_wrong_action", "The approval link was issued for another decision.");
+
+    /// <summary>A large amount without the approver signed in.</summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException ReauthRequired() => new("workflow_reauth_required", "Sign in again to approve this amount.");
+
+    /// <summary>A wrong or missing password or code.</summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException ReauthFailed() => new("workflow_reauth_failed", "The password or verification code is wrong.");
+
+    /// <summary>The SLA report is for owners and administrators.</summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException SlaForbidden() => new("workflow_sla_forbidden", "Only owners and administrators read the SLA report.");
 
     /// <summary>A decision on a step that was already decided.</summary>
     /// <param name="last">The latest decision, when there is one.</param>

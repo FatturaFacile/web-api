@@ -33,6 +33,9 @@ public record WorkflowNodeFields
     /// <summary>Gets the escalation rule.</summary>
     public Optional<Guid?> EscalationRuleId { get; init; }
 
+    /// <summary>Gets the business calendar.</summary>
+    public Optional<Guid?> BusinessCalendarId { get; init; }
+
     /// <summary>Gets the designer metadata, as JSON.</summary>
     public Optional<string?> UiMetadataJson { get; init; }
 

@@ -75,7 +75,7 @@ public sealed class GetWorkflowTimelineQueryHandler(
                 DecidedAt = step.CompletedAt,
                 DueAt = step.DueAt,
                 Comment = final?.Comment,
-                Channel = final is null ? null : Channel,
+                Channel = final is null ? null : final.Channel ?? Channel,
             });
         }
 

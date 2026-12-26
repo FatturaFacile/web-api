@@ -42,6 +42,9 @@ public sealed class WorkflowNode : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the escalation rule.</summary>
     public Guid? EscalationRuleId { get; set; }
 
+    /// <summary>Gets or sets the business calendar of the time limits; null uses the default calendar.</summary>
+    public Guid? BusinessCalendarId { get; set; }
+
     /// <summary>Gets or sets the designer metadata (position included), as JSON.</summary>
     public string UiMetadataJson { get; set; } = "{}";
 

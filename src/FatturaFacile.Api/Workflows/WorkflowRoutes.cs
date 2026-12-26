@@ -25,6 +25,15 @@ public static class WorkflowRoutes
     /// <summary>The route of the escalation rules.</summary>
     public const string EscalationRules = Root + "/escalation-rules";
 
+    /// <summary>The route of the business calendars.</summary>
+    public const string Calendars = Root + "/calendars";
+
+    /// <summary>The route of the single-use approval links.</summary>
+    public const string RemoteApproval = Root + "/remote-approval";
+
+    /// <summary>The route of the SLA report.</summary>
+    public const string SlaReport = Root + "/sla-report";
+
     /// <summary>The module everybody reads with.</summary>
     public const string Module = "workflow";
 

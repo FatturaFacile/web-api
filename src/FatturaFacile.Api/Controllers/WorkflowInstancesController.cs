@@ -13,6 +13,7 @@ using FatturaFacile.Api.TransferPricing;
 using FatturaFacile.Api.Workflows;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.Workflows.Instances;
+using FatturaFacile.Application.Workflows.Reports;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
@@ -119,6 +120,21 @@ public sealed class WorkflowInstancesController(ISender mediator, ResourceMessag
     {
         var result = await mediator.Send(new VerifyWorkflowAuditTrailQuery(id), cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, await MessageAsync("auditTrailVerified", "Audit trail verified", cancellationToken).ConfigureAwait(false)));
+    }
+
+    /// <summary>The approval evidence as a PDF.</summary>
+    /// <param name="id">The id.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/evidence", Name = "workflows.instances.evidence")]
+    [ModuleAccess(WorkflowRoutes.Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Evidence(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new GetWorkflowEvidenceQuery(id), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
 
     /// <summary>Cancels a pending instance.</summary>

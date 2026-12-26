@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.Workflows.Calendars;
 using FatturaFacile.Application.Workflows.Delegations;
 using FatturaFacile.Application.Workflows.Escalations;
 using FatturaFacile.Application.Workflows.Matrices;
@@ -38,6 +40,11 @@ public sealed class WorkflowMappingProfile : Profile
             .ForMember(d => d.DelegatorUserName, o => o.Ignore())
             .ForMember(d => d.DelegateUserName, o => o.Ignore());
         _ = CreateMap<WorkflowEscalationRule, WorkflowEscalationRuleDto>();
+        _ = CreateMap<WorkflowBusinessCalendar, WorkflowCalendarDto>()
+            .ForMember(d => d.WorkHoursStart, o => o.MapFrom(s => s.WorkHoursStart.ToString(WorkflowCalendarRules.TimeFormat, CultureInfo.InvariantCulture)))
+            .ForMember(d => d.WorkHoursEnd, o => o.MapFrom(s => s.WorkHoursEnd.ToString(WorkflowCalendarRules.TimeFormat, CultureInfo.InvariantCulture)))
+            .ForMember(d => d.HolidaysCount, o => o.Ignore());
+        _ = CreateMap<WorkflowCalendarHoliday, WorkflowHolidayDto>();
     }
 
     private static List<T> Read<T>(string json) => JsonSerializer.Deserialize<List<T>>(json) ?? [];
