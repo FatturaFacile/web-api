@@ -18,6 +18,8 @@ public static class OpenApiInvoiceRegistration
         return services
             .AddScoped<OaiStore>()
             .AddScoped<OaiGatewayClient>()
-            .AddScoped<OaiSettingPresenter>();
+            .AddScoped<OaiSettingPresenter>()
+            .AddScoped<OaiAnnuaire>()
+            .AddScoped<OaiCashiers>();
     }
 }

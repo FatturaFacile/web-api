@@ -234,11 +234,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - OpenAPI.com Invoice (T1-289, 15 routes under `/api/v1/openapi-invoice`: `meta`, `settings` (GET, PUT), `settings/test-connection`, `settings/rotate-webhook-secret`, `configurations` (GET, POST), `configurations/sync`, `configurations/{id}` (GET, PATCH, DELETE), `configurations/{id}/refresh`, `configurations/{id}/callbacks`, `api-logs`, `api-logs/{id}`):
-  - Stores, cash registers, the French Annuaire, the dashboard, invoices, receipts, cashiers, reporting, webhook events and the public webhook `/api/v1/webhooks/openapi-invoice/{slug}` are not served yet: the callbacks already point at it.
+  - The dashboard, invoices, receipts, reporting, store discard, activation, actions and store events are not served yet.
   - New tables `oai_settings`, `oai_company_configurations`, `oai_api_logs`; no EF migration. The call log has no retention purge.
   - Set `OpenApiInvoice:PublicBaseUrl` in deployments: without it the callback address comes from the request host.
   - Stored call summaries also hide names, addresses, e-mails and fiscal identifiers, and mask the identifier in the path (Laravel keeps them). A POST is retried only on HTTP 429.
   - No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
+- OpenAPI.com Invoice (T1-290, 14 routes: `configurations/{id}/stores/{storeId}` and `.../cash-registers/{cashRegisterId}` (PATCH), `configurations/{id}/annuaire` (GET, PATCH, DELETE), `cashiers` (GET, POST), `cashiers/sync`, `cashiers/{id}` (GET, DELETE), `cashiers/{id}/refresh`, `webhook-events`, `webhook-events/{id}` and the public `POST /api/v1/webhooks/openapi-invoice/{slug}`):
+  - Invoice and receipt callbacks are only stored (status `received`); nothing applies them yet and `webhook-events/{id}/reprocess` is missing. They come with the invoice and receipt slices.
+  - The callback is authenticated by the static `X-Webhook-Secret` header (or bearer); the provider signs no body and sends no timestamp, so replay protection is the fingerprint of slug owner, event and canonical body. A rotated secret has no grace period: callbacks must be registered again.
+  - Stored callbacks have no retention purge and keep personal data (credentials removed, texts cut at 400 characters). The rate limit is 300 calls per minute and client address.
+  - New tables `oai_cashiers` and `oai_webhook_events`; no EF migration. No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
 - Data migration (T1-285, 13 routes under `/api/v1/data-migration`):
   - Upload, dry run, import and rollback run inside the request: files are limited to 10 MB and 10,000 rows, and an import is one transaction. New tables `data_migration_jobs`, `data_migration_staging_rows`, `data_migration_validation_errors` and `data_migration_mapping_templates`; no EF migration.
   - The source file is not stored (`source_file_path` is not returned); the parsed rows are kept in the staging table with no retention limit or purge.

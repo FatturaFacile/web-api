@@ -338,6 +338,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("pagopa-webhook:" + ClientAddress(context), _ => Window(settings.PagoPaWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ecommerce-webhook:" + ClientAddress(context), _ => Window(settings.EcommerceWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.OpenApiInvoiceWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("openapi-invoice-webhook:" + ClientAddress(context), _ => Window(settings.OpenApiInvoiceWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.ManufacturingMachinePolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("manufacturing-machine:" + ClientAddress(context), _ => Window(settings.ManufacturingMachinePermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.AttendanceTerminalPolicy, context =>

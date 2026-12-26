@@ -1356,6 +1356,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the recorded OpenAPI.com calls.</summary>
     public DbSet<Domain.OpenApiInvoice.OaiApiLog> OaiApiLogs => Set<Domain.OpenApiInvoice.OaiApiLog>();
 
+    /// <summary>Gets the cashiers of the e-receipt flow.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiCashier> OaiCashiers => Set<Domain.OpenApiInvoice.OaiCashier>();
+
+    /// <summary>Gets the callbacks received from OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiWebhookEvent> OaiWebhookEvents => Set<Domain.OpenApiInvoice.OaiWebhookEvent>();
+
     /// <summary>Gets the webhook endpoints.</summary>
     public DbSet<WebhookEndpoint> WebhookEndpoints => Set<WebhookEndpoint>();
 

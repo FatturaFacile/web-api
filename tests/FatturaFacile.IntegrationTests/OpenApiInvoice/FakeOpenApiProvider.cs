@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace FatturaFacile.IntegrationTests.OpenApiInvoice;
 
-/// <summary>An in-memory stand-in of the OpenAPI.com company configurations. Nothing leaves the process.</summary>
+/// <summary>An in-memory stand-in of the OpenAPI.com company configurations and cashiers. Nothing leaves the process.</summary>
 public sealed class FakeOpenApiProvider : HttpMessageHandler
 {
     private readonly Lock _gate = new();
@@ -16,6 +16,9 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     private readonly Dictionary<string, JsonObject> _rows = new(StringComparer.Ordinal);
 #pragma warning restore IDE0028
     private readonly List<string> _requests = [];
+#pragma warning disable IDE0028 // The dictionary needs its comparer.
+    private readonly Dictionary<string, JsonObject> _cashiers = new(StringComparer.Ordinal);
+#pragma warning restore IDE0028
 
     /// <summary>Gets the received calls as "METHOD path".</summary>
     public IReadOnlyList<string> Requests
@@ -46,6 +49,26 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         }
     }
 
+    /// <summary>Adds a cashier behind the back of the API.</summary>
+    /// <param name="id">The remote identifier.</param>
+    /// <param name="name">The name.</param>
+    public void AddCashier(string id, string name)
+    {
+        lock (_gate)
+        {
+            _cashiers[id] = new JsonObject { ["id"] = id, ["name"] = name, ["email"] = "remote@alpha.example", ["fiscal_id"] = "01234567890" };
+        }
+    }
+
+    /// <summary>Removes every remote cashier.</summary>
+    public void ForgetCashiers()
+    {
+        lock (_gate)
+        {
+            _cashiers.Clear();
+        }
+    }
+
     /// <inheritdoc/>
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -71,8 +94,79 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
             _requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
             LastBody = body ?? LastBody;
             return Gate(request.Headers.Authorization?.Parameter)
-                ?? Route(request.Method, country, segments.Length > 1 ? Uri.UnescapeDataString(segments[1]) : null, body);
+                ?? Dispatch(request.Method, segments, country, body);
         }
+    }
+
+    private HttpResponseMessage Dispatch(HttpMethod method, string[] segments, string country, string? body)
+    {
+        var id = segments.Length > 1 ? Uri.UnescapeDataString(segments[1]) : null;
+        return segments switch
+        {
+            ["IT-cashiers", ..] => Cashiers(method, id, body),
+            { Length: > 2 } => Nested(method, country, id!, segments[2], body),
+            _ => Route(method, country, id, body),
+        };
+    }
+
+    private HttpResponseMessage Cashiers(HttpMethod method, string? id, string? body)
+    {
+        if (id is null && method == HttpMethod.Get)
+        {
+            return Envelope(new JsonArray([.. _cashiers.Values.Select(c => c.DeepClone())]));
+        }
+
+        if (id is null)
+        {
+            var created = JsonNode.Parse(body!)!.AsObject();
+            var key = "cashier-" + Guid.NewGuid().ToString("N");
+            created["id"] = key;
+            created["status"] = "active";
+            _cashiers[key] = created;
+            return Envelope(created.DeepClone());
+        }
+
+        if (!_cashiers.TryGetValue(id, out var row))
+        {
+            return Answer(HttpStatusCode.NotFound, new JsonObject { ["success"] = false, ["message"] = "Unknown" });
+        }
+
+        if (method == HttpMethod.Delete)
+        {
+            _ = _cashiers.Remove(id);
+            return Envelope(null);
+        }
+
+        return Envelope(row.DeepClone());
+    }
+
+    private HttpResponseMessage Nested(HttpMethod method, string country, string fiscalId, string part, string? body)
+    {
+        if (!_rows.TryGetValue(Key(country, fiscalId), out var row))
+        {
+            return Answer(HttpStatusCode.NotFound, new JsonObject { ["success"] = false, ["message"] = "Unknown" });
+        }
+
+        if (string.Equals(part, "stores", StringComparison.Ordinal))
+        {
+            row["stores"] = new JsonArray(JsonNode.Parse(body!));
+            return Envelope(row.DeepClone());
+        }
+
+        if (method == HttpMethod.Delete)
+        {
+            _ = row.Remove("annuaire");
+            return Envelope(null);
+        }
+
+        if (method == HttpMethod.Patch)
+        {
+            var sent = JsonNode.Parse(body!)!.AsObject();
+            sent["status"] = "pending";
+            row["annuaire"] = sent;
+        }
+
+        return Envelope(row["annuaire"]?.DeepClone() ?? new JsonObject());
     }
 
     private HttpResponseMessage? Gate(string? token) => (token, FailWith) switch

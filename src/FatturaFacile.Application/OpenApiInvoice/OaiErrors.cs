@@ -29,6 +29,38 @@ public static class OaiErrors
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException LogNotFound() => new("record_not_found", "Record not found.", parameters: null);
 
+    /// <summary>Stores and cash registers exist in Italy only.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException ItalianOnly() => new(422, "italian_only", "Stores and cash registers exist for Italian companies only.");
+
+    /// <summary>The Annuaire exists in France only.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException FrenchOnly() => new(422, "french_only", "The Annuaire exists for French companies only.");
+
+    /// <summary>The service created a record without telling its identifier.</summary>
+    /// <returns>The exception (502).</returns>
+    public static OaiException IdentifierMissing() => new(502, "gateway_error", "OpenAPI.com answered without an identifier.");
+
+    /// <summary>The cashier does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException CashierNotFound() => new("cashier_not_found", "Cashier not found.", parameters: null);
+
+    /// <summary>The callback does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException WebhookEventNotFound() => new("webhook_event_not_found", "Callback not found.", parameters: null);
+
+    /// <summary>No enabled company has this webhook address.</summary>
+    /// <returns>The exception (404).</returns>
+    public static OaiException UnknownWebhook() => new(404, "unknown_webhook", "Unknown webhook endpoint.");
+
+    /// <summary>The webhook secret is wrong or missing.</summary>
+    /// <returns>The exception (401).</returns>
+    public static OaiException InvalidSignature() => new(401, "invalid_signature", "The webhook secret is not valid.");
+
+    /// <summary>The callback body is not a JSON object.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException InvalidPayload() => new(422, "invalid_payload", "The callback body must be a JSON object.");
+
     /// <summary>Translates an error answer of the service.</summary>
     /// <param name="reply">The answer.</param>
     /// <returns>The exception.</returns>
