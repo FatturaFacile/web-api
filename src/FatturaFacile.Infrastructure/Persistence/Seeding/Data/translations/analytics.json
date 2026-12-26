@@ -1,5 +1,6 @@
 {
   "en": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Custom (cron)",
     "problems.analytics_unknown_indicator": "Unknown indicator.",
     "problems.analytics_unknown_dimension": "Unknown dimension.",
     "problems.analytics_report_not_found": "Saved report not found.",
@@ -145,6 +146,7 @@
     "analytics.message.logsListed": "Execution log retrieved"
   },
   "it-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personalizzata (cron)",
     "problems.analytics_unknown_indicator": "Indicatore sconosciuto.",
     "problems.analytics_unknown_dimension": "Dimensione sconosciuta.",
     "problems.analytics_report_not_found": "Report salvato non trovato.",
@@ -290,6 +292,7 @@
     "analytics.message.logsListed": "Registro delle esecuzioni caricato"
   },
   "it-IT": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personalizzata (cron)",
     "problems.analytics_unknown_indicator": "Indicatore sconosciuto.",
     "problems.analytics_unknown_dimension": "Dimensione sconosciuta.",
     "problems.analytics_report_not_found": "Report salvato non trovato.",
@@ -435,6 +438,7 @@
     "analytics.message.logsListed": "Registro delle esecuzioni caricato"
   },
   "de-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Benutzerdefiniert (Cron)",
     "problems.analytics_unknown_indicator": "Unbekannte Kennzahl.",
     "problems.analytics_unknown_dimension": "Unbekannte Dimension.",
     "problems.analytics_report_not_found": "Gespeicherter Bericht nicht gefunden.",
@@ -580,6 +584,7 @@
     "analytics.message.logsListed": "Ausführungsprotokoll geladen"
   },
   "fr-CH": {
+    "ANALYTICS_BI.FREQUENCY_CRON": "Personnalisée (cron)",
     "problems.analytics_unknown_indicator": "Indicateur inconnu.",
     "problems.analytics_unknown_dimension": "Dimension inconnue.",
     "problems.analytics_report_not_found": "Rapport enregistré introuvable.",

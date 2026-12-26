@@ -1508,6 +1508,7 @@
   "ANALYTICS_BI.FORMAT_EXCEL_CSV": "CSV compatible Excel",
   "ANALYTICS_BI.FORMAT_XLSX": "Excel (xlsx)",
   "ANALYTICS_BI.FREQUENCY": "Fréquence",
+  "ANALYTICS_BI.FREQUENCY_CRON": "Personnalisée (cron)",
   "ANALYTICS_BI.FREQUENCY_DAILY": "Quotidienne",
   "ANALYTICS_BI.FREQUENCY_MONTHLY": "Mensuelle",
   "ANALYTICS_BI.FREQUENCY_WEEKLY": "Hebdomadaire",

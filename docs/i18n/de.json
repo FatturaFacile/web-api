@@ -1508,6 +1508,7 @@
   "ANALYTICS_BI.FORMAT_EXCEL_CSV": "Excel-kompatibles CSV",
   "ANALYTICS_BI.FORMAT_XLSX": "Excel (xlsx)",
   "ANALYTICS_BI.FREQUENCY": "Häufigkeit",
+  "ANALYTICS_BI.FREQUENCY_CRON": "Benutzerdefiniert (Cron)",
   "ANALYTICS_BI.FREQUENCY_DAILY": "Täglich",
   "ANALYTICS_BI.FREQUENCY_MONTHLY": "Monatlich",
   "ANALYTICS_BI.FREQUENCY_WEEKLY": "Wöchentlich",
