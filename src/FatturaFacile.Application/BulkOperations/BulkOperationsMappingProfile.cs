@@ -24,6 +24,9 @@ public sealed class BulkOperationsMappingProfile : Profile
             .ForMember(d => d.Options, o => o.MapFrom((s, _) => Metadata(s).Options))
             .ForMember(d => d.Summary, o => o.MapFrom((s, _) => Metadata(s).Summary))
             .ForMember(d => d.DryRun, o => o.MapFrom((s, _) => Metadata(s).DryRun))
+            .ForMember(d => d.Export, o => o.MapFrom((s, _) => Metadata(s).Export))
+            .ForMember(d => d.Changes, o => o.MapFrom((s, _) => Metadata(s).Changes))
+            .ForMember(d => d.Merge, o => o.MapFrom((s, _) => Metadata(s).Merge))
             .ForMember(d => d.User, o => o.Ignore());
         _ = CreateMap<BulkOperation, BulkImportDto>()
             .IncludeBase<BulkOperation, BulkOperationDto>()

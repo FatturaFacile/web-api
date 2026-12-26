@@ -18,4 +18,19 @@ public sealed record BulkOperationMetadata
 
     /// <summary>Gets or sets the run counters.</summary>
     public BulkImportSummary? Summary { get; set; }
+
+    /// <summary>Gets or sets how an export was produced.</summary>
+    public BulkExportOptions? Export { get; set; }
+
+    /// <summary>Gets or sets the records a bulk update selected.</summary>
+    public BulkSelectionInput? Selection { get; set; }
+
+    /// <summary>Gets or sets the changes of a bulk update.</summary>
+    public IReadOnlyList<BulkAppliedChange>? Changes { get; set; }
+
+    /// <summary>Gets or sets what a merge did.</summary>
+    public BulkMergeInfo? Merge { get; set; }
+
+    /// <summary>Gets or sets the companies and branches the operation was limited to.</summary>
+    public BulkScope? Scope { get; set; }
 }

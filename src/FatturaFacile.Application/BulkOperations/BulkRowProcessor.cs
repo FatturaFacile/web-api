@@ -21,6 +21,7 @@ public sealed class BulkRowProcessor
     private readonly Dictionary<string, int> _columns = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _normalizers;
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, Guid>> _lookups;
+    private readonly BulkQualityRuleSet _rules;
 
     /// <summary>Initializes a new instance of the <see cref="BulkRowProcessor"/> class.</summary>
     /// <param name="entity">The entity.</param>
@@ -28,12 +29,14 @@ public sealed class BulkRowProcessor
     /// <param name="mapping">The field of every header.</param>
     /// <param name="normalizers">The enabled normalizers; all when null.</param>
     /// <param name="lookups">The ids by lower-case label of every looked-up entity.</param>
+    /// <param name="rules">The quality rules; the catalog defaults when omitted.</param>
     public BulkRowProcessor(
         BulkEntityDefinition entity,
         IReadOnlyList<string> headers,
         IReadOnlyDictionary<string, string?> mapping,
         IReadOnlyList<string>? normalizers,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, Guid>> lookups)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, Guid>> lookups,
+        BulkQualityRuleSet? rules = null)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(headers);
@@ -42,7 +45,8 @@ public sealed class BulkRowProcessor
         _entity = entity;
         _headers = headers;
         _lookups = lookups;
-        _normalizers = new HashSet<string>(normalizers ?? [.. BulkQualityCatalog.Normalizers.Keys], StringComparer.Ordinal);
+        _rules = rules ?? BulkQualityRuleSet.For(entity);
+        _normalizers = new HashSet<string>(normalizers ?? _rules.Normalizers(), StringComparer.Ordinal);
         for (var index = 0; index < headers.Count; index++)
         {
             if (mapping.GetValueOrDefault(headers[index]) is { } field && entity.Field(field) is not null)
@@ -94,9 +98,6 @@ public sealed class BulkRowProcessor
     private static void Add(BulkRow row, string? column, string? field, string code, string severity, IReadOnlyDictionary<string, string>? parameters = null) =>
         row.Issues.Add(new BulkIssue(column, field, code, severity, parameters));
 
-    private static void Check(BulkRow row, string? column, string? field, string code, IReadOnlyDictionary<string, string>? parameters = null) =>
-        Add(row, column, field, code, BulkQualityCatalog.Severity(code), parameters);
-
     private static bool VatLooksInvalid(string text)
     {
         var compact = BulkChecksums.Compact(text);
@@ -144,6 +145,14 @@ public sealed class BulkRowProcessor
 
     private static decimal? Number(BulkRow row, string column) =>
         decimal.TryParse(row.Values.GetValueOrDefault(column), NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    private void Check(BulkRow row, string? column, string? field, string code, IReadOnlyDictionary<string, string>? parameters = null)
+    {
+        if (_rules.IsEnabled(BulkQualityRuleSet.Integrity, code))
+        {
+            Add(row, column, field, code, _rules.Severity(code), parameters);
+        }
+    }
 
     private string Country(IReadOnlyList<string> cells)
     {

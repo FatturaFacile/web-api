@@ -19,7 +19,7 @@ public sealed class ProductBulkAdapter(IRepository<CatalogProduct> repository, I
     public override IReadOnlyList<string> Entities { get; } = ["products"];
 
     /// <inheritdoc/>
-    public override IReadOnlyList<string> ReferenceSuffixes { get; } = ["ProductId", "ParentId"];
+    public override IReadOnlyList<string> ReferenceSuffixes { get; } = ["ProductId", "ItemId", "ParentId"];
 
     /// <inheritdoc/>
     protected override Dictionary<string, string?> Read(CatalogProduct record)

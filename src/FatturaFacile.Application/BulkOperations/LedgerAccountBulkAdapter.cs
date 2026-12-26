@@ -28,6 +28,15 @@ public sealed class LedgerAccountBulkAdapter(IRepository<LedgerAccount> reposito
     protected override string? Label(LedgerAccount record) => record?.AccountCode;
 
     /// <inheritdoc/>
+    protected override void EnsureRemovable(LedgerAccount record)
+    {
+        if (record?.IsSystem == true)
+        {
+            throw new BusinessRuleViolationException("bulk_system_account", "A system account cannot be modified.");
+        }
+    }
+
+    /// <inheritdoc/>
     protected override Dictionary<string, string?> Read(LedgerAccount record)
     {
         ArgumentNullException.ThrowIfNull(record);

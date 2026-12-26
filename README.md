@@ -233,10 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
-- Bulk operations (T1-282, 11 of 20 routes; exports, bulk updates and data quality follow in T1-283):
-  - Imports, dry-runs and rollbacks run inside the request, not on a queue: uploads are limited to 10 MB and 20,000 rows.
-  - Employees, assets, invoices and journal entries are not importable. The .NET catalog has no HS code, country of origin or weights.
-  - Quality rule severities are the built-in defaults until the rule routes arrive.
+- Bulk operations (T1-282 and T1-283, 20 routes under `/api/v1/bulk-operations`):
+  - Imports, dry-runs, rollbacks, exports, bulk updates and merges run inside the request, not on a queue: uploads are limited to 10 MB and 20,000 rows, a bulk update to 20,000 records. Exports and audits load the records in memory. New table `bulk_data_quality_rules`; no EF migration.
+  - Employees, assets, invoices and journal entries are export and audit only. The .NET catalog has no HS code, country of origin or weights. Exporting employees (salaries included) needs only the `bulk_operations` module, as in the previous implementation.
+  - A merge cannot be rolled back. It moves references found by property name (for example `*ContactId`, `*ProductId`), in every company of the tenant, directly in the database: posted documents are repointed, row versions are not raised, and generic links (`EntityId`, `SourceId`, `ReferenceId`, custom field values) stay on the removed record. Ledger accounts and VAT codes merge only while unused.
+  - `dry_run` on `data-quality/merge` is an addition to the previous contract.
   - A rollback soft-deletes created records where the entity supports it, and is refused while other records point at them.
 
 - Print templates and document PDFs (T1-277, 16 routes: `print-templates` (10) and `documents/{invoice|quote|delivery_note}/{id}/{pdf,template}` (6)):

@@ -61,6 +61,13 @@ public abstract class BulkRecordAdapter<T>(IRepository<T> repository, IQueryExec
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyDictionary<Guid, string>> LabelsAsync(CancellationToken cancellationToken)
+    {
+        var rows = await executor.ToListAsync(repository.Query().OrderBy(r => r.Id), cancellationToken).ConfigureAwait(false);
+        return rows.Where(r => Label(r) is not null).ToDictionary(r => r.Id, r => Label(r)!);
+    }
+
+    /// <inheritdoc/>
     public Task<Guid> CreateAsync(string entity, IReadOnlyDictionary<string, string?> values, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -80,6 +87,7 @@ public abstract class BulkRecordAdapter<T>(IRepository<T> repository, IQueryExec
         var record = await repository.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
         if (record is not null && record.TenantId == tenant.TenantId)
         {
+            EnsureRemovable(record);
             repository.Remove(record);
         }
     }
@@ -142,6 +150,12 @@ public abstract class BulkRecordAdapter<T>(IRepository<T> repository, IQueryExec
     /// <returns>The query.</returns>
     protected virtual IQueryable<T> Restrict(IQueryable<T> query, string entity) => query;
 
+    /// <summary>Refuses the removal of a protected record.</summary>
+    /// <param name="record">The record.</param>
+    protected virtual void EnsureRemovable(T record)
+    {
+    }
+
     /// <summary>Gets the label lookups match on.</summary>
     /// <param name="record">The record.</param>
     /// <returns>The label.</returns>
@@ -183,7 +197,7 @@ public abstract class BulkRecordAdapter<T>(IRepository<T> repository, IQueryExec
     private async Task<IReadOnlyList<BulkRecord>> ListCoreAsync(string entity, CancellationToken cancellationToken)
     {
         var rows = await executor.ToListAsync(Owned(entity).OrderBy(r => r.Id), cancellationToken).ConfigureAwait(false);
-        return [.. rows.Select(r => new BulkRecord(r.Id, Read(r)))];
+        return [.. rows.Select(r => new BulkRecord(r.Id, Read(r), (r as IAuditableEntity)?.UpdatedAt))];
     }
 
     private async Task<Guid> CreateCoreAsync(string entity, IReadOnlyDictionary<string, string?> values, CancellationToken cancellationToken)
