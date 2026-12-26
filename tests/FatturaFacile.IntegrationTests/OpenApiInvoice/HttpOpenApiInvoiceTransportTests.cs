@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.OpenApiInvoice;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Options;
 namespace FatturaFacile.IntegrationTests.OpenApiInvoice;
 
 /// <summary>Retries, headers and failures of the typed client.</summary>
+[SuppressMessage("IDisposableAnalyzers.Correctness", "IDISP014:Use a single instance of HttpClient", Justification = "Each test drives its own fake handler.")]
 public sealed class HttpOpenApiInvoiceTransportTests
 {
     private static readonly OaiGatewayTarget Target = new("production", "tok-abcdefgh", 5);
@@ -32,7 +34,9 @@ public sealed class HttpOpenApiInvoiceTransportTests
         using var client = new HttpClient(handler);
         var transport = Create(client);
 
-        var reply = await transport.SendAsync(Target, new OaiGatewayRequest(method, "/IT-configurations", "/IT-configurations", method == "POST" ? new JsonObject() : null), CancellationToken.None);
+        JsonObject? body = string.Equals(method, "POST", StringComparison.Ordinal) ? [] : null;
+
+        var reply = await transport.SendAsync(Target, new OaiGatewayRequest(method, "/IT-configurations", "/IT-configurations", body), CancellationToken.None);
 
         Assert.Equal(attempts, reply.Attempts);
         Assert.Equal((int)status, reply.Status);

@@ -12,7 +12,9 @@ namespace FatturaFacile.IntegrationTests.OpenApiInvoice;
 public sealed class FakeOpenApiProvider : HttpMessageHandler
 {
     private readonly Lock _gate = new();
+#pragma warning disable IDE0028 // The dictionary needs its comparer.
     private readonly Dictionary<string, JsonObject> _rows = new(StringComparer.Ordinal);
+#pragma warning restore IDE0028
     private readonly List<string> _requests = [];
 
     /// <summary>Gets the received calls as "METHOD path".</summary>
@@ -45,28 +47,10 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     }
 
     /// <inheritdoc/>
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
-        var segments = request.RequestUri!.AbsolutePath.Trim('/').Split('/');
-        var country = segments[0][..2];
-        lock (_gate)
-        {
-            _requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
-            LastBody = body ?? LastBody;
-            if (request.Headers.Authorization?.Parameter != "sandbox-token-1234")
-            {
-                return Answer(HttpStatusCode.Unauthorized, new JsonObject { ["success"] = false, ["message"] = "Wrong token" });
-            }
-
-            if (FailWith is { } status)
-            {
-                return Answer(status, new JsonObject { ["success"] = false, ["message"] = "Provider says no", ["error"] = "E1" });
-            }
-
-            return Route(request.Method, country, segments.Length > 1 ? Uri.UnescapeDataString(segments[1]) : null, body);
-        }
+        return AnswerAsync(request, cancellationToken);
     }
 
     private static string Key(string country, string fiscalId) => country + "/" + fiscalId;
@@ -74,22 +58,43 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     private static HttpResponseMessage Answer(HttpStatusCode status, JsonObject body) =>
         new(status) { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
 
-    private static HttpResponseMessage Data(JsonNode? data) =>
+    private static HttpResponseMessage Envelope(JsonNode? data) =>
         Answer(HttpStatusCode.OK, new JsonObject { ["success"] = true, ["data"] = data });
+
+    private async Task<HttpResponseMessage> AnswerAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+        var segments = request.RequestUri!.AbsolutePath.Trim('/').Split('/');
+        var country = segments[0][..2];
+        lock (_gate)
+        {
+            _requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
+            LastBody = body ?? LastBody;
+            return Gate(request.Headers.Authorization?.Parameter)
+                ?? Route(request.Method, country, segments.Length > 1 ? Uri.UnescapeDataString(segments[1]) : null, body);
+        }
+    }
+
+    private HttpResponseMessage? Gate(string? token) => (token, FailWith) switch
+    {
+        (not "sandbox-token-1234", _) => Answer(HttpStatusCode.Unauthorized, new JsonObject { ["success"] = false, ["message"] = "Wrong token" }),
+        (_, { } status) => Answer(status, new JsonObject { ["success"] = false, ["message"] = "Provider says no", ["error"] = "E1" }),
+        _ => null,
+    };
 
     private HttpResponseMessage Route(HttpMethod method, string country, string? fiscalId, string? body)
     {
         var sent = body is null ? [] : JsonNode.Parse(body)!.AsObject();
         if (fiscalId is null && method == HttpMethod.Get)
         {
-            return Data(new JsonArray([.. _rows.Where(r => r.Key.StartsWith(country, StringComparison.Ordinal)).Select(r => r.Value.DeepClone())]));
+            return Envelope(new JsonArray([.. _rows.Where(r => r.Key.StartsWith(country, StringComparison.Ordinal)).Select(r => r.Value.DeepClone())]));
         }
 
         if (fiscalId is null)
         {
             sent["id"] = "remote-" + country;
             _rows[Key(country, sent["fiscal_id"]!.GetValue<string>())] = (JsonObject)sent.DeepClone();
-            return Data(sent);
+            return Envelope(sent);
         }
 
         if (!_rows.TryGetValue(Key(country, fiscalId), out var row))
@@ -100,7 +105,7 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         if (method == HttpMethod.Delete)
         {
             _ = _rows.Remove(Key(country, fiscalId));
-            return Data(null);
+            return Envelope(null);
         }
 
         foreach (var (name, value) in sent)
@@ -108,6 +113,6 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
             row[name] = value?.DeepClone();
         }
 
-        return Data(row.DeepClone());
+        return Envelope(row.DeepClone());
     }
 }
