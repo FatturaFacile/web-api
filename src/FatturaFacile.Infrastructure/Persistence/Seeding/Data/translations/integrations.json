@@ -29,7 +29,17 @@
     "integrations.messages.webhook_delivery_loaded": "Webhook delivery loaded.",
     "integrations.messages.webhook_delivery_queued": "Webhook delivery queued.",
     "problems.webhook_endpoint_not_found": "Webhook endpoint not found.",
-    "problems.webhook_delivery_not_found": "Webhook delivery not found."
+    "problems.webhook_delivery_not_found": "Webhook delivery not found.",
+    "integrations.messages.payment_gateway_loaded": "Payment gateway loaded.",
+    "integrations.messages.payment_gateway_saved": "Payment gateway saved.",
+    "integrations.messages.payment_links_listed": "Payment links loaded.",
+    "integrations.messages.payment_link_loaded": "Payment link loaded.",
+    "integrations.messages.payment_link_created": "Payment link created.",
+    "integrations.messages.payment_link_cancelled": "Payment link cancelled.",
+    "integrations.messages.payment_webhook_received": "Notification received.",
+    "integrations.payments.link_description": "Invoice :number",
+    "problems.payment_link_not_found": "Payment link not found.",
+    "problems.payment_webhook_not_found": "Unknown webhook endpoint."
   },
   "it-CH": {
     "integrations.messages.scopes_loaded": "Ambiti delle chiavi API caricati.",
@@ -61,7 +71,17 @@
     "integrations.messages.webhook_delivery_loaded": "Consegna webhook caricata.",
     "integrations.messages.webhook_delivery_queued": "Consegna webhook messa in coda.",
     "problems.webhook_endpoint_not_found": "Endpoint webhook non trovato.",
-    "problems.webhook_delivery_not_found": "Consegna webhook non trovata."
+    "problems.webhook_delivery_not_found": "Consegna webhook non trovata.",
+    "integrations.messages.payment_gateway_loaded": "Gateway di pagamento caricato.",
+    "integrations.messages.payment_gateway_saved": "Gateway di pagamento salvato.",
+    "integrations.messages.payment_links_listed": "Link di pagamento caricati.",
+    "integrations.messages.payment_link_loaded": "Link di pagamento caricato.",
+    "integrations.messages.payment_link_created": "Link di pagamento creato.",
+    "integrations.messages.payment_link_cancelled": "Link di pagamento annullato.",
+    "integrations.messages.payment_webhook_received": "Notifica ricevuta.",
+    "integrations.payments.link_description": "Fattura :number",
+    "problems.payment_link_not_found": "Link di pagamento non trovato.",
+    "problems.payment_webhook_not_found": "Endpoint webhook sconosciuto."
   },
   "it-IT": {
     "integrations.messages.scopes_loaded": "Ambiti delle chiavi API caricati.",
@@ -93,7 +113,17 @@
     "integrations.messages.webhook_delivery_loaded": "Consegna webhook caricata.",
     "integrations.messages.webhook_delivery_queued": "Consegna webhook messa in coda.",
     "problems.webhook_endpoint_not_found": "Endpoint webhook non trovato.",
-    "problems.webhook_delivery_not_found": "Consegna webhook non trovata."
+    "problems.webhook_delivery_not_found": "Consegna webhook non trovata.",
+    "integrations.messages.payment_gateway_loaded": "Gateway di pagamento caricato.",
+    "integrations.messages.payment_gateway_saved": "Gateway di pagamento salvato.",
+    "integrations.messages.payment_links_listed": "Link di pagamento caricati.",
+    "integrations.messages.payment_link_loaded": "Link di pagamento caricato.",
+    "integrations.messages.payment_link_created": "Link di pagamento creato.",
+    "integrations.messages.payment_link_cancelled": "Link di pagamento annullato.",
+    "integrations.messages.payment_webhook_received": "Notifica ricevuta.",
+    "integrations.payments.link_description": "Fattura :number",
+    "problems.payment_link_not_found": "Link di pagamento non trovato.",
+    "problems.payment_webhook_not_found": "Endpoint webhook sconosciuto."
   },
   "de-CH": {
     "integrations.messages.scopes_loaded": "API-Schlüsselbereiche geladen.",
@@ -125,7 +155,17 @@
     "integrations.messages.webhook_delivery_loaded": "Webhook-Zustellung geladen.",
     "integrations.messages.webhook_delivery_queued": "Webhook-Zustellung eingereiht.",
     "problems.webhook_endpoint_not_found": "Webhook-Endpunkt nicht gefunden.",
-    "problems.webhook_delivery_not_found": "Webhook-Zustellung nicht gefunden."
+    "problems.webhook_delivery_not_found": "Webhook-Zustellung nicht gefunden.",
+    "integrations.messages.payment_gateway_loaded": "Zahlungsanbieter geladen.",
+    "integrations.messages.payment_gateway_saved": "Zahlungsanbieter gespeichert.",
+    "integrations.messages.payment_links_listed": "Zahlungslinks geladen.",
+    "integrations.messages.payment_link_loaded": "Zahlungslink geladen.",
+    "integrations.messages.payment_link_created": "Zahlungslink erstellt.",
+    "integrations.messages.payment_link_cancelled": "Zahlungslink storniert.",
+    "integrations.messages.payment_webhook_received": "Benachrichtigung erhalten.",
+    "integrations.payments.link_description": "Rechnung :number",
+    "problems.payment_link_not_found": "Zahlungslink nicht gefunden.",
+    "problems.payment_webhook_not_found": "Unbekannter Webhook-Endpunkt."
   },
   "fr-CH": {
     "integrations.messages.scopes_loaded": "Portées des clés API chargées.",
@@ -157,6 +197,16 @@
     "integrations.messages.webhook_delivery_loaded": "Livraison webhook chargée.",
     "integrations.messages.webhook_delivery_queued": "Livraison webhook mise en file.",
     "problems.webhook_endpoint_not_found": "Point de terminaison webhook introuvable.",
-    "problems.webhook_delivery_not_found": "Livraison webhook introuvable."
+    "problems.webhook_delivery_not_found": "Livraison webhook introuvable.",
+    "integrations.messages.payment_gateway_loaded": "Prestataire de paiement chargé.",
+    "integrations.messages.payment_gateway_saved": "Prestataire de paiement enregistré.",
+    "integrations.messages.payment_links_listed": "Liens de paiement chargés.",
+    "integrations.messages.payment_link_loaded": "Lien de paiement chargé.",
+    "integrations.messages.payment_link_created": "Lien de paiement créé.",
+    "integrations.messages.payment_link_cancelled": "Lien de paiement annulé.",
+    "integrations.messages.payment_webhook_received": "Notification reçue.",
+    "integrations.payments.link_description": "Facture :number",
+    "problems.payment_link_not_found": "Lien de paiement introuvable.",
+    "problems.payment_webhook_not_found": "Point de terminaison webhook inconnu."
   }
 }

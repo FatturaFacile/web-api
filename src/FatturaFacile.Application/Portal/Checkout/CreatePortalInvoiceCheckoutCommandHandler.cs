@@ -34,6 +34,11 @@ public sealed class CreatePortalInvoiceCheckoutCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool IsReplaceable(PortalPaymentLink link, string? paymentMethod) =>
+        paymentMethod is not null
+        && string.Equals(link.Provider, LocalProvider, StringComparison.Ordinal)
+        && !string.Equals(link.PaymentMethod, paymentMethod, StringComparison.Ordinal);
+
     private async Task<PortalCheckoutDto> HandleCoreAsync(CreatePortalInvoiceCheckoutCommand request, CancellationToken cancellationToken)
     {
         var session = await tokenService.ResolveTokenAsync(request.BearerToken, PortalAccessToken.SessionTokenType, cancellationToken).ConfigureAwait(false);
@@ -48,9 +53,12 @@ public sealed class CreatePortalInvoiceCheckoutCommandHandler(
             cancellationToken).ConfigureAwait(false);
         var link = openLinks.OrderByDescending(l => l.CreatedAt).FirstOrDefault();
 
-        if (link is not null && request.PaymentMethod is not null && !string.Equals(link.PaymentMethod, request.PaymentMethod, StringComparison.Ordinal))
+        // A page opened at a real provider stays: cancelling it here would not close it there.
+        if (link is not null && IsReplaceable(link, request.PaymentMethod))
         {
-            link.Cancel();
+            var tracked = await paymentLinks.GetByIdAsync(link.Id, cancellationToken).ConfigureAwait(false);
+            tracked!.Cancel();
+            paymentLinks.Update(tracked);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             link = null;
         }

@@ -1350,6 +1350,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the webhook endpoints.</summary>
     public DbSet<WebhookEndpoint> WebhookEndpoints => Set<WebhookEndpoint>();
 
+    /// <summary>Gets the payment gateway settings.</summary>
+    public DbSet<PaymentGatewaySetting> PaymentGatewaySettings => Set<PaymentGatewaySetting>();
+
+    /// <summary>Gets the processed payment webhook events.</summary>
+    public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+
     /// <summary>Gets the webhook deliveries.</summary>
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
 

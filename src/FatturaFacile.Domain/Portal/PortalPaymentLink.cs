@@ -17,6 +17,21 @@ public sealed class PortalPaymentLink : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Status of a cancelled payment link.</summary>
     public const string CancelledStatus = "cancelled";
 
+    /// <summary>Status of a link the provider has not answered yet.</summary>
+    public const string PendingStatus = "pending";
+
+    /// <summary>Status of a link whose payment was booked.</summary>
+    public const string PaidStatus = "paid";
+
+    /// <summary>Status of a link whose payment needs a person.</summary>
+    public const string ReviewStatus = "review";
+
+    /// <summary>Status of a link the provider refused.</summary>
+    public const string FailedStatus = "failed";
+
+    /// <summary>The maximum length of the review reason.</summary>
+    public const int ReviewReasonMaxLength = 500;
+
     /// <summary>The maximum length of short text fields.</summary>
     public const int ShortTextMaxLength = 100;
 
@@ -79,7 +94,13 @@ public sealed class PortalPaymentLink : BaseEnterpriseEntity, ITenantEntity
     public string Status { get; private set; }
 
     /// <summary>Gets when the link was paid, if any.</summary>
-    public DateTime? PaidAt { get; }
+    public DateTime? PaidAt { get; private set; }
+
+    /// <summary>Gets the booked payment, if any.</summary>
+    public Guid? PaymentId { get; private set; }
+
+    /// <summary>Gets why a person has to look at the link.</summary>
+    public string? ReviewReason { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -98,4 +119,29 @@ public sealed class PortalPaymentLink : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Cancels an open payment link.</summary>
     public void Cancel() => Status = CancelledStatus;
+
+    /// <summary>Marks a new link as waiting for the provider.</summary>
+    public void Pend() => Status = PendingStatus;
+
+    /// <summary>Marks the link as refused by the provider.</summary>
+    public void Fail() => Status = FailedStatus;
+
+    /// <summary>Records the booked payment.</summary>
+    /// <param name="paymentId">The payment.</param>
+    /// <param name="at">When it was booked.</param>
+    public void MarkPaid(Guid paymentId, DateTime at)
+    {
+        PaymentId = paymentId;
+        PaidAt = at;
+        Status = PaidStatus;
+    }
+
+    /// <summary>Keeps a received payment for a person to look at.</summary>
+    /// <param name="reason">Why.</param>
+    public void MarkForReview(string reason)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        ReviewReason = reason.Length <= ReviewReasonMaxLength ? reason : reason[..ReviewReasonMaxLength];
+        Status = ReviewStatus;
+    }
 }

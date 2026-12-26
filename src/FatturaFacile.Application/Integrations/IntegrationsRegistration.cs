@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.DataExport;
+using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.Integrations.Webhooks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -28,7 +29,11 @@ public static class IntegrationsRegistration
             .AddScoped<WebhookEndpointDisabler>()
             .AddScoped<WebhookDeliveryFactory>()
             .AddScoped<WebhookDeliveryReader>()
-            .AddScoped<WebhookAttemptRunner>();
+            .AddScoped<WebhookAttemptRunner>()
+            .AddScoped<PaymentGatewayResolver>()
+            .AddScoped<PaymentGatewaySettingsReader>()
+            .AddScoped<PaymentLinkCollector>()
+            .AddSingleton<IPaymentLinkGateway, LocalPaymentLinkGateway>();
         _ = services.RemoveAll<IReportingApiKeyVerifier>();
         _ = services.AddScoped<IReportingApiKeyVerifier, ApiKeyReportingVerifier>();
         return services;

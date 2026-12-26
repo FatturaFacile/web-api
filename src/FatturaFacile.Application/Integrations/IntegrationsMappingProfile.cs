@@ -3,8 +3,10 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.Integrations.Webhooks;
 using FatturaFacile.Domain.Integrations;
+using FatturaFacile.Domain.Portal;
 
 namespace FatturaFacile.Application.Integrations;
 
@@ -14,6 +16,7 @@ public sealed class IntegrationsMappingProfile : Profile
     /// <summary>Initializes a new instance of the <see cref="IntegrationsMappingProfile"/> class.</summary>
     public IntegrationsMappingProfile()
     {
+        _ = CreateMap<PortalPaymentLink, PaymentLinkDto>();
         _ = CreateMap<ApiKey, ApiKeyDto>()
             .ForMember(d => d.Status, o => o.MapFrom(s => s.RevokedAt == null ? ApiKeyStatuses.Active : ApiKeyStatuses.Revoked));
         _ = CreateMap<ApiKey, IssuedApiKeyDto>()
