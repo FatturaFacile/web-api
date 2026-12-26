@@ -240,6 +240,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `dry_run` on `data-quality/merge` is an addition to the previous contract.
   - A rollback soft-deletes created records where the entity supports it, and is refused while other records point at them.
 
+- Data export (T1-284, 15 routes under `/api/v1/exports`, `/api/v1/export-downloads/{job}` and `/api/v1/reporting/feed/{dataset}`; module `exports`):
+  - The reporting feed answers 401 to every request until the integrations module registers an `IReportingApiKeyVerifier` (there are no API keys yet).
+  - Invoices, purchases, payments and contacts are exported for the whole tenant (they have no company); export jobs and schedules belong to a company.
+  - Stored export files are not encrypted at rest (`DataExport:Storage:Directory`, removed after 7 days). One export holds at most 200000 rows, one archive 20000 documents.
+  - The worker (`DataExport:Worker:Enabled`, every 15 seconds) is not distributed: run it on one instance only.
+
 - Print templates and document PDFs (T1-277, 16 routes: `print-templates` (10) and `documents/{invoice|quote|delivery_note}/{id}/{pdf,template}` (6)):
   - The PDF is written by the print designer renderer: monochrome Helvetica, Latin-1 only. `palette`, font families, `custom_css` and block `style` apply to the HTML preview only; free HTML prints as plain text. Google fonts are never fetched.
   - User HTML is rebuilt from an allow list and CSS is filtered; only `data:` images are kept, so templates cannot load remote or local resources.
