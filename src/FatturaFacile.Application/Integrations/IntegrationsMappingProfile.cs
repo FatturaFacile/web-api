@@ -3,11 +3,12 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Integrations.Webhooks;
 using FatturaFacile.Domain.Integrations;
 
 namespace FatturaFacile.Application.Integrations;
 
-/// <summary>Maps the API keys. The token is never mapped.</summary>
+/// <summary>Maps the API keys and the webhooks. Tokens and secrets are never mapped.</summary>
 public sealed class IntegrationsMappingProfile : Profile
 {
     /// <summary>Initializes a new instance of the <see cref="IntegrationsMappingProfile"/> class.</summary>
@@ -19,5 +20,11 @@ public sealed class IntegrationsMappingProfile : Profile
             .IncludeBase<ApiKey, ApiKeyDto>()
             .ForMember(d => d.Token, o => o.Ignore())
             .ForMember(d => d.Replaces, o => o.Ignore());
+        _ = CreateMap<WebhookEndpoint, WebhookEndpointDto>()
+            .ForMember(d => d.Secret, o => o.Ignore());
+        _ = CreateMap<WebhookDelivery, WebhookDeliveryDto>()
+            .ForMember(d => d.Payload, o => o.Ignore())
+            .ForMember(d => d.AttemptLog, o => o.Ignore());
+        _ = CreateMap<WebhookDeliveryAttempt, WebhookAttemptDto>();
     }
 }
