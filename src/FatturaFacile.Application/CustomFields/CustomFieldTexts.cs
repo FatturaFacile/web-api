@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 
@@ -60,7 +61,8 @@ public sealed class CustomFieldTexts(ITranslator translator)
 
     private async Task<string> ValidationCoreAsync(string rule, string field, CancellationToken cancellationToken)
     {
-        var name = field[(field.AsSpan().LastIndexOf('.') + 1)..];
+        // An item of a list ("columns.0") is named after its list.
+        var name = field.Split('.').Last(part => !int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out _));
         var label = await TextAsync("FIELD." + name, parameters: null, cancellationToken).ConfigureAwait(false);
         var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
