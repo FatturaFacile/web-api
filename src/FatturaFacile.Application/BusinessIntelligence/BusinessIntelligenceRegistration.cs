@@ -22,7 +22,13 @@ public static class BusinessIntelligenceRegistration
             .AddScoped<BiDatasetReader>()
             .AddScoped<BiQueryPlanner>()
             .AddScoped<BiQueryRunner>()
-            .AddScoped<SavedQueryPresenter>();
+            .AddScoped<SavedQueryPresenter>()
+            .AddScoped<WidgetSource>()
+            .AddScoped<WidgetDataReader>()
+            .AddScoped<DashboardFigures>()
+            .AddScoped<BiFailureText>()
+            .AddScoped<SnapshotTaker>()
+            .AddScoped<SnapshotGuard>();
         return services;
     }
 }
