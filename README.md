@@ -233,6 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Data migration (T1-285, 13 routes under `/api/v1/data-migration`):
+  - Upload, dry run, import and rollback run inside the request: files are limited to 10 MB and 10,000 rows, and an import is one transaction. New tables `data_migration_jobs`, `data_migration_staging_rows`, `data_migration_validation_errors` and `data_migration_mapping_templates`; no EF migration.
+  - The source file is not stored (`source_file_path` is not returned); the parsed rows are kept in the staging table with no retention limit or purge.
+  - Imported employees get no user account. Invoices are drafts (purchases unpaid) and the opening balances one draft journal; nothing is posted or sent. Rollback is refused once a record was posted, settled or is referenced.
+  - A spreadsheet or CSV file holds one entity (the first target); several entities come only from FatturaPA XML. Signed `.p7m` invoices are not read.
 - Bulk operations (T1-282 and T1-283, 20 routes under `/api/v1/bulk-operations`):
   - Imports, dry-runs, rollbacks, exports, bulk updates and merges run inside the request, not on a queue: uploads are limited to 10 MB and 20,000 rows, a bulk update to 20,000 records. Exports and audits load the records in memory. New table `bulk_data_quality_rules`; no EF migration.
   - Employees, assets, invoices and journal entries are export and audit only. The .NET catalog has no HS code, country of origin or weights. Exporting employees (salaries included) needs only the `bulk_operations` module, as in the previous implementation.
