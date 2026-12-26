@@ -6,6 +6,7 @@ using FatturaFacile.Application.Crm.Contacts;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.UnitTests.CustomFields;
 using FatturaFacile.UnitTests.TestDoubles;
 using static FatturaFacile.UnitTests.TestDoubles.CrmFixtures;
 
@@ -170,5 +171,5 @@ public sealed class ContactQueryHandlersTests
         [.. result.Page!.Items.Select(c => c.CompanyName ?? $"{c.FirstName} {c.LastName}")];
 
     private ListContactsQueryHandler CreateListHandler() =>
-        new(_contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create());
+        new(_contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create(), CustomFieldSearchStub.Create());
 }

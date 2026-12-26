@@ -67667,6 +67667,7 @@
   "problems.currency_vat_method_not_allowed": "La méthode du taux de TVA n'est pas autorisée pour le pays :country.",
   "problems.custom_field_definition_not_found": "Le champ personnalisé n'existe pas.",
   "problems.custom_field_entity_not_found": "Cette entité n'a pas de champs personnalisés.",
+  "problems.custom_field_record_locked": "Un document émis ne peut pas être modifié.",
   "problems.custom_field_reference_target_not_found": "Ce type de référence n'existe pas.",
   "problems.custom_key_not_100": "La clé personnalisée doit totaliser 100.00%, et non :sum%.",
   "problems.customer_return_not_found": "Le retour client n'existe pas.",
