@@ -233,6 +233,10 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Omnichannel messaging (T1-294, 12 routes under `/api/v1/omnichannel`: `accounts` (GET, POST), `accounts/{id}` (GET, PUT, DELETE), `accounts/{id}/test-connection`, `templates` (GET, POST), `templates/preview`, `templates/{id}` (GET, PUT, DELETE)):
+  - Threads, messages, consents, analytics, assignees, entity context, the provider webhooks and the signed media download are not served yet (T1-295, T1-296). The `webhook_url` shown, and the address registered at Telegram, point to `/api/v1/webhooks/omnichannel/{whatsapp|telegram|sms}/{accountId}`, which does not exist yet.
+  - Nothing is sent: only the connection test and the Telegram webhook registration call a provider, without the retries of Laravel. Set `Omnichannel:PublicBaseUrl` in deployments: without it the callback address comes from the request host.
+  - The provider secret generated for an account is never shown; WhatsApp needs `webhook_secret` set by the user. New tables `omni_messaging_accounts`, `omni_message_templates`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
 - OpenAPI.com Invoice (T1-289, 15 routes under `/api/v1/openapi-invoice`: `meta`, `settings` (GET, PUT), `settings/test-connection`, `settings/rotate-webhook-secret`, `configurations` (GET, POST), `configurations/sync`, `configurations/{id}` (GET, PATCH, DELETE), `configurations/{id}/refresh`, `configurations/{id}/callbacks`, `api-logs`, `api-logs/{id}`):
   - The dashboard, invoices and receipts are not served yet.
   - New tables `oai_settings`, `oai_company_configurations`, `oai_api_logs`; no EF migration. The call log has no retention purge.

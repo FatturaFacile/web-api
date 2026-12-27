@@ -426,7 +426,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-291: `open-api-invoice 3/5` (12 routes under `/api/v1/openapi-invoice`: store discard, activate and actions, `store-events` index, sync, show, `ereports` index, store, sync, show, refresh, `payment-notifications`. New tables `oai_store_events`, `oai_ereports`, no EF migration. Tests compile only. T1-292 starts at `receipts/{kind}` (8 routes), then `invoices`; `dashboard`, the callback application and `webhook-events/{id}/reprocess` follow the invoices. See README Known gaps.)
 - [ ] T1-292: `open-api-invoice 4/5`
 - [ ] T1-293: `open-api-invoice 5/5`
-- [ ] T1-294: `omnichannel-messaging 1/3`
+- [x] T1-294: `omnichannel-messaging 1/3` (12 routes: `omnichannel/accounts` index, store, `{id}` show, update, destroy, `{id}/test-connection`; `omnichannel/templates` index, store, preview, `{id}` show, update, destroy. New tables `omni_messaging_accounts`, `omni_message_templates`, no EF migration. Tests compile only. T1-295 starts at `GET omnichannel/threads` (threads, messages, replies, consents); the `WebhookController` routes must use `/api/v1/webhooks/omnichannel/{channel}/{accountId}`. See README Known gaps.)
 - [ ] T1-295: `omnichannel-messaging 2/3`
 - [ ] T1-296: `omnichannel-messaging 3/3`
 - [ ] T1-297: `communication 1/3`
