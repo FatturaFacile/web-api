@@ -13,10 +13,32 @@ public sealed partial class SwissBranchCompliance : IBranchCompliance
 {
     private static readonly Dictionary<string, string[]> CantonLanguages = new(StringComparer.Ordinal)
     {
-        ["AG"] = ["de"], ["AI"] = ["de"], ["AR"] = ["de"], ["BE"] = ["de", "fr"], ["BL"] = ["de"], ["BS"] = ["de"], ["FR"] = ["fr", "de"],
-        ["GE"] = ["fr"], ["GL"] = ["de"], ["GR"] = ["de", "it"], ["JU"] = ["fr"], ["LU"] = ["de"], ["NE"] = ["fr"], ["NW"] = ["de"],
-        ["OW"] = ["de"], ["SG"] = ["de"], ["SH"] = ["de"], ["SO"] = ["de"], ["SZ"] = ["de"], ["TG"] = ["de"], ["TI"] = ["it"],
-        ["UR"] = ["de"], ["VD"] = ["fr"], ["VS"] = ["fr", "de"], ["ZG"] = ["de"], ["ZH"] = ["de"],
+        ["AG"] = ["de"],
+        ["AI"] = ["de"],
+        ["AR"] = ["de"],
+        ["BE"] = ["de", "fr"],
+        ["BL"] = ["de"],
+        ["BS"] = ["de"],
+        ["FR"] = ["fr", "de"],
+        ["GE"] = ["fr"],
+        ["GL"] = ["de"],
+        ["GR"] = ["de", "it"],
+        ["JU"] = ["fr"],
+        ["LU"] = ["de"],
+        ["NE"] = ["fr"],
+        ["NW"] = ["de"],
+        ["OW"] = ["de"],
+        ["SG"] = ["de"],
+        ["SH"] = ["de"],
+        ["SO"] = ["de"],
+        ["SZ"] = ["de"],
+        ["TG"] = ["de"],
+        ["TI"] = ["it"],
+        ["UR"] = ["de"],
+        ["VD"] = ["fr"],
+        ["VS"] = ["fr", "de"],
+        ["ZG"] = ["de"],
+        ["ZH"] = ["de"],
     };
 
     [GeneratedRegex(@"^(?:CH)?\d{8,9}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]

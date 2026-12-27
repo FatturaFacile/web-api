@@ -32,7 +32,7 @@ public static class EsterometroTestSupport
     /// <param name="country">The ISO country code.</param>
     /// <param name="name">The name.</param>
     /// <returns>The identifier of the supplier.</returns>
-    public static Task<Guid> AddSupplierAsync(this ApiFactory factory, Guid tenant, string country, string name)
+    public static Task<Guid> AddForeignSupplierAsync(this ApiFactory factory, Guid tenant, string country, string name)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
