@@ -161,6 +161,9 @@ public sealed class RateLimitingSettings
     /// </summary>
     public const string OcrInboundEmailPolicy = "ocr-inbound-email";
 
+    /// <summary>The policy of the public dictionaries, per client address.</summary>
+    public const string DictionaryPolicy = "i18n-dictionary";
+
     /// <summary>
     /// The policy of the sensitive system routes (backups and restores; Laravel "sensitive-system").
     /// </summary>
@@ -349,6 +352,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the permits per minute of the inbound e-mail webhook.
     /// </summary>
     public int OcrInboundEmailPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the dictionary requests a client address may make per minute.</summary>
+    public int DictionaryPermitsPerMinute { get; set; } = 240;
 
     /// <summary>
     /// Gets or sets the sensitive system requests per minute and user (Laravel "sensitive-system").

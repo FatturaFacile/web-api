@@ -18,6 +18,10 @@ public static class LocalizationRegistration
         return services
             .AddScoped<LocalizationAccess>()
             .AddScoped<TranslationOverrides>()
+            .AddScoped<TranslationDictionaries>()
+            .AddScoped<OverrideEngine>()
+            .AddScoped<TerminologyPresetStore>()
+            .AddScoped<PresetPlanner>()
             .AddScoped<RecordTranslationStore>()
             .AddScoped<DocumentLocaleStore>();
     }

@@ -393,6 +393,10 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The permission catalogue holds only the keys the legacy platform declared; there is no `permissions:sync`, the defaults of built-in roles come from code.
   - Differences from Laravel: nobody can grant a permission they do not hold; a stale `If-Match` answers 412 (version derived from the last change); request validation answers 422.
   - No EF migration for the new tables, and the new tests are compiled but not run locally.
+- Platform 3/6 (T1-314, 14 routes under `/api/v1/i18n`: bundles, dictionary, live channel and terminology customizer):
+  - Company texts are tenant rows of the `translations` table (shared with `settings/translations`), not a separate override table; a preset writes such rows and its rollback removes the ones still equal to the preset text.
+  - The locale is `en` (the legacy `en-US` is accepted as input). Live changes use the SignalR hub (`TranslationsUpdated`); `settings/translations` does not push them. Presets are built into the code and are not applied automatically when a module is activated.
+  - Fiscal protection is decided from the key and the lock of the system row; print and XML generators are not restricted to the system text for keys changed after acknowledgement.
 - Platform 2/6 (T1-313, 14 routes: impersonation, locale settings, translation editor, document and record languages):
   - An impersonation is a bearer access token of 30 minutes at most without refresh token, limited to the company it was opened in: no changes outside a company context and nothing on the sign-in routes or changes to the person's own `profile/` preferences. It never carries platform administration. Audit ledger entries record the owner as impersonator.
   - The frozen language of delivery notes, payment reminders and purchase orders is only stored: their printing does not read it, and it is not frozen automatically at creation.
