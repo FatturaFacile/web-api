@@ -23,6 +23,20 @@ public sealed class GovernanceMappingProfile : Profile
             .ForMember(d => d.Owner, o => o.Ignore())
             .ForMember(d => d.IsTestOverdue, o => o.Ignore())
             .ForMember(d => d.RiskIds, o => o.Ignore());
+        _ = CreateMap<GovAuditPlan, GovAuditPlanDto>()
+            .ForMember(d => d.ApprovedBy, o => o.Ignore())
+            .ForMember(d => d.AuditsCount, o => o.Ignore())
+            .ForMember(d => d.Audits, o => o.Ignore());
+        _ = CreateMap<GovAudit, GovAuditDto>()
+            .ForMember(d => d.LeadAuditor, o => o.Ignore())
+            .ForMember(d => d.FindingsCount, o => o.Ignore())
+            .ForMember(d => d.IsLateToStart, o => o.Ignore())
+            .ForMember(d => d.TeamMemberIds, o => o.MapFrom((s, _) => (IReadOnlyList<Guid>)[.. s.TeamMemberIds]));
+        _ = CreateMap<GovObligation, GovObligationDto>()
+            .ForMember(d => d.Owner, o => o.Ignore())
+            .ForMember(d => d.LastCompletedBy, o => o.Ignore())
+            .ForMember(d => d.IsOverdue, o => o.Ignore())
+            .ForMember(d => d.IsDueSoon, o => o.Ignore());
         _ = CreateMap<GovControlTestRun, GovControlTestDto>()
             .ForMember(d => d.Tester, o => o.Ignore())
             .ForMember(d => d.EvidenceDocumentIds, o => o.MapFrom((s, _) => (IReadOnlyList<Guid>)[.. s.EvidenceDocumentIds]));

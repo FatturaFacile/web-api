@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Governance;
@@ -20,6 +21,71 @@ public static class GovernanceErrors
     /// <summary>The control does not exist for the company.</summary>
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException ControlNotFound() => new("governance_control_not_found", "Control not found.", parameters: null);
+
+    /// <summary>The audit plan does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException AuditPlanNotFound() => new("governance_audit_plan_not_found", "Audit plan not found.", parameters: null);
+
+    /// <summary>The obligation does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ObligationNotFound() => new("governance_obligation_not_found", "Obligation not found.", parameters: null);
+
+    /// <summary>A closed plan cannot change.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException PlanClosed() => new("governance_plan_closed", "status", "The audit plan is closed.");
+
+    /// <summary>The year of a plan with audits cannot change.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException PlanYearLocked() => new("governance_plan_year_locked", "year", "The year of a plan with audits cannot change.");
+
+    /// <summary>The year already has a plan.</summary>
+    /// <param name="year">The year.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException PlanYearTaken(int year) => new(
+        "governance_plan_year_taken",
+        "year",
+        "There is already an audit plan for " + year.ToString(CultureInfo.InvariantCulture) + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["year"] = year });
+
+    /// <summary>A plan is approved only with an audit.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException PlanNeedsAudit() => new("governance_plan_audit_required", "status", "A plan is approved only with at least one audit.");
+
+    /// <summary>A plan is closed only when every audit is finished.</summary>
+    /// <param name="codes">The unfinished audits.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException PlanAuditsUnfinished(IEnumerable<string> codes)
+    {
+        var list = string.Join(", ", codes);
+        return new(
+            "governance_plan_audits_unfinished",
+            "status",
+            $"Close or cancel these audits first: {list}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["codes"] = list });
+    }
+
+    /// <summary>Only an open obligation can change.</summary>
+    /// <param name="status">The status of the obligation.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ObligationLocked(string status) => new(
+        "governance_obligation_locked",
+        "status",
+        $"The obligation is {status} and cannot change.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Only an open obligation can be completed.</summary>
+    /// <param name="status">The status of the obligation.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ObligationNotOpen(string status) => new(
+        "governance_obligation_not_open",
+        "status",
+        $"The obligation is {status}: only an open obligation is completed.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The evidence document of an obligation does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownEvidenceDocument() =>
+        new("governance_unknown_evidence", "evidence_document_id", "An evidence document does not exist in this company.");
 
     /// <summary>The target status does not exist.</summary>
     /// <param name="status">The requested status.</param>

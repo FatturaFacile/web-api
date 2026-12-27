@@ -37,6 +37,7 @@ public sealed class GovFindingConfiguration : IEntityTypeConfiguration<GovFindin
         _ = builder.Property(e => e.ClosedAt);
         _ = builder.Property(e => e.ClosedBy);
         _ = builder.Property(e => e.ClosureNotes).HasMaxLength(GovRisk.TextMaxLength);
+        _ = builder.HasOne<GovAudit>().WithMany().HasForeignKey(e => e.AuditId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<GovControl>().WithMany().HasForeignKey(e => e.ControlId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<GovRisk>().WithMany().HasForeignKey(e => e.RiskId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => new { e.TenantId, e.Code }).IsUnique();

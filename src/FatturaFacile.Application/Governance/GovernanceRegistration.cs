@@ -21,6 +21,8 @@ public static class GovernanceRegistration
             .AddScoped<GovernanceLedger>()
             .AddScoped<GovernanceClock>()
             .AddScoped<GovernanceControls>()
-            .AddScoped<GovernanceRisks>();
+            .AddScoped<GovernanceRisks>()
+            .AddScoped<GovernanceAuditPlans>()
+            .AddScoped<GovernanceObligations>();
     }
 }
