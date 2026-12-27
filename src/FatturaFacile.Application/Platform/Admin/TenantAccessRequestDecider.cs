@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -19,12 +20,14 @@ namespace FatturaFacile.Application.Platform.Admin;
 /// <param name="directory">The platform directory.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="segregation">The segregation of duties rules.</param>
 public sealed class TenantAccessRequestDecider(
     IRepository<TenantAccessRequest> requests,
     IRepository<TenantMembership> memberships,
     IPlatformAdminDirectory directory,
     ICurrentUserService currentUser,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    GovernanceSod segregation)
 {
     /// <summary>
     /// Gets the platform administrator taking the decision.
@@ -75,6 +78,7 @@ public sealed class TenantAccessRequestDecider(
     {
         if (!await memberships.AnyAsync(m => m.TenantId == tenantId && m.UserId == request.UserId, cancellationToken).ConfigureAwait(false))
         {
+            await segregation.ReviewAssignmentAsync(tenantId, request.UserId, role, [], cancellationToken).ConfigureAwait(false);
             await memberships.AddAsync(new TenantMembership(tenantId, request.UserId, role), cancellationToken).ConfigureAwait(false);
         }
 

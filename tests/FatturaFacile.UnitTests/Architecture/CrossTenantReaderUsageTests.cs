@@ -7,6 +7,7 @@ using FatturaFacile.Application.Academy.Classroom;
 using FatturaFacile.Application.AdventureParks.Waivers;
 using FatturaFacile.Application.ContractAuthoring.PublicSigning;
 using FatturaFacile.Application.Ecommerce.Webhooks;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Invitations;
@@ -39,12 +40,15 @@ public sealed class CrossTenantReaderUsageTests
         // ReceiveVlmCallbackCommandHandler opens the lift named by the callback URL and only goes on when the HMAC signature of the body, made with
         // the secret of that lift, is valid; it then pins the request to the tenant that owns the lift.
         // ApiKeyAuthenticator finds an API key by the SHA-256 hash of its random token and then pins the request to the tenant of the key.
+        // GovernanceSodStore serves segregation of duties: every predicate names the active company or the company of the membership
+        // being assigned (which the caller is entitled to, having just authorized the assignment).
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
             nameof(AuthenticateScimTokenCommandHandler),
             nameof(ContractSigningGate),
             nameof(CreateClassroomCohortCommandHandler),
+            nameof(GovernanceSodStore),
             nameof(InvitationLookup),
             nameof(MobileDeviceGate),
             nameof(PortalBrandingResolver),

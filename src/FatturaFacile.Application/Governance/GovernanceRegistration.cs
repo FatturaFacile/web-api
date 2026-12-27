@@ -26,6 +26,10 @@ public static class GovernanceRegistration
             .AddScoped<GovernanceAudits>()
             .AddScoped<GovernanceFindings>()
             .AddScoped<GovernanceActions>()
-            .AddScoped<GovernanceObligations>();
+            .AddScoped<GovernanceObligations>()
+            .AddScoped<GovernanceSodStore>()
+            .AddScoped<GovernanceSod>()
+            .AddScoped<GovernanceSodPresenter>()
+            .AddScoped<GovernanceDocumentSegregation>();
     }
 }

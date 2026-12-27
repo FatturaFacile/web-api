@@ -1477,6 +1477,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the compliance calendar.</summary>
     public DbSet<GovObligation> GovObligations => Set<GovObligation>();
 
+    /// <summary>Gets the segregation of duties rules.</summary>
+    public DbSet<GovSodRule> GovSodRules => Set<GovSodRule>();
+
+    /// <summary>Gets the segregation of duties exceptions.</summary>
+    public DbSet<GovSodWaiver> GovSodWaivers => Set<GovSodWaiver>();
+
+    /// <summary>Gets the segregation of duties violations.</summary>
+    public DbSet<GovSodViolation> GovSodViolations => Set<GovSodViolation>();
+
+    /// <summary>Gets the per-document segregation rules.</summary>
+    public DbSet<GovSodDocumentRule> GovSodDocumentRules => Set<GovSodDocumentRule>();
+
     /// <summary>Gets the connected Teams, Slack and Google workspaces.</summary>
     public DbSet<WorkspaceIntegration> WorkspaceIntegrations => Set<WorkspaceIntegration>();
 
