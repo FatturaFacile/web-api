@@ -7,8 +7,8 @@ using FatturaFacile.Api.Realtime;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Realtime;
 using FatturaFacile.Domain.Platform;
-using Microsoft.AspNetCore.Connections.Features;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Connections.Features;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.SignalR;
 
