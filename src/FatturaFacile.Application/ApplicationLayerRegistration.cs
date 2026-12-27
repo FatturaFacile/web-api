@@ -99,6 +99,7 @@ using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
+using FatturaFacile.Application.Platform.Notifications;
 using FatturaFacile.Application.PlatformScalability;
 using FatturaFacile.Application.Plm;
 using FatturaFacile.Application.Portal.Common;
@@ -220,6 +221,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.LocalizationAdmin",
+        "FatturaFacile.Application.Platform.Notifications",
         "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -373,6 +375,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<GovernanceMappingProfile>();
             cfg.AddProfile<IdentityRolesMappingProfile>();
             cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
+            cfg.AddProfile<NotificationMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -589,6 +592,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddGovernance();
         _ = services.AddIdentityRoles();
         _ = services.AddLocalizationAdministration();
+        _ = services.AddPlatformNotifications();
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();

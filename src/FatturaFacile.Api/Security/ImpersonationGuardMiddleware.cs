@@ -41,7 +41,7 @@ public sealed class ImpersonationGuardMiddleware(RequestDelegate next)
         var safe = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method) || HttpMethods.IsOptions(context.Request.Method);
         // Credentials and personal preferences belong to the person, not to the impersonated session.
         var credentials = Has(path, "/mobile/auth") || Has(path, "/manage/");
-        var personalWrite = !safe && (Has(path, "/auth/") || Has(path, "/profile/"));
+        var personalWrite = !safe && (Has(path, "/auth/") || Has(path, "/profile/") || Has(path, "/platform/notifications"));
         var withinCompany = context.GetEndpoint()?.Metadata.GetMetadata<RequireTenantContextAttribute>() is null
             ? safe
             : tenant.TenantId == impersonation.ImpersonatedTenantId;
