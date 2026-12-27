@@ -252,7 +252,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Deliberate differences from Laravel: Telegram message identifiers include the chat, and callbacks are protected against replay.
   - Unit and HTTP tests compile but have not been run (CI only). Not covered by HTTP tests: Telegram and SMS webhooks, button actions, the fallback worker and payment links.
 - Communication (T1-297, 15 routes under `/api/v1/communication`: `messages/send`, `deliveries`, `deliveries/{id}`, `templates` (GET, POST), `templates/{id}` (GET, PUT, DELETE), `templates/{id}/preview`, `templates/placeholders`, `templates/live-preview`, `templates/letter-pdf`, `channels`, `channels/{channel}`, `channels/{channel}/test`):
-  - Left to T1-299: `assignees`, the conversations and the webhook. The `public/templates` routes of the integrations module are not ported either.
+  - `assignees`, the conversations and the webhook are in T1-299 below. The `public/templates` routes of the integrations module are not ported.
   - The default `mail` driver of e-mail sends nothing and logs "simulated": the platform has no installation mailer yet. The `smtp` driver requires STARTTLS; implicit TLS (port 465) and unencrypted SMTP are not supported. The public host check is repeated at send time, but the client resolves the name again (DNS rebinding).
   - A message is sent inside the request (no queue, no retry): a provider failure is logged and answered with 502. The letter PDF is plain text without letterhead or branding, Latin-1 only. New deployment settings: `Communication:TwilioBaseUrl`, `Communication:TelegramBaseUrl`.
   - New tables `communication_templates`, `communication_channels`, `delivery_logs`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
@@ -263,6 +263,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - A campaign is sent inside the request (or the minute worker, `Communication:CampaignWorker:Enabled`), one message at a time, with no batching or retry; a process stopped while sending leaves the campaign in `sending`. The segment is evaluated in memory over the contacts of the company.
   - The installation mailer still only simulates; a PDF is attached by the `smtp` driver only. `documents/send` does not look at opt-outs (it is transactional, as in the legacy backend).
   - New tables `comm_campaigns`, `comm_campaign_recipients`, `comm_contact_preferences`, `crm_segments`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
+- Communication (T1-299, 9 routes: `/api/v1/communication/assignees`, `conversations` (GET), `conversations/inbound`, `conversations/{id}` (GET), `conversations/{id}/assign|read|reply|status`, and the public `/api/v1/webhooks/communication/email/{channel}`):
+  - This inbox is separate from the omnichannel inbox: nothing feeds `conversations` from the messaging providers, only the inbound e-mail webhook and `conversations/inbound`. There is no mailbox poller, attachment, HTML body or realtime event.
+  - A reply is sent inside the request (no queue, no retry) and answers 201 even when the provider failed (`delivery_status` "failed"). Opt-outs are not applied to replies.
+  - The webhook takes JSON only. A replayed signed call is refused with 409 by a claim kept in memory, so a replay reaching another instance within the 5 minutes is recorded twice.
+  - Two messages of a new sender arriving at the same moment can open two conversations.
+  - Unlike Laravel, only active (not suspended) members can be assigned.
+  - A scheduled campaign whose segment is missing or unsupported when due is marked `failed` (it can only be deleted).
+  - New tables `comm_conversations`, `comm_conversation_messages`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
 - Omnichannel inbox (T1-295, 12 routes under `/api/v1/omnichannel`: `threads`, `threads/{id}`, `threads/{id}/messages`, `threads/{id}/reply`, `threads/{id}/assign`, `threads/{id}/status`, `threads/{id}/read`, `threads/{id}/compliance`, `assignees`, `consents` (GET, POST), `consents/{id}/opt-out`):
   - A reply is sent inside the request (no queue): it returns `delivery_status` "sent", "delivered" (Telegram), "failed" or "fallback_triggered" (repeated as SMS). Sends are never retried, there is no realtime event and no configurable WhatsApp window (fixed at 24 hours). A request cut off while the provider is called can leave a message "queued".
   - Unlike Laravel, only active (not suspended) members can be assigned. New deployment settings: `Omnichannel:SwisscomUrl`, `Omnichannel:CertifiedNumericSender`, `Omnichannel:CreditsPerSegment`.

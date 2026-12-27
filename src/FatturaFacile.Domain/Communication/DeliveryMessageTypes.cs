@@ -16,6 +16,9 @@ public static class DeliveryMessageTypes
     /// <summary>A message of a campaign.</summary>
     public const string Campaign = "campaign";
 
+    /// <summary>A reply of an inbox conversation.</summary>
+    public const string Conversation = "conversation";
+
     /// <summary>Gets every kind.</summary>
-    public static IReadOnlyList<string> All { get; } = [Document, Message, Campaign];
+    public static IReadOnlyList<string> All { get; } = [Document, Message, Campaign, Conversation];
 }

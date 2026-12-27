@@ -347,6 +347,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("ebill-hub-webhook:" + ClientAddress(context), _ => Window(settings.EbillHubWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PagoPaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("pagopa-webhook:" + ClientAddress(context), _ => Window(settings.PagoPaWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.CommunicationInboundWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("communication-inbound-webhook:" + ClientAddress(context), _ => Window(settings.CommunicationInboundWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.OmnichannelWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("omnichannel-webhook:" + ClientAddress(context), _ => Window(settings.OmnichannelWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.OmnichannelMediaPolicy, context =>

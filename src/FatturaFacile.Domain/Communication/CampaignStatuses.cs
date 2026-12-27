@@ -22,6 +22,9 @@ public static class CampaignStatuses
     /// <summary>Given up before sending.</summary>
     public const string Cancelled = "cancelled";
 
+    /// <summary>Could not be sent when due, for example because its segment is gone.</summary>
+    public const string Failed = "failed";
+
     /// <summary>Gets every state.</summary>
-    public static IReadOnlyList<string> All { get; } = [Draft, Scheduled, Sending, Completed, Cancelled];
+    public static IReadOnlyList<string> All { get; } = [Draft, Scheduled, Sending, Completed, Cancelled, Failed];
 }

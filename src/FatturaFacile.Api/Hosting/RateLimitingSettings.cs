@@ -130,6 +130,9 @@ public sealed class RateLimitingSettings
     /// </summary>
     public const string ElectronicSignatureChallengePolicy = "electronic-signature-challenge";
 
+    /// <summary>The policy of the anonymous inbound e-mail webhook of communication (Laravel "throttle:120,1").</summary>
+    public const string CommunicationInboundWebhookPolicy = "communication-inbound-webhook";
+
     /// <summary>
     /// The policy of the anonymous callbacks of the signature providers (Laravel "throttle:120,1").
     /// </summary>
@@ -217,6 +220,9 @@ public sealed class RateLimitingSettings
 
     /// <summary>Gets or sets the permits per minute and client of the payment provider webhook.</summary>
     public int PaymentLinkWebhookPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the permits per minute and client of the inbound e-mail webhook of communication.</summary>
+    public int CommunicationInboundWebhookPermitsPerMinute { get; set; } = 120;
 
     /// <summary>Gets or sets the permits per minute and client of the messaging provider webhooks.</summary>
     public int OmnichannelWebhookPermitsPerMinute { get; set; } = 600;
