@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Hosting;
+
 namespace FatturaFacile.Api.DataExport;
 
 /// <summary>Runs the data exports every few seconds unless "DataExport:Worker:Enabled" is false.</summary>
@@ -14,7 +16,7 @@ public sealed class DataExportHostedService(DataExportRunner runner, IConfigurat
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!configuration.GetValue("DataExport:Worker:Enabled", defaultValue: true))
+        if (BuildTimeHost.IsDocumentGeneration || !configuration.GetValue("DataExport:Worker:Enabled", defaultValue: true))
         {
             return;
         }
