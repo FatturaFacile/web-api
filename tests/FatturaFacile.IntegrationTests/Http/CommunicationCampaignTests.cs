@@ -206,6 +206,37 @@ public sealed class CommunicationCampaignTests(CommunicationFactory factory) : I
         Assert.All(logs, l => Assert.Equal(DeliveryMessageTypes.Document, l.MessageType));
     }
 
+    /// <summary>A due campaign whose segment was removed is marked failed and is not tried again.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task DueCampaign_WithoutSegment_FailsOnce()
+    {
+        var world = await factory.SeedCatalogWorldAsync("CommDueBroken");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var (segment, _, _) = await SeedAudienceAsync(world.Tenant);
+        var id = Guid.Parse((await owner.CreateAsync(Campaigns, new { name = "Gone", channel = "sms", segment_id = segment, body = "B" })).Id());
+        using var scheduled = await owner.PostJsonAsync($"{Campaigns}/{id}/schedule", new { scheduled_at = DateTimeOffset.UtcNow.AddDays(1) });
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var row = await ctx.CommunicationCampaigns.IgnoreQueryFilters().SingleAsync(c => c.Id == id);
+            row.ScheduledAt = DateTime.UtcNow.AddMinutes(-1);
+            row.SegmentId = Guid.NewGuid();
+            return await ctx.SaveChangesAsync();
+        });
+        var runner = factory.Services.GetRequiredService<CampaignScheduleRunner>();
+
+        _ = await runner.RunAsync(CancellationToken.None);
+        var first = await factory.InGlobalScopeAsync(ctx => ctx.CommunicationCampaigns.IgnoreQueryFilters().SingleAsync(c => c.Id == id));
+        _ = await runner.RunAsync(CancellationToken.None);
+        var second = await factory.InGlobalScopeAsync(ctx => ctx.CommunicationCampaigns.IgnoreQueryFilters().SingleAsync(c => c.Id == id));
+        using var deleted = await owner.DeleteAtAsync($"{Campaigns}/{id}");
+
+        Assert.Equal(HttpStatusCode.OK, scheduled.StatusCode);
+        Assert.Equal(CampaignStatuses.Failed, first.Status);
+        Assert.Equal(first.LockVersion, second.LockVersion);
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+    }
+
     private static bool IsSms(JsonElement row) => string.Equals(row.GetProperty("channel").GetString(), "sms", StringComparison.Ordinal);
 
     private static Contact NewContact(Guid tenant, string firstName, string? phone)

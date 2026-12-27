@@ -24,6 +24,7 @@ public static class CommunicationRegistration
             .AddScoped<ContactPreferences>()
             .AddScoped<CampaignAudience>()
             .AddScoped<CommunicationCampaigns>()
-            .AddScoped<CampaignRunner>();
+            .AddScoped<CampaignRunner>()
+            .AddScoped<CommunicationConversations>();
     }
 }

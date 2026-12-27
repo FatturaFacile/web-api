@@ -1401,6 +1401,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the send log of the campaigns.</summary>
     public DbSet<CampaignRecipient> CampaignRecipients => Set<CampaignRecipient>();
 
+    /// <summary>Gets the conversations of the communication inbox.</summary>
+    public DbSet<CommunicationConversation> CommunicationConversations => Set<CommunicationConversation>();
+
+    /// <summary>Gets the messages of the communication inbox.</summary>
+    public DbSet<ConversationMessage> CommunicationConversationMessages => Set<ConversationMessage>();
+
     /// <summary>Gets the channel opt-outs of contacts.</summary>
     public DbSet<ContactChannelPreference> ContactChannelPreferences => Set<ContactChannelPreference>();
 

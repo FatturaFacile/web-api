@@ -25,7 +25,7 @@ public sealed class DeleteCampaignCommandHandler(IRepository<CommunicationCampai
     private async Task<bool> HandleCoreAsync(Guid id, CancellationToken cancellationToken)
     {
         var campaign = await rules.RequireAsync(id, cancellationToken).ConfigureAwait(false);
-        if (!CommunicationCampaigns.IsOpen(campaign) && !string.Equals(campaign.Status, CampaignStatuses.Cancelled, StringComparison.Ordinal))
+        if (!CommunicationCampaigns.IsOpen(campaign) && campaign.Status is not (CampaignStatuses.Cancelled or CampaignStatuses.Failed))
         {
             throw CommunicationErrors.CampaignLocked();
         }

@@ -62,6 +62,26 @@ public static class CommunicationErrors
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException CampaignNotCancellable() => new("communication_campaign_not_cancellable", "status", "Only a draft or scheduled campaign can be cancelled.");
 
+    /// <summary>The conversation does not exist for the tenant.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ConversationNotFound() => new("communication_conversation_not_found", "Conversation not found.", parameters: null);
+
+    /// <summary>A closed conversation cannot be answered.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ConversationClosed() => new("communication_conversation_closed", "status", "A closed conversation cannot be answered.");
+
+    /// <summary>The member cannot take conversations.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownAssignee() => new("communication_unknown_assignee", "user_id", "The user is not an active member of the company.");
+
+    /// <summary>The webhook body is not a JSON object with the expected members.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException InvalidWebhookBody() => new("communication_invalid_webhook_body", "body", "The body is not valid JSON.");
+
+    /// <summary>The same signed webhook call was already accepted.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException WebhookReplayed() => new("communication_webhook_replayed", "This delivery was already accepted.");
+
     /// <summary>The segment does not exist for the tenant.</summary>
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException SegmentNotFound() => new("communication_segment_not_found", "segment_id", "The segment does not exist.");
