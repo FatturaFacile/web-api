@@ -53,7 +53,7 @@ public static class DeliveryNotesTestSupport
             item.AssignTenant(tenantId);
             if (orderId is not null && orderItemId is not null)
             {
-                var order = await ctx.SalesOrders.SingleAsync(o => o.Id == Guid.Parse(orderId));
+                var order = await ctx.SalesOrders.IgnoreQueryFilters().SingleAsync(o => o.Id == Guid.Parse(orderId));
                 var line = await ctx.SalesOrderItems.SingleAsync(i => i.Id == Guid.Parse(orderItemId));
                 line.SetFulfillment(quantity, 0m, 0m);
                 order.RecordDelivery([line]);

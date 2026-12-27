@@ -200,7 +200,7 @@ public sealed class IntercompanySettlementTests(ApiFactory factory) : IClassFixt
     private Task<Guid> AddMemberInvoiceAsync(IntercompanyWorld world, string number) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var customer = await ctx.Set<Domain.Intercompany.IntercompanyPartyLink>()
+            var customer = await ctx.Set<Domain.Intercompany.IntercompanyPartyLink>().IgnoreQueryFilters()
                 .Where(p => p.GroupId == Guid.Parse(world.Group) && p.EntityTenantId == world.Member && p.Role == "customer")
                 .Select(p => p.ContactId)
                 .SingleAsync();

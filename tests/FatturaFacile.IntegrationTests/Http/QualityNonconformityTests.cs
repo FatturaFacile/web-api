@@ -5,6 +5,7 @@
 using System.Net;
 using FatturaFacile.Domain.Quality;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -152,7 +153,7 @@ public sealed class QualityNonconformityTests(ApiFactory factory) : IClassFixtur
     private Task<bool> SetStatusAsync(Guid id, string status) =>
         factory.InGlobalScopeAsync(async context =>
         {
-            var action = await context.Set<QualityCapaAction>().FindAsync(id);
+            var action = await context.Set<QualityCapaAction>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id);
             action!.Status = status;
             return await context.SaveChangesAsync() > 0;
         });

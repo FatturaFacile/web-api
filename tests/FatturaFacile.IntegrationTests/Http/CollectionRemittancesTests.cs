@@ -9,6 +9,7 @@ using FatturaFacile.Domain.CollectionRemittances;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -48,7 +49,7 @@ public sealed class CollectionRemittancesTests(ApiFactory factory) : IClassFixtu
         var id = line.Id();
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var stored = await ctx.Set<BankCreditLine>().FindAsync(Guid.Parse(id));
+            var stored = await ctx.Set<BankCreditLine>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == Guid.Parse(id));
             stored!.UtilizedAmount = 900m;
             var batch = new CollectionRemittanceBatch { CompanyBankAccountId = account, BankCreditLineId = stored.Id, BatchNumber = 1, RemittanceDate = Today, ExecutionDate = Today, Status = CollectionBatchStatuses.Submitted, TotalAmount = 1200m, AdvanceAmount = 900m };
             batch.AssignTenant(world.Tenant);

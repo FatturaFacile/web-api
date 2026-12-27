@@ -30,7 +30,7 @@ public sealed class CatalogEntityConfigurationTests
         }));
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var existing = await ctx.ProductBrands.SingleAsync(b => b.TenantId == tenantA && b.Name == "Acme");
+            var existing = await ctx.ProductBrands.IgnoreQueryFilters().SingleAsync(b => b.TenantId == tenantA && b.Name == "Acme");
             ctx.ProductBrands.Remove(existing);
             await ctx.SaveChangesAsync();
             ctx.ProductBrands.Add(Brand("Acme", tenantA));
