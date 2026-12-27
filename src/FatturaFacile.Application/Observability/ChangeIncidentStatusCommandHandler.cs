@@ -15,7 +15,8 @@ namespace FatturaFacile.Application.Observability;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="user">The caller.</param>
 /// <param name="clock">The clock.</param>
-public sealed class ChangeIncidentStatusCommandHandler(IRepository<AlertIncident> incidents, IUnitOfWork unitOfWork, ICurrentUserService user, IDateTimeProvider clock)
+/// <param name="cache">The status page cache.</param>
+public sealed class ChangeIncidentStatusCommandHandler(IRepository<AlertIncident> incidents, IUnitOfWork unitOfWork, ICurrentUserService user, IDateTimeProvider clock, PublicStatusCache cache)
     : IRequestHandler<ChangeIncidentStatusCommand>
 {
     /// <inheritdoc/>
@@ -50,5 +51,6 @@ public sealed class ChangeIncidentStatusCommandHandler(IRepository<AlertIncident
 
         incidents.Update(incident);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        cache.Clear();
     }
 }

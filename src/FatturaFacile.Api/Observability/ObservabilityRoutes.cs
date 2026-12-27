@@ -10,6 +10,9 @@ public static class ObservabilityRoutes
     /// <summary>The platform administration routes.</summary>
     public const string Admin = "api/v{version:apiVersion}/admin/observability";
 
+    /// <summary>The anonymous routes.</summary>
+    public const string Public = "api/v{version:apiVersion}/public";
+
     /// <summary>The routes every company member can read.</summary>
     public const string System = "api/v{version:apiVersion}/system";
 }

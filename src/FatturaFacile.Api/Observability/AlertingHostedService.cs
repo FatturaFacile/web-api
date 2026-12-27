@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace FatturaFacile.Api.Observability;
 
-/// <summary>Records a metric snapshot and evaluates the alert rules; "Observability:SnapshotsEnabled" turns it off.</summary>
+/// <summary>Records a metric snapshot, evaluates the alert rules and updates the daily availability; "Observability:SnapshotsEnabled" turns it off.</summary>
 /// <param name="scopes">The scope factory.</param>
 /// <param name="options">The settings.</param>
 /// <param name="logger">The logger.</param>
@@ -48,6 +48,7 @@ public sealed partial class AlertingHostedService(
                 using var global = scope.ServiceProvider.GetRequiredService<ITenantProvider>().BeginGlobalScope();
                 await scope.ServiceProvider.GetRequiredService<SnapshotRecorder>().RecordAsync(cancellationToken).ConfigureAwait(false);
                 _ = await scope.ServiceProvider.GetRequiredService<AlertRuleEvaluator>().EvaluateAsync(cancellationToken).ConfigureAwait(false);
+                await scope.ServiceProvider.GetRequiredService<StatusDailyRollup>().RecordAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

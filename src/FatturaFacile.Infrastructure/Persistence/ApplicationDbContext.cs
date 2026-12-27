@@ -1139,6 +1139,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the observability Runbooks.</summary>
     public DbSet<Domain.Observability.Runbook> Runbooks => Set<Domain.Observability.Runbook>();
 
+    /// <summary>Gets the observability MaintenanceWindows.</summary>
+    public DbSet<Domain.Observability.MaintenanceWindow> MaintenanceWindows => Set<Domain.Observability.MaintenanceWindow>();
+
+    /// <summary>Gets the observability StatusDays.</summary>
+    public DbSet<Domain.Observability.StatusDay> StatusDays => Set<Domain.Observability.StatusDay>();
+
     /// <summary>Gets the observability SloObjectives.</summary>
     public DbSet<Domain.Observability.SloObjective> SloObjectives => Set<Domain.Observability.SloObjective>();
 

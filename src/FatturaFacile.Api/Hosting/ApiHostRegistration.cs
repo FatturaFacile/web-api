@@ -301,6 +301,11 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.SiemPublicTelemetryPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("siem-telemetry-public:" + ClientAddress(context), _ => Window(settings.SiemPublicTelemetryPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.PublicStatusPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("public-status:" + ClientAddress(context), _ => Window(settings.PublicStatusPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.MetricsScrapePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("metrics-scrape:" + ClientAddress(context), _ => Window(settings.MetricsScrapePermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.AcademyVerificationPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("academy-verify:" + ClientAddress(context), _ => Window(settings.AcademyVerificationPermitsPerMinute)));
 

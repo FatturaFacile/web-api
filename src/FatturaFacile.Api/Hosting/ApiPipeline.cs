@@ -42,6 +42,7 @@ public static class ApiPipeline
         _ = app.UseMiddleware<CorrelationIdMiddleware>();
         // Outside the exception handler, so the request log records the status the client actually receives.
         _ = app.UseSerilogRequestLogging();
+        _ = app.UseMiddleware<RequestMetricsMiddleware>();
         _ = app.UseMiddleware<RequestProfilingMiddleware>();
         _ = app.UseExceptionHandler();
         _ = app.UseStatusCodePages();

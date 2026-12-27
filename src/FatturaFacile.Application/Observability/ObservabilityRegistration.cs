@@ -18,6 +18,9 @@ public static class ObservabilityRegistration
         return services
             .AddSingleton<ProfilerSettingsCache>()
             .AddSingleton<ConnectorCatalog>()
+            .AddSingleton<PublicStatusCache>()
+            .AddSingleton<MetricsRegistry>()
+            .AddScoped<StatusDailyRollup>()
             .AddScoped<ProfilerSettingsStore>()
             .AddScoped<ConnectorStatusService>()
             .AddScoped<CaptureRecorder>()
