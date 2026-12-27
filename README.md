@@ -4080,7 +4080,7 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 14 routes under `/api/v1/governance`: `members`, `risks` (7 routes) and `controls` (6 routes). Every member reads; owners, administrators, accountants and members granted `governance.manage` write; accepting a risk needs an owner, an administrator or `governance.approve`.
 
-- Left after T1-304 (audit plans and obligations came with T1-305, below): audits, findings, actions, segregation of duties and the dashboard. Findings are only created by a control test with `raise_finding`.
+- Left after T1-304 (audit plans and obligations came with T1-305, audits, findings and actions with T1-306, below): segregation of duties and the dashboard.
 - Deviations from Laravel: a suspended member cannot be named owner; the progressive codes (`RSK-`, `CTL-`, `FND-`) come from the tenant document sequences; updates of risks and controls are added to the audit ledger.
 - Unit (`Governance/GovernanceRulesTests`) and HTTP integration tests (`GovernanceRiskAndControlTests`) are written but have not been run locally (CI only).
 
@@ -4090,5 +4090,13 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 - Changed records use an optimistic lock (409) instead of the row locks of the legacy code.
 - Obligations have no reminder job: `reminder_days` only drives `is_due_soon`.
-- Left to T1-306/T1-307: audits, findings, actions, segregation of duties and the dashboard.
+- Left to T1-306/T1-307 (audits, findings and actions came with T1-306, below): segregation of duties and the dashboard.
 - Unit (`Governance/GovernanceCalendarTests`) and HTTP integration tests (`GovernancePlanAndObligationTests`) are written but have not been run locally (CI only).
+
+### Governance, audits, findings and remediation actions (T1-306, `governance 3/4`)
+
+15 routes under `/api/v1/governance`: `audits` (index, store, show, update, transition), `findings` (index, store, show, update, transition, `{id}/actions`) and `actions` (index, show, update, transition). Every member reads; owners, administrators, accountants and members granted `governance.manage` write; the owner of an action may also start and complete it; verifying or sending back an action, accepting a risk and closing a high or critical finding need an owner, an administrator or `governance.approve`. New table `gov_actions`, no EF migration.
+
+- Deviations from Laravel: suspended members cannot be named (auditors, owners); changed records use an optimistic lock (409) instead of row locks, and every action change also writes its finding so concurrent changes conflict; the due date of an action is checked against today only when it changes; detaching an audit from its plan no longer checks the previous plan.
+- Left to T1-307: segregation of duties (`sod/*`) and the dashboard.
+- Unit (`Governance/GovernanceFindingTests`) and HTTP integration tests (`GovernanceAuditAndFindingTests`) are written but have not been run locally (CI only).

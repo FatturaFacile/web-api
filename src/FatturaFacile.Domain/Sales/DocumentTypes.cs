@@ -174,6 +174,12 @@ public static class DocumentTypes
     /// <summary>Governance finding.</summary>
     public const string GovernanceFinding = "governance_finding";
 
+    /// <summary>Internal audit of governance.</summary>
+    public const string GovernanceAudit = "governance_audit";
+
+    /// <summary>Remediation action of a governance finding.</summary>
+    public const string GovernanceAction = "governance_action";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -206,6 +212,8 @@ public static class DocumentTypes
         [GovernanceRisk] = "RSK-",
         [GovernanceControl] = "CTL-",
         [GovernanceFinding] = "FND-",
+        [GovernanceAudit] = "AUD-",
+        [GovernanceAction] = "ACT-",
     };
 
     /// <summary>

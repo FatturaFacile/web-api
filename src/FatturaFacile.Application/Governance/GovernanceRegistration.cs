@@ -23,6 +23,9 @@ public static class GovernanceRegistration
             .AddScoped<GovernanceControls>()
             .AddScoped<GovernanceRisks>()
             .AddScoped<GovernanceAuditPlans>()
+            .AddScoped<GovernanceAudits>()
+            .AddScoped<GovernanceFindings>()
+            .AddScoped<GovernanceActions>()
             .AddScoped<GovernanceObligations>();
     }
 }

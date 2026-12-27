@@ -160,4 +160,215 @@ public static class GovernanceErrors
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException UnknownEvidence() =>
         new("governance_unknown_evidence", "evidence_document_ids", "An evidence document does not exist in this company.");
+
+    /// <summary>The audit does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException AuditNotFound() => new("governance_audit_not_found", "Audit not found.", parameters: null);
+
+    /// <summary>The finding does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException FindingNotFound() => new("governance_finding_not_found", "Finding not found.", parameters: null);
+
+    /// <summary>The action does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ActionNotFound() => new("governance_action_not_found", "Action not found.", parameters: null);
+
+    /// <summary>The plan of an audit does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownAuditPlan() =>
+        new("governance_unknown_audit_plan", "audit_plan_id", "The audit plan does not exist in this company.");
+
+    /// <summary>A closed plan takes no audits.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditPlanTakesNoAudits() =>
+        new("governance_plan_closed", "audit_plan_id", "The audit plan is closed.");
+
+    /// <summary>The audit of a finding does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownAudit() =>
+        new("governance_unknown_audit", "audit_id", "The audit does not exist in this company.");
+
+    /// <summary>The control of a finding does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownFindingControl() =>
+        new("governance_unknown_control", "control_id", "A control does not exist in this company.");
+
+    /// <summary>The risk of a finding does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownRisk() =>
+        new("governance_unknown_risk", "risk_id", "The risk does not exist in this company.");
+
+    /// <summary>The dates of an audit are inverted.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditDatesInverted() =>
+        new("governance_audit_dates_inverted", "planned_end", "The planned end is before the planned start.");
+
+    /// <summary>A closure needs a conclusion.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditConclusionRequired() =>
+        new("governance_audit_conclusion_required", "notes", "An audit is closed with a conclusion.");
+
+    /// <summary>A cancellation needs a reason.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditCancellationReasonRequired() =>
+        new("governance_audit_cancellation_reason_required", "notes", "Cancelling an audit needs the reason in the notes.");
+
+    /// <summary>Remediation needs an action.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingActionRequired() =>
+        new("governance_finding_action_required", "status", "A finding goes into remediation only with a live action.");
+
+    /// <summary>Reopening needs no live action.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingLiveActions() =>
+        new("governance_finding_live_actions", "status", "Cancel or verify the live actions before reopening the finding.");
+
+    /// <summary>An acceptance needs a reason.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingAcceptanceReasonRequired() =>
+        new("governance_finding_acceptance_reason_required", "notes", "Accepting the risk needs the reason in the notes.");
+
+    /// <summary>A closure needs notes.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingClosureNotesRequired() =>
+        new("governance_finding_closure_notes_required", "notes", "Closing a finding needs the closure notes.");
+
+    /// <summary>The due date is in the past.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionDueDatePast() =>
+        new("governance_action_due_date_past", "due_date", "The due date cannot be in the past.");
+
+    /// <summary>A rejection needs a reason.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionRejectionNotesRequired() =>
+        new("governance_action_rejection_notes_required", "notes", "Sending an action back needs the reason in the notes.");
+
+    /// <summary>A cancellation needs a reason.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionCancellationNotesRequired() =>
+        new("governance_action_cancellation_notes_required", "notes", "Cancelling an action needs the reason in the notes.");
+
+    /// <summary>The verification must be independent.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionSegregationOfDuties() =>
+        new("governance_action_segregation_of_duties", "status", "The person who completed an action cannot verify it.");
+
+    /// <summary>A closed or cancelled audit cannot change.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditLocked(string status) => new(
+        "governance_audit_locked",
+        "status",
+        $"The audit is {status} and cannot change.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>A started audit changes only its team and conclusion.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditOnlyTeamAndConclusion(string status) => new(
+        "governance_audit_only_team_and_conclusion",
+        "status",
+        $"The audit is {status}: only the team and the conclusion can change.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>An audit starts only under an approved plan.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditPlanNotApproved(string status) => new(
+        "governance_audit_plan_not_approved",
+        "status",
+        $"The audit plan is {status}: an audit starts only under an approved plan.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Findings are raised during the fieldwork.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingAuditNotInFieldwork(string status) => new(
+        "governance_finding_audit_not_in_fieldwork",
+        "audit_id",
+        $"The audit is {status}: findings are raised during fieldwork or reporting.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>A closed or accepted finding cannot change.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingLocked(string status) => new(
+        "governance_finding_locked",
+        "status",
+        $"The finding is {status} and cannot change.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>A closed or accepted finding takes no actions.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionFindingClosed(string status) => new(
+        "governance_action_finding_closed",
+        "finding_id",
+        $"The finding is {status}: no action can be added.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Only an action still to be carried out changes.</summary>
+    /// <param name="status">The current status.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionLocked(string status) => new(
+        "governance_action_locked",
+        "status",
+        $"The action is {status} and cannot change.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>An audit starts in the year of its plan.</summary>
+    /// <param name="year">The year of the plan.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditOutsidePlanYear(int year) => new(
+        "governance_audit_outside_plan_year",
+        "planned_start",
+        "The audit must start in " + year.ToString(CultureInfo.InvariantCulture) + ", the year of the plan.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["year"] = year });
+
+    /// <summary>A member named in a record is not an active member of the company.</summary>
+    /// <param name="field">The field.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownMember(string field) =>
+        new("governance_unknown_member", field, "The person is not an active member of the company.");
+
+    /// <summary>An audit closes with no untreated serious finding.</summary>
+    /// <param name="codes">The codes holding it back.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException AuditUntreatedFindings(IEnumerable<string> codes)
+    {
+        var list = string.Join(", ", codes);
+        return new(
+            "governance_audit_untreated_findings",
+            "status",
+            $"Treat these high or critical findings first: {list}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["codes"] = list.Length == 0 ? "-" : list });
+    }
+
+    /// <summary>A finding resolves when every action is verified.</summary>
+    /// <param name="codes">The codes holding it back.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException FindingActionsUnverified(IEnumerable<string> codes)
+    {
+        var list = string.Join(", ", codes);
+        return new(
+            "governance_finding_actions_unverified",
+            "status",
+            $"Every action must be verified first: {list}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["codes"] = list.Length == 0 ? "-" : list });
+    }
+
+    /// <summary>The due date is later than the term of the severity of the finding.</summary>
+    /// <param name="severity">The severity.</param>
+    /// <param name="days">The term in days.</param>
+    /// <param name="limit">The last allowed date.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ActionTermTooLong(string severity, int days, DateOnly limit)
+    {
+        var date = limit.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return new(
+            "governance_action_term_too_long",
+            "due_date",
+            string.Create(CultureInfo.InvariantCulture, $"A {severity} finding allows {days} days: the due date cannot be after {date}."),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["severity"] = severity, ["days"] = days, ["limit"] = date });
+    }
 }
