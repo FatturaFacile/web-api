@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Collaboration (T1-300, 8 routes under `/api/v1/collaboration`: `search`, `record-types`, `mentionable-users`, `records/{type}/{recordId}/comments` GET and POST, `comments/{id}` PUT and DELETE, `records/{type}/{recordId}/activity`; table `collab_comments`, no EF migration):
+  - Mentions are only logged. The in-app notification and the e-mail of Laravel wait for the communication module (implement `ICollaborationMentionNotifier`); the `collaboration.mention.*` texts are already seeded.
+  - The activity timeline reads the audit ledger by entity name (`Contact`, `Invoice`, `Quote`, `Product`/`CatalogProduct`, `Project`/`PrjProject`, `Supplier`, `Employee`). Most modules do not write entries for these records yet, so it is usually empty.
+  - Search matches case-insensitively for ASCII only on SQLite, and reads no sensitive access log for employees. Product hits are limited to the company's own products (no global ones).
+  - Not yet ported (T1-301): the eight tag routes, starting at `GET /api/v1/collaboration/tags`.
+
 - Omnichannel dispatch and webhooks (T1-296: `POST omnichannel/messages/dispatch`, `GET omnichannel/entities/{entityType}/{entityId}/context`, `GET omnichannel/analytics`, `GET /api/v1/webhooks/omnichannel/media/{id}`, `GET /api/v1/webhooks/omnichannel/whatsapp/{accountId}`, `POST /api/v1/webhooks/omnichannel/{whatsapp|telegram|sms}/{accountId}`):
   - Sends and webhook work run inside the request (no queue, no retries). A button action or immediate SMS fallback that fails after the callback was stored is not run again, because the repeated callback is ignored as a duplicate. The delayed SMS fallback runs every minute (`Omnichannel:FallbackWorker:Enabled`) for messages sent in the last 48 hours.
   - An identical callback body is applied once, for good (table `omni_webhook_receipts`, never purged; no EF migration). Swisscom and Skebby callbacks must carry `X-Webhook-Token`, or `X-Signature` with optional `X-Timestamp`.
