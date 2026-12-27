@@ -42,7 +42,7 @@ public sealed class GovAuditConfiguration : IEntityTypeConfiguration<GovAudit>
         _ = builder.Property(e => e.ActualStart);
         _ = builder.Property(e => e.ActualEnd);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
-        _ = builder.Property(e => e.Conclusion).HasMaxLength(GovRisk.TextMaxLength);
+        _ = builder.Property(e => e.Conclusion).HasMaxLength(8000);
         _ = builder.HasOne<GovAuditPlan>().WithMany().HasForeignKey(e => e.AuditPlanId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => new { e.TenantId, e.Code }).IsUnique();
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });

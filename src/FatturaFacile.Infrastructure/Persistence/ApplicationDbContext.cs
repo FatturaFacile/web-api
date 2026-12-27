@@ -1471,6 +1471,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the internal audits.</summary>
     public DbSet<GovAudit> GovAudits => Set<GovAudit>();
 
+    /// <summary>Gets the remediation actions of governance.</summary>
+    public DbSet<GovAction> GovActions => Set<GovAction>();
+
     /// <summary>Gets the compliance calendar.</summary>
     public DbSet<GovObligation> GovObligations => Set<GovObligation>();
 

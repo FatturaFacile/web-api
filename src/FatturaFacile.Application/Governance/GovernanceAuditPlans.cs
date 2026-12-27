@@ -11,16 +11,14 @@ namespace FatturaFacile.Application.Governance;
 /// <summary>The shared rules of the annual audit plans.</summary>
 /// <param name="plans">The plans.</param>
 /// <param name="audits">The audits.</param>
-/// <param name="findings">The findings.</param>
 /// <param name="directory">The members.</param>
-/// <param name="clock">The clock.</param>
+/// <param name="auditViews">The audit presenter.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class GovernanceAuditPlans(
     IRepository<GovAuditPlan> plans,
     IRepository<GovAudit> audits,
-    IRepository<GovFinding> findings,
     GovernanceDirectory directory,
-    GovernanceClock clock,
+    GovernanceAudits auditViews,
     IMapper mapper)
 {
     /// <summary>Gets a plan of the company or refuses with 404.</summary>
@@ -94,19 +92,6 @@ public sealed class GovernanceAuditPlans(
     private async Task<IReadOnlyList<GovAuditDto>> PresentAuditsAsync(Guid planId, CancellationToken cancellationToken)
     {
         var rows = await audits.ListAsync(a => a.AuditPlanId == planId, cancellationToken).ConfigureAwait(false);
-        var leads = await directory.ReferencesAsync(rows.Select(a => (Guid?)a.LeadAuditorId), cancellationToken).ConfigureAwait(false);
-        List<Guid?> ids = [.. rows.Select(a => (Guid?)a.Id)];
-        var raised = await findings.ListAsync(f => ids.Contains(f.AuditId), cancellationToken).ConfigureAwait(false);
-        var counts = raised.GroupBy(f => f.AuditId!.Value).ToDictionary(g => g.Key, g => g.Count());
-        var today = clock.Today;
-        return
-        [
-            .. rows.OrderBy(a => a.PlannedStart).ThenBy(a => a.Code, StringComparer.Ordinal).Select(a => mapper.Map<GovAuditDto>(a) with
-            {
-                LeadAuditor = leads[a.LeadAuditorId],
-                FindingsCount = counts.GetValueOrDefault(a.Id),
-                IsLateToStart = string.Equals(a.Status, GovAuditStatuses.Planned, StringComparison.Ordinal) && a.PlannedStart < today,
-            }),
-        ];
+        return await auditViews.PresentAsync([.. rows.OrderBy(a => a.PlannedStart).ThenBy(a => a.Code, StringComparer.Ordinal)], cancellationToken).ConfigureAwait(false);
     }
 }

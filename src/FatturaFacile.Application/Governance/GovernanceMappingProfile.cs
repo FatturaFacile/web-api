@@ -32,6 +32,18 @@ public sealed class GovernanceMappingProfile : Profile
             .ForMember(d => d.FindingsCount, o => o.Ignore())
             .ForMember(d => d.IsLateToStart, o => o.Ignore())
             .ForMember(d => d.TeamMemberIds, o => o.MapFrom((s, _) => (IReadOnlyList<Guid>)[.. s.TeamMemberIds]));
+        _ = CreateMap<GovFinding, GovFindingDto>()
+            .ForMember(d => d.Owner, o => o.Ignore())
+            .ForMember(d => d.AcceptedBy, o => o.Ignore())
+            .ForMember(d => d.ClosedBy, o => o.Ignore())
+            .ForMember(d => d.ActionsCount, o => o.Ignore())
+            .ForMember(d => d.Actions, o => o.Ignore());
+        _ = CreateMap<GovAction, GovActionDto>()
+            .ForMember(d => d.Owner, o => o.Ignore())
+            .ForMember(d => d.IsOverdue, o => o.Ignore())
+            .ForMember(d => d.CompletedBy, o => o.Ignore())
+            .ForMember(d => d.VerifiedBy, o => o.Ignore())
+            .ForMember(d => d.Finding, o => o.Ignore());
         _ = CreateMap<GovObligation, GovObligationDto>()
             .ForMember(d => d.Owner, o => o.Ignore())
             .ForMember(d => d.LastCompletedBy, o => o.Ignore())

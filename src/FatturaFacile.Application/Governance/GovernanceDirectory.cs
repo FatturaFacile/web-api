@@ -45,6 +45,26 @@ public sealed class GovernanceDirectory(IRepository<TenantMembership> membership
         }
     }
 
+    /// <summary>Refuses a person who is not an active member of the company.</summary>
+    /// <param name="userId">The person, or null when unchanged.</param>
+    /// <param name="field">The field that names the person.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The person is not a member.</exception>
+    public async Task EnsureMemberAsync(Guid? userId, string field, CancellationToken cancellationToken)
+    {
+        if (userId is not { } member)
+        {
+            return;
+        }
+
+        var rows = await RowsAsync(cancellationToken).ConfigureAwait(false);
+        if (!rows.Any(m => m.UserId == member && !m.IsSuspended))
+        {
+            throw GovernanceErrors.UnknownMember(field);
+        }
+    }
+
     /// <summary>Gets the references of the given users; unknown users keep their id with an empty name.</summary>
     /// <param name="userIds">The users; null entries are ignored.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
