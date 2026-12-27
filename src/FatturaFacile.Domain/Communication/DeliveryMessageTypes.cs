@@ -13,6 +13,9 @@ public static class DeliveryMessageTypes
     /// <summary>A template or test message.</summary>
     public const string Message = "message";
 
+    /// <summary>A message of a campaign.</summary>
+    public const string Campaign = "campaign";
+
     /// <summary>Gets every kind.</summary>
-    public static IReadOnlyList<string> All { get; } = [Document, Message];
+    public static IReadOnlyList<string> All { get; } = [Document, Message, Campaign];
 }

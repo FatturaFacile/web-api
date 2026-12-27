@@ -11,10 +11,12 @@ namespace FatturaFacile.Application.Communication;
 /// <param name="Subject">The subject.</param>
 /// <param name="Body">The text.</param>
 /// <param name="Credentials">The credentials of the channel in clear.</param>
+/// <param name="Attachment">The attached file, carried by e-mail only.</param>
 public sealed record TransportMessage(
     string Driver,
     string Channel,
     string Recipient,
     string Subject,
     string Body,
-    IReadOnlyDictionary<string, string> Credentials);
+    IReadOnlyDictionary<string, string> Credentials,
+    TransportAttachment? Attachment = null);

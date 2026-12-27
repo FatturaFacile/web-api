@@ -20,6 +20,10 @@ public static class CommunicationRegistration
             .AddScoped<CommunicationChannelSettings>()
             .AddScoped<CommunicationPlaceholders>()
             .AddScoped<CommunicationPreviews>()
-            .AddScoped<CommunicationDispatcher>();
+            .AddScoped<CommunicationDispatcher>()
+            .AddScoped<ContactPreferences>()
+            .AddScoped<CampaignAudience>()
+            .AddScoped<CommunicationCampaigns>()
+            .AddScoped<CampaignRunner>();
     }
 }

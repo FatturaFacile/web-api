@@ -50,6 +50,38 @@ public static class CommunicationErrors
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException UnknownChannel() => new("communication_unknown_channel", "Unknown channel.", parameters: null);
 
+    /// <summary>The campaign does not exist for the tenant.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException CampaignNotFound() => new("communication_campaign_not_found", "Campaign not found.", parameters: null);
+
+    /// <summary>The campaign can no longer be changed or sent.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException CampaignLocked() => new("communication_campaign_locked", "status", "This campaign can no longer be changed.");
+
+    /// <summary>The campaign cannot be cancelled.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException CampaignNotCancellable() => new("communication_campaign_not_cancellable", "status", "Only a draft or scheduled campaign can be cancelled.");
+
+    /// <summary>The segment does not exist for the tenant.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SegmentNotFound() => new("communication_segment_not_found", "segment_id", "The segment does not exist.");
+
+    /// <summary>The campaign has no audience.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SegmentRequired() => new("communication_segment_required", "segment_id", "Choose a segment first.");
+
+    /// <summary>The stored segment uses a filter that is not supported.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException InvalidSegment() => new("communication_invalid_segment", "segment_id", "The filters of the segment are not supported.");
+
+    /// <summary>The contact does not exist for the tenant.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ContactNotFound() => new("communication_contact_not_found", "Contact not found.", parameters: null);
+
+    /// <summary>The document has nobody to send to.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException NoRecipient() => new("communication_no_recipient", "recipient", "Enter a recipient: the contact has none for this channel.");
+
     /// <summary>The channel is switched off.</summary>
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException ChannelDisabled() => new("communication_channel_disabled", "channel", "This channel is disabled.");

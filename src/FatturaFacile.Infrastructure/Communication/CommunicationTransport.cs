@@ -184,6 +184,11 @@ public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHo
                 Body = message.Body,
             };
             mail.To.Add(message.Recipient);
+            if (message.Attachment is { } file)
+            {
+                mail.Attachments.Add(new Attachment(new MemoryStream(file.Content.ToArray()), file.FileName, file.ContentType));
+            }
+
             using var client = new SmtpClient(host, port)
             {
                 EnableSsl = true,
