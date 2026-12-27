@@ -1393,6 +1393,21 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the message templates.</summary>
     public DbSet<OmniMessageTemplate> OmniMessageTemplates => Set<OmniMessageTemplate>();
 
+    /// <summary>
+    /// Gets the conversations of the shared inbox.
+    /// </summary>
+    public DbSet<OmniConversationThread> OmniConversationThreads => Set<OmniConversationThread>();
+
+    /// <summary>
+    /// Gets the messages of the conversations.
+    /// </summary>
+    public DbSet<OmniMessage> OmniMessages => Set<OmniMessage>();
+
+    /// <summary>
+    /// Gets the messaging consents.
+    /// </summary>
+    public DbSet<OmniContactConsent> OmniContactConsents => Set<OmniContactConsent>();
+
     /// <summary>Gets the webhook deliveries.</summary>
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
 
