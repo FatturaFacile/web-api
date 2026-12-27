@@ -427,7 +427,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-292: `open-api-invoice 4/5`
 - [ ] T1-293: `open-api-invoice 5/5`
 - [x] T1-294: `omnichannel-messaging 1/3` (12 routes: `omnichannel/accounts` index, store, `{id}` show, update, destroy, `{id}/test-connection`; `omnichannel/templates` index, store, preview, `{id}` show, update, destroy. New tables `omni_messaging_accounts`, `omni_message_templates`, no EF migration. Tests compile only. T1-295 starts at `GET omnichannel/threads` (threads, messages, replies, consents); the `WebhookController` routes must use `/api/v1/webhooks/omnichannel/{channel}/{accountId}`. See README Known gaps.)
-- [ ] T1-295: `omnichannel-messaging 2/3`
+- [x] T1-295: `omnichannel-messaging 2/3` (12 routes: `omnichannel/threads` index, `{id}` show, messages, reply, assign, status, read, compliance; `omnichannel/assignees`; `omnichannel/consents` index, store, `{id}/opt-out`. New tables `omni_conversation_threads`, `omni_message_delivery_logs`, `omni_contact_consents`, no EF migration. Tests compile only. T1-296 starts at `POST omnichannel/messages/dispatch` (dispatch, entity context, analytics, media download, the 4 webhook routes under `/api/v1/webhooks/omnichannel/{channel}/{accountId}`, SMS fallback). See README Known gaps.)
 - [ ] T1-296: `omnichannel-messaging 3/3`
 - [ ] T1-297: `communication 1/3`
 - [ ] T1-298: `communication 2/3`

@@ -18,6 +18,13 @@ public static class OmnichannelRegistration
         return services
             .AddScoped<OmniAccounts>()
             .AddScoped<OmniTemplates>()
-            .AddScoped<OmniDefaultTemplates>();
+            .AddScoped<OmniDefaultTemplates>()
+            .AddScoped<OmniTenantCountry>()
+            .AddScoped<OmniConsents>()
+            .AddScoped<OmniCompliance>()
+            .AddScoped<OmniEntityLabels>()
+            .AddScoped<OmniThreads>()
+            .AddScoped<OmniOperators>()
+            .AddScoped<OmniOutbox>();
     }
 }

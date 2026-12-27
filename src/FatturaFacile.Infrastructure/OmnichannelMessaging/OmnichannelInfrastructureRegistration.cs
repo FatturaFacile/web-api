@@ -33,6 +33,7 @@ public static class OmnichannelInfrastructureRegistration
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
             .RemoveAllLoggers();
         _ = services.AddSingleton<IOmniProviderProbe, HttpOmniProviderProbe>();
+        _ = services.AddSingleton<IOmniMessageSender, HttpOmniMessageSender>();
         return services;
     }
 }

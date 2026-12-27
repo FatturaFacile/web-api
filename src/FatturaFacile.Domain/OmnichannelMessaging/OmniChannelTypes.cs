@@ -25,6 +25,16 @@ public static class OmniChannelTypes
     /// <summary>Gets every channel type.</summary>
     public static IReadOnlyList<string> All { get; } = [WhatsApp, Telegram, SmsSwisscom, SmsSkebby, SmsTwilio];
 
+    /// <summary>Whether a channel type is one of the SMS providers.</summary>
+    /// <param name="channelType">The channel type.</param>
+    /// <returns>True for SMS.</returns>
+    public static bool IsSms(string channelType) => string.Equals(Family(channelType), "sms", StringComparison.Ordinal);
+
+    /// <summary>Whether a channel type is the Telegram bot.</summary>
+    /// <param name="channelType">The channel type.</param>
+    /// <returns>True for Telegram.</returns>
+    public static bool IsTelegram(string channelType) => string.Equals(channelType, Telegram, StringComparison.Ordinal);
+
     /// <summary>The family of a channel type: the SMS providers share one.</summary>
     /// <param name="channelType">The channel type.</param>
     /// <returns>"whatsapp", "telegram" or "sms".</returns>
