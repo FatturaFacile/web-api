@@ -13,6 +13,12 @@ public sealed class MicrosoftAppOptions
     /// <summary>Gets or sets the client secret.</summary>
     public string ClientSecret { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the OpenID metadata that lists the signing keys of the Bot Framework.</summary>
+    public Uri BotOpenIdMetadataUrl { get; set; } = new("https://login.botframework.com/v1/.well-known/openidconfiguration");
+
+    /// <summary>Gets or sets the issuer of the Bot Framework tokens.</summary>
+    public string BotIssuer { get; set; } = "https://api.botframework.com";
+
     /// <summary>Gets or sets the sign-in root.</summary>
     public Uri LoginBaseUrl { get; set; } = new("https://login.microsoftonline.com/");
 

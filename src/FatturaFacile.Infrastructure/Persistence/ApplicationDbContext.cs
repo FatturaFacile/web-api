@@ -1461,6 +1461,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the bound calendars.</summary>
     public DbSet<CalendarSyncBinding> CalendarSyncBindings => Set<CalendarSyncBinding>();
 
+    /// <summary>Gets the events published to bound calendars.</summary>
+    public DbSet<CalendarSyncedEvent> CalendarSyncedEvents => Set<CalendarSyncedEvent>();
+
     /// <summary>Gets the provider callbacks already applied.</summary>
     public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
 

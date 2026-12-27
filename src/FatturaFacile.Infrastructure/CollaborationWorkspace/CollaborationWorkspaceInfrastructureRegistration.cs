@@ -37,6 +37,9 @@ public static class CollaborationWorkspaceInfrastructureRegistration
         _ = services.AddScoped<WorkspaceProviderHttp>();
         _ = services.AddScoped<IWorkspaceOAuthGateway, WorkspaceOAuthGateway>();
         _ = services.AddScoped<IWorkspaceChatGateway, WorkspaceChatGateway>();
+        _ = services.AddScoped<ICalendarGateway, CalendarGateway>();
+        _ = services.AddScoped<IChatMessenger, ChatMessenger>();
+        _ = services.AddScoped<IWorkspaceWebhookSecurity, WorkspaceWebhookSecurity>();
         return services;
     }
 }

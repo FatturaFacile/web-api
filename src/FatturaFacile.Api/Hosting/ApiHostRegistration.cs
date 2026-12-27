@@ -187,6 +187,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();
         _ = services.AddHostedService<OaiTransmissionHostedService>();
+        _ = services.AddSingleton<CollaborationWorkspace.CollaborationWorkspaceRunner>();
+        _ = services.AddHostedService<CollaborationWorkspace.CollaborationWorkspaceHostedService>();
         _ = services.AddSingleton<OmnichannelMessaging.OmniFallbackRunner>();
         _ = services.AddHostedService<OmnichannelMessaging.OmniFallbackHostedService>();
         _ = services.AddSingleton<Communication.CampaignScheduleRunner>();
@@ -351,6 +353,8 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("communication-inbound-webhook:" + ClientAddress(context), _ => Window(settings.CommunicationInboundWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.OmnichannelWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("omnichannel-webhook:" + ClientAddress(context), _ => Window(settings.OmnichannelWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.CollaborationWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("collaboration-webhook:" + ClientAddress(context), _ => Window(settings.CollaborationWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.OmnichannelMediaPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("omnichannel-media:" + ClientAddress(context), _ => Window(settings.OmnichannelMediaPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PaymentLinkWebhookPolicy, context =>

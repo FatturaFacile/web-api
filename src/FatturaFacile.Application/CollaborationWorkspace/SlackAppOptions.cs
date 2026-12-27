@@ -13,6 +13,9 @@ public sealed class SlackAppOptions
     /// <summary>Gets or sets the client secret.</summary>
     public string ClientSecret { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the secret Slack signs its callbacks with; blank refuses them all.</summary>
+    public string SigningSecret { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the Web API root.</summary>
     public Uri ApiBaseUrl { get; set; } = new("https://slack.com/api/");
 

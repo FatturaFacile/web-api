@@ -22,6 +22,13 @@ public static class CollaborationWorkspaceRegistration
             .AddScoped<WorkspaceIntegrations>()
             .AddScoped<WorkspaceStates>()
             .AddScoped<WorkspaceIdentityLinker>()
-            .AddScoped<WorkspaceConnector>();
+            .AddScoped<WorkspaceConnector>()
+            .AddScoped<CalendarTokens>()
+            .AddScoped<ErpCalendarItems>()
+            .AddScoped<CalendarSyncEngine>()
+            .AddScoped<CalendarBindings>()
+            .AddScoped<ApprovalCards>()
+            .AddScoped<ChatActors>()
+            .AddScoped<ChatConversations>();
     }
 }
