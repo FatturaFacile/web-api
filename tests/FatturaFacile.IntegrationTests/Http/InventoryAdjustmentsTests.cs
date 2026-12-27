@@ -32,7 +32,7 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.OK, shown.StatusCode);
         Assert.Equal(stock.Warehouse.ToString(), (await shown.ReadJsonAsync()).GetProperty("data").GetProperty("warehouse_id").GetString());
         Assert.Equal(510m, await OnHandAsync(stock));
-        var movements = await factory.InGlobalScopeAsync(async ctx => await ctx.StockMovements.AsNoTracking().CountAsync(m => m.MovementType == "ADJUSTMENT_IN" && m.StockItemId == stock.ItemA));
+        var movements = await factory.InGlobalScopeAsync(async ctx => await ctx.StockMovements.IgnoreQueryFilters().AsNoTracking().CountAsync(m => m.MovementType == "ADJUSTMENT_IN" && m.StockItemId == stock.ItemA));
         Assert.Equal(1, movements);
     }
 
@@ -256,5 +256,5 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
 
     private async Task<decimal> OnHandAsync(InventoryStockWorld stock) =>
         await factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.StockQuants.AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
+            (await ctx.StockQuants.IgnoreQueryFilters().AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
 }

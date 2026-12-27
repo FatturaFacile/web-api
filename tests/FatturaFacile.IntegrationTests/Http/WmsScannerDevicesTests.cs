@@ -191,7 +191,7 @@ public sealed class WmsScannerDevicesTests(ApiFactory factory) : IClassFixture<A
 
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var device = await ctx.Set<ScannerDevice>().FirstAsync(d => d.Id == id);
+            var device = await ctx.Set<ScannerDevice>().IgnoreQueryFilters().FirstAsync(d => d.Id == id);
             device.Touch(DateTime.UtcNow.AddHours(-2), "10.0.0.1");
             _ = await ctx.SaveChangesAsync();
             return 0;

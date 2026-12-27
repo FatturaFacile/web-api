@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Treasury;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -332,7 +333,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var exported = await author.PostAsync($"{Riba}/batches/{batch}/export", content: null);
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var stored = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(ctx.Set<Invoice>(), i => i.Id == invoice);
+            var stored = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(ctx.Set<Invoice>().IgnoreQueryFilters(), i => i.Id == invoice);
             stored.ApplyCollected(90m);
             return await ctx.SaveChangesAsync();
         });

@@ -89,7 +89,7 @@ public sealed class BusinessIntelligenceSnapshotTests(ApiFactory factory) : ICla
         var after = await DataAsync(await client.GetAtAsync($"{Root}/saved-queries/{query}"));
         using var deleted = await client.DeleteAtAsync($"{Root}/saved-queries/{query}");
         var shown = await DataAsync(await client.GetAtAsync($"{Root}/dashboards/{board}"));
-        var left = await factory.InGlobalScopeAsync(ctx => ctx.Set<BiSnapshot>().CountAsync(s => s.SourceId == queryId));
+        var left = await factory.InGlobalScopeAsync(ctx => ctx.Set<BiSnapshot>().IgnoreQueryFilters().CountAsync(s => s.SourceId == queryId));
 
         Assert.Equal(1, listed.GetArrayLength());
         Assert.Equal("scheduled", listed[0].GetProperty("trigger").GetString());

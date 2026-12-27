@@ -183,11 +183,11 @@ public static class RmaEngineSupport
         return factory.InGlobalScopeAsync(async ctx =>
         {
             var requested = DateTime.UtcNow.AddDays(-requestedDaysAgo);
-            _ = await ctx.Set<RmaAuthorization>().Where(r => r.Id == id).ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestedAt, requested));
+            _ = await ctx.Set<RmaAuthorization>().IgnoreQueryFilters().Where(r => r.Id == id).ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestedAt, requested));
             if (settledRefund is { } refund)
             {
                 var now = DateTime.UtcNow;
-                _ = await ctx.Set<RmaAuthorization>().Where(r => r.Id == id).ExecuteUpdateAsync(s => s
+                _ = await ctx.Set<RmaAuthorization>().IgnoreQueryFilters().Where(r => r.Id == id).ExecuteUpdateAsync(s => s
                     .SetProperty(r => r.Status, RmaEngineStatuses.Settled)
                     .SetProperty(r => r.SettledAt, now)
                     .SetProperty(r => r.TotalRefundAmount, refund));

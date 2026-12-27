@@ -54,7 +54,7 @@ public static class DeliveryNotesTestSupport
             if (orderId is not null && orderItemId is not null)
             {
                 var order = await ctx.SalesOrders.IgnoreQueryFilters().SingleAsync(o => o.Id == Guid.Parse(orderId));
-                var line = await ctx.SalesOrderItems.SingleAsync(i => i.Id == Guid.Parse(orderItemId));
+                var line = await ctx.SalesOrderItems.IgnoreQueryFilters().SingleAsync(i => i.Id == Guid.Parse(orderItemId));
                 line.SetFulfillment(quantity, 0m, 0m);
                 order.RecordDelivery([line]);
                 note.LinkOrder(order.Id);

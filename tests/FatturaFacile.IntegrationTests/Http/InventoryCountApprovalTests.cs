@@ -267,7 +267,7 @@ public sealed class InventoryCountApprovalTests(ApiFactory factory) : IClassFixt
 
     private async Task<decimal> OnHandAsync(InventoryStockWorld stock) =>
         await factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.StockQuants.AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
+            (await ctx.StockQuants.IgnoreQueryFilters().AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
 
     private sealed record Submitted(InventoryStockWorld Stock, string Id, string AdjustmentId, HttpClient Owner, HttpClient Admin, HttpClient Accountant, HttpClient Counter);
 }

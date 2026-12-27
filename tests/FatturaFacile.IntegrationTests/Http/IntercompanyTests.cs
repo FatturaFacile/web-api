@@ -194,5 +194,5 @@ public sealed class IntercompanyTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     private Task<List<PassiveInvoice>> MirrorsAsync(Guid tenant) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().Where(p => p.TenantId == tenant).ToListAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().IgnoreQueryFilters().Where(p => p.TenantId == tenant).ToListAsync());
 }

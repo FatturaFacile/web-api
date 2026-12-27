@@ -148,7 +148,7 @@ public sealed class CollectionMandatesTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.NotFound, cross.StatusCode);
         Assert.Empty((await foreignList.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
-        var owned = await factory.InGlobalScopeAsync(ctx => ctx.Set<DirectDebitMandate>().Where(m => m.TenantId == world.Tenant).CountAsync());
+        var owned = await factory.InGlobalScopeAsync(ctx => ctx.Set<DirectDebitMandate>().IgnoreQueryFilters().Where(m => m.TenantId == world.Tenant).CountAsync());
         Assert.Equal(1, owned);
     }
 

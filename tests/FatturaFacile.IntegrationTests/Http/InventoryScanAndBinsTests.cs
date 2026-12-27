@@ -291,8 +291,8 @@ public sealed class InventoryScanAndBinsTests(ApiFactory factory) : IClassFixtur
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var bin = await ctx.WarehouseBins.IgnoreQueryFilters().AsNoTracking().SingleAsync(b => b.Id == stock.Bin);
-            var lot = await ctx.StockLots.AsNoTracking().SingleAsync(l => l.Id == stock.Lot);
-            var item = await ctx.StockItems.AsNoTracking().SingleAsync(i => i.Id == stock.ItemA);
+            var lot = await ctx.StockLots.IgnoreQueryFilters().AsNoTracking().SingleAsync(l => l.Id == stock.Lot);
+            var item = await ctx.StockItems.IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.Id == stock.ItemA);
             return (bin.Barcode, lot.LotNumber, item.Sku);
         });
 }

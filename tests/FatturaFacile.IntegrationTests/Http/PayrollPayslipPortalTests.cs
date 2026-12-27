@@ -38,7 +38,7 @@ public sealed class PayrollPayslipPortalTests(ApiFactory factory) : IClassFixtur
         var annaToken = TokenOf(deliveries, anna);
         var benToken = TokenOf(deliveries, ben);
         var cleoToken = TokenOf(deliveries, cleo);
-        var stored = await factory.InGlobalScopeAsync(async db => await db.Set<PayrollPayslipLink>().Select(l => l.TokenHash).ToListAsync());
+        var stored = await factory.InGlobalScopeAsync(async db => await db.Set<PayrollPayslipLink>().IgnoreQueryFilters().Select(l => l.TokenHash).ToListAsync());
 
         Assert.Equal(HttpStatusCode.OK, delivered.StatusCode);
         Assert.Equal(3, stored.Count);
@@ -84,7 +84,7 @@ public sealed class PayrollPayslipPortalTests(ApiFactory factory) : IClassFixtur
 
         _ = await factory.InGlobalScopeAsync(async db =>
         {
-            foreach (var link in await db.Set<PayrollPayslipLink>().ToListAsync())
+            foreach (var link in await db.Set<PayrollPayslipLink>().IgnoreQueryFilters().ToListAsync())
             {
                 link.ExpiresAt = DateTime.UtcNow.AddDays(-1);
             }

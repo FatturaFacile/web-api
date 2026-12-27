@@ -398,11 +398,11 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     }
 
     private Task<PassiveInvoice> InvoiceAsync(Guid id) =>
-        factory.InGlobalScopeAsync(ctx => ctx.PassiveInvoices.AsNoTracking().SingleAsync(i => i.Id == id));
+        factory.InGlobalScopeAsync(ctx => ctx.PassiveInvoices.IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.Id == id));
 
     private Task<decimal> BalanceAsync(string bank)
     {
         var id = Guid.Parse(bank);
-        return factory.InGlobalScopeAsync(async ctx => (await ctx.Set<BankAccount>().AsNoTracking().SingleAsync(a => a.Id == id)).CurrentBalance);
+        return factory.InGlobalScopeAsync(async ctx => (await ctx.Set<BankAccount>().IgnoreQueryFilters().AsNoTracking().SingleAsync(a => a.Id == id)).CurrentBalance);
     }
 }

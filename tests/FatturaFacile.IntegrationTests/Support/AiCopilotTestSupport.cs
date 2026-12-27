@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -138,7 +139,7 @@ public static class AiCopilotTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(context =>
-            Task.FromResult(context.Set<AiAuditTrail>().Count(t => t.TenantId == tenantId && t.EventType == eventType)));
+            Task.FromResult(context.Set<AiAuditTrail>().IgnoreQueryFilters().Count(t => t.TenantId == tenantId && t.EventType == eventType)));
     }
 
     private static Invoice NewInvoice(Guid customer, string number, decimal amount, DateOnly date, Guid tenantId)
