@@ -19,6 +19,7 @@ using FatturaFacile.Api.Integrations;
 using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.OpenApiInvoice;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
@@ -184,6 +185,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<DataExportHostedService>();
         _ = services.AddSingleton<WebhookDeliveryRunner>();
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
+        _ = services.AddSingleton<OaiTransmissionRunner>();
+        _ = services.AddHostedService<OaiTransmissionHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()

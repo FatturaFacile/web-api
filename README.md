@@ -234,13 +234,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - OpenAPI.com Invoice (T1-289, 15 routes under `/api/v1/openapi-invoice`: `meta`, `settings` (GET, PUT), `settings/test-connection`, `settings/rotate-webhook-secret`, `configurations` (GET, POST), `configurations/sync`, `configurations/{id}` (GET, PATCH, DELETE), `configurations/{id}/refresh`, `configurations/{id}/callbacks`, `api-logs`, `api-logs/{id}`):
-  - The dashboard, invoices and receipts are not served yet.
+  - The dashboard is not served yet.
   - New tables `oai_settings`, `oai_company_configurations`, `oai_api_logs`; no EF migration. The call log has no retention purge.
   - Set `OpenApiInvoice:PublicBaseUrl` in deployments: without it the callback address comes from the request host.
   - Stored call summaries also hide names, addresses, e-mails and fiscal identifiers, and mask the identifier in the path (Laravel keeps them). A POST is retried only on HTTP 429.
   - No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
 - OpenAPI.com Invoice (T1-290, 14 routes: `configurations/{id}/stores/{storeId}` and `.../cash-registers/{cashRegisterId}` (PATCH), `configurations/{id}/annuaire` (GET, PATCH, DELETE), `cashiers` (GET, POST), `cashiers/sync`, `cashiers/{id}` (GET, DELETE), `cashiers/{id}/refresh`, `webhook-events`, `webhook-events/{id}` and the public `POST /api/v1/webhooks/openapi-invoice/{slug}`):
-  - Invoice and receipt callbacks are only stored (status `received`); nothing applies them yet and `webhook-events/{id}/reprocess` is missing. They come with the invoice and receipt slices.
+  - Invoice and receipt callbacks are only stored (status `received`); nothing applies them yet and `webhook-events/{id}/reprocess` is missing. They come with T1-293.
   - The callback is authenticated by the static `X-Webhook-Secret` header (or bearer); the provider signs no body and sends no timestamp, so replay protection is the fingerprint of slug owner, event and canonical body. A rotated secret has no grace period: callbacks must be registered again.
   - Stored callbacks have no retention purge and keep personal data (credentials removed, texts cut at 400 characters). The rate limit is 300 calls per minute and client address.
   - New tables `oai_cashiers` and `oai_webhook_events`; no EF migration. No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
@@ -249,6 +249,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - A discard or activation is merged into the stores of the Italian configurations that already list the store; an unknown store changes nothing locally. Synchronisations read at most `OpenApiInvoice:SyncMaxPages` (20) pages of 100 rows.
   - The journal keeps what was sent and answered, and the report rows keep the answer of the service, without retention purge; only the stored report request is redacted.
   - New tables `oai_store_events` and `oai_ereports`; no EF migration. No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
+- OpenAPI.com Invoice (T1-292, 15 routes: `receipts/{kind}` (GET, POST), `receipts/{kind}/sync`, `receipts/{kind}/{id}` (GET, DELETE), `.../refresh`, `.../return` (PATCH), `.../returnable-items`, `invoices` (GET), `invoices/{id}`, `invoices/{id}/timeline`, `invoices/sync`, `invoices/validate`, `invoices/italian` and `invoices/{FR|DE|BE|WW}/send`):
+  - T1-293 has the other 9 routes (`invoices/import`, `invoices/simulate-supplier`, `invoices/{id}/attachments/{index}`, `download/{format}`, `refresh`, `response`, `retry`, `dashboard`, `webhook-events/{id}/reprocess`) and applies the stored invoice and receipt callbacks. Until then a failed invoice cannot be retried and incoming changes arrive only through the synchronisations.
+  - Queued invoices are sent by a worker every 10 seconds (`OpenApiInvoice:Worker:Enabled`, default on). Unlike Laravel, only HTTP 429 is tried again (after 30 s, 2, 10 and 30 minutes): after any other failure the service may already hold the document, so the invoice becomes `FAILED`. A claim older than 10 minutes becomes `FAILED` (`transmission_interrupted`) and is not sent again.
+  - A receipt asked under the other kind answers 404 (Laravel shows it).
+  - Invoices keep the XML, the request and the parties without a retention purge. Signature credentials are never stored.
+  - New tables `oai_receipts`, `oai_invoices`, `oai_invoice_events`; no EF migration. No call was made to OpenAPI.com; the tests use a fake provider and are compiled, not run (CI only).
 - Data migration (T1-285, 13 routes under `/api/v1/data-migration`):
   - Upload, dry run, import and rollback run inside the request: files are limited to 10 MB and 10,000 rows, and an import is one transaction. New tables `data_migration_jobs`, `data_migration_staging_rows`, `data_migration_validation_errors` and `data_migration_mapping_templates`; no EF migration.
   - The source file is not stored (`source_file_path` is not returned); the parsed rows are kept in the staging table with no retention limit or purge.

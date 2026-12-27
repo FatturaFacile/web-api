@@ -24,6 +24,19 @@ public sealed class OpenApiInvoiceMappingProfile : Profile
         _ = CreateMap<OaiStoreEvent, OaiStoreEventDto>()
             .ForMember(d => d.RequestData, o => o.MapFrom((s, _) => Element(s.RequestDataJson, fallback: null)))
             .ForMember(d => d.Response, o => o.MapFrom((s, _) => Element(s.ResponseJson, fallback: null)));
+        _ = CreateMap<OaiReceipt, OaiReceiptDto>()
+            .ForMember(d => d.Kind, o => o.MapFrom((s, _) => OaiReceiptKinds.Segment(s.Kind)))
+            .ForMember(d => d.Items, o => o.MapFrom((s, _) => Element(s.ItemsJson, "[]")));
+        _ = CreateMap<OaiInvoice, OaiInvoiceDto>()
+            .ForMember(d => d.Sender, o => o.MapFrom((s, _) => Element(s.SenderJson, fallback: null)))
+            .ForMember(d => d.Recipient, o => o.MapFrom((s, _) => Element(s.RecipientJson, fallback: null)))
+            .ForMember(d => d.Details, o => o.MapFrom((s, _) => Element(s.DetailsJson, fallback: null)))
+            .ForMember(d => d.Attachments, o => o.MapFrom((s, _) => (JsonElement?)OaiInvoiceAttachments.Present(s.AttachmentsJson)))
+            .ForMember(d => d.HasXml, o => o.MapFrom((s, _) => string.Equals(s.Country, OaiCountries.Italy, StringComparison.Ordinal) && (s.XmlPayload is not null || s.RemoteId is not null)))
+            .ForMember(d => d.HasPdf, o => o.MapFrom((s, _) => string.Equals(s.Country, OaiCountries.Italy, StringComparison.Ordinal) && s.RemoteId is not null))
+            .ForMember(d => d.Events, o => o.Ignore());
+        _ = CreateMap<OaiInvoiceEvent, OaiInvoiceEventDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom((s, _) => Element(s.PayloadJson, fallback: null)));
         _ = CreateMap<OaiEreport, OaiEreportDto>()
             .ForMember(d => d.Payload, o => o.MapFrom((s, _) => Element(s.PayloadJson, fallback: null)));
         _ = CreateMap<OaiWebhookEvent, OaiWebhookEventDto>()

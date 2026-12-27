@@ -23,6 +23,9 @@ public static class OpenApiInvoiceRegistration
             .AddScoped<OaiCashiers>()
             .AddScoped<OaiStoreChanges>()
             .AddScoped<OaiStoreEvents>()
-            .AddScoped<OaiEreports>();
+            .AddScoped<OaiEreports>()
+            .AddScoped<OaiReceipts>()
+            .AddScoped<OaiInvoices>()
+            .AddScoped<OaiInvoiceTransmitter>();
     }
 }
