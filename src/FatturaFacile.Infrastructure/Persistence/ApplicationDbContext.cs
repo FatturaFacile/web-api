@@ -1124,6 +1124,21 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the observability ConnectorStatuses.</summary>
     public DbSet<Domain.Observability.ConnectorStatus> ConnectorStatuses => Set<Domain.Observability.ConnectorStatus>();
 
+    /// <summary>Gets the observability MetricSnapshots.</summary>
+    public DbSet<Domain.Observability.MetricSnapshot> MetricSnapshots => Set<Domain.Observability.MetricSnapshot>();
+
+    /// <summary>Gets the observability AlertRules.</summary>
+    public DbSet<Domain.Observability.AlertRule> AlertRules => Set<Domain.Observability.AlertRule>();
+
+    /// <summary>Gets the observability AlertIncidents.</summary>
+    public DbSet<Domain.Observability.AlertIncident> AlertIncidents => Set<Domain.Observability.AlertIncident>();
+
+    /// <summary>Gets the observability Runbooks.</summary>
+    public DbSet<Domain.Observability.Runbook> Runbooks => Set<Domain.Observability.Runbook>();
+
+    /// <summary>Gets the observability SloObjectives.</summary>
+    public DbSet<Domain.Observability.SloObjective> SloObjectives => Set<Domain.Observability.SloObjective>();
+
     /// <summary>Gets the observability ObservabilitySettings.</summary>
     public DbSet<Domain.Observability.ObservabilitySetting> ObservabilitySettings => Set<Domain.Observability.ObservabilitySetting>();
 

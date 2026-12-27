@@ -21,6 +21,12 @@ public static class ObservabilityRegistration
             .AddScoped<ProfilerSettingsStore>()
             .AddScoped<ConnectorStatusService>()
             .AddScoped<CaptureRecorder>()
-            .AddScoped<RetentionPruner>();
+            .AddSingleton<TrafficCounters>()
+            .AddScoped<RetentionPruner>()
+            .AddScoped<SnapshotRecorder>()
+            .AddScoped<WindowStatsCalculator>()
+            .AddScoped<SloCalculator>()
+            .AddScoped<AlertNotifier>()
+            .AddScoped<AlertRuleEvaluator>();
     }
 }

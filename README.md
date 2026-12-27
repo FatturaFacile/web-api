@@ -4132,5 +4132,19 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 - Requests under `/api` are profiled; background work is not (no slow statements of runners). Errors that a `*Runner` or `*HostedService` logs with an exception are stored as technical errors of the `QueueWorker` component.
 - Plans are `EXPLAIN` without `ANALYZE`, on PostgreSQL only; index suggestions cover filtered sequential scans (no join or sort advice). The settings cache and the probe schedule are per process (every instance probes).
-- Not ported here: OpenTelemetry tracing and export, Prometheus metrics (`/metrics`, T1-311), golden signals, explorer, SLOs, alert rules and incidents (T1-310), runbooks, maintenance windows and public status (T1-311).
+- Not ported here: OpenTelemetry tracing and export, Prometheus metrics (`/metrics`, T1-311), runbooks, maintenance windows and public status (T1-311).
 - Unit (`Application/Observability`) and HTTP integration tests (`ObservabilityTests`) are written but have not been run locally (CI only).
+
+### Observability: signals, SLOs and alerting (T1-310, `observability 2/3`)
+
+13 routes under `/api/v1/admin/observability` (platform administrators): `golden-signals`, `explorer`, `slo` (read, `{component}` update), `alert-rules` (list, create, read, update, delete) and `incidents` (list, acknowledge, resolve, publication). A hosted service records a metric snapshot and evaluates the rules every `Observability:SnapshotIntervalSeconds` (60); `Observability:SnapshotsEnabled` turns it off. New tables `observability_metric_snapshots`, `observability_alert_rules`, `observability_alert_incidents`, `observability_slo_objectives` and `observability_runbooks`, without EF migration.
+
+Differences from the Laravel module:
+
+- Alert channels are `webhook`, `slack` and `teams`. `email` is refused (422): there is no mail transport.
+- The platform has no job queue, so the metrics `queue_depth`, `queue_failure_rate` and `workers_active` are not offered and the `background_workers` objective reports `no_data`.
+- The explorer returns the recorded technical errors of the found traces as `logs`; no log file is read.
+- Each instance stores the traffic since its previous snapshot; running several instances also runs several evaluators.
+- No starter alert rules or runbook are seeded. Runbook endpoints come with T1-311.
+- Tests are written but have not been run locally (CI only).
+

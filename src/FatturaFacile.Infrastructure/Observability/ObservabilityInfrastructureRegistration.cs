@@ -25,6 +25,7 @@ public static class ObservabilityInfrastructureRegistration
         return services
             .AddSingleton<QueryProfilingInterceptor>()
             .AddSingleton<IConnectorProbe, HttpConnectorProbe>()
+            .AddScoped<IDatabaseGaugeReader, DatabaseGaugeReader>()
             .AddScoped<IQueryPlanner, PostgresQueryPlanner>()
             .AddScoped<IStatementStatistics, PostgresStatementStatistics>();
     }

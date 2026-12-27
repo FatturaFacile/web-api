@@ -77,6 +77,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["RateLimiting:ElectronicSignatureChallengePermitsPerMinute"] = "100000",
             ["Observability:CaptureEnabled"] = "false",
             ["Observability:ProbesEnabled"] = "false",
+            ["Observability:SnapshotsEnabled"] = "false",
             ["Cors:AllowedOrigins:0"] = "https://spa.test",
             ["Serilog:MinimumLevel:Default"] = "Warning",
             ["Auth:AccessTokenLifetimeMinutes"] = 30.ToString(CultureInfo.InvariantCulture),

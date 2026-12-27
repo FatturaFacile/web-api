@@ -18,11 +18,13 @@ namespace FatturaFacile.Api.Observability;
 /// <param name="next">The next middleware.</param>
 /// <param name="scopes">The scope factory.</param>
 /// <param name="options">The settings.</param>
+/// <param name="counters">The traffic counters of the metric snapshots.</param>
 /// <param name="logger">The logger.</param>
 public sealed partial class RequestProfilingMiddleware(
     RequestDelegate next,
     IServiceScopeFactory scopes,
     IOptions<ObservabilityOptions> options,
+    TrafficCounters counters,
     ILogger<RequestProfilingMiddleware> logger)
 {
     /// <summary>Runs the request, then records it.</summary>
@@ -93,6 +95,7 @@ public sealed partial class RequestProfilingMiddleware(
                 durationMs,
                 context.RequestServices.GetRequiredService<ISiemClientContext>().TraceId,
                 context.TraceIdentifier);
+            counters.Record(sample.Route, sample.StatusCode, sample.DurationMs, profile.Slow.Count);
             var scope = scopes.CreateAsyncScope();
             await using (scope.ConfigureAwait(false))
             {
