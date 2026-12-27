@@ -371,4 +371,55 @@ public static class GovernanceErrors
             string.Create(CultureInfo.InvariantCulture, $"A {severity} finding allows {days} days: the due date cannot be after {date}."),
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["severity"] = severity, ["days"] = days, ["limit"] = date });
     }
+
+    /// <summary>The rule does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException SodRuleNotFound() => new("governance_sod_rule_not_found", "Segregation of duties rule not found.", parameters: null);
+
+    /// <summary>The exception does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException SodExceptionNotFound() => new("governance_sod_exception_not_found", "Exception not found.", parameters: null);
+
+    /// <summary>The kind of document does not exist.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException SodUnknownDocument() => new("governance_sod_unknown_document", "Unknown kind of document.", parameters: null);
+
+    /// <summary>The code is used already.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodCodeTaken() => new("governance_sod_code_taken", "code", "The code has already been taken.");
+
+    /// <summary>The rule of an exception does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodUnknownRule() => new("governance_sod_unknown_rule", "rule_id", "The rule does not exist in this company.");
+
+    /// <summary>Nobody approves an own exception.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodSelfApproval() => new("governance_sod_self_approval", "user_id", "The approver of an exception cannot be the member it is granted to.");
+
+    /// <summary>The expiry is not within one year.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodExpiryOutOfRange() => new("governance_sod_expiry_out_of_range", "expires_at", "The expiry must be after today and within one year.");
+
+    /// <summary>The exception is revoked already.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodExceptionRevoked() => new("governance_sod_exception_revoked", "status", "The exception is revoked already.");
+
+    /// <summary>An assignment breaks a blocking rule that no exception covers.</summary>
+    /// <param name="codes">The broken rules.</param>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException SodConflict(IEnumerable<string> codes)
+    {
+        var list = string.Join(", ", codes);
+        return new(
+            "governance_sod_conflict",
+            "permissions",
+            $"The assignment conflicts with segregation of duties rule {list}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["codes"] = list });
+    }
+
+    /// <summary>The same person prepared and approves a segregated document.</summary>
+    /// <param name="documentType">The kind of document.</param>
+    /// <returns>The exception (403).</returns>
+    public static ForbiddenAccessException SodDocumentConflict(string documentType) =>
+        new("governance_sod_document_conflict_" + documentType, "Segregation of duties: the person who prepared the document cannot also approve or release it.");
 }

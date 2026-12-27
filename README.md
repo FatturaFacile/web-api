@@ -4090,7 +4090,7 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 - Changed records use an optimistic lock (409) instead of the row locks of the legacy code.
 - Obligations have no reminder job: `reminder_days` only drives `is_due_soon`.
-- Left to T1-306/T1-307 (audits, findings and actions came with T1-306, below): segregation of duties and the dashboard.
+- Audits, findings and actions came with T1-306, segregation of duties and the dashboard with T1-307 (below).
 - Unit (`Governance/GovernanceCalendarTests`) and HTTP integration tests (`GovernancePlanAndObligationTests`) are written but have not been run locally (CI only).
 
 ### Governance, audits, findings and remediation actions (T1-306, `governance 3/4`)
@@ -4098,7 +4098,7 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 15 routes under `/api/v1/governance`: `audits` (index, store, show, update, transition), `findings` (index, store, show, update, transition, `{id}/actions`) and `actions` (index, show, update, transition). Every member reads; owners, administrators, accountants and members granted `governance.manage` write; the owner of an action may also start and complete it; verifying or sending back an action, accepting a risk and closing a high or critical finding need an owner, an administrator or `governance.approve`. New table `gov_actions`, no EF migration.
 
 - Deviations from Laravel: suspended members cannot be named (auditors, owners); changed records use an optimistic lock (409) instead of row locks, and every action change also writes its finding so concurrent changes conflict; the due date of an action is checked against today only when it changes; detaching an audit from its plan no longer checks the previous plan.
-- Left to T1-307: segregation of duties (`sod/*`) and the dashboard.
+- Segregation of duties (`sod/*`) and the dashboard came with T1-307 (below).
 - Unit (`Governance/GovernanceFindingTests`) and HTTP integration tests (`GovernanceAuditAndFindingTests`) are written but have not been run locally (CI only).
 
 ### SIEM and access audit logs (T1-308)
@@ -4111,3 +4111,12 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 - Token refresh has no token family; tokens issued by the mobile PKCE flow are not written to the access log. A failed second factor on `two-factor/challenge` is recorded without the account.
 - Server errors keep the component name `CoreApiLaravel` of the legacy clients.
 - Unit (`Domain/Siem`) and HTTP integration tests (`SiemTests`) are written but have not been run locally (CI only).
+
+### Governance, segregation of duties and dashboard (T1-307, `governance 4/4`)
+
+14 routes under `/api/v1/governance`: `sod/rules` (index, store, seed-defaults, update, destroy), `sod/check`, `sod/violations`, `sod/scan`, `sod/exceptions` (index, store, revoke), `sod/document-rules` (index, update) and `dashboard`. With them the module is complete (56 of 56 routes). Segregation routes are for managers; exceptions are granted and revoked by approvers. New tables `gov_sod_rules`, `gov_sod_exceptions`, `gov_sod_violations` and `gov_sod_document_rules`, no EF migration.
+
+- Blocking rules are enforced when a membership is created or changed (invitation acceptance, platform access management, access request approval). An assignment made while working in another company is checked but its non-blocking violations are recorded by the next scan.
+- Document rules are enforced on payroll run approval (preparers: who created and last changed the run). Payment runs, purchase orders and journals keep their built-in four-eyes checks, which already refuse the author; a `warn` document rule does not relax them.
+- Differences from Laravel: the code of a deleted rule stays taken also for `seed-defaults`; revoking a revoked exception is refused.
+- Unit (`Governance/GovernanceSodTests`) and HTTP integration tests (`GovernanceSodAndDashboardTests`) are written but have not been run locally (CI only).
