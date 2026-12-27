@@ -13,6 +13,7 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.DataExport;
+using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Integrations;
@@ -96,6 +97,7 @@ public static class ApiHostRegistration
         _ = services.Replace(ServiceDescriptor.Scoped<IImpersonationContext>(provider => provider.GetRequiredService<HttpCurrentUserService>()));
 
         AddIdentity(services, configuration);
+        AddDocumentation(services, configuration);
         AddErrorHandling(services);
         AddWebApi(services);
         AddCrossOrigin(services, configuration);
@@ -205,6 +207,16 @@ public static class ApiHostRegistration
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim(FatturaFacileClaimTypes.IsPlatformAdmin, "true"));
+    }
+
+    private static void AddDocumentation(IServiceCollection services, IConfiguration configuration)
+    {
+        _ = services.Configure<ApiDocumentationSettings>(configuration.GetSection(ApiDocumentationSettings.SectionName));
+        _ = services.Configure<WebsiteSettings>(configuration.GetSection(WebsiteSettings.SectionName));
+        _ = services.AddSingleton<ApiDocumentationPage>();
+        _ = services.AddSingleton<IAuthorizationHandler, ApiDocumentationHandler>();
+        _ = services.AddAuthorizationBuilder()
+            .AddPolicy(AuthorizationPolicies.ApiDocumentation, policy => policy.AddRequirements(new ApiDocumentationRequirement()));
     }
 
     private static void AddErrorHandling(IServiceCollection services)

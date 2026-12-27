@@ -128,6 +128,7 @@ One hub, `RealtimeHub`, at `/api/v1/realtime` (WebSockets, Server-Sent Events, l
 
 - `GET /health/live`: process liveness. `GET /health/ready`: database connectivity.
 - `GET /openapi/v1.json`: OpenAPI document (Development environment only).
+- `GET /docs`: OpenAPI document; `GET /api/documentation` and `/docs/api`: script-free HTML reference of it. Open outside Production; in Production only platform administrators and `ApiDocumentation:AllowedEmails` (401/403). `GET /` redirects to `Website:PublicUrl`.
 - Serilog request logging with the `X-Correlation-Id` header propagated to logs and responses.
 - Rate limiting: per user/IP global window and a stricter window on the authentication endpoints (429 problem).
 - Security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`), HSTS outside Development.
@@ -148,6 +149,8 @@ One hub, `RealtimeHub`, at `/api/v1/realtime` (WebSockets, Server-Sent Events, l
 | `SignatureStorage` | `Directory` of the originals and signed copies of the electronic signature envelopes (default `App_Data/electronic-signature`; must be persistent and backed up in production) |
 | `SignatureTrustLists` | `EuUrl` (default the European list of trusted lists), `ChUrl` (the Swiss trusted list: no default, a synchronisation of `ch` fails with a clear message until the operator sets the HTTPS address), `MaxDocuments` (60 linked lists per source), `MaxBytes` (40 MiB), `TimeoutSeconds` (60) |
 | `SwissEbill` | `LookupCacheHours` (default 24), `AllowSandboxSimulator` (unset: the Web API allows the simulator outside the Production environment, other hosts refuse it), `AllowPrivateGatewayHosts` (default false: eBill gateways are only reached on public addresses); `MaxPayloadBytes` (default 5000000), `WebhookToleranceSeconds` (default 300), `TrustMtlsProxyHeaders` (default false: set it only when a reverse proxy terminates mutual TLS and overwrites the two headers on every request), `MtlsVerifyHeader` (`X-SSL-Client-Verify`), `MtlsFingerprintHeader` (`X-SSL-Client-Fingerprint`); the webhook rate limit is `RateLimiting:EbillWebhookPermitsPerMinute` (default 300) |
+| `ApiDocumentation` | `Enabled` (default true), `RequireAuthentication` (unset: Production only), `AllowedEmails` |
+| `Website` | `PublicUrl` (target of `GET /`) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
 | `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute`, `SdiWebhookPermitsPerMinute` (default 120, SDI gateway webhook) |
 | `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
@@ -4176,3 +4179,9 @@ Differences from the Laravel module:
 - Tasks run in one hosted worker (`PlatformScalability:Worker:Enabled`), one after another, without automatic retry; a task left processing for an hour is failed. The `Idempotency-Key` replay is handled by the shared middleware and repeats the original 202 response.
 - Cursor pagination follows creation order only (`sort` applies to offset pagination). Imports accept files up to 10 MB; rows saved before a cancellation or a failure stay. Task files use the data export file store and are built in memory.
 - As in Laravel, `dashboard-kpis` is visible to every member of the tenant, including the invoiced total.
+
+### Core system: documentation routes (T1-319, `core-system 1/2`)
+
+- The Swagger UI is replaced by a script-free HTML list of the operations: no interactive calls ("try it out"), no third-party assets.
+- Not ported: `POST /_boost/browser-logs` (Laravel Boost), `GET /_scramble/dev-tools/devtools.js` (Scramble) and `GET /api/oauth2-callback` (the API has no OAuth2 authorization flow for documentation clients).
+- `/api/v1/broadcasting/auth` has no equivalent: the SignalR hub authenticates with the session cookie and joins the tenant and user groups itself (see Realtime).
