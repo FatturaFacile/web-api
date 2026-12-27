@@ -251,6 +251,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the translations of master data records.</summary>
     public DbSet<RecordTranslation> RecordTranslations => Set<RecordTranslation>();
 
+    /// <summary>Gets the applications of the terminology presets.</summary>
+    public DbSet<AppliedTerminologyPreset> AppliedTerminologyPresets => Set<AppliedTerminologyPreset>();
+
+    /// <summary>Gets the delta manifests of the translation bundles.</summary>
+    public DbSet<TranslationBundleManifest> TranslationBundleManifests => Set<TranslationBundleManifest>();
+
     /// <summary>
     /// Gets the idempotency records.
     /// </summary>

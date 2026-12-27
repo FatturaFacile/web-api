@@ -310,6 +310,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.CareersPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("careers:" + ClientAddress(context), _ => Window(settings.CareersPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.DictionaryPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("i18n-dictionary:" + ClientAddress(context), _ => Window(settings.DictionaryPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.SensitiveSystemPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("sensitive-system:" + PartitionKey(context), _ => Window(settings.SensitiveSystemPermitsPerMinute)));
 

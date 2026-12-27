@@ -26,6 +26,40 @@ public sealed class EfTranslationDictionaryReader(ApplicationDbContext context) 
         return ReadCoreAsync(locale, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task<IReadOnlyDictionary<string, string>> ReadSystemAsync(LocaleCode locale, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+        return ReadSystemCoreAsync(locale, cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<string, string>> ReadSystemCoreAsync(LocaleCode locale, CancellationToken cancellationToken)
+    {
+        var chain = EfTranslator.FallbackChain(locale);
+        var codes = chain.Select(l => l.Value).ToList();
+        var stored = await context.Translations.AsNoTracking()
+            .Where(t => t.TenantId == null && codes.Contains(t.Locale))
+            .Select(t => new { t.Locale, t.Group, t.Key, t.Value })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var byLocale = stored.ToLookup(r => r.Locale, StringComparer.Ordinal);
+        var system = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var chained in chain)
+        {
+            foreach (var row in byLocale[chained.Value])
+            {
+                _ = system.TryAdd(row.Group + "." + row.Key, row.Value);
+            }
+
+            foreach (var (key, value) in FrontendTranslationCatalog.Entries(chained))
+            {
+                _ = system.TryAdd(key, value);
+            }
+        }
+
+        return system;
+    }
+
     private async Task<IReadOnlyList<TranslationRowDto>> ReadCoreAsync(LocaleCode locale, CancellationToken cancellationToken)
     {
         var stored = await context.Translations.AsNoTracking()
