@@ -184,10 +184,10 @@ public sealed class IntercompanySettlementTests(ApiFactory factory) : IClassFixt
     }
 
     private Task<List<PassiveInvoice>> MirrorsAsync(Guid tenant) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().Where(p => p.TenantId == tenant).ToListAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().IgnoreQueryFilters().Where(p => p.TenantId == tenant).ToListAsync());
 
     private Task<List<IntercompanyTransactionLink>> LinksAsync(IntercompanyWorld world) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<IntercompanyTransactionLink>().Where(l => l.GroupId == Guid.Parse(world.Group)).ToListAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<IntercompanyTransactionLink>().IgnoreQueryFilters().Where(l => l.GroupId == Guid.Parse(world.Group)).ToListAsync());
 
     private async Task AddReverseDirectionAsync(HttpClient owner, IntercompanyWorld world)
     {

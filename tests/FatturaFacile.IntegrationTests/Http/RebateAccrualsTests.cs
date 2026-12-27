@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -166,7 +167,7 @@ public sealed class RebateAccrualsTests(ApiFactory factory) : IClassFixture<ApiF
         var order = await factory.AddOrderAsync(world.Tenant, supplier, "PO-RB-1");
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var purchase = await ctx.PurchaseOrders.FindAsync(order.Id);
+            var purchase = await ctx.PurchaseOrders.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == order.Id);
             purchase!.LinkSources(contract, purchaseRequisitionId: null);
             return await ctx.SaveChangesAsync();
         });
@@ -174,7 +175,7 @@ public sealed class RebateAccrualsTests(ApiFactory factory) : IClassFixture<ApiF
         _ = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, new PassiveInvoiceSeed { Number = "P-FREE", Net = 4000m });
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var invoice = await ctx.PassiveInvoices.FindAsync(linked.Id);
+            var invoice = await ctx.PassiveInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == linked.Id);
             invoice!.LinkPurchaseOrder(order.Id);
             return await ctx.SaveChangesAsync();
         });

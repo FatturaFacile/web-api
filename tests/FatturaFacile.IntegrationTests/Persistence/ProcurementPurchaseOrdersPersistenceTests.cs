@@ -173,11 +173,11 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
             await ctx.SaveChangesAsync();
         });
 
-        var visible = await db.InTenantAsync(tenantA, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
-        var hidden = await db.InTenantAsync(tenantB, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
+        var visible = await db.InTenantAsync.IgnoreQueryFilters()(tenantA, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
+        var hidden = await db.InTenantAsync.IgnoreQueryFilters()(tenantB, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
         var deleted = await db.InTenantAsync(tenantA, async (ctx, _) =>
         {
-            ctx.Set<PurchaseOrderLine>().Remove(await ctx.Set<PurchaseOrderLine>().SingleAsync());
+            ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters().Remove(await ctx.Set<PurchaseOrderLine>().SingleAsync());
             ctx.Set<PurchaseOrder>().Remove(await ctx.Set<PurchaseOrder>().SingleAsync());
             await ctx.SaveChangesAsync();
             return (await ctx.Set<PurchaseOrder>().CountAsync(), await ctx.Set<PurchaseOrderLine>().CountAsync());
@@ -228,7 +228,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
         _ = await AddProcurementOrderAsync(db, tenant, contact, "PO-B", configure: o => o.AssignCompany(companyB));
         _ = await AddProcurementOrderAsync(db, tenant, contact, "PO-SHARED");
 
-        var unscoped = await db.InTenantAsync(tenant, (ctx, _) => ctx.Set<PurchaseOrder>().CountAsync());
+        var unscoped = await db.InTenantAsync.IgnoreQueryFilters()(tenant, (ctx, _) => ctx.Set<PurchaseOrder>().CountAsync());
         var active = await db.InTenantAsync(tenant, (ctx, sp) =>
         {
             sp.GetRequiredService<ICompanyBranchProvider>().SetCompanyScope(companyA, null);

@@ -199,5 +199,5 @@ public sealed class WmsTasksTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     private Task<decimal> OnHandAsync(Guid bin, Guid item) => factory.InGlobalScopeAsync(async ctx =>
-        (await ctx.Set<StockQuant>().Where(q => q.WarehouseBinId == bin && q.StockItemId == item).ToListAsync()).Sum(q => q.QuantityOnHand));
+        (await ctx.Set<StockQuant>().IgnoreQueryFilters().Where(q => q.WarehouseBinId == bin && q.StockItemId == item).ToListAsync()).Sum(q => q.QuantityOnHand));
 }

@@ -24,9 +24,9 @@ public sealed class PayrollReferenceSeederTests
         await db.InGlobalScopeAsync(SeedAsync);
 
         var (annual, rates, legal) = await db.InTenantAsync(Guid.CreateVersion7(), async (context, _) => (
-            await context.Set<PayrollAnnualParameter>().OrderBy(p => p.Country).ToListAsync(),
-            await context.Set<PayrollFamilyAllowanceRate>().ToListAsync(),
-            await context.Set<PayrollLegalParameter>().OrderBy(p => p.Topic).ToListAsync()));
+            await context.Set<PayrollAnnualParameter>().IgnoreQueryFilters().OrderBy(p => p.Country).ToListAsync(),
+            await context.Set<PayrollFamilyAllowanceRate>().IgnoreQueryFilters().ToListAsync(),
+            await context.Set<PayrollLegalParameter>().IgnoreQueryFilters().OrderBy(p => p.Topic).ToListAsync()));
 
         Assert.Equal(["CH", "IT"], annual.Select(p => p.Country));
         Assert.All(annual, p => Assert.Equal(2026, p.Year));
@@ -51,11 +51,11 @@ public sealed class PayrollReferenceSeederTests
         await db.InGlobalScopeAsync(async context =>
         {
             await SeedAsync(context);
-            var annual = await context.Set<PayrollAnnualParameter>().SingleAsync(p => p.Country == "CH");
+            var annual = await context.Set<PayrollAnnualParameter>().IgnoreQueryFilters().SingleAsync(p => p.Country == "CH");
             annual.Parameters = "{}";
-            var rate = await context.Set<PayrollFamilyAllowanceRate>().SingleAsync(r => r.Canton == "TI");
+            var rate = await context.Set<PayrollFamilyAllowanceRate>().IgnoreQueryFilters().SingleAsync(r => r.Canton == "TI");
             rate.ChildAllowance = 1m;
-            var legal = await context.Set<PayrollLegalParameter>().SingleAsync(p => p.Topic == "bad_weather");
+            var legal = await context.Set<PayrollLegalParameter>().IgnoreQueryFilters().SingleAsync(p => p.Topic == "bad_weather");
             legal.MarkDeleted(DateTime.UtcNow, by: null);
             _ = await context.SaveChangesAsync();
             await SeedAsync(context);

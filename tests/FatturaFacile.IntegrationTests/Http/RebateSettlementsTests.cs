@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -54,7 +55,7 @@ public sealed class RebateSettlementsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(creditNote, settlement.GetProperty("document_id").GetGuid());
         var settledAccrual = Assert.Single(settlement.GetProperty("accruals").EnumerateArray());
         Assert.Equal(("settled", settlement.GetProperty("id").GetString()), (settledAccrual.GetProperty("status").GetString(), settledAccrual.GetProperty("settlement_id").GetString()));
-        var document = await factory.InGlobalScopeAsync(async ctx => await ctx.Invoices.FindAsync(creditNote));
+        var document = await factory.InGlobalScopeAsync(async ctx => await ctx.Invoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == creditNote));
         Assert.Equal((InvoiceTypes.CreditNote, customer, 240m), (document!.InvoiceType, document.ContactId, document.TotalNet));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, nothing.StatusCode);
         (await nothing.ReadJsonAsync()).AssertErrors("agreement");

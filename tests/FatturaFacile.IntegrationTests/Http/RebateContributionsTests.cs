@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Rebates;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -175,7 +176,7 @@ public sealed class RebateContributionsTests(ApiFactory factory) : IClassFixture
     private Task SetStatusAsync(Guid contribution, string status) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<RebateContribution>().FindAsync(contribution);
+            var row = await ctx.Set<RebateContribution>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == contribution);
             ctx.Entry(row!).Property(c => c.Status).CurrentValue = status;
             return await ctx.SaveChangesAsync();
         });

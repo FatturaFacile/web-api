@@ -107,7 +107,7 @@ public static class DmsDocumentTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyList<DmsDocumentVersion>>(async db =>
-            await db.Set<DmsDocumentVersion>().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
+            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
     }
 
     /// <summary>Reads the vault file rows of a company.</summary>
