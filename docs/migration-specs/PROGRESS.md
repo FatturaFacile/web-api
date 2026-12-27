@@ -441,7 +441,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-306: `governance 3/4` (15 routes under `/api/v1/governance`: `audits` (5), `findings` (6, including `findings/{id}/actions`) and `actions` (4). New table `gov_actions`, no EF migration. T1-307 takes what is left: `sod/*` (13) and `dashboard`. Tests compile only. See README Known gaps.)
 - [x] T1-307: `governance 4/4` (14 routes under `/api/v1/governance`: `sod/*` (13) and `dashboard`; completes the module, 56 of 56. New tables `gov_sod_rules`, `gov_sod_exceptions`, `gov_sod_violations`, `gov_sod_document_rules`, no EF migration. Tests compile only. See README Known gaps.)
 - [x] T1-308: `siem-access-logs` (all 15 routes under `/api/v1/security` and `/api/v1/telemetry/errors[/public]`. New tables `user_access_logs`, `personal_data_access_audit_logs`, `system_technical_error_logs` and new `user_sessions` columns, no EF migration. Tests compile only. Module complete. See README Known gaps.)
-- [ ] T1-309: `observability 1/3`
+- [x] T1-309: `observability 1/3` (11 of 35 routes: `admin/observability/profiler/*` (6), `admin/observability/connectors*` (4) and `system/connector-status`, plus request/SQL capture and background failure recording. New tables `observability_*` (5), no EF migration. T1-310 takes golden-signals, explorer, slo (2), alert-rules (5) and incidents (4), 13 routes; T1-311 takes runbooks (5), maintenance-windows (4), `public/status` and `/metrics`, 11 routes. See README Known gaps.)
 - [ ] T1-310: `observability 2/3`
 - [ ] T1-311: `observability 3/3`
 - [ ] T1-312: `platform 1/6`

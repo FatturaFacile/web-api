@@ -86,6 +86,7 @@ using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
 using FatturaFacile.Application.MultiBranch;
 using FatturaFacile.Application.MultiCountryTaxEngine;
+using FatturaFacile.Application.Observability;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.OmnichannelMessaging;
 using FatturaFacile.Application.OpenApiInvoice;
@@ -200,6 +201,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.CollaborationWorkspace",
         "FatturaFacile.Application.Governance",
         "FatturaFacile.Application.Siem",
+        "FatturaFacile.Application.Observability",
         "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
@@ -455,6 +457,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<WmsScanEventMappingProfile>();
             cfg.AddProfile<WmsShipmentMappingProfile>();
             cfg.AddProfile<SiemMappingProfile>();
+            cfg.AddProfile<ObservabilityMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -573,6 +576,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCollaboration();
         _ = services.AddCollaborationWorkspace();
         _ = services.AddSiem();
+        _ = services.AddObservability();
         _ = services.AddCommunication();
         _ = services.AddGovernance();
         _ = services.AddCustomFields();

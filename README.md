@@ -4106,7 +4106,7 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 15 routes: under `/api/v1/security` `dashboard`, `sessions` (list, `revoke-all`, `DELETE {id}`), `me/sessions` (same three), `access-logs`, `access-logs/verify-chain`, `personal-data-journal`, `technical-errors`, `technical-errors/trace/{traceId}`, `compliance-exports`; and `POST /api/v1/telemetry/errors` (240 per minute and user) and `errors/public` (30 per minute and address). Settings under `Siem`.
 
 - New tables `user_access_logs`, `personal_data_access_audit_logs`, `system_technical_error_logs` and new columns on `user_sessions`, without EF migration: a local SQLite database must be recreated.
-- The `slow_queries` series is always 0 and failed background jobs are not recorded (observability not ported).
+- The `slow_queries` series and the failed background jobs are fed by the observability module (T1-309, below).
 - The threat blocklist is held in the memory of one process.
 - Token refresh has no token family; tokens issued by the mobile PKCE flow are not written to the access log. A failed second factor on `two-factor/challenge` is recorded without the account.
 - Server errors keep the component name `CoreApiLaravel` of the legacy clients.
@@ -4120,3 +4120,12 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 - Document rules are enforced on payroll run approval (preparers: who created and last changed the run). Payment runs, purchase orders and journals keep their built-in four-eyes checks, which already refuse the author; a `warn` document rule does not relax them.
 - Differences from Laravel: the code of a deleted rule stays taken also for `seed-defaults`; revoking a revoked exception is refused.
 - Unit (`Governance/GovernanceSodTests`) and HTTP integration tests (`GovernanceSodAndDashboardTests`) are written but have not been run locally (CI only).
+
+### Observability: profiler and connectors (T1-309, `observability 1/3`)
+
+11 routes: under `/api/v1/admin/observability` (platform administrators) `profiler/slow-queries`, `slow-endpoints`, `statements`, `noisy-neighbors`, `settings` (read, update) and `connectors` (list, `probe`, `{key}/history`, `{key}/maintenance`); and `GET /api/v1/system/connector-status` for every company member. Settings under `Observability`. New tables `observability_slow_queries`, `observability_endpoint_samples`, `observability_connector_checks`, `observability_connector_statuses` and `observability_settings`, without EF migration: a local SQLite database must be recreated.
+
+- Requests under `/api` are profiled; background work is not (no slow statements of runners). Errors that a `*Runner` or `*HostedService` logs with an exception are stored as technical errors of the `QueueWorker` component.
+- Plans are `EXPLAIN` without `ANALYZE`, on PostgreSQL only; index suggestions cover filtered sequential scans (no join or sort advice). The settings cache and the probe schedule are per process (every instance probes).
+- Not ported here: OpenTelemetry tracing and export, Prometheus metrics (`/metrics`, T1-311), golden signals, explorer, SLOs, alert rules and incidents (T1-310), runbooks, maintenance windows and public status (T1-311).
+- Unit (`Application/Observability`) and HTTP integration tests (`ObservabilityTests`) are written but have not been run locally (CI only).

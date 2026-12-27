@@ -75,6 +75,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["SignatureStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-signatures", Guid.NewGuid().ToString("N")),
             ["RateLimiting:ElectronicSignaturePortalPermitsPerMinute"] = "100000",
             ["RateLimiting:ElectronicSignatureChallengePermitsPerMinute"] = "100000",
+            ["Observability:CaptureEnabled"] = "false",
+            ["Observability:ProbesEnabled"] = "false",
             ["Cors:AllowedOrigins:0"] = "https://spa.test",
             ["Serilog:MinimumLevel:Default"] = "Warning",
             ["Auth:AccessTokenLifetimeMinutes"] = 30.ToString(CultureInfo.InvariantCulture),

@@ -125,6 +125,7 @@ using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.LiquidityPlanning;
 using FatturaFacile.Infrastructure.MasterData;
 using FatturaFacile.Infrastructure.Mobile;
+using FatturaFacile.Infrastructure.Observability;
 using FatturaFacile.Infrastructure.OmnichannelMessaging;
 using FatturaFacile.Infrastructure.OpenApiInvoice;
 using FatturaFacile.Infrastructure.Operations;
@@ -203,6 +204,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ICurrentUserService, SystemCurrentUserService>();
         _ = services.AddScoped<ITenantProvider, TenantProvider>();
         _ = services.AddSingleton<ISiemLedger, EfSiemLedger>();
+        _ = services.AddObservabilityInfrastructure();
         _ = services.AddScoped<ICompanyBranchProvider, CompanyBranchProvider>();
 
         _ = services.AddSingleton<UuidV7Interceptor>();
@@ -464,6 +466,11 @@ public static class InfrastructureLayerRegistration
                 provider.GetRequiredService<TenantStampingInterceptor>(),
                 provider.GetRequiredService<AuditableEntityInterceptor>())
             .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
+
+        if (provider.GetService<QueryProfilingInterceptor>() is { } profiling)
+        {
+            _ = options.AddInterceptors(profiling);
+        }
 
         // Added last so that new rows already carry their identifier and tenant; absent in compositions without the application layer.
         if (provider.GetService<IntercompanyDocumentSignals>() is { } signals)

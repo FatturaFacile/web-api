@@ -19,6 +19,7 @@ using FatturaFacile.Api.Integrations;
 using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.Observability;
 using FatturaFacile.Api.OpenApiInvoice;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
@@ -100,6 +101,7 @@ public static class ApiHostRegistration
         AddRealtime(services);
         AddRateLimiting(services, configuration);
         _ = services.AddSiemApi(configuration);
+        _ = services.AddObservabilityApi(configuration);
         AddLocalization(services);
         AddForwardedHeaders(services, configuration);
 
