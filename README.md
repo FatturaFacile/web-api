@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Collaboration workspace (T1-302, 10 routes under `/api/v1/collaboration`: `status`, `oauth/{platform}/authorize-url` and `callback`, `identity/link`, `identity/unlink/{platform}`, `integrations/{id}` PATCH and DELETE, `integrations/{id}/channels` and `health-check`, `deliveries`):
+  - Left to T1-303: the calendar bindings and calendars, the calendar sync and the Slack and Teams webhooks. Approval cards are not sent yet, so the delivery log stays empty (Laravel sends them from workflow events).
+  - Deployment settings: section `CollaborationWorkspace` (`RedirectUri`, `Slack`, `Teams` and `Google` with `ClientId` and `ClientSecret`). A platform without client id is answered 409. No real provider was called.
+  - Pending OAuth states are kept in memory: a restart or a second instance makes the consent fail with 422 and it must be started again.
+  - Unlink and disconnect are soft deletes with the tokens erased. New tables `collaboration_workspace_integrations`, `collaboration_user_identities`, `interactive_approval_card_deliveries`, `calendar_sync_bindings`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
+
 - Collaboration (T1-300, 8 routes under `/api/v1/collaboration`: `search`, `record-types`, `mentionable-users`, `records/{type}/{recordId}/comments` GET and POST, `comments/{id}` PUT and DELETE, `records/{type}/{recordId}/activity`; table `collab_comments`, no EF migration):
   - A mention is e-mailed through the company's `email` channel of the communication module, inside the request, and appears in the delivery log. With the default `mail` driver nothing is sent ("simulated"), and nothing at all when the channel is disabled. A failure is only logged and never retried. The in-app (database) notification of Laravel is not ported: the platform has no notification inbox.
   - The activity timeline reads the audit ledger by entity name (`Contact`, `Invoice`, `Quote`, `Product`/`CatalogProduct`, `Project`/`PrjProject`, `Supplier`, `Employee`). Most modules do not write entries for these records yet, so it is usually empty.

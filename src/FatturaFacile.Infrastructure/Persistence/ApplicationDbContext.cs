@@ -9,6 +9,7 @@ using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Collaboration;
+using FatturaFacile.Domain.CollaborationWorkspace;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
@@ -1429,6 +1430,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the links of the collaboration tags to records.</summary>
     public DbSet<CollabTaggable> CollabTaggables => Set<CollabTaggable>();
+
+    /// <summary>Gets the connected Teams, Slack and Google workspaces.</summary>
+    public DbSet<WorkspaceIntegration> WorkspaceIntegrations => Set<WorkspaceIntegration>();
+
+    /// <summary>Gets the personal accounts linked on the platforms.</summary>
+    public DbSet<WorkspaceUserIdentity> WorkspaceUserIdentities => Set<WorkspaceUserIdentity>();
+
+    /// <summary>Gets the approval cards sent into chats.</summary>
+    public DbSet<ApprovalCardDelivery> ApprovalCardDeliveries => Set<ApprovalCardDelivery>();
+
+    /// <summary>Gets the bound calendars.</summary>
+    public DbSet<CalendarSyncBinding> CalendarSyncBindings => Set<CalendarSyncBinding>();
 
     /// <summary>Gets the provider callbacks already applied.</summary>
     public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
