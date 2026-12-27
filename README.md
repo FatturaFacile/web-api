@@ -233,6 +233,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Communication (T1-297, 15 routes under `/api/v1/communication`: `messages/send`, `deliveries`, `deliveries/{id}`, `templates` (GET, POST), `templates/{id}` (GET, PUT, DELETE), `templates/{id}/preview`, `templates/placeholders`, `templates/live-preview`, `templates/letter-pdf`, `channels`, `channels/{channel}`, `channels/{channel}/test`):
+  - Left to T1-298: `documents/send`, `contacts/{id}/preferences` and the campaigns. Left to T1-299: `assignees`, the conversations and the webhook. The `public/templates` routes of the integrations module are not ported either.
+  - The default `mail` driver of e-mail sends nothing and logs "simulated": the platform has no installation mailer yet. The `smtp` driver requires STARTTLS; implicit TLS (port 465) and unencrypted SMTP are not supported. The public host check is repeated at send time, but the client resolves the name again (DNS rebinding).
+  - A message is sent inside the request (no queue, no retry): a provider failure is logged and answered with 502. The letter PDF is plain text without letterhead or branding, Latin-1 only. New deployment settings: `Communication:TwilioBaseUrl`, `Communication:TelegramBaseUrl`.
+  - New tables `communication_templates`, `communication_channels`, `delivery_logs`; no EF migration. Unit and HTTP tests compile but have not been run (CI only).
 - Omnichannel inbox (T1-295, 12 routes under `/api/v1/omnichannel`: `threads`, `threads/{id}`, `threads/{id}/messages`, `threads/{id}/reply`, `threads/{id}/assign`, `threads/{id}/status`, `threads/{id}/read`, `threads/{id}/compliance`, `assignees`, `consents` (GET, POST), `consents/{id}/opt-out`):
   - Left to T1-296: `messages/dispatch`, `entities/{entityType}/{entityId}/context`, `analytics`, the signed media download and the provider webhooks. Until then nothing creates a conversation or receives a message, delivery states are never updated and an inbound STOP is not honoured.
   - A reply is sent inside the request (no queue): it returns `delivery_status` "sent", "delivered" (Telegram) or "failed". Sends are never retried and there is no SMS fallback, no realtime event and no configurable WhatsApp window (fixed at 24 hours). A request cut off while the provider is called can leave a message "queued".

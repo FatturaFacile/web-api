@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.CustomFields;
@@ -1386,6 +1387,15 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the processed payment webhook events.</summary>
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+
+    /// <summary>Gets the communication templates.</summary>
+    public DbSet<CommunicationTemplate> CommunicationTemplates => Set<CommunicationTemplate>();
+
+    /// <summary>Gets the communication channel configurations.</summary>
+    public DbSet<CommunicationChannelSetting> CommunicationChannelSettings => Set<CommunicationChannelSetting>();
+
+    /// <summary>Gets the delivery log.</summary>
+    public DbSet<DeliveryLog> DeliveryLogs => Set<DeliveryLog>();
 
     /// <summary>Gets the messaging accounts.</summary>
     public DbSet<OmniMessagingAccount> OmniMessagingAccounts => Set<OmniMessagingAccount>();
