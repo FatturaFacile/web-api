@@ -82,6 +82,8 @@ public sealed class RealtimeHubTests
     }
 
     /// <summary>Provides the HTTP context through the features: GetHttpContext() is an extension method and cannot be mocked.</summary>
+    /// <param name="context">The mocked hub caller context.</param>
+    /// <param name="http">The HTTP context to expose.</param>
     private static void UseHttpContext(Mock<HubCallerContext> context, HttpContext http)
     {
         var features = new FeatureCollection();
