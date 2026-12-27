@@ -4076,3 +4076,10 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 - The SLA report is computed in memory over the steps of the period.
 - Unit (`Workflows/*Tests`) and HTTP integration tests (`WorkflowCalendarAndRemoteApprovalTests`) are written but have not been run locally (CI only).
 
+### Governance, risk register and controls library (T1-304, `governance 1/4`)
+
+14 routes under `/api/v1/governance`: `members`, `risks` (7 routes) and `controls` (6 routes). Every member reads; owners, administrators, accountants and members granted `governance.manage` write; accepting a risk needs an owner, an administrator or `governance.approve`.
+
+- Left to T1-305..T1-307: audit plans, obligations, audits, findings, actions, segregation of duties and the dashboard. Findings are only created by a control test with `raise_finding`.
+- Deviations from Laravel: a suspended member cannot be named owner; the progressive codes (`RSK-`, `CTL-`, `FND-`) come from the tenant document sequences; updates of risks and controls are added to the audit ledger.
+- Unit (`Governance/GovernanceRulesTests`) and HTTP integration tests (`GovernanceRiskAndControlTests`) are written but have not been run locally (CI only).

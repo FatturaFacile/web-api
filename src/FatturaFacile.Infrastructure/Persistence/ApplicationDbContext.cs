@@ -16,6 +16,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.DataExport;
 using FatturaFacile.Domain.Forecasting;
+using FatturaFacile.Domain.Governance;
 using FatturaFacile.Domain.GroupConsolidation;
 using FatturaFacile.Domain.Integrations;
 using FatturaFacile.Domain.Inventory;
@@ -1448,6 +1449,21 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the links of the collaboration tags to records.</summary>
     public DbSet<CollabTaggable> CollabTaggables => Set<CollabTaggable>();
+
+    /// <summary>Gets the risk register.</summary>
+    public DbSet<GovRisk> GovRisks => Set<GovRisk>();
+
+    /// <summary>Gets the controls library.</summary>
+    public DbSet<GovControl> GovControls => Set<GovControl>();
+
+    /// <summary>Gets the links between risks and controls.</summary>
+    public DbSet<GovRiskControl> GovRiskControls => Set<GovRiskControl>();
+
+    /// <summary>Gets the tests of the controls.</summary>
+    public DbSet<GovControlTestRun> GovControlTestRuns => Set<GovControlTestRun>();
+
+    /// <summary>Gets the governance findings.</summary>
+    public DbSet<GovFinding> GovFindings => Set<GovFinding>();
 
     /// <summary>Gets the connected Teams, Slack and Google workspaces.</summary>
     public DbSet<WorkspaceIntegration> WorkspaceIntegrations => Set<WorkspaceIntegration>();

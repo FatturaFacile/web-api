@@ -56,6 +56,7 @@ using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Forecasting;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.GroupConsolidation;
 using FatturaFacile.Application.HealthExpenses;
@@ -196,6 +197,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.OmnichannelMessaging",
         "FatturaFacile.Application.Collaboration",
         "FatturaFacile.Application.CollaborationWorkspace",
+        "FatturaFacile.Application.Governance",
         "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
@@ -358,6 +360,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OpenApiInvoiceMappingProfile>();
             cfg.AddProfile<OmnichannelMappingProfile>();
             cfg.AddProfile<CollaborationMappingProfile>();
+            cfg.AddProfile<GovernanceMappingProfile>();
             cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
@@ -567,6 +570,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCollaboration();
         _ = services.AddCollaborationWorkspace();
         _ = services.AddCommunication();
+        _ = services.AddGovernance();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();

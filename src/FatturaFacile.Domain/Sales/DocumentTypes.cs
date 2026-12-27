@@ -165,6 +165,15 @@ public static class DocumentTypes
     /// <summary>A freight quote of a customs dossier.</summary>
     public const string FreightQuote = "freight_quote";
 
+    /// <summary>Risk of the governance register.</summary>
+    public const string GovernanceRisk = "governance_risk";
+
+    /// <summary>Control of the governance library.</summary>
+    public const string GovernanceControl = "governance_control";
+
+    /// <summary>Governance finding.</summary>
+    public const string GovernanceFinding = "governance_finding";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -194,6 +203,9 @@ public static class DocumentTypes
         [CustomsDeclaration] = "CUS-",
         [CustomsDossier] = "DOS-",
         [FreightQuote] = "FRE-",
+        [GovernanceRisk] = "RSK-",
+        [GovernanceControl] = "CTL-",
+        [GovernanceFinding] = "FND-",
     };
 
     /// <summary>
