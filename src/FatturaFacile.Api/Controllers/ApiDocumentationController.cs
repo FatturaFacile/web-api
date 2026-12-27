@@ -45,15 +45,27 @@ public sealed class ApiDocumentationController(ApiDocumentationPage page, OpenAp
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The document, 304, or 404 when the documentation is disabled.</returns>
     [HttpGet("docs", Name = "documentation.document")]
-    public async Task<IActionResult> Document(CancellationToken cancellationToken)
+    [HttpGet("docs/api-docs.json", Name = "documentation.document.json")]
+    [HttpGet("docs/api.json", Name = "documentation.reference.document")]
+    public Task<IActionResult> Document(CancellationToken cancellationToken) =>
+        ServeAsync(yaml: false, "application/json", cancellationToken);
+
+    /// <summary>The OpenAPI document as YAML; supports If-None-Match.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The document, 304, or 404 when the documentation is disabled.</returns>
+    [HttpGet("docs/api-docs.yaml", Name = "documentation.document.yaml")]
+    public Task<IActionResult> Yaml(CancellationToken cancellationToken) =>
+        ServeAsync(yaml: true, "application/yaml", cancellationToken);
+
+    private async Task<IActionResult> ServeAsync(bool yaml, string contentType, CancellationToken cancellationToken)
     {
         if (!settings.Value.Enabled)
         {
             return NotFound();
         }
 
-        var file = await specifications.GetAsync(yaml: false, cancellationToken).ConfigureAwait(false);
+        var file = await specifications.GetAsync(yaml, cancellationToken).ConfigureAwait(false);
         Response.Headers.CacheControl = "private, max-age=300";
-        return File(file.Content, "application/json", lastModified: null, new EntityTagHeaderValue(file.ETag));
+        return File(file.Content, contentType, lastModified: null, new EntityTagHeaderValue(file.ETag));
     }
 }

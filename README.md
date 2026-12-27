@@ -4185,3 +4185,6 @@ Differences from the Laravel module:
 - The Swagger UI is replaced by a script-free HTML list of the operations: no interactive calls ("try it out"), no third-party assets.
 - Not ported: `POST /_boost/browser-logs` (Laravel Boost), `GET /_scramble/dev-tools/devtools.js` (Scramble) and `GET /api/oauth2-callback` (the API has no OAuth2 authorization flow for documentation clients).
 - `/api/v1/broadcasting/auth` has no equivalent: the SignalR hub authenticates with the session cookie and joins the tenant and user groups itself (see Realtime).
+- `GET /docs/asset/{asset}` is not ported: the HTML reference has no assets.
+- `GET` and `PUT /storage/{path}` (Laravel's signed access to the private disk) are not ported: nothing issued their signed URLs. There is no generic file route; files are read and written only through the authorized endpoints of their modules.
+- `/sanctum/csrf-cookie` is `GET /api/v1/auth/csrf-cookie`; `/up` is `/health/live` (and `/api/health`).

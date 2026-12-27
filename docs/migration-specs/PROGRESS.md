@@ -452,7 +452,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-317: `platform 6/6`
 - [x] T1-318: `platform-scalability` (module complete, 14 of 14 routes: `GET /api/health`, `/api/readiness` and 12 under `/api/v1/platform`: tasks (5), exports, imports, data-sources, data (2), limits, dashboard-kpis. New table `background_tasks`, no EF migration. Tests compile only. See README Known gaps.)
 - [x] T1-319: `core-system 1/2` (first 8 of 16 routes: `GET /` (301 to the website), `GET /api/documentation`, `/docs`, `/docs/api` implemented; `/api/v1/broadcasting/auth` replaced by the cookie-authenticated SignalR hub; `/_boost/browser-logs`, `/_scramble/dev-tools/devtools.js` and `/api/oauth2-callback` not ported (PHP tooling). No new tables. Tests compile only. 2/2 (T1-320) starts at `GET /docs/api-docs.json` (api-docs.json/yaml, api.json, asset, csrf-cookie, storage get/put, up). Already there: `GET /api/v1/auth/csrf-cookie` for `/sanctum/csrf-cookie`, `/health/live` and `/api/health` for `/up`. See README Known gaps.)
-- [ ] T1-320: `core-system 2/2`
+- [x] T1-320: `core-system 2/2` (last 8 of 16 routes: `GET /docs/api-docs.json`, `/docs/api-docs.yaml`, `/docs/api.json` implemented; `/sanctum/csrf-cookie` is `GET /api/v1/auth/csrf-cookie` and `/up` is `/health/live` and `/api/health`, already there; `GET /docs/asset/{asset}` and `GET|PUT /storage/{path}` not ported (no Swagger UI assets; no signed URL was ever issued for the storage routes). Module complete. No new tables. Tests compile only. See README Known gaps.)
 - [ ] T1-321: `pos-terminal 1/2`
 - [ ] T1-322: `pos-terminal 2/2`
 - [ ] T1-323: `fiscal-printers 1/2`
