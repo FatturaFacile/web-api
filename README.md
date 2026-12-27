@@ -388,6 +388,11 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Differences from Laravel: reversed journals net their reversals and the year-end closing entry is left out (Laravel counted the reversal alone); an operation cancelled after the period end is still eliminated; an empty `company_ids` means every company and is checked for permission; lines in another currency than the company's are converted from the accounting currency of the tenant (a rate for it is then required); dates must be `Y-m-d`; both lists are grids of 25 rows.
   - The screens show the two lists as read-only reports and have no form for them; they show the columns as sent, with company identifiers rather than names.
   - No EF migration for the new tables, and the new tests are compiled but not run locally.
+- Platform 1/6 (T1-312, 15 routes: permission catalogue, profile permissions, roles with ABAC rules and field policies, role assignment, access review, session revocation):
+  - Custom-role permissions, ABAC rules and field policies only feed the permission snapshot and the role routes: module access (`[ModuleAccess]`) still follows the membership, no response is masked by field policies and no ABAC rule is applied by other modules.
+  - The permission catalogue holds only the keys the legacy platform declared; there is no `permissions:sync`, the defaults of built-in roles come from code. `profile/permissions` reports impersonation as inactive until T1-313.
+  - Differences from Laravel: nobody can grant a permission they do not hold; a stale `If-Match` answers 412 (version derived from the last change); request validation answers 422.
+  - No EF migration for the new tables, and the new tests are compiled but not run locally.
 - Corporate group 1/2 (T1-257, 13 routes under `/api/v1/corporate-group/companies`: companies, accounting settings, members, sites; module `platform_scale`, narrowed by the company permissions):
   - The older `POST /api/v1/companies` still lets every member with `platform_scale` write access create a company, so the administrator rule of the corporate group route does not cover it.
   - Creating and deleting companies and reading, adding and removing members are reserved to the tenant owner and admins; Laravel also lets a `company_admin` member delete the company and manage its members.

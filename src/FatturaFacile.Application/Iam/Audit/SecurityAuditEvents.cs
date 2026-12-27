@@ -181,6 +181,27 @@ public static class SecurityAuditEvents
     /// </summary>
     public const string ScimTokenRevoked = "security.scim_token.revoked";
 
+    /// <summary>A custom role was created.</summary>
+    public const string RoleCreated = "access.role.created";
+
+    /// <summary>A custom role was changed.</summary>
+    public const string RoleUpdated = "access.role.updated";
+
+    /// <summary>A custom role was deleted.</summary>
+    public const string RoleDeleted = "access.role.deleted";
+
+    /// <summary>The attribute-based rules of a role were replaced.</summary>
+    public const string RoleRulesUpdated = "access.role.abac_updated";
+
+    /// <summary>The field policies of a role were replaced.</summary>
+    public const string RoleFieldPoliciesUpdated = "access.role.field_policies_updated";
+
+    /// <summary>The roles of a member were replaced.</summary>
+    public const string RolesAssigned = "access.roles.assigned";
+
+    /// <summary>An administrator ended the sessions of a member.</summary>
+    public const string SessionsRevokedByAdministrator = "auth.sessions.revoked_by_admin";
+
     /// <summary>
     /// Gets every known event type.
     /// </summary>
@@ -224,6 +245,13 @@ public static class SecurityAuditEvents
         ScimTokenRevoked,
         PiiUnmasked,
         TenantRegistered,
+        RoleCreated,
+        RoleUpdated,
+        RoleDeleted,
+        RoleRulesUpdated,
+        RoleFieldPoliciesUpdated,
+        RolesAssigned,
+        SessionsRevokedByAdministrator,
     ];
 
     /// <summary>
