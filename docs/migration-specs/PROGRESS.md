@@ -450,7 +450,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-315: `platform 4/6`
 - [ ] T1-316: `platform 5/6`
 - [ ] T1-317: `platform 6/6`
-- [ ] T1-318: `platform-scalability`
+- [x] T1-318: `platform-scalability` (module complete, 14 of 14 routes: `GET /api/health`, `/api/readiness` and 12 under `/api/v1/platform`: tasks (5), exports, imports, data-sources, data (2), limits, dashboard-kpis. New table `background_tasks`, no EF migration. Tests compile only. See README Known gaps.)
 - [ ] T1-319: `core-system 1/2`
 - [ ] T1-320: `core-system 2/2`
 - [ ] T1-321: `pos-terminal 1/2`

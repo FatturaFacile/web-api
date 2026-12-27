@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Hosting;
+
 namespace FatturaFacile.Api.Integrations;
 
 /// <summary>Sends the due webhooks every few seconds unless "Integrations:Webhooks:Worker:Enabled" is false.</summary>
@@ -14,7 +16,7 @@ public sealed class WebhookDeliveryHostedService(WebhookDeliveryRunner runner, I
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!configuration.GetValue("Integrations:Webhooks:Worker:Enabled", defaultValue: true))
+        if (BuildTimeHost.IsDocumentGeneration || !configuration.GetValue("Integrations:Webhooks:Worker:Enabled", defaultValue: true))
         {
             return;
         }

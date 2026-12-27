@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Hosting;
+
 namespace FatturaFacile.Api.OpenApiInvoice;
 
 /// <summary>Transmits the queued invoices and applies the callbacks every few seconds unless "OpenApiInvoice:Worker:Enabled" is false.</summary>
@@ -14,7 +16,7 @@ public sealed class OaiTransmissionHostedService(OaiTransmissionRunner runner, I
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!configuration.GetValue("OpenApiInvoice:Worker:Enabled", defaultValue: true))
+        if (BuildTimeHost.IsDocumentGeneration || !configuration.GetValue("OpenApiInvoice:Worker:Enabled", defaultValue: true))
         {
             return;
         }

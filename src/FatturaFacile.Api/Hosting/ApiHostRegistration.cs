@@ -188,6 +188,8 @@ public static class ApiHostRegistration
         _ = services.AddSingleton<ExportScheduleRunner>();
         _ = services.AddHostedService<ExportScheduleHostedService>();
         _ = services.AddSingleton<DataExportRunner>();
+        _ = services.AddSingleton<PlatformScalability.PlatformTaskRunner>();
+        _ = services.AddHostedService<PlatformScalability.PlatformTaskHostedService>();
         _ = services.AddHostedService<DataExportHostedService>();
         _ = services.AddSingleton<WebhookDeliveryRunner>();
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
@@ -301,6 +303,8 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.SiemPublicTelemetryPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("siem-telemetry-public:" + ClientAddress(context), _ => Window(settings.SiemPublicTelemetryPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.HealthPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("health:" + ClientAddress(context), _ => Window(settings.HealthPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PublicStatusPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("public-status:" + ClientAddress(context), _ => Window(settings.PublicStatusPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.MetricsScrapePolicy, context =>

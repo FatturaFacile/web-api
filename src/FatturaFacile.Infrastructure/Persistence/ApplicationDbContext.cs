@@ -1400,6 +1400,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the data exports.</summary>
     public DbSet<DataExportJob> DataExportJobs => Set<DataExportJob>();
 
+    /// <summary>Gets the background tasks.</summary>
+    public DbSet<FatturaFacile.Domain.PlatformScalability.BackgroundTask> BackgroundTasks => Set<FatturaFacile.Domain.PlatformScalability.BackgroundTask>();
+
     /// <summary>Gets the recurring data exports.</summary>
     public DbSet<DataExportSchedule> DataExportSchedules => Set<DataExportSchedule>();
 

@@ -47,16 +47,6 @@ public sealed class ImportSpreadsheetCommandHandler(IRepository<Contact> contact
             Value("sdi_code"));
     }
 
-    private static Contact Create(ImportedContact values)
-    {
-        var contact = new Contact(values.Type, values.Country);
-        contact.SetLegalProfile(values.CompanyName is null ? LegalTypes.Person : LegalTypes.Company, values.CompanyName, values.FirstName, values.LastName);
-        contact.SetChannels(values.Email, values.Phone);
-        contact.SetFiscalIdentifiers(values.VatNumber, values.FiscalCode, uidNumber: null, eoriNumber: null);
-        contact.SetInvoicing(values.SdiCode, values.Pec, defaultIncoterm: null);
-        return contact;
-    }
-
     private static IEnumerable<string> Keys(string? vatNumber, string? email)
     {
         if (Contact.NormalizeIdentifier(vatNumber) is { Length: > 0 } vat)
@@ -100,7 +90,7 @@ public sealed class ImportSpreadsheetCommandHandler(IRepository<Contact> contact
             seen.UnionWith(keys);
             if (!request.DryRun)
             {
-                await contacts.AddAsync(Create(values), cancellationToken).ConfigureAwait(false);
+                await contacts.AddAsync(ImportedContactFactory.Create(values), cancellationToken).ConfigureAwait(false);
             }
 
             created++;

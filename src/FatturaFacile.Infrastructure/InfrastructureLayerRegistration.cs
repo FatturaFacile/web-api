@@ -54,6 +54,7 @@ using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
+using FatturaFacile.Application.PlatformScalability;
 using FatturaFacile.Application.Plm.Documents;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.PrintDesigner;
@@ -404,6 +405,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IStatutoryFileStore, FileSystemStatutoryFileStore>();
         _ = services.AddOptions<ReportStorageOptions>().Bind(configuration.GetSection(ReportStorageOptions.SectionName));
         services.TryAddScoped<IReportFileStore, FileSystemReportFileStore>();
+        _ = services.AddOptions<PlatformScaleOptions>().Bind(configuration.GetSection(PlatformScaleOptions.SectionName));
         _ = services.AddOptions<DataExportStorageOptions>().Bind(configuration.GetSection(DataExportStorageOptions.SectionName));
         services.TryAddScoped<IDataExportFileStore, FileSystemDataExportFileStore>();
         services.TryAddScoped<IReportDeliveryGateway, UnavailableReportDeliveryGateway>();

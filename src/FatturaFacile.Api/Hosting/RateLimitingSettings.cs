@@ -190,11 +190,17 @@ public sealed class RateLimitingSettings
     /// <summary>The policy of the anonymous error reports (Laravel "throttle:30,1").</summary>
     public const string SiemPublicTelemetryPolicy = "siem-telemetry-public";
 
+    /// <summary>The policy of the anonymous load balancer probes (Laravel "throttle:health").</summary>
+    public const string HealthPolicy = "health";
+
     /// <summary>The policy of the public status page (Laravel "throttle:60,1").</summary>
     public const string PublicStatusPolicy = "public-status";
 
     /// <summary>The policy of the Prometheus scrape (Laravel "throttle:120,1").</summary>
     public const string MetricsScrapePolicy = "metrics-scrape";
+
+    /// <summary>Gets or sets the probes per minute and client address.</summary>
+    public int HealthPermitsPerMinute { get; set; } = 120;
 
     /// <summary>Gets or sets the public status page requests per minute and client address.</summary>
     public int PublicStatusPermitsPerMinute { get; set; } = 60;
