@@ -1465,6 +1465,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the governance findings.</summary>
     public DbSet<GovFinding> GovFindings => Set<GovFinding>();
 
+    /// <summary>Gets the annual audit plans.</summary>
+    public DbSet<GovAuditPlan> GovAuditPlans => Set<GovAuditPlan>();
+
+    /// <summary>Gets the internal audits.</summary>
+    public DbSet<GovAudit> GovAudits => Set<GovAudit>();
+
+    /// <summary>Gets the compliance calendar.</summary>
+    public DbSet<GovObligation> GovObligations => Set<GovObligation>();
+
     /// <summary>Gets the connected Teams, Slack and Google workspaces.</summary>
     public DbSet<WorkspaceIntegration> WorkspaceIntegrations => Set<WorkspaceIntegration>();
 

@@ -4080,6 +4080,15 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 14 routes under `/api/v1/governance`: `members`, `risks` (7 routes) and `controls` (6 routes). Every member reads; owners, administrators, accountants and members granted `governance.manage` write; accepting a risk needs an owner, an administrator or `governance.approve`.
 
-- Left to T1-305..T1-307: audit plans, obligations, audits, findings, actions, segregation of duties and the dashboard. Findings are only created by a control test with `raise_finding`.
+- Left after T1-304 (audit plans and obligations came with T1-305, below): audits, findings, actions, segregation of duties and the dashboard. Findings are only created by a control test with `raise_finding`.
 - Deviations from Laravel: a suspended member cannot be named owner; the progressive codes (`RSK-`, `CTL-`, `FND-`) come from the tenant document sequences; updates of risks and controls are added to the audit ledger.
 - Unit (`Governance/GovernanceRulesTests`) and HTTP integration tests (`GovernanceRiskAndControlTests`) are written but have not been run locally (CI only).
+
+### Governance, audit plans and compliance calendar (T1-305, `governance 2/4`)
+
+13 routes under `/api/v1/governance`: `audit-plans` (index, store, show, update, transition) and `obligations` (index, store, templates, seed-templates, show, update, complete, transition). Same access rules as T1-304; approving or closing a plan needs an owner, an administrator or `governance.approve`. New tables `gov_audit_plans`, `gov_audits` (read by the plans, written from T1-306; `gov_findings.audit_id` now references it) and `gov_obligations`, no EF migration.
+
+- Changed records use an optimistic lock (409) instead of the row locks of the legacy code.
+- Obligations have no reminder job: `reminder_days` only drives `is_due_soon`.
+- Left to T1-306/T1-307: audits, findings, actions, segregation of duties and the dashboard.
+- Unit (`Governance/GovernanceCalendarTests`) and HTTP integration tests (`GovernancePlanAndObligationTests`) are written but have not been run locally (CI only).
