@@ -243,7 +243,7 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
             serial.Place(StockSerialNumber.InStock, stock.Bin, stock.Lot);
             serial.SetWarranty(new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 1));
             _ = ctx.StockSerialNumbers.Add(serial);
-            var quant = await ctx.StockQuants.SingleAsync(q => q.LotId == stock.Lot);
+            var quant = await ctx.StockQuants.IgnoreQueryFilters().SingleAsync(q => q.LotId == stock.Lot);
             quant.SetReserved(20m);
             _ = await ctx.SaveChangesAsync();
             return 0;
@@ -462,7 +462,7 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badQuantity.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, longNotes.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missingLot.StatusCode);
-        var stored = await factory.InGlobalScopeAsync(ctx => ctx.StockLotLinks.AsNoTracking().SingleAsync(l => l.LotId == b));
+        var stored = await factory.InGlobalScopeAsync(ctx => ctx.StockLotLinks.IgnoreQueryFilters().AsNoTracking().SingleAsync(l => l.LotId == b));
         Assert.Equal(1.5m, stored.QuantityConsumed);
         Assert.Equal(order, stored.ProductionOrderId);
         Assert.Equal("mixed", stored.Notes);

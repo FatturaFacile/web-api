@@ -46,7 +46,8 @@ public sealed class AiGovernanceBudgetTests(ApiFactory factory) : IClassFixture<
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root + path) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only role is refused by the tenant context before the module check on every write.
+            Assert.Equal(string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase) ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 

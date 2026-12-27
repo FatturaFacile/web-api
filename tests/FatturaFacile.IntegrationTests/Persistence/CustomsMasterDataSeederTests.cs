@@ -25,7 +25,7 @@ public sealed class CustomsMasterDataSeederTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var rows = await ctx.Set<CustomsMasterRecord>().AsNoTracking().ToListAsync();
+            var rows = await ctx.Set<CustomsMasterRecord>().IgnoreQueryFilters().AsNoTracking().ToListAsync();
             Assert.Equal(260, rows.Count(r => string.Equals(r.DataType, CustomsMasterDataTypes.Countries, StringComparison.Ordinal)));
             Assert.Equal(406, rows.Count(r => string.Equals(r.DataType, CustomsMasterDataTypes.PackagingTypes, StringComparison.Ordinal)));
             Assert.Equal(95, rows.Count(r => string.Equals(r.DataType, CustomsMasterDataTypes.DocumentTypes, StringComparison.Ordinal)));
@@ -45,7 +45,7 @@ public sealed class CustomsMasterDataSeederTests
         await db.InGlobalScopeAsync(SeedAsync);
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<CustomsMasterRecord>().SingleAsync(r => r.DataType == CustomsMasterDataTypes.Countries && r.Code == "AD");
+            var row = await ctx.Set<CustomsMasterRecord>().IgnoreQueryFilters().SingleAsync(r => r.DataType == CustomsMasterDataTypes.Countries && r.Code == "AD");
             row.IsActive = false;
             _ = await ctx.SaveChangesAsync();
         });
@@ -53,7 +53,7 @@ public sealed class CustomsMasterDataSeederTests
         await db.InGlobalScopeAsync(SeedAsync);
 
         await db.InGlobalScopeAsync(async ctx =>
-            Assert.False((await ctx.Set<CustomsMasterRecord>().SingleAsync(r => r.DataType == CustomsMasterDataTypes.Countries && r.Code == "AD")).IsActive));
+            Assert.False((await ctx.Set<CustomsMasterRecord>().IgnoreQueryFilters().SingleAsync(r => r.DataType == CustomsMasterDataTypes.Countries && r.Code == "AD")).IsActive));
     }
 
     [Fact]

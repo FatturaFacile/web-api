@@ -165,7 +165,7 @@ public sealed class DebtCollectionCalculationTests(ApiFactory factory) : IClassF
     private Task<int> DeleteContactAsync(Guid contactId) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var contact = await ctx.Contacts.SingleAsync(c => c.Id == contactId);
+            var contact = await ctx.Contacts.IgnoreQueryFilters().SingleAsync(c => c.Id == contactId);
             _ = ctx.Contacts.Remove(contact);
             return await ctx.SaveChangesAsync();
         });

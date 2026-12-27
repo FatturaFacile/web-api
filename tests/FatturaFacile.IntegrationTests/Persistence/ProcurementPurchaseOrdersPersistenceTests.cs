@@ -177,7 +177,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
         var hidden = await db.InTenantAsync(tenantB, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
         var deleted = await db.InTenantAsync(tenantA, async (ctx, _) =>
         {
-            ctx.Set<PurchaseOrderLine>().Remove(await ctx.Set<PurchaseOrderLine>().SingleAsync());
+            ctx.Set<PurchaseOrderLine>().Remove(await ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters().SingleAsync());
             ctx.Set<PurchaseOrder>().Remove(await ctx.Set<PurchaseOrder>().SingleAsync());
             await ctx.SaveChangesAsync();
             return (await ctx.Set<PurchaseOrder>().CountAsync(), await ctx.Set<PurchaseOrderLine>().CountAsync());

@@ -46,7 +46,7 @@ public sealed class TesseraSanitariaTests(ApiFactory factory) : IClassFixture<Ap
         _ = await DataAsync(await client.PutJsonAsync($"{Root}/settings", new { is_enabled = true, subject_type = "structure", owner_fiscal_code = OwnerCode, region_code = "030", asl_code = "201", ssa_code = "123456" }));
         using var changed = await client.PutJsonAsync($"{Root}/settings", new { is_enabled = false });
         var text = await changed.Content.ReadAsStringAsync();
-        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<Domain.HealthExpenses.HealthExpenseSetting>().SingleAsync(s => s.TenantId == world.Tenant));
+        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<Domain.HealthExpenses.HealthExpenseSetting>().IgnoreQueryFilters().SingleAsync(s => s.TenantId == world.Tenant));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         Assert.True(errors.HasError("is_enabled"));
@@ -76,7 +76,7 @@ public sealed class TesseraSanitariaTests(ApiFactory factory) : IClassFixture<Ap
         var export = await DataAsync(await client.GetAtAsync($"{Root}/export?year=2026"));
         using var csv = await client.GetAtAsync($"{Root}/export?year=2026&format=csv");
         var csvText = await csv.Content.ReadAsStringAsync();
-        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<Domain.HealthExpenses.HealthExpense>().SingleAsync(e => e.DocumentId == document));
+        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<Domain.HealthExpenses.HealthExpense>().IgnoreQueryFilters().SingleAsync(e => e.DocumentId == document));
 
         Assert.DoesNotContain(PatientCode, createdText, StringComparison.Ordinal);
         Assert.DoesNotContain(PatientCode, await shown.Content.ReadAsStringAsync(), StringComparison.Ordinal);

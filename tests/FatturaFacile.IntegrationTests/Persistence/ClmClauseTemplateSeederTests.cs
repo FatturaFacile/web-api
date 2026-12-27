@@ -26,7 +26,7 @@ public sealed class ClmClauseTemplateSeederTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var rows = await ctx.Set<ClmClauseTemplate>().AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync();
+            var rows = await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync();
             Assert.Equal(
                 ["CLM-PAY-30", "CLM-AUTO-RENEW", "CLM-LIAB-CAP", "CLM-JURISDICTION", "CLM-SLA-999", "CLM-IDX-CH-LIK", "CLM-IDX-IT-ISTAT"],
                 rows.Select(t => t.Code));
@@ -44,14 +44,14 @@ public sealed class ClmClauseTemplateSeederTests
         await db.InGlobalScopeAsync(SeedAsync);
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.Remove(await ctx.Set<ClmClauseTemplate>().SingleAsync(t => t.Code == "CLM-SLA-999"));
+            ctx.Remove(await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().SingleAsync(t => t.Code == "CLM-SLA-999"));
             _ = await ctx.SaveChangesAsync();
         });
 
         await db.InGlobalScopeAsync(SeedAsync);
 
         await db.InGlobalScopeAsync(async ctx =>
-            Assert.False(await ctx.Set<ClmClauseTemplate>().AnyAsync(t => t.Code == "CLM-SLA-999")));
+            Assert.False(await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().AnyAsync(t => t.Code == "CLM-SLA-999")));
     }
 
     [Fact]

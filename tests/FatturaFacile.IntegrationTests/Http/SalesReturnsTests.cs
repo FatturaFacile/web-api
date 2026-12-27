@@ -102,7 +102,7 @@ public sealed class SalesReturnsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var order = await client.CreateConfirmedOrderAsync(contact, 2m);
         var draft = await factory.SeedNoteAsync(world.Tenant, contact, order.Id(), order.GetProperty("items")[0].Id(), 1m);
-        var draftLine = await factory.InGlobalScopeAsync(async ctx => (await ctx.DeliveryNoteItems.SingleAsync(i => i.DeliveryNoteId == draft)).Id);
+        var draftLine = await factory.InGlobalScopeAsync(async ctx => (await ctx.DeliveryNoteItems.IgnoreQueryFilters().SingleAsync(i => i.DeliveryNoteId == draft)).Id);
         var proforma = await client.CreateInvoiceAsync(contact, "proforma");
 
         using var note = await client.PostAsJsonAsync(Root, SalesReturnsTestSupport.NoteBody(draft.ToString(), draftLine.ToString()));

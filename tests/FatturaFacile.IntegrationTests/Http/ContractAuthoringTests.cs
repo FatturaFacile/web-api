@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.ContractAuthoring;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -339,7 +340,7 @@ public sealed class ContractAuthoringTests(ApiFactory factory) : IClassFixture<A
 
     private Task CloseRoundAsync(Guid roundId) => factory.InGlobalScopeAsync(async ctx =>
     {
-        var round = await ctx.Set<ContractNegotiationRound>().FindAsync(roundId);
+        var round = await ctx.Set<ContractNegotiationRound>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == roundId);
         round!.Close(ContractRoundOutcomes.Agreed, null, DateTime.UtcNow);
         await ctx.SaveChangesAsync();
         return true;

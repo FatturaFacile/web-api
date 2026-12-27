@@ -85,7 +85,7 @@ public sealed class InventoryAbcTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
 
         var classes = await factory.InGlobalScopeAsync(async ctx =>
-            await ctx.StockItems.AsNoTracking().Where(i => i.Id == stock.ItemA || i.Id == stock.ItemB).OrderBy(i => i.Sku).Select(i => i.AbcClass).ToListAsync());
+            await ctx.StockItems.IgnoreQueryFilters().AsNoTracking().Where(i => i.Id == stock.ItemA || i.Id == stock.ItemB).OrderBy(i => i.Sku).Select(i => i.AbcClass).ToListAsync());
         Assert.Equal(["A", "C"], classes);
     }
 
@@ -105,7 +105,7 @@ public sealed class InventoryAbcTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.False((await created.ReadJsonAsync()).GetProperty("data").GetProperty("applied").GetBoolean());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-        var stored = await factory.InGlobalScopeAsync(async ctx => await ctx.StockItems.AsNoTracking().SingleAsync(i => i.Id == stock.ItemA));
+        var stored = await factory.InGlobalScopeAsync(async ctx => await ctx.StockItems.IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.Id == stock.ItemA));
         Assert.Null(stored.AbcClass);
     }
 

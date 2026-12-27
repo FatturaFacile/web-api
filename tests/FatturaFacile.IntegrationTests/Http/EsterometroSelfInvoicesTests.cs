@@ -127,7 +127,7 @@ public sealed class EsterometroSelfInvoicesTests(ApiFactory factory) : IClassFix
     public async Task SelfInvoice_IsGeneratedFromASupplierInvoice()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroPassive");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-10");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var path = $"{SelfInvoices}/from-passive/{passive}";

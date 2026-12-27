@@ -162,7 +162,7 @@ public static class BankingTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(ctx =>
-            ctx.Set<JournalEntry>().CountAsync(e => e.TenantId == tenantId && e.SourceDocumentType == sourceType));
+            ctx.Set<JournalEntry>().IgnoreQueryFilters().CountAsync(e => e.TenantId == tenantId && e.SourceDocumentType == sourceType));
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public static class BankingTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var lines = await ctx.Set<JournalLine>().Where(l => l.AccountId == accountId).ToListAsync();
+            var lines = await ctx.Set<JournalLine>().IgnoreQueryFilters().Where(l => l.AccountId == accountId).ToListAsync();
             return lines.Sum(l => l.DebitAmount - l.CreditAmount);
         });
     }

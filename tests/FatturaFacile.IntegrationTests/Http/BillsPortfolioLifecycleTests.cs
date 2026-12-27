@@ -139,7 +139,7 @@ public sealed class BillsPortfolioLifecycleTests(ApiFactory factory) : IClassFix
         (await back.ReadJsonAsync()).AssertErrors("recovery_status");
         (await badStatus.ReadJsonAsync()).AssertErrors("recovery_status");
         Assert.Equal("Notaio", (await DataAsync(client, $"dossiers/{dossierId}")).GetProperty("notary_name").GetString());
-        Assert.Equal(1, await factory.InGlobalScopeAsync(ctx => ctx.Set<PenaltyDebitNote>().CountAsync(n => n.TenantId == world.Tenant)));
+        Assert.Equal(1, await factory.InGlobalScopeAsync(ctx => ctx.Set<PenaltyDebitNote>().IgnoreQueryFilters().CountAsync(n => n.TenantId == world.Tenant)));
 
         using var noBank = await client.PostAsJsonAsync($"{Root}/effects/{id}/settle", new { settled_at = Day(Today.AddDays(1)) });
         using var settled = await client.PostAsJsonAsync($"{Root}/effects/{id}/settle", new { bank_account_id = bank });

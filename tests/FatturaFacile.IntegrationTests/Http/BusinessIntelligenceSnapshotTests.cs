@@ -77,7 +77,7 @@ public sealed class BusinessIntelligenceSnapshotTests(ApiFactory factory) : ICla
         _ = await CreateAsync(client, $"dashboards/{board}/widgets", new { title = "W", widget_type = "table", saved_query_id = query });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<BiSavedQuery>().SingleAsync(q => q.Id == queryId);
+            var row = await ctx.Set<BiSavedQuery>().IgnoreQueryFilters().SingleAsync(q => q.Id == queryId);
             row.NextSnapshotOn = new DateOnly(2000, 1, 1);
             return await ctx.SaveChangesAsync();
         });
@@ -89,7 +89,7 @@ public sealed class BusinessIntelligenceSnapshotTests(ApiFactory factory) : ICla
         var after = await DataAsync(await client.GetAtAsync($"{Root}/saved-queries/{query}"));
         using var deleted = await client.DeleteAtAsync($"{Root}/saved-queries/{query}");
         var shown = await DataAsync(await client.GetAtAsync($"{Root}/dashboards/{board}"));
-        var left = await factory.InGlobalScopeAsync(ctx => ctx.Set<BiSnapshot>().CountAsync(s => s.SourceId == queryId));
+        var left = await factory.InGlobalScopeAsync(ctx => ctx.Set<BiSnapshot>().IgnoreQueryFilters().CountAsync(s => s.SourceId == queryId));
 
         Assert.Equal(1, listed.GetArrayLength());
         Assert.Equal("scheduled", listed[0].GetProperty("trigger").GetString());
