@@ -1424,6 +1424,12 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<CollabComment> CollabComments => Set<CollabComment>();
 
+    /// <summary>Gets the shared tags of collaboration.</summary>
+    public DbSet<CollabTag> CollabTags => Set<CollabTag>();
+
+    /// <summary>Gets the links of the collaboration tags to records.</summary>
+    public DbSet<CollabTaggable> CollabTaggables => Set<CollabTaggable>();
+
     /// <summary>Gets the provider callbacks already applied.</summary>
     public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
 

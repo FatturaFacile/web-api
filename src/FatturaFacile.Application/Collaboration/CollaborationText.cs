@@ -29,4 +29,9 @@ public static class CollaborationText
     /// <param name="value">The amount.</param>
     /// <returns>The text.</returns>
     public static string Amount(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+
+    /// <summary>Trims a text, turning a blank one into null.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns>The trimmed text, or null.</returns>
+    public static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

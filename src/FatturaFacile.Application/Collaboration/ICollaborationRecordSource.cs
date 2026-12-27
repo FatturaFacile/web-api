@@ -30,6 +30,13 @@ public interface ICollaborationRecordSource
     /// <returns>The record, or null when the company has no such one.</returns>
     public Task<CollaborationRecord?> FindAsync(Guid id, Guid tenantId, CancellationToken cancellationToken);
 
+    /// <summary>Finds several records of the company.</summary>
+    /// <param name="ids">The records.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The records the company has, in no particular order.</returns>
+    public Task<IReadOnlyList<CollaborationRecord>> FindManyAsync(IReadOnlyCollection<Guid> ids, Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>Finds the records of the company that contain a text.</summary>
     /// <param name="term">The text, already lower case.</param>
     /// <param name="tenantId">The company.</param>
