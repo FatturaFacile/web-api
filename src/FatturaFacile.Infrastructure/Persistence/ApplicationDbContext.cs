@@ -19,6 +19,7 @@ using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.KpiDashboards;
 using FatturaFacile.Domain.MasterData;
 using FatturaFacile.Domain.MultiBranch;
+using FatturaFacile.Domain.OmnichannelMessaging;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
@@ -1370,6 +1371,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the processed payment webhook events.</summary>
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+
+    /// <summary>Gets the messaging accounts.</summary>
+    public DbSet<OmniMessagingAccount> OmniMessagingAccounts => Set<OmniMessagingAccount>();
+
+    /// <summary>Gets the message templates.</summary>
+    public DbSet<OmniMessageTemplate> OmniMessageTemplates => Set<OmniMessageTemplate>();
 
     /// <summary>Gets the webhook deliveries.</summary>
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
