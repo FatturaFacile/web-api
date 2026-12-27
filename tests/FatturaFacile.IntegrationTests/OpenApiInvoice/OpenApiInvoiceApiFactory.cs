@@ -24,6 +24,7 @@ public sealed class OpenApiInvoiceApiFactory : ApiFactory
         settings["OpenApiInvoice:SandboxBaseUrl"] = "https://openapi.invalid";
         settings["OpenApiInvoice:ProductionBaseUrl"] = "https://openapi-live.invalid";
         settings["OpenApiInvoice:RetryBaseMilliseconds"] = "0";
+        settings["OpenApiInvoice:Worker:Enabled"] = "false";
     }
 
     /// <inheritdoc/>

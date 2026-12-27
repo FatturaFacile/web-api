@@ -57,6 +57,34 @@ public static class OaiErrors
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException EreportNotFound() => new("ereport_not_found", "Report not found.", parameters: null);
 
+    /// <summary>The receipt does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ReceiptNotFound() => new("receipt_not_found", "Receipt not found.", parameters: null);
+
+    /// <summary>The invoice does not exist for the company.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException InvoiceNotFound() => new("invoice_not_found", "Invoice not found.", parameters: null);
+
+    /// <summary>The service never told an identifier for the receipt.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException ReceiptNotTransmitted() => new(409, "receipt_not_transmitted", "The receipt has no identifier at OpenAPI.com yet.");
+
+    /// <summary>Receipts have no list of returnable items.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException ReturnableItemsOnlyForEReceipts() => new(422, "returnable_items_e_receipt_only", "Returnable items are listed for e-receipts only.");
+
+    /// <summary>The XML declares a document type or entities.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException XmlForbiddenDoctype() => new(422, "xml_forbidden_doctype", "The XML must not declare a DOCTYPE.");
+
+    /// <summary>The XML cannot be parsed.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException XmlNotWellFormed() => new(422, "xml_not_well_formed", "The XML is not well formed.");
+
+    /// <summary>The XML is another document.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException XmlNotFattura() => new(422, "xml_not_fattura", "The XML is not a FatturaPA document.");
+
     /// <summary>No enabled company has this webhook address.</summary>
     /// <returns>The exception (404).</returns>
     public static OaiException UnknownWebhook() => new(404, "unknown_webhook", "Unknown webhook endpoint.");

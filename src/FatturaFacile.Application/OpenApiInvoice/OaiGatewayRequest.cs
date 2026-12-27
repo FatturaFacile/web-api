@@ -20,6 +20,12 @@ public sealed record OaiGatewayRequest(string Method, string Path, string LogPat
     private const string StoreEvents = "/IT-store-events";
     private const string Ereporting = "/FR-ereporting";
 
+    /// <summary>Gets the XML sent instead of a JSON body. It is never recorded.</summary>
+    public string? Xml { get; init; }
+
+    /// <summary>Gets additional headers. They are never recorded.</summary>
+    public IReadOnlyDictionary<string, string>? Headers { get; init; }
+
     /// <summary>Lists the company configurations of a country.</summary>
     /// <param name="country">The country.</param>
     /// <returns>The call.</returns>
@@ -164,6 +170,104 @@ public sealed record OaiGatewayRequest(string Method, string Path, string LogPat
     /// <returns>The call.</returns>
     public static OaiGatewayRequest CreatePaymentNotification(JsonObject body) =>
         new("POST", "/FR-payment-notifications", "/FR-payment-notifications", body);
+
+    /// <summary>Lists the receipts or e-receipts.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="skip">The rows to skip.</param>
+    /// <param name="limit">The rows to take.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ListReceipts(string kind, int skip, int limit) => Paged(Receipts(kind), skip, limit);
+
+    /// <summary>Issues a receipt or e-receipt.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="body">The document.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest CreateReceipt(string kind, JsonObject body) => new("POST", Receipts(kind), Receipts(kind), body);
+
+    /// <summary>Reads a receipt.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="id">The identifier at the service.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest GetReceipt(string kind, string id) => OneReceipt("GET", kind, id, body: null);
+
+    /// <summary>Returns products of a sale.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="id">The identifier at the service.</param>
+    /// <param name="body">The products.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest UpdateReceipt(string kind, string id, JsonObject body) => OneReceipt("PATCH", kind, id, body);
+
+    /// <summary>Voids a receipt.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="id">The identifier at the service.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest DeleteReceipt(string kind, string id) => OneReceipt("DELETE", kind, id, body: null);
+
+    /// <summary>Lists the returnable products of an e-receipt.</summary>
+    /// <param name="id">The identifier at the service.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ReturnableItems(string id) => new(
+        "GET",
+        Receipts(OaiReceiptKinds.EReceipt) + "/" + Uri.EscapeDataString(id) + "/returnable-items",
+        Receipts(OaiReceiptKinds.EReceipt) + "/" + Mask + "/returnable-items");
+
+    /// <summary>Lists the invoices of a country.</summary>
+    /// <param name="country">The country.</param>
+    /// <param name="fiscalId">The company.</param>
+    /// <param name="states">The states.</param>
+    /// <param name="directions">The directions.</param>
+    /// <param name="skip">The rows to skip.</param>
+    /// <param name="limit">The rows to take.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ListInvoices(string country, string? fiscalId, IReadOnlyList<string>? states, IReadOnlyList<string>? directions, int skip, int limit) => Paged(
+        Invoices(country),
+        skip,
+        limit,
+        [("fiscal_id", fiscalId), .. Indexed("state", states), .. Indexed("direction", directions)]);
+
+    /// <summary>Checks a FatturaPA XML.</summary>
+    /// <param name="xml">The document.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ValidateItalianInvoice(string xml) => new("POST", "/IT-invoices_validate", "/IT-invoices_validate") { Xml = xml };
+
+    /// <summary>Transmits a FatturaPA XML.</summary>
+    /// <param name="xml">The document.</param>
+    /// <param name="signatureUser">The user of the signature service.</param>
+    /// <param name="signaturePassword">The password of the signature service.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest SendItalianInvoice(string xml, string? signatureUser, string? signaturePassword)
+    {
+#pragma warning disable IDE0028 // The dictionary needs its comparer.
+        Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+#pragma warning restore IDE0028
+        if (!string.IsNullOrEmpty(signatureUser))
+        {
+            headers["X-Signature-User"] = signatureUser;
+        }
+
+        if (!string.IsNullOrEmpty(signaturePassword))
+        {
+            headers["X-Signature-Password"] = signaturePassword;
+        }
+
+        return new OaiGatewayRequest("POST", Invoices(OaiCountries.Italy), Invoices(OaiCountries.Italy)) { Xml = xml, Headers = headers };
+    }
+
+    /// <summary>Transmits an invoice of a foreign country.</summary>
+    /// <param name="country">The country.</param>
+    /// <param name="body">The invoice.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest SendInvoice(string country, JsonObject body) => new("POST", Invoices(country), Invoices(country), body);
+
+    private static string Receipts(string kind) => string.Equals(kind, OaiReceiptKinds.EReceipt, StringComparison.Ordinal) ? "/IT-e-receipts" : "/IT-receipts";
+
+    private static string Invoices(string country) => "/" + country + "-invoices";
+
+    private static IEnumerable<(string Name, string? Value)> Indexed(string name, IReadOnlyList<string>? values) =>
+        (values ?? []).Select((value, index) => (name + "%5B" + index.ToString(CultureInfo.InvariantCulture) + "%5D", (string?)value));
+
+    private static OaiGatewayRequest OneReceipt(string method, string kind, string id, JsonObject? body) =>
+        new(method, Receipts(kind) + "/" + Uri.EscapeDataString(id), Receipts(kind) + "/" + Mask, body);
 
     private static OaiGatewayRequest Store(string method, string id, string suffix, JsonObject body) =>
         new(method, "/IT-store/" + Uri.EscapeDataString(id) + suffix, "/IT-store/" + Mask + suffix, body);

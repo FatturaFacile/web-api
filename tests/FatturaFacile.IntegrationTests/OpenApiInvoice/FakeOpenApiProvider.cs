@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace FatturaFacile.IntegrationTests.OpenApiInvoice;
 
-/// <summary>An in-memory stand-in of the OpenAPI.com company configurations, cashiers, stores and French reporting. Nothing leaves the process.</summary>
+/// <summary>An in-memory stand-in of the OpenAPI.com company configurations, cashiers, stores, French reporting, receipts and invoices. Nothing leaves the process.</summary>
 public sealed class FakeOpenApiProvider : HttpMessageHandler
 {
     private readonly Lock _gate = new();
@@ -18,6 +18,8 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
     private readonly List<string> _requests = [];
     private readonly List<JsonObject> _storeEvents = [];
     private readonly List<JsonObject> _reports = [];
+    private readonly List<JsonObject> _receipts = [];
+    private readonly List<JsonObject> _invoices = [];
 #pragma warning disable IDE0028 // The dictionary needs its comparer.
     private readonly Dictionary<string, JsonObject> _cashiers = new(StringComparer.Ordinal);
 #pragma warning restore IDE0028
@@ -42,6 +44,12 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
 
     /// <summary>Gets or sets the status every following call fails with.</summary>
     public HttpStatusCode? FailWith { get; set; }
+
+    /// <summary>Gets the signature user of the last call.</summary>
+    public string? LastSignatureUser { get; private set; }
+
+    /// <summary>Gets the content type of the last body.</summary>
+    public string? LastContentType { get; private set; }
 
     /// <summary>Removes a remote configuration behind the back of the API.</summary>
     /// <param name="country">The country.</param>
@@ -85,6 +93,31 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         }
     }
 
+    /// <summary>Adds an invoice behind the back of the API.</summary>
+    /// <param name="country">The country.</param>
+    /// <param name="id">The remote identifier.</param>
+    /// <param name="state">The state.</param>
+    public void AddInvoice(string country, string id, string state)
+    {
+        lock (_gate)
+        {
+            _invoices.Add(new JsonObject
+            {
+                ["id"] = id,
+                ["country"] = country,
+                ["state"] = state,
+                ["direction"] = "incoming",
+                ["type"] = "TD01",
+                ["document_number"] = "SUP-" + id,
+                ["issue_date"] = "2026-03-02",
+                ["total_amount_including_tax"] = 122,
+                ["sender"] = new JsonObject { ["fiscal_id"] = "99999999999" },
+                ["details"] = new JsonObject { ["sdi_status"] = "RC", ["sdi_message"] = "Delivered", ["sdi_update_date"] = "2026-03-03T08:00:00Z" },
+                ["attachments"] = new JsonArray(new JsonObject { ["fileName"] = "a.pdf", ["mimeType"] = "application/pdf", ["fileSize"] = 3, ["downloadUrl"] = "https://files.openapi.com/a?sig=1" }),
+            });
+        }
+    }
+
     /// <summary>Removes every remote cashier.</summary>
     public void ForgetCashiers()
     {
@@ -123,6 +156,10 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         return Envelope(sent);
     }
 
+    private static HttpResponseMessage Validation(string? body) => body?.Contains("REJECT", StringComparison.Ordinal) == true
+        ? Answer(HttpStatusCode.UnprocessableEntity, new JsonObject { ["success"] = false, ["message"] = "Bad document", ["data"] = new JsonArray("line 1") })
+        : Envelope(new JsonObject { ["valid"] = true, ["message"] = "ok" });
+
     private async Task<HttpResponseMessage> AnswerAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
@@ -132,6 +169,8 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         {
             _requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
             LastBody = body ?? LastBody;
+            LastContentType = request.Content?.Headers.ContentType?.MediaType ?? LastContentType;
+            LastSignatureUser = request.Headers.TryGetValues("X-Signature-User", out var users) ? string.Join(',', users) : LastSignatureUser;
             LastQuery = request.RequestUri.Query;
             return Gate(request.Headers.Authorization?.Parameter)
                 ?? Dispatch(request.Method, segments, country, body);
@@ -147,10 +186,77 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
             ["IT-store", _, ..] => Store(method, id!, segments, body),
             ["IT-store-events"] => Envelope(new JsonArray([.. _storeEvents.Select(e => e.DeepClone())])),
             ["FR-ereporting", ..] => Ereporting(method, id, body),
+            ["IT-receipts" or "IT-e-receipts", ..] => Receipts(method, segments, id, body),
+            ["IT-invoices_validate"] => Validation(body),
+            [var path] when path.EndsWith("-invoices", StringComparison.Ordinal) => Invoices(method, country),
             ["FR-payment-notifications"] => Envelope(new JsonObject { ["id"] = "payment-1", ["status"] = "accepted" }),
             { Length: > 2 } => Nested(method, country, id!, segments[2], body),
             _ => Route(method, country, id, body),
         };
+    }
+
+    private HttpResponseMessage Invoices(HttpMethod method, string country)
+    {
+        if (method == HttpMethod.Get)
+        {
+            return Envelope(new JsonArray([.. _invoices.Where(i => string.Equals(i["country"]!.GetValue<string>(), country, StringComparison.Ordinal)).Select(i => i.DeepClone())]));
+        }
+
+        var id = "invoice-" + Guid.NewGuid().ToString("N");
+        return string.Equals(country, "IT", StringComparison.Ordinal)
+            ? Envelope(new JsonObject { ["id"] = id })
+            : Envelope(new JsonObject { ["id"] = id, ["state"] = "SENT" });
+    }
+
+    private HttpResponseMessage Receipts(HttpMethod method, string[] segments, string? id, string? body)
+    {
+        var path = segments[0];
+        if (id is null && method == HttpMethod.Get)
+        {
+            return Envelope(new JsonArray([.. _receipts.Where(r => string.Equals(r["path"]!.GetValue<string>(), path, StringComparison.Ordinal)).Select(r => r.DeepClone())]));
+        }
+
+        if (id is null)
+        {
+            var created = JsonNode.Parse(body!)!.AsObject();
+            created["id"] = "receipt-" + Guid.NewGuid().ToString("N");
+            created["path"] = path;
+            created["type"] = "sale";
+            created["status"] = "ready";
+            created["document_number"] = "DCW-1";
+            created["document_date"] = "2026-03-01T12:00:00Z";
+            created["total_amount"] = "12.20";
+            created["is_voidable"] = true;
+            created["is_returnable"] = true;
+            _receipts.Add(created);
+            return Envelope(created.DeepClone());
+        }
+
+        var row = _receipts.Find(r => string.Equals(r["id"]!.GetValue<string>(), id, StringComparison.Ordinal));
+        if (row is null)
+        {
+            return Answer(HttpStatusCode.NotFound, new JsonObject { ["success"] = false, ["message"] = "Unknown" });
+        }
+
+        if (segments.Length > 2)
+        {
+            return Envelope(new JsonArray(new JsonObject { ["id"] = 1, ["quantity"] = "1" }));
+        }
+
+        if (method == HttpMethod.Delete)
+        {
+            row["is_voidable"] = false;
+            return Envelope(new JsonObject { ["id"] = id, ["type"] = "void", ["items"] = new JsonObject { ["id"] = "1" } });
+        }
+
+        if (method == HttpMethod.Patch)
+        {
+            // The return is another document; the sale stays as it was apart from its flag.
+            row["is_returnable"] = false;
+            return Envelope(new JsonObject { ["id"] = "return-" + id, ["type"] = "return", ["parent_receipt_id"] = id });
+        }
+
+        return Envelope(row.DeepClone());
     }
 
     private HttpResponseMessage Ereporting(HttpMethod method, string? id, string? body)

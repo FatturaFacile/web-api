@@ -76,9 +76,19 @@ public sealed class HttpOpenApiInvoiceTransport(HttpClient client, IOptions<Open
         using var message = new HttpRequestMessage(new HttpMethod(request.Method), new Uri(options.Value.HostFor(target.Environment) + request.Path, UriKind.Absolute));
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", target.Token);
         message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        if (request.Body is { } payload)
+        if (request.Xml is { } xml)
+        {
+            message.Content = new StringContent(xml, Encoding.UTF8, "application/xml");
+        }
+        else if (request.Body is { } payload)
         {
             message.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+        }
+
+        foreach (var (name, value) in request.Headers ?? new Dictionary<string, string>(StringComparer.Ordinal))
+        {
+            // A value with line breaks is refused by the client: it cannot inject a header.
+            _ = message.Headers.TryAddWithoutValidation(name, value);
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

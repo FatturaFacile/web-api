@@ -1369,6 +1369,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the French e-reports and payment notifications.</summary>
     public DbSet<Domain.OpenApiInvoice.OaiEreport> OaiEreports => Set<Domain.OpenApiInvoice.OaiEreport>();
 
+    /// <summary>Gets the Italian receipts and e-receipts.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiReceipt> OaiReceipts => Set<Domain.OpenApiInvoice.OaiReceipt>();
+
+    /// <summary>Gets the electronic invoices exchanged through OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiInvoice> OaiInvoices => Set<Domain.OpenApiInvoice.OaiInvoice>();
+
+    /// <summary>Gets the timeline entries of the electronic invoices.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiInvoiceEvent> OaiInvoiceEvents => Set<Domain.OpenApiInvoice.OaiInvoiceEvent>();
+
     /// <summary>Gets the webhook endpoints.</summary>
     public DbSet<WebhookEndpoint> WebhookEndpoints => Set<WebhookEndpoint>();
 
