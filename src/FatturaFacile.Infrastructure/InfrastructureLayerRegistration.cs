@@ -94,6 +94,7 @@ using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Cmms;
+using FatturaFacile.Infrastructure.CollaborationWorkspace;
 using FatturaFacile.Infrastructure.Communication;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.CustomFields;
@@ -276,6 +277,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOpenApiInvoiceInfrastructure(configuration);
         _ = services.AddOmnichannelInfrastructure(configuration);
         _ = services.AddCommunicationInfrastructure(configuration);
+        _ = services.AddCollaborationWorkspaceInfrastructure(configuration);
         _ = services.AddPagoPaInfrastructure(configuration);
         _ = services.AddDocumentTrustInfrastructure();
         _ = services.AddDigitalPreservationInfrastructure();
