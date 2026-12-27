@@ -39,7 +39,10 @@ public sealed class UserSessionRegistry(
         var kind = client.UsesCookies ? SessionKinds.Session : SessionKinds.Token;
         var ip = client.IpAddress;
         var agent = client.UserAgent;
-        var open = await sessions.ListAsync(s => s.UserId == userId && s.RevokedAt == null, cancellationToken).ConfigureAwait(false);
+        // Impersonation sessions are neither reused by the member nor counted against the member's limit.
+        var open = (await sessions.ListAsync(s => s.UserId == userId && s.RevokedAt == null, cancellationToken).ConfigureAwait(false))
+            .Where(s => !s.AuthMethod.StartsWith(Impersonation.ImpersonationSessions.MethodPrefix, StringComparison.Ordinal))
+            .ToList();
         var same = open.FirstOrDefault(s => string.Equals(s.Kind, kind, StringComparison.Ordinal) && string.Equals(s.IpAddress, ip, StringComparison.Ordinal) && string.Equals(s.UserAgent, agent, StringComparison.Ordinal));
         if (same is not null)
         {

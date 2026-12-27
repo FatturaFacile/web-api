@@ -75,6 +75,7 @@ using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.LiquidityPlanning;
+using FatturaFacile.Application.LocalizationAdmin;
 using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mapping;
@@ -216,6 +217,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.FxHedging",
         "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
+        "FatturaFacile.Application.LocalizationAdmin",
         "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -582,6 +584,8 @@ public static class ApplicationLayerRegistration
         _ = services.AddCommunication();
         _ = services.AddGovernance();
         _ = services.AddIdentityRoles();
+        _ = services.AddLocalizationAdministration();
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();

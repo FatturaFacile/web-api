@@ -248,6 +248,9 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<TranslationEntry> Translations => Set<TranslationEntry>();
 
+    /// <summary>Gets the translations of master data records.</summary>
+    public DbSet<RecordTranslation> RecordTranslations => Set<RecordTranslation>();
+
     /// <summary>
     /// Gets the idempotency records.
     /// </summary>

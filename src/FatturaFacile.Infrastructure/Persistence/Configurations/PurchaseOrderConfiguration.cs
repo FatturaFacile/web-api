@@ -22,6 +22,7 @@ public sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purcha
     {
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("purchase_orders");
+        _ = builder.Property(o => o.Locale).HasMaxLength(10);
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
 
         _ = builder.Property(o => o.TenantId);

@@ -202,6 +202,12 @@ public static class SecurityAuditEvents
     /// <summary>An administrator ended the sessions of a member.</summary>
     public const string SessionsRevokedByAdministrator = "auth.sessions.revoked_by_admin";
 
+    /// <summary>An owner started impersonating a member.</summary>
+    public const string ImpersonationStarted = "access.impersonation_started";
+
+    /// <summary>An owner stopped impersonating a member.</summary>
+    public const string ImpersonationEnded = "access.impersonation_ended";
+
     /// <summary>
     /// Gets every known event type.
     /// </summary>
@@ -252,6 +258,8 @@ public static class SecurityAuditEvents
         RoleFieldPoliciesUpdated,
         RolesAssigned,
         SessionsRevokedByAdministrator,
+        ImpersonationStarted,
+        ImpersonationEnded,
     ];
 
     /// <summary>

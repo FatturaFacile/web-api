@@ -61,6 +61,7 @@ public static class ApiPipeline
         _ = app.UseRateLimiter();
         _ = app.UseMiddleware<CsrfProtectionMiddleware>();
         _ = app.UseMiddleware<TenantContextMiddleware>();
+        _ = app.UseMiddleware<ImpersonationGuardMiddleware>();
         _ = app.UseMiddleware<MobileDeviceMiddleware>();
         _ = app.UseAuthorization();
         _ = app.UseMiddleware<PersonalDataJournalMiddleware>();
