@@ -42,7 +42,7 @@ public sealed class AiGovernanceHitlTests(ApiFactory factory) : IClassFixture<Ap
             using var response = await client.PostAsJsonAsync($"{Root}/hitl/{id}/{decision}", new { notes = "nope" });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             // A read-only role is refused by the tenant context before the module check on every write.
-            Assert.Equal(email == world.ReaderEmail ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
+            Assert.Equal(string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 

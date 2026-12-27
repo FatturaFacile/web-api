@@ -64,7 +64,7 @@ public sealed class CatalogEntityConfigurationTests
             ctx.ProductCategories.Add(Category("Child", tenantA));
             await ctx.SaveChangesAsync();
         }));
-        var childParent = await db.InTenantAsync.IgnoreQueryFilters()(tenantA, (ctx, _) => ctx.ProductCategories.Where(c => c.Name == "Child").Select(c => c.ParentId).SingleAsync());
+        var childParent = await db.InTenantAsync(tenantA, (ctx, _) => ctx.ProductCategories.Where(c => c.Name == "Child").Select(c => c.ParentId).SingleAsync());
 
         Assert.Equal(parentId, childParent);
     }
@@ -275,9 +275,9 @@ public sealed class CatalogEntityConfigurationTests
             await ctx.SaveChangesAsync();
         });
 
-        var unitsA = await db.InTenantAsync.IgnoreQueryFilters()(tenantA, (ctx, _) => ctx.UnitsOfMeasure.OrderBy(u => u.Code).Select(u => u.Code).ToListAsync());
-        var unitsNone = await db.InTenantAsync.IgnoreQueryFilters()(tenantId: null, (ctx, _) => ctx.UnitsOfMeasure.Select(u => u.Code).ToListAsync());
-        var termsB = await db.InTenantAsync.IgnoreQueryFilters()(tenantB, (ctx, _) => ctx.PaymentTerms.Select(t => t.Code).ToListAsync());
+        var unitsA = await db.InTenantAsync(tenantA, (ctx, _) => ctx.UnitsOfMeasure.OrderBy(u => u.Code).Select(u => u.Code).ToListAsync());
+        var unitsNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.UnitsOfMeasure.Select(u => u.Code).ToListAsync());
+        var termsB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.PaymentTerms.Select(t => t.Code).ToListAsync());
         var brandsA = await db.InTenantAsync(tenantA, (ctx, _) => ctx.ProductBrands.Select(b => b.Name).ToListAsync());
         var brandsNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.ProductBrands.CountAsync());
         var taricB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.CustomsTaricCodes.CountAsync(c => c.Code == "850440"));

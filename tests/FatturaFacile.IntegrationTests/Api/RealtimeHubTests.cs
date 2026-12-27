@@ -81,7 +81,7 @@ public sealed class RealtimeHubTests
         Assert.Null(RealtimeHub.ResolveIdentity(context.Object));
     }
 
-    // GetHttpContext() is an extension method over Features: it cannot be mocked, so the feature is provided instead.
+    /// <summary>Provides the HTTP context through the features: GetHttpContext() is an extension method and cannot be mocked.</summary>
     private static void UseHttpContext(Mock<HubCallerContext> context, HttpContext http)
     {
         var features = new FeatureCollection();
@@ -108,6 +108,6 @@ public sealed class RealtimeHubTests
 
     private sealed class HttpContextFeature : IHttpContextFeature
     {
-        public HttpContext HttpContext { get; set; } = default!;
+        public HttpContext? HttpContext { get; set; }
     }
 }

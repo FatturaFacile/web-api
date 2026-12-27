@@ -333,7 +333,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var exported = await author.PostAsync($"{Riba}/batches/{batch}/export", content: null);
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var stored = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(ctx.Set<Invoice>().IgnoreQueryFilters(), i => i.Id == invoice);
+            var stored = await ctx.Set<Invoice>().IgnoreQueryFilters().SingleAsync(i => i.Id == invoice);
             stored.ApplyCollected(90m);
             return await ctx.SaveChangesAsync();
         });
@@ -406,9 +406,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var reconciled = await author.PostAsJsonAsync("/api/v1/treasury/reconciliations/auto-reconcile", new { bank_statement_id = statementId });
         var reconciliation = (await reconciled.ReadJsonAsync()).GetProperty("data");
         var open = await factory.InGlobalScopeAsync(async ctx =>
-            await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
-                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters(ctx.Set<BankStatementLine>()),
-                l => l.BankStatementId == statementId && !l.Reconciled));
+            await ctx.Set<BankStatementLine>().IgnoreQueryFilters().SingleAsync(l => l.BankStatementId == statementId && !l.Reconciled));
         var manual = new
         {
             bank_reconciliation_id = reconciliation.Id(),

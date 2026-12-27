@@ -114,7 +114,7 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var mine = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "INV-EAM-3", Net = 300m, Lines = 3 });
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var capital = ctx.Set<PassiveInvoiceLine>().IgnoreQueryFilters().Single(l => l.Id == mine.LineIds[2]);
+            var capital = await ctx.Set<PassiveInvoiceLine>().IgnoreQueryFilters().SingleAsync(l => l.Id == mine.LineIds[2]);
             ctx.Entry(capital).Property(nameof(PassiveInvoiceLine.IsCapitalAsset)).CurrentValue = true;
             _ = await ctx.SaveChangesAsync();
             return true;
