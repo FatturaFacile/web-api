@@ -251,6 +251,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the translations of master data records.</summary>
     public DbSet<RecordTranslation> RecordTranslations => Set<RecordTranslation>();
 
+    /// <summary>Gets the in-app notifications.</summary>
+    public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
+
+    /// <summary>Gets the notification preferences of the users.</summary>
+    public DbSet<UserNotificationPreference> UserNotificationPreferences => Set<UserNotificationPreference>();
+
+    /// <summary>Gets the notification settings of the users.</summary>
+    public DbSet<UserNotificationSetting> UserNotificationSettings => Set<UserNotificationSetting>();
+
     /// <summary>Gets the applications of the terminology presets.</summary>
     public DbSet<AppliedTerminologyPreset> AppliedTerminologyPresets => Set<AppliedTerminologyPreset>();
 

@@ -1,0 +1,72 @@
+{
+  "en": {
+    "platform_notifications.listed": "Notifications loaded.",
+    "platform_notifications.unread_count": "Unread notifications counted.",
+    "platform_notifications.read": "Notification marked as read.",
+    "platform_notifications.read_all": "Notifications marked as read.",
+    "platform_notifications.archived": "Notification archived.",
+    "platform_notifications.preferences": "Notification preferences loaded.",
+    "platform_notifications.preferences_saved": "Notification preferences saved.",
+    "platform_notifications.settings": "Notification settings loaded.",
+    "platform_notifications.settings_saved": "Notification settings saved.",
+    "platform_notifications.realtime": "Live channel loaded.",
+    "platform_notifications.telegram_link": "Open the link in Telegram and press Start.",
+    "problems.telegram_not_configured": "The Telegram bot is not configured."
+  },
+  "it-CH": {
+    "platform_notifications.listed": "Notifiche caricate.",
+    "platform_notifications.unread_count": "Notifiche non lette conteggiate.",
+    "platform_notifications.read": "Notifica segnata come letta.",
+    "platform_notifications.read_all": "Notifiche segnate come lette.",
+    "platform_notifications.archived": "Notifica archiviata.",
+    "platform_notifications.preferences": "Preferenze di notifica caricate.",
+    "platform_notifications.preferences_saved": "Preferenze di notifica salvate.",
+    "platform_notifications.settings": "Impostazioni di notifica caricate.",
+    "platform_notifications.settings_saved": "Impostazioni di notifica salvate.",
+    "platform_notifications.realtime": "Canale in tempo reale caricato.",
+    "platform_notifications.telegram_link": "Apri il collegamento in Telegram e premi Avvia.",
+    "problems.telegram_not_configured": "Il bot Telegram non è configurato."
+  },
+  "it-IT": {
+    "platform_notifications.listed": "Notifiche caricate.",
+    "platform_notifications.unread_count": "Notifiche non lette conteggiate.",
+    "platform_notifications.read": "Notifica segnata come letta.",
+    "platform_notifications.read_all": "Notifiche segnate come lette.",
+    "platform_notifications.archived": "Notifica archiviata.",
+    "platform_notifications.preferences": "Preferenze di notifica caricate.",
+    "platform_notifications.preferences_saved": "Preferenze di notifica salvate.",
+    "platform_notifications.settings": "Impostazioni di notifica caricate.",
+    "platform_notifications.settings_saved": "Impostazioni di notifica salvate.",
+    "platform_notifications.realtime": "Canale in tempo reale caricato.",
+    "platform_notifications.telegram_link": "Apri il collegamento in Telegram e premi Avvia.",
+    "problems.telegram_not_configured": "Il bot Telegram non è configurato."
+  },
+  "de-CH": {
+    "platform_notifications.listed": "Benachrichtigungen geladen.",
+    "platform_notifications.unread_count": "Ungelesene Benachrichtigungen gezählt.",
+    "platform_notifications.read": "Benachrichtigung als gelesen markiert.",
+    "platform_notifications.read_all": "Benachrichtigungen als gelesen markiert.",
+    "platform_notifications.archived": "Benachrichtigung archiviert.",
+    "platform_notifications.preferences": "Benachrichtigungseinstellungen geladen.",
+    "platform_notifications.preferences_saved": "Benachrichtigungseinstellungen gespeichert.",
+    "platform_notifications.settings": "Ruhezeiten geladen.",
+    "platform_notifications.settings_saved": "Ruhezeiten gespeichert.",
+    "platform_notifications.realtime": "Live-Kanal geladen.",
+    "platform_notifications.telegram_link": "Öffnen Sie den Link in Telegram und drücken Sie Start.",
+    "problems.telegram_not_configured": "Der Telegram-Bot ist nicht konfiguriert."
+  },
+  "fr-CH": {
+    "platform_notifications.listed": "Notifications chargées.",
+    "platform_notifications.unread_count": "Notifications non lues comptées.",
+    "platform_notifications.read": "Notification marquée comme lue.",
+    "platform_notifications.read_all": "Notifications marquées comme lues.",
+    "platform_notifications.archived": "Notification archivée.",
+    "platform_notifications.preferences": "Préférences de notification chargées.",
+    "platform_notifications.preferences_saved": "Préférences de notification enregistrées.",
+    "platform_notifications.settings": "Paramètres de notification chargés.",
+    "platform_notifications.settings_saved": "Paramètres de notification enregistrés.",
+    "platform_notifications.realtime": "Canal en direct chargé.",
+    "platform_notifications.telegram_link": "Ouvrez le lien dans Telegram et appuyez sur Démarrer.",
+    "problems.telegram_not_configured": "Le bot Telegram n’est pas configuré."
+  }
+}

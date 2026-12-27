@@ -5,24 +5,28 @@
 using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Communication;
+using FatturaFacile.Application.Platform.Notifications;
 using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Domain.Communication;
+using FatturaFacile.Domain.Platform;
 using Microsoft.Extensions.Logging;
 
 namespace FatturaFacile.Application.Collaboration;
 
 /// <summary>
-/// E-mails the mentioned members through the e-mail channel of the company, so every attempt is in the delivery log. A
+/// Puts the mention in the inbox of each member and e-mails them through the e-mail channel of the company, so every attempt is in the delivery log. A
 /// failure is logged and never reaches the writer of the comment.
 /// </summary>
 /// <param name="dispatcher">The communication dispatcher.</param>
 /// <param name="directory">The member accounts.</param>
 /// <param name="translator">The translator.</param>
+/// <param name="inbox">The in-app inbox.</param>
 /// <param name="logger">The logger.</param>
 public sealed partial class CommunicationCollaborationMentionNotifier(
     CommunicationDispatcher dispatcher,
     IMemberDirectory directory,
     ITranslator translator,
+    UserNotificationInbox inbox,
     ILogger<CommunicationCollaborationMentionNotifier> logger) : ICollaborationMentionNotifier
 {
     private const string TemplateCode = "collaboration_mention";
@@ -37,6 +41,8 @@ public sealed partial class CommunicationCollaborationMentionNotifier(
     }
 
     private static string SingleLine(string value) => string.Join(' ', value.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)).Trim();
+
+    private static string Truncate(string value, int length) => value.Length > length ? value[..length] : value;
 
     private static string Excerpt(string body) => body.Length > MaxExcerptLength ? body[..MaxExcerptLength] + "..." : body;
 
@@ -59,6 +65,12 @@ public sealed partial class CommunicationCollaborationMentionNotifier(
             var subject = await TextAsync("collaboration.mention.subject", $"{author} mentioned you on {record}", parameters, cancellationToken).ConfigureAwait(false);
             var line = await TextAsync("collaboration.mention.body", $"{author} mentioned you in a comment on {record}.", parameters, cancellationToken).ConfigureAwait(false);
             var body = line + "\n\n" + Excerpt(notice.Body);
+            foreach (var recipientId in notice.RecipientIds)
+            {
+                var entry = new UserNotification { UserId = recipientId, Type = TemplateCode, Category = "general", Title = Truncate(subject, 200), Body = Truncate(line, 2000), Url = Truncate(notice.Path, 500) };
+                await inbox.AddAsync(entry, cancellationToken).ConfigureAwait(false);
+            }
+
             foreach (var account in accounts.Where(a => notice.RecipientIds.Contains(a.Id) && !string.IsNullOrWhiteSpace(a.Email)))
             {
                 var message = new OutboundMessage(CommunicationChannelCodes.Email, account.Email, subject, body, TemplateCode);
