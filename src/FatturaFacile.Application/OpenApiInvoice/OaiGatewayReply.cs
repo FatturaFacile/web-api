@@ -13,6 +13,9 @@ namespace FatturaFacile.Application.OpenApiInvoice;
 /// <param name="DurationMs">The duration.</param>
 public sealed record OaiGatewayReply(int Status, JsonObject? Body, int Attempts, int DurationMs)
 {
+    /// <summary>Gets the bytes of a successful answer to a call that asked for a file.</summary>
+    public ReadOnlyMemory<byte> Content { get; init; }
+
     /// <summary>Gets a value indicating whether the service accepted the call.</summary>
     public bool IsSuccess => Status is >= 200 and < 300
         && !(Body?["success"] is JsonValue value && value.TryGetValue<bool>(out var success) && !success);

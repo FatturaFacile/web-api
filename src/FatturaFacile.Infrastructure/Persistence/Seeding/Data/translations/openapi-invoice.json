@@ -58,7 +58,19 @@
     "openapi_invoice.errors.returnable_items_e_receipt_only": "Returnable items are listed for e-receipts only.",
     "openapi_invoice.errors.xml_forbidden_doctype": "The XML must not declare a DOCTYPE.",
     "openapi_invoice.errors.xml_not_well_formed": "The XML is not well formed.",
-    "openapi_invoice.errors.xml_not_fattura": "The XML is not a FatturaPA document."
+    "openapi_invoice.errors.xml_not_fattura": "The XML is not a FatturaPA document.",
+    "openapi_invoice.messages.invoice_imported": "The invoice was imported.",
+    "openapi_invoice.messages.invoice_simulated": "A supplier invoice was simulated.",
+    "openapi_invoice.messages.response_sent": "The response was sent.",
+    "openapi_invoice.messages.webhook_reprocessed": "The callback was processed again.",
+    "openapi_invoice.errors.invoice_not_transmitted": "The invoice has not reached OpenAPI.com yet.",
+    "openapi_invoice.errors.invoice_not_retryable": "Only a transmission that failed without an identifier can be retried.",
+    "openapi_invoice.errors.invoice_delivery_unknown": "The document may have reached OpenAPI.com. Check there, then confirm the retry.",
+    "openapi_invoice.errors.invoice_already_received": "OpenAPI.com already holds a document with this number and date.",
+    "openapi_invoice.errors.response_not_supported": "Only a French invoice that reached the platform takes a lifecycle response.",
+    "openapi_invoice.errors.document_unavailable": "The document is not available for this invoice.",
+    "openapi_invoice.errors.attachment_unavailable": "The attachment cannot be downloaded. Refresh the invoice to obtain a new link.",
+    "problems.attachment_not_found": "Attachment not found."
   },
   "it-CH": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -119,7 +131,19 @@
     "openapi_invoice.errors.returnable_items_e_receipt_only": "Gli articoli rendibili sono elencati solo per gli scontrini elettronici.",
     "openapi_invoice.errors.xml_forbidden_doctype": "L'XML non deve dichiarare un DOCTYPE.",
     "openapi_invoice.errors.xml_not_well_formed": "L'XML non è ben formato.",
-    "openapi_invoice.errors.xml_not_fattura": "L'XML non è un documento FatturaPA."
+    "openapi_invoice.errors.xml_not_fattura": "L'XML non è un documento FatturaPA.",
+    "openapi_invoice.messages.invoice_imported": "La fattura è stata importata.",
+    "openapi_invoice.messages.invoice_simulated": "È stata simulata una fattura fornitore.",
+    "openapi_invoice.messages.response_sent": "La risposta è stata inviata.",
+    "openapi_invoice.messages.webhook_reprocessed": "La notifica è stata elaborata di nuovo.",
+    "openapi_invoice.errors.invoice_not_transmitted": "La fattura non è ancora arrivata a OpenAPI.com.",
+    "openapi_invoice.errors.invoice_not_retryable": "Si può ritentare solo una trasmissione fallita senza identificativo.",
+    "openapi_invoice.errors.invoice_delivery_unknown": "Il documento potrebbe essere arrivato a OpenAPI.com. Verificare e poi confermare il nuovo invio.",
+    "openapi_invoice.errors.invoice_already_received": "OpenAPI.com ha già un documento con questo numero e data.",
+    "openapi_invoice.errors.response_not_supported": "Solo una fattura francese arrivata alla piattaforma accetta un esito.",
+    "openapi_invoice.errors.document_unavailable": "Il documento non è disponibile per questa fattura.",
+    "openapi_invoice.errors.attachment_unavailable": "L'allegato non può essere scaricato. Aggiornare la fattura per ottenere un nuovo collegamento.",
+    "problems.attachment_not_found": "Allegato non trovato."
   },
   "de-CH": {
     "openapi_invoice.messages.listed": "Datensätze geladen.",
@@ -180,7 +204,19 @@
     "openapi_invoice.errors.returnable_items_e_receipt_only": "Rückgabefähige Positionen werden nur für elektronische Belege aufgelistet.",
     "openapi_invoice.errors.xml_forbidden_doctype": "Das XML darf keinen DOCTYPE deklarieren.",
     "openapi_invoice.errors.xml_not_well_formed": "Das XML ist nicht wohlgeformt.",
-    "openapi_invoice.errors.xml_not_fattura": "Das XML ist kein FatturaPA-Dokument."
+    "openapi_invoice.errors.xml_not_fattura": "Das XML ist kein FatturaPA-Dokument.",
+    "openapi_invoice.messages.invoice_imported": "Die Rechnung wurde importiert.",
+    "openapi_invoice.messages.invoice_simulated": "Eine Lieferantenrechnung wurde simuliert.",
+    "openapi_invoice.messages.response_sent": "Die Antwort wurde gesendet.",
+    "openapi_invoice.messages.webhook_reprocessed": "Die Benachrichtigung wurde erneut verarbeitet.",
+    "openapi_invoice.errors.invoice_not_transmitted": "Die Rechnung hat OpenAPI.com noch nicht erreicht.",
+    "openapi_invoice.errors.invoice_not_retryable": "Nur eine ohne Kennung fehlgeschlagene Übermittlung kann wiederholt werden.",
+    "openapi_invoice.errors.invoice_delivery_unknown": "Das Dokument kann bei OpenAPI.com angekommen sein. Bitte dort prüfen und die Wiederholung bestätigen.",
+    "openapi_invoice.errors.invoice_already_received": "OpenAPI.com hat bereits ein Dokument mit dieser Nummer und diesem Datum.",
+    "openapi_invoice.errors.response_not_supported": "Nur eine auf der Plattform eingetroffene französische Rechnung nimmt eine Statusantwort an.",
+    "openapi_invoice.errors.document_unavailable": "Das Dokument ist für diese Rechnung nicht verfügbar.",
+    "openapi_invoice.errors.attachment_unavailable": "Der Anhang kann nicht heruntergeladen werden. Aktualisieren Sie die Rechnung für einen neuen Link.",
+    "problems.attachment_not_found": "Anhang nicht gefunden."
   },
   "fr-CH": {
     "openapi_invoice.messages.listed": "Enregistrements chargés.",
@@ -241,7 +277,19 @@
     "openapi_invoice.errors.returnable_items_e_receipt_only": "Les articles retournables ne sont listés que pour les tickets électroniques.",
     "openapi_invoice.errors.xml_forbidden_doctype": "Le XML ne doit pas déclarer de DOCTYPE.",
     "openapi_invoice.errors.xml_not_well_formed": "Le XML n'est pas bien formé.",
-    "openapi_invoice.errors.xml_not_fattura": "Le XML n'est pas un document FatturaPA."
+    "openapi_invoice.errors.xml_not_fattura": "Le XML n'est pas un document FatturaPA.",
+    "openapi_invoice.messages.invoice_imported": "La facture a été importée.",
+    "openapi_invoice.messages.invoice_simulated": "Une facture fournisseur a été simulée.",
+    "openapi_invoice.messages.response_sent": "La réponse a été envoyée.",
+    "openapi_invoice.messages.webhook_reprocessed": "La notification a été traitée à nouveau.",
+    "openapi_invoice.errors.invoice_not_transmitted": "La facture n'est pas encore parvenue à OpenAPI.com.",
+    "openapi_invoice.errors.invoice_not_retryable": "Seule une transmission échouée sans identifiant peut être relancée.",
+    "openapi_invoice.errors.invoice_delivery_unknown": "Le document est peut-être arrivé chez OpenAPI.com. Vérifiez, puis confirmez la relance.",
+    "openapi_invoice.errors.invoice_already_received": "OpenAPI.com détient déjà un document avec ce numéro et cette date.",
+    "openapi_invoice.errors.response_not_supported": "Seule une facture française arrivée sur la plateforme accepte une réponse de cycle de vie.",
+    "openapi_invoice.errors.document_unavailable": "Le document n'est pas disponible pour cette facture.",
+    "openapi_invoice.errors.attachment_unavailable": "La pièce jointe ne peut pas être téléchargée. Actualisez la facture pour obtenir un nouveau lien.",
+    "problems.attachment_not_found": "Pièce jointe introuvable."
   },
   "it-IT": {
     "openapi_invoice.messages.listed": "Record caricati.",
@@ -302,6 +350,18 @@
     "openapi_invoice.errors.returnable_items_e_receipt_only": "Gli articoli rendibili sono elencati solo per gli scontrini elettronici.",
     "openapi_invoice.errors.xml_forbidden_doctype": "L'XML non deve dichiarare un DOCTYPE.",
     "openapi_invoice.errors.xml_not_well_formed": "L'XML non è ben formato.",
-    "openapi_invoice.errors.xml_not_fattura": "L'XML non è un documento FatturaPA."
+    "openapi_invoice.errors.xml_not_fattura": "L'XML non è un documento FatturaPA.",
+    "openapi_invoice.messages.invoice_imported": "La fattura è stata importata.",
+    "openapi_invoice.messages.invoice_simulated": "È stata simulata una fattura fornitore.",
+    "openapi_invoice.messages.response_sent": "La risposta è stata inviata.",
+    "openapi_invoice.messages.webhook_reprocessed": "La notifica è stata elaborata di nuovo.",
+    "openapi_invoice.errors.invoice_not_transmitted": "La fattura non è ancora arrivata a OpenAPI.com.",
+    "openapi_invoice.errors.invoice_not_retryable": "Si può ritentare solo una trasmissione fallita senza identificativo.",
+    "openapi_invoice.errors.invoice_delivery_unknown": "Il documento potrebbe essere arrivato a OpenAPI.com. Verificare e poi confermare il nuovo invio.",
+    "openapi_invoice.errors.invoice_already_received": "OpenAPI.com ha già un documento con questo numero e data.",
+    "openapi_invoice.errors.response_not_supported": "Solo una fattura francese arrivata alla piattaforma accetta un esito.",
+    "openapi_invoice.errors.document_unavailable": "Il documento non è disponibile per questa fattura.",
+    "openapi_invoice.errors.attachment_unavailable": "L'allegato non può essere scaricato. Aggiornare la fattura per ottenere un nuovo collegamento.",
+    "problems.attachment_not_found": "Allegato non trovato."
   }
 }

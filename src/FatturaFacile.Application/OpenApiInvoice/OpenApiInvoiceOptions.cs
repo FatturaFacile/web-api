@@ -31,6 +31,15 @@ public sealed class OpenApiInvoiceOptions
     /// <summary>Gets or sets the most pages of 100 rows a synchronisation reads.</summary>
     public int SyncMaxPages { get; set; } = 20;
 
+    /// <summary>Gets or sets the directory of the downloaded attachments; "App_Data/openapi-invoice" when empty.</summary>
+    public string? AttachmentDirectory { get; set; }
+
+    /// <summary>Gets or sets the hosts the signed download addresses may point to, subdomains included.</summary>
+    public IReadOnlyList<string> AttachmentHostSuffixes { get; set; } = ["openapi.com", "openapi.it", "amazonaws.com"];
+
+    /// <summary>Gets or sets how long a callback about a document of ours that is not stored yet waits, in seconds.</summary>
+    public int CallbackGraceSeconds { get; set; } = 60;
+
     /// <summary>Gets the address of an environment.</summary>
     /// <param name="environment">The environment.</param>
     /// <returns>The address without a trailing slash.</returns>

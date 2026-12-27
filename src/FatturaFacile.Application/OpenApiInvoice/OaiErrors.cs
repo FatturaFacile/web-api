@@ -97,6 +97,43 @@ public static class OaiErrors
     /// <returns>The exception (422).</returns>
     public static OaiException InvalidPayload() => new(422, "invalid_payload", "The callback body must be a JSON object.");
 
+    /// <summary>The invoice has no identifier at the service.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException InvoiceNotTransmitted() => new(409, "invoice_not_transmitted", "The invoice has not reached OpenAPI.com yet.");
+
+    /// <summary>Only a transmission that failed before reaching the service is queued again.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException InvoiceNotRetryable() =>
+        new(409, "invoice_not_retryable", "Only a transmission that failed without an identifier can be retried.");
+
+    /// <summary>The service may hold the document already.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException InvoiceDeliveryUnknown() =>
+        new(409, "invoice_delivery_unknown", "The document may have reached OpenAPI.com: check there, then retry with confirm_not_delivered.");
+
+    /// <summary>A document with the same number and date is known to the service.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException InvoiceAlreadyReceived() =>
+        new(409, "invoice_already_received", "OpenAPI.com already holds a document with this number and date.");
+
+    /// <summary>The invoice takes no lifecycle response.</summary>
+    /// <returns>The exception (422).</returns>
+    public static OaiException ResponseNotSupported() =>
+        new(422, "response_not_supported", "Only a French invoice that reached the platform takes a lifecycle response.");
+
+    /// <summary>There is no XML or PDF to give.</summary>
+    /// <returns>The exception (404).</returns>
+    public static OaiException DocumentUnavailable() => new(404, "document_unavailable", "The document is not available for this invoice.");
+
+    /// <summary>The invoice has no attachment at that position.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException AttachmentNotFound() => new("attachment_not_found", "Attachment not found.", parameters: null);
+
+    /// <summary>The attachment cannot be fetched any more.</summary>
+    /// <returns>The exception (409).</returns>
+    public static OaiException AttachmentUnavailable() =>
+        new(409, "attachment_unavailable", "The attachment cannot be downloaded: refresh the invoice to obtain a new link.");
+
     /// <summary>Translates an error answer of the service.</summary>
     /// <param name="reply">The answer.</param>
     /// <returns>The exception.</returns>

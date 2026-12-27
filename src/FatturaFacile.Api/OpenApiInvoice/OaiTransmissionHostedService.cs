@@ -4,7 +4,7 @@
 
 namespace FatturaFacile.Api.OpenApiInvoice;
 
-/// <summary>Transmits the queued invoices every few seconds unless "OpenApiInvoice:Worker:Enabled" is false.</summary>
+/// <summary>Transmits the queued invoices and applies the callbacks every few seconds unless "OpenApiInvoice:Worker:Enabled" is false.</summary>
 /// <param name="runner">The runner.</param>
 /// <param name="configuration">The configuration.</param>
 public sealed class OaiTransmissionHostedService(OaiTransmissionRunner runner, IConfiguration configuration) : BackgroundService
@@ -23,6 +23,7 @@ public sealed class OaiTransmissionHostedService(OaiTransmissionRunner runner, I
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
         {
             _ = await runner.RunAsync(stoppingToken).ConfigureAwait(false);
+            _ = await runner.ApplyCallbacksAsync(stoppingToken).ConfigureAwait(false);
         }
     }
 }

@@ -17,6 +17,9 @@ public sealed class OpenApiInvoiceApiFactory : ApiFactory
     /// <summary>Gets the fake provider.</summary>
     public FakeOpenApiProvider Provider { get; } = new();
 
+    /// <summary>Gets the fake host of the signed download addresses.</summary>
+    public FakeAttachmentHost Files { get; } = new();
+
     /// <inheritdoc/>
     protected override void ConfigureSettings(IDictionary<string, string?> settings)
     {
@@ -25,6 +28,8 @@ public sealed class OpenApiInvoiceApiFactory : ApiFactory
         settings["OpenApiInvoice:ProductionBaseUrl"] = "https://openapi-live.invalid";
         settings["OpenApiInvoice:RetryBaseMilliseconds"] = "0";
         settings["OpenApiInvoice:Worker:Enabled"] = "false";
+        settings["OpenApiInvoice:CallbackGraceSeconds"] = "0";
+        settings["OpenApiInvoice:AttachmentDirectory"] = Path.Combine(Path.GetTempPath(), "oai-attachments-" + Guid.NewGuid().ToString("N"));
     }
 
     /// <inheritdoc/>
@@ -32,6 +37,9 @@ public sealed class OpenApiInvoiceApiFactory : ApiFactory
     {
         base.ConfigureWebHost(builder);
         builder.ConfigureTestServices(services =>
-            services.AddHttpClient<IOpenApiInvoiceTransport, HttpOpenApiInvoiceTransport>().ConfigurePrimaryHttpMessageHandler(() => Provider));
+        {
+            _ = services.AddHttpClient<IOpenApiInvoiceTransport, HttpOpenApiInvoiceTransport>().ConfigurePrimaryHttpMessageHandler(() => Provider);
+            _ = services.AddHttpClient<IOaiAttachmentDownloader, HttpOaiAttachmentDownloader>().ConfigurePrimaryHttpMessageHandler(() => Files);
+        });
     }
 }

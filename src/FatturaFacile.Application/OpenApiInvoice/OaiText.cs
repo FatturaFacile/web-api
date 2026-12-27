@@ -15,6 +15,28 @@ public static class OaiText
     /// <returns>The text, not longer than the length.</returns>
     public static string? Cut(string? value, int length) => value is null || value.Length <= length ? value : value[..length];
 
+    /// <summary>Makes a safe file name part: lower case letters and digits, other runs as one underscore.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns>At most 80 characters; empty when there is no letter or digit.</returns>
+    public static string FileSlug(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var builder = new System.Text.StringBuilder();
+        foreach (var character in value.ToLowerInvariant())
+        {
+            if (char.IsAsciiLetterOrDigit(character))
+            {
+                _ = builder.Append(character);
+            }
+            else if (builder.Length > 0 && builder[^1] != '_')
+            {
+                _ = builder.Append('_');
+            }
+        }
+
+        return Cut(builder.ToString().TrimEnd('_'), 80)!;
+    }
+
     /// <summary>Gets a property as text, when it is a scalar.</summary>
     /// <param name="source">The object.</param>
     /// <param name="name">The property.</param>

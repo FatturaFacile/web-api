@@ -100,6 +100,25 @@ public static class OaiPayloadFields
     /// <returns>The payload.</returns>
     public static JsonObject ForForeignInvoice(JsonObject body) => Pick(body, ForeignInvoice);
 
+    /// <summary>Copies the members of an import.</summary>
+    /// <param name="body">The request body.</param>
+    /// <returns>The payload.</returns>
+    public static JsonObject ForImport(JsonObject body) => Pick(body, ["invoice", "details"]);
+
+    /// <summary>Copies the filled members of a lifecycle response.</summary>
+    /// <param name="body">The request body.</param>
+    /// <returns>The payload.</returns>
+    public static JsonObject ForInvoiceResponse(JsonObject body)
+    {
+        var picked = Pick(body, ["status", "reason_code", "reason", "effective_date"]);
+        foreach (var name in picked.Where(p => p.Value is null || p.Value.ToString().Length == 0).Select(p => p.Key).ToList())
+        {
+            _ = picked.Remove(name);
+        }
+
+        return picked;
+    }
+
     /// <summary>Copies the members of a French report.</summary>
     /// <param name="body">The request body.</param>
     /// <returns>The payload.</returns>
