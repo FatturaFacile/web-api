@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Collaboration;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
@@ -1429,6 +1430,17 @@ public sealed class ApplicationDbContext(
     /// Gets the messaging consents.
     /// </summary>
     public DbSet<OmniContactConsent> OmniContactConsents => Set<OmniContactConsent>();
+
+    /// <summary>
+    /// Gets the comments on records.
+    /// </summary>
+    public DbSet<CollabComment> CollabComments => Set<CollabComment>();
+
+    /// <summary>Gets the shared tags of collaboration.</summary>
+    public DbSet<CollabTag> CollabTags => Set<CollabTag>();
+
+    /// <summary>Gets the links of the collaboration tags to records.</summary>
+    public DbSet<CollabTaggable> CollabTaggables => Set<CollabTaggable>();
 
     /// <summary>Gets the provider callbacks already applied.</summary>
     public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
