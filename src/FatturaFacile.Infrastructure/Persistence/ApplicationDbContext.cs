@@ -1112,6 +1112,21 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the SIEM TechnicalErrorLogs.</summary>
     public DbSet<Domain.Siem.TechnicalErrorLog> TechnicalErrorLogs => Set<Domain.Siem.TechnicalErrorLog>();
 
+    /// <summary>Gets the observability SlowQueryCaptures.</summary>
+    public DbSet<Domain.Observability.SlowQueryCapture> SlowQueryCaptures => Set<Domain.Observability.SlowQueryCapture>();
+
+    /// <summary>Gets the observability EndpointSamples.</summary>
+    public DbSet<Domain.Observability.EndpointSample> EndpointSamples => Set<Domain.Observability.EndpointSample>();
+
+    /// <summary>Gets the observability ConnectorChecks.</summary>
+    public DbSet<Domain.Observability.ConnectorCheck> ConnectorChecks => Set<Domain.Observability.ConnectorCheck>();
+
+    /// <summary>Gets the observability ConnectorStatuses.</summary>
+    public DbSet<Domain.Observability.ConnectorStatus> ConnectorStatuses => Set<Domain.Observability.ConnectorStatus>();
+
+    /// <summary>Gets the observability ObservabilitySettings.</summary>
+    public DbSet<Domain.Observability.ObservabilitySetting> ObservabilitySettings => Set<Domain.Observability.ObservabilitySetting>();
+
     /// <summary>
     /// Gets the tenant security policies.
     /// </summary>

@@ -6,6 +6,7 @@ using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Middleware;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.Observability;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Api.Siem;
@@ -41,6 +42,7 @@ public static class ApiPipeline
         _ = app.UseMiddleware<CorrelationIdMiddleware>();
         // Outside the exception handler, so the request log records the status the client actually receives.
         _ = app.UseSerilogRequestLogging();
+        _ = app.UseMiddleware<RequestProfilingMiddleware>();
         _ = app.UseExceptionHandler();
         _ = app.UseStatusCodePages();
         _ = app.UseMiddleware<SecurityHeadersMiddleware>();
