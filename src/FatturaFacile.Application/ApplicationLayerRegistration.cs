@@ -29,6 +29,7 @@ using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.Cmms;
 using FatturaFacile.Application.CollectionRemittances;
+using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
@@ -189,6 +190,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Sync",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DataExport",
+        "FatturaFacile.Application.Communication",
         "FatturaFacile.Application.OmnichannelMessaging",
         "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
@@ -332,6 +334,7 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<CommunicationMappingProfile>();
             cfg.AddProfile<MasterDataMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
@@ -555,6 +558,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddIntegrations();
         _ = services.AddOpenApiInvoice();
         _ = services.AddOmnichannelMessaging();
+        _ = services.AddCommunication();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
