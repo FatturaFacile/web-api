@@ -16,6 +16,9 @@ public sealed class CollaborationWorkspaceOptions
     /// <summary>Gets or sets how long an authorisation can take.</summary>
     public int StateTtlMinutes { get; set; } = 10;
 
+    /// <summary>Gets or sets how long a sent approval card can be actioned.</summary>
+    public int CardTtlHours { get; set; } = 72;
+
     /// <summary>Gets or sets the Slack app.</summary>
     public SlackAppOptions Slack { get; set; } = new();
 

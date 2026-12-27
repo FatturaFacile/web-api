@@ -57,6 +57,9 @@ public sealed class RateLimitingSettings
     /// <summary>The policy of the anonymous messaging provider webhooks.</summary>
     public const string OmnichannelWebhookPolicy = "omnichannel-webhook";
 
+    /// <summary>The policy of the anonymous Teams and Slack callbacks.</summary>
+    public const string CollaborationWebhookPolicy = "collaboration-webhook";
+
     /// <summary>The policy of the anonymous messaging document download.</summary>
     public const string OmnichannelMediaPolicy = "omnichannel-media";
 
@@ -220,6 +223,9 @@ public sealed class RateLimitingSettings
 
     /// <summary>Gets or sets the permits per minute and client of the messaging provider webhooks.</summary>
     public int OmnichannelWebhookPermitsPerMinute { get; set; } = 600;
+
+    /// <summary>Gets or sets the permits per minute and client of the Teams and Slack callbacks.</summary>
+    public int CollaborationWebhookPermitsPerMinute { get; set; } = 600;
 
     /// <summary>Gets or sets the permits per minute and client of the messaging document download.</summary>
     public int OmnichannelMediaPermitsPerMinute { get; set; } = 120;

@@ -3,7 +3,9 @@
 // </copyright>
 
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace FatturaFacile.Infrastructure.CollaborationWorkspace;
 
@@ -58,6 +60,24 @@ public sealed class WorkspaceProviderHttp(IHttpClientFactory clients)
     public Task<(int Status, JsonElement Body)> InvokeAsync(Uri address, string bearer, CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Post, address, bearer, form: null, cancellationToken);
 
+    /// <summary>Calls an API with a JSON body.</summary>
+    /// <param name="method">The method.</param>
+    /// <param name="address">The address.</param>
+    /// <param name="bearer">The bearer token.</param>
+    /// <param name="body">The body; null sends none.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The status (0 when unreachable) and the parsed body.</returns>
+    public async Task<(int Status, JsonElement Body)> SendJsonAsync(HttpMethod method, Uri address, string? bearer, JsonNode? body, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, address);
+        if (body is not null)
+        {
+            request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        }
+
+        return await DispatchAsync(request, bearer, cancellationToken).ConfigureAwait(false);
+    }
+
     private static JsonElement Parse(string body)
     {
         try
@@ -80,6 +100,11 @@ public sealed class WorkspaceProviderHttp(IHttpClientFactory clients)
             request.Content = new FormUrlEncodedContent(form);
         }
 
+        return await DispatchAsync(request, bearer, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<(int Status, JsonElement Body)> DispatchAsync(HttpRequestMessage request, string? bearer, CancellationToken cancellationToken)
+    {
         if (bearer is not null)
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);

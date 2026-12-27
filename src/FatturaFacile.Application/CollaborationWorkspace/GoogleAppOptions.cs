@@ -19,6 +19,9 @@ public sealed class GoogleAppOptions
     /// <summary>Gets or sets the token endpoint.</summary>
     public Uri TokenUrl { get; set; } = new("https://oauth2.googleapis.com/token");
 
+    /// <summary>Gets or sets the Calendar API root.</summary>
+    public Uri CalendarBaseUrl { get; set; } = new("https://www.googleapis.com/calendar/v3/");
+
     /// <summary>Gets or sets the signing keys.</summary>
     public Uri JwksUri { get; set; } = new("https://www.googleapis.com/oauth2/v3/certs");
 }

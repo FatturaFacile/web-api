@@ -44,4 +44,20 @@ public static class CollaborationWorkspaceErrors
     /// <summary>Only owners and administrators connect a workspace.</summary>
     /// <returns>The exception (403).</returns>
     public static ForbiddenAccessException WorkspaceForbidden() => new("collab_ws_workspace_forbidden", "Only an administrator may connect a workspace.");
+
+    /// <summary>The member has no such binding.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException BindingNotFound() => new("collab_ws_binding_not_found", "Calendar binding not found.", parameters: null);
+
+    /// <summary>The member has not linked the account of the calendar.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException CalendarNotLinked() => new("collab_ws_calendar_not_linked", "Link your account before binding a calendar.");
+
+    /// <summary>The calendar is already bound.</summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException CalendarAlreadyBound() => new("collab_ws_calendar_already_bound", "This calendar is already bound.");
+
+    /// <summary>The account has no such calendar.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException CalendarNotFound() => new("collab_ws_calendar_not_found", "external_calendar_id", "The account has no such calendar.");
 }
