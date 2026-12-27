@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Siem;
 using FatturaFacile.Domain.Iam;
 using FatturaFacile.Domain.Repositories;
 
@@ -17,12 +18,14 @@ namespace FatturaFacile.Application.Iam.Sessions;
 /// <param name="client">The client of the request.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="origin">Completes new sessions with their origin.</param>
 public sealed class UserSessionRegistry(
     IRepository<UserSession> sessions,
     ISecurityPolicyProvider policies,
     IClientInfo client,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork) : IUserSessionRegistry
+    IUnitOfWork unitOfWork,
+    ISessionOriginStamper? origin = null) : IUserSessionRegistry
 {
     /// <summary>
     /// The minimum delay between two recorded activities of a session.
@@ -59,6 +62,7 @@ public sealed class UserSessionRegistry(
         var session = new UserSession(userId, kind, now);
         session.Describe("password", ip, agent);
         session.AttachTenant(tenantId);
+        origin?.Stamp(session);
         await sessions.AddAsync(session, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return session.Id;

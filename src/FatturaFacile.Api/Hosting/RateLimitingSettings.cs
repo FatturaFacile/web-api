@@ -181,6 +181,18 @@ public sealed class RateLimitingSettings
     /// </summary>
     public const string SupportBootstrapPolicy = "support-bootstrap";
 
+    /// <summary>The policy of the error reports of signed-in clients (Laravel "throttle:240,1").</summary>
+    public const string SiemTelemetryPolicy = "siem-telemetry";
+
+    /// <summary>The policy of the anonymous error reports (Laravel "throttle:30,1").</summary>
+    public const string SiemPublicTelemetryPolicy = "siem-telemetry-public";
+
+    /// <summary>Gets or sets the error reports per minute of a signed-in user.</summary>
+    public int SiemTelemetryPermitsPerMinute { get; set; } = 240;
+
+    /// <summary>Gets or sets the anonymous error reports per minute and client address.</summary>
+    public int SiemPublicTelemetryPermitsPerMinute { get; set; } = 30;
+
     /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
     /// </summary>

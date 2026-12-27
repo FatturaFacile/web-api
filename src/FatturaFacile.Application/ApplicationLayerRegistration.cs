@@ -126,6 +126,7 @@ using FatturaFacile.Application.Sdi;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Application.ShopFloor;
+using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
@@ -196,6 +197,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.OmnichannelMessaging",
         "FatturaFacile.Application.Collaboration",
         "FatturaFacile.Application.CollaborationWorkspace",
+        "FatturaFacile.Application.Siem",
         "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
@@ -449,6 +451,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<WmsPickingWaveMappingProfile>();
             cfg.AddProfile<WmsScanEventMappingProfile>();
             cfg.AddProfile<WmsShipmentMappingProfile>();
+            cfg.AddProfile<SiemMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -566,6 +569,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddOmnichannelMessaging();
         _ = services.AddCollaboration();
         _ = services.AddCollaborationWorkspace();
+        _ = services.AddSiem();
         _ = services.AddCommunication();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();

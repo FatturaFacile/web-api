@@ -1102,6 +1102,15 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.Iam.UserSession> UserSessions => Set<Domain.Iam.UserSession>();
 
+    /// <summary>Gets the SIEM UserAccessLogs.</summary>
+    public DbSet<Domain.Siem.UserAccessLog> UserAccessLogs => Set<Domain.Siem.UserAccessLog>();
+
+    /// <summary>Gets the SIEM PersonalDataAccessLogs.</summary>
+    public DbSet<Domain.Siem.PersonalDataAccessLog> PersonalDataAccessLogs => Set<Domain.Siem.PersonalDataAccessLog>();
+
+    /// <summary>Gets the SIEM TechnicalErrorLogs.</summary>
+    public DbSet<Domain.Siem.TechnicalErrorLog> TechnicalErrorLogs => Set<Domain.Siem.TechnicalErrorLog>();
+
     /// <summary>
     /// Gets the tenant security policies.
     /// </summary>
