@@ -54,6 +54,12 @@ public sealed class RateLimitingSettings
     /// </summary>
     public const string PaymentLinkWebhookPolicy = "payment-link-webhook";
 
+    /// <summary>The policy of the anonymous messaging provider webhooks.</summary>
+    public const string OmnichannelWebhookPolicy = "omnichannel-webhook";
+
+    /// <summary>The policy of the anonymous messaging document download.</summary>
+    public const string OmnichannelMediaPolicy = "omnichannel-media";
+
     /// <summary>
     /// The policy of the anonymous e-commerce shop webhook.
     /// </summary>
@@ -211,6 +217,12 @@ public sealed class RateLimitingSettings
 
     /// <summary>Gets or sets the permits per minute and client of the payment provider webhook.</summary>
     public int PaymentLinkWebhookPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the permits per minute and client of the messaging provider webhooks.</summary>
+    public int OmnichannelWebhookPermitsPerMinute { get; set; } = 600;
+
+    /// <summary>Gets or sets the permits per minute and client of the messaging document download.</summary>
+    public int OmnichannelMediaPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").

@@ -25,6 +25,17 @@ public static class OmnichannelRegistration
             .AddScoped<OmniEntityLabels>()
             .AddScoped<OmniThreads>()
             .AddScoped<OmniOperators>()
-            .AddScoped<OmniOutbox>();
+            .AddScoped<OmniOutbox>()
+            .AddScoped<OmniSendRequests>()
+            .AddScoped<OmniContactMatcher>()
+            .AddScoped<OmniConversations>()
+            .AddScoped<OmniSystemLines>()
+            .AddScoped<OmniInbox>()
+            .AddScoped<OmniButtonActions>()
+            .AddScoped<OmniFallback>()
+            .AddScoped<OmniMediaToken>()
+            .AddScoped<OmniEntities>()
+            .AddScoped<OmniPaymentLinks>()
+            .AddScoped<OmniAttachments>();
     }
 }

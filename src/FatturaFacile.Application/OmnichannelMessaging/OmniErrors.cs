@@ -67,4 +67,32 @@ public static class OmniErrors
     /// <summary>The account already has this code in this language.</summary>
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException DuplicateTemplate() => new("omnichannel_duplicate_template", "template_code", "The account already has a template with this code and language.");
+
+    /// <summary>The linked record does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException EntityNotFound() => new("omnichannel_entity_not_found", "Linked record not found.", parameters: null);
+
+    /// <summary>The template cannot be sent.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TemplateUnusable() => new("omnichannel_template_unusable", "template_id", "The template is not active and approved, or its account is not active.");
+
+    /// <summary>The account is of another channel.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ChannelMismatch() => new("omnichannel_account_channel_mismatch", "account_id", "The account does not serve the channel of the template.");
+
+    /// <summary>Telegram only answers people who wrote first.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException TelegramChatUnknown() => new("omnichannel_telegram_chat_unknown", "recipient_phone", "The contact has not written to the Telegram bot yet.");
+
+    /// <summary>There is no payment link.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PaymentLinkUnavailable() => new("omnichannel_payment_link_unavailable", "include_payment_link", "No online payment link is available for this record.");
+
+    /// <summary>A placeholder has no value.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MissingVariables() => new("omnichannel_missing_variables", "variables", "Some template variables have no value.");
+
+    /// <summary>There is no PDF.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DocumentUnavailable() => new("omnichannel_document_unavailable", "attach_pdf", "No PDF document is available for this record.");
 }

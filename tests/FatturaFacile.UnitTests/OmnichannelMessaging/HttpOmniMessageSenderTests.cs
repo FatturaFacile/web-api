@@ -39,6 +39,32 @@ public sealed class HttpOmniMessageSenderTests
         Assert.Equal("missing_credentials", missing.Error);
     }
 
+    /// <summary>Templates, documents and buttons take the shape of each channel.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task Send_CarriesTemplateDocumentAndButtons()
+    {
+        using var handler = new Answer(HttpStatusCode.OK, "{\"ok\":true}");
+        var document = new Uri("https://erp.test/doc.pdf");
+        OmniButton[] buttons = [new("PAY", "quick_reply", "Pay", Url: null), new(Id: null, "url", "Open", "https://erp.test/open")];
+
+        _ = await Sender(handler).SendAsync(
+            Request(OmniChannelTypes.WhatsApp, Credentials()) with { TemplateName = "welcome", TemplateParameters = ["Anna"], Buttons = buttons, DocumentUrl = document },
+            CancellationToken.None);
+        var template = handler.Sent;
+        _ = await Sender(handler).SendAsync(Request(OmniChannelTypes.Telegram, Credentials()) with { Buttons = buttons, DocumentUrl = document }, CancellationToken.None);
+        var caption = handler.Sent;
+        _ = await Sender(handler).SendAsync(Request(OmniChannelTypes.Telegram, Credentials()) with { Body = new string('x', 2000), DocumentUrl = document }, CancellationToken.None);
+        var followUp = handler.Called;
+        _ = await Sender(handler).SendAsync(Request(OmniChannelTypes.SmsSkebby, Credentials()) with { DocumentUrl = document }, CancellationToken.None);
+
+        Assert.Contains("\"payload\":\"PAY\"", template, StringComparison.Ordinal);
+        Assert.Contains("\"name\":\"welcome\"", template, StringComparison.Ordinal);
+        Assert.Contains("inline_keyboard", caption, StringComparison.Ordinal);
+        Assert.Contains("sendDocument", followUp, StringComparison.Ordinal);
+        Assert.Contains("https://erp.test/doc.pdf", handler.Sent, StringComparison.Ordinal);
+    }
+
     /// <summary>A Twilio messaging service replaces the sender.</summary>
     /// <returns>A task.</returns>
     [Fact]

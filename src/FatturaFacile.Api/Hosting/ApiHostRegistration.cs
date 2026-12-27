@@ -187,6 +187,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();
         _ = services.AddHostedService<OaiTransmissionHostedService>();
+        _ = services.AddSingleton<OmnichannelMessaging.OmniFallbackRunner>();
+        _ = services.AddHostedService<OmnichannelMessaging.OmniFallbackHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
@@ -343,6 +345,10 @@ public static class ApiHostRegistration
                 RateLimitPartition.GetFixedWindowLimiter("ebill-hub-webhook:" + ClientAddress(context), _ => Window(settings.EbillHubWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PagoPaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("pagopa-webhook:" + ClientAddress(context), _ => Window(settings.PagoPaWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.OmnichannelWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("omnichannel-webhook:" + ClientAddress(context), _ => Window(settings.OmnichannelWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.OmnichannelMediaPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("omnichannel-media:" + ClientAddress(context), _ => Window(settings.OmnichannelMediaPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PaymentLinkWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("payment-link-webhook:" + ClientAddress(context), _ => Window(settings.PaymentLinkWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>

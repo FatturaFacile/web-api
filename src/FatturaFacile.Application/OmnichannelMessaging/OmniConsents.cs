@@ -47,18 +47,36 @@ public sealed class OmniConsents(IRepository<OmniContactConsent> consents, IDate
         return RecordCoreAsync(input, phoneE164, cancellationToken);
     }
 
+    /// <summary>Opts a recipient out because they sent an opt-out keyword. The change is not saved.</summary>
+    /// <param name="key">The recipient.</param>
+    /// <param name="family">The channel family.</param>
+    /// <param name="keyword">What they wrote.</param>
+    /// <param name="contactId">The contact.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task OptOutByKeywordAsync(string key, string family, string keyword, Guid? contactId, CancellationToken cancellationToken)
+    {
+        var stored = await FindAsync(key, family, cancellationToken).ConfigureAwait(false);
+        var consent = stored ?? new OmniContactConsent { PhoneE164 = key, ChannelType = family };
+        consent.ContactId ??= contactId;
+        Revoke(consent, keyword, "inbound_keyword");
+        if (stored is null)
+        {
+            await consents.AddAsync(consent, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            consents.Update(consent);
+        }
+    }
+
     /// <summary>Opts a tracked consent out: both opt-ins are removed. The change is not saved.</summary>
     /// <param name="consent">The consent.</param>
     /// <param name="reason">The reason.</param>
     public void OptOut(OmniContactConsent consent, string? reason)
     {
         ArgumentNullException.ThrowIfNull(consent);
-        consent.UtilityOptIn = false;
-        consent.MarketingOptIn = false;
-        consent.OptedOutAt = clock.UtcNow;
-        consent.OptOutReason = reason is { Length: > ReasonLength } ? reason[..ReasonLength] : reason;
-        consent.ConsentSource = "operator";
-        consent.RecordedAt = clock.UtcNow;
+        Revoke(consent, reason, "operator");
         consents.Update(consent);
     }
 
@@ -66,6 +84,16 @@ public sealed class OmniConsents(IRepository<OmniContactConsent> consents, IDate
     /// <param name="consent">The consent.</param>
     /// <returns>The view.</returns>
     public OmniConsentDto Present(OmniContactConsent consent) => mapper.Map<OmniConsentDto>(consent);
+
+    private void Revoke(OmniContactConsent consent, string? reason, string source)
+    {
+        consent.UtilityOptIn = false;
+        consent.MarketingOptIn = false;
+        consent.OptedOutAt = clock.UtcNow;
+        consent.OptOutReason = reason is { Length: > ReasonLength } ? reason[..ReasonLength] : reason;
+        consent.ConsentSource = source;
+        consent.RecordedAt = clock.UtcNow;
+    }
 
     private async Task<OmniContactConsent> RecordCoreAsync(OmniConsentInput input, string phoneE164, CancellationToken cancellationToken)
     {

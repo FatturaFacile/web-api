@@ -9,56 +9,50 @@ using Microsoft.Extensions.Options;
 
 namespace FatturaFacile.Application.OmnichannelMessaging;
 
-/// <summary>Stores an outgoing text, hands it to the provider once and records the answer.</summary>
+/// <summary>Stores an outgoing message, hands it to the provider once and records the answer.</summary>
 /// <param name="messages">The messages.</param>
-/// <param name="threads">The conversations.</param>
 /// <param name="provider">The providers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="options">The deployment settings.</param>
 public sealed class OmniOutbox(
     IRepository<OmniMessage> messages,
-    IRepository<OmniConversationThread> threads,
     IOmniMessageSender provider,
     IUnitOfWork unitOfWork,
     IDateTimeProvider clock,
     IOptions<OmnichannelOptions> options)
 {
-    /// <summary>Sends a text in a conversation.</summary>
-    /// <param name="thread">The tracked conversation.</param>
+    /// <summary>Sends a message in a conversation.</summary>
+    /// <param name="thread">The tracked or new conversation.</param>
+    /// <param name="message">The new message; its conversation, account, direction and state are filled in.</param>
     /// <param name="account">The sending account.</param>
     /// <param name="send">The provider request.</param>
     /// <param name="from">The sender shown on the message.</param>
     /// <param name="cancellationToken">The cancellation token; once the message is stored the send is not cancelled.</param>
     /// <returns>The message with its delivery state.</returns>
-    public Task<OmniMessage> SendAsync(OmniConversationThread thread, OmniMessagingAccount account, OmniSendRequest send, string? from, CancellationToken cancellationToken)
+    public Task<OmniMessage> SendAsync(OmniConversationThread thread, OmniMessage message, OmniMessagingAccount account, OmniSendRequest send, string? from, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(thread);
+        ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(account);
         ArgumentNullException.ThrowIfNull(send);
-        return SendCoreAsync(thread, account, send, from, cancellationToken);
+        return SendCoreAsync(thread, message, account, send, from, cancellationToken);
     }
 
-    private async Task<OmniMessage> SendCoreAsync(OmniConversationThread thread, OmniMessagingAccount account, OmniSendRequest send, string? from, CancellationToken cancellationToken)
+    private async Task<OmniMessage> SendCoreAsync(OmniConversationThread thread, OmniMessage message, OmniMessagingAccount account, OmniSendRequest send, string? from, CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
-        var message = new OmniMessage
-        {
-            ThreadId = thread.Id,
-            AccountId = account.Id,
-            ChannelType = account.ChannelType,
-            Direction = OmniMessageDirections.Outbound,
-            RecipientIdentifier = send.Recipient.Length == 0 ? null : send.Recipient,
-            Body = send.Body,
-            Category = OmniMessageCategories.Utility,
-            DeliveryStatus = OmniDeliveryStatuses.Queued,
-            QueuedAt = now,
-        };
+        message.ThreadId = thread.Id;
+        message.AccountId = account.Id;
+        message.ChannelType = account.ChannelType;
+        message.Direction = OmniMessageDirections.Outbound;
+        message.RecipientIdentifier = send.Recipient.Length == 0 ? null : send.Recipient;
+        message.DeliveryStatus = OmniDeliveryStatuses.Queued;
+        message.QueuedAt = now;
         await messages.AddAsync(message, cancellationToken).ConfigureAwait(false);
         thread.LastMessageAt = now;
         thread.PreferredChannel = account.ChannelType;
         thread.Status = OmniThreadStatuses.PendingCustomer;
-        threads.Update(thread);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var result = send.Recipient.Length == 0

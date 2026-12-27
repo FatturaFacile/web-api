@@ -1408,6 +1408,9 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<OmniContactConsent> OmniContactConsents => Set<OmniContactConsent>();
 
+    /// <summary>Gets the provider callbacks already applied.</summary>
+    public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
+
     /// <summary>Gets the webhook deliveries.</summary>
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
 
