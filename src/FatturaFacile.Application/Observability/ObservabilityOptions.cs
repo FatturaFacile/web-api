@@ -76,6 +76,18 @@ public sealed class ObservabilityOptions
     /// <summary>Gets or sets the seconds between two snapshots.</summary>
     public int SnapshotIntervalSeconds { get; set; } = 60;
 
+    /// <summary>Gets or sets the seconds the public status page is cached; 0 builds it on every request.</summary>
+    public int StatusPageCacheSeconds { get; set; } = 60;
+
+    /// <summary>Gets or sets a value indicating whether requests are counted and "/metrics" can be scraped.</summary>
+    public bool MetricsEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets the bearer token of the scraper.</summary>
+    public string? MetricsToken { get; set; }
+
+    /// <summary>Gets the addresses and CIDR ranges that may scrape without a token.</summary>
+    public IList<string> MetricsAllowedIps { get; } = [];
+
     /// <summary>Gets the addresses that replace the built-in ones, by connector key.</summary>
     public IDictionary<string, string> ConnectorUrls { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }

@@ -4,8 +4,18 @@
 
 namespace FatturaFacile.Application.Observability;
 
-/// <summary>The state of the database.</summary>
-/// <param name="Healthy">Whether it answered.</param>
-/// <param name="Connections">The open connections, when the engine tells.</param>
-/// <param name="MaxConnections">The maximum, when the engine tells.</param>
-public sealed record DatabaseGauges(bool Healthy, int? Connections, int? MaxConnections);
+/// <summary>The state of the database; the statistics are known on PostgreSQL only.</summary>
+/// <param name="Healthy">Whether it answers.</param>
+/// <param name="Connections">The connections in use.</param>
+/// <param name="MaxConnections">The connection limit.</param>
+public sealed record DatabaseGauges(bool Healthy, int? Connections, int? MaxConnections)
+{
+    /// <summary>Gets the buffer cache hit ratio, from 0 to 1.</summary>
+    public double? CacheHitRatio { get; init; }
+
+    /// <summary>Gets the size of the database in bytes.</summary>
+    public long? SizeBytes { get; init; }
+
+    /// <summary>Gets the deadlocks since the statistics reset.</summary>
+    public long? Deadlocks { get; init; }
+}

@@ -14,7 +14,9 @@ namespace FatturaFacile.Infrastructure.Observability;
 /// <param name="factory">The context factory.</param>
 public sealed class DatabaseGaugeReader(IDbContextFactory<ApplicationDbContext> factory) : IDatabaseGaugeReader
 {
-    private const string Query = "SELECT (SELECT count(*) FROM pg_stat_activity), current_setting('max_connections')";
+    private const string Query = "SELECT (SELECT count(*) FROM pg_stat_activity), current_setting('max_connections'), "
+        + "CASE WHEN blks_hit + blks_read = 0 THEN 1 ELSE blks_hit::float8 / (blks_hit + blks_read) END, pg_database_size(current_database()), deadlocks "
+        + "FROM pg_stat_database WHERE datname = current_database()";
 
     /// <inheritdoc/>
     public async Task<DatabaseGauges> ReadAsync(CancellationToken cancellationToken)
@@ -40,6 +42,11 @@ public sealed class DatabaseGaugeReader(IDbContextFactory<ApplicationDbContext> 
                             Healthy: true,
                             Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture),
                             Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture))
+                        {
+                            CacheHitRatio = Convert.ToDouble(reader.GetValue(2), CultureInfo.InvariantCulture),
+                            SizeBytes = Convert.ToInt64(reader.GetValue(3), CultureInfo.InvariantCulture),
+                            Deadlocks = Convert.ToInt64(reader.GetValue(4), CultureInfo.InvariantCulture),
+                        }
                         : new DatabaseGauges(Healthy: true, Connections: null, MaxConnections: null);
                 }
             }

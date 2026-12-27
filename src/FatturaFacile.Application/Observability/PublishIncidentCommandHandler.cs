@@ -14,7 +14,8 @@ namespace FatturaFacile.Application.Observability;
 /// <param name="incidents">The incidents.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class PublishIncidentCommandHandler(IRepository<AlertIncident> incidents, IUnitOfWork unitOfWork, IMapper mapper)
+/// <param name="cache">The status page cache.</param>
+public sealed class PublishIncidentCommandHandler(IRepository<AlertIncident> incidents, IUnitOfWork unitOfWork, IMapper mapper, PublicStatusCache cache)
     : IRequestHandler<PublishIncidentCommand, AlertIncidentDto>
 {
     /// <inheritdoc/>
@@ -38,6 +39,7 @@ public sealed class PublishIncidentCommandHandler(IRepository<AlertIncident> inc
         incident.PublicMessage = request.Message;
         incidents.Update(incident);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        cache.Clear();
         return mapper.Map<AlertIncidentDto>(incident);
     }
 }

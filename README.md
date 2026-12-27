@@ -4132,7 +4132,7 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 
 - Requests under `/api` are profiled; background work is not (no slow statements of runners). Errors that a `*Runner` or `*HostedService` logs with an exception are stored as technical errors of the `QueueWorker` component.
 - Plans are `EXPLAIN` without `ANALYZE`, on PostgreSQL only; index suggestions cover filtered sequential scans (no join or sort advice). The settings cache and the probe schedule are per process (every instance probes).
-- Not ported here: OpenTelemetry tracing and export, Prometheus metrics (`/metrics`, T1-311), runbooks, maintenance windows and public status (T1-311).
+- Not ported here: OpenTelemetry tracing and export, the Prometheus series listed under T1-311.
 - Unit (`Application/Observability`) and HTTP integration tests (`ObservabilityTests`) are written but have not been run locally (CI only).
 
 ### Observability: signals, SLOs and alerting (T1-310, `observability 2/3`)
@@ -4145,6 +4145,17 @@ Differences from the Laravel module:
 - The platform has no job queue, so the metrics `queue_depth`, `queue_failure_rate` and `workers_active` are not offered and the `background_workers` objective reports `no_data`.
 - The explorer returns the recorded technical errors of the found traces as `logs`; no log file is read.
 - Each instance stores the traffic since its previous snapshot; running several instances also runs several evaluators.
-- No starter alert rules or runbook are seeded. Runbook endpoints come with T1-311.
+- No starter alert rules or runbook are seeded.
 - Tests are written but have not been run locally (CI only).
+
+### Observability: runbooks, maintenance, status page and metrics (T1-311, `observability 3/3`)
+
+The last 11 routes; the module is complete (35 of 35). For platform administrators `runbooks` (list, create, read, update, delete) and `maintenance-windows` (list, create, update, delete) under `/api/v1/admin/observability`; anonymous `GET /api/v1/public/status` (60 per minute and address, cached for `Observability:StatusPageCacheSeconds`, 60); and `GET /metrics` in the Prometheus text format (120 per minute). `/metrics` needs the bearer token `Observability:MetricsToken` (or `X-Metrics-Token`) or an address in `Observability:MetricsAllowedIps`; with neither it answers 404. New tables `observability_maintenance_windows` and `observability_status_daily`, without EF migration.
+
+Differences from the Laravel module:
+
+- Metrics are counted per instance in memory and restart with the process: HTTP requests and durations, slow statements (only with capture on), memory, database, connector and open incident gauges. Queue, fiscal channel, QR-bill, MRP, cache and per-company consumption series are not exported, and OpenTelemetry tracing is not ported.
+- The daily uptime bars are filled by the snapshot round, so they need `Observability:SnapshotsEnabled`. The status page cache is per instance.
+- Maintenance windows are soft-deleted.
+- `/metrics` is not part of the OpenAPI document. Tests are written but have not been run locally (CI only).
 

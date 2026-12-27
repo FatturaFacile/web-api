@@ -63,6 +63,25 @@ public sealed class SloCalculator(
         return ReportCoreAsync(components, cancellationToken);
     }
 
+    /// <summary>The availability of every component with data since an instant, with the default latency objectives.</summary>
+    /// <param name="since">The start (UTC).</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Percent by component; components without data are absent.</returns>
+    public async Task<IReadOnlyDictionary<string, double>> AvailabilitySinceAsync(DateTime since, CancellationToken cancellationToken)
+    {
+        var (rows, probes) = await MeasurementsAsync(since, cancellationToken).ConfigureAwait(false);
+        var measured = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var component in StatusComponents.All)
+        {
+            if (Round(Measure(Default(component), rows, probes).Availability) is { } availability)
+            {
+                measured[component] = availability;
+            }
+        }
+
+        return measured;
+    }
+
     private static double? Ratio(long total, long errors, int rows) => (rows, total) switch
     {
         (0, _) => null,
@@ -133,6 +152,19 @@ public sealed class SloCalculator(
             .ToList();
         var now = clock.UtcNow;
         var since = now.AddDays(-wanted.Max(o => o.WindowDays));
+        var (rows, probes) = await MeasurementsAsync(since, cancellationToken).ConfigureAwait(false);
+        return
+        [
+            .. wanted.Select(o =>
+            {
+                var from = now.AddDays(-o.WindowDays);
+                return Evaluate(o, [.. rows.Where(r => r.RecordedAt > from)], [.. probes.Where(p => p.CheckedAt > from)]);
+            }),
+        ];
+    }
+
+    private async Task<(List<SloRow> Rows, List<SloProbe> Probes)> MeasurementsAsync(DateTime since, CancellationToken cancellationToken)
+    {
         var rows = await executor.ToListAsync(
             snapshots.Query()
                 .Where(s => s.RecordedAt > since)
@@ -143,14 +175,7 @@ public sealed class SloCalculator(
                 .Where(c => c.ConnectorKey == Sdi && c.CheckedAt > since)
                 .Select(c => new SloProbe(c.CheckedAt, c.Ok, c.LatencyMs)),
             cancellationToken).ConfigureAwait(false);
-        return
-        [
-            .. wanted.Select(o =>
-            {
-                var from = now.AddDays(-o.WindowDays);
-                return Evaluate(o, [.. rows.Where(r => r.RecordedAt > from)], [.. probes.Where(p => p.CheckedAt > from)]);
-            }),
-        ];
+        return ([.. rows], [.. probes]);
     }
 
     private sealed record SloRow(DateTime RecordedAt, long Requests, long Errors, long AuthRequests, long AuthErrors, string Buckets, bool DbHealthy);

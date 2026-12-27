@@ -20,6 +20,7 @@ public sealed class ObservabilityFactory : ApiFactory
     {
         ArgumentNullException.ThrowIfNull(settings);
         settings["Observability:CaptureEnabled"] = "true";
+        settings["Observability:MetricsToken"] = "scrape-test-token";
         settings["Observability:EndpointSampleRatio"] = "1";
         settings["Observability:SlowQueryThresholdMs"] = "0";
         settings["Observability:NPlusOneThreshold"] = "2";
