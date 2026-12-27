@@ -5,7 +5,7 @@
 namespace FatturaFacile.Application.OmnichannelMessaging;
 
 /// <summary>A message template.</summary>
-public sealed record OmniTemplateDto
+public record OmniTemplateDto
 {
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }
