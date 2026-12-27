@@ -99,6 +99,7 @@ using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
+using FatturaFacile.Application.PlatformScalability;
 using FatturaFacile.Application.Plm;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Pricing;
@@ -197,6 +198,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Sync",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DataExport",
+        "FatturaFacile.Application.PlatformScalability",
         "FatturaFacile.Application.Communication",
         "FatturaFacile.Application.OmnichannelMessaging",
         "FatturaFacile.Application.Collaboration",
@@ -362,6 +364,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<KpiMappingProfile>();
             cfg.AddProfile<BulkOperationsMappingProfile>();
             cfg.AddProfile<DataExportMappingProfile>();
+            cfg.AddProfile<PlatformScaleMappingProfile>();
             cfg.AddProfile<DataMigrationMappingProfile>();
             cfg.AddProfile<IntegrationsMappingProfile>();
             cfg.AddProfile<OpenApiInvoiceMappingProfile>();
@@ -573,6 +576,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCustoms();
         _ = services.AddBulkOperations();
         _ = services.AddDataExport();
+        _ = services.AddPlatformScale();
         _ = services.AddDataMigration();
         _ = services.AddIntegrations();
         _ = services.AddOpenApiInvoice();

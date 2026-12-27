@@ -4164,3 +4164,11 @@ Differences from the Laravel module:
 - Maintenance windows are soft-deleted.
 - `/metrics` is not part of the OpenAPI document. Tests are written but have not been run locally (CI only).
 
+### Platform scalability: probes, datasets and task center (T1-318, `platform-scalability` 14/14)
+
+- Routes: `GET /api/health`, `/api/readiness`, and under `/api/v1/platform` `tasks` (list, show, cancel, download, errors), `exports`, `imports`, `data-sources`, `data/{resource}` and `/stream`, `limits`, `dashboard-kpis`. New table `background_tasks`, no EF migration. Unit and HTTP tests compile but have not been run (CI only).
+- Not ported: the per tenant and per user request rate limit, the payload ceiling per plan, the performance budget headers, the tenant cache (dashboard figures are computed on each call) and the console commands (benchmark, volume seeding, stateless audit). `limits` reports the plan ceilings but no `api_requests_remaining`; the API rate and payload values are not enforced per plan (the global rate limiter applies).
+- Plan limits come from configuration (`PlatformScalability:Plans`, by tenant plan code); the per tenant `scale_plans` override table was not ported.
+- Tasks run in one hosted worker (`PlatformScalability:Worker:Enabled`), one after another, without automatic retry; a task left processing for an hour is failed. The `Idempotency-Key` replay is handled by the shared middleware and repeats the original 202 response.
+- Cursor pagination follows creation order only (`sort` applies to offset pagination). Imports accept files up to 10 MB; rows saved before a cancellation or a failure stay. Task files use the data export file store and are built in memory.
+- As in Laravel, `dashboard-kpis` is visible to every member of the tenant, including the invoiced total.
