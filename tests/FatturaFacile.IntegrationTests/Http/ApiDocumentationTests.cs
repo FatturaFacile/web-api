@@ -48,9 +48,48 @@ public sealed class ApiDocumentationTests
     }
 
     [Theory]
+    [InlineData("/docs/api-docs.json", "application/json")]
+    [InlineData("/docs/api.json", "application/json")]
+    [InlineData("/docs/api-docs.yaml", "application/yaml")]
+    public async Task DocumentAliases_ServeTheSpecification(string path, string mediaType)
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateHttpsClient(handleCookies: false);
+
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+        var document = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(mediaType, response.Content.Headers.ContentType?.MediaType);
+        Assert.NotNull(response.Headers.ETag);
+        Assert.Contains("/api/v1/companies", document, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/storage/report.pdf")]
+    [InlineData("/storage/%2e%2e%2fappsettings.json?signature=forged")]
+    [InlineData("/docs/asset/swagger-ui.js")]
+    public async Task UnportedFileRoutes_NeitherReadNorWrite(string path)
+    {
+        await using var factory = new ApiFactory();
+        using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(ApiFactory.AdminEmail);
+        var uri = new Uri(path, UriKind.Relative);
+
+        using var read = await client.GetAsync(uri);
+        using var content = new StringContent("payload");
+        using var write = await client.PutAsync(uri, content);
+
+        Assert.Equal(HttpStatusCode.NotFound, read.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, write.StatusCode);
+    }
+
+    [Theory]
     [InlineData("/api/documentation")]
     [InlineData("/docs")]
     [InlineData("/docs/api")]
+    [InlineData("/docs/api-docs.json")]
+    [InlineData("/docs/api-docs.yaml")]
+    [InlineData("/docs/api.json")]
     public async Task Disabled_AnswersNotFound(string path)
     {
         await using var factory = new DocumentationFactory(enabled: false, requireAuthentication: false);
@@ -64,6 +103,9 @@ public sealed class ApiDocumentationTests
     [Theory]
     [InlineData("/api/documentation")]
     [InlineData("/docs")]
+    [InlineData("/docs/api-docs.json")]
+    [InlineData("/docs/api-docs.yaml")]
+    [InlineData("/docs/api.json")]
     public async Task Protected_AllowsOnlyAdministratorsAndListedAddresses(string path)
     {
         await using var factory = new DocumentationFactory(enabled: true, requireAuthentication: true);
