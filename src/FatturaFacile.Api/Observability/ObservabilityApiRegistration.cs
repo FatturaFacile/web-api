@@ -23,6 +23,7 @@ public static class ObservabilityApiRegistration
         _ = services.AddSingleton<ILogEventSink>(provider => provider.GetRequiredService<BackgroundFailureSink>());
         _ = services.AddHostedService<BackgroundFailureHostedService>();
         _ = services.AddHostedService<ConnectorProbeHostedService>();
+        _ = services.AddHostedService<AlertingHostedService>();
         return services;
     }
 }

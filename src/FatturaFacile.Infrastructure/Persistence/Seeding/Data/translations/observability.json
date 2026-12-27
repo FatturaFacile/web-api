@@ -4,6 +4,8 @@
     "observability.messages.loaded": "Record retrieved successfully.",
     "observability.messages.saved": "The observability settings were saved.",
     "observability.messages.probed": "The institutional connectors were checked.",
+    "observability.messages.created": "The record was created.",
+    "observability.messages.deleted": "The record was deleted.",
     "observability.hints.not_postgres": "pg_stat_statements is available only on PostgreSQL; this environment uses another database engine.",
     "observability.hints.extension_missing": "The pg_stat_statements extension is not enabled. Add pg_stat_statements to shared_preload_libraries, restart PostgreSQL and run CREATE EXTENSION pg_stat_statements; in the application database.",
     "observability.hints.permission_denied": "The database user cannot read pg_stat_statements. Grant the pg_read_all_stats role to the application user."
@@ -13,6 +15,8 @@
     "observability.messages.loaded": "Dato caricato correttamente.",
     "observability.messages.saved": "Le impostazioni di osservabilità sono state salvate.",
     "observability.messages.probed": "I connettori istituzionali sono stati verificati.",
+    "observability.messages.created": "L'elemento è stato creato.",
+    "observability.messages.deleted": "L'elemento è stato eliminato.",
     "observability.hints.not_postgres": "pg_stat_statements è disponibile solo con PostgreSQL; questo ambiente usa un altro database.",
     "observability.hints.extension_missing": "L'estensione pg_stat_statements non è attiva. Aggiungi pg_stat_statements a shared_preload_libraries, riavvia PostgreSQL ed esegui CREATE EXTENSION pg_stat_statements; nel database dell'applicazione.",
     "observability.hints.permission_denied": "L'utente del database non può leggere pg_stat_statements. Assegna il ruolo pg_read_all_stats all'utente dell'applicazione."
@@ -22,6 +26,8 @@
     "observability.messages.loaded": "Dato caricato correttamente.",
     "observability.messages.saved": "Le impostazioni di osservabilità sono state salvate.",
     "observability.messages.probed": "I connettori istituzionali sono stati verificati.",
+    "observability.messages.created": "L'elemento è stato creato.",
+    "observability.messages.deleted": "L'elemento è stato eliminato.",
     "observability.hints.not_postgres": "pg_stat_statements è disponibile solo con PostgreSQL; questo ambiente usa un altro database.",
     "observability.hints.extension_missing": "L'estensione pg_stat_statements non è attiva. Aggiungi pg_stat_statements a shared_preload_libraries, riavvia PostgreSQL ed esegui CREATE EXTENSION pg_stat_statements; nel database dell'applicazione.",
     "observability.hints.permission_denied": "L'utente del database non può leggere pg_stat_statements. Assegna il ruolo pg_read_all_stats all'utente dell'applicazione."
@@ -31,6 +37,8 @@
     "observability.messages.loaded": "Der Datensatz wurde geladen.",
     "observability.messages.saved": "Die Einstellungen zur Beobachtbarkeit wurden gespeichert.",
     "observability.messages.probed": "Die institutionellen Schnittstellen wurden geprüft.",
+    "observability.messages.created": "Der Eintrag wurde erstellt.",
+    "observability.messages.deleted": "Der Eintrag wurde gelöscht.",
     "observability.hints.not_postgres": "pg_stat_statements ist nur mit PostgreSQL verfügbar; diese Umgebung verwendet eine andere Datenbank.",
     "observability.hints.extension_missing": "Die Erweiterung pg_stat_statements ist nicht aktiviert. Fügen Sie pg_stat_statements zu shared_preload_libraries hinzu, starten Sie PostgreSQL neu und führen Sie in der Anwendungsdatenbank CREATE EXTENSION pg_stat_statements; aus.",
     "observability.hints.permission_denied": "Der Datenbankbenutzer darf pg_stat_statements nicht lesen. Weisen Sie dem Anwendungsbenutzer die Rolle pg_read_all_stats zu."
@@ -40,6 +48,8 @@
     "observability.messages.loaded": "L'enregistrement a été chargé.",
     "observability.messages.saved": "Les paramètres d'observabilité ont été enregistrés.",
     "observability.messages.probed": "Les connecteurs institutionnels ont été vérifiés.",
+    "observability.messages.created": "L'élément a été créé.",
+    "observability.messages.deleted": "L'élément a été supprimé.",
     "observability.hints.not_postgres": "pg_stat_statements n'est disponible qu'avec PostgreSQL ; cet environnement utilise une autre base de données.",
     "observability.hints.extension_missing": "L'extension pg_stat_statements n'est pas activée. Ajoutez pg_stat_statements à shared_preload_libraries, redémarrez PostgreSQL et exécutez CREATE EXTENSION pg_stat_statements; dans la base de l'application.",
     "observability.hints.permission_denied": "L'utilisateur de la base ne peut pas lire pg_stat_statements. Attribuez le rôle pg_read_all_stats à l'utilisateur de l'application."

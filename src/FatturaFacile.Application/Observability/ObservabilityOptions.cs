@@ -70,6 +70,12 @@ public sealed class ObservabilityOptions
     /// <summary>Gets or sets the 24 hour availability below which a connector is degraded.</summary>
     public double DegradedUptimePct { get; set; } = 95;
 
+    /// <summary>Gets or sets a value indicating whether metric snapshots are recorded and alert rules evaluated.</summary>
+    public bool SnapshotsEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets the seconds between two snapshots.</summary>
+    public int SnapshotIntervalSeconds { get; set; } = 60;
+
     /// <summary>Gets the addresses that replace the built-in ones, by connector key.</summary>
     public IDictionary<string, string> ConnectorUrls { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
