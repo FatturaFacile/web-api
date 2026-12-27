@@ -19,6 +19,7 @@ public sealed class PaymentReminderConfiguration : IEntityTypeConfiguration<Paym
     {
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("payment_reminders");
+        _ = builder.Property(r => r.Locale).HasMaxLength(10);
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
 
         _ = builder.Property(r => r.TenantId);

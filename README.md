@@ -389,10 +389,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The screens show the two lists as read-only reports and have no form for them; they show the columns as sent, with company identifiers rather than names.
   - No EF migration for the new tables, and the new tests are compiled but not run locally.
 - Platform 1/6 (T1-312, 15 routes: permission catalogue, profile permissions, roles with ABAC rules and field policies, role assignment, access review, session revocation):
-  - Custom-role permissions, ABAC rules and field policies only feed the permission snapshot and the role routes: module access (`[ModuleAccess]`) still follows the membership, no response is masked by field policies and no ABAC rule is applied by other modules.
-  - The permission catalogue holds only the keys the legacy platform declared; there is no `permissions:sync`, the defaults of built-in roles come from code. `profile/permissions` reports impersonation as inactive until T1-313.
+  - Custom-role permissions, ABAC rules and field policies only feed the permission snapshot and the role routes: module access (`[ModuleAccess]`) still follows the membership, no response is masked by field policies and no ABAC rule is applied by other modules. Wiring them is assigned to platform 6/6 (T1-317).
+  - The permission catalogue holds only the keys the legacy platform declared; there is no `permissions:sync`, the defaults of built-in roles come from code.
   - Differences from Laravel: nobody can grant a permission they do not hold; a stale `If-Match` answers 412 (version derived from the last change); request validation answers 422.
   - No EF migration for the new tables, and the new tests are compiled but not run locally.
+- Platform 2/6 (T1-313, 14 routes: impersonation, locale settings, translation editor, document and record languages):
+  - An impersonation is a bearer access token of 30 minutes at most without refresh token, limited to the company it was opened in: no changes outside a company context and nothing on the sign-in routes or changes to the person's own `profile/` preferences. It never carries platform administration. Audit ledger entries record the owner as impersonator.
+  - The frozen language of delivery notes, payment reminders and purchase orders is only stored: their printing does not read it, and it is not frozen automatically at creation.
+  - Translations of master data cover products, product categories, payment terms and units of measure; shipping reasons and standard texts do not exist here. Nothing reads them yet when printing or listing.
+  - Only locked system texts are protected (403). The legacy fiscal-label acknowledgement has no data here, and the localization settings are not yet read by printing or number formatting.
 - Corporate group 1/2 (T1-257, 13 routes under `/api/v1/corporate-group/companies`: companies, accounting settings, members, sites; module `platform_scale`, narrowed by the company permissions):
   - The older `POST /api/v1/companies` still lets every member with `platform_scale` write access create a company, so the administrator rule of the corporate group route does not cover it.
   - Creating and deleting companies and reading, adding and removing members are reserved to the tenant owner and admins; Laravel also lets a `company_admin` member delete the company and manage its members.

@@ -78,6 +78,9 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
+    /// <summary>Gets the print language of the document.</summary>
+    public string? Locale { get; private set; }
+
     /// <summary>
     /// Gets the customer contact.
     /// </summary>
@@ -220,6 +223,10 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the print language of the document.</summary>
+    /// <param name="locale">The locale code.</param>
+    public void SetLocale(string? locale) => Locale = Catalog.CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <summary>
     /// Links the note to the order it ships.

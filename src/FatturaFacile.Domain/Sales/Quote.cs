@@ -199,7 +199,7 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// <summary>
     /// Gets the locale the document is frozen in.
     /// </summary>
-    public string? Locale { get; }
+    public string? Locale { get; private set; }
 
     /// <summary>
     /// Gets the print template of the document.
@@ -224,6 +224,10 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the print language of the document.</summary>
+    /// <param name="locale">The locale code.</param>
+    public void SetLocale(string? locale) => Locale = Catalog.CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <summary>
     /// Changes the customer.

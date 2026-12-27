@@ -297,6 +297,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IAuthMailer, LoggingAuthMailer>();
         services.TryAddScoped<IBreachedPasswordChecker, NullBreachedPasswordChecker>();
         _ = services.AddScoped<IAccountGateway, AccountGateway>();
+        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.IUserLocaleWriter, Identity.UserLocaleWriter>();
+        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.ITranslationDictionaryReader, Translations.EfTranslationDictionaryReader>();
         _ = services.AddScoped<IInvitationAccountGateway, InvitationAccountGateway>();
         services.TryAddSingleton<IPiiFieldReader, EmptyPiiFieldReader>();
         _ = services.AddScoped<ITwoFactorGateway, TwoFactorGateway>();

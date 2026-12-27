@@ -41,7 +41,7 @@ public sealed class GetAccessReviewQueryHandler(RoleAccess access, IRepository<T
         var assigned = await assignments.ListAsync(a => a.TenantId == tenantId, cancellationToken).ConfigureAwait(false);
         var roleIds = assigned.Select(a => a.RoleId).Distinct().ToList();
         var names = (await roles.ListAsync(r => roleIds.Contains(r.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id, r => r.Name);
-        var last = (await sessions.ListAsync(s => userIds.Contains(s.UserId), cancellationToken).ConfigureAwait(false))
+        var last = (await sessions.ListAsync(s => userIds.Contains(s.UserId) && !s.AuthMethod.StartsWith(Impersonation.ImpersonationSessions.MethodPrefix), cancellationToken).ConfigureAwait(false))
             .GroupBy(s => s.UserId)
             .ToDictionary(g => g.Key, g => g.Max(s => s.LastActivityAt));
         var threshold = clock.UtcNow.AddDays(-InactiveAfterDays);

@@ -33,4 +33,19 @@ public static class FatturaFacileClaimTypes
     /// The claim that carries the identifier of the server-side session of the identity.
     /// </summary>
     public const string SessionId = "ff:sid";
+
+    /// <summary>
+    /// The owner impersonating the account of the identity.
+    /// </summary>
+    public const string Impersonator = "ff:imp";
+
+    /// <summary>
+    /// The only company an impersonation works in.
+    /// </summary>
+    public const string ImpersonationTenant = "ff:imp_tenant";
+
+    /// <summary>
+    /// The end of an impersonation, in UTC ticks.
+    /// </summary>
+    public const string ImpersonationExpiry = "ff:imp_exp";
 }

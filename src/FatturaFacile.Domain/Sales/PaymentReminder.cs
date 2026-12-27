@@ -33,6 +33,9 @@ public sealed class PaymentReminder(Guid invoiceId, int level, string recipient)
     /// <inheritdoc />
     public Guid? TenantId { get; private set; }
 
+    /// <summary>Gets the print language of the document.</summary>
+    public string? Locale { get; private set; }
+
     /// <summary>
     /// Gets the invoice that is chased.
     /// </summary>
@@ -105,6 +108,10 @@ public sealed class PaymentReminder(Guid invoiceId, int level, string recipient)
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the print language of the document.</summary>
+    /// <param name="locale">The locale code.</param>
+    public void SetLocale(string? locale) => Locale = Catalog.CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <summary>
     /// Records what the reminder claims; the total is the sum of the three amounts.
