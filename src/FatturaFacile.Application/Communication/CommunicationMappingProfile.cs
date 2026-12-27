@@ -16,5 +16,7 @@ public sealed class CommunicationMappingProfile : Profile
         _ = CreateMap<CommunicationTemplate, CommunicationTemplateDto>()
             .ForMember(d => d.Placeholders, o => o.MapFrom((s, _) => CommunicationText.Placeholders(s.Subject, s.Body)));
         _ = CreateMap<DeliveryLog, DeliveryLogDto>();
+        _ = CreateMap<CommunicationCampaign, CampaignDto>();
+        _ = CreateMap<CampaignRecipient, CampaignRecipientDto>();
     }
 }

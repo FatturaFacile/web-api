@@ -11,4 +11,17 @@ namespace FatturaFacile.Application.Communication;
 /// <param name="Body">The text, never stored.</param>
 /// <param name="TemplateCode">The template code.</param>
 /// <param name="Locale">The language of the template.</param>
-public sealed record OutboundMessage(string Channel, string Recipient, string Subject, string Body, string? TemplateCode = null, string? Locale = null);
+public sealed record OutboundMessage(string Channel, string Recipient, string Subject, string Body, string? TemplateCode = null, string? Locale = null)
+{
+    /// <summary>Gets the kind of message.</summary>
+    public string MessageType { get; init; } = Domain.Communication.DeliveryMessageTypes.Message;
+
+    /// <summary>Gets the type of the sent document.</summary>
+    public string? DocumentType { get; init; }
+
+    /// <summary>Gets the sent document.</summary>
+    public Guid? DocumentId { get; init; }
+
+    /// <summary>Gets the attached file.</summary>
+    public TransportAttachment? Attachment { get; init; }
+}

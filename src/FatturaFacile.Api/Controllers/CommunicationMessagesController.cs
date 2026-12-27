@@ -18,7 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
-/// <summary>Template messages and the delivery log.</summary>
+/// <summary>Template messages, documents and the delivery log.</summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>
 [ApiController]
@@ -40,6 +40,23 @@ public sealed class CommunicationMessagesController(ISender mediator, ResourceMe
     public async Task<IActionResult> Send([FromBody] SendMessageInput input, CancellationToken cancellationToken)
     {
         var log = await mediator.Send(new SendMessageCommand(input), cancellationToken).ConfigureAwait(false);
+        return await DeliveryResponses.CreateAsync(log, messages, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sends an invoice or a quote on a channel. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>201 with the logged attempt, or 502 when the provider failed.</returns>
+    [HttpPost("documents/send", Name = "communication.documents.send")]
+    [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<DeliveryLogDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ApiResponse<DeliveryLogDto>>(StatusCodes.Status502BadGateway)]
+    [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
+    public async Task<IActionResult> SendDocument([FromBody] DocumentSendInput input, CancellationToken cancellationToken)
+    {
+        var log = await mediator.Send(new SendDocumentCommand(input), cancellationToken).ConfigureAwait(false);
         return await DeliveryResponses.CreateAsync(log, messages, cancellationToken).ConfigureAwait(false);
     }
 

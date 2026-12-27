@@ -1394,6 +1394,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the communication channel configurations.</summary>
     public DbSet<CommunicationChannelSetting> CommunicationChannelSettings => Set<CommunicationChannelSetting>();
 
+    /// <summary>Gets the communication campaigns.</summary>
+    public DbSet<CommunicationCampaign> CommunicationCampaigns => Set<CommunicationCampaign>();
+
+    /// <summary>Gets the send log of the campaigns.</summary>
+    public DbSet<CampaignRecipient> CampaignRecipients => Set<CampaignRecipient>();
+
+    /// <summary>Gets the channel opt-outs of contacts.</summary>
+    public DbSet<ContactChannelPreference> ContactChannelPreferences => Set<ContactChannelPreference>();
+
+    /// <summary>Gets the CRM segments.</summary>
+    public DbSet<CrmSegment> CrmSegments => Set<CrmSegment>();
+
     /// <summary>Gets the delivery log.</summary>
     public DbSet<DeliveryLog> DeliveryLogs => Set<DeliveryLog>();
 

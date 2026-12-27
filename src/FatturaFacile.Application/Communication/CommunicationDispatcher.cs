@@ -59,7 +59,7 @@ public sealed class CommunicationDispatcher(
     {
         var driver = setting?.Driver ?? CommunicationDrivers.DefaultFor(message.Channel);
         var result = await transport.SendAsync(
-            new TransportMessage(driver, message.Channel, message.Recipient, message.Subject, message.Body, channels.Credentials(setting).AsReadOnly()),
+            new TransportMessage(driver, message.Channel, message.Recipient, message.Subject, message.Body, channels.Credentials(setting).AsReadOnly(), message.Attachment),
             cancellationToken).ConfigureAwait(false);
 
         DeliveryLog log = new()
@@ -72,7 +72,9 @@ public sealed class CommunicationDispatcher(
             ProviderReference = Limit(result.Reference, MaxReferenceLength),
             Error = Limit(result.Error, MaxErrorLength),
             SentBy = currentUser.UserId,
-            MessageType = DeliveryMessageTypes.Message,
+            MessageType = message.MessageType,
+            DocumentType = message.DocumentType,
+            DocumentId = message.DocumentId,
             TemplateCode = message.TemplateCode,
             Locale = message.Locale,
         };

@@ -189,6 +189,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<OaiTransmissionHostedService>();
         _ = services.AddSingleton<OmnichannelMessaging.OmniFallbackRunner>();
         _ = services.AddHostedService<OmnichannelMessaging.OmniFallbackHostedService>();
+        _ = services.AddSingleton<Communication.CampaignScheduleRunner>();
+        _ = services.AddHostedService<Communication.CampaignScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
