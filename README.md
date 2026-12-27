@@ -4100,3 +4100,14 @@ The remote approval routes are anonymous and limited to 30 requests per minute a
 - Deviations from Laravel: suspended members cannot be named (auditors, owners); changed records use an optimistic lock (409) instead of row locks, and every action change also writes its finding so concurrent changes conflict; the due date of an action is checked against today only when it changes; detaching an audit from its plan no longer checks the previous plan.
 - Left to T1-307: segregation of duties (`sod/*`) and the dashboard.
 - Unit (`Governance/GovernanceFindingTests`) and HTTP integration tests (`GovernanceAuditAndFindingTests`) are written but have not been run locally (CI only).
+
+### SIEM and access audit logs (T1-308)
+
+15 routes: under `/api/v1/security` `dashboard`, `sessions` (list, `revoke-all`, `DELETE {id}`), `me/sessions` (same three), `access-logs`, `access-logs/verify-chain`, `personal-data-journal`, `technical-errors`, `technical-errors/trace/{traceId}`, `compliance-exports`; and `POST /api/v1/telemetry/errors` (240 per minute and user) and `errors/public` (30 per minute and address). Settings under `Siem`.
+
+- New tables `user_access_logs`, `personal_data_access_audit_logs`, `system_technical_error_logs` and new columns on `user_sessions`, without EF migration: a local SQLite database must be recreated.
+- The `slow_queries` series is always 0 and failed background jobs are not recorded (observability not ported).
+- The threat blocklist is held in the memory of one process.
+- Token refresh has no token family; tokens issued by the mobile PKCE flow are not written to the access log. A failed second factor on `two-factor/challenge` is recorded without the account.
+- Server errors keep the component name `CoreApiLaravel` of the legacy clients.
+- Unit (`Domain/Siem`) and HTTP integration tests (`SiemTests`) are written but have not been run locally (CI only).

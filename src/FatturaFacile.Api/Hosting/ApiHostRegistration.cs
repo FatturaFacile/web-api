@@ -23,6 +23,7 @@ using FatturaFacile.Api.OpenApiInvoice;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Api.Workflows;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
@@ -98,6 +99,7 @@ public static class ApiHostRegistration
         AddCrossOrigin(services, configuration);
         AddRealtime(services);
         AddRateLimiting(services, configuration);
+        _ = services.AddSiemApi(configuration);
         AddLocalization(services);
         AddForwardedHeaders(services, configuration);
 
@@ -288,6 +290,12 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.ArubaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("aruba-webhook:" + ClientAddress(context), _ => Window(settings.ArubaWebhookPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.SiemTelemetryPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("siem-telemetry:" + PartitionKey(context), _ => Window(settings.SiemTelemetryPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.SiemPublicTelemetryPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("siem-telemetry-public:" + ClientAddress(context), _ => Window(settings.SiemPublicTelemetryPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.AcademyVerificationPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("academy-verify:" + ClientAddress(context), _ => Window(settings.AcademyVerificationPermitsPerMinute)));

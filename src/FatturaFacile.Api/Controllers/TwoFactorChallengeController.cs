@@ -6,10 +6,14 @@ using Asp.Versioning;
 using FatturaFacile.Api.Hosting;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Application.Iam.Challenge;
 using FatturaFacile.Application.Iam.Factors;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Siem;
 using FatturaFacile.Infrastructure.Identity;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -44,6 +48,7 @@ public sealed class TwoFactorChallengeController(ISender mediator, ResourceMessa
     /// </summary>
     /// <param name="request">The answer.</param>
     /// <param name="useCookies">The useCookies query flag ("true" for the session cookie).</param>
+    /// <param name="auditor">The access audit log.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The sign-in response (tokens or session cookie).</returns>
     [HttpPost("two-factor-challenge", Name = "auth.two-factor-challenge")]
@@ -52,31 +57,14 @@ public sealed class TwoFactorChallengeController(ISender mediator, ResourceMessa
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Answer([FromBody] ChallengeRequest request, [FromQuery] string? useCookies, CancellationToken cancellationToken)
+    public Task<IActionResult> Answer(
+        [FromBody] ChallengeRequest request,
+        [FromQuery] string? useCookies,
+        [FromServices] AuthenticationAuditor auditor,
+        CancellationToken cancellationToken)
     {
-        var command = new VerifyTwoFactorChallengeCommand(
-            request.ChallengeToken,
-            request.Code,
-            request.RecoveryCode,
-            request.EmailCode,
-            request.SmsCode,
-            request.Push?.RequestId,
-            request.RememberDevice ?? false,
-            request.DeviceName);
-        var outcome = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
-        var user = await users.FindByIdAsync(outcome.UserId.ToString("D")).ConfigureAwait(false);
-        if (user is null)
-        {
-            return Unauthorized();
-        }
-
-        if (outcome.TrustedDeviceToken is not null)
-        {
-            Response.Headers[TrustedDeviceHeader] = outcome.TrustedDeviceToken;
-        }
-
-        var wantsCookies = outcome.UseCookies || (bool.TryParse(useCookies, out var flag) && flag);
-        return await signIn.IssueAsync(user, wantsCookies, "mfa").ConfigureAwait(false);
+        ArgumentNullException.ThrowIfNull(auditor);
+        return AnswerCoreAsync(request, useCookies, auditor, cancellationToken);
     }
 
     /// <summary>
@@ -104,6 +92,46 @@ public sealed class TwoFactorChallengeController(ISender mediator, ResourceMessa
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public Task<IActionResult> SendSms([FromBody] SendRequest request, CancellationToken cancellationToken) =>
         SendAsync(request, FactorMethods.Sms, cancellationToken);
+
+    private async Task<IActionResult> AnswerCoreAsync(ChallengeRequest request, string? useCookies, AuthenticationAuditor auditor, CancellationToken cancellationToken)
+    {
+        var command = new VerifyTwoFactorChallengeCommand(
+            request.ChallengeToken,
+            request.Code,
+            request.RecoveryCode,
+            request.EmailCode,
+            request.SmsCode,
+            request.Push?.RequestId,
+            request.RememberDevice ?? false,
+            request.DeviceName);
+        var outcome = await VerifyAsync(command, auditor, cancellationToken).ConfigureAwait(false);
+        var user = await users.FindByIdAsync(outcome.UserId.ToString("D")).ConfigureAwait(false);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (outcome.TrustedDeviceToken is not null)
+        {
+            Response.Headers[TrustedDeviceHeader] = outcome.TrustedDeviceToken;
+        }
+
+        var wantsCookies = outcome.UseCookies || (bool.TryParse(useCookies, out var flag) && flag);
+        return await signIn.IssueAsync(user, wantsCookies, "mfa").ConfigureAwait(false);
+    }
+
+    private async Task<ChallengeOutcome> VerifyAsync(VerifyTwoFactorChallengeCommand command, AuthenticationAuditor auditor, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is DomainException or ValidationException)
+        {
+            await auditor.RecordAsync(AccessEventTypes.MfaChallengeFailed, (null, null), "two_factor", cancellationToken).ConfigureAwait(false);
+            throw;
+        }
+    }
 
     private async Task<IActionResult> SendAsync(SendRequest request, string method, CancellationToken cancellationToken)
     {

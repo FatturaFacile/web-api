@@ -70,6 +70,7 @@ using FatturaFacile.Application.Settings.DocumentQuota;
 using FatturaFacile.Application.Settings.ExchangeRates;
 using FatturaFacile.Application.Settings.TenantSettings;
 using FatturaFacile.Application.Settings.TenantUsers;
+using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Travel;
@@ -146,6 +147,7 @@ using FatturaFacile.Infrastructure.RmaEngine;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
+using FatturaFacile.Infrastructure.Siem;
 using FatturaFacile.Infrastructure.StatutoryFinancials;
 using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
@@ -198,6 +200,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.TryAddScoped<ICurrentUserService, SystemCurrentUserService>();
         _ = services.AddScoped<ITenantProvider, TenantProvider>();
+        _ = services.AddSingleton<ISiemLedger, EfSiemLedger>();
         _ = services.AddScoped<ICompanyBranchProvider, CompanyBranchProvider>();
 
         _ = services.AddSingleton<UuidV7Interceptor>();

@@ -440,7 +440,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-305: `governance 2/4` (13 routes under `/api/v1/governance`: `audit-plans` (5) and `obligations` (8). New tables `gov_audit_plans`, `gov_audits`, `gov_obligations`, no EF migration. T1-306 starts at `audits` (5; entity, DTO and table already exist), then `findings` (6) and `actions` (4). Tests compile only. See README Known gaps.)
 - [x] T1-306: `governance 3/4` (15 routes under `/api/v1/governance`: `audits` (5), `findings` (6, including `findings/{id}/actions`) and `actions` (4). New table `gov_actions`, no EF migration. T1-307 takes what is left: `sod/*` (13) and `dashboard`. Tests compile only. See README Known gaps.)
 - [ ] T1-307: `governance 4/4`
-- [ ] T1-308: `siem-access-logs`
+- [x] T1-308: `siem-access-logs` (all 15 routes under `/api/v1/security` and `/api/v1/telemetry/errors[/public]`. New tables `user_access_logs`, `personal_data_access_audit_logs`, `system_technical_error_logs` and new `user_sessions` columns, no EF migration. Tests compile only. Module complete. See README Known gaps.)
 - [ ] T1-309: `observability 1/3`
 - [ ] T1-310: `observability 2/3`
 - [ ] T1-311: `observability 3/3`

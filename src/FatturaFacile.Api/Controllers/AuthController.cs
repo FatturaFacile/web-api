@@ -2,12 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Application.Iam.Sessions;
 using FatturaFacile.Application.Platform.Session;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Siem;
 using FatturaFacile.Infrastructure.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -78,19 +82,29 @@ public sealed class AuthController(ISender mediator) : ControllerBase
     /// working at once) and the SPA cookies are cleared.
     /// </summary>
     /// <param name="signInManager">The sign-in manager.</param>
+    /// <param name="auditor">The access audit log.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>No content.</returns>
     [HttpPost("logout")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public Task<IActionResult> Logout([FromServices] SignInManager<ApplicationUser> signInManager, CancellationToken cancellationToken)
+    public Task<IActionResult> Logout(
+        [FromServices] SignInManager<ApplicationUser> signInManager,
+        [FromServices] AuthenticationAuditor auditor,
+        CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(auditor);
         ArgumentNullException.ThrowIfNull(signInManager);
-        return LogoutCoreAsync(signInManager, cancellationToken);
+        return LogoutCoreAsync(signInManager, auditor, cancellationToken);
     }
 
-    private async Task<IActionResult> LogoutCoreAsync(SignInManager<ApplicationUser> signInManager, CancellationToken cancellationToken)
+    private async Task<IActionResult> LogoutCoreAsync(SignInManager<ApplicationUser> signInManager, AuthenticationAuditor auditor, CancellationToken cancellationToken)
     {
+        if (Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), CultureInfo.InvariantCulture, out var userId))
+        {
+            await auditor.RecordAsync(AccessEventTypes.Logout, (userId, null), "logout", cancellationToken).ConfigureAwait(false);
+        }
+
         _ = await mediator.Send(new RevokeCurrentSessionCommand(), cancellationToken).ConfigureAwait(false);
         await signInManager.SignOutAsync().ConfigureAwait(false);
         XsrfCookieIssuer.Clear(HttpContext);

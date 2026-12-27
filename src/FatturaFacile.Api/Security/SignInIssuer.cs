@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Siem;
 using FatturaFacile.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +18,8 @@ namespace FatturaFacile.Api.Security;
 /// are written to the response body by the bearer handler).
 /// </summary>
 /// <param name="signInManager">The Identity sign-in manager.</param>
-public sealed class SignInIssuer(SignInManager<ApplicationUser> signInManager)
+/// <param name="auditor">The access audit log.</param>
+public sealed class SignInIssuer(SignInManager<ApplicationUser> signInManager, AuthenticationAuditor auditor)
 {
     /// <summary>
     /// Signs the account in.
@@ -36,6 +39,7 @@ public sealed class SignInIssuer(SignInManager<ApplicationUser> signInManager)
     {
         signInManager.AuthenticationScheme = useCookies ? IdentityConstants.ApplicationScheme : IdentityConstants.BearerScheme;
         await signInManager.SignInAsync(user, isPersistent: false, authenticationMethod).ConfigureAwait(false);
+        await auditor.RecordAsync(AccessEventTypes.LoginSuccess, (user.Id, null), authenticationMethod, CancellationToken.None).ConfigureAwait(false);
         return useCookies
             ? new OkObjectResult(ApiResponse.Success<object>(new { authenticated = true }))
             : new EmptyResult();

@@ -1,0 +1,72 @@
+{
+  "en": {
+    "siem_access_logs.messages.dashboard": "Security dashboard loaded.",
+    "siem_access_logs.messages.listed": "Data retrieved successfully.",
+    "siem_access_logs.messages.chain_verified": "The hash chains were verified.",
+    "siem_access_logs.messages.export_generated": "The inspection package has been generated.",
+    "siem_access_logs.messages.session_revoked": "The session was ended.",
+    "siem_access_logs.messages.sessions_revoked": "The sessions were ended.",
+    "siem_access_logs.messages.telemetry_ingested": "The errors have been received.",
+    "siem_access_logs.alerts.brute_force.title": "Possible brute-force attack",
+    "siem_access_logs.alerts.brute_force.body": "{count} failed sign-ins from {ip} in the last {minutes} minutes.",
+    "siem_access_logs.alerts.impossible_travel.title": "Impossible travel detected",
+    "siem_access_logs.alerts.impossible_travel.body": "A sign-in from {ip} ({to}) followed one from {from}, {distance} km away, at {speed} km/h. The session was blocked.",
+    "problems.siem_session_not_yours": "You can only end your own sessions."
+  },
+  "it-CH": {
+    "siem_access_logs.messages.dashboard": "Cruscotto di sicurezza caricato.",
+    "siem_access_logs.messages.listed": "Dati caricati correttamente.",
+    "siem_access_logs.messages.chain_verified": "Le catene di hash sono state verificate.",
+    "siem_access_logs.messages.export_generated": "Il pacchetto di ispezione è stato generato.",
+    "siem_access_logs.messages.session_revoked": "La sessione è stata chiusa.",
+    "siem_access_logs.messages.sessions_revoked": "Le sessioni sono state chiuse.",
+    "siem_access_logs.messages.telemetry_ingested": "Gli errori sono stati ricevuti.",
+    "siem_access_logs.alerts.brute_force.title": "Possibile attacco a forza bruta",
+    "siem_access_logs.alerts.brute_force.body": "{count} accessi falliti da {ip} negli ultimi {minutes} minuti.",
+    "siem_access_logs.alerts.impossible_travel.title": "Rilevato spostamento impossibile",
+    "siem_access_logs.alerts.impossible_travel.body": "Un accesso da {ip} ({to}) ha seguito un accesso da {from}, a {distance} km di distanza, a {speed} km/h. La sessione è stata bloccata.",
+    "problems.siem_session_not_yours": "Puoi chiudere solo le tue sessioni."
+  },
+  "it-IT": {
+    "siem_access_logs.messages.dashboard": "Cruscotto di sicurezza caricato.",
+    "siem_access_logs.messages.listed": "Dati caricati correttamente.",
+    "siem_access_logs.messages.chain_verified": "Le catene di hash sono state verificate.",
+    "siem_access_logs.messages.export_generated": "Il pacchetto di ispezione è stato generato.",
+    "siem_access_logs.messages.session_revoked": "La sessione è stata chiusa.",
+    "siem_access_logs.messages.sessions_revoked": "Le sessioni sono state chiuse.",
+    "siem_access_logs.messages.telemetry_ingested": "Gli errori sono stati ricevuti.",
+    "siem_access_logs.alerts.brute_force.title": "Possibile attacco a forza bruta",
+    "siem_access_logs.alerts.brute_force.body": "{count} accessi falliti da {ip} negli ultimi {minutes} minuti.",
+    "siem_access_logs.alerts.impossible_travel.title": "Rilevato spostamento impossibile",
+    "siem_access_logs.alerts.impossible_travel.body": "Un accesso da {ip} ({to}) ha seguito un accesso da {from}, a {distance} km di distanza, a {speed} km/h. La sessione è stata bloccata.",
+    "problems.siem_session_not_yours": "Puoi chiudere solo le tue sessioni."
+  },
+  "de-CH": {
+    "siem_access_logs.messages.dashboard": "Sicherheitsübersicht geladen.",
+    "siem_access_logs.messages.listed": "Daten erfolgreich geladen.",
+    "siem_access_logs.messages.chain_verified": "Die Hash-Ketten wurden geprüft.",
+    "siem_access_logs.messages.export_generated": "Das Prüfpaket wurde erstellt.",
+    "siem_access_logs.messages.session_revoked": "Die Sitzung wurde beendet.",
+    "siem_access_logs.messages.sessions_revoked": "Die Sitzungen wurden beendet.",
+    "siem_access_logs.messages.telemetry_ingested": "Die Fehler wurden empfangen.",
+    "siem_access_logs.alerts.brute_force.title": "Möglicher Brute-Force-Angriff",
+    "siem_access_logs.alerts.brute_force.body": "{count} fehlgeschlagene Anmeldungen von {ip} in den letzten {minutes} Minuten.",
+    "siem_access_logs.alerts.impossible_travel.title": "Unmögliche Reise erkannt",
+    "siem_access_logs.alerts.impossible_travel.body": "Eine Anmeldung von {ip} ({to}) folgte auf eine von {from}, {distance} km entfernt, mit {speed} km/h. Die Sitzung wurde gesperrt.",
+    "problems.siem_session_not_yours": "Sie können nur Ihre eigenen Sitzungen beenden."
+  },
+  "fr-CH": {
+    "siem_access_logs.messages.dashboard": "Tableau de bord de sécurité chargé.",
+    "siem_access_logs.messages.listed": "Données chargées avec succès.",
+    "siem_access_logs.messages.chain_verified": "Les chaînes de hachage ont été vérifiées.",
+    "siem_access_logs.messages.export_generated": "Le dossier d’inspection a été généré.",
+    "siem_access_logs.messages.session_revoked": "La session a été fermée.",
+    "siem_access_logs.messages.sessions_revoked": "Les sessions ont été fermées.",
+    "siem_access_logs.messages.telemetry_ingested": "Les erreurs ont été reçues.",
+    "siem_access_logs.alerts.brute_force.title": "Attaque par force brute possible",
+    "siem_access_logs.alerts.brute_force.body": "{count} connexions échouées depuis {ip} au cours des {minutes} dernières minutes.",
+    "siem_access_logs.alerts.impossible_travel.title": "Déplacement impossible détecté",
+    "siem_access_logs.alerts.impossible_travel.body": "Une connexion depuis {ip} ({to}) a suivi une connexion depuis {from}, à {distance} km, à {speed} km/h. La session a été bloquée.",
+    "problems.siem_session_not_yours": "Vous ne pouvez fermer que vos propres sessions."
+  }
+}
