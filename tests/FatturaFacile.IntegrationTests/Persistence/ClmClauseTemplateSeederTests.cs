@@ -44,7 +44,7 @@ public sealed class ClmClauseTemplateSeederTests
         await db.InGlobalScopeAsync(SeedAsync);
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.Remove.IgnoreQueryFilters()(await ctx.Set<ClmClauseTemplate>().SingleAsync(t => t.Code == "CLM-SLA-999"));
+            ctx.Remove(await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().SingleAsync(t => t.Code == "CLM-SLA-999"));
             _ = await ctx.SaveChangesAsync();
         });
 

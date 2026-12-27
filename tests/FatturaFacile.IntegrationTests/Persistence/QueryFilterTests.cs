@@ -43,9 +43,9 @@ public sealed class QueryFilterTests
             await ctx.SaveChangesAsync();
         });
 
-        var visibleA = await db.InTenantAsync.IgnoreQueryFilters()(tenantA, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
-        var visibleB = await db.InTenantAsync.IgnoreQueryFilters()(tenantB, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
-        var visibleNone = await db.InTenantAsync.IgnoreQueryFilters()(tenantId: null, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
+        var visibleA = await db.InTenantAsync(tenantA, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
+        var visibleB = await db.InTenantAsync(tenantB, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
+        var visibleNone = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.Translations.CountAsync(t => t.Group == "app"));
 
         Assert.Equal(2, visibleA);
         Assert.Equal(1, visibleB);
@@ -69,7 +69,7 @@ public sealed class QueryFilterTests
             await TestData.AddBranchAsync(ctx, tenant, null, "SH");
         });
 
-        var unscoped = await db.InTenantAsync.IgnoreQueryFilters()(tenant, (ctx, _) => ctx.Branches.CountAsync());
+        var unscoped = await db.InTenantAsync(tenant, (ctx, _) => ctx.Branches.CountAsync());
         var active = await db.InTenantAsync(tenant, (ctx, sp) =>
         {
             sp.GetRequiredService<ICompanyBranchProvider>().SetCompanyScope(companyA, null);

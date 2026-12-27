@@ -195,7 +195,7 @@ public sealed class InterceptorTests
 
         var remaining = await db.InTenantAsync(tenant, async (ctx, _) =>
         {
-            ctx.Companies.IgnoreQueryFilters().Remove(await ctx.Companies.SingleAsync(c => c.Id == company));
+            ctx.Companies.Remove(await ctx.Companies.IgnoreQueryFilters().SingleAsync(c => c.Id == company));
             await ctx.SaveChangesAsync();
             return await ctx.Companies.IgnoreQueryFilters().CountAsync();
         });

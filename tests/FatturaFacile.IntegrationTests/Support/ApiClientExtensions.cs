@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -76,7 +77,7 @@ public static class ApiClientExtensions
     {
         var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         var ok = expected is null ? response.IsSuccessStatusCode : response.StatusCode == expected;
-        Assert.True(ok, $"Unexpected status {(int)response.StatusCode} {response.StatusCode} (expected {(expected is null ? "a success" : expected.ToString())}): {json}");
+        Assert.True(ok, $"Unexpected status {((int)response.StatusCode).ToString(CultureInfo.InvariantCulture)} {response.StatusCode} (expected {(expected is null ? "a success" : expected.ToString())}): {json}");
         using var document = JsonDocument.Parse(json);
         return document.RootElement.Clone();
     }
