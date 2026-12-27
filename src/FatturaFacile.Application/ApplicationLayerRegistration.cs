@@ -62,6 +62,7 @@ using FatturaFacile.Application.GroupConsolidation;
 using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.Iam.Roles;
 using FatturaFacile.Application.IndustrialCosting;
 using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.Intercompany;
@@ -363,6 +364,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OmnichannelMappingProfile>();
             cfg.AddProfile<CollaborationMappingProfile>();
             cfg.AddProfile<GovernanceMappingProfile>();
+            cfg.AddProfile<IdentityRolesMappingProfile>();
             cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
@@ -575,6 +577,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSiem();
         _ = services.AddCommunication();
         _ = services.AddGovernance();
+        _ = services.AddIdentityRoles();
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();

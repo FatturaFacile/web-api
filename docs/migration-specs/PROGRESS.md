@@ -444,7 +444,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-309: `observability 1/3`
 - [ ] T1-310: `observability 2/3`
 - [ ] T1-311: `observability 3/3`
-- [ ] T1-312: `platform 1/6`
+- [x] T1-312: `platform 1/6` (15 routes: `settings/permissions/catalog`, `profile/permissions`, `settings/roles` list/show/store/update/destroy/clone, `abac-rules` and `field-policies` get/put, `settings/users/{user}/roles`, `settings/access-review`, `settings/users/{user}/revoke-sessions`; passkeys already existed. New tables `role_permissions`, `role_abac_rules`, `role_field_policies`, no EF migration. Tests compile only. Split of the remaining 82 routes: 2/6 (T1-313) starts at `POST /api/v1/settings/users/{user}/impersonate` (impersonate start/end, localization settings, `settings/translations*`, `profile/locale`, document locale, resource translations, Italian translation print: 14); 3/6 (T1-314) `/api/v1/i18n/*` (14); 4/6 (T1-315) `platform/notifications` inbox, preferences, settings, realtime, Telegram link/unlink/webhook (15); 5/6 (T1-316) deliveries, devices, templates, branding, `notification-alert-rules` (15); 6/6 (T1-317) notification webhooks and `platform/recycle-bin` (9, all remaining). See README Known gaps.)
 - [ ] T1-313: `platform 2/6`
 - [ ] T1-314: `platform 3/6`
 - [ ] T1-315: `platform 4/6`
