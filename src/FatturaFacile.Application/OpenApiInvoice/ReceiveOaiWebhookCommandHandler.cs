@@ -16,11 +16,11 @@ namespace FatturaFacile.Application.OpenApiInvoice;
 /// <summary>
 /// Handles <see cref="ReceiveOaiWebhookCommand"/>. The slug is looked up in every company, the secret is checked and the
 /// delivery is stored once inside that company. The progress of a French formal agreement is applied at once; invoice and
-/// receipt callbacks stay "received" until their records are mirrored.
+/// receipt callbacks stay "received" until the worker applies them.
 /// </summary>
 /// <param name="settings">The settings of every company.</param>
 /// <param name="events">The callbacks.</param>
-/// <param name="store">The rows of the company.</param>
+/// <param name="callbacks">The application of a callback.</param>
 /// <param name="secrets">The secret protector.</param>
 /// <param name="tenants">The active tenant.</param>
 /// <param name="companies">The active company.</param>
@@ -29,7 +29,7 @@ namespace FatturaFacile.Application.OpenApiInvoice;
 public sealed class ReceiveOaiWebhookCommandHandler(
     ICrossTenantReader<OaiSetting> settings,
     IRepository<OaiWebhookEvent> events,
-    OaiStore store,
+    OaiCallbacks callbacks,
     ISecretProtector secrets,
     ITenantProvider tenants,
     ICompanyBranchProvider companies,
@@ -83,7 +83,12 @@ public sealed class ReceiveOaiWebhookCommandHandler(
             ReceivedAt = clock.UtcNow,
         };
         await events.AddAsync(row, cancellationToken).ConfigureAwait(false);
-        await ApplyAsync(row, delivery, cancellationToken).ConfigureAwait(false);
+        if (row.Resource is not (OaiWebhookDelivery.InvoiceResource or OaiWebhookDelivery.ReceiptResource))
+        {
+            // Nothing of these depends on a call still in progress: they are applied at once.
+            _ = await callbacks.ApplyAsync(row, force: true, cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -104,31 +109,4 @@ public sealed class ReceiveOaiWebhookCommandHandler(
 
     private async Task<OaiWebhookEvent?> FindAsync(string key, CancellationToken cancellationToken) =>
         (await events.ListAsync(e => e.DedupKey == key, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-
-    private async Task ApplyAsync(OaiWebhookEvent row, OaiWebhookDelivery delivery, CancellationToken cancellationToken)
-    {
-        if (string.Equals(row.Resource, OaiWebhookDelivery.InvoiceResource, StringComparison.Ordinal)
-            || string.Equals(row.Resource, OaiWebhookDelivery.ReceiptResource, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        row.Status = OaiWebhookStatuses.Ignored;
-        row.ProcessedAt = row.ReceivedAt;
-        if (!string.Equals(row.Resource, OaiWebhookDelivery.ConfigurationResource, StringComparison.Ordinal)
-            || OaiText.Read(delivery.Data, "fiscal_id") is not { Length: > 0 } fiscalId)
-        {
-            return;
-        }
-
-        var french = await store.ConfigurationsAsync(OaiCountries.France, cancellationToken).ConfigureAwait(false);
-        if (french.FirstOrDefault(c => string.Equals(c.FiscalId, fiscalId, StringComparison.Ordinal)) is not { } configuration)
-        {
-            return;
-        }
-
-        configuration.AnnuaireJson = delivery.MergeFormalAgreement(configuration.AnnuaireJson);
-        configuration.LastSyncedAt = row.ReceivedAt;
-        row.Status = OaiWebhookStatuses.Processed;
-    }
 }

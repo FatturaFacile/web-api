@@ -26,6 +26,7 @@ public sealed class OaiWebhookDelivery
 
     private const string Agreement = "formal_agreement";
     private const int MaxString = 400;
+    private const int MaxAddress = 4000;
 
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
@@ -57,6 +58,11 @@ public sealed class OaiWebhookDelivery
 
     /// <summary>Gets the identifier of the record at the service.</summary>
     public string? RemoteId => OaiText.Cut(NotEmpty(OaiText.Read(Data, "id")) ?? NotEmpty(OaiText.Read(Data, "_id")), 100);
+
+    /// <summary>Gets the country told by the callback or shown by its details, when there is one.</summary>
+    public string? Country =>
+        NotEmpty(OaiText.Read(Custom(_body["custom"] ?? (_body["callback"] as JsonObject)?["custom"] ?? Data["custom"]), "country"))
+        ?? ShownCountry(Data["details"] as JsonObject);
 
     /// <summary>Reads a callback.</summary>
     /// <param name="body">The body.</param>
@@ -164,13 +170,32 @@ public sealed class OaiWebhookDelivery
         || key.EndsWith("_" + s, StringComparison.OrdinalIgnoreCase)
         || key.EndsWith("-" + s, StringComparison.OrdinalIgnoreCase));
 
+    private static string? ShownCountry(JsonObject? details) => details switch
+    {
+        null => null,
+        _ when details["sdi_status"] is not null || details["sdi_id"] is not null => Domain.OpenApiInvoice.OaiCountries.Italy,
+        _ when details["network"] is not null || details["siren"] is not null => Domain.OpenApiInvoice.OaiCountries.France,
+        _ => null,
+    };
+
+    /// <summary>Scrubs a member; a download address stays whole, since a cut signed address would be useless.</summary>
+    /// <param name="key">The member name.</param>
+    /// <param name="value">The member value.</param>
+    /// <param name="depth">The depth of the member.</param>
+    /// <returns>The value to store.</returns>
+    private static JsonNode? Kept(string key, JsonNode? value, int depth) =>
+        key.Equals("downloadUrl", StringComparison.OrdinalIgnoreCase) && IsAddress(value) ? value!.DeepClone() : Scrub(value, depth);
+
+    private static bool IsAddress(JsonNode? value) =>
+        value is JsonValue address && address.TryGetValue<string>(out var text) && text.Length <= MaxAddress;
+
     private static JsonNode? Scrub(JsonNode? node, int depth) => node switch
     {
         null => null,
         _ when depth > 8 => "[truncated]",
         JsonObject source => new JsonObject(source.Select(p => KeyValuePair.Create(
             p.Key,
-            IsSecret(p.Key) && p.Value is not null ? OaiRedactor.Hidden : Scrub(p.Value, depth + 1)))),
+            IsSecret(p.Key) && p.Value is not null ? OaiRedactor.Hidden : Kept(p.Key, p.Value, depth + 1)))),
         JsonArray list => new JsonArray([.. list.Select(i => Scrub(i, depth + 1))]),
         JsonValue value when value.TryGetValue<string>(out var text) && text.Length > MaxString => text[..MaxString] + "...",
         _ => node.DeepClone(),

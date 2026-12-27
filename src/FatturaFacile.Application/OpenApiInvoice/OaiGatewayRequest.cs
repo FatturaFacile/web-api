@@ -26,6 +26,9 @@ public sealed record OaiGatewayRequest(string Method, string Path, string LogPat
     /// <summary>Gets additional headers. They are never recorded.</summary>
     public IReadOnlyDictionary<string, string>? Headers { get; init; }
 
+    /// <summary>Gets the media type of a file asked instead of JSON; its bytes are returned.</summary>
+    public string? Accept { get; init; }
+
     /// <summary>Lists the company configurations of a country.</summary>
     /// <param name="country">The country.</param>
     /// <returns>The call.</returns>
@@ -258,6 +261,41 @@ public sealed record OaiGatewayRequest(string Method, string Path, string LogPat
     /// <param name="body">The invoice.</param>
     /// <returns>The call.</returns>
     public static OaiGatewayRequest SendInvoice(string country, JsonObject body) => new("POST", Invoices(country), Invoices(country), body);
+
+    /// <summary>Reads an invoice.</summary>
+    /// <param name="country">The country.</param>
+    /// <param name="id">The identifier at the service.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest GetInvoice(string country, string id) =>
+        new("GET", Invoices(country) + "/" + Uri.EscapeDataString(id), Invoices(country) + "/" + Mask);
+
+    /// <summary>Downloads the XML or the PDF of an Italian invoice, chosen by the media type.</summary>
+    /// <param name="id">The identifier at the service.</param>
+    /// <param name="mediaType">The media type.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ItalianInvoiceDocument(string id, string mediaType) =>
+        GetInvoice(OaiCountries.Italy, id) with { Accept = mediaType };
+
+    /// <summary>Imports an invoice issued or received elsewhere.</summary>
+    /// <param name="body">The invoice and its outcome.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest ImportItalianInvoice(JsonObject body) => new("POST", "/IT-invoices_import", "/IT-invoices_import", body);
+
+    /// <summary>Sandbox: simulates a supplier invoice.</summary>
+    /// <param name="body">The receiver and the optional document.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest SimulateSupplierInvoice(JsonObject body) =>
+        new("POST", "/IT-invoices_supplier_simulate", "/IT-invoices_supplier_simulate", body);
+
+    /// <summary>Sends the lifecycle status of a French invoice.</summary>
+    /// <param name="id">The identifier at the service.</param>
+    /// <param name="body">The response.</param>
+    /// <returns>The call.</returns>
+    public static OaiGatewayRequest RespondFrenchInvoice(string id, JsonObject body) => new(
+        "POST",
+        Invoices(OaiCountries.France) + "/" + Uri.EscapeDataString(id) + "/response",
+        Invoices(OaiCountries.France) + "/" + Mask + "/response",
+        body);
 
     private static string Receipts(string kind) => string.Equals(kind, OaiReceiptKinds.EReceipt, StringComparison.Ordinal) ? "/IT-e-receipts" : "/IT-receipts";
 

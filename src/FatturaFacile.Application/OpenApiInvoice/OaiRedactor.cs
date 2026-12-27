@@ -41,12 +41,19 @@ public static class OaiRedactor
             _ when depth > MaxDepth => "[truncated]",
             JsonObject source => new JsonObject(source.Select(pair => KeyValuePair.Create(
                 pair.Key,
-                IsSensitive(pair.Key) && pair.Value is not null ? Hidden : Redact(pair.Value, depth + 1)))),
+                pair.Value is not null && (IsSensitive(pair.Key) || IsDocumentText(pair.Key, pair.Value)) ? Hidden : Redact(pair.Value, depth + 1)))),
             JsonArray list => new JsonArray([.. list.Select(item => Redact(item, depth + 1))]),
             JsonValue value when value.TryGetValue<string>(out var text) && text.Length > MaxString => text[..MaxString] + "...",
             _ => node.DeepClone(),
         };
     }
+
+    /// <summary>Gets whether a member is the imported or simulated XML, which carries names and fiscal identifiers.</summary>
+    /// <param name="key">The member name.</param>
+    /// <param name="value">The member value.</param>
+    /// <returns>Whether it is the document.</returns>
+    private static bool IsDocumentText(string key, JsonNode value) =>
+        key.Equals("invoice", StringComparison.OrdinalIgnoreCase) && value.GetValueKind() == System.Text.Json.JsonValueKind.String;
 
     private static bool IsSensitive(string key)
     {

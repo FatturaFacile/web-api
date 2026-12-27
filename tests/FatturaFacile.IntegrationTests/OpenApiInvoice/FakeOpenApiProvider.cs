@@ -160,6 +160,31 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
         ? Answer(HttpStatusCode.UnprocessableEntity, new JsonObject { ["success"] = false, ["message"] = "Bad document", ["data"] = new JsonArray("line 1") })
         : Envelope(new JsonObject { ["valid"] = true, ["message"] = "ok" });
 
+    private static HttpResponseMessage? Document(HttpRequestMessage request)
+    {
+        var asked = request.Method == HttpMethod.Get ? request.Content?.Headers.ContentType?.MediaType : null;
+        var text = asked switch
+        {
+            "application/pdf" => "%PDF-1.7 fake",
+            "application/xml" => "<FatturaElettronica/>",
+            _ => null,
+        };
+        return text is null ? null : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(text, Encoding.UTF8, asked) };
+    }
+
+    private static HttpResponseMessage Recorded(string? body)
+    {
+        var sent = JsonNode.Parse(body!)!.AsObject();
+        var answer = new JsonObject
+        {
+            ["id"] = "recorded-" + Guid.NewGuid().ToString("N"),
+            ["state"] = "RECEIVED",
+            ["direction"] = sent.ContainsKey("fiscal_id") ? "incoming" : "outgoing",
+            ["fiscal_id"] = sent["fiscal_id"]?.DeepClone(),
+        };
+        return Envelope(answer);
+    }
+
     private async Task<HttpResponseMessage> AnswerAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
@@ -173,6 +198,7 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
             LastSignatureUser = request.Headers.TryGetValues("X-Signature-User", out var users) ? string.Join(',', users) : LastSignatureUser;
             LastQuery = request.RequestUri.Query;
             return Gate(request.Headers.Authorization?.Parameter)
+                ?? Document(request)
                 ?? Dispatch(request.Method, segments, country, body);
         }
     }
@@ -188,12 +214,20 @@ public sealed class FakeOpenApiProvider : HttpMessageHandler
             ["FR-ereporting", ..] => Ereporting(method, id, body),
             ["IT-receipts" or "IT-e-receipts", ..] => Receipts(method, segments, id, body),
             ["IT-invoices_validate"] => Validation(body),
+            ["IT-invoices_import" or "IT-invoices_supplier_simulate"] => Recorded(body),
+            [var path, _, "response"] when path.EndsWith("-invoices", StringComparison.Ordinal) => Envelope(new JsonObject()),
+            [var path, _] when path.EndsWith("-invoices", StringComparison.Ordinal) => Invoice(method, id!),
             [var path] when path.EndsWith("-invoices", StringComparison.Ordinal) => Invoices(method, country),
             ["FR-payment-notifications"] => Envelope(new JsonObject { ["id"] = "payment-1", ["status"] = "accepted" }),
             { Length: > 2 } => Nested(method, country, id!, segments[2], body),
             _ => Route(method, country, id, body),
         };
     }
+
+    private HttpResponseMessage Invoice(HttpMethod method, string id) =>
+        method == HttpMethod.Get && _invoices.Find(i => string.Equals(i["id"]!.GetValue<string>(), id, StringComparison.Ordinal)) is { } row
+            ? Envelope(row.DeepClone())
+            : Answer(HttpStatusCode.NotFound, new JsonObject { ["success"] = false, ["message"] = "Unknown" });
 
     private HttpResponseMessage Invoices(HttpMethod method, string country)
     {

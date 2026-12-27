@@ -35,6 +35,15 @@ public sealed class OpenApiInvoiceSettingsController(ISender mediator, ResourceM
     public async Task<IActionResult> Meta(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetOaiMetaQuery(), cancellationToken).ConfigureAwait(false), await LoadedAsync(cancellationToken).ConfigureAwait(false)));
 
+    /// <summary>Gets the counters of invoices, receipts, callbacks and calls.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The counters.</returns>
+    [HttpGet("dashboard", Name = "openapi-invoice.dashboard")]
+    [ModuleAccess(OaiRoutes.Module)]
+    [ProducesResponseType<ApiResponse<OaiDashboardDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Dashboard(CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetOaiDashboardQuery(), cancellationToken).ConfigureAwait(false), await LoadedAsync(cancellationToken).ConfigureAwait(false)));
+
     /// <summary>Shows the settings without the token, creating the defaults on first use.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The settings.</returns>

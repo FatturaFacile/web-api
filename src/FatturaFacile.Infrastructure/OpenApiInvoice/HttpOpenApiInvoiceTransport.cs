@@ -60,10 +60,10 @@ public sealed class HttpOpenApiInvoiceTransport(HttpClient client, IOptions<Open
         while (true)
         {
             attempt++;
-            var (status, body, retryAfter) = await AttemptAsync(target, request, cancellationToken).ConfigureAwait(false);
+            var (status, body, content, retryAfter) = await AttemptAsync(target, request, cancellationToken).ConfigureAwait(false);
             if (attempt >= limit || !Retries(request.Method, status))
             {
-                return new OaiGatewayReply(status, body, attempt, (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+                return new OaiGatewayReply(status, body, attempt, (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds) { Content = content };
             }
 
             var wait = retryAfter ?? TimeSpan.FromMilliseconds(Math.Max(0, options.Value.RetryBaseMilliseconds) * Math.Pow(2, attempt - 1));
@@ -71,12 +71,18 @@ public sealed class HttpOpenApiInvoiceTransport(HttpClient client, IOptions<Open
         }
     }
 
-    private async Task<(int Status, JsonObject? Body, TimeSpan? RetryAfter)> AttemptAsync(OaiGatewayTarget target, OaiGatewayRequest request, CancellationToken cancellationToken)
+    private async Task<(int Status, JsonObject? Body, ReadOnlyMemory<byte> Content, TimeSpan? RetryAfter)> AttemptAsync(OaiGatewayTarget target, OaiGatewayRequest request, CancellationToken cancellationToken)
     {
         using var message = new HttpRequestMessage(new HttpMethod(request.Method), new Uri(options.Value.HostFor(target.Environment) + request.Path, UriKind.Absolute));
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", target.Token);
-        message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        if (request.Xml is { } xml)
+        message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(request.Accept ?? "application/json"));
+        if (request.Accept is { } accept)
+        {
+            // The service selects the representation of a file by the content type of the request.
+            message.Content = new ByteArrayContent([]);
+            message.Content.Headers.ContentType = new MediaTypeHeaderValue(accept);
+        }
+        else if (request.Xml is { } xml)
         {
             message.Content = new StringContent(xml, Encoding.UTF8, "application/xml");
         }
@@ -96,20 +102,23 @@ public sealed class HttpOpenApiInvoiceTransport(HttpClient client, IOptions<Open
         try
         {
             using var response = await client.SendAsync(message, timeout.Token).ConfigureAwait(false);
-            var text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+            var bytes = request.Accept is not null && response.IsSuccessStatusCode
+                ? await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false)
+                : [];
+            var text = bytes.Length > 0 ? string.Empty : await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
             var after = response.Headers.RetryAfter?.Delta;
             TimeSpan? wait = after is { TotalSeconds: > 0 } delta
                 ? TimeSpan.FromSeconds(Math.Min(delta.TotalSeconds, MaxRetryAfterSeconds))
                 : null;
-            return ((int)response.StatusCode, Decode(text), wait);
+            return ((int)response.StatusCode, Decode(text), bytes, wait);
         }
         catch (HttpRequestException)
         {
-            return (0, null, null);
+            return (0, null, default, null);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return (0, null, null);
+            return (0, null, default, null);
         }
     }
 }

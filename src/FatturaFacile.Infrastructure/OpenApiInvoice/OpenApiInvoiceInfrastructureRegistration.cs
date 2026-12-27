@@ -5,13 +5,15 @@
 using FatturaFacile.Application.OpenApiInvoice;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Infrastructure.OpenApiInvoice;
 
-/// <summary>Registers the client of the OpenAPI.com Invoice API.</summary>
+/// <summary>Registers the clients and the file store of the OpenAPI.com Invoice integration.</summary>
 public static class OpenApiInvoiceInfrastructureRegistration
 {
-    private const long MaxResponseBytes = 5_242_880;
+    private const long MaxResponseBytes = 26_214_400;
+    private const long MaxAttachmentBytes = 26_214_400;
 
     /// <summary>
     /// Adds the typed client. Its built-in request logging is removed because the addresses carry fiscal identifiers,
@@ -32,6 +34,14 @@ public static class OpenApiInvoiceInfrastructureRegistration
         })
             .RemoveAllLoggers()
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+        _ = services.AddHttpClient<IOaiAttachmentDownloader, HttpOaiAttachmentDownloader>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.MaxResponseContentBufferSize = MaxAttachmentBytes;
+        })
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+        services.TryAddScoped<IOaiAttachmentStore, FileSystemOaiAttachmentStore>();
         return services;
     }
 }

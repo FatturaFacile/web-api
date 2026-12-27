@@ -52,11 +52,27 @@ public sealed class OaiInvoices(
         row.DetailsJson = details?.ToJsonString() ?? row.DetailsJson;
         if (answer["attachments"] is JsonArray attachments)
         {
-            row.AttachmentsJson = new JsonArray([.. attachments.OfType<JsonObject>().Select(a => a.DeepClone())]).ToJsonString();
+            row.AttachmentsJson = Attachments(row.AttachmentsJson, attachments);
         }
 
         row.Simulated = row.Simulated || OaiText.ReadBool(details, "simulated") == true;
         row.LastSyncedAt = syncedAt;
+    }
+
+    /// <summary>Records the lifecycle response sent for an invoice; saved with the unit of work.</summary>
+    /// <param name="row">The invoice.</param>
+    /// <param name="response">The response sent.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RecordResponseAsync(OaiInvoice row, JsonObject response, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(response);
+        var status = OaiText.Read(response, "status");
+        var entry = Entry(row, OaiInvoiceEventSources.Api, OaiText.Read(response, "reason") ?? status, occurredAt: null);
+        entry.ExternalStatus = OaiText.Cut(status, 30);
+        entry.PayloadJson = OaiRedactor.Redact(response)?.ToJsonString();
+        return events.AddAsync(entry, cancellationToken);
     }
 
     /// <summary>Gets an invoice of the company.</summary>
@@ -143,6 +159,32 @@ public sealed class OaiInvoices(
         ArgumentNullException.ThrowIfNull(row);
         return DetailCoreAsync(row, cancellationToken);
     }
+
+    /// <summary>Takes the answered list; a file already fetched stays on the entry of the same name and size.</summary>
+    /// <param name="stored">The stored list.</param>
+    /// <param name="answered">The answered list.</param>
+    /// <returns>The list to store.</returns>
+    private static string Attachments(string? stored, JsonArray answered)
+    {
+        var known = (string.IsNullOrWhiteSpace(stored) ? null : JsonNode.Parse(stored)) as JsonArray ?? [];
+        var list = new JsonArray([.. answered.OfType<JsonObject>().Select(a => a.DeepClone())]);
+        for (var index = 0; index < list.Count && index < known.Count; index++)
+        {
+            var current = (JsonObject)list[index]!;
+            if (known[index] is JsonObject previous && previous["stored_path"] is { } path
+                && SameFile(previous, current))
+            {
+                current["stored_path"] = path.DeepClone();
+                current["stored_at"] = previous["stored_at"]?.DeepClone();
+            }
+        }
+
+        return list.ToJsonString();
+    }
+
+    private static bool SameFile(JsonObject left, JsonObject right) =>
+        string.Equals(OaiText.Read(left, "fileName"), OaiText.Read(right, "fileName"), StringComparison.Ordinal)
+        && string.Equals(OaiText.Read(left, "fileSize"), OaiText.Read(right, "fileSize"), StringComparison.Ordinal);
 
     private OaiInvoiceEvent Entry(OaiInvoice row, string source, string? message, DateTime? occurredAt) => new()
     {

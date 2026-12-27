@@ -15,6 +15,7 @@ using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Net.Http.Headers;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -153,6 +154,116 @@ public sealed class OpenApiInvoiceInvoicesController(ISender mediator, ResourceM
         ArgumentNullException.ThrowIfNull(country);
         return SendForeignCoreAsync(country, body, cancellationToken);
     }
+
+    /// <summary>Records an invoice issued or received elsewhere.</summary>
+    /// <param name="body">The document and its outcome.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>201 with the invoice.</returns>
+    [HttpPost("invoices/import", Name = "openapi-invoice.invoices.import")]
+    [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<OaiInvoiceDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Import([FromBody] JsonElement body, CancellationToken cancellationToken)
+    {
+        var invoice = await mediator.Send(new ImportOaiInvoiceCommand(OaiRoutes.Body(body)), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("openapi_invoice.messages.invoice_imported", "Invoice imported.", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(invoice, message));
+    }
+
+    /// <summary>Sandbox: simulates an incoming supplier invoice.</summary>
+    /// <param name="body">The receiver and the optional document.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>201 with the invoice.</returns>
+    [HttpPost("invoices/simulate-supplier", Name = "openapi-invoice.invoices.simulate-supplier")]
+    [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<OaiInvoiceDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SimulateSupplier([FromBody] OaiSupplierSimulationBody body, CancellationToken cancellationToken)
+    {
+        var command = new SimulateOaiSupplierInvoiceCommand(body?.FiscalId, body?.Invoice);
+        var invoice = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("openapi_invoice.messages.invoice_simulated", "Supplier invoice simulated.", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(invoice, message));
+    }
+
+    /// <summary>Reads an invoice again from the service.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The invoice.</returns>
+    [HttpPost("invoices/{id:guid}/refresh", Name = "openapi-invoice.invoices.refresh")]
+    [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<OaiInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Refresh(Guid id, CancellationToken cancellationToken)
+    {
+        var invoice = await mediator.Send(new RefreshOaiInvoiceCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("openapi_invoice.messages.refreshed", "Refreshed.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(invoice, message));
+    }
+
+    /// <summary>Queues a failed transmission again.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="body">The optional confirmation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>202 with the queued invoice.</returns>
+    [HttpPost("invoices/{id:guid}/retry", Name = "openapi-invoice.invoices.retry")]
+    [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<OaiInvoiceDto>>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Retry(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] OaiInvoiceRetryBody? body, CancellationToken cancellationToken)
+    {
+        var invoice = await mediator.Send(new RetryOaiInvoiceCommand(id, body?.ConfirmNotDelivered), cancellationToken).ConfigureAwait(false);
+        return await QueuedAsync(invoice, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sends the buyer lifecycle status of a French invoice.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="body">The status.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The invoice.</returns>
+    [HttpPost("invoices/{id:guid}/response", Name = "openapi-invoice.invoices.response")]
+    [ModuleAccess(OaiRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<OaiInvoiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Respond(Guid id, [FromBody] JsonElement body, CancellationToken cancellationToken)
+    {
+        var invoice = await mediator.Send(new RespondOaiInvoiceCommand(id, OaiRoutes.Body(body)), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("openapi_invoice.messages.response_sent", "Response sent.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(invoice, message));
+    }
+
+    /// <summary>Downloads the XML or the courtesy PDF of an invoice.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="format">"xml" or "pdf".</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("invoices/{id:guid}/download/{format:regex(^(xml|pdf)$)}", Name = "openapi-invoice.invoices.download")]
+    [ModuleAccess(OaiRoutes.Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Download(Guid id, string format, CancellationToken cancellationToken) =>
+        FileOf(await mediator.Send(new GetOaiInvoiceDocumentCommand(id, format), cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Downloads an attachment of an invoice.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="index">The position in the list of attachments.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("invoices/{id:guid}/attachments/{index:int:min(0)}", Name = "openapi-invoice.invoices.attachments")]
+    [ModuleAccess(OaiRoutes.Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Attachment(Guid id, int index, CancellationToken cancellationToken) =>
+        FileOf(await mediator.Send(new GetOaiInvoiceAttachmentCommand(id, index), cancellationToken).ConfigureAwait(false));
+
+    private FileContentResult FileOf(OaiFileDto file) => File(
+        file.Content.ToArray(),
+        MediaTypeHeaderValue.TryParse(file.ContentType, out _) ? file.ContentType : "application/octet-stream",
+        file.FileName);
 
     private async Task<IActionResult> SendForeignCoreAsync(string country, JsonElement body, CancellationToken cancellationToken)
     {
