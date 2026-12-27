@@ -13,6 +13,8 @@ public sealed class CollaborationMappingProfile : Profile
     /// <summary>Initializes a new instance of the <see cref="CollaborationMappingProfile"/> class.</summary>
     public CollaborationMappingProfile()
     {
+        _ = CreateMap<CollabTag, CollabTagDto>()
+            .ForMember(d => d.UsageCount, o => o.Ignore());
         _ = CreateMap<CollabComment, CollabCommentDto>()
             .ForMember(d => d.RecordType, o => o.MapFrom(s => s.CommentableType))
             .ForMember(d => d.RecordId, o => o.MapFrom(s => s.CommentableId))

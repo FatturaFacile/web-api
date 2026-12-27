@@ -34,6 +34,13 @@ public sealed class ContactRecordSource(IRepository<Contact> rows, IQueryExecuto
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyList<CollaborationRecord>> FindManyAsync(IReadOnlyCollection<Guid> ids, Guid tenantId, CancellationToken cancellationToken)
+    {
+        var found = await executor.ToListAsync(rows.Query().Where(r => r.TenantId == tenantId && ids.Contains(r.Id)), cancellationToken).ConfigureAwait(false);
+        return [.. found.Select(Present)];
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<CollaborationRecord>> SearchAsync(string term, Guid tenantId, int limit, CancellationToken cancellationToken)
     {
         var query = Matching(term, tenantId).OrderBy(r => r.CompanyName).ThenBy(r => r.Id).Take(limit);

@@ -21,6 +21,18 @@ public static class CollaborationErrors
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException CommentNotFound() => new("collaboration_comment_not_found", "Comment not found.", parameters: null);
 
+    /// <summary>The company has no such tag.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException TagNotFound() => new("collaboration_tag_not_found", "Tag not found.", parameters: null);
+
+    /// <summary>Another tag of the company has the name.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException DuplicateTagName() => new("collaboration_duplicate_tag", "name", "A tag with this name already exists.");
+
+    /// <summary>The tag to attach is not one of the company.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownTag() => new("collaboration_unknown_tag", "tag_id", "The tag does not exist.");
+
     /// <summary>The role may not read the module of the record.</summary>
     /// <returns>The exception (403).</returns>
     public static ForbiddenAccessException RecordForbidden() => new("collaboration_record_forbidden", "Your role does not allow reading this kind of record.");

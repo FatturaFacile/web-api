@@ -433,7 +433,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-298: `communication 2/3`
 - [ ] T1-299: `communication 3/3`
 - [x] T1-300: `collaboration 1/2` (8 routes under `/api/v1/collaboration`: global `search`, `record-types`, `mentionable-users`, record comments list and create, comment update and delete, record `activity`. Record types (contact, invoice, quote, product, project, supplier, employee) are `ICollaborationRecordSource` services gated by the module of the record. New table `collab_comments`, no EF migration. Tests compile only. Mentions are logged until the communication module delivers notices. T1-301 starts at `GET /api/v1/collaboration/tags` (then tags store, update, destroy, `tags/{id}/records` and the record tag index, attach and detach). See README Known gaps.)
-- [ ] T1-301: `collaboration 2/2`
+- [x] T1-301: `collaboration 2/2` (8 routes under `/api/v1/collaboration`: `tags` index, store, update, destroy, `tags/{id}/records`, record tag index, attach and detach. New tables `collab_tags`, `collab_taggables`, no EF migration. Mentions are now e-mailed through the communication module. Tests compile only. See README Known gaps.)
 - [ ] T1-302: `collaboration-workspace 1/2`
 - [ ] T1-303: `collaboration-workspace 2/2`
 - [ ] T1-304: `governance 1/4`

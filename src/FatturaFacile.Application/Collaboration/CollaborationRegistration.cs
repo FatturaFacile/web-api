@@ -25,6 +25,8 @@ public static class CollaborationRegistration
             .AddScoped<ICollaborationRecordSource, EmployeeRecordSource>()
             .AddScoped<CollaborationRecords>()
             .AddScoped<CollaborationMembers>()
-            .AddScoped<CollabCommentPresenter>();
+            .AddScoped<CollabCommentPresenter>()
+            .AddScoped<CollaborationTags>()
+            .AddScoped<ICollaborationMentionNotifier, CommunicationCollaborationMentionNotifier>();
     }
 }

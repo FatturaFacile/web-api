@@ -22,7 +22,15 @@
     "problems.collaboration_record_forbidden": "Your role does not allow reading this kind of record.",
     "problems.collaboration_comment_not_editable": "Only the author may edit a comment.",
     "problems.collaboration_comment_not_deletable": "You may not delete this comment.",
-    "problems.collaboration_unknown_mention": "A mentioned user is not a member of the company."
+    "problems.collaboration_unknown_mention": "A mentioned user is not a member of the company.",
+    "collaboration.messages.tags_listed": "Tags loaded.",
+    "collaboration.messages.tag_created": "Tag created.",
+    "collaboration.messages.tag_updated": "Tag updated.",
+    "collaboration.messages.tag_records_listed": "Tagged records loaded.",
+    "collaboration.messages.tag_attached": "Tag attached.",
+    "problems.collaboration_tag_not_found": "Tag not found.",
+    "problems.collaboration_duplicate_tag": "A tag with this name already exists.",
+    "problems.collaboration_unknown_tag": "The tag does not exist."
   },
   "it-CH": {
     "collaboration.types.contact": "Contatto",
@@ -47,7 +55,15 @@
     "problems.collaboration_record_forbidden": "Il tuo ruolo non consente di leggere questo tipo di record.",
     "problems.collaboration_comment_not_editable": "Solo l’autore può modificare un commento.",
     "problems.collaboration_comment_not_deletable": "Non puoi eliminare questo commento.",
-    "problems.collaboration_unknown_mention": "Un utente menzionato non è membro dell’azienda."
+    "problems.collaboration_unknown_mention": "Un utente menzionato non è membro dell’azienda.",
+    "collaboration.messages.tags_listed": "Etichette caricate.",
+    "collaboration.messages.tag_created": "Etichetta creata.",
+    "collaboration.messages.tag_updated": "Etichetta aggiornata.",
+    "collaboration.messages.tag_records_listed": "Record etichettati caricati.",
+    "collaboration.messages.tag_attached": "Etichetta assegnata.",
+    "problems.collaboration_tag_not_found": "Etichetta non trovata.",
+    "problems.collaboration_duplicate_tag": "Esiste già un’etichetta con questo nome.",
+    "problems.collaboration_unknown_tag": "L’etichetta non esiste."
   },
   "it-IT": {
     "collaboration.types.contact": "Contatto",
@@ -72,7 +88,15 @@
     "problems.collaboration_record_forbidden": "Il tuo ruolo non consente di leggere questo tipo di record.",
     "problems.collaboration_comment_not_editable": "Solo l’autore può modificare un commento.",
     "problems.collaboration_comment_not_deletable": "Non puoi eliminare questo commento.",
-    "problems.collaboration_unknown_mention": "Un utente menzionato non è membro dell’azienda."
+    "problems.collaboration_unknown_mention": "Un utente menzionato non è membro dell’azienda.",
+    "collaboration.messages.tags_listed": "Etichette caricate.",
+    "collaboration.messages.tag_created": "Etichetta creata.",
+    "collaboration.messages.tag_updated": "Etichetta aggiornata.",
+    "collaboration.messages.tag_records_listed": "Record etichettati caricati.",
+    "collaboration.messages.tag_attached": "Etichetta assegnata.",
+    "problems.collaboration_tag_not_found": "Etichetta non trovata.",
+    "problems.collaboration_duplicate_tag": "Esiste già un’etichetta con questo nome.",
+    "problems.collaboration_unknown_tag": "L’etichetta non esiste."
   },
   "de-CH": {
     "collaboration.types.contact": "Kontakt",
@@ -97,7 +121,15 @@
     "problems.collaboration_record_forbidden": "Ihre Rolle erlaubt nicht, diese Art von Datensatz zu lesen.",
     "problems.collaboration_comment_not_editable": "Nur der Autor darf einen Kommentar bearbeiten.",
     "problems.collaboration_comment_not_deletable": "Sie dürfen diesen Kommentar nicht löschen.",
-    "problems.collaboration_unknown_mention": "Ein erwähnter Benutzer ist kein Mitglied der Firma."
+    "problems.collaboration_unknown_mention": "Ein erwähnter Benutzer ist kein Mitglied der Firma.",
+    "collaboration.messages.tags_listed": "Schlagwörter geladen.",
+    "collaboration.messages.tag_created": "Schlagwort erstellt.",
+    "collaboration.messages.tag_updated": "Schlagwort aktualisiert.",
+    "collaboration.messages.tag_records_listed": "Verschlagwortete Datensätze geladen.",
+    "collaboration.messages.tag_attached": "Schlagwort zugewiesen.",
+    "problems.collaboration_tag_not_found": "Schlagwort nicht gefunden.",
+    "problems.collaboration_duplicate_tag": "Ein Schlagwort mit diesem Namen existiert bereits.",
+    "problems.collaboration_unknown_tag": "Das Schlagwort existiert nicht."
   },
   "fr-CH": {
     "collaboration.types.contact": "Contact",
@@ -122,6 +154,14 @@
     "problems.collaboration_record_forbidden": "Votre rôle ne permet pas de lire ce type d’enregistrement.",
     "problems.collaboration_comment_not_editable": "Seul l’auteur peut modifier un commentaire.",
     "problems.collaboration_comment_not_deletable": "Vous ne pouvez pas supprimer ce commentaire.",
-    "problems.collaboration_unknown_mention": "Un utilisateur mentionné n’est pas membre de la société."
+    "problems.collaboration_unknown_mention": "Un utilisateur mentionné n’est pas membre de la société.",
+    "collaboration.messages.tags_listed": "Étiquettes chargées.",
+    "collaboration.messages.tag_created": "Étiquette créée.",
+    "collaboration.messages.tag_updated": "Étiquette mise à jour.",
+    "collaboration.messages.tag_records_listed": "Enregistrements étiquetés chargés.",
+    "collaboration.messages.tag_attached": "Étiquette attribuée.",
+    "problems.collaboration_tag_not_found": "Étiquette introuvable.",
+    "problems.collaboration_duplicate_tag": "Une étiquette portant ce nom existe déjà.",
+    "problems.collaboration_unknown_tag": "L’étiquette n’existe pas."
   }
 }
