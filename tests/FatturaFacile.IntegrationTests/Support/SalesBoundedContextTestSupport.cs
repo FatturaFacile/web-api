@@ -100,8 +100,7 @@ public static class SalesBoundedContextTestSupport
     private static async Task<string> CreateRecordCoreAsync(HttpClient client, string resource, object? body)
     {
         using var response = await client.PostAsJsonAsync($"{Root}/{resource}", body ?? Resources[resource]);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString()!;
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").GetProperty("id").GetString()!;
     }
 
     private static async Task<JsonElement> SendPostCoreAsync(HttpClient client, string path, object body, HttpStatusCode expected)

@@ -68,8 +68,7 @@ public static class CatalogTestSupport
     private static async Task<JsonElement> CreateCoreAsync(HttpClient client, string path, object body)
     {
         using var response = await client.PostAsJsonAsync(path, body);
-        var json = await response.ReadJsonAsync();
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var json = await response.ReadJsonExpectingAsync(HttpStatusCode.Created);
         return json.GetProperty("data").Clone();
     }
 
