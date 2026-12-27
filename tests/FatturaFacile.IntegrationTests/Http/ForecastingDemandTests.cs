@@ -6,6 +6,7 @@ using System.Net;
 using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.ForecastingTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -36,7 +37,7 @@ public sealed class ForecastingDemandTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.OK, apply.StatusCode);
         var applied = Assert.Single((await apply.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal(2.3333m, applied.GetProperty("reorder_point").AsDecimal());
-        var rule = await factory.InGlobalScopeAsync(ctx => ctx.Set<StockReorderRule>().FindAsync(applied.GetProperty("reorder_rule_id").GetGuid()).AsTask());
+        var rule = await factory.InGlobalScopeAsync(ctx => ctx.Set<StockReorderRule>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == applied.GetProperty("reorder_rule_id").GetGuid()));
         Assert.Equal((10m, 12.3333m, 7), (rule!.EconomicOrderQuantity, rule.MaxStockLevel, rule.LeadTimeDays));
         using var reapply = await client.PostJsonAsync($"{Root}/demand/apply-reorder-rules", new { product_ids = new[] { seed.Product } });
         Assert.Equal(HttpStatusCode.OK, reapply.StatusCode);

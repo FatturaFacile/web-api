@@ -77,7 +77,7 @@ public sealed class BusinessIntelligenceSnapshotTests(ApiFactory factory) : ICla
         _ = await CreateAsync(client, $"dashboards/{board}/widgets", new { title = "W", widget_type = "table", saved_query_id = query });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<BiSavedQuery>().SingleAsync(q => q.Id == queryId);
+            var row = await ctx.Set<BiSavedQuery>().IgnoreQueryFilters().SingleAsync(q => q.Id == queryId);
             row.NextSnapshotOn = new DateOnly(2000, 1, 1);
             return await ctx.SaveChangesAsync();
         });

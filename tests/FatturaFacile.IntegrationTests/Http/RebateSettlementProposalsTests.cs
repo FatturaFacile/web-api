@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -114,7 +115,7 @@ public sealed class RebateSettlementProposalsTests(ApiFactory factory) : IClassF
         Assert.Equal(("settled", "2026-04-15", 4), (executed.GetProperty("status").GetString(), executed.GetProperty("settled_on").GetString(), executed.GetProperty("version").GetInt32()));
         var documentId = executed.GetProperty("document_id").GetGuid();
         Assert.Equal(documentId, executed.GetProperty("credit_note_id").GetGuid());
-        var document = await factory.InGlobalScopeAsync(async ctx => await ctx.Invoices.FindAsync(documentId));
+        var document = await factory.InGlobalScopeAsync(async ctx => await ctx.Invoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == documentId));
         Assert.Equal((InvoiceTypes.Standard, supplier, 50m), (document!.InvoiceType, document.ContactId, document.TotalNet));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, cancelSettled.StatusCode);
         Assert.Equal("settled", (await contributions.ReportDataAsync())[0].GetProperty("status").GetString());
@@ -180,7 +181,7 @@ public sealed class RebateSettlementProposalsTests(ApiFactory factory) : IClassF
 
         using var noVat = await client.PostAsJsonAsync($"{steps}/execute", new { payables_account_id = accounts[PostingAccountRoles.Payables] });
         using var execute = await client.PostAsJsonAsync($"{steps}/execute", new { executed_on = "2026-04-15", payables_account_id = accounts[PostingAccountRoles.Payables], vat_account_id = accounts[PostingAccountRoles.InputVat] });
-        var paid = await factory.InGlobalScopeAsync(async ctx => await ctx.PassiveInvoices.FindAsync(invoice.Id));
+        var paid = await factory.InGlobalScopeAsync(async ctx => await ctx.PassiveInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == invoice.Id));
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
@@ -220,7 +221,7 @@ public sealed class RebateSettlementProposalsTests(ApiFactory factory) : IClassF
         using var approve = await client.PostAsJsonAsync($"{steps}/approve", new { });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var found = await ctx.PassiveInvoices.FindAsync(invoice.Id);
+            var found = await ctx.PassiveInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == invoice.Id);
             found!.ApplyPaid(1200m);
             _ = await ctx.SaveChangesAsync();
             return true;
@@ -229,7 +230,7 @@ public sealed class RebateSettlementProposalsTests(ApiFactory factory) : IClassF
         using var covered = await client.PostAsJsonAsync($"{steps}/execute", new { });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var found = await ctx.PassiveInvoices.FindAsync(invoice.Id);
+            var found = await ctx.PassiveInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == invoice.Id);
             found!.ApplyPaid(0m);
             _ = await ctx.SaveChangesAsync();
             return true;

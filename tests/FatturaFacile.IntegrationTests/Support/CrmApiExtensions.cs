@@ -18,7 +18,7 @@ public static class CrmApiExtensions
 
     public static async Task<JsonElement> DataAsync(this HttpResponseMessage response)
     {
-        var body = await response.ReadJsonAsync();
+        var body = await response.ReadJsonSucceedingAsync();
         return body.GetProperty("data").Clone();
     }
 

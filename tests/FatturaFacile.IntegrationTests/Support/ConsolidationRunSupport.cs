@@ -46,8 +46,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> CreateRunAsync(this HttpClient client, string group, string period)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/runs"), new { fiscal_period_id = period });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>
@@ -61,8 +60,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> AddDividendAsync(this HttpClient client, string group, Guid payer, Guid receiver)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/intragroup-dividends"), DividendBody(payer, receiver));
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>
@@ -76,8 +74,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> AddTransactionAsync(this HttpClient client, string group, Guid seller, Guid buyer)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/intragroup-transactions"), TransactionBody(seller, buyer));
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>

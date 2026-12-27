@@ -152,7 +152,7 @@ public static class ArubaTestSupport
         where T : class, FatturaFacile.Domain.Primitives.IEntity
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(ctx => ctx.Set<T>().AsNoTracking().SingleAsync(row => row.Id == id));
+        return factory.InGlobalScopeAsync(ctx => ctx.Set<T>().IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.Id == id));
     }
 
     /// <summary>Posts a JSON body.</summary>
