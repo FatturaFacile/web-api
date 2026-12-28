@@ -170,7 +170,7 @@ public sealed class PayrollRunValidatorTests
     {
         var result = PayrollMonthCalculator.Calculate(Basis(Person(120_000m)), 2026, 3)!;
         var lines = result.Lines.ToDictionary(l => l.WageTypeCode);
-        var insured = SwissPayrollRules.BvgCoordinatedSalary(120_000m);
+        var insured = SwissPayrollRules.BvgCoordinatedSalary(120_000m, 2026);
         var bvg = FrontierDecimals.Round(insured * 5m / 100m / 12m);
 
         Assert.Equal(30m, result.Payslip.PaidDays);
@@ -208,8 +208,8 @@ public sealed class PayrollRunValidatorTests
         var half = PayrollMonthCalculator.Calculate(Basis(part), 2026, 3)!;
         var fallback = PayrollMonthCalculator.Calculate(Basis(zero), 2026, 3)!;
 
-        Assert.Equal(FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(120_000m) * 0.5m), half.Payslip.BvgInsuredSalary);
-        Assert.Equal(SwissPayrollRules.BvgCoordinatedSalary(60_000m), fallback.Payslip.BvgInsuredSalary);
+        Assert.Equal(FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(120_000m, 2026) * 0.5m), half.Payslip.BvgInsuredSalary);
+        Assert.Equal(SwissPayrollRules.BvgCoordinatedSalary(60_000m, 2026), fallback.Payslip.BvgInsuredSalary);
         Assert.Equal(50_000m, rich.Payslip.AhvBasis);
         Assert.Equal(12_350m, rich.Payslip.AlvBasis);
         Assert.Equal(12_350m, rich.Payslip.UvgBasis);
