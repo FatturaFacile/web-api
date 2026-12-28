@@ -605,6 +605,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Attendance, enrolments and fee charges have no database locks: concurrent enrolments are serialised by the course `LockVersion` (the second gets 409). Booking lessons is limited to one year per request.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
+- Associations (T2-12, `associations 6/20`, 15 routes: course instructors, schedules, suspensions, ticket types, registrations list, credential revocation, donations and receipts, enrolment application review):
+  - The remaining 198 routes are scheduled for `T2-13..T2-26`; event registrations are still created only by a later part (`POST /ticket-types/{id}/registrations`).
+  - Donations take no `fund_project_id` (fund projects are not migrated) and there is no route yet to set the jurisdiction, the donation revenue account or the receipt prefix.
+  - The donation receipt is a plain-text PDF in English (`SimplePdfWriter`). The application list leaves out the submitted data, which only the single application returns.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
   - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.
   - `ModelIntentResolver` delegates external model calls to `IAiProviderGateway` (whose default `UnavailableAiProviderGateway` refuses external calls until a provider adapter is registered) and falls back to `KeywordIntentResolver` when tenant AI consent is disabled.
