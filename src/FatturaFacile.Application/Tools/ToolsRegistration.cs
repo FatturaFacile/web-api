@@ -15,6 +15,8 @@ public static class ToolsRegistration
     public static IServiceCollection AddTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddScoped<ToolDocuments>();
+        return services
+            .AddScoped<ToolDocuments>()
+            .AddScoped<ToolTexts>();
     }
 }

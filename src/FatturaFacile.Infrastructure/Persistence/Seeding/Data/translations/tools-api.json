@@ -9,7 +9,9 @@
     "problems.tool_unknown": "Strumento sconosciuto.",
     "problems.tool_document_stale": "La bozza è stata modificata nel frattempo. Ricaricala e riprova.",
     "problems.tool_document_limit": "Troppe bozze per questo strumento. Eliminane qualcuna.",
-    "problems.user_context_required": "È necessario un utente connesso."
+    "problems.user_context_required": "È necessario un utente connesso.",
+    "tools.messages.calculated": "Calcolo eseguito.",
+    "problems.tool_nothing_to_export": "Non c'è ancora nulla da esportare. Inserisci prima dei dati."
   },
   "de-CH": {
     "tools.messages.documents_listed": "Entwürfe geladen.",
@@ -21,7 +23,9 @@
     "problems.tool_unknown": "Unbekanntes Werkzeug.",
     "problems.tool_document_stale": "Der Entwurf wurde inzwischen geändert. Laden Sie ihn neu und versuchen Sie es noch einmal.",
     "problems.tool_document_limit": "Zu viele Entwürfe für dieses Werkzeug. Löschen Sie zuerst einige.",
-    "problems.user_context_required": "Ein angemeldeter Benutzer ist erforderlich."
+    "problems.user_context_required": "Ein angemeldeter Benutzer ist erforderlich.",
+    "tools.messages.calculated": "Berechnung ausgeführt.",
+    "problems.tool_nothing_to_export": "Es gibt noch nichts zu exportieren. Erfassen Sie zuerst Angaben."
   },
   "fr-CH": {
     "tools.messages.documents_listed": "Brouillons chargés.",
@@ -33,7 +37,9 @@
     "problems.tool_unknown": "Outil inconnu.",
     "problems.tool_document_stale": "Le brouillon a été modifié entre-temps. Rechargez-le et réessayez.",
     "problems.tool_document_limit": "Trop de brouillons pour cet outil. Supprimez-en d’abord quelques-uns.",
-    "problems.user_context_required": "Un utilisateur connecté est requis."
+    "problems.user_context_required": "Un utilisateur connecté est requis.",
+    "tools.messages.calculated": "Calcul effectué.",
+    "problems.tool_nothing_to_export": "Il n'y a encore rien à exporter. Saisissez d'abord des données."
   },
   "en": {
     "tools.messages.documents_listed": "Drafts loaded.",
@@ -45,7 +51,9 @@
     "problems.tool_unknown": "Unknown tool.",
     "problems.tool_document_stale": "The draft was changed in the meantime. Reload it and try again.",
     "problems.tool_document_limit": "Too many drafts for this tool. Delete some first.",
-    "problems.user_context_required": "A signed-in user is required."
+    "problems.user_context_required": "A signed-in user is required.",
+    "tools.messages.calculated": "Calculated.",
+    "problems.tool_nothing_to_export": "There is nothing to export yet. Enter some data first."
   },
   "it-IT": {
     "tools.messages.documents_listed": "Bozze caricate.",
@@ -57,6 +65,8 @@
     "problems.tool_unknown": "Strumento sconosciuto.",
     "problems.tool_document_stale": "La bozza è stata modificata nel frattempo. Ricaricala e riprova.",
     "problems.tool_document_limit": "Troppe bozze per questo strumento. Eliminane qualcuna.",
-    "problems.user_context_required": "È necessario un utente connesso."
+    "problems.user_context_required": "È necessario un utente connesso.",
+    "tools.messages.calculated": "Calcolo eseguito.",
+    "problems.tool_nothing_to_export": "Non c'è ancora nulla da esportare. Inserisci prima dei dati."
   }
 }
