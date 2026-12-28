@@ -28,6 +28,7 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="invoicing">The invoicing.</param>
 /// <param name="fiscalDocuments">The commercial documents.</param>
 /// <param name="transmitter">The transmission of commercial documents.</param>
+/// <param name="feed">The channel feed.</param>
 /// <param name="problems">The problem texts.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="calendar">The calendar of the tenant.</param>
@@ -44,6 +45,7 @@ public sealed class PosCheckout(
     PosInvoicing invoicing,
     CommercialDocumentIssuer fiscalDocuments,
     CorrispettiviTransmitter transmitter,
+    RetailChannelFeed feed,
     PosProblemText problems,
     PosOrderPresenter presenter,
     ITenantCalendar calendar,
@@ -84,6 +86,8 @@ public sealed class PosCheckout(
             {
                 await transmitter.TransmitDocumentAsync(issued, cancellationToken).ConfigureAwait(false);
             }
+
+            await feed.SaleCompletedAsync(attempt.Result.Order, cancellationToken).ConfigureAwait(false);
 
             return attempt.Result;
         }

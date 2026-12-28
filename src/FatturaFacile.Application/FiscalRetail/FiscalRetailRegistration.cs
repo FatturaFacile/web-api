@@ -21,6 +21,12 @@ public static class FiscalRetailRegistration
             .AddScoped<CorrispettiviTransmitter>()
             .AddScoped<CommercialDocumentIssuer>()
             .AddScoped<CommercialDocumentPresenter>()
-            .AddScoped<GiftCardLedger>();
+            .AddScoped<GiftCardLedger>()
+            .AddScoped<RetailChannelFeed>()
+            .AddScoped<RetailClock>()
+            .AddScoped<RetailPromotionReader>()
+            .AddScoped<RetailPromotionWriter>()
+            .AddScoped<RetailStockReader>()
+            .AddScoped<RetailTicketPricer>();
     }
 }

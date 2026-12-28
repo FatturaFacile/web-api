@@ -1117,6 +1117,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the lines of the commercial documents.</summary>
     public DbSet<CommercialDocumentLine> CommercialDocumentLines => Set<CommercialDocumentLine>();
 
+    /// <summary>Gets the POS promotions.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailPromotion> RetailPromotions => Set<FatturaFacile.Domain.FiscalRetail.RetailPromotion>();
+
+    /// <summary>Gets the stock holds of the channels.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailStockReservation> RetailStockReservations => Set<FatturaFacile.Domain.FiscalRetail.RetailStockReservation>();
+
+    /// <summary>Gets the channel events.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent> RetailChannelEvents => Set<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent>();
+
     /// <summary>Gets the gift cards.</summary>
     public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCard>();
 

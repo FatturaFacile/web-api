@@ -18,5 +18,8 @@ public sealed class FiscalRetailMappingProfile : Profile
         _ = CreateMap<CommercialDocumentLine, CommercialDocumentLineDto>();
         _ = CreateMap<DailyCorrispettivo, CorrispettiviRowDto>();
         _ = CreateMap<RetailGiftCard, GiftCardDto>();
+        _ = CreateMap<RetailPromotion, RetailPromotionDto>()
+            .ForMember(d => d.Weekdays, o => o.MapFrom(s => RetailPromotionWeekdays.Parse(s.Weekdays)));
+        _ = CreateMap<RetailStockReservation, RetailStockReservationDto>();
     }
 }

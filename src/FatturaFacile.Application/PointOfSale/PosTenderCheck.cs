@@ -44,13 +44,14 @@ public sealed class PosTenderCheck(PosProblemText problems, GiftCardLedger giftC
     {
         var conflicts = new List<PosConflictDto>();
         var pointValue = decimal.Parse(PosTerminalSettings.Of(draft.Terminal).LoyaltyPointValue, System.Globalization.CultureInfo.InvariantCulture);
+        var currency = string.Equals(draft.Terminal.Jurisdiction, PosJurisdictions.Switzerland, StringComparison.Ordinal) ? "CHF" : "EUR";
         var checkedPayments = new List<PosPaymentInput>(payments.Count);
         foreach (var payment in payments)
         {
             var refusal = Refusal(payment, draft.Customer is not null);
             if (string.Equals(payment.TenderType, PosTenderTypes.GiftCard, StringComparison.Ordinal) && PosTotals.Money(payment.Amount ?? 0m) is > 0m and var spent)
             {
-                refusal = await giftCards.TryRedeemAsync(payment.GiftCardCode, spent, orderId, cancellationToken).ConfigureAwait(false);
+                refusal = await giftCards.TryRedeemAsync(payment.GiftCardCode, spent, currency, orderId, cancellationToken).ConfigureAwait(false);
             }
 
             if (refusal is not null)

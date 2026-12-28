@@ -4220,11 +4220,25 @@ Served under `/api/v1/fiscal-retail` (module `fiscal_retail`), 13 of 46 routes: 
   gets no commercial document. Documents and returns keep the amounts paid, discounts included.
 - Only the `local` corrispettivi driver exists (status `simulated`); any other `Corrispettivi:Driver` value is refused.
   No fiscal printer is involved: wiring documents to the fiscal printers module is still open.
-- The scheduled retry of failed transmissions is not ported: a `failed` document can be sent again with `retransmit`,
-  failed daily totals and rows left `pending` or `transmitting` by a stopped process cannot.
-- Gift cards are issued in the default currency of the tenant; the till does not compare it with its own currency.
-  Issuing a card posts nothing to the ledger.
+- The scheduled retry of failed transmissions is not ported: a document that is `failed`, `pending` or stuck in
+  `transmitting` for 10 minutes is sent again with `retransmit`; daily totals in that state by closing the day again.
+- Gift cards are issued in the default currency of the tenant; a till of another currency (CH: CHF, IT: EUR) refuses
+  them. Issuing a card posts nothing to the ledger.
 - The route lists use GridQuery pagination (Laravel returned at most 200 gift cards in one page).
+
+### Fiscal retail (T1-326, `fiscal-retail 2/4`)
+
+`omnichannel` (7) and `pos/promotions` (6): 26 of 46 routes. `3/4` starts at `GET pos/returns` (returns and refund,
+`pos/sales/{id}/invoice`, sessions cash movements and X/Z reports, `pos/z-reports`, sync, terminals, tickets).
+
+- Promotions apply to the preview only (tickets arrive with a later slice); the POS terminal does not apply them.
+  Weekdays and time windows follow the time zone of the tenant.
+- The channel feed records till sales, session closures, the stock of the lines of a till sale and stock holds. Stock
+  movements of other modules are not announced, and an event that cannot be written is logged and dropped.
+- Stock holds do not stop the till from selling the held goods. A hold without warehouse counts against every
+  warehouse; expired holds stop counting but keep the status `active`.
+- The overview reports till sales as channel `pos` and counts till sales with a sync conflict; the retail sync
+  conflicts of Laravel arrive with the sync routes.
 
 ### POS terminal (T1-321 and T1-322)
 

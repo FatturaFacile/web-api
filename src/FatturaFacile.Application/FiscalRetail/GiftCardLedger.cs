@@ -49,10 +49,11 @@ public sealed class GiftCardLedger(
     /// <summary>Spends part of a balance in the open transaction; nothing is saved.</summary>
     /// <param name="code">The code.</param>
     /// <param name="amount">The amount.</param>
+    /// <param name="currency">The currency of the till.</param>
     /// <param name="posSaleId">The till sale.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Why the card was refused, with nothing changed; null when spent.</returns>
-    public async Task<DomainException?> TryRedeemAsync(string? code, decimal amount, Guid posSaleId, CancellationToken cancellationToken)
+    public async Task<DomainException?> TryRedeemAsync(string? code, decimal amount, string currency, Guid posSaleId, CancellationToken cancellationToken)
     {
         var key = Normalize(code);
         var found = await cards.ListAsync(c => c.Code == key, cancellationToken).ConfigureAwait(false);
@@ -69,6 +70,11 @@ public sealed class GiftCardLedger(
         if (card.ExpiresAt <= clock.UtcNow)
         {
             return Refused("pos_gift_card_expired", "The gift card has expired.", code);
+        }
+
+        if (!string.Equals(card.Currency, currency, StringComparison.OrdinalIgnoreCase))
+        {
+            return Refused("pos_gift_card_currency", "The gift card is in another currency than the till.", code);
         }
 
         if (card.Balance < amount)
