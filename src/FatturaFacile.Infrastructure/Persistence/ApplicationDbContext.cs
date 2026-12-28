@@ -1114,6 +1114,15 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<CommercialDocument> CommercialDocuments => Set<CommercialDocument>();
 
+    /// <summary>Gets the lines of the commercial documents.</summary>
+    public DbSet<CommercialDocumentLine> CommercialDocumentLines => Set<CommercialDocumentLine>();
+
+    /// <summary>Gets the gift cards.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCard>();
+
+    /// <summary>Gets the movements of the gift cards.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCardTransaction> RetailGiftCardTransactions => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCardTransaction>();
+
     /// <summary>
     /// Gets the password reset tokens.
     /// </summary>

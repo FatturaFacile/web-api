@@ -8,13 +8,12 @@ namespace FatturaFacile.Domain.FiscalRetail;
 
 /// <summary>
 /// The corrispettivi of one closed business day, VAT rate and nature (Laravel module "26_FiscalRetail", table
-/// "daily_corrispettivi"). The fiscal retail module that closes the days is not ported yet: this slice only reads the rows to
-/// bring them to the receipts register.
+/// "daily_corrispettivi"), frozen when the day is closed.
 /// </summary>
 /// <param name="businessDate">The business day.</param>
 /// <param name="taxRate">The VAT rate.</param>
 /// <param name="vatNature">The nature, empty when VAT is charged.</param>
-public sealed class DailyCorrispettivo(DateOnly businessDate, decimal taxRate, string vatNature) : BaseEnterpriseEntity, ITenantEntity
+public sealed class DailyCorrispettivo(DateOnly businessDate, decimal taxRate, string vatNature) : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -28,50 +27,53 @@ public sealed class DailyCorrispettivo(DateOnly businessDate, decimal taxRate, s
     /// <summary>Gets the nature, empty when VAT is charged.</summary>
     public string VatNature { get; } = vatNature ?? throw new ArgumentNullException(nameof(vatNature));
 
-    /// <summary>Gets the net sales.</summary>
-    public decimal SalesNet { get; private set; }
+    /// <summary>Gets or sets the net sales.</summary>
+    public decimal SalesNet { get; set; }
 
-    /// <summary>Gets the sales VAT.</summary>
-    public decimal SalesTax { get; private set; }
+    /// <summary>Gets or sets the sales VAT.</summary>
+    public decimal SalesTax { get; set; }
 
-    /// <summary>Gets the gross sales.</summary>
-    public decimal SalesGross { get; private set; }
+    /// <summary>Gets or sets the gross sales.</summary>
+    public decimal SalesGross { get; set; }
 
-    /// <summary>Gets the voided gross amount.</summary>
-    public decimal VoidedGross { get; }
+    /// <summary>Gets or sets the voided gross amount.</summary>
+    public decimal VoidedGross { get; set; }
 
-    /// <summary>Gets the returned gross amount.</summary>
-    public decimal ReturnedGross { get; }
+    /// <summary>Gets or sets the returned gross amount.</summary>
+    public decimal ReturnedGross { get; set; }
 
-    /// <summary>Gets the net total of the day.</summary>
-    public decimal TotalNet { get; private set; }
+    /// <summary>Gets or sets the net total of the day.</summary>
+    public decimal TotalNet { get; set; }
 
-    /// <summary>Gets the VAT total of the day.</summary>
-    public decimal TotalTax { get; private set; }
+    /// <summary>Gets or sets the VAT total of the day.</summary>
+    public decimal TotalTax { get; set; }
 
-    /// <summary>Gets the gross total of the day.</summary>
-    public decimal TotalGross { get; private set; }
+    /// <summary>Gets or sets the gross total of the day.</summary>
+    public decimal TotalGross { get; set; }
 
-    /// <summary>Gets the number of documents.</summary>
-    public int DocumentCount { get; private set; }
+    /// <summary>Gets or sets the number of documents.</summary>
+    public int DocumentCount { get; set; }
 
-    /// <summary>Gets the transmission gateway.</summary>
-    public string Gateway { get; } = "none";
+    /// <summary>Gets or sets the transmission gateway.</summary>
+    public string Gateway { get; set; } = "none";
 
-    /// <summary>Gets the status of the transmission.</summary>
-    public string GatewayStatus { get; } = "pending";
+    /// <summary>Gets or sets the status of the transmission.</summary>
+    public string GatewayStatus { get; set; } = "pending";
 
-    /// <summary>Gets the reference of the transmission.</summary>
-    public string? GatewayReference { get; }
+    /// <summary>Gets or sets the reference of the transmission.</summary>
+    public string? GatewayReference { get; set; }
 
-    /// <summary>Gets the error of the transmission.</summary>
-    public string? GatewayError { get; }
+    /// <summary>Gets or sets the error of the transmission.</summary>
+    public string? GatewayError { get; set; }
 
-    /// <summary>Gets the idempotency key of the transmission.</summary>
-    public Guid? TransmissionKey { get; }
+    /// <summary>Gets or sets the idempotency key of the transmission.</summary>
+    public Guid? TransmissionKey { get; set; }
 
-    /// <summary>Gets the instant the day was closed (UTC).</summary>
-    public DateTime ClosedAt { get; private set; }
+    /// <summary>Gets or sets the instant the day was closed (UTC).</summary>
+    public DateTime ClosedAt { get; set; }
+
+    /// <inheritdoc/>
+    public int LockVersion { get; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

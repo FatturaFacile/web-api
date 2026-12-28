@@ -28,6 +28,7 @@ using FatturaFacile.Application.DebtCollection.Dossiers;
 using FatturaFacile.Application.DocumentManagement;
 using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.FiscalPrinters;
+using FatturaFacile.Application.FiscalRetail;
 using FatturaFacile.Application.Governance;
 using FatturaFacile.Application.HumanResources.Documents;
 using FatturaFacile.Application.HumanResources.Payslips;
@@ -112,6 +113,7 @@ using FatturaFacile.Infrastructure.DocumentTrust;
 using FatturaFacile.Infrastructure.Ecommerce;
 using FatturaFacile.Infrastructure.ElectronicSignature;
 using FatturaFacile.Infrastructure.FiscalPrinters;
+using FatturaFacile.Infrastructure.FiscalRetail;
 using FatturaFacile.Infrastructure.Governance;
 using FatturaFacile.Infrastructure.HumanResources;
 using FatturaFacile.Infrastructure.Iam;
@@ -264,6 +266,11 @@ public static class InfrastructureLayerRegistration
         _ = services.AddTenantBackupsInfrastructure(configuration);
         _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();
         _ = services.AddScoped<IDocumentSequence, EfDocumentSequence>();
+        services.TryAddScoped<ICorrispettiviGateway>(provider =>
+        {
+            var driver = provider.GetRequiredService<IConfiguration>()["Corrispettivi:Driver"] ?? "local";
+            return string.Equals(driver, "local", StringComparison.Ordinal) ? new LocalCorrispettiviGateway() : new UnavailableCorrispettiviGateway(driver);
+        });
         _ = services.AddScoped<ISbcFigures, EfSbcFigures>();
         services.TryAddScoped<IQuoteConversionGateway, DefaultQuoteConversionGateway>();
         services.TryAddScoped<IPostedAccountingChecker, EfPostedAccountingChecker>();

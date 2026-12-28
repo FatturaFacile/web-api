@@ -4210,6 +4210,22 @@ Differences from the Laravel module:
 - `GET` and `PUT /storage/{path}` (Laravel's signed access to the private disk) are not ported: nothing issued their signed URLs. There is no generic file route; files are read and written only through the authorized endpoints of their modules.
 - `/sanctum/csrf-cookie` is `GET /api/v1/auth/csrf-cookie`; `/up` is `/health/live` (and `/api/health`).
 
+### Fiscal retail (T1-325, `fiscal-retail 1/4`)
+
+Served under `/api/v1/fiscal-retail` (module `fiscal_retail`), 13 of 46 routes: `commercial-documents` (6),
+`corrispettivi` daily, close and register (3), `pos/gift-cards` (4). `2/4` starts at `GET omnichannel/catalog`
+(omnichannel 7, then `pos/promotions`); gift cards are already done.
+
+- Till sales are the `pos_orders` of the POS terminal: `pos_sale_id` is an order id. A sale that already has an invoice
+  gets no commercial document. Documents and returns keep the amounts paid, discounts included.
+- Only the `local` corrispettivi driver exists (status `simulated`); any other `Corrispettivi:Driver` value is refused.
+  No fiscal printer is involved: wiring documents to the fiscal printers module is still open.
+- The scheduled retry of failed transmissions is not ported: a `failed` document can be sent again with `retransmit`,
+  failed daily totals and rows left `pending` or `transmitting` by a stopped process cannot.
+- Gift cards are issued in the default currency of the tenant; the till does not compare it with its own currency.
+  Issuing a card posts nothing to the ledger.
+- The route lists use GridQuery pagination (Laravel returned at most 200 gift cards in one page).
+
 ### POS terminal (T1-321 and T1-322)
 
 Served under `/api/v1/pos-terminal` (module `pos_terminal`), all 28 routes: terminals, sessions with cash movements,
@@ -4218,9 +4234,10 @@ parked carts, Z reports, `gift-cards/lookup` and `loyalty/lookup`. Orders and Z 
 without gaps; completed sales, payments and Z reports cannot be changed or deleted, and each Z report carries the hash
 of the previous one.
 
-- The platform keeps no gift card or loyalty card ledger: both lookups answer 404, those tenders are refused online and
-  kept with a conflict when replayed from an offline queue; no points are earned.
-- `documento_commerciale` has no issuer yet (422 online, downgraded to a receipt with a conflict on sync).
+- Gift cards are spent from the fiscal retail ledger. The platform keeps no loyalty card ledger: the loyalty lookup answers
+  404, the tender is refused online and kept with a conflict when replayed from an offline queue; no points are earned.
+- `documento_commerciale` is issued with the sale by the fiscal retail module (receipt with a conflict on sync when it
+  cannot be issued, for example on a closed day).
 - A sale beyond the stock is kept as a shortfall, subtracted from the catalog availability and settled by the next till
   sale of the product in that warehouse; goods received by other modules do not settle it until then.
 - The seal is a plain SHA-256 chain, not a signature of a certified fiscal device (`fiscal_device_id` is stored unchecked).
