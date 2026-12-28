@@ -20,6 +20,7 @@ public static class IdentityRolesRegistration
         return services
             .AddScoped<RoleStore>()
             .AddScoped<EffectiveAccessReader>()
+            .AddScoped<RoleRestrictionGuard>()
             .AddScoped<RoleAccess>()
             .AddScoped<RoleWriter>()
             .AddScoped<RolePresenter>();

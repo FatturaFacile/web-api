@@ -18,6 +18,7 @@ namespace FatturaFacile.Application.Platform.Notifications;
 /// <param name="preferences">The preferences.</param>
 /// <param name="store">The settings of the users.</param>
 /// <param name="devices">The devices.</param>
+/// <param name="webhooks">The webhooks.</param>
 /// <param name="directory">The member accounts.</param>
 /// <param name="deliveries">The register.</param>
 /// <param name="sender">The sender.</param>
@@ -29,6 +30,7 @@ public sealed class NotificationDispatcher(
     IRepository<UserNotificationPreference> preferences,
     NotificationSettingStore store,
     IRepository<NotificationDevice> devices,
+    IRepository<NotificationWebhook> webhooks,
     IMemberDirectory directory,
     IRepository<NotificationDelivery> deliveries,
     NotificationChannelSender sender,
@@ -96,6 +98,27 @@ public sealed class NotificationDispatcher(
                 immediate.Add(delivery);
             }
 
+            await deliveries.AddAsync(delivery, cancellationToken).ConfigureAwait(false);
+        }
+
+        // Webhooks are machine endpoints: preferences, quiet hours and digests do not hold them back.
+        var hooks = await webhooks.ListAsync(w => w.UserId == userId && w.IsActive, cancellationToken).ConfigureAwait(false);
+        foreach (var hook in hooks.Where(w => NotificationWebhookRules.Wants(w, dispatch.EventKey)))
+        {
+            var delivery = new NotificationDelivery
+            {
+                UserId = userId,
+                NotificationId = entry.Id,
+                WebhookId = hook.Id,
+                EventKey = dispatch.EventKey,
+                Category = category,
+                Channel = NotificationCatalog.WebhookChannel,
+                Title = title,
+                Body = body,
+                Url = url,
+                DueAt = now,
+            };
+            immediate.Add(delivery);
             await deliveries.AddAsync(delivery, cancellationToken).ConfigureAwait(false);
         }
 

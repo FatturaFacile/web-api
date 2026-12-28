@@ -309,6 +309,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddSingleton<IWebhookTransport, WebhookHttpTransport>();
+        _ = services.AddScoped<FatturaFacile.Application.Platform.RecycleBin.IRecycleBinStore, Persistence.EfRecycleBinStore>();
         _ = services.AddHttpClient(StripePaymentLinkGateway.ClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
             .RemoveAllLoggers();

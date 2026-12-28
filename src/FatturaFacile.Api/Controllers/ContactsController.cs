@@ -44,6 +44,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("clients", Name = "crm.clients")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
@@ -58,6 +59,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("suppliers", Name = "crm.suppliers")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
@@ -75,6 +77,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="search">The text to search.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("contacts", Name = "crm.contacts.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
@@ -95,6 +98,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="id">The contact identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The contact.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("contacts/{id:guid}", Name = "crm.contacts.show")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<ContactDto>>(StatusCodes.Status200OK)]
@@ -113,6 +117,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created contact.</returns>
+    [RoleRule("crm.contacts.create")]
     [HttpPost("contacts", Name = "crm.contacts.store")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<ContactDto>>(StatusCodes.Status201Created)]
@@ -133,6 +138,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The updated contact.</returns>
+    [RoleRule("crm.contacts.update")]
     [HttpPut("contacts/{id:guid}", Name = "crm.contacts.update")]
     [HttpPatch("contacts/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -153,6 +159,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="id">The contact identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>An envelope without data.</returns>
+    [RoleRule("crm.contacts.delete")]
     [HttpDelete("contacts/{id:guid}", Name = "crm.contacts.destroy")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]

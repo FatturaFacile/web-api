@@ -24,6 +24,7 @@ public static class NotificationRegistration
             .AddScoped<NotificationSettingStore>()
             .AddScoped<NotificationEmailRenderer>()
             .AddScoped<NotificationChannelSender>()
+            .AddScoped<NotificationWebhookSender>()
             .AddScoped<NotificationDispatcher>()
             .AddScoped<NotificationDeliveryFlusher>()
             .AddScoped<NotificationOpenTracker>()

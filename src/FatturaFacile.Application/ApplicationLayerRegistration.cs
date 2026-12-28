@@ -223,6 +223,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.LocalizationAdmin",
         "FatturaFacile.Application.Platform.Notifications",
+        "FatturaFacile.Application.Platform.RecycleBin",
         "FatturaFacile.Application.PointOfSale",
         "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",

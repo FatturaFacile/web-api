@@ -15,7 +15,7 @@ public sealed class ListNotificationDeliveriesQueryValidator : AbstractValidator
     public ListNotificationDeliveriesQueryValidator()
     {
         _ = RuleFor(q => q.Status).Must(s => s is null || NotificationDeliveryStatuses.All.Contains(s, StringComparer.Ordinal)).OverridePropertyName("status");
-        _ = RuleFor(q => q.Channel).Must(c => c is null || NotificationCatalog.Channels.Contains(c, StringComparer.Ordinal)).OverridePropertyName("channel");
+        _ = RuleFor(q => q.Channel).Must(c => c is null || string.Equals(c, NotificationCatalog.WebhookChannel, StringComparison.Ordinal) || NotificationCatalog.Channels.Contains(c, StringComparer.Ordinal)).OverridePropertyName("channel");
         _ = RuleFor(q => q.Page).GreaterThanOrEqualTo(1).OverridePropertyName("page");
         _ = RuleFor(q => q.PerPage).InclusiveBetween(1, GridRequest.MaxPerPage).OverridePropertyName("per_page");
     }

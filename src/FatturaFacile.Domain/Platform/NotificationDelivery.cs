@@ -18,6 +18,9 @@ public sealed class NotificationDelivery : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the inbox entry it belongs to.</summary>
     public Guid? NotificationId { get; set; }
 
+    /// <summary>Gets or sets the webhook of a delivery on the webhook channel.</summary>
+    public Guid? WebhookId { get; set; }
+
     /// <summary>Gets or sets the event.</summary>
     public string EventKey { get; set; } = string.Empty;
 
