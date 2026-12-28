@@ -236,7 +236,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
-- Beekeeping (T2-27 to T2-29, 3/4: 38 of 49 routes, `lookups`, `apiaries` with locks, `hives`, `inspections`, `varroa`, `movements`, `tax`, `intakes`, `batches` with jarring, `traceability`, `dashboard`, `map`; no EF migration). Not yet migrated: census and documents (4/4). Jarring deducts jars, caps and labels of tracked products through the inventory stock ledger (quarantine and transit bins excluded); the Laravel `JarringRunRecorded` event had no listeners and is not published. The Laravel `ColonyAlertRaised` and `VarroaTreatmentRegistered` events had no listeners and are not published. Tests compile but have not been run (CI only).
+- Beekeeping (T2-27 to T2-30: all 49 routes; no EF migration). The PDF documents are plain text tables and vector labels, not the Laravel HTML layout: characters outside Latin-1 print as `?`, wide register rows wrap, and the company address comes from the `company` preferences (the tenant has no address field). Jarring deducts jars, caps and labels of tracked products through the inventory stock ledger (quarantine and transit bins excluded); the Laravel `JarringRunRecorded` event had no listeners and is not published. The Laravel `ColonyAlertRaised` and `VarroaTreatmentRegistered` events had no listeners and are not published. Tests compile but have not been run (CI only).
 - Fiscal printers (T1-323 and T1-324, all 24 routes: `/api/v1/fiscal-printers` `options`, `devices` CRUD, `test-connection`, `status`, `z-closure`, `receipts`, `closures` index/show/xml/retry-transmission, `payment-terminal-transactions` store/show/cancel, and the anonymous `POST /api/v1/fiscal-printer-callbacks/payment-terminal-transactions/{id}`; no EF migration).
   - Differences from Laravel: `receipts` store, void and return require an `Idempotency-Key` header (8 to 100 characters) that is stored on the receipt; a document whose delivery is unknown (timeout after sending, unreadable answer) stays `Pending` and is never sent again (Laravel marked it `Failed`), to be resolved with `confirm`; printer and terminal targets refuse loopback, link-local, multicast and metadata addresses (LAN stays allowed) and the AdE cloud URL must be public.
   - A receipt with `pos_order_id` needs a paid or invoiced order and prints its stored lines (lines in the request are ignored; the discount is folded into the unit price).
@@ -603,6 +603,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The remaining 213 routes are scheduled for `T2-12..T2-26`.
   - Instructors, schedules, suspensions, ticket types and event registrations can be removed or checked in but not yet created through the API.
   - Attendance, enrolments and fee charges have no database locks: concurrent enrolments are serialised by the course `LockVersion` (the second gets 409). Booking lessons is limited to one year per request.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+- Associations (T2-12, `associations 6/20`, 15 routes: course instructors, schedules, suspensions, ticket types, registrations list, credential revocation, donations and receipts, enrolment application review):
+  - The remaining 198 routes are scheduled for `T2-13..T2-26`; event registrations are still created only by a later part (`POST /ticket-types/{id}/registrations`).
+  - Donations take no `fund_project_id` (fund projects are not migrated) and there is no route yet to set the jurisdiction, the donation revenue account or the receipt prefix.
+  - The donation receipt is a plain-text PDF in English (`SimplePdfWriter`). The application list leaves out the submitted data, which only the single application returns.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):

@@ -23,4 +23,8 @@ public sealed record EventRegistrationDto(
     int? WaitlistPosition,
     string TicketCode,
     Guid? FeeAssignmentId,
-    DateTime? CheckedInAt);
+    DateTime? CheckedInAt)
+{
+    /// <summary>Gets the ticket type; only in the list of registrations.</summary>
+    public TicketTypeDto? TicketType { get; init; }
+}

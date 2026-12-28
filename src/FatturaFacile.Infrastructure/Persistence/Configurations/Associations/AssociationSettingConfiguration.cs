@@ -25,6 +25,8 @@ public sealed class AssociationSettingConfiguration : IEntityTypeConfiguration<A
         _ = builder.Property(e => e.DefaultReceiptKind).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.FeeReminderDaysJson).IsRequired();
         _ = builder.Property(e => e.RenewalReminderDaysJson).IsRequired();
+        _ = builder.Property(e => e.Jurisdiction).HasMaxLength(2);
+        _ = builder.Property(e => e.DonationReceiptPrefix).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.NetworkCode).HasMaxLength(40);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.TenantId).IsUnique();

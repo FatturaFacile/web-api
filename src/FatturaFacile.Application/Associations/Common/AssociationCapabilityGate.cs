@@ -21,6 +21,11 @@ public sealed class AssociationCapabilityGate(IRepository<TenantMembership> memb
 
     private static readonly string[] PrivacyRoles = [TenantRoles.Owner, TenantRoles.Admin];
 
+    /// <summary>Requires the right to manage the association, which a read-only role and the accountant do not have.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireManageAsync(CancellationToken cancellationToken) => RequireAsync(HealthRoles, "associations.write", cancellationToken);
+
     /// <summary>Requires access to health records.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>

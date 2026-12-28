@@ -23,6 +23,8 @@ public sealed class AssociationDonationConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(e => e.Kind).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.Amount).HasPrecision(14, 2);
         _ = builder.Property(e => e.PaymentMethod).HasMaxLength(20);
+        _ = builder.Property(e => e.PaymentChannel).HasMaxLength(20);
+        _ = builder.Property(e => e.NonDeductibleReason).HasMaxLength(60);
         _ = builder.Property(e => e.Purpose).HasMaxLength(500);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
         _ = builder.HasIndex(e => e.TenantId);

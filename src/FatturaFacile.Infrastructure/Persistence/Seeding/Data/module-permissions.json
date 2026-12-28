@@ -1699,33 +1699,6 @@
       ]
     },
     {
-      "module": "beekeeping",
-      "read": [
-        "owner",
-        "admin",
-        "accountant",
-        "accountant_readonly",
-        "member"
-      ],
-      "write": [
-        "owner",
-        "admin",
-        "accountant",
-        "member"
-      ],
-      "readGrants": [
-        "beekeeping.read",
-        "beekeeping.write",
-        "beekeeping.tax",
-        "beekeeping.*"
-      ],
-      "writeGrants": [
-        "beekeeping.write",
-        "beekeeping.tax",
-        "beekeeping.*"
-      ]
-    },
-    {
       "module": "artisanal_gelato",
       "read": [
         "*"

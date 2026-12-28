@@ -1319,6 +1319,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
 
+    /// <summary>Gets the donation receipts.</summary>
+    public DbSet<AssociationDonationReceipt> AssociationDonationReceipts => Set<AssociationDonationReceipt>();
+
     /// <summary>Gets the assoc_legal_parameters rows.</summary>
     public DbSet<AssociationLegalParameter> AssociationLegalParameters => Set<AssociationLegalParameter>();
 
