@@ -43,7 +43,7 @@ public sealed class CommunicationMessagesController(ISender mediator, ResourceMe
         return await DeliveryResponses.CreateAsync(log, messages, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends an invoice or a quote on a channel. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <summary>Sends an invoice, a quote or a delivery note on a channel. Send an "Idempotency-Key" header to make retries safe.</summary>
     /// <param name="input">The document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>201 with the logged attempt, or 502 when the provider failed.</returns>

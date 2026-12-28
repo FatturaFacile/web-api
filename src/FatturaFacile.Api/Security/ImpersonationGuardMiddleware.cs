@@ -10,7 +10,7 @@ namespace FatturaFacile.Api.Security;
 
 /// <summary>
 /// Keeps an impersonation inside its limits: only the company it was opened in, no changes outside a company context and
-/// nothing on the sign-in routes, where a lasting credential could be created for the member.
+/// nothing on the sign-in routes, where a lasting credential could be created for the member. Signing out is always possible.
 /// </summary>
 /// <param name="next">The next middleware.</param>
 public sealed class ImpersonationGuardMiddleware(RequestDelegate next)
@@ -39,6 +39,11 @@ public sealed class ImpersonationGuardMiddleware(RequestDelegate next)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var safe = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method) || HttpMethods.IsOptions(context.Request.Method);
+        if (HttpMethods.IsPost(context.Request.Method) && path.EndsWith("/auth/logout", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         // Credentials and personal preferences belong to the person, not to the impersonated session.
         var credentials = Has(path, "/mobile/auth") || Has(path, "/manage/");
         var personalWrite = !safe && (Has(path, "/auth/") || Has(path, "/profile/") || Has(path, "/platform/notifications"));

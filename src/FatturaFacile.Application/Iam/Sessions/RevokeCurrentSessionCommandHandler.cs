@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Iam.Impersonation;
 using FatturaFacile.Domain.Iam;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -54,7 +55,14 @@ public sealed class RevokeCurrentSessionCommandHandler(
 
         session.Revoke(clock.UtcNow);
         sessions.Update(session);
-        await audit.RecordAsync(new SecurityAuditRecord { EventType = SecurityAuditEvents.SessionRevoked, SubjectUserId = userId, Reason = "logout" }, cancellationToken).ConfigureAwait(false);
+        var impersonated = session.AuthMethod.StartsWith(ImpersonationSessions.MethodPrefix, StringComparison.Ordinal);
+        var record = new SecurityAuditRecord
+        {
+            EventType = impersonated ? SecurityAuditEvents.ImpersonationEnded : SecurityAuditEvents.SessionRevoked,
+            SubjectUserId = userId,
+            Reason = "logout",
+        };
+        await audit.RecordAsync(record, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
