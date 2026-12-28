@@ -1677,6 +1677,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the goods sold beyond the stock.</summary>
     public DbSet<FatturaFacile.Domain.PointOfSale.PosStockShortfall> PosStockShortfalls => Set<FatturaFacile.Domain.PointOfSale.PosStockShortfall>();
 
+    /// <summary>Gets the fiscal devices.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalPrinters.FiscalPrinterDevice> FiscalPrinterDevices => Set<FatturaFacile.Domain.FiscalPrinters.FiscalPrinterDevice>();
+
+    /// <summary>Gets the fiscal documents.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalPrinters.FiscalReceiptEmission> FiscalReceiptEmissions => Set<FatturaFacile.Domain.FiscalPrinters.FiscalReceiptEmission>();
+
+    /// <summary>Gets the daily Z closures.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalPrinters.DailyCorrispettiviClosure> DailyCorrispettiviClosures => Set<FatturaFacile.Domain.FiscalPrinters.DailyCorrispettiviClosure>();
+
+    /// <summary>Gets the terminal payments.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction> PaymentTerminalTransactions => Set<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

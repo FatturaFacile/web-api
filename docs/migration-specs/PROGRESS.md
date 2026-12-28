@@ -455,7 +455,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-320: `core-system 2/2` (last 8 of 16 routes: `GET /docs/api-docs.json`, `/docs/api-docs.yaml`, `/docs/api.json` implemented; `/sanctum/csrf-cookie` is `GET /api/v1/auth/csrf-cookie` and `/up` is `/health/live` and `/api/health`, already there; `GET /docs/asset/{asset}` and `GET|PUT /storage/{path}` not ported (no Swagger UI assets; no signed URL was ever issued for the storage routes). Module complete. No new tables. Tests compile only. See README Known gaps.)
 - [x] T1-321: `pos-terminal 1/2` (14 of 28 routes: terminals CRUD, sessions index/current/show/open/begin-closing and cash movements, catalog-snapshot, customers/quick. 2/2 (T1-322) starts at `GET /orders`: orders (7), parked-orders, x-report, close, z-reports (2), gift-cards and loyalty lookups. Tests compile only. See README Known gaps.)
 - [x] T1-322: `pos-terminal 2/2` (14 routes: orders, parked-orders, x-report, close, z-reports, gift-card and loyalty lookups; all 28 done. Gapless per-terminal numbering, sealed Z reports, VAT rules and shortfalls in the catalog. Tests compile only. See README Known gaps.)
-- [ ] T1-323: `fiscal-printers 1/2`
+- [x] T1-323: `fiscal-printers 1/2` (15 of 24 routes: options, devices CRUD, test-connection, status, receipts preview/index/store/show/void/return/confirm. 2/2 (T1-324) starts at `POST /devices/{id}/z-closure` and covers the 9 remaining: z-closure, closures index/show/xml/retry-transmission, payment-terminal-transactions store/show/cancel and the anonymous callback. Tests compile only. See README Known gaps.)
 - [ ] T1-324: `fiscal-printers 2/2`
 - [ ] T1-325: `fiscal-retail 1/4`
 - [ ] T1-326: `fiscal-retail 2/4`
