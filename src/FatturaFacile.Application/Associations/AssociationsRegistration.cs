@@ -30,6 +30,8 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationFeeStandingService>();
         _ = services.AddScoped<AssociationCertificateService>();
         _ = services.AddScoped<AssociationFeeAssigner>();
+        _ = services.AddScoped<AssociationAttendanceRecorder>();
+        _ = services.AddScoped<AssociationCourseRoster>();
         _ = services.AddScoped<AssociationMembershipActivator>();
         _ = services.AddScoped<AssociationFeePaymentRecorder>();
         _ = services.AddScoped<AssociationAreaLinkSender>();
@@ -40,6 +42,11 @@ public static class AssociationsRegistration
         _ = services.AddScoped<Ballots.AssociationBallotTally>();
         _ = services.AddScoped<Ballots.AssociationBallotVoting>();
         _ = services.AddScoped<Books.LegalBookBuilder>();
+        _ = services.AddScoped<AssociationCapabilityGate>();
+        _ = services.AddScoped<Catalogs.CatalogReferences>();
+        _ = services.AddScoped<Catalogs.CatalogSupport>();
+        _ = services.AddScoped<Catalogs.CatalogOpener>();
+        _ = services.AddScoped<Certificates.CertificateListing>();
         return services;
     }
 }

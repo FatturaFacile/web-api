@@ -26,6 +26,7 @@ public sealed class AssociationCourseConfiguration : IEntityTypeConfiguration<As
         _ = builder.Property(e => e.Location).HasMaxLength(255);
         _ = builder.Property(e => e.RequiredCertificate).HasMaxLength(20);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationYear>().WithMany().HasForeignKey(e => e.YearId).OnDelete(DeleteBehavior.Restrict);
         _ = builder.HasOne<AssociationAccessArea>().WithMany().HasForeignKey(e => e.AccessAreaId).OnDelete(DeleteBehavior.SetNull);

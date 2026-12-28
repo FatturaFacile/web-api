@@ -19,6 +19,7 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="tenants">The tenants.</param>
 /// <param name="mailer">The mailer.</param>
 /// <param name="options">The association options.</param>
+/// <param name="members">The members.</param>
 /// <param name="timeProvider">The time provider.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class AssociationAreaLinkSender(
@@ -29,6 +30,7 @@ public sealed class AssociationAreaLinkSender(
     IRepository<Tenant> tenants,
     IPortalMailer mailer,
     IOptions<AssociationOptions> options,
+    IRepository<AssociationMember> members,
     TimeProvider timeProvider)
 {
     /// <summary>Issues a link, revoking the previous ones; nothing is sent to a person without an email.</summary>
@@ -39,6 +41,58 @@ public sealed class AssociationAreaLinkSender(
     {
         ArgumentNullException.ThrowIfNull(member);
         return SendCoreAsync(member, cancellationToken);
+    }
+
+    /// <summary>Sends a contact, member or guardian, its personal link, revoking the previous ones.</summary>
+    /// <param name="contact">The contact.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The contact cannot use the member area.</exception>
+    public Task SendToContactAsync(Contact contact, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(contact);
+        return SendToContactCoreAsync(contact, cancellationToken);
+    }
+
+    /// <summary>Revokes the live links of a contact. The caller saves.</summary>
+    /// <param name="contactId">The contact.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task RevokeAsync(Guid contactId, CancellationToken cancellationToken)
+    {
+        var previous = await tokens.ListAsync(
+            t => t.ContactId == contactId && t.TokenType == AssociationAreaTokenService.TokenType && t.RevokedAt == null,
+            cancellationToken).ConfigureAwait(false);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        foreach (var row in previous)
+        {
+            var tracked = await tokens.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
+            tracked?.Revoke(now);
+        }
+    }
+
+    private async Task SendToContactCoreAsync(Contact contact, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var found = await members.ListAsync(m => m.ContactId == contact.Id, cancellationToken).ConfigureAwait(false);
+        var links = await guardianships.ListAsync(g => g.GuardianContactId == contact.Id, cancellationToken).ConfigureAwait(false);
+        var guardian = links.Any(g => g.IsActiveOn(today));
+        if (found.Count == 0 && !guardian)
+        {
+            throw AssociationErrors.RuleViolation("associations.area_not_a_person", $"This {nameof(contact)} is neither a member nor a guardian.");
+        }
+
+        if (found.Count > 0 && found[0].IsMinor(today) && !guardian)
+        {
+            throw AssociationErrors.RuleViolation("associations.area_minor", "A minor uses the member area through a guardian.");
+        }
+
+        if (string.IsNullOrWhiteSpace(contact.Email))
+        {
+            throw AssociationErrors.RuleViolation("associations.area_no_email", $"The {nameof(contact)} has no email address.");
+        }
+
+        await IssueAsync(contact, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task SendCoreAsync(AssociationMember member, CancellationToken cancellationToken)
@@ -64,15 +118,14 @@ public sealed class AssociationAreaLinkSender(
             return;
         }
 
-        var previous = await tokens.ListAsync(
-            t => t.ContactId == contact.Id && t.TokenType == AssociationAreaTokenService.TokenType && t.RevokedAt == null,
-            cancellationToken).ConfigureAwait(false);
-        foreach (var row in previous)
-        {
-            var tracked = await tokens.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
-            tracked?.Revoke(now);
-        }
+        await IssueAsync(contact, cancellationToken).ConfigureAwait(false);
+    }
 
+    private async Task IssueAsync(Contact contact, CancellationToken cancellationToken)
+    {
+        await RevokeAsync(contact.Id, cancellationToken).ConfigureAwait(false);
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var days = options.Value.AreaTokenDays;
         var (plaintext, _) = await portalTokens.CreateTokenAsync(
             contact,
@@ -84,7 +137,7 @@ public sealed class AssociationAreaLinkSender(
             : null;
         await mailer.SendMagicLinkAsync(
             new PortalMagicLinkMail(
-                contact.Email,
+                contact.Email!,
                 contact.DisplayName,
                 $"{options.Value.AreaUrl.TrimEnd('/')}?token={plaintext}",
                 days * 24 * 60,

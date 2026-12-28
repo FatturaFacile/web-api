@@ -236,7 +236,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
-- Beekeeping (T2-27, 1/4: 15 of 49 routes, `lookups`, `apiaries`, `hives`, `inspections`; no EF migration). Not yet migrated: locks, varroa register, movements, agricultural tax (2/4), honey room, traceability, dashboard and map (3/4), census and documents (4/4). Until 2/4 no route writes varroa treatments, so the withdrawal lock only sees rows written directly to `bee_varroa_treatments`. The `ColonyAlertRaised` event of Laravel is not published. Tests compile but have not been run (CI only).
+- Beekeeping (T2-27 to T2-29, 3/4: 38 of 49 routes, `lookups`, `apiaries` with locks, `hives`, `inspections`, `varroa`, `movements`, `tax`, `intakes`, `batches` with jarring, `traceability`, `dashboard`, `map`; no EF migration). Not yet migrated: census and documents (4/4). Jarring deducts jars, caps and labels of tracked products through the inventory stock ledger (quarantine and transit bins excluded); the Laravel `JarringRunRecorded` event had no listeners and is not published. The Laravel `ColonyAlertRaised` and `VarroaTreatmentRegistered` events had no listeners and are not published. Tests compile but have not been run (CI only).
 - Fiscal printers (T1-323 and T1-324, all 24 routes: `/api/v1/fiscal-printers` `options`, `devices` CRUD, `test-connection`, `status`, `z-closure`, `receipts`, `closures` index/show/xml/retry-transmission, `payment-terminal-transactions` store/show/cancel, and the anonymous `POST /api/v1/fiscal-printer-callbacks/payment-terminal-transactions/{id}`; no EF migration).
   - Differences from Laravel: `receipts` store, void and return require an `Idempotency-Key` header (8 to 100 characters) that is stored on the receipt; a document whose delivery is unknown (timeout after sending, unreadable answer) stays `Pending` and is never sent again (Laravel marked it `Failed`), to be resolved with `confirm`; printer and terminal targets refuse loopback, link-local, multicast and metadata addresses (LAN stays allowed) and the AdE cloud URL must be public.
   - A receipt with `pos_order_id` needs a paid or invoiced order and prints its stored lines (lines in the request are ignored; the discount is folded into the unit price).
@@ -586,11 +586,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Associations (T2-9, `associations 3/20`, 15 routes):
-  - The remaining 242 routes are scheduled for `T2-10..T2-26`.
   - A board application is put on the agenda of the next board meeting and decided there, but the routes that prepare, convene and hold meetings come in a later part, so no meeting can reach `held` through the API yet. Applications submitted before this part have no agenda point.
   - Meetings, participants, ballots, resources, minutes, protocol entries, volunteers and reimbursements have no write routes yet.
-  - Secret ballots: voter and vote rows carry ordered identifiers and creation times, so someone with database access could match them; the legacy system used random identifiers and no times. No database triggers keep votes and access logs append-only.
-  - Two concurrent bookings of a resource are serialised by its `LockVersion` (the second gets 409); PostgreSQL has no exclusion constraint. The books are built in memory without paging, and the PDF of a book comes with `associations 4/20`.
+  - No database triggers keep votes and access logs append-only.
+  - Two concurrent bookings of a resource are serialised by its `LockVersion` (the second gets 409); PostgreSQL has no exclusion constraint. The books are built in memory without paging.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+- Associations (T2-10, `associations 4/20`, 14 routes: printable books, campaign costs and account, the 27 catalogs, certificates, contact area links):
+  - The remaining 228 routes are scheduled for `T2-11..T2-26`.
+  - Secret ballots: voter and vote rows have random identifiers, no times and no author, and the vote request is never kept by the idempotency store. The two rows are still written in one transaction, so the physical order of the database (PostgreSQL `xmin`/`ctid`, SQLite `rowid`) can still relate them to someone with raw database access, as in the legacy system; rows written before this part keep their ordered identifiers and times.
+  - Catalog validation messages are in English. Donations, reimbursements and documents of sponsor and sport contracts have no write routes yet; campaign costs are posted to cash (1000) or to the default bank account.
+  - The printable book is a plain-text PDF (`SimplePdfWriter`), not the landscape table of the legacy system.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+- Associations (T2-11, `associations 5/20`, 15 routes: courses, calendar, participants, attendance, lesson booking, ticket check-in):
+  - The remaining 213 routes are scheduled for `T2-12..T2-26`.
+  - Instructors, schedules, suspensions, ticket types and event registrations can be removed or checked in but not yet created through the API.
+  - Attendance, enrolments and fee charges have no database locks: concurrent enrolments are serialised by the course `LockVersion` (the second gets 409). Booking lessons is limited to one year per request.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):

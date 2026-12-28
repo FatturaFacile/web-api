@@ -1289,6 +1289,69 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the assoc_social_roles rows.</summary>
+    public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
+
+    /// <summary>Gets the assoc_custom_fields rows.</summary>
+    public DbSet<AssociationCustomField> AssociationCustomFields => Set<AssociationCustomField>();
+
+    /// <summary>Gets the assoc_families rows.</summary>
+    public DbSet<AssociationFamily> AssociationFamilies => Set<AssociationFamily>();
+
+    /// <summary>Gets the assoc_disciplines rows.</summary>
+    public DbSet<AssociationDiscipline> AssociationDisciplines => Set<AssociationDiscipline>();
+
+    /// <summary>Gets the assoc_departments rows.</summary>
+    public DbSet<AssociationDepartment> AssociationDepartments => Set<AssociationDepartment>();
+
+    /// <summary>Gets the assoc_volunteer_trainings rows.</summary>
+    public DbSet<AssociationVolunteerTraining> AssociationVolunteerTrainings => Set<AssociationVolunteerTraining>();
+
+    /// <summary>Gets the assoc_shifts rows.</summary>
+    public DbSet<AssociationShift> AssociationShifts => Set<AssociationShift>();
+
+    /// <summary>Gets the assoc_campaigns rows.</summary>
+    public DbSet<AssociationCampaign> AssociationCampaigns => Set<AssociationCampaign>();
+
+    /// <summary>Gets the assoc_campaign_expenses rows.</summary>
+    public DbSet<AssociationCampaignExpense> AssociationCampaignExpenses => Set<AssociationCampaignExpense>();
+
+    /// <summary>Gets the assoc_donations rows.</summary>
+    public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
+
+    /// <summary>Gets the assoc_legal_parameters rows.</summary>
+    public DbSet<AssociationLegalParameter> AssociationLegalParameters => Set<AssociationLegalParameter>();
+
+    /// <summary>Gets the assoc_privacy_subjects rows.</summary>
+    public DbSet<AssociationPrivacySubject> AssociationPrivacySubjects => Set<AssociationPrivacySubject>();
+
+    /// <summary>Gets the assoc_data_assets rows.</summary>
+    public DbSet<AssociationDataAsset> AssociationDataAssets => Set<AssociationDataAsset>();
+
+    /// <summary>Gets the assoc_donors rows.</summary>
+    public DbSet<AssociationDonor> AssociationDonors => Set<AssociationDonor>();
+
+    /// <summary>Gets the assoc_sponsors rows.</summary>
+    public DbSet<AssociationSponsor> AssociationSponsors => Set<AssociationSponsor>();
+
+    /// <summary>Gets the assoc_sponsor_contracts rows.</summary>
+    public DbSet<AssociationSponsorContract> AssociationSponsorContracts => Set<AssociationSponsorContract>();
+
+    /// <summary>Gets the assoc_expense_categories rows.</summary>
+    public DbSet<AssociationExpenseCategory> AssociationExpenseCategories => Set<AssociationExpenseCategory>();
+
+    /// <summary>Gets the assoc_general_interest_activities rows.</summary>
+    public DbSet<AssociationGeneralInterestActivity> AssociationGeneralInterestActivities => Set<AssociationGeneralInterestActivity>();
+
+    /// <summary>Gets the assoc_sport_collaborators rows.</summary>
+    public DbSet<AssociationSportCollaborator> AssociationSportCollaborators => Set<AssociationSportCollaborator>();
+
+    /// <summary>Gets the assoc_sport_contracts rows.</summary>
+    public DbSet<AssociationSportContract> AssociationSportContracts => Set<AssociationSportContract>();
+
+    /// <summary>Gets the assoc_sections rows.</summary>
+    public DbSet<AssociationSection> AssociationSections => Set<AssociationSection>();
+
     /// <summary>Gets the association member documents.</summary>
     public DbSet<AssociationMemberDocument> AssociationMemberDocuments => Set<AssociationMemberDocument>();
 
@@ -1378,6 +1441,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association courses.</summary>
     public DbSet<AssociationCourse> AssociationCourses => Set<AssociationCourse>();
+
+    /// <summary>Gets the association ticket types.</summary>
+    public DbSet<AssociationTicketType> AssociationTicketTypes => Set<AssociationTicketType>();
+
+    /// <summary>Gets the association event registrations.</summary>
+    public DbSet<AssociationEventRegistration> AssociationEventRegistrations => Set<AssociationEventRegistration>();
 
     /// <summary>Gets the association course schedules.</summary>
     public DbSet<AssociationCourseSchedule> AssociationCourseSchedules => Set<AssociationCourseSchedule>();

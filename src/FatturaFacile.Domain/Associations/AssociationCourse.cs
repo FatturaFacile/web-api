@@ -9,7 +9,7 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>
 /// A recurring course or one-off event ("assoc_courses").
 /// </summary>
-public sealed class AssociationCourse : BaseEnterpriseEntity, ITenantEntity
+public sealed class AssociationCourse : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <summary>Status for an active course.</summary>
     public const string ActiveStatus = "active";
@@ -76,6 +76,9 @@ public sealed class AssociationCourse : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Gets or sets the status ("active", "closed", "cancelled").</summary>
     public string Status { get; set; } = ActiveStatus;
+
+    /// <inheritdoc/>
+    public int LockVersion { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

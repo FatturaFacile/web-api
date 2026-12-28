@@ -9,8 +9,14 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>
 /// Records that a participant has voted in a ballot ("assoc_ballot_voters").
 /// </summary>
-public sealed class AssociationBallotVoter : BaseEnterpriseEntity, ITenantEntity
+public sealed class AssociationBallotVoter : BaseEnterpriseEntity, ITenantEntity, IAnonymousRecord
 {
+    /// <summary>Initializes a new instance of the <see cref="AssociationBallotVoter"/> class with a random identifier.</summary>
+    public AssociationBallotVoter()
+    {
+        AssignId(Guid.NewGuid());
+    }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

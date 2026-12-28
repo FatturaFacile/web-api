@@ -23,6 +23,7 @@ public sealed class AssociationRegistryTypeConfiguration : IEntityTypeConfigurat
         _ = builder.Property(e => e.Code).HasMaxLength(50).IsRequired();
         _ = builder.Property(e => e.Name).HasMaxLength(255).IsRequired();
         _ = builder.Property(e => e.Kind).HasMaxLength(30).IsRequired();
+        _ = builder.Property(e => e.Description).HasMaxLength(2000);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.Code }).IsUnique().HasFilter("deleted_at IS NULL");
     }

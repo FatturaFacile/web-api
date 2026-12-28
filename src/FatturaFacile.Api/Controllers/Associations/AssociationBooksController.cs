@@ -60,6 +60,23 @@ public sealed class AssociationBooksController(ISender mediator, ResourceMessage
         return File(result.Content.ToArray(), result.ContentType, result.FileName);
     }
 
+    /// <summary>Exports a book as PDF.</summary>
+    /// <param name="book">The book.</param>
+    /// <param name="year">The year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The PDF file.</returns>
+    [HttpGet("books/{book}/pdf", Name = "associations.books.pdf")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Pdf(string book, [FromQuery] int? year, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ExportLegalBookPdfQuery(book, year), cancellationToken).ConfigureAwait(false);
+        return File(result.Content.ToArray(), result.ContentType, result.FileName);
+    }
+
     /// <summary>Searches meetings, minutes and protocol.</summary>
     /// <param name="q">The text.</param>
     /// <param name="from">From this day.</param>

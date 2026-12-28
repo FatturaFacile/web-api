@@ -14,6 +14,12 @@ public sealed class AssociationCourseEnrolment : BaseEnterpriseEntity, ITenantEn
     /// <summary>Status for an enrolled participant.</summary>
     public const string EnrolledStatus = "enrolled";
 
+    /// <summary>The person waits for a free place.</summary>
+    public const string WaitlistedStatus = "waitlisted";
+
+    /// <summary>The person no longer takes part.</summary>
+    public const string WithdrawnStatus = "withdrawn";
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
