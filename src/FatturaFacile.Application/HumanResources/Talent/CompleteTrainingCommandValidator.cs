@@ -14,7 +14,7 @@ public sealed class CompleteTrainingCommandValidator : AbstractValidator<Complet
     /// <summary>Initializes a new instance of the <see cref="CompleteTrainingCommandValidator"/> class.</summary>
     public CompleteTrainingCommandValidator()
     {
-        this.Check<CompleteTrainingCommand>((command, failures) =>
+        this.Check((command, failures) =>
             ContractRules.Amount(failures, "score", command.Score, Presence.Optional, 0m, TrainingRules.DefaultScore));
     }
 }

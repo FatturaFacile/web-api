@@ -13,6 +13,6 @@ public sealed class CreateShiftTypeCommandValidator : AbstractValidator<CreateSh
     /// <summary>Initializes a new instance of the <see cref="CreateShiftTypeCommandValidator"/> class.</summary>
     public CreateShiftTypeCommandValidator()
     {
-        this.Check<CreateShiftTypeCommand>((command, failures) => ShiftValidation.Check(failures, command));
+        this.Check((command, failures) => ShiftValidation.Check(failures, command));
     }
 }

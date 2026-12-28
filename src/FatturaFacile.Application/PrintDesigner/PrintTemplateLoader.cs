@@ -17,7 +17,7 @@ public sealed class PrintTemplateLoader(IRepository<PrintDocumentTemplate> templ
     /// <param name="id">The identifier of the template.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The template found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The template does not exist or belongs to another company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The template does not exist or belongs to another company.</exception>
     public async Task<PrintDocumentTemplate> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await templates.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw PrintDesignerErrors.TemplateNotFound();
 
@@ -25,7 +25,7 @@ public sealed class PrintTemplateLoader(IRepository<PrintDocumentTemplate> templ
     /// <param name="id">The identifier of the template.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The template found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The template is a system template.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The template is a system template.</exception>
     public async Task<PrintDocumentTemplate> FindEditableAsync(Guid id, CancellationToken cancellationToken)
     {
         var template = await FindAsync(id, cancellationToken).ConfigureAwait(false);

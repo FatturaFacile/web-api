@@ -14,7 +14,7 @@ public sealed class ListTimeEventsQueryValidator : AbstractValidator<ListTimeEve
     /// <summary>Initializes a new instance of the <see cref="ListTimeEventsQueryValidator"/> class.</summary>
     public ListTimeEventsQueryValidator()
     {
-        this.Check<ListTimeEventsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.From is { } from && query.To is { } to && to < from)
             {

@@ -18,7 +18,7 @@ public sealed class ScanExpiringCertificationsCommandValidator : AbstractValidat
     /// <summary>Initializes a new instance of the <see cref="ScanExpiringCertificationsCommandValidator"/> class.</summary>
     public ScanExpiringCertificationsCommandValidator()
     {
-        this.Check<ScanExpiringCertificationsCommand>((command, failures) =>
+        this.Check((command, failures) =>
             TimeRulesValidation.Whole(failures, "within_days", command.WithinDays, Presence.Optional, 0, MaximumDays));
     }
 }

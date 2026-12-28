@@ -232,7 +232,7 @@ public static class MigrationRowChecker
         {
             // Foreign VAT numbers are only length checked.
             var italian = string.Equals(values.GetValueOrDefault("country"), "IT", StringComparison.OrdinalIgnoreCase);
-            if (identifier.Length > field.MaxLength || (italian && !Domain.Crm.FiscalIdentifiers.IsValidItalianVat(identifier)))
+            if (identifier.Length > field.MaxLength || (italian && !FiscalIdentifiers.IsValidItalianVat(identifier)))
             {
                 code = "INVALID_ITALIAN_VAT";
             }
@@ -246,7 +246,7 @@ public static class MigrationRowChecker
         }
         else if (field.Type == MigrationFieldType.SwissUid)
         {
-            if (!Domain.Crm.FiscalIdentifiers.IsValidSwissUid(identifier))
+            if (!FiscalIdentifiers.IsValidSwissUid(identifier))
             {
                 code = "INVALID_SWISS_UID";
             }

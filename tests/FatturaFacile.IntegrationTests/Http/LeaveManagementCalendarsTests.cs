@@ -44,7 +44,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
                 Country = "CH",
                 CantonOrProvinceCode = "TI",
                 Year = 2027,
-                HolidaysJson = """[{"date":"2027-03-12","name":"Custom holiday","scope":"cantonal"}]""",
+                HolidaysJson = /*lang=json,strict*/ """[{"date":"2027-03-12","name":"Custom holiday","scope":"cantonal"}]""",
             });
 
         using var response = await owner.GetAtAsync($"{Base}/department-calendar?from=2027-03-08&to=2027-03-14&department_id={department}&canton_or_province_code=ti");
@@ -209,7 +209,7 @@ public sealed class LeaveManagementCalendarsTests(ApiFactory factory) : IClassFi
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         await SeedAsync(
             world.Tenant,
-            new LmHolidayCalendar { Code = "CH-TI-2026", Name = "Ticino 2026", Country = "CH", CantonOrProvinceCode = "TI", Year = 2026, HolidaysJson = """[{"date":"2026-08-01","name":"National Day","scope":"federal","is_sunday":true}]""", WorkingDaysJson = """["MON","TUE"]""" },
+            new LmHolidayCalendar { Code = "CH-TI-2026", Name = "Ticino 2026", Country = "CH", CantonOrProvinceCode = "TI", Year = 2026, HolidaysJson = /*lang=json,strict*/ """[{"date":"2026-08-01","name":"National Day","scope":"federal","is_sunday":true}]""", WorkingDaysJson = """["MON","TUE"]""" },
             new LmHolidayCalendar { Code = "CH-ZH-2027", Name = "Zurich 2027", Country = "CH", CantonOrProvinceCode = "ZH", Year = 2027, SundayHolidayRule = LmSundayHolidayRules.None },
             new LmHolidayCalendar { Code = "IT-MI-2027", Name = "Milano 2027", Country = "IT", CantonOrProvinceCode = "MI", Year = 2027, IsActive = false });
 

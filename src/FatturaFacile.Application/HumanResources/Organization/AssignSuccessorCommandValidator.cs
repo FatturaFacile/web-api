@@ -18,7 +18,7 @@ public sealed class AssignSuccessorCommandValidator : AbstractValidator<AssignSu
     /// <param name="references">The reference checks.</param>
     public AssignSuccessorCommandValidator(HrReferences references)
     {
-        this.Check<AssignSuccessorCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.SuccessorEmployeeId.Or(fallback: null) is null)
             {
@@ -27,7 +27,7 @@ public sealed class AssignSuccessorCommandValidator : AbstractValidator<AssignSu
 
             ContractRules.OneOf(failures, "readiness_level", command.ReadinessLevel, Presence.Optional, ReadinessLevels);
         });
-        this.CheckLookups<AssignSuccessorCommand>((command, failures, cancellationToken) =>
+        this.CheckLookups((command, failures, cancellationToken) =>
             references.EmployeeAsync(failures, "successor_employee_id", command.SuccessorEmployeeId, cancellationToken));
     }
 }

@@ -38,7 +38,7 @@ public sealed class OcrInboundEmailController(ISender mediator, ResourceMessages
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>202 with the jobs.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UnauthenticatedException">The signature of the call is not valid.</exception>
+    /// <exception cref="UnauthenticatedException">The signature of the call is not valid.</exception>
     [HttpPost("", Name = "ocr-inbox.inbound-email")]
 #pragma warning disable S5693 // The mail gateway sends up to 20 attachments of 15 MiB at most as base 64; each one is checked by the command.
     [RequestSizeLimit(MaximumBodyBytes)]

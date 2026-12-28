@@ -87,7 +87,7 @@ public static class TravelTestSupport
     /// <param name="deleted">True to count the deleted rows, false to count the live ones.</param>
     /// <returns>The count.</returns>
     public static Task<int> CountTripRowsAsync<T>(this ApiFactory factory, string tripId, bool deleted)
-        where T : class, FatturaFacile.Domain.Primitives.IEntity, FatturaFacile.Domain.Primitives.ISoftDeletable
+        where T : class, Domain.Primitives.IEntity, Domain.Primitives.ISoftDeletable
     {
         ArgumentNullException.ThrowIfNull(factory);
         var id = Guid.Parse(tripId);

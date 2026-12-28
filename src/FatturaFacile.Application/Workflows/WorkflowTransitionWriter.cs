@@ -14,7 +14,7 @@ public static class WorkflowTransitionWriter
     /// <param name="transition">The transition.</param>
     /// <param name="fields">The fields.</param>
     /// <param name="nodes">The nodes of the definition.</param>
-    /// <exception cref="Exceptions.RequestValidationException">An end is not a node of the definition, or both are the same.</exception>
+    /// <exception cref="RequestValidationException">An end is not a node of the definition, or both are the same.</exception>
     public static void Apply(WorkflowTransition transition, WorkflowTransitionFields fields, IReadOnlyList<WorkflowNode> nodes)
     {
         ArgumentNullException.ThrowIfNull(transition);

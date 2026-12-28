@@ -26,7 +26,7 @@ public sealed class PrintScissorsRenderingTests
     {
         var bill = PrintSampleData.For("invoice", "it").QrBill!;
 
-        var primitives = PrintQrBillPainter.Paint(Element("{\"perforation_scissors_line\":true}"), bill);
+        var primitives = PrintQrBillPainter.Paint(Element(/*lang=json,strict*/ "{\"perforation_scissors_line\":true}"), bill);
 
         var scissors = primitives.Where(primitive => primitive.Kind == PrintPrimitiveKind.Scissors).ToList();
         Assert.Equal(2, scissors.Count);
@@ -40,7 +40,7 @@ public sealed class PrintScissorsRenderingTests
     {
         var bill = PrintSampleData.For("invoice", "it").QrBill!;
 
-        var primitives = PrintQrBillPainter.Paint(Element("{\"perforation_scissors_line\":false}"), bill);
+        var primitives = PrintQrBillPainter.Paint(Element(/*lang=json,strict*/ "{\"perforation_scissors_line\":false}"), bill);
 
         Assert.DoesNotContain(primitives, primitive => primitive.Kind == PrintPrimitiveKind.Scissors);
         Assert.Equal(3, primitives.Count(primitive => primitive.Kind == PrintPrimitiveKind.WhiteBox));
@@ -203,7 +203,7 @@ public sealed class PrintScissorsRenderingTests
     public void Zpl_TheSwissPaymentPart_KeepsItsQrCodeItsCrossAndItsScissors()
     {
         var bill = PrintSampleData.For("invoice", "it").QrBill!;
-        var primitives = PrintQrBillPainter.Paint(Element("{\"perforation_scissors_line\":true}"), bill);
+        var primitives = PrintQrBillPainter.Paint(Element(/*lang=json,strict*/ "{\"perforation_scissors_line\":true}"), bill);
 
         var zpl = Zpl(new PrintRenderModel(PrintPageGeometry.Of("a4", "portrait"), "it", [primitives]));
 

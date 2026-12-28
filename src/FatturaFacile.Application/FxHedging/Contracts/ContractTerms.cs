@@ -111,7 +111,7 @@ public sealed record ContractTerms(
 
     /// <summary>Normalises the terms and checks the rules of the instrument.</summary>
     /// <returns>The normalised terms.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">A rule of the instrument is broken.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">A rule of the instrument is broken.</exception>
     public ContractTerms Normalise()
     {
         var buy = BuyCurrency.ToUpperInvariant();

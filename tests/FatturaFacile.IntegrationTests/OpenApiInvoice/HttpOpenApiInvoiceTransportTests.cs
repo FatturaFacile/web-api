@@ -52,7 +52,7 @@ public sealed class HttpOpenApiInvoiceTransportTests
     {
         using var broken = new RoutedHttpHandler(_ => throw new HttpRequestException("down"));
         using var brokenClient = new HttpClient(broken);
-        using var working = new RoutedHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"success\":true,\"data\":[{}]}") });
+        using var working = new RoutedHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(/*lang=json,strict*/ "{\"success\":true,\"data\":[{}]}") });
         using var workingClient = new HttpClient(working);
 
         var unreachable = await Create(brokenClient).SendAsync(Target, OaiGatewayRequest.ListConfigurations("IT"), CancellationToken.None);

@@ -29,7 +29,7 @@ public sealed class TaxVstStore(
     /// <param name="id">The declaration.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked declaration.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The declaration does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The declaration does not exist.</exception>
     public async Task<TaxVstDeclaration> RequireDeclarationAsync(Guid id, CancellationToken cancellationToken)
     {
         var declaration = await declarations.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
@@ -40,7 +40,7 @@ public sealed class TaxVstStore(
     /// <param name="id">The claim.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked claim.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The claim does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The claim does not exist.</exception>
     public async Task<TaxVstRefundClaim> RequireClaimAsync(Guid id, CancellationToken cancellationToken)
     {
         var claim = await claims.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);

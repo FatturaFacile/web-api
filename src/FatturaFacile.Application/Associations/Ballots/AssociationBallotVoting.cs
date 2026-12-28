@@ -27,8 +27,8 @@ public sealed class AssociationBallotVoting(
     /// <param name="channel">online or in_person.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The ballot is not open or the person has already voted.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The choice or the voter is not admitted.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The ballot is not open or the person has already voted.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The choice or the voter is not admitted.</exception>
     public Task CastAsync(AssociationBallot ballot, AssociationMeetingParticipant caster, Guid? onBehalfOf, string choice, string channel, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ballot);

@@ -220,7 +220,7 @@ public sealed class FxHedgingOperationsTests(ApiFactory factory) : IClassFixture
                 SubjectType = "loan",
                 SubjectId = Guid.NewGuid(),
                 Rule = FxFindingRules.EstvSafeHarbour,
-                Detail = "{\"rate\":\"1.5\"}",
+                Detail = /*lang=json,strict*/ "{\"rate\":\"1.5\"}",
             };
             finding.AssignTenant(world.Tenant);
             _ = ctx.Set<FxComplianceFinding>().Add(finding);

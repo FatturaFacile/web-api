@@ -18,8 +18,8 @@ public sealed class MoveJobApplicationCommandValidator : AbstractValidator<MoveJ
     public MoveJobApplicationCommandValidator(IRepository<PipelineStage> stages)
     {
         ArgumentNullException.ThrowIfNull(stages);
-        this.Check<MoveJobApplicationCommand>((command, failures) => _ = ContractRules.Filled(failures, "pipeline_stage_id", command.PipelineStageId, Presence.Required));
-        this.CheckLookups<MoveJobApplicationCommand>(async (command, failures, cancellationToken) =>
+        this.Check((command, failures) => _ = ContractRules.Filled(failures, "pipeline_stage_id", command.PipelineStageId, Presence.Required));
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.PipelineStageId.Or(fallback: null) is { } id && !await stages.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
             {

@@ -21,7 +21,7 @@ public sealed class SaveProfileCommandValidator : AbstractValidator<SaveProfileC
     /// <summary>Initializes a new instance of the <see cref="SaveProfileCommandValidator"/> class.</summary>
     public SaveProfileCommandValidator()
     {
-        this.Check<SaveProfileCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "jurisdiction", command.Jurisdiction, Presence.Optional, AttJurisdictions.All);
             ContractRules.OneOf(failures, "swiss_seco_regime", command.SwissSecoRegime, Presence.Optional, AttRecordingRegimes.All);

@@ -17,7 +17,7 @@ public sealed class DeclareProductionCommandValidator : AbstractValidator<Declar
     /// <summary>Initializes a new instance of the <see cref="DeclareProductionCommandValidator"/> class.</summary>
     public DeclareProductionCommandValidator()
     {
-        this.Check<DeclareProductionCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             MesCommandRules.Check(command, failures);
             ContractRules.Amount(failures, "good_quantity", command.GoodQuantity, Presence.Required, 0m, MasterDataRules.MaxAmount);

@@ -20,13 +20,13 @@ public sealed class TakeOverPhaseCommandValidator : AbstractValidator<TakeOverPh
     /// <param name="members">The members.</param>
     public TakeOverPhaseCommandValidator(IRepository<ProductionOrderOperation> operations, IRepository<ManufacturingMachine> machines, TenantMemberLookup members)
     {
-        this.Check<TakeOverPhaseCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             MesCommandRules.Check(command, failures);
             _ = ContractRules.Filled(failures, "production_order_operation_id", command.ProductionOrderOperationId, Presence.Required);
             _ = ContractRules.Filled(failures, "operator_id", command.OperatorId, Presence.Required);
         });
-        this.CheckLookups<TakeOverPhaseCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.ProductionOrderOperationId.Value is { } operationId && !await operations.AnyAsync(o => o.Id == operationId, cancellationToken).ConfigureAwait(false))
             {

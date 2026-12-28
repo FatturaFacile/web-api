@@ -114,8 +114,8 @@ public sealed class WorkflowRulesTests
     [Fact]
     public void StoredJson_IsRead()
     {
-        Assert.Equal(12, WorkflowJson.Number("{\"position_x\":12}", "position_x"));
-        Assert.Null(WorkflowJson.Number("{\"position_x\":\"12\"}", "position_x"));
+        Assert.Equal(12, WorkflowJson.Number(/*lang=json,strict*/ "{\"position_x\":12}", "position_x"));
+        Assert.Null(WorkflowJson.Number(/*lang=json,strict*/ "{\"position_x\":\"12\"}", "position_x"));
         Assert.Null(WorkflowJson.Number("[]", "position_x"));
     }
 

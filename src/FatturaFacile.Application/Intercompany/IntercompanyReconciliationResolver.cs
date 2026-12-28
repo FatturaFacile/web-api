@@ -45,7 +45,7 @@ public sealed class IntercompanyReconciliationResolver(
     /// <param name="item">The tracked item.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the item is open again.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the item was written off.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">When the item was written off.</exception>
     public Task UnmatchAsync(IntercompanyReconciliationItem item, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);

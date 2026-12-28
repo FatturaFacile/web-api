@@ -14,6 +14,6 @@ public sealed class CreateEmergencyContactCommandValidator : AbstractValidator<C
     /// <summary>Initializes a new instance of the <see cref="CreateEmergencyContactCommandValidator"/> class.</summary>
     public CreateEmergencyContactCommandValidator()
     {
-        this.Check<CreateEmergencyContactCommand>((command, failures) => MasterDataValidation.Check(failures, command, Presence.Required));
+        this.Check((command, failures) => MasterDataValidation.Check(failures, command, Presence.Required));
     }
 }

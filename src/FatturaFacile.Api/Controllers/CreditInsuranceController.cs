@@ -201,7 +201,7 @@ public sealed class CreditInsuranceController(ISender mediator, ResourceMessages
         return NoContent();
     }
 
-    private async Task<IActionResult> ListedAsync<T>(FatturaFacile.Application.Grid.GridResult<T> result, CancellationToken cancellationToken)
+    private async Task<IActionResult> ListedAsync<T>(Application.Grid.GridResult<T> result, CancellationToken cancellationToken)
     {
         if (result.IsValues)
         {

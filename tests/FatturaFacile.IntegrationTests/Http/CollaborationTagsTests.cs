@@ -127,7 +127,7 @@ public sealed class CollaborationTagsTests(ApiFactory factory) : IClassFixture<A
         var foreignRecords = await SeedRecordsAsync(world.Foreign, "Guarded");
         var foreign = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var tag = new FatturaFacile.Domain.Collaboration.CollabTag { Name = "Foreign" };
+            var tag = new Domain.Collaboration.CollabTag { Name = "Foreign" };
             tag.AssignTenant(world.Foreign);
             _ = ctx.Add(tag);
             _ = await ctx.SaveChangesAsync();

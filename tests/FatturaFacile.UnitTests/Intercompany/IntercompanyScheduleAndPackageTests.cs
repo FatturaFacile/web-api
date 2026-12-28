@@ -65,7 +65,7 @@ public sealed class IntercompanyScheduleAndPackageTests
         _f.Manual.Items.Add(new IntercompanyManualAdjustment
         {
             RunId = _f.Run.Id,
-            Lines = """[{"EntityTenantId":null,"AccountCode":"4000","AccountName":"Revenue","AccountType":"revenue","Debit":5,"Credit":0}]""",
+            Lines = /*lang=json,strict*/ """[{"EntityTenantId":null,"AccountCode":"4000","AccountName":"Revenue","AccountType":"revenue","Debit":5,"Credit":0}]""",
         });
         _f.Manual.Items.Add(new IntercompanyManualAdjustment { RunId = _f.Run.Id, Status = "void" });
 
@@ -113,7 +113,7 @@ public sealed class IntercompanyScheduleAndPackageTests
         var package = new IntercompanyConsolidationPackage
         {
             Standard = "fer30",
-            Payload = """{"meta":{},"balance_sheet":{"sections":[{"code":"assets","total":"-5.0000","total_standalone":"-5.0000","total_eliminations":"0.0000","lines":[{"account_code":"1000","account_name":"=SUM(A1)","standalone":"-5.0000","eliminations":"0.0000","consolidated":"-5.0000"}]}]},"income_statement":{"sections":[]},"cash_flow":{"lines":[{"code":"net_investment","section":"investing","amount":"1.0000"}],"operating":"0.0000"},"shareholdings":{"rows":[{"name":"Acme; S.p.A.","holder_tenant_id":null}]},"nci_schedule":{"rows":[]},"reciprocal_reconciliation":{"rows":[]},"elimination_ledger":{"entries":[{"elimination_type":"manual","description":"Fix","lines":[{"line_number":1,"account_code":"1000","debit":"1.0000"}]}]}}""",
+            Payload = /*lang=json,strict*/ """{"meta":{},"balance_sheet":{"sections":[{"code":"assets","total":"-5.0000","total_standalone":"-5.0000","total_eliminations":"0.0000","lines":[{"account_code":"1000","account_name":"=SUM(A1)","standalone":"-5.0000","eliminations":"0.0000","consolidated":"-5.0000"}]}]},"income_statement":{"sections":[]},"cash_flow":{"lines":[{"code":"net_investment","section":"investing","amount":"1.0000"}],"operating":"0.0000"},"shareholdings":{"rows":[{"name":"Acme; S.p.A.","holder_tenant_id":null}]},"nci_schedule":{"rows":[]},"reciprocal_reconciliation":{"rows":[]},"elimination_ledger":{"entries":[{"elimination_type":"manual","description":"Fix","lines":[{"line_number":1,"account_code":"1000","debit":"1.0000"}]}]}}""",
         };
 
         var json = IntercompanyPackageRenderer.Render(package, format: null);

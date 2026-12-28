@@ -181,7 +181,7 @@ public sealed class CreditScorecardController(ISender mediator, ResourceMessages
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
 
-    private async Task<IActionResult> ListedAsync<T>(FatturaFacile.Application.Grid.GridResult<T> result, CancellationToken cancellationToken)
+    private async Task<IActionResult> ListedAsync<T>(Application.Grid.GridResult<T> result, CancellationToken cancellationToken)
     {
         if (result.IsValues)
         {

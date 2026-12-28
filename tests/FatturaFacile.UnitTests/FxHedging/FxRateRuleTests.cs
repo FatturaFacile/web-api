@@ -27,7 +27,7 @@ public sealed class FxRateRuleTests
     [Fact]
     public void Parse_ReadsNumbersAndNumbersWrittenAsText()
     {
-        var rule = FxRateRule.Parse("{\"reference_rate\":\"EURIBOR\",\"reference_rate_percent\":\"2.5\",\"spread_bps\":\"50\",\"floor_percent\":1}");
+        var rule = FxRateRule.Parse(/*lang=json,strict*/ "{\"reference_rate\":\"EURIBOR\",\"reference_rate_percent\":\"2.5\",\"spread_bps\":\"50\",\"floor_percent\":1}");
 
         Assert.Equal(("EURIBOR", 2.5m, 50, 1m), (rule.ReferenceRate, rule.ReferenceRatePercent, rule.SpreadBps, rule.FloorPercent));
         Assert.Equal(3m, rule.Effective());

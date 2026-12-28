@@ -20,7 +20,7 @@ public sealed class WorkflowPublisher(IRepository<WorkflowDefinition> definition
     /// <param name="transitions">The transitions.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The task.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">The graph cannot run.</exception>
+    /// <exception cref="RequestValidationException">The graph cannot run.</exception>
     public Task PublishAsync(
         WorkflowDefinition definition,
         IReadOnlyList<WorkflowNode> nodes,

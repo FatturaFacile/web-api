@@ -15,7 +15,7 @@ public sealed class GetMonthlyTimesheetQueryValidator : AbstractValidator<GetMon
     /// <summary>Initializes a new instance of the <see cref="GetMonthlyTimesheetQueryValidator"/> class.</summary>
     public GetMonthlyTimesheetQueryValidator()
     {
-        this.Check<GetMonthlyTimesheetQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Year is { } year && (year < AttPeriodRules.MinYear || year > AttPeriodRules.MaxYear))
             {

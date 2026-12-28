@@ -19,7 +19,7 @@ public sealed class ListTimeHolidaysQueryValidator : AbstractValidator<ListTimeH
     /// <summary>Initializes a new instance of the <see cref="ListTimeHolidaysQueryValidator"/> class.</summary>
     public ListTimeHolidaysQueryValidator()
     {
-        this.Check<ListTimeHolidaysQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Canton is { } canton && !SwissHolidayCalendar.Cantons.Contains(canton.ToUpperInvariant(), StringComparer.Ordinal))
             {

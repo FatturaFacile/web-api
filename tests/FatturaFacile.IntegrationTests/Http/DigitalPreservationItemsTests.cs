@@ -252,7 +252,7 @@ public sealed class DigitalPreservationItemsTests(ApiFactory factory) : IClassFi
         return await reader.ReadToEndAsync();
     }
 
-    private async Task<(Guid Batch, IReadOnlyList<FatturaFacile.Domain.DocumentTrust.PreservationItem> Items)> SealedItemsAsync(HttpClient owner, string seed, int documents)
+    private async Task<(Guid Batch, IReadOnlyList<Domain.DocumentTrust.PreservationItem> Items)> SealedItemsAsync(HttpClient owner, string seed, int documents)
     {
         await UploadDocumentsAsync(owner, seed, documents);
         var batch = await OpenBatchAsync(owner);

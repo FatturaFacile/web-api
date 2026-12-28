@@ -18,7 +18,7 @@ public sealed class PayrollAgreements(IRepository<PayrollCollectiveAgreement> ag
     /// <param name="id">The agreement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The agreement found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The agreement does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The agreement does not exist in the company.</exception>
     public async Task<PayrollCollectiveAgreement> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await agreements.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw PayrollErrors.AgreementNotFound();
 
@@ -26,8 +26,8 @@ public sealed class PayrollAgreements(IRepository<PayrollCollectiveAgreement> ag
     /// <param name="id">The agreement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The agreement found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The agreement does not exist in the company.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The agreement is shared by every company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The agreement does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The agreement is shared by every company.</exception>
     public async Task<PayrollCollectiveAgreement> RequireOwnedAsync(Guid id, CancellationToken cancellationToken)
     {
         var agreement = await RequireAsync(id, cancellationToken).ConfigureAwait(false);

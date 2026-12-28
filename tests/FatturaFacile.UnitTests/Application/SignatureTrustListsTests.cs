@@ -212,10 +212,10 @@ public sealed class SignatureTrustListsTests
     [Fact]
     public void WebhookPayload_ReadsTheUsualFields()
     {
-        var plain = SignatureWebhookPayload.Parse("""{"envelope_id":" ext-1 ","status":"COMPLETED"}"""u8.ToArray());
-        var numeric = SignatureWebhookPayload.Parse("""{"id":42,"event":"declined"}"""u8.ToArray());
-        var camel = SignatureWebhookPayload.Parse("""{"envelopeId":"x","event_type":"viewed"}"""u8.ToArray());
-        var blankFirst = SignatureWebhookPayload.Parse("""{"envelope_id":"  ","external_id":"y","type":"expired"}"""u8.ToArray());
+        var plain = SignatureWebhookPayload.Parse(/*lang=json,strict*/ """{"envelope_id":" ext-1 ","status":"COMPLETED"}"""u8.ToArray());
+        var numeric = SignatureWebhookPayload.Parse(/*lang=json,strict*/ """{"id":42,"event":"declined"}"""u8.ToArray());
+        var camel = SignatureWebhookPayload.Parse(/*lang=json,strict*/ """{"envelopeId":"x","event_type":"viewed"}"""u8.ToArray());
+        var blankFirst = SignatureWebhookPayload.Parse(/*lang=json,strict*/ """{"envelope_id":"  ","external_id":"y","type":"expired"}"""u8.ToArray());
 
         Assert.Equal(new SignatureWebhookPayload("ext-1", "completed"), plain);
         Assert.Equal("42", numeric!.ExternalId);
@@ -228,7 +228,7 @@ public sealed class SignatureTrustListsTests
         Assert.Null(new SignatureWebhookPayload("a", Event: null).TargetStatus());
         Assert.Null(SignatureWebhookPayload.Parse("[]"u8.ToArray()));
         Assert.Null(SignatureWebhookPayload.Parse("{}"u8.ToArray()));
-        Assert.Null(SignatureWebhookPayload.Parse("""{"id":true,"envelope_id":null}"""u8.ToArray()));
+        Assert.Null(SignatureWebhookPayload.Parse(/*lang=json,strict*/ """{"id":true,"envelope_id":null}"""u8.ToArray()));
         Assert.Null(SignatureWebhookPayload.Parse("not json"u8.ToArray()));
         Assert.Null(SignatureWebhookPayload.Parse(ReadOnlyMemory<byte>.Empty));
     }

@@ -69,7 +69,7 @@ public sealed class PackingWorkbenchRulesTests
     [InlineData(null, 0)]
     [InlineData("  ", 0)]
     [InlineData("Via Roma 1\r\n20100 Milano\n\nItalia", 3)]
-    [InlineData("{\"street\":\"Via Roma 1\",\"zip\":20100,\"flag\":true,\"city\":\" \"}", 2)]
+    [InlineData(/*lang=json,strict*/ "{\"street\":\"Via Roma 1\",\"zip\":20100,\"flag\":true,\"city\":\" \"}", 2)]
     [InlineData("[\"Via Roma 1\",\"Milano\"]", 2)]
     [InlineData("42", 1)]
     [InlineData("{broken", 1)]

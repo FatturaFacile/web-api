@@ -31,7 +31,7 @@ public sealed class ResponsibilityLedger(
     /// <param name="to">The last day; today by default.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The profit and loss.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the tenant has no such center.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the tenant has no such center.</exception>
     public async Task<CenterPnlDto> PnlAsync(Guid id, DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
     {
         var period = Period(from, to);

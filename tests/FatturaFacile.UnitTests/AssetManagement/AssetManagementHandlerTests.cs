@@ -127,8 +127,8 @@ public sealed class AssetManagementHandlerTests
         var rates = new Mock<IRepository<FiscalDepreciationRate>>();
         var rows = new List<FiscalDepreciationRate>
         {
-            Rate("IT", "GR01", "IT-B", "Buildings", """{"it-IT":"Fabbricati"}"""),
-            Rate("CH", "CH-GENERAL", "CH-M", "Machinery", """{"de-CH":"Maschinen"}"""),
+            Rate("IT", "GR01", "IT-B", "Buildings", /*lang=json,strict*/ """{"it-IT":"Fabbricati"}"""),
+            Rate("CH", "CH-GENERAL", "CH-M", "Machinery", /*lang=json,strict*/ """{"de-CH":"Maschinen"}"""),
             Rate("CH", "CH-GENERAL", "CH-A", "Apparatus", null),
             new() { Jurisdiction = "CH", SectorCode = "CH-GENERAL", CategoryCode = "CH-X", CategoryName = "Hidden", SectorName = "S", IsActive = false },
         };

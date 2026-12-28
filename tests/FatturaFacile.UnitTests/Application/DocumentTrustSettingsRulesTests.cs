@@ -30,7 +30,7 @@ public sealed class DocumentTrustSettingsRulesTests
     [Fact]
     public void Store_ReadsAndWritesTheYears()
     {
-        var setting = new PreservationSetting { RetentionYearsJson = """{"sales_invoice":12,"payslip":0,"vat_register":101,"other":"5","journal_book":2.5,"dms_document":100}""" };
+        var setting = new PreservationSetting { RetentionYearsJson = /*lang=json,strict*/ """{"sales_invoice":12,"payslip":0,"vat_register":101,"other":"5","journal_book":2.5,"dms_document":100}""" };
 
         var years = PreservationSettingsStore.YearsOf(setting);
 
@@ -40,7 +40,7 @@ public sealed class DocumentTrustSettingsRulesTests
         Assert.Empty(PreservationSettingsStore.YearsOf(new PreservationSetting { RetentionYearsJson = "{broken" }));
         Assert.Empty(PreservationSettingsStore.YearsOf(new PreservationSetting { RetentionYearsJson = "null" }));
         Assert.Null(PreservationSettingsStore.WriteYears(new Dictionary<string, int>()));
-        Assert.Equal("""{"a":1,"b":2}""", PreservationSettingsStore.WriteYears(new Dictionary<string, int> { ["b"] = 2, ["a"] = 1 }));
+        Assert.Equal(/*lang=json,strict*/ """{"a":1,"b":2}""", PreservationSettingsStore.WriteYears(new Dictionary<string, int> { ["b"] = 2, ["a"] = 1 }));
         Assert.Throws<ArgumentNullException>(() => PreservationSettingsStore.WriteYears(null!));
     }
 
@@ -52,7 +52,7 @@ public sealed class DocumentTrustSettingsRulesTests
         var confirmedAt = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
         var full = PreservationSettingsPresenter.Present(new PreservationSetting
         {
-            RetentionYearsJson = """{"payslip":7}""",
+            RetentionYearsJson = /*lang=json,strict*/ """{"payslip":7}""",
             RetentionConfirmedAt = confirmedAt,
             Notes = "ok",
             TsaUrl = "https://tsa.example.test/",

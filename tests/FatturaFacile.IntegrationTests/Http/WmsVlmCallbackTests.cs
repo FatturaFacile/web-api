@@ -92,7 +92,7 @@ public sealed class WmsVlmCallbackTests(VlmFactory factory) : IClassFixture<VlmF
 
         using var wrongSecret = await CallbackAsync(anonymous, lift.Id, "not-the-secret", payload);
         using var unsigned = await CallbackAsync(anonymous, lift.Id, secret: null, payload);
-        using var otherBody = await CallbackAsync(anonymous, lift.Id, lift.Secret, payload, rawBody: "{\"correlation_id\":\"x\"}", signature: VlmSignature.Sign(JsonSerializer.Serialize(payload), lift.Secret));
+        using var otherBody = await CallbackAsync(anonymous, lift.Id, lift.Secret, payload, rawBody: /*lang=json,strict*/ "{\"correlation_id\":\"x\"}", signature: VlmSignature.Sign(JsonSerializer.Serialize(payload), lift.Secret));
         using var otherLift = await CallbackAsync(anonymous, off.Id, lift.Secret, payload);
         using var unknownLift = await CallbackAsync(anonymous, Guid.NewGuid(), lift.Secret, payload);
         using var inactive = await CallbackAsync(anonymous, off.Id, off.Secret, new { correlation_id = offRequest, status = "completed" });

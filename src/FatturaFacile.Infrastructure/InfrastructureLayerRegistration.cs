@@ -283,7 +283,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
         _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
         _ = services.AddScoped<ICustomFieldDefinitionStore, EfCustomFieldDefinitionStore>();
-        _ = services.AddScoped<FatturaFacile.Application.CustomFields.Printing.ICustomPrintTemplateStore, EfCustomPrintTemplateStore>();
+        _ = services.AddScoped<Application.CustomFields.Printing.ICustomPrintTemplateStore, EfCustomPrintTemplateStore>();
         _ = services.AddScoped<IPlatformAdminDirectory, PlatformAdminDirectory>();
         _ = services.AddOpenBankingInfrastructure(configuration);
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
@@ -314,8 +314,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IAuthMailer, LoggingAuthMailer>();
         services.TryAddScoped<IBreachedPasswordChecker, NullBreachedPasswordChecker>();
         _ = services.AddScoped<IAccountGateway, AccountGateway>();
-        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.IUserLocaleWriter, Identity.UserLocaleWriter>();
-        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.ITranslationDictionaryReader, Translations.EfTranslationDictionaryReader>();
+        _ = services.AddScoped<Application.LocalizationAdmin.IUserLocaleWriter, UserLocaleWriter>();
+        _ = services.AddScoped<Application.LocalizationAdmin.ITranslationDictionaryReader, EfTranslationDictionaryReader>();
         _ = services.AddScoped<IInvitationAccountGateway, InvitationAccountGateway>();
         services.TryAddSingleton<IPiiFieldReader, EmptyPiiFieldReader>();
         _ = services.AddScoped<ITwoFactorGateway, TwoFactorGateway>();
@@ -323,7 +323,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddSingleton<IWebhookTransport, WebhookHttpTransport>();
-        _ = services.AddScoped<FatturaFacile.Application.Platform.RecycleBin.IRecycleBinStore, Persistence.EfRecycleBinStore>();
+        _ = services.AddScoped<Application.Platform.RecycleBin.IRecycleBinStore, EfRecycleBinStore>();
         _ = services.AddHttpClient(StripePaymentLinkGateway.ClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
             .RemoveAllLoggers();

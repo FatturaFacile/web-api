@@ -75,7 +75,7 @@ public sealed partial class ScheduleExecutor(
     private static partial void LogFailed(ILogger logger, Exception exception, Guid scheduleId, string step);
 
     private static string Reason(Exception exception) =>
-        exception is DomainException or Application.Exceptions.RequestValidationException or NotSupportedException
+        exception is DomainException or Exceptions.RequestValidationException or NotSupportedException
             ? exception.Message
             : "The export failed.";
 

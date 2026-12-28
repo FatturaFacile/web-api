@@ -227,7 +227,7 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
 
     /// <summary>Sets the print language of the document.</summary>
     /// <param name="locale">The locale code.</param>
-    public void SetLocale(string? locale) => Locale = Catalog.CatalogText.Optional(locale, 10, nameof(locale));
+    public void SetLocale(string? locale) => Locale = CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <summary>
     /// Changes the customer.

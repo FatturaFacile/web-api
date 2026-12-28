@@ -23,6 +23,6 @@ public sealed class CommunicationFactory : ApiFactory
     private sealed class RefusingHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("{\"message\":\"refused\"}") });
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent(/*lang=json,strict*/ "{\"message\":\"refused\"}") });
     }
 }

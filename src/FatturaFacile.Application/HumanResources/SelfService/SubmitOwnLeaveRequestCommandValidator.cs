@@ -15,7 +15,7 @@ public sealed class SubmitOwnLeaveRequestCommandValidator : AbstractValidator<Su
     /// <summary>Initializes a new instance of the <see cref="SubmitOwnLeaveRequestCommandValidator"/> class.</summary>
     public SubmitOwnLeaveRequestCommandValidator()
     {
-        this.Check<SubmitOwnLeaveRequestCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "leave_type_id", command.LeaveTypeId, Presence.Required);
             _ = ContractRules.Filled(failures, "start_date", command.StartDate, Presence.Required);

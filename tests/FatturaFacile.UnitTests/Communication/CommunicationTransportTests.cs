@@ -22,8 +22,8 @@ public sealed class CommunicationTransportTests
     /// <param name="path">A part of the called address.</param>
     /// <returns>A task.</returns>
     [Theory]
-    [InlineData(CommunicationDrivers.Twilio, CommunicationChannelCodes.WhatsApp, "{\"sid\":\"X1\"}", "/Accounts/AC1/Messages.json")]
-    [InlineData(CommunicationDrivers.Telegram, CommunicationChannelCodes.Telegram, "{\"ok\":true,\"result\":{\"message_id\":\"X1\"}}", "/bot12:secret-token/sendMessage")]
+    [InlineData(CommunicationDrivers.Twilio, CommunicationChannelCodes.WhatsApp, /*lang=json,strict*/ "{\"sid\":\"X1\"}", "/Accounts/AC1/Messages.json")]
+    [InlineData(CommunicationDrivers.Telegram, CommunicationChannelCodes.Telegram, /*lang=json,strict*/ "{\"ok\":true,\"result\":{\"message_id\":\"X1\"}}", "/bot12:secret-token/sendMessage")]
     public async Task Send_PostsToTheProvider(string driver, string channel, string answer, string path)
     {
         using var handler = new Handler(HttpStatusCode.OK, answer);
@@ -46,7 +46,7 @@ public sealed class CommunicationTransportTests
     [InlineData(CommunicationDrivers.Telegram)]
     public async Task Send_ReportsFailures(string driver)
     {
-        using var refusing = new Handler(HttpStatusCode.BadRequest, "{\"message\":\"bad secret-token\",\"description\":\"bad 12:secret-token\"}");
+        using var refusing = new Handler(HttpStatusCode.BadRequest, /*lang=json,strict*/ "{\"message\":\"bad secret-token\",\"description\":\"bad 12:secret-token\"}");
         using var garbled = new Handler(HttpStatusCode.BadRequest, "not json");
         using var down = new Handler(new HttpRequestException("down"));
         using var slow = new Handler(new TaskCanceledException("slow"));

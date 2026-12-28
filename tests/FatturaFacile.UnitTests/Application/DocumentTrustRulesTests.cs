@@ -56,7 +56,7 @@ public sealed class DocumentTrustRulesTests
     [Fact]
     public void Objects_AreReadSafely()
     {
-        Assert.Equal("A1", PreservationJson.ReadObject("{\"number\":\"A1\"}").GetProperty("number").GetString());
+        Assert.Equal("A1", PreservationJson.ReadObject(/*lang=json,strict*/ "{\"number\":\"A1\"}").GetProperty("number").GetString());
         Assert.Empty(PreservationJson.ReadObject(null).EnumerateObject());
         Assert.Empty(PreservationJson.ReadObject(" ").EnumerateObject());
         Assert.Empty(PreservationJson.ReadObject("oops").EnumerateObject());

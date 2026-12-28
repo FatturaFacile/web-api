@@ -96,7 +96,7 @@ public sealed class PrintLayoutResolverExtensionsTests
     [Fact]
     public void AnImageWithoutBinding_IsAFrame()
     {
-        const string layout = "{\"elements\":[{\"id\":\"frame\",\"type\":\"image\",\"x\":10,\"y\":10,\"width\":30,\"height\":30}]}";
+        const string layout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"frame\",\"type\":\"image\",\"x\":10,\"y\":10,\"width\":30,\"height\":30}]}";
 
         var page = Assert.Single(PrintLayoutResolver.Resolve(Draft(layout), Data(0)).Pages);
 
@@ -142,7 +142,7 @@ public sealed class PrintLayoutResolverExtensionsTests
         var attachment = new PrintAttachment("a.xml", "application/xml", "</>"u8.ToArray());
         var data = Data(0) with { Attachments = [attachment] };
 
-        var model = PrintLayoutResolver.Resolve(Draft("{\"elements\":[]}"), data);
+        var model = PrintLayoutResolver.Resolve(Draft(/*lang=json,strict*/ "{\"elements\":[]}"), data);
 
         Assert.Same(attachment, Assert.Single(model.Attachments));
     }

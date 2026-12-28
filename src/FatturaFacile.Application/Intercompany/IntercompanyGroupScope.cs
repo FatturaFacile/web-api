@@ -23,8 +23,8 @@ public sealed class IntercompanyGroupScope(
     /// <param name="groupId">The group.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The readable group.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">When an entity of the group is out of reach.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">When an entity of the group is out of reach.</exception>
     public async Task<ConsolidationGroup> GetAsync(Guid groupId, CancellationToken cancellationToken)
     {
         var group = await groups.GetByIdAsync(groupId, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();

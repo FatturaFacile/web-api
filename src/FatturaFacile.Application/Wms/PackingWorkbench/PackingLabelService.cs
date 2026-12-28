@@ -35,7 +35,7 @@ public sealed class PackingLabelService(
     /// <param name="format">"zpl" or "pdf".</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The file.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the parcel is not closed.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the parcel is not closed.</exception>
     public Task<PackingLabelFile> FileAsync(ShipmentParcel parcel, string format, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(parcel);

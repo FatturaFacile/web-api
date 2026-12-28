@@ -30,7 +30,7 @@ public sealed class OaiCashiers(IRepository<OaiCashier> cashiers, OaiStore store
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked cashier.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The company has no such cashier.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The company has no such cashier.</exception>
     public async Task<OaiCashier> RequireAsync(Guid id, CancellationToken cancellationToken)
     {
         var company = store.CompanyId;

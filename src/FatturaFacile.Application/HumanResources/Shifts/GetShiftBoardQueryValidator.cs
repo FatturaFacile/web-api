@@ -19,11 +19,11 @@ public sealed class GetShiftBoardQueryValidator : AbstractValidator<GetShiftBoar
     public GetShiftBoardQueryValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<GetShiftBoardQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             ShiftPeriodRules.Check(failures, query.From, query.To);
             ContractRules.OneOf(failures, "canton", new Optional<string?>(query.Canton), Presence.Optional, SwissHolidayCalendar.Cantons);
         });
-        this.CheckLookups<GetShiftBoardQuery>((query, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", new Optional<Guid?>(query.DepartmentId), cancellationToken));
+        this.CheckLookups((query, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", new Optional<Guid?>(query.DepartmentId), cancellationToken));
     }
 }

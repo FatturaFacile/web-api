@@ -16,7 +16,7 @@ public sealed class TransferEmployeeCommandValidator : AbstractValidator<Transfe
     public TransferEmployeeCommandValidator(LifecycleValidation rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        this.Check<TransferEmployeeCommand>((command, failures) => ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 500));
-        this.CheckLookups<TransferEmployeeCommand>(rules.CheckAsync);
+        this.Check((command, failures) => ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 500));
+        this.CheckLookups(rules.CheckAsync);
     }
 }

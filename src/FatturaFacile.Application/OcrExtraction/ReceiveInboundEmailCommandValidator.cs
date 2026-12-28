@@ -25,7 +25,7 @@ public sealed class ReceiveInboundEmailCommandValidator : AbstractValidator<Rece
         });
     }
 
-    private static void CheckAttachments(IReadOnlyList<OcrInboundAttachment>? attachments, FluentValidation.ValidationContext<ReceiveInboundEmailCommand> context)
+    private static void CheckAttachments(IReadOnlyList<OcrInboundAttachment>? attachments, ValidationContext<ReceiveInboundEmailCommand> context)
     {
         if (attachments is null || attachments.Count == 0)
         {
@@ -48,7 +48,7 @@ public sealed class ReceiveInboundEmailCommandValidator : AbstractValidator<Rece
         }
     }
 
-    private static void Text(string? value, string field, int limit, bool required, FluentValidation.ValidationContext<ReceiveInboundEmailCommand> context)
+    private static void Text(string? value, string field, int limit, bool required, ValidationContext<ReceiveInboundEmailCommand> context)
     {
         if (string.IsNullOrWhiteSpace(value))
         {

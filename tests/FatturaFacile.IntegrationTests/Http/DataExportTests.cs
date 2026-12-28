@@ -56,7 +56,7 @@ public sealed class DataExportTests(DataExportFactory factory) : IClassFixture<D
         using var expiredLink = await owner.GetAtAsync($"{Root}/jobs/{id}/link");
         using var expiredFile = await anonymous.GetAsync(url);
         _ = await factory.RunDataExportsAsync();
-        var actions = await factory.InGlobalScopeAsync(ctx => ctx.Set<FatturaFacile.Domain.AuditLedger.AuditLedgerEntry>()
+        var actions = await factory.InGlobalScopeAsync(ctx => ctx.Set<Domain.AuditLedger.AuditLedgerEntry>()
             .IgnoreQueryFilters().Where(e => e.TenantId == world.Tenant).Select(e => e.Action).ToListAsync());
 
         Assert.Equal("queued", queued.GetProperty("status").GetString());

@@ -34,8 +34,8 @@ public sealed class FakeFiscalConnection : IFiscalDeviceConnection
     {
         ArgumentNullException.ThrowIfNull(request);
         var path = request.Url.AbsolutePath;
-        const string Paid = "{\"status\":\"succeeded\",\"latest_charge\":{\"payment_method_details\":{\"card_present\":{\"last4\":\"4242\",\"brand\":\"visa\",\"authorization_code\":\"A1\"}}}}";
-        return Task.FromResult(path.EndsWith("/payment_intents", StringComparison.Ordinal) ? "{\"id\":\"pi_1\"}" : Paid);
+        const string Paid = /*lang=json,strict*/ "{\"status\":\"succeeded\",\"latest_charge\":{\"payment_method_details\":{\"card_present\":{\"last4\":\"4242\",\"brand\":\"visa\",\"authorization_code\":\"A1\"}}}}";
+        return Task.FromResult(path.EndsWith("/payment_intents", StringComparison.Ordinal) ? /*lang=json,strict*/ "{\"id\":\"pi_1\"}" : Paid);
     }
 
     /// <inheritdoc/>

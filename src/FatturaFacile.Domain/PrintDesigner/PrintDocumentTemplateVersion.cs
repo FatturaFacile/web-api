@@ -19,7 +19,7 @@ public sealed class PrintDocumentTemplateVersion : BaseEnterpriseEntity, IGlobal
     public int VersionNumber { get; set; }
 
     /// <summary>Gets or sets the JSON layout schema.</summary>
-    public string LayoutSchemaJson { get; set; } = "{\"elements\":[]}";
+    public string LayoutSchemaJson { get; set; } = /*lang=json,strict*/ "{\"elements\":[]}";
 
     /// <summary>Gets or sets the print stylesheet.</summary>
     public string? CssPrintStyles { get; set; }

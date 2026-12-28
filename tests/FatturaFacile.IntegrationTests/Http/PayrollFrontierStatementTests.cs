@@ -45,7 +45,7 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
         using var badRate = await owner.GetAsync($"{url}?year=2026&exchange_rate=-1");
         using var frozen = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent("{}", Encoding.UTF8, "application/json"));
         var frozenData = (await frozen.ReadJsonAsync()).GetProperty("data");
-        using var again = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent("{\"other_income_eur\":1000}", Encoding.UTF8, "application/json"));
+        using var again = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent(/*lang=json,strict*/ "{\"other_income_eur\":1000}", Encoding.UTF8, "application/json"));
         var shownAfter = (await (await owner.GetAsync($"{url}?year=2026&exchange_rate=1")).ReadJsonAsync()).GetProperty("data");
         var stored = await factory.ReadStatementsAsync(bruno);
         using var missing = await owner.GetAsync($"{Root}/frontier-workers/{Guid.NewGuid()}/tax-statement-art165?exchange_rate=1");

@@ -31,8 +31,8 @@ public sealed class StatutoryValidatorTests
             Currency = new Optional<string?>("EURO"),
             Locale = new Optional<string?>("es"),
             ShareCapital = new Optional<decimal?>(-1m),
-            Options = new Optional<JsonElement?>(Json("""{"cogs_allocation":{"personnel":101}}""")),
-            HiddenReservesConfig = new Optional<JsonElement?>(Json("""{"enabled":true,"items":[{"label":"a"}]}""")),
+            Options = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"cogs_allocation":{"personnel":101}}""")),
+            HiddenReservesConfig = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"enabled":true,"items":[{"label":"a"}]}""")),
         });
 
         Assert.Equal(["currency", "hidden_reserves_config", "locale", "options", "share_capital", "title"], errors.Order(StringComparer.Ordinal));
@@ -43,8 +43,8 @@ public sealed class StatutoryValidatorTests
         Assert.Empty(Errors(new SaveStatutoryDossierCommand
         {
             Id = Guid.NewGuid(),
-            Options = new Optional<JsonElement?>(Json("""{"cogs_allocation":{"personnel":10}}""")),
-            HiddenReservesConfig = new Optional<JsonElement?>(Json("""{"enabled":true,"tax_rate_percent":15,"items":[{"label":"a","book_value":1,"fer_value":2}]}""")),
+            Options = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"cogs_allocation":{"personnel":10}}""")),
+            HiddenReservesConfig = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"enabled":true,"tax_rate_percent":15,"items":[{"label":"a","book_value":1,"fer_value":2}]}""")),
         }));
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class StatutoryValidatorTests
         Assert.False(new GetStatutoryLookupsQueryValidator().Validate(new GetStatutoryLookupsQuery("es")).IsValid);
         Assert.False(new ListStatutoryDossiersQueryValidator().Validate(new ListStatutoryDossiersQuery(new GridRequest(), "x", "y", "z", "101")).IsValid);
         Assert.False(new UpdateStatutoryNotesCommandValidator().Validate(new UpdateStatutoryNotesCommand(Guid.NewGuid(), Json("[]"), [Json("{}")])).IsValid);
-        Assert.True(new UpdateStatutoryNotesCommandValidator().Validate(new UpdateStatutoryNotesCommand(Guid.NewGuid(), Json("""{"equity":{}}"""), [Json("""{"key":"k","body":"b"}""")])).IsValid);
+        Assert.True(new UpdateStatutoryNotesCommandValidator().Validate(new UpdateStatutoryNotesCommand(Guid.NewGuid(), Json(/*lang=json,strict*/ """{"equity":{}}"""), [Json(/*lang=json,strict*/ """{"key":"k","body":"b"}""")])).IsValid);
     }
 
     private static List<string> Errors(SaveStatutoryDossierCommand command) =>

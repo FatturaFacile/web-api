@@ -9,6 +9,6 @@ namespace FatturaFacile.Application.FxHedging.Pooling;
 /// <param name="BalanceBefore">The balance of the account before the sweep.</param>
 /// <param name="TransferAmount">The amount transferred.</param>
 /// <param name="BalanceAfter">The balance of the account after the sweep (unchanged when the offset is virtual).</param>
-/// <param name="Direction">The direction, see <see cref="FatturaFacile.Domain.FxHedging.FxSweepDirections"/>.</param>
+/// <param name="Direction">The direction, see <see cref="Domain.FxHedging.FxSweepDirections"/>.</param>
 /// <param name="IsVirtual">Whether the offset is virtual.</param>
 public sealed record FxSweepTransfer(Guid ParticipantId, decimal BalanceBefore, decimal TransferAmount, decimal BalanceAfter, string Direction, bool IsVirtual);

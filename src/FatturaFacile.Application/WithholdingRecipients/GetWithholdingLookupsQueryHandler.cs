@@ -24,7 +24,7 @@ public sealed class GetWithholdingLookupsQueryHandler : IRequestHandler<GetWithh
             Parameters.SportsExemptThreshold,
             Parameters.SportsIrpefThreshold,
             Parameters.SwissDeMinimis,
-            Domain.WithholdingRecipients.EnasarcoMandates.All.ToDictionary(m => m, Parameters.EnasarcoCeiling, StringComparer.Ordinal));
-        return Task.FromResult(new WithholdingLookupsDto(regimes, RecipientCuCausals.All, RecipientActivityTypes.All, Domain.WithholdingRecipients.EnasarcoMandates.All, parameters));
+            EnasarcoMandates.All.ToDictionary(m => m, Parameters.EnasarcoCeiling, StringComparer.Ordinal));
+        return Task.FromResult(new WithholdingLookupsDto(regimes, RecipientCuCausals.All, RecipientActivityTypes.All, EnasarcoMandates.All, parameters));
     }
 }

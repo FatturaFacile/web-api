@@ -15,7 +15,7 @@ public sealed class TakeTimeBankTimeOffCommandValidator : AbstractValidator<Take
     /// <summary>Initializes a new instance of the <see cref="TakeTimeBankTimeOffCommandValidator"/> class.</summary>
     public TakeTimeBankTimeOffCommandValidator()
     {
-        this.Check<TakeTimeBankTimeOffCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "date", command.Date, Presence.Required);

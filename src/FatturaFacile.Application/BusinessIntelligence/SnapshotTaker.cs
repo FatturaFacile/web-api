@@ -25,7 +25,12 @@ public sealed class SnapshotTaker(BiQueryRunner runner, DashboardFigures figures
     public Task<BiSnapshot> TakeAsync(IBiShareable source, string trigger, Guid takenBy, DateOnly day, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return TakeCoreAsync(source, trigger, takenBy, day, cancellationToken);
+        return source switch
+        {
+            BiSavedQuery query => TakeQueryAsync(query, trigger, takenBy, day, cancellationToken),
+            BiDashboard dashboard => TakeDashboardAsync(dashboard, trigger, takenBy, day, cancellationToken),
+            _ => throw new ArgumentOutOfRangeException(nameof(source)),
+        };
     }
 
     /// <summary>An empty record of a snapshot of a source.</summary>
@@ -50,19 +55,21 @@ public sealed class SnapshotTaker(BiQueryRunner runner, DashboardFigures figures
         return snapshot;
     }
 
-    private async Task<BiSnapshot> TakeCoreAsync(IBiShareable source, string trigger, Guid takenBy, DateOnly day, CancellationToken cancellationToken)
+    private async Task<BiSnapshot> TakeQueryAsync(BiSavedQuery query, string trigger, Guid takenBy, DateOnly day, CancellationToken cancellationToken)
     {
-        var snapshot = Start(source, trigger, takenBy, day);
+        var snapshot = Start(query, trigger, takenBy, day);
         var scope = SnapshotScope.Of(companies);
-        if (source is BiSavedQuery query)
-        {
-            var outcome = await runner.RunAsync(SavedQueryContent.Read(query), cancellationToken).ConfigureAwait(false);
-            snapshot.RowCount = outcome.Result.Rows.Count;
-            snapshot.PayloadJson = JsonSerializer.Serialize(new { CompanyIds = scope, outcome.Result, outcome.Pivot }, SnapshotJson.Options);
-            return snapshot;
-        }
+        var outcome = await runner.RunAsync(SavedQueryContent.Read(query), cancellationToken).ConfigureAwait(false);
+        snapshot.RowCount = outcome.Result.Rows.Count;
+        snapshot.PayloadJson = JsonSerializer.Serialize(new { CompanyIds = scope, outcome.Result, outcome.Pivot }, SnapshotJson.Options);
+        return snapshot;
+    }
 
-        var drawn = await figures.ReadAsync((BiDashboard)source, BiViewRequest.Empty, cancellationToken).ConfigureAwait(false);
+    private async Task<BiSnapshot> TakeDashboardAsync(BiDashboard dashboard, string trigger, Guid takenBy, DateOnly day, CancellationToken cancellationToken)
+    {
+        var snapshot = Start(dashboard, trigger, takenBy, day);
+        var scope = SnapshotScope.Of(companies);
+        var drawn = await figures.ReadAsync(dashboard, BiViewRequest.Empty, cancellationToken).ConfigureAwait(false);
         snapshot.RowCount = drawn.Sum(w => w.Data.Result?.Rows.Count ?? 0);
         var widgets = drawn.Select(w => new { w.Data.WidgetId, w.Widget.Title, w.Data.Status, w.Data.Error, w.Data.Result, w.Data.Pivot });
         snapshot.PayloadJson = JsonSerializer.Serialize(new { CompanyIds = scope, Widgets = widgets }, SnapshotJson.Options);

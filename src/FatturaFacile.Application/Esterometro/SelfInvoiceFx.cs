@@ -23,7 +23,7 @@ public sealed class SelfInvoiceFx(RateSelector selector)
     /// <param name="manualRate">The rate chosen by the user.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The rate.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No rate applies.</exception>
+    /// <exception cref="BusinessRuleViolationException">No rate applies.</exception>
     public Task<SelfInvoiceRate> ResolveAsync(string currency, DateOnly date, decimal? manualRate, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(currency);

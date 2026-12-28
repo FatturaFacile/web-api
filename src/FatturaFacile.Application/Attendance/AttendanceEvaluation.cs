@@ -62,7 +62,7 @@ public sealed class AttendanceEvaluation(
     /// <param name="dates">The local days, in ascending order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The timesheets that were rebuilt or kept, in date order.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S4457:Parameter validation in \"async\"/\"await\" methods should be done in non-async methods", Justification = "Awaited inline.")]
+    [SuppressMessage("Major Code Smell", "S4457:Parameter validation in \"async\"/\"await\" methods should be done in non-async methods", Justification = "Awaited inline.")]
     public async Task<IReadOnlyList<AttTimesheet>> EvaluateRangeAsync(Guid userId, IReadOnlyList<DateOnly> dates, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(dates);

@@ -75,8 +75,8 @@ public sealed class OpenApiInvoiceServicesTests(OpenApiInvoiceApiFactory factory
         var secret = rotated.GetProperty("webhook_secret").GetString()!;
         var hook = new Uri(rotated.GetProperty("webhook_url").GetString()!).AbsolutePath;
         using var anonymous = factory.CreateClient();
-        const string agreement = """{"event":"formal-agreement","data":{"fiscal_id":"FR-9","formal_agreement":{"status":"accepted"}}}""";
-        const string invoice = """{"event":"customer-invoice","data":{"id":"inv-1","state":"sent","x-webhook-secret":"leak-me"}}""";
+        const string agreement = /*lang=json,strict*/ """{"event":"formal-agreement","data":{"fiscal_id":"FR-9","formal_agreement":{"status":"accepted"}}}""";
+        const string invoice = /*lang=json,strict*/ """{"event":"customer-invoice","data":{"id":"inv-1","state":"sent","x-webhook-secret":"leak-me"}}""";
 
         using var unknown = await SendAsync(anonymous, "/api/v1/webhooks/openapi-invoice/nobody", secret, agreement);
         using var unsigned = await SendAsync(anonymous, hook, secret: null, agreement);

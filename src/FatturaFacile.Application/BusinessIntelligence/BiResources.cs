@@ -31,13 +31,16 @@ public sealed class BiResources(IRepository<BiDashboard> dashboards, IRepository
     {
         ArgumentNullException.ThrowIfNull(resource);
         resource.Visibility = visibility;
-        if (resource is BiDashboard dashboard)
+        switch (resource)
         {
-            dashboards.Update(dashboard);
-        }
-        else
-        {
-            queries.Update((BiSavedQuery)resource);
+            case BiDashboard dashboard:
+                dashboards.Update(dashboard);
+                break;
+            case BiSavedQuery query:
+                queries.Update(query);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(resource));
         }
     }
 }

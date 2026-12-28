@@ -16,7 +16,7 @@ public abstract class HrAnalyticsValidator<TQuery> : AbstractValidator<TQuery>
     /// <summary>Initializes a new instance of the <see cref="HrAnalyticsValidator{TQuery}"/> class.</summary>
     protected HrAnalyticsValidator()
     {
-        this.Check<TQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             var filter = query.Filter;
             if (filter.Granularity is { } granularity && !HrAnalyticsGranularities.All.Contains(granularity, StringComparer.Ordinal))

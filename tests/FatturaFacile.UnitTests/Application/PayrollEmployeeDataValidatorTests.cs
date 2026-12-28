@@ -127,7 +127,7 @@ public sealed class PayrollEmployeeDataValidatorTests
     {
         var text = PayrollAnnualParameterJson.Write(new Dictionary<string, decimal> { ["b"] = 2.5m, ["a"] = 1m });
 
-        Assert.Equal("{\"a\":1,\"b\":2.5}", text);
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1,\"b\":2.5}", text);
         Assert.Equal(2.5m, PayrollAnnualParameterJson.Read(text)["b"]);
         Assert.Empty(PayrollAnnualParameterJson.Read(null));
         Assert.Empty(PayrollAnnualParameterJson.Read("  "));

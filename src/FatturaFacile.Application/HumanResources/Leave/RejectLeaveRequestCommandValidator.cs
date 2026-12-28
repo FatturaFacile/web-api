@@ -14,6 +14,6 @@ public sealed class RejectLeaveRequestCommandValidator : AbstractValidator<Rejec
     /// <summary>Initializes a new instance of the <see cref="RejectLeaveRequestCommandValidator"/> class.</summary>
     public RejectLeaveRequestCommandValidator()
     {
-        this.Check<RejectLeaveRequestCommand>((command, failures) => ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 1000));
+        this.Check((command, failures) => ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 1000));
     }
 }
