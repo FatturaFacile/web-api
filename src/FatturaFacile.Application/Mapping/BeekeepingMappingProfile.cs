@@ -26,6 +26,9 @@ public sealed class BeekeepingMappingProfile : Profile
             .ForMember(d => d.WithdrawalLock, o => o.Ignore())
             .ForMember(d => d.Alerts, o => o.Ignore());
 
+        _ = CreateMap<VarroaCount, VarroaCountDto>();
+        _ = CreateMap<NomadismMovement, NomadismMovementDto>();
+
         _ = CreateMap<HiveInspection, HiveInspectionDto>()
             .ForMember(d => d.Alerts, o => o.MapFrom(s => BeekeepingJson.ReadStrings(s.AlertsJson)));
     }

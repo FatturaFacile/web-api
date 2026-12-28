@@ -51,4 +51,31 @@ public static class BeekeepingParameters
 
     /// <summary>The Swiss standard VAT rate in percent.</summary>
     public const decimal SwissStandardRate = 8.1m;
+
+    /// <summary>The annual turnover in EUR above which the Italian art. 34 exemption no longer applies.</summary>
+    public const decimal ItalianExemptionThreshold = 7000m;
+
+    /// <summary>Gets the product kinds sold at the Swiss reduced rate.</summary>
+    public static IReadOnlyList<string> SwissReducedKinds { get; } = ["honey", "propolis", "royal_jelly", "live_bees"];
+
+    /// <summary>Gets the Italian compensation percentages of art. 34 DPR 633/72 by product kind.</summary>
+    public static IReadOnlyDictionary<string, decimal> ItalianCompensationRates { get; } = new Dictionary<string, decimal>(StringComparer.Ordinal)
+    {
+        ["honey"] = 8.8m,
+        ["beeswax"] = 8.8m,
+        ["propolis"] = 8.8m,
+        ["royal_jelly"] = 8.8m,
+        ["live_bees"] = 8.8m,
+    };
+
+    /// <summary>Gets the Italian ordinary VAT rates by product kind.</summary>
+    public static IReadOnlyDictionary<string, decimal> ItalianOrdinaryRates { get; } = new Dictionary<string, decimal>(StringComparer.Ordinal)
+    {
+        ["honey"] = 10m,
+        ["beeswax"] = 22m,
+        ["propolis"] = 10m,
+        ["royal_jelly"] = 10m,
+        ["live_bees"] = 10m,
+        ["non_food"] = 22m,
+    };
 }

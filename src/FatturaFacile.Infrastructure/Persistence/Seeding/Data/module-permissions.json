@@ -11,7 +11,8 @@
     "mobile.devices.push-token",
     "mobile.devices.wipe-ack",
     "mobile.devices.revoke",
-    "mobile.approvals.decide"
+    "mobile.approvals.decide",
+    "beekeeping.tax.quote"
   ],
   "modules": [
     {
@@ -909,6 +910,27 @@
       ],
       "writeGrants": [
         "beekeeping.write",
+        "beekeeping.tax",
+        "beekeeping.*"
+      ]
+    },
+    {
+      "module": "beekeeping_tax",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "beekeeping.tax",
+        "beekeeping.*"
+      ],
+      "writeGrants": [
         "beekeeping.tax",
         "beekeeping.*"
       ]

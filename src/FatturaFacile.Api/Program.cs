@@ -22,7 +22,7 @@ app.UseApiPipeline();
 // The build-time OpenAPI generator must not touch a database.
 if (!BuildTimeHost.IsDocumentGeneration)
 {
-    await app.Services.InitializeDatabaseAsync().ConfigureAwait(false);
+    await app.Services.InitializeDatabaseAsync(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
 }
 
 await app.RunAsync().ConfigureAwait(false);
