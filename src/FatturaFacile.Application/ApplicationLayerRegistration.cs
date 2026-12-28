@@ -53,6 +53,7 @@ using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.Esterometro;
 using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
+using FatturaFacile.Application.FiscalPrinters;
 using FatturaFacile.Application.Forecasting;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
@@ -225,6 +226,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Platform.Notifications",
         "FatturaFacile.Application.Platform.RecycleBin",
         "FatturaFacile.Application.PointOfSale",
+        "FatturaFacile.Application.FiscalPrinters",
         "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -380,6 +382,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
             cfg.AddProfile<NotificationMappingProfile>();
             cfg.AddProfile<PosMappingProfile>();
+            cfg.AddProfile<FiscalPrinterMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();
             cfg.AddProfile<GroupConsolidationMappingProfile>();
             cfg.AddProfile<CorporateGroupMappingProfile>();
@@ -598,6 +601,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddLocalizationAdministration();
         _ = services.AddPlatformNotifications();
         _ = services.AddPointOfSale();
+        _ = services.AddFiscalPrinters();
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
         _ = services.AddIntrastat();
