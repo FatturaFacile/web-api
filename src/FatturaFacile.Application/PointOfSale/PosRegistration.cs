@@ -15,6 +15,19 @@ public static class PosRegistration
     public static IServiceCollection AddPointOfSale(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddScoped<PosPresenter>().AddScoped<PosCashDrawer>().AddScoped<PosCatalogBuilder>();
+        return services
+            .AddScoped<PosPresenter>()
+            .AddScoped<PosCashDrawer>()
+            .AddScoped<PosCatalogBuilder>()
+            .AddScoped<PosOrderPresenter>()
+            .AddScoped<PosPriceBook>()
+            .AddScoped<PosOrderBuilder>()
+            .AddScoped<PosProblemText>()
+            .AddScoped<PosTenderCheck>()
+            .AddScoped<PosStockIssuer>()
+            .AddScoped<PosInvoicing>()
+            .AddScoped<PosCheckout>()
+            .AddScoped<PosFigures>()
+            .AddScoped<PosLedger>();
     }
 }

@@ -14,4 +14,5 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="Customers">The customers.</param>
 /// <param name="Lots">The lots in stock.</param>
 /// <param name="Serials">The serial numbers in stock.</param>
-public sealed record PosCatalogSnapshotDto(DateTime GeneratedAt, PosTerminalDto Terminal, PosWarehouseRow Warehouse, IReadOnlyList<PosCategoryRow> Categories, IReadOnlyList<PosProductRow> Products, IReadOnlyList<PosPriceListRow> PriceLists, IReadOnlyList<PosCustomerDto> Customers, IReadOnlyList<PosLotRow> Lots, IReadOnlyList<PosSerialRow> Serials);
+/// <param name="VatRules">The VAT codes of the jurisdiction.</param>
+public sealed record PosCatalogSnapshotDto(DateTime GeneratedAt, PosTerminalDto Terminal, PosWarehouseRow Warehouse, IReadOnlyList<PosCategoryRow> Categories, IReadOnlyList<PosProductRow> Products, IReadOnlyList<PosPriceListRow> PriceLists, IReadOnlyList<PosCustomerDto> Customers, IReadOnlyList<PosLotRow> Lots, IReadOnlyList<PosSerialRow> Serials, IReadOnlyList<PosVatRuleRow> VatRules);

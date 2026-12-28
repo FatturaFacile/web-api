@@ -15,6 +15,12 @@ public sealed class PosOrder : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the shift.</summary>
     public Guid PosSessionId { get; set; }
 
+    /// <summary>Gets or sets the till that sold it.</summary>
+    public Guid PosTerminalId { get; set; }
+
+    /// <summary>Gets or sets the progressive number of the sale on its till; null while the cart is open.</summary>
+    public int? SequenceNumber { get; set; }
+
     /// <summary>Gets or sets the number.</summary>
     public string? OrderNumber { get; set; }
 

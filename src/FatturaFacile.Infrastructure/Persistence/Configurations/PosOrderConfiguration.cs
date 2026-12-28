@@ -19,7 +19,9 @@ public sealed class PosOrderConfiguration : IEntityTypeConfiguration<PosOrder>
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
 
         _ = builder.Property(e => e.PosSessionId);
-        _ = builder.Property(e => e.OrderNumber).HasMaxLength(40);
+        _ = builder.Property(e => e.PosTerminalId);
+        _ = builder.Property(e => e.SequenceNumber);
+        _ = builder.Property(e => e.OrderNumber).HasMaxLength(60);
         _ = builder.Property(e => e.ClientOfflineUuid);
         _ = builder.Property(e => e.CustomerId);
         _ = builder.Property(e => e.PriceListId);
@@ -38,6 +40,7 @@ public sealed class PosOrderConfiguration : IEntityTypeConfiguration<PosOrder>
         _ = builder.Property(e => e.SyncConflict);
         _ = builder.Property(e => e.ConflictDetails);
         _ = builder.HasIndex(e => new { e.TenantId, e.ClientOfflineUuid }).IsUnique().HasFilter("deleted_at IS NULL");
+        _ = builder.HasIndex(e => new { e.PosTerminalId, e.SequenceNumber }).IsUnique().HasFilter("sequence_number IS NOT NULL");
         _ = builder.HasIndex(e => new { e.PosSessionId, e.Status });
         _ = builder.HasIndex(e => new { e.TenantId, e.OrderNumber });
     }

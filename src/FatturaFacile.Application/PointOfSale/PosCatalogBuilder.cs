@@ -7,6 +7,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.PointOfSale;
 using FatturaFacile.Domain.Repositories;
 
@@ -26,6 +27,8 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="quants">The stock quants.</param>
 /// <param name="lots">The lots.</param>
 /// <param name="serials">The serial numbers.</param>
+/// <param name="vatCodes">The VAT codes.</param>
+/// <param name="shortfalls">The goods sold beyond the stock.</param>
 /// <param name="executor">The query executor.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="clock">The clock.</param>
@@ -44,6 +47,8 @@ public sealed class PosCatalogBuilder(
     IRepository<StockQuant> quants,
     IRepository<StockLot> lots,
     IRepository<StockSerialNumber> serials,
+    IRepository<LedgerVatCode> vatCodes,
+    IRepository<PosStockShortfall> shortfalls,
     IQueryExecutor executor,
     PosPresenter presenter,
     IDateTimeProvider clock)
@@ -62,32 +67,12 @@ public sealed class PosCatalogBuilder(
         return BuildCoreAsync(terminal, warehouse, cancellationToken);
     }
 
-    private static PosProductRow Row(CatalogProduct product, StockItem? item, decimal available)
-    {
-        string[] barcodes = [.. new[] { product.Barcode, item?.BarcodeEan13, item?.BarcodeCustom }.OfType<string>().Where(b => b.Length > 0).Distinct(StringComparer.Ordinal)];
-        return new PosProductRow(
-            product.Id,
-            product.Sku,
-            product.Name,
-            barcodes.Length > 0 ? barcodes[0] : null,
-            barcodes,
-            product.CategoryId,
-            product.SalePrice,
-            product.TaxRate,
-            product.TrackInventory,
-            item?.TrackingType ?? StockItem.TrackingNone,
-            available,
-            product.UnitMeasure,
-            product.ParentId,
-            product.IsVariant);
-    }
-
-    private static bool IsHeld(string? complianceStatus) =>
-        string.Equals(complianceStatus, "quarantine", StringComparison.Ordinal)
-        || string.Equals(complianceStatus, "blocked", StringComparison.Ordinal)
-        || string.Equals(complianceStatus, "expired", StringComparison.Ordinal);
-
-    private static PosPriceListRow Merge(PriceList list, Dictionary<Guid, PriceList> all, ILookup<Guid, PriceListItem> rows)
+    /// <summary>Flattens a price list with its parents, applying their adjustments.</summary>
+    /// <param name="list">The list.</param>
+    /// <param name="all">The active lists by identifier.</param>
+    /// <param name="rows">The items by list.</param>
+    /// <returns>The flattened list.</returns>
+    internal static PosPriceListRow Merge(PriceList list, Dictionary<Guid, PriceList> all, ILookup<Guid, PriceListItem> rows)
     {
         var merged = new Dictionary<(Guid Product, decimal Quantity), PosPriceRow>();
         var factor = 1m;
@@ -108,6 +93,32 @@ public sealed class PosCatalogBuilder(
         return new PosPriceListRow(list.Id, list.Name, list.Currency, list.IsDefault, [.. merged.Values]);
     }
 
+    private static PosProductRow Row(CatalogProduct product, StockItem? item, decimal available, IReadOnlyList<LedgerVatCode> codes)
+    {
+        string[] barcodes = [.. new[] { product.Barcode, item?.BarcodeEan13, item?.BarcodeCustom }.OfType<string>().Where(b => b.Length > 0).Distinct(StringComparer.Ordinal)];
+        return new PosProductRow(
+            product.Id,
+            product.Sku,
+            product.Name,
+            barcodes.Length > 0 ? barcodes[0] : null,
+            barcodes,
+            product.CategoryId,
+            product.SalePrice,
+            product.TaxRate,
+            codes.FirstOrDefault(c => (c.TaxRatePercent ?? c.Rate) == product.TaxRate)?.Id,
+            product.TrackInventory,
+            item?.TrackingType ?? StockItem.TrackingNone,
+            available,
+            product.UnitMeasure,
+            product.ParentId,
+            product.IsVariant);
+    }
+
+    private static bool IsHeld(string? complianceStatus) =>
+        string.Equals(complianceStatus, "quarantine", StringComparison.Ordinal)
+        || string.Equals(complianceStatus, "blocked", StringComparison.Ordinal)
+        || string.Equals(complianceStatus, "expired", StringComparison.Ordinal);
+
     private async Task<PosCatalogSnapshotDto> BuildCoreAsync(PosTerminal terminal, Warehouse warehouse, CancellationToken cancellationToken)
     {
         var sellable = await products.ListAsync(p => p.IsActive, cancellationToken).ConfigureAwait(false);
@@ -117,6 +128,15 @@ public sealed class PosCatalogBuilder(
         var stock = await quants.ListAsync(q => itemIds.Contains(q.StockItemId), cancellationToken).ConfigureAwait(false);
         var available = await AvailableAsync(warehouse.Id, stockItems, stock, cancellationToken).ConfigureAwait(false);
         var itemByProduct = stockItems.GroupBy(i => i.ProductId!.Value).ToDictionary(g => g.Key, g => g.First());
+        var codes = (await vatCodes.ListAsync(c => c.IsActive && c.CountryIso == terminal.Jurisdiction, cancellationToken).ConfigureAwait(false))
+            .OrderBy(c => c.Code, StringComparer.Ordinal)
+            .ToList();
+        var warehouseId = warehouse.Id;
+        foreach (var missing in await shortfalls.ListAsync(s => s.WarehouseId == warehouseId && s.OpenQuantity > 0m, cancellationToken).ConfigureAwait(false))
+        {
+            available[missing.ProductId] = available.GetValueOrDefault(missing.ProductId) - missing.OpenQuantity;
+        }
+
         var categoryRows = await categories.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var customers = await executor.ToListAsync(
             contacts.Query()
@@ -130,11 +150,12 @@ public sealed class PosCatalogBuilder(
             await presenter.TerminalAsync(terminal, cancellationToken).ConfigureAwait(false),
             new PosWarehouseRow(warehouse.Id, warehouse.Code, warehouse.Name),
             [.. categoryRows.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).Select(c => new PosCategoryRow(c.Id, c.Name, c.ParentId))],
-            [.. sellable.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Select(p => Row(p, itemByProduct.GetValueOrDefault(p.Id), available.GetValueOrDefault(p.Id)))],
+            [.. sellable.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Select(p => Row(p, itemByProduct.GetValueOrDefault(p.Id), available.GetValueOrDefault(p.Id), codes))],
             await PriceListsAsync(terminal, cancellationToken).ConfigureAwait(false),
             [.. customers.Select(PosCustomerRows.From)],
             await LotsAsync(stockItems, stock, cancellationToken).ConfigureAwait(false),
-            await SerialsAsync(stockItems, warehouse.Id, cancellationToken).ConfigureAwait(false));
+            await SerialsAsync(stockItems, warehouse.Id, cancellationToken).ConfigureAwait(false),
+            [.. codes.Select(c => new PosVatRuleRow(c.Id, c.Code, c.Description, c.TaxRatePercent ?? c.Rate, c.Nature))]);
     }
 
     private async Task<Dictionary<Guid, decimal>> AvailableAsync(Guid warehouseId, IReadOnlyList<StockItem> stockItems, IReadOnlyList<StockQuant> stock, CancellationToken cancellationToken)

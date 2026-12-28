@@ -211,6 +211,7 @@ public static class InfrastructureLayerRegistration
 
         _ = services.AddSingleton<UuidV7Interceptor>();
         _ = services.AddScoped<TenantStampingInterceptor>();
+        _ = services.AddSingleton<PosFiscalImmutabilityInterceptor>();
         _ = services.AddScoped<AuditableEntityInterceptor>();
 
         _ = services.AddDbContextFactory<ApplicationDbContext>(
@@ -470,6 +471,7 @@ public static class InfrastructureLayerRegistration
             .AddInterceptors(
                 provider.GetRequiredService<UuidV7Interceptor>(),
                 provider.GetRequiredService<TenantStampingInterceptor>(),
+                provider.GetRequiredService<PosFiscalImmutabilityInterceptor>(),
                 provider.GetRequiredService<AuditableEntityInterceptor>())
             .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
 

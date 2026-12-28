@@ -13,10 +13,11 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="CategoryId">The category.</param>
 /// <param name="UnitPriceNet">The net unit price.</param>
 /// <param name="VatRate">The VAT rate.</param>
+/// <param name="VatRateId">The VAT code matching the rate.</param>
 /// <param name="TrackInventory">Whether stock is tracked.</param>
 /// <param name="TrackingType">"none", "lot" or "serial".</param>
 /// <param name="StockQuantity">The available quantity in the warehouse.</param>
 /// <param name="Uom">The unit of measure.</param>
 /// <param name="ParentId">The parent product.</param>
 /// <param name="IsVariant">Whether it is a variant.</param>
-public sealed record PosProductRow(Guid Id, string Sku, string Name, string? Barcode, IReadOnlyList<string> Barcodes, Guid? CategoryId, decimal UnitPriceNet, decimal VatRate, bool TrackInventory, string TrackingType, decimal StockQuantity, string Uom, Guid? ParentId, bool IsVariant);
+public sealed record PosProductRow(Guid Id, string Sku, string Name, string? Barcode, IReadOnlyList<string> Barcodes, Guid? CategoryId, decimal UnitPriceNet, decimal VatRate, Guid? VatRateId, bool TrackInventory, string TrackingType, decimal StockQuantity, string Uom, Guid? ParentId, bool IsVariant);
