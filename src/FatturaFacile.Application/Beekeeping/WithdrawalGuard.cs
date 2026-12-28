@@ -9,7 +9,8 @@ namespace FatturaFacile.Application.Beekeeping;
 
 /// <summary>
 /// The hard block of the veterinary register: while a hive (or its whole apiary) is inside the withdrawal period of an
-/// anti-varroa treatment (treatment date &lt;= date &lt; withdrawal end date) no honey super may be placed on it.
+/// anti-varroa treatment (treatment date &lt;= date &lt; withdrawal end date) no honey super may be placed on it and
+/// no honey may be harvested or extracted from it.
 /// </summary>
 /// <param name="treatments">The varroa treatments.</param>
 /// <param name="hives">The hives.</param>
@@ -38,6 +39,27 @@ public sealed class WithdrawalGuard(IRepository<VarroaTreatment> treatments, IRe
     {
         ArgumentNullException.ThrowIfNull(hive);
         return EnsureCanPlaceSupersCoreAsync(hive, date, cancellationToken);
+    }
+
+    /// <summary>Fails when any hive of the apiary is locked on a date.</summary>
+    /// <param name="apiaryId">The apiary.</param>
+    /// <param name="date">The harvest or extraction date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">A hive is in withdrawal.</exception>
+    public async Task EnsureCanHarvestAsync(Guid apiaryId, DateOnly date, CancellationToken cancellationToken)
+    {
+        var locked = await LockedHivesCoreAsync([apiaryId], date, cancellationToken).ConfigureAwait(false);
+        if (locked.Count == 0)
+        {
+            return;
+        }
+
+        var ids = locked.Keys.ToList();
+        var codes = (await hives.ListAsync(h => ids.Contains(h.Id), cancellationToken).ConfigureAwait(false))
+            .Select(h => h.Code)
+            .Order(StringComparer.Ordinal);
+        throw BeekeepingErrors.HarvestBlocked(string.Join(", ", codes), locked.Values.Max(t => t.WithdrawalEndDate));
     }
 
     private static bool Covers(VarroaTreatment treatment, Guid hiveId) =>

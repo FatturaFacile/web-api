@@ -21,6 +21,9 @@ public static class BeekeepingRegistration
         _ = services.AddScoped<HiveDtoFactory>();
         _ = services.AddScoped<InspectionRecorder>();
         _ = services.AddScoped<TaxProfiles>();
+        _ = services.AddScoped<ExtractionBatchReader>();
+        _ = services.AddScoped<TraceabilityReader>();
+        _ = services.AddScoped<PackagingStockIssuer>();
         return services;
     }
 }
