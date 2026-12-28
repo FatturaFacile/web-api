@@ -75,7 +75,25 @@ public sealed class FrontierDecimalsTests
         Assert.Equal("Draft", PayrollRunStatuses.Draft);
     }
 
-    /// <summary>The statutory rules are the defaults of every year.</summary>
+    /// <summary>The second IRPEF rate is 35 % up to 2025 and 33 % from 2026; the other rules do not change.</summary>
+    /// <param name="year">The tax year.</param>
+    /// <param name="secondRate">The expected rate of the second bracket, in percent.</param>
+    [Theory]
+    [InlineData(2024, 35)]
+    [InlineData(2025, 35)]
+    [InlineData(2026, 33)]
+    [InlineData(2027, 33)]
+    public void StatutoryRules_DateTheSecondIrpefRate(int year, int secondRate)
+    {
+        var rules = new StatutoryFrontierRulesProvider().ForYear(year);
+
+        Assert.Equal([23m, secondRate, 43m], rules.IrpefBrackets.Select(b => b.Rate));
+        Assert.Equal([28000m, 50000m, null], rules.IrpefBrackets.Select(b => b.Upto));
+        Assert.Equal(FrontierRules.Default.FranchigiaEur, rules.FranchigiaEur);
+        Assert.Equal(FrontierRules.Default.BreachPercent, rules.BreachPercent);
+    }
+
+    /// <summary>The statutory rules of the current years are the defaults.</summary>
     [Fact]
     public void StatutoryRules_AreTheDefaults()
     {
@@ -89,7 +107,7 @@ public sealed class FrontierDecimalsTests
         Assert.Equal(45, rules.MaximumNightsAway);
         Assert.Equal(10000m, rules.FranchigiaEur);
         Assert.Equal(80m, rules.SwissSharePercent);
-        Assert.Equal([23m, 35m, 43m], rules.IrpefBrackets.Select(b => b.Rate));
+        Assert.Equal([23m, 33m, 43m], rules.IrpefBrackets.Select(b => b.Rate));
         Assert.Equal([28000m, 50000m, null], rules.IrpefBrackets.Select(b => b.Upto));
         Assert.Equal((20m, 23m, 25m), (rules.WarningPercent, rules.CriticalPercent, rules.BreachPercent));
         Assert.Null(rules.ChfEurRate);
