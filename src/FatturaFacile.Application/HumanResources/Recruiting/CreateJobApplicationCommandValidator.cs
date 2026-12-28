@@ -23,7 +23,7 @@ public sealed class CreateJobApplicationCommandValidator : AbstractValidator<Cre
     {
         ArgumentNullException.ThrowIfNull(postings);
         ArgumentNullException.ThrowIfNull(clock);
-        this.Check<CreateJobApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "job_posting_id", command.JobPostingId, Presence.Required);
             ContractRules.Text(failures, "first_name", command.FirstName, Presence.Required, 100);
@@ -42,7 +42,7 @@ public sealed class CreateJobApplicationCommandValidator : AbstractValidator<Cre
                 ContractRules.Add(failures, "consent_until", "The consent until field must be a date after today.");
             }
         });
-        this.CheckLookups<CreateJobApplicationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.JobPostingId.Or(fallback: null) is { } id && !await postings.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
             {

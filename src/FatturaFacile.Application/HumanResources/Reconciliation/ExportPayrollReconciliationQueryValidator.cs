@@ -16,7 +16,7 @@ public sealed class ExportPayrollReconciliationQueryValidator : AbstractValidato
     /// <summary>Initializes a new instance of the <see cref="ExportPayrollReconciliationQueryValidator"/> class.</summary>
     public ExportPayrollReconciliationQueryValidator()
     {
-        this.Check<ExportPayrollReconciliationQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             TimeRulesValidation.Period(failures, query.Year, query.Month);
             ContractRules.OneOf(failures, "format", new Optional<string?>(query.Format), Presence.Required, ReconciliationFormats.All);

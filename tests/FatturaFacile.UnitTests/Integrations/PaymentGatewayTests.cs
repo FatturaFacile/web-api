@@ -39,7 +39,7 @@ public sealed class PaymentGatewayTests
     {
         var gateway = new LocalPaymentLinkGateway();
         var credentials = new PaymentGatewayCredentials(SecretKey: null, Secret);
-        const string body = "{\"reference\":\"r1\",\"amount\":\"12.50\",\"currency\":\"chf\",\"status\":\"failed\"}";
+        const string body = /*lang=json,strict*/ "{\"reference\":\"r1\",\"amount\":\"12.50\",\"currency\":\"chf\",\"status\":\"failed\"}";
 
         var read = gateway.ReadWebhook(body, LocalPaymentLinkGateway.Sign(body, Secret), credentials)!;
 
@@ -60,7 +60,7 @@ public sealed class PaymentGatewayTests
     {
         var gateway = Stripe();
         var credentials = new PaymentGatewayCredentials("sk_test_unit", Secret);
-        const string body = "{\"id\":\"evt_1\",\"type\":\"checkout.session.completed\",\"data\":{\"object\":{\"id\":\"cs_1\",\"amount_total\":10810,\"currency\":\"chf\",\"payment_status\":\"paid\"}}}";
+        const string body = /*lang=json,strict*/ "{\"id\":\"evt_1\",\"type\":\"checkout.session.completed\",\"data\":{\"object\":{\"id\":\"cs_1\",\"amount_total\":10810,\"currency\":\"chf\",\"payment_status\":\"paid\"}}}";
         var unpaid = body.Replace("\"paid\"", "\"unpaid\"", StringComparison.Ordinal);
 
         var read = gateway.ReadWebhook(body, Header(body, Now), credentials);

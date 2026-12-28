@@ -14,7 +14,7 @@ public sealed class CloseTimePeriodCommandValidator : AbstractValidator<CloseTim
     /// <summary>Initializes a new instance of the <see cref="CloseTimePeriodCommandValidator"/> class.</summary>
     public CloseTimePeriodCommandValidator()
     {
-        this.Check<CloseTimePeriodCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeRulesValidation.Whole(failures, "year", command.Year, Presence.Required, TimeRulesValidation.MinimumYear, TimeRulesValidation.MaximumYear);
             TimeRulesValidation.Whole(failures, "month", command.Month, Presence.Required, 1, 12);

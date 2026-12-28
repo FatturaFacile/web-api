@@ -145,6 +145,7 @@ using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
 using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Application.TenantBackups;
+using FatturaFacile.Application.Tools;
 using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
@@ -206,6 +207,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.DataExport",
         "FatturaFacile.Application.PlatformScalability",
         "FatturaFacile.Application.Communication",
+        "FatturaFacile.Application.Tools",
         "FatturaFacile.Application.OmnichannelMessaging",
         "FatturaFacile.Application.Collaboration",
         "FatturaFacile.Application.CollaborationWorkspace",
@@ -363,6 +365,7 @@ public static class ApplicationLayerRegistration
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<CommunicationMappingProfile>();
+            cfg.AddProfile<ToolsMappingProfile>();
             cfg.AddProfile<MasterDataMappingProfile>();
             cfg.AddProfile<MultiBranchMappingProfile>();
             cfg.AddProfile<TransferPricingMappingProfile>();
@@ -605,6 +608,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSiem();
         _ = services.AddObservability();
         _ = services.AddCommunication();
+        _ = services.AddTools();
         _ = services.AddGovernance();
         _ = services.AddIdentityRoles();
         _ = services.AddLocalizationAdministration();

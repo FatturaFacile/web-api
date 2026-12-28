@@ -14,7 +14,7 @@ public sealed class SubmitChangeRequestCommandValidator : AbstractValidator<Subm
     /// <summary>Initializes a new instance of the <see cref="SubmitChangeRequestCommandValidator"/> class.</summary>
     public SubmitChangeRequestCommandValidator()
     {
-        this.Check<SubmitChangeRequestCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "field_group", command.FieldGroup, Presence.Optional, 48);
             if (command.ProposedPayload.Or(fallback: null) is { Count: > 0 } payload)

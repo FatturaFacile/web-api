@@ -12,6 +12,12 @@ public sealed class AssociationEventRegistration : BaseEnterpriseEntity, ITenant
     /// <summary>The ticket holds a place.</summary>
     public const string ConfirmedStatus = "confirmed";
 
+    /// <summary>Status of a registration on the waiting list.</summary>
+    public const string WaitlistedStatus = "waitlisted";
+
+    /// <summary>Status of a cancelled registration.</summary>
+    public const string CancelledStatus = "cancelled";
+
     /// <summary>Gets the tenant.</summary>
     public Guid? TenantId { get; private set; }
 

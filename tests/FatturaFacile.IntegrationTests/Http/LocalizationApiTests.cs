@@ -112,6 +112,12 @@ public sealed class LocalizationApiTests(ApiFactory factory) : IClassFixture<Api
         using var read = await owner.GetAtAsync(document);
         using var stranger = await foreign.GetAtAsync(document);
         using var print = await owner.GetAtAsync($"/api/v1/sales/invoices/{invoiceId}/italian-translation-print");
+        using var pdf = await owner.GetAtAsync($"/api/v1/documents/invoice/{invoiceId}/pdf");
+        using var shown = await owner.GetAtAsync($"/api/v1/documents/invoice/{invoiceId}/pdf?inline=true");
+        using var noQuote = await owner.GetAtAsync($"/api/v1/documents/quote/{invoiceId}/pdf");
+        using var noNote = await owner.GetAtAsync($"/api/v1/documents/delivery_note/{invoiceId}/pdf");
+        using var strangerPdf = await foreign.GetAtAsync($"/api/v1/documents/invoice/{invoiceId}/pdf");
+        using var deniedPdf = await denied.GetAtAsync($"/api/v1/documents/invoice/{invoiceId}/pdf");
 
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Contains((await saved.DataAsync()).GetProperty("locales").EnumerateArray(), l => string.Equals(l.GetProperty("values").GetProperty("name").GetString(), "Wein", StringComparison.Ordinal));
@@ -122,6 +128,10 @@ public sealed class LocalizationApiTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("fr-CH", (await read.DataAsync()).GetProperty("locale").GetString());
         Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, print.StatusCode);
+        Assert.Equal((HttpStatusCode.OK, "application/pdf"), (pdf.StatusCode, pdf.Content.Headers.ContentType?.MediaType));
+        Assert.Equal(("attachment", "inline"), (pdf.Content.Headers.ContentDisposition?.DispositionType, shown.Content.Headers.ContentDisposition?.DispositionType));
+        Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.NotFound), (noQuote.StatusCode, noNote.StatusCode));
+        Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.Forbidden), (strangerPdf.StatusCode, deniedPdf.StatusCode));
     }
 
     private static async Task<HttpResponseMessage> ImportAsync(HttpClient client, string csv, bool dryRun)

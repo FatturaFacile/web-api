@@ -28,7 +28,7 @@ public sealed class HireJobApplicationCommandValidator : AbstractValidator<HireJ
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(templates);
-        this.Check<HireJobApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "base_annual_salary", command.BaseAnnualSalary, Presence.Required, 0m, max: null);
             _ = ContractRules.Filled(failures, "hire_date", command.HireDate, Presence.Required);
@@ -47,7 +47,7 @@ public sealed class HireJobApplicationCommandValidator : AbstractValidator<HireJ
 
             TimeRulesValidation.Whole(failures, "probation_months", command.ProbationMonths, Presence.Optional, 0, MaximumProbationMonths);
         });
-        this.CheckLookups<HireJobApplicationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken).ConfigureAwait(false);
             await hr.PositionAsync(failures, "position_id", command.PositionId, cancellationToken).ConfigureAwait(false);

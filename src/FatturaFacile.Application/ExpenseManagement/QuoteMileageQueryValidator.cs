@@ -71,7 +71,7 @@ public sealed class QuoteMileageQueryValidator : AbstractValidator<QuoteMileageQ
         });
     }
 
-    private static void Text(string? value, int max, string field, FluentValidation.ValidationContext<QuoteMileageQuery> context)
+    private static void Text(string? value, int max, string field, ValidationContext<QuoteMileageQuery> context)
     {
         if (value is not null && value.Length > max)
         {

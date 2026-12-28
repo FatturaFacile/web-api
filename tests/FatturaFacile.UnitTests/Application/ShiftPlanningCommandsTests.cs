@@ -49,7 +49,7 @@ public sealed class ShiftPlanningCommandsTests
     [Fact]
     public void Presenter_ShowsTheShift_WithOrWithoutTheCost()
     {
-        var template = new RosterShiftTemplate { Code = "EARLY", NameJson = "{\"en\":\"Early\"}", ColorHex = "#112233", IsOnCall = true };
+        var template = new RosterShiftTemplate { Code = "EARLY", NameJson = /*lang=json,strict*/ "{\"en\":\"Early\"}", ColorHex = "#112233", IsOnCall = true };
         var shift = new RosterShiftAssignment
         {
             EmployeeId = null,

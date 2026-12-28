@@ -14,7 +14,7 @@ public sealed class HumanResourcesRecruitingPipelineRulesTests
     [Fact]
     public void StageSwitches_AreOffOnlyForAConfigurableStageSwitchedOff()
     {
-        const string pipeline = """{"hr_screening":{"enabled":false},"technical_interview":{"enabled":true},"manager_interview":{"auto_email":true},"offer_extended":"off","applied":{"enabled":false}}""";
+        const string pipeline = /*lang=json,strict*/ """{"hr_screening":{"enabled":false},"technical_interview":{"enabled":true},"manager_interview":{"auto_email":true},"offer_extended":"off","applied":{"enabled":false}}""";
         Assert.False(RecruitingStageSwitches.IsEnabled(pipeline, ApplicationStages.HrScreening));
         Assert.True(RecruitingStageSwitches.IsEnabled(pipeline, ApplicationStages.TechnicalInterview));
         Assert.True(RecruitingStageSwitches.IsEnabled(pipeline, ApplicationStages.ManagerInterview));
@@ -31,12 +31,12 @@ public sealed class HumanResourcesRecruitingPipelineRulesTests
     [Fact]
     public void CareersTexts_ChooseTheTextByLocale()
     {
-        const string texts = """{"de-CH":"Hallo","en":"Hello","it-CH":"Ciao","fr-CH":"","it-IT":4}""";
+        const string texts = /*lang=json,strict*/ """{"de-CH":"Hallo","en":"Hello","it-CH":"Ciao","fr-CH":"","it-IT":4}""";
         Assert.Equal(["de-CH", "en", "it-CH"], CareersTexts.Read(texts).Keys.Order(StringComparer.Ordinal));
         Assert.Equal("Ciao", CareersTexts.Localized(texts, "it-CH"));
         Assert.Equal("Hello", CareersTexts.Localized(texts, "fr-CH"));
         Assert.Equal("Hello", CareersTexts.Localized(texts, null));
-        Assert.Equal("Hallo", CareersTexts.Localized("""{"de-CH":"Hallo"}""", "it-CH"));
+        Assert.Equal("Hallo", CareersTexts.Localized(/*lang=json,strict*/ """{"de-CH":"Hallo"}""", "it-CH"));
         Assert.Equal(string.Empty, CareersTexts.Localized("{}", "en"));
         Assert.Empty(CareersTexts.Read(null));
         Assert.Empty(CareersTexts.Read(" "));

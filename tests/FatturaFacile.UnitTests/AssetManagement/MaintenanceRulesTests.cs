@@ -82,7 +82,7 @@ public sealed class MaintenanceRulesTests
     {
         AssetDisposal[] disposals =
         [
-            new() { DisposalDate = new DateOnly(2027, 2, 1), MetadataJson = """{"book_shares":{"tax":{"cost":"40.00","accumulated_depreciation":"10.00"}}}""", AssetCostAtDisposal = 50m, AccumulatedDepreciationAtDisposal = 20m },
+            new() { DisposalDate = new DateOnly(2027, 2, 1), MetadataJson = /*lang=json,strict*/ """{"book_shares":{"tax":{"cost":"40.00","accumulated_depreciation":"10.00"}}}""", AssetCostAtDisposal = 50m, AccumulatedDepreciationAtDisposal = 20m },
             new() { DisposalDate = new DateOnly(2028, 2, 1), AssetCostAtDisposal = 5m, AccumulatedDepreciationAtDisposal = 1m, MetadataJson = "not json" },
         ];
 

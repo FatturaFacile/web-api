@@ -67,8 +67,8 @@ public sealed class ScriptedVlmGateway : IVlmGateway
         return Dispatch switch
         {
             "fail" => throw new VlmGatewayException("Gateway unreachable."),
-            "refuse" => Task.FromResult(new VlmDispatchResult(Accepted: false, null, "Tray is locked.", "{\"refused\":true}")),
-            _ => Task.FromResult(new VlmDispatchResult(Accepted: true, "EXT-" + call.CorrelationId[..8], Error: null, "{\"queued\":true}")),
+            "refuse" => Task.FromResult(new VlmDispatchResult(Accepted: false, null, "Tray is locked.", /*lang=json,strict*/ "{\"refused\":true}")),
+            _ => Task.FromResult(new VlmDispatchResult(Accepted: true, "EXT-" + call.CorrelationId[..8], Error: null, /*lang=json,strict*/ "{\"queued\":true}")),
         };
     }
 
@@ -76,7 +76,7 @@ public sealed class ScriptedVlmGateway : IVlmGateway
     public Task<VlmStatusResult> StatusAsync(VlmGatewayCall call, CancellationToken cancellationToken) =>
         FailStatus
             ? throw new VlmGatewayException("Status unreachable.")
-            : Task.FromResult(new VlmStatusResult(Status, StatusQuantity, StatusError, "{\"polled\":true}"));
+            : Task.FromResult(new VlmStatusResult(Status, StatusQuantity, StatusError, /*lang=json,strict*/ "{\"polled\":true}"));
 
     /// <inheritdoc/>
     public Task<bool> CancelAsync(VlmGatewayCall call, CancellationToken cancellationToken) =>

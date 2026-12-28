@@ -18,8 +18,8 @@ public sealed class IntercompanyRunAccess(IRepository<ConsolidationRun> runs, In
     /// <param name="runId">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run and its group.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the run or its group is missing.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">When an entity of the group is out of reach.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the run or its group is missing.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">When an entity of the group is out of reach.</exception>
     public async Task<(ConsolidationRun Run, ConsolidationGroup Group)> GetAsync(Guid runId, CancellationToken cancellationToken)
     {
         var run = await runs.GetByIdAsync(runId, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();

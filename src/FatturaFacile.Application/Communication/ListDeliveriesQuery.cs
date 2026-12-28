@@ -16,4 +16,8 @@ namespace FatturaFacile.Application.Communication;
 /// <param name="From">From this day (yyyy-MM-dd).</param>
 /// <param name="To">To this day (yyyy-MM-dd).</param>
 public sealed record ListDeliveriesQuery(GridRequest Grid, Guid? DocumentId, string? Channel, string? Status, string? MessageType, string? From, string? To)
-    : IRequest<GridResult<DeliveryLogDto>>;
+    : IRequest<GridResult<DeliveryLogDto>>
+{
+    /// <summary>Gets the type of the documents to list, or <see langword="null"/> for all.</summary>
+    public string? DocumentType { get; init; }
+}

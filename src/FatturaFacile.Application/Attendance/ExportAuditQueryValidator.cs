@@ -15,7 +15,7 @@ public sealed class ExportAuditQueryValidator : AbstractValidator<ExportAuditQue
     /// <summary>Initializes a new instance of the <see cref="ExportAuditQueryValidator"/> class.</summary>
     public ExportAuditQueryValidator()
     {
-        this.Check<ExportAuditQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Jurisdiction is null)
             {

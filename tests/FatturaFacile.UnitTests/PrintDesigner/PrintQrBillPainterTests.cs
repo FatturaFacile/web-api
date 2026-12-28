@@ -12,7 +12,7 @@ namespace FatturaFacile.UnitTests.PrintDesigner;
 /// <summary>The Swiss payment part drawn inside the swiss_qr_bill frame: SIX layout, payload and Swiss cross.</summary>
 public sealed class PrintQrBillPainterTests
 {
-    private const string DefaultConfig = "{\"perforation_scissors_line\":true}";
+    private const string DefaultConfig = /*lang=json,strict*/ "{\"perforation_scissors_line\":true}";
 
     [Fact]
     public void Paint_DrawsTheReceiptTheQrCodeAndThePaymentSection()
@@ -90,7 +90,7 @@ public sealed class PrintQrBillPainterTests
     public void Paint_HonoursTheSizesAndThePerforationOfTheElement()
     {
         var bill = PrintSampleData.For("invoice", "it").QrBill!;
-        const string config = "{\"perforation_scissors_line\":false,\"title_pt\":11,\"receipt_heading_pt\":7,\"payment_value_pt\":9}";
+        const string config = /*lang=json,strict*/ "{\"perforation_scissors_line\":false,\"title_pt\":11,\"receipt_heading_pt\":7,\"payment_value_pt\":9}";
 
         var primitives = PrintQrBillPainter.Paint(Element(config), bill);
 

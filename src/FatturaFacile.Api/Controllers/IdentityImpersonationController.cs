@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Security;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.TransferPricing;
 using FatturaFacile.Application.Iam.Impersonation;
@@ -28,9 +29,13 @@ namespace FatturaFacile.Api.Controllers;
 [RequireTenantContext]
 public sealed class IdentityImpersonationController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
-    /// <summary>Starts a time-limited, audited session as the member.</summary>
+    /// <summary>
+    /// Starts a time-limited, audited session as the member. With "useCookies" the token is set as an HttpOnly cookie next to the
+    /// session of the owner and left out of the answer.
+    /// </summary>
     /// <param name="user">The member.</param>
     /// <param name="input">The body.</param>
+    /// <param name="useCookies">Whether the browser of the caller switches to the member.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The access token and its end.</returns>
     [HttpPost(Name = "api.v1.iam.users.impersonate")]
@@ -41,9 +46,15 @@ public sealed class IdentityImpersonationController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
-    public async Task<IActionResult> Start(Guid user, StartImpersonationInput input, CancellationToken cancellationToken)
+    public async Task<IActionResult> Start(Guid user, StartImpersonationInput input, [FromQuery] bool useCookies, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new StartImpersonationCommand(user, input), cancellationToken).ConfigureAwait(false);
+        if (useCookies && result.Token is { } token)
+        {
+            ImpersonationCookie.Issue(HttpContext, token, result.ExpiresAt);
+            result = result with { Token = null };
+        }
+
         var message = await messages.TranslateAsync("iam.impersonation.started", "Impersonation started.", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }

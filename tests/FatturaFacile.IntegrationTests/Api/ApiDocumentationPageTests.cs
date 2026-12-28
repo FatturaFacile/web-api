@@ -12,7 +12,7 @@ public sealed class ApiDocumentationPageTests
     [Fact]
     public void Render_GroupsOperationsByTagAndEncodesText()
     {
-        const string document = """
+        const string document = /*lang=json,strict*/ """
             {"paths":{"/a/{id}":{"get":{"tags":["<b>"],"summary":"Reads <one>."},"parameters":[]},"/b":{"post":{}}}}
             """;
 

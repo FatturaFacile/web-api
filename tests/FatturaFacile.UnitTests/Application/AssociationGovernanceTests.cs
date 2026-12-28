@@ -55,7 +55,7 @@ public sealed class AssociationGovernanceTests
         var ballot = new AssociationBallot
         {
             Question = "Q",
-            ResultsJson = """{"eligible":2,"voters":1,"counts":{"yes":1},"outcome":"approved"}""",
+            ResultsJson = /*lang=json,strict*/ """{"eligible":2,"voters":1,"counts":{"yes":1},"outcome":"approved"}""",
         };
 
         var view = BallotMapping.ToDto(ballot, 1, null);

@@ -15,7 +15,7 @@ public sealed class ReviewChangeRequestCommandValidator : AbstractValidator<Revi
     /// <summary>Initializes a new instance of the <see cref="ReviewChangeRequestCommandValidator"/> class.</summary>
     public ReviewChangeRequestCommandValidator()
     {
-        this.Check<ReviewChangeRequestCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.Status.Or(fallback: null) is not (ProfileChangeStatuses.Approved or ProfileChangeStatuses.Rejected))
             {

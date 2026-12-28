@@ -15,6 +15,7 @@ namespace FatturaFacile.Application.Communication;
 /// <summary>The dynamic placeholders of templates, with their sample values and the values of a document.</summary>
 /// <param name="invoices">The invoices.</param>
 /// <param name="quotes">The quotes.</param>
+/// <param name="deliveryNotes">The delivery notes.</param>
 /// <param name="contacts">The contacts.</param>
 /// <param name="companies">The companies.</param>
 /// <param name="tenant">The active tenant.</param>
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Communication;
 public sealed class CommunicationPlaceholders(
     IRepository<Invoice> invoices,
     IRepository<Quote> quotes,
+    IRepository<DeliveryNote> deliveryNotes,
     IRepository<Contact> contacts,
     IRepository<Tenant> companies,
     ITenantProvider tenant,
@@ -32,6 +34,9 @@ public sealed class CommunicationPlaceholders(
 
     /// <summary>The document type of quotes.</summary>
     public const string Quote = "quote";
+
+    /// <summary>The document type of delivery notes.</summary>
+    public const string DeliveryNote = "delivery_note";
 
     private const string DateFormat = "yyyy-MM-dd";
 
@@ -62,8 +67,8 @@ public sealed class CommunicationPlaceholders(
     /// <returns>The values by name.</returns>
     public static IDictionary<string, string> Samples() => Catalogue.ToDictionary(p => p.Name, p => p.Sample, StringComparer.Ordinal);
 
-    /// <summary>Reads the values of an invoice or a quote of the active company.</summary>
-    /// <param name="documentType">"invoice" or "quote".</param>
+    /// <summary>Reads the values of an invoice, a quote or a delivery note of the active company.</summary>
+    /// <param name="documentType">"invoice", "quote" or "delivery_note".</param>
     /// <param name="documentId">The document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The values by name.</returns>
@@ -81,6 +86,20 @@ public sealed class CommunicationPlaceholders(
             var values = await CommonAsync(invoice.ContactId, invoice.InvoiceNumber, invoice.Date, invoice.DueDate, cancellationToken).ConfigureAwait(false);
             values["invoice_number"] = invoice.InvoiceNumber;
             return WithAmounts(values, invoice.TotalGross, invoice.OutstandingAmount, invoice.Currency);
+        }
+
+        if (string.Equals(documentType, DeliveryNote, StringComparison.Ordinal))
+        {
+            var note = await deliveryNotes.GetByIdAsync(documentId, cancellationToken).ConfigureAwait(false);
+            if (note is not { IsDeleted: false })
+            {
+                throw CommunicationErrors.DocumentNotFound();
+            }
+
+            // A delivery note carries no amounts: their placeholders stay empty.
+            var shipped = await CommonAsync(note.ContactId, note.DdtNumber, note.Date, due: null, cancellationToken).ConfigureAwait(false);
+            shipped["total"] = shipped["balance_due"] = shipped["currency"] = string.Empty;
+            return shipped;
         }
 
         var quote = await quotes.GetByIdAsync(documentId, cancellationToken).ConfigureAwait(false);

@@ -19,7 +19,7 @@ public sealed class PackingGuard(IRepository<PackingSession> sessions, IReposito
     /// <param name="sessionId">The session.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked session.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the session does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the session does not exist in the company.</exception>
     public async Task<PackingSession> SessionAsync(Guid sessionId, CancellationToken cancellationToken) =>
         await sessions.GetByIdAsync(sessionId, cancellationToken).ConfigureAwait(false) ?? throw WmsErrors.PackingSessionNotFound();
 
@@ -27,7 +27,7 @@ public sealed class PackingGuard(IRepository<PackingSession> sessions, IReposito
     /// <param name="sessionId">The session.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked session.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the session is closed or cancelled.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the session is closed or cancelled.</exception>
     public async Task<PackingSession> OpenSessionAsync(Guid sessionId, CancellationToken cancellationToken)
     {
         var session = await SessionAsync(sessionId, cancellationToken).ConfigureAwait(false);
@@ -38,7 +38,7 @@ public sealed class PackingGuard(IRepository<PackingSession> sessions, IReposito
     /// <param name="parcelId">The parcel.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked parcel.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the parcel does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the parcel does not exist in the company.</exception>
     public async Task<ShipmentParcel> ParcelAsync(Guid parcelId, CancellationToken cancellationToken) =>
         await parcels.GetByIdAsync(parcelId, cancellationToken).ConfigureAwait(false) ?? throw WmsErrors.PackingParcelNotFound();
 
@@ -46,7 +46,7 @@ public sealed class PackingGuard(IRepository<PackingSession> sessions, IReposito
     /// <param name="parcelId">The parcel.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked parcel and its session.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the session or the parcel is closed.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the session or the parcel is closed.</exception>
     public async Task<(ShipmentParcel Parcel, PackingSession Session)> OpenParcelAsync(Guid parcelId, CancellationToken cancellationToken)
     {
         var parcel = await ParcelAsync(parcelId, cancellationToken).ConfigureAwait(false);

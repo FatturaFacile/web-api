@@ -19,7 +19,7 @@ public sealed class AssignShiftSequenceCommandValidator : AbstractValidator<Assi
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<AssignShiftSequenceCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "shift_sequence_id", command.ShiftSequenceId, Presence.Required);
@@ -27,7 +27,7 @@ public sealed class AssignShiftSequenceCommandValidator : AbstractValidator<Assi
             ShiftValidation.Span(failures, "end_date", command.StartDate, "start_date", command.EndDate);
             ShiftValidation.Whole(failures, "offset_days", command.OffsetDays, 0, ShiftValidation.MaximumOffsetDays);
         });
-        this.CheckLookups<AssignShiftSequenceCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             await references.SequenceAsync(failures, "shift_sequence_id", command.ShiftSequenceId, cancellationToken).ConfigureAwait(false);

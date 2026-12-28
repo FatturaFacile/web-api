@@ -19,7 +19,7 @@ namespace FatturaFacile.Application.ProjectManagement.Timesheets;
 public sealed class AttendanceReconciliation(
     IRepository<PrjTimeEntry> entries,
     IAttendanceHoursSource attendance,
-    IRepository<FatturaFacile.Domain.Platform.Tenant> tenants,
+    IRepository<Domain.Platform.Tenant> tenants,
     ITenantProvider tenant)
 {
     private const decimal Tolerance = 0.25m;

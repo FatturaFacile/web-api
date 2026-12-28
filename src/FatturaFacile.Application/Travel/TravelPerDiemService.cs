@@ -62,7 +62,7 @@ public sealed class TravelPerDiemService(IRepository<TravelPerDiemDay> days, IRe
     /// <param name="providedByDay">The meals and lodging provided by day; null keeps the stored ones.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The new days in calendar order.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">A rule of the calculation is broken.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A rule of the calculation is broken.</exception>
     public Task<IReadOnlyList<TravelPerDiemDay>> CalculateAsync(TravelTrip trip, IReadOnlyDictionary<DateOnly, TravelProvidedMeals>? providedByDay, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(trip);

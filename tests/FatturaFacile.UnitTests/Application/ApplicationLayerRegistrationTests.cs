@@ -226,7 +226,7 @@ public sealed class ApplicationLayerRegistrationTests
     public void AddApplication_AddsEveryMappingProfileOfTheAssembly()
     {
         using var provider = new ServiceCollection().AddLogging().AddApplication().BuildServiceProvider();
-        var added = provider.GetRequiredService<AutoMapper.IConfigurationProvider>().Internal().Profiles
+        var added = provider.GetRequiredService<IConfigurationProvider>().Internal().Profiles
             .Select(p => p.Name)
             .ToHashSet(StringComparer.Ordinal);
 

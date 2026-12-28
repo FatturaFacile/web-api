@@ -18,7 +18,7 @@ public sealed class GetHcmDashboardQueryValidator : AbstractValidator<GetHcmDash
     /// <summary>Initializes a new instance of the <see cref="GetHcmDashboardQueryValidator"/> class.</summary>
     public GetHcmDashboardQueryValidator()
     {
-        this.Check<GetHcmDashboardQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Days is < 1 or > MaximumDays)
             {

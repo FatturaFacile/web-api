@@ -17,7 +17,7 @@ public sealed class GetMyShiftsQueryValidator : AbstractValidator<GetMyShiftsQue
     /// <summary>Initializes a new instance of the <see cref="GetMyShiftsQueryValidator"/> class.</summary>
     public GetMyShiftsQueryValidator()
     {
-        this.Check<GetMyShiftsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             var hasFrom = query.From is not null;
             var hasTo = query.To is not null;

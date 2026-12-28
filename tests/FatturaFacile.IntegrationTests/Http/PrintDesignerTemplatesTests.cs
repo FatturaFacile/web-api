@@ -76,7 +76,7 @@ public sealed class PrintDesignerTemplatesTests(ApiFactory factory) : IClassFixt
         Assert.True(emptyBody.HasError("page_size"));
         Assert.True(emptyBody.HasError("layout_schema_json"));
 
-        using var bad = await client.PostAsJsonAsync(Root, TemplateBody(new string('n', 161), "memo", "{\"elements\":[]}", ("page_size", "huge"), ("orientation", "diagonal"), ("protected_zones", new object[] { new { zone_type = "nope" } })));
+        using var bad = await client.PostAsJsonAsync(Root, TemplateBody(new string('n', 161), "memo", /*lang=json,strict*/ "{\"elements\":[]}", ("page_size", "huge"), ("orientation", "diagonal"), ("protected_zones", new object[] { new { zone_type = "nope" } })));
         var badBody = await bad.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
         Assert.True(badBody.HasError("name"));
@@ -102,7 +102,7 @@ public sealed class PrintDesignerTemplatesTests(ApiFactory factory) : IClassFixt
         var world = await factory.SeedPrintWorldAsync("PrintCompliance");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        const string overlap = "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":0,\"y\":200,\"width\":200,\"height\":50,\"content\":\"x\"}]}";
+        const string overlap = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":0,\"y\":200,\"width\":200,\"height\":50,\"content\":\"x\"}]}";
         using var response = await client.PostAsJsonAsync(Root, TemplateBody("Qr", "invoice", overlap, ("protected_zones", new object[] { new { zone_type = "swiss_qr_bill_bottom_105mm" } })));
         var body = await response.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -116,7 +116,7 @@ public sealed class PrintDesignerTemplatesTests(ApiFactory factory) : IClassFixt
         var world = await factory.SeedPrintWorldAsync("PrintValidate");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        const string forbidden = "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Nothing.Known}}\"}]}";
+        const string forbidden = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Nothing.Known}}\"}]}";
         using var response = await client.PostAsJsonAsync($"{Root}/validate", TemplateBody("Draft", "invoice", forbidden));
         var data = (await response.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

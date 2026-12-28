@@ -185,6 +185,12 @@ namespace FatturaFacile.Infrastructure;
 public static class InfrastructureLayerRegistration
 {
     /// <summary>
+    /// The assembly of the PostgreSQL migrations. The SQLite migrations live in this assembly: each provider needs its own
+    /// set, because the column types are written into the migration.
+    /// </summary>
+    public const string PostgreSqlMigrationsAssembly = "FatturaFacile.Migrations.PostgreSql";
+
+    /// <summary>
     /// Registers the persistence (SQLite or PostgreSQL from the "Persistence" section), the interceptors, the generic
     /// repository and unit of work, the tenancy providers, the identity directory, the idempotency store, the
     /// translator and the seeders. Hosts register their own <see cref="ICurrentUserService"/>, which replaces the
@@ -285,7 +291,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
         _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
         _ = services.AddScoped<ICustomFieldDefinitionStore, EfCustomFieldDefinitionStore>();
-        _ = services.AddScoped<FatturaFacile.Application.CustomFields.Printing.ICustomPrintTemplateStore, EfCustomPrintTemplateStore>();
+        _ = services.AddScoped<Application.CustomFields.Printing.ICustomPrintTemplateStore, EfCustomPrintTemplateStore>();
         _ = services.AddScoped<IPlatformAdminDirectory, PlatformAdminDirectory>();
         _ = services.AddOpenBankingInfrastructure(configuration);
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
@@ -316,8 +322,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IAuthMailer, LoggingAuthMailer>();
         services.TryAddScoped<IBreachedPasswordChecker, NullBreachedPasswordChecker>();
         _ = services.AddScoped<IAccountGateway, AccountGateway>();
-        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.IUserLocaleWriter, Identity.UserLocaleWriter>();
-        _ = services.AddScoped<FatturaFacile.Application.LocalizationAdmin.ITranslationDictionaryReader, Translations.EfTranslationDictionaryReader>();
+        _ = services.AddScoped<Application.LocalizationAdmin.IUserLocaleWriter, UserLocaleWriter>();
+        _ = services.AddScoped<Application.LocalizationAdmin.ITranslationDictionaryReader, EfTranslationDictionaryReader>();
         _ = services.AddScoped<IInvitationAccountGateway, InvitationAccountGateway>();
         services.TryAddSingleton<IPiiFieldReader, EmptyPiiFieldReader>();
         _ = services.AddScoped<ITwoFactorGateway, TwoFactorGateway>();
@@ -325,7 +331,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddSingleton<IWebhookTransport, WebhookHttpTransport>();
-        _ = services.AddScoped<FatturaFacile.Application.Platform.RecycleBin.IRecycleBinStore, Persistence.EfRecycleBinStore>();
+        _ = services.AddScoped<Application.Platform.RecycleBin.IRecycleBinStore, EfRecycleBinStore>();
         _ = services.AddHttpClient(StripePaymentLinkGateway.ClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
             .RemoveAllLoggers();
@@ -479,7 +485,7 @@ public static class InfrastructureLayerRegistration
         {
             var persistence = provider.GetRequiredService<IOptions<PersistenceOptions>>().Value;
             _ = persistence.Provider == DatabaseProvider.PostgreSql
-                ? options.UseNpgsql(persistence.ConnectionString)
+                ? options.UseNpgsql(persistence.ConnectionString, npgsql => npgsql.MigrationsAssembly(PostgreSqlMigrationsAssembly))
                 : options.UseSqlite(persistence.ConnectionString);
         }
 

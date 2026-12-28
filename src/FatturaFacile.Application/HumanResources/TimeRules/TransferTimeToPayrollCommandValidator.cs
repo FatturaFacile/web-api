@@ -13,6 +13,6 @@ public sealed class TransferTimeToPayrollCommandValidator : AbstractValidator<Tr
     /// <summary>Initializes a new instance of the <see cref="TransferTimeToPayrollCommandValidator"/> class.</summary>
     public TransferTimeToPayrollCommandValidator()
     {
-        this.Check<TransferTimeToPayrollCommand>((command, failures) => TimeRulesValidation.Period(failures, command.Year, command.Month));
+        this.Check((command, failures) => TimeRulesValidation.Period(failures, command.Year, command.Month));
     }
 }

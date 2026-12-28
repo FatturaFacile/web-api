@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.DTOs;
 using FatturaFacile.Application.Payroll.Employees;
+using FatturaFacile.Application.Payroll.Swiss;
 using P = FatturaFacile.Application.Strategies.Swiss.SwissSocialInsuranceParameters;
 
 namespace FatturaFacile.Application.Strategies.Swiss;
@@ -21,22 +22,6 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
 {
     /// <inheritdoc/>
     public string CountryCode => "CH";
-
-    /// <summary>
-    /// Computes the annual LPP/BVG coordinated salary.
-    /// </summary>
-    /// <param name="annualSalary">The annual AHV salary.</param>
-    /// <returns>The coordinated salary (0 below the entry threshold).</returns>
-    public static decimal ComputeCoordinatedSalary(decimal annualSalary)
-    {
-        if (annualSalary < P.BvgEntryThreshold)
-        {
-            return 0m;
-        }
-
-        var coordinated = Math.Min(annualSalary, P.BvgMaxAnnualSalary) - P.BvgCoordinationDeduction;
-        return Math.Max(coordinated, P.BvgMinCoordinatedSalary);
-    }
 
     /// <inheritdoc/>
     public PayrollCalculationResultDto CalculatePayroll(PayrollEmployee employee, DateTime targetMonth)
@@ -69,7 +54,7 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
         var alv = Round(alvBase * P.AlvEmployeeRate);
 
         // LPP/BVG: coordinated salary with statutory age credits split 50/50, unless a pension fund rate is configured.
-        var bvg = ComputeBvgEmployee(employee, annualGross, age, notes);
+        var bvg = ComputeBvgEmployee(employee, annualGross, targetMonth.Year, age, notes);
 
         // LAINF NBU and IGM: insurer-specific rates on the salary up to the UVG ceiling.
         var uvgBase = Math.Min(annualGross, P.AlvMaxAnnualSalary) / installments;
@@ -117,7 +102,7 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
 
         notes.Insert(0, string.Create(
             CultureInfo.InvariantCulture,
-            $"Anteprima paga {targetMonth:MM/yyyy} con parametri federali {P.Year}. Non certificata Swissdec; trasmissione ELM non implementata."));
+            $"Anteprima paga {targetMonth:MM/yyyy} con parametri federali {P.Year} e importi limite LPP validi dal {BvgThresholds.ForYear(targetMonth.Year).ValidFromYear}. Non certificata Swissdec; trasmissione ELM non implementata."));
 
         return new PayrollCalculationResultDto
         {
@@ -132,9 +117,9 @@ public sealed class SwissPayrollStrategy : ICountryPayrollStrategy
         };
     }
 
-    private static decimal ComputeBvgEmployee(PayrollEmployee employee, decimal annualGross, int? age, List<string> notes)
+    private static decimal ComputeBvgEmployee(PayrollEmployee employee, decimal annualGross, int year, int? age, List<string> notes)
     {
-        var coordinated = ComputeCoordinatedSalary(annualGross);
+        var coordinated = SwissPayrollRules.BvgCoordinatedSalary(annualGross, year);
 
         if (coordinated == 0m)
         {

@@ -16,8 +16,8 @@ public sealed class ListRpSnapshotsQueryValidator : AbstractValidator<ListRpSnap
     /// <param name="employees">The employees.</param>
     public ListRpSnapshotsQueryValidator(IRepository<Employee> employees)
     {
-        this.Check<ListRpSnapshotsQuery>((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
-        this.CheckLookups<ListRpSnapshotsQuery>((query, failures, cancellationToken) =>
+        this.Check((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
+        this.CheckLookups((query, failures, cancellationToken) =>
             RpWindowRules.CheckLookupsAsync(employees, failures, query.Window, cancellationToken));
     }
 }

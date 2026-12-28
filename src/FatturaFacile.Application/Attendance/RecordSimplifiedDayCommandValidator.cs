@@ -17,7 +17,7 @@ public sealed class RecordSimplifiedDayCommandValidator : AbstractValidator<Reco
     /// <summary>Initializes a new instance of the <see cref="RecordSimplifiedDayCommandValidator"/> class.</summary>
     public RecordSimplifiedDayCommandValidator()
     {
-        this.Check<RecordSimplifiedDayCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "work_date", command.WorkDate, Presence.Required);
             ContractRules.WholeNumber(failures, "duration_minutes", command.DurationMinutes, Presence.Required, 0);

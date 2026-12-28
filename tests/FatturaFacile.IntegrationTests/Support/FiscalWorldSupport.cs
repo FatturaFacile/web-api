@@ -50,7 +50,7 @@ public static class FiscalWorldSupport
 
     private static async Task<HttpResponseMessage> SendKeyedAsync(HttpClient client, string path, object body, string key)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative)) { Content = System.Net.Http.Json.JsonContent.Create(body) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative)) { Content = JsonContent.Create(body) };
         request.Headers.Add("Idempotency-Key", key);
         return await client.SendAsync(request);
     }

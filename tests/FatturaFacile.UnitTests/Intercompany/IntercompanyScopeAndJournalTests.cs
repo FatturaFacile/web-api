@@ -61,7 +61,7 @@ public sealed class IntercompanyScopeAndJournalTests
             Reference = "ADJ-1",
             Reason = "Year end correction",
             Amount = 5m,
-            Lines = """[{"EntityTenantId":null,"AccountCode":"4000","AccountName":"Revenue","AccountType":"revenue","Debit":5,"Credit":0}]""",
+            Lines = /*lang=json,strict*/ """[{"EntityTenantId":null,"AccountCode":"4000","AccountName":"Revenue","AccountType":"revenue","Debit":5,"Credit":0}]""",
         });
         _f.Manual.Items.Add(new IntercompanyManualAdjustment { RunId = _f.Run.Id, Status = "void", Amount = 9m });
 

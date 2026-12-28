@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>FatturaFacile.Migrations.PostgreSql</RootNamespace>
+        <AssemblyName>FatturaFacile.Migrations.PostgreSql</AssemblyName>
+        <Title>FatturaFacile.Migrations.PostgreSql</Title>
+        <Product>FatturaFacile</Product>
+        <Description>EF Core migrations of ApplicationDbContext for PostgreSQL. The SQLite migrations stay in FatturaFacile.Infrastructure; every model change needs a migration in both.</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
+    </ItemGroup>
+
+</Project>

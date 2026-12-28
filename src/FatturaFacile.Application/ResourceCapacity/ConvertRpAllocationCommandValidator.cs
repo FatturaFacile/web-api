@@ -17,7 +17,7 @@ public sealed class ConvertRpAllocationCommandValidator : AbstractValidator<Conv
     /// <param name="projects">The projects.</param>
     public ConvertRpAllocationCommandValidator(IRepository<PrjProject> projects)
     {
-        this.CheckLookups<ConvertRpAllocationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.ProjectId.Or(fallback: null) is { } projectId && !await projects.AnyAsync(p => p.Id == projectId, cancellationToken).ConfigureAwait(false))
             {

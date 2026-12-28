@@ -31,7 +31,7 @@ public sealed class EbillHubTransmissionFactory(
     /// <param name="billerId">The Biller ID, without separators.</param>
     /// <param name="key">The unique key of the transmission.</param>
     /// <returns>The new transmission.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The invoice is not issued.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The invoice is not issued.</exception>
     public static EbillTransmission BuildFallback(EbillInvoiceData data, string billerId, string key)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -58,7 +58,7 @@ public sealed class EbillHubTransmissionFactory(
     /// <param name="invoiceId">The identifier of the invoice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The invoice with its lines, company, customer and address.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The invoice does not exist.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The invoice does not exist.</exception>
     public Task<EbillInvoiceData> LoadAsync(Guid invoiceId, CancellationToken cancellationToken) => LoadCoreAsync(invoiceId, cancellationToken);
 
     /// <summary>Finds what the network said about a customer of a biller.</summary>

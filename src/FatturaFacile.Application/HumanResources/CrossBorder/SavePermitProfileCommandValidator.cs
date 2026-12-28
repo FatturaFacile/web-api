@@ -13,6 +13,6 @@ public sealed class SavePermitProfileCommandValidator : AbstractValidator<SavePe
     /// <summary>Initializes a new instance of the <see cref="SavePermitProfileCommandValidator"/> class.</summary>
     public SavePermitProfileCommandValidator()
     {
-        this.Check<SavePermitProfileCommand>((command, failures) => PermitProfileValidation.Check(failures, command));
+        this.Check((command, failures) => PermitProfileValidation.Check(failures, command));
     }
 }

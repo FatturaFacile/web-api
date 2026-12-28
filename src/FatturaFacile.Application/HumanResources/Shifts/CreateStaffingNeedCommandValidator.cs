@@ -20,7 +20,7 @@ public sealed class CreateStaffingNeedCommandValidator : AbstractValidator<Creat
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateStaffingNeedCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "department_id", command.DepartmentId, Presence.Required);
             _ = ContractRules.Filled(failures, "shift_type_id", command.ShiftTypeId, Presence.Required);
@@ -33,7 +33,7 @@ public sealed class CreateStaffingNeedCommandValidator : AbstractValidator<Creat
             _ = ContractRules.Filled(failures, "valid_from", command.ValidFrom, Presence.Required);
             ShiftValidation.Span(failures, "valid_to", command.ValidFrom, "valid_from", command.ValidTo);
         });
-        this.CheckLookups<CreateStaffingNeedCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken).ConfigureAwait(false);
             await references.ShiftTypeAsync(failures, "shift_type_id", command.ShiftTypeId, cancellationToken).ConfigureAwait(false);

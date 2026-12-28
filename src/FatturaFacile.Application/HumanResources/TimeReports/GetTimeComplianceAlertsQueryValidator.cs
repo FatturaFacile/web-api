@@ -14,7 +14,7 @@ public sealed class GetTimeComplianceAlertsQueryValidator : AbstractValidator<Ge
     /// <summary>Initializes a new instance of the <see cref="GetTimeComplianceAlertsQueryValidator"/> class.</summary>
     public GetTimeComplianceAlertsQueryValidator()
     {
-        this.Check<GetTimeComplianceAlertsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true);
             if (query.Jurisdiction is { } jurisdiction && !TimeJurisdictions.All.Contains(jurisdiction.ToUpperInvariant(), StringComparer.Ordinal))

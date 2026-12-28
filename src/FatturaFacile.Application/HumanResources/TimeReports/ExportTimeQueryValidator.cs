@@ -14,7 +14,7 @@ public sealed class ExportTimeQueryValidator : AbstractValidator<ExportTimeQuery
     /// <summary>Initializes a new instance of the <see cref="ExportTimeQueryValidator"/> class.</summary>
     public ExportTimeQueryValidator()
     {
-        this.Check<ExportTimeQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             TimePeriodRules.Check(failures, query.From, query.To, limitToYear: false);
             if (string.IsNullOrWhiteSpace(query.Format))

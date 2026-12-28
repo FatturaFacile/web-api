@@ -110,7 +110,7 @@ public sealed class BulkUpdatePlanner(BulkRecordSelector selector, BulkRecordAda
     private async Task<BulkPlannedChange> CheckAsync(BulkEntityDefinition entity, BulkUpdateChangeInput? change, string key, CancellationToken cancellationToken)
     {
         var name = change?.Field ?? string.Empty;
-        Task<FatturaFacile.Application.Exceptions.RequestValidationException> Reject(string part, string code, IReadOnlyDictionary<string, string>? parameters = null) =>
+        Task<Exceptions.RequestValidationException> Reject(string part, string code, IReadOnlyDictionary<string, string>? parameters = null) =>
             texts.RejectionAsync($"{key}.{part}", code, cancellationToken, parameters ?? new Dictionary<string, string>(StringComparer.Ordinal) { ["field"] = name });
 
         if (entity.Field(name) is not { BulkUpdatable: true } field)

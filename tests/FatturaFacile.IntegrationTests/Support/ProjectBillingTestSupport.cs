@@ -195,7 +195,7 @@ public static class ProjectBillingTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async db =>
         {
-            var row = await db.Set<FatturaFacile.Domain.Sales.Invoice>().IgnoreQueryFilters().SingleAsync(i => i.Id == invoice);
+            var row = await db.Set<Domain.Sales.Invoice>().IgnoreQueryFilters().SingleAsync(i => i.Id == invoice);
             return (row.ProjectId, row.ProjectMilestoneId);
         });
     }

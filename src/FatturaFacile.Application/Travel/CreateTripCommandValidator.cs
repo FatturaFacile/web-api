@@ -87,7 +87,7 @@ public sealed class CreateTripCommandValidator : AbstractValidator<CreateTripCom
         return oneDay && hasTimes && string.CompareOrdinal(command.ReturnTime, command.DepartureTime) <= 0;
     }
 
-    private static void Time(string? value, string field, string label, FluentValidation.ValidationContext<CreateTripCommand> context)
+    private static void Time(string? value, string field, string label, ValidationContext<CreateTripCommand> context)
     {
         if (!string.IsNullOrEmpty(value) && !TravelRules.IsTime(value))
         {
@@ -95,7 +95,7 @@ public sealed class CreateTripCommandValidator : AbstractValidator<CreateTripCom
         }
     }
 
-    private static void Money(decimal? value, string field, string label, FluentValidation.ValidationContext<CreateTripCommand> context)
+    private static void Money(decimal? value, string field, string label, ValidationContext<CreateTripCommand> context)
     {
         if (value is < 0 or > TravelRules.MaxMoney)
         {

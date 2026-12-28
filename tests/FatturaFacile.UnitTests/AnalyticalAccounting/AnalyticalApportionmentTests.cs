@@ -167,7 +167,7 @@ public sealed class AnalyticalApportionmentTests
         var filter = ScheduleJson.ReadFilter($$"""{"center_ids": ["{{center}}", "bad", 5], "categories": ["PRODUCTION"]}""");
         Assert.Equal([center, Guid.Empty], filter!.CenterIds);
         Assert.Equal(["PRODUCTION"], filter.Categories);
-        var open = ScheduleJson.ReadFilter("""{"center_ids": "x"}""");
+        var open = ScheduleJson.ReadFilter(/*lang=json,strict*/ """{"center_ids": "x"}""");
         Assert.Null(open!.CenterIds);
         Assert.Null(open.Categories);
         Assert.Null(ScheduleJson.ReadFilter(null));
@@ -200,7 +200,7 @@ public sealed class AnalyticalApportionmentTests
 
         using var filter = JsonDocument.Parse("""{"categories":["X"]}""");
         var built = ScheduleRules.BuildSteps(schedule, new UpdateScheduleCommand { Steps = new Optional<IReadOnlyList<ScheduleStepInput>?>([new ScheduleStepInput(2, center, "CUSTOM", null, null, null, filter.RootElement.Clone())]) });
-        Assert.Equal((schedule.Id, 2, center, "CUSTOM", false, null, """{"categories":["X"]}"""), (built[0].ApportionmentScheduleId, built[0].StepOrder, built[0].SourceCenterId, built[0].DriverType, built[0].IncludeDescendants, built[0].FixedWeightsJson, built[0].TargetFilterJson));
+        Assert.Equal((schedule.Id, 2, center, "CUSTOM", false, null, /*lang=json,strict*/ """{"categories":["X"]}"""), (built[0].ApportionmentScheduleId, built[0].StepOrder, built[0].SourceCenterId, built[0].DriverType, built[0].IncludeDescendants, built[0].FixedWeightsJson, built[0].TargetFilterJson));
         Assert.Throws<ArgumentNullException>(() => ScheduleRules.Check(failures, null!));
         Assert.Throws<ArgumentNullException>(() => ScheduleRules.Apply(null!, new CreateScheduleCommand()));
         Assert.Throws<ArgumentNullException>(() => ScheduleRules.BuildSteps(null!, new CreateScheduleCommand()));

@@ -33,6 +33,15 @@ public sealed class AssociationDonation : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the payment method.</summary>
     public string? PaymentMethod { get; set; }
 
+    /// <summary>Gets or sets the channel the payment came through.</summary>
+    public string? PaymentChannel { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether it can appear in the tax certificate of the donor.</summary>
+    public bool IsTaxDeductible { get; set; }
+
+    /// <summary>Gets or sets why it cannot.</summary>
+    public string? NonDeductibleReason { get; set; }
+
     /// <summary>Gets or sets the purpose.</summary>
     public string? Purpose { get; set; }
 

@@ -25,10 +25,10 @@ public sealed class ManufacturingEdgeTests
         Assert.Equal(expected, GatewayMessageReader.Matches(protocol, incoming, configured));
 
     [Theory]
-    [InlineData("opcua", """{"nodeId":"n","value":{"Value":{"Body":5},"SourceTimestamp":"2026-01-05T07:00:00Z"}}""", "n")]
-    [InlineData("opcua", """{"Messages":[{"Timestamp":"2026-01-05T07:00:00Z","Payload":{"n":5}}]}""", "n")]
-    [InlineData("mqtt", """{"topic":"spBv1.0/g/DDATA/e","payload":"{\"metrics\":[{\"name\":\"n\",\"value\":5}]}"}""", "spBv1.0/g/DDATA/e/n")]
-    [InlineData("modbus", """{"blocks":[{"function":"coil","address":3,"values":[true]}]}""", "coil:3")]
+    [InlineData("opcua", /*lang=json,strict*/ """{"nodeId":"n","value":{"Value":{"Body":5},"SourceTimestamp":"2026-01-05T07:00:00Z"}}""", "n")]
+    [InlineData("opcua", /*lang=json,strict*/ """{"Messages":[{"Timestamp":"2026-01-05T07:00:00Z","Payload":{"n":5}}]}""", "n")]
+    [InlineData("mqtt", /*lang=json,strict*/ """{"topic":"spBv1.0/g/DDATA/e","payload":"{\"metrics\":[{\"name\":\"n\",\"value\":5}]}"}""", "spBv1.0/g/DDATA/e/n")]
+    [InlineData("modbus", /*lang=json,strict*/ """{"blocks":[{"function":"coil","address":3,"values":[true]}]}""", "coil:3")]
     public void Extract_ReadsEachShape(string protocol, string message, string key)
     {
         var signal = Assert.Single(GatewayMessageReader.Extract(protocol, Parse(message), Received));
@@ -37,14 +37,14 @@ public sealed class ManufacturingEdgeTests
     }
 
     [Theory]
-    [InlineData("opcua", """{"value":1}""")]
-    [InlineData("opcua", """{"nodeId":"n"}""")]
-    [InlineData("opcua", """{"Messages":[{}]}""")]
-    [InlineData("mqtt", """{"topic":"a/#","payload":1}""")]
-    [InlineData("mqtt", """{"topic":"a"}""")]
+    [InlineData("opcua", /*lang=json,strict*/ """{"value":1}""")]
+    [InlineData("opcua", /*lang=json,strict*/ """{"nodeId":"n"}""")]
+    [InlineData("opcua", /*lang=json,strict*/ """{"Messages":[{}]}""")]
+    [InlineData("mqtt", /*lang=json,strict*/ """{"topic":"a/#","payload":1}""")]
+    [InlineData("mqtt", /*lang=json,strict*/ """{"topic":"a"}""")]
     [InlineData("modbus", "{}")]
-    [InlineData("modbus", """{"blocks":[{"function":"x","address":1,"values":[1]}]}""")]
-    [InlineData("modbus", """{"blocks":[{"function":"holding","address":-1,"registers":[1]}]}""")]
+    [InlineData("modbus", /*lang=json,strict*/ """{"blocks":[{"function":"x","address":1,"values":[1]}]}""")]
+    [InlineData("modbus", /*lang=json,strict*/ """{"blocks":[{"function":"holding","address":-1,"registers":[1]}]}""")]
     public void Extract_RefusesBrokenMessages(string protocol, string message) =>
         Assert.Throws<InvalidGatewayMessageException>(() => GatewayMessageReader.Extract(protocol, Parse(message), Received));
 
@@ -72,17 +72,17 @@ public sealed class ManufacturingEdgeTests
     [InlineData("null", null)]
     public void State_UsesTheMapOrTheName(string raw, string? expected)
     {
-        var map = new ManufacturingMachineSignalMap { Protocol = EdgeVocabulary.Mqtt, StateMap = """{"1":"RUNNING","true":"FAULT"}""" };
+        var map = new ManufacturingMachineSignalMap { Protocol = EdgeVocabulary.Mqtt, StateMap = /*lang=json,strict*/ """{"1":"RUNNING","true":"FAULT"}""" };
 
         Assert.Equal(expected, SignalDecoder.State(map, JsonNode.Parse(raw)));
     }
 
     [Theory]
-    [InlineData("OeeShiftClosed", """{"machine_id":"m","shift_ref":"s","end":"2026-01-05T08:00:00Z","oee":{"total_count":5,"good_count":4}}""", "Shift")]
-    [InlineData("OeeOrderCompleted", """{"run_id":"r","total":5,"scrap":1}""", "Order")]
-    [InlineData("OeeSnapshotRevised", """{"window_start":"2026-01-05T07:00:00Z","window_end":"2026-01-05T08:00:00Z"}""", "Shift")]
-    [InlineData("OeeSnapshotRevised", """{"work_order_ref":"0193e1a0-0000-7000-8000-000000000001","run_id":"r","total":5,"scrap_total":1}""", "Order")]
-    [InlineData("ProductionCountCheckpoint", """{"good":4,"total":5}""", null)]
+    [InlineData("OeeShiftClosed", /*lang=json,strict*/ """{"machine_id":"m","shift_ref":"s","end":"2026-01-05T08:00:00Z","oee":{"total_count":5,"good_count":4}}""", "Shift")]
+    [InlineData("OeeOrderCompleted", /*lang=json,strict*/ """{"run_id":"r","total":5,"scrap":1}""", "Order")]
+    [InlineData("OeeSnapshotRevised", /*lang=json,strict*/ """{"window_start":"2026-01-05T07:00:00Z","window_end":"2026-01-05T08:00:00Z"}""", "Shift")]
+    [InlineData("OeeSnapshotRevised", /*lang=json,strict*/ """{"work_order_ref":"0193e1a0-0000-7000-8000-000000000001","run_id":"r","total":5,"scrap_total":1}""", "Order")]
+    [InlineData("ProductionCountCheckpoint", /*lang=json,strict*/ """{"good":4,"total":5}""", null)]
     [InlineData("MachineAlarmRaised", "{}", null)]
     public void Translate_MapsTheOutboxMessages(string type, string payload, string? scope)
     {

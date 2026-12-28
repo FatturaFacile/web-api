@@ -24,7 +24,7 @@ public sealed class CreateTrainingCourseCommandValidator : AbstractValidator<Cre
     /// <summary>Initializes a new instance of the <see cref="CreateTrainingCourseCommandValidator"/> class.</summary>
     public CreateTrainingCourseCommandValidator()
     {
-        this.Check<CreateTrainingCourseCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "course_code", command.CourseCode, Presence.Required, 60);
             ContractRules.Text(failures, "title", command.Title, Presence.Required, 200);

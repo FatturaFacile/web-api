@@ -68,8 +68,8 @@ public sealed class FlowSourceTests
         var free = new RecurringContract(Guid.NewGuid(), "C-2", "Free", "service", Start, "CHF");
         free.SetBilling("monthly", customDays: null, "advance", new DateOnly(2027, 1, 20));
         var source = new ContractsSource(
-            Repository<RecurringContract>([ended, free]),
-            Repository<RecurringContractLine>([Configured(new RecurringContractLine(ended.Id, "Service", 2m, 100m))]),
+            Repository([ended, free]),
+            Repository([Configured(new RecurringContractLine(ended.Id, "Service", 2m, 100m))]),
             Repository<RecurringCashItem>([]));
 
         var flows = await source.FlowsAsync(Context(), CancellationToken.None);
@@ -132,7 +132,7 @@ public sealed class FlowSourceTests
         open.ApplyCalculation(new VatSettlementFigures { PayableAmount = 1500.456m }, by: null);
         var late = new VatSettlement("monthly", 2027, 6, new DateOnly(2027, 6, 1), new DateOnly(2027, 6, 30), "IT", "CHF", fiscalPeriodId: null);
         late.ApplyCalculation(new VatSettlementFigures { PayableAmount = 10m }, by: null);
-        var source = new PersonnelTaxSource(Repository<VatSettlement>([open, late]), Repository<SwissVatReturn>([]), Repository<F24Delegation>([]));
+        var source = new PersonnelTaxSource(Repository([open, late]), Repository<SwissVatReturn>([]), Repository<F24Delegation>([]));
 
         var flows = await source.FlowsAsync(Context(), CancellationToken.None);
 
@@ -169,8 +169,8 @@ public sealed class FlowSourceTests
     }
 
     private static ContractsSource ContractsFor(RecurringContract contract) => new(
-        Repository<RecurringContract>([contract]),
-        Repository<RecurringContractLine>([Configured(new RecurringContractLine(contract.Id, "Service", 2m, 100m))]),
+        Repository([contract]),
+        Repository([Configured(new RecurringContractLine(contract.Id, "Service", 2m, 100m))]),
         Repository<RecurringCashItem>([]));
 
     private static IRepository<T> Repository<T>(IReadOnlyList<T> items)

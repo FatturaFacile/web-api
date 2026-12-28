@@ -54,7 +54,7 @@ public static class HrAnalyticsCalendar
     /// <param name="to">The last day.</param>
     /// <param name="granularity">The size of the periods.</param>
     /// <returns>The periods, the first and the last cut to the range.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The range holds more than the most periods.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The range holds more than the most periods.</exception>
     public static IReadOnlyList<HrAnalyticsPeriod> Periods(DateOnly from, DateOnly to, string granularity)
     {
         var periods = new List<HrAnalyticsPeriod>();

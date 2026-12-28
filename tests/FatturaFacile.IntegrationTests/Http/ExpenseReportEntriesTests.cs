@@ -575,7 +575,7 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
         var memberId = await factory.TravelUserIdAsync(world.MemberEmail);
         var empty = await factory.SeedReportAsync(world.Tenant, memberId);
         var blocked = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0002");
-        _ = await factory.SeedLineAsync(world.Tenant, blocked, violationsJson: """[{"code":"receipt_required","severity":"blocking","params":{}}]""");
+        _ = await factory.SeedLineAsync(world.Tenant, blocked, violationsJson: /*lang=json,strict*/ """[{"code":"receipt_required","severity":"blocking","params":{}}]""");
         var allowanceOnly = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0003");
         await factory.SeedPerDiemAsync(world.Tenant, allowanceOnly, taxable: 0m);
         var foreign = await factory.SeedReportAsync(world.Tenant, world.Owner, number: "ER-2028-0004");

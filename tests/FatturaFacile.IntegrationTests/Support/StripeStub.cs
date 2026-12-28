@@ -30,7 +30,7 @@ public sealed class StripeStub : HttpMessageHandler
     {
         Forms.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
         var body = Refuse
-            ? "{\"error\":{\"code\":\"api_key_invalid\"}}"
+            ? /*lang=json,strict*/ "{\"error\":{\"code\":\"api_key_invalid\"}}"
             : "{\"id\":\"" + SessionId + "\",\"url\":\"https://checkout.stripe.com/c/pay/" + SessionId + "\"}";
         return new HttpResponseMessage(Refuse ? HttpStatusCode.Unauthorized : HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     }

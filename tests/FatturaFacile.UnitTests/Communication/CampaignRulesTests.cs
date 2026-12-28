@@ -15,19 +15,19 @@ public sealed class CampaignRulesTests
     /// <param name="json">The condition.</param>
     /// <param name="expected">Whether the contact matches.</param>
     [Theory]
-    [InlineData("""{"field":"first_name","operator":"eq","value":"Anna"}""", true)]
-    [InlineData("""{"field":"first_name","operator":"eq","value":"anna"}""", false)]
-    [InlineData("""{"field":"first_name","operator":"neq","value":"Anna"}""", false)]
-    [InlineData("""{"field":"company_name","operator":"neq","value":"X"}""", true)]
-    [InlineData("""{"field":"email","operator":"contains","value":"EXAMPLE"}""", true)]
-    [InlineData("""{"field":"email","operator":"starts_with","value":"anna@"}""", true)]
-    [InlineData("""{"field":"country","operator":"in","value":["IT","CH"]}""", true)]
-    [InlineData("""{"field":"country","operator":"in","value":"IT, DE"}""", false)]
-    [InlineData("""{"field":"first_name","operator":"gte","value":"A"}""", true)]
-    [InlineData("""{"field":"first_name","operator":"lte","value":"A"}""", false)]
-    [InlineData("""{"field":"company_name","operator":"is_null"}""", true)]
-    [InlineData("""{"field":"company_name","operator":"not_null"}""", false)]
-    [InlineData("""{"field":"company_name","operator":"eq","value":"X"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"first_name","operator":"eq","value":"Anna"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"first_name","operator":"eq","value":"anna"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"first_name","operator":"neq","value":"Anna"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"company_name","operator":"neq","value":"X"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"email","operator":"contains","value":"EXAMPLE"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"email","operator":"starts_with","value":"anna@"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"country","operator":"in","value":["IT","CH"]}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"country","operator":"in","value":"IT, DE"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"first_name","operator":"gte","value":"A"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"first_name","operator":"lte","value":"A"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"company_name","operator":"is_null"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"company_name","operator":"not_null"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"company_name","operator":"eq","value":"X"}""", false)]
     public void Matches_AppliesTheCondition(string json, bool expected)
     {
         var contact = new Contact(ContactTypes.Customer, "CH");
@@ -42,10 +42,10 @@ public sealed class CampaignRulesTests
     /// <summary>Unsupported or unreadable conditions are refused.</summary>
     /// <param name="json">The stored value.</param>
     [Theory]
-    [InlineData("""[{"field":"password","operator":"eq","value":"x"}]""")]
-    [InlineData("""[{"field":"email","operator":"like","value":"x"}]""")]
-    [InlineData("""[{"field":"consent","channel":"fax"}]""")]
-    [InlineData("""[{"field":"consent","purpose":"sales"}]""")]
+    [InlineData(/*lang=json,strict*/ """[{"field":"password","operator":"eq","value":"x"}]""")]
+    [InlineData(/*lang=json,strict*/ """[{"field":"email","operator":"like","value":"x"}]""")]
+    [InlineData(/*lang=json,strict*/ """[{"field":"consent","channel":"fax"}]""")]
+    [InlineData(/*lang=json,strict*/ """[{"field":"consent","purpose":"sales"}]""")]
     [InlineData("[null]")]
     [InlineData("{}")]
     public void Parse_RefusesUnsupportedConditions(string json) => Assert.Throws<FieldRuleViolationException>(() => SegmentFilters.Parse(json));

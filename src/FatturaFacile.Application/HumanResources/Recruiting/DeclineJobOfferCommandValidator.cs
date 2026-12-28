@@ -14,6 +14,6 @@ public sealed class DeclineJobOfferCommandValidator : AbstractValidator<DeclineJ
     /// <summary>Initializes a new instance of the <see cref="DeclineJobOfferCommandValidator"/> class.</summary>
     public DeclineJobOfferCommandValidator()
     {
-        this.Check<DeclineJobOfferCommand>((command, failures) => ContractRules.Text(failures, "note", command.Note, Presence.Optional, 2000));
+        this.Check((command, failures) => ContractRules.Text(failures, "note", command.Note, Presence.Optional, 2000));
     }
 }

@@ -83,7 +83,7 @@ public sealed class OaiStore(
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked configuration.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The company has no such configuration.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The company has no such configuration.</exception>
     public async Task<OaiCompanyConfiguration> RequireConfigurationAsync(Guid id, CancellationToken cancellationToken)
     {
         var active = CompanyId;

@@ -32,7 +32,7 @@ public static class AssociationsCatalogSeeder
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
         T Add<T>(T entity)
-            where T : class, FatturaFacile.Domain.Primitives.ITenantEntity
+            where T : class, Domain.Primitives.ITenantEntity
         {
             entity.AssignTenant(tenant);
             _ = db.Add(entity);

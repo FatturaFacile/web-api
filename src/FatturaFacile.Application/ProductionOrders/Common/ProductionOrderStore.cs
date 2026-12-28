@@ -25,7 +25,7 @@ public sealed class ProductionOrderStore(IRepository<ManufacturingProductionOrde
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The order.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The order does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The order does not exist.</exception>
     public async Task<ManufacturingProductionOrder> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await orders.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ProductionOrderErrors.OrderNotFound();
 
@@ -33,8 +33,8 @@ public sealed class ProductionOrderStore(IRepository<ManufacturingProductionOrde
     /// <param name="id">The identifier of an open order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The order.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The order does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The order does not accept postings.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The order does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The order does not accept postings.</exception>
     public async Task<ManufacturingProductionOrder> RequireOpenAsync(Guid id, CancellationToken cancellationToken)
     {
         var order = await RequireAsync(id, cancellationToken).ConfigureAwait(false);
@@ -44,7 +44,7 @@ public sealed class ProductionOrderStore(IRepository<ManufacturingProductionOrde
     /// <summary>Moves an order to a new status.</summary>
     /// <param name="order">The order.</param>
     /// <param name="status">The new status.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The status does not allow the move.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The status does not allow the move.</exception>
     public void Transition(ManufacturingProductionOrder order, string status)
     {
         ArgumentNullException.ThrowIfNull(order);

@@ -170,7 +170,7 @@ public sealed class AssetCatalogTests(ApiFactory factory) : IClassFixture<ApiFac
         {
             foreach (var (code, name, translations, active) in new (string, string, string?, bool)[]
             {
-                ("B-OFFICE", "Office", """{"de-CH":"Buero"}""", true),
+                ("B-OFFICE", "Office", /*lang=json,strict*/ """{"de-CH":"Buero"}""", true),
                 ("A-VEHICLE", "Vehicles", null, true),
                 ("C-HIDDEN", "Hidden", null, false),
             })

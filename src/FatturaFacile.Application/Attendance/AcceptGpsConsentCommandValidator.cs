@@ -14,7 +14,7 @@ public sealed class AcceptGpsConsentCommandValidator : AbstractValidator<AcceptG
     /// <summary>Initializes a new instance of the <see cref="AcceptGpsConsentCommandValidator"/> class.</summary>
     public AcceptGpsConsentCommandValidator()
     {
-        this.Check<AcceptGpsConsentCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (ContractRules.Filled(failures, "accepted", command.Accepted, Presence.Required) && command.Accepted.Value != true)
             {

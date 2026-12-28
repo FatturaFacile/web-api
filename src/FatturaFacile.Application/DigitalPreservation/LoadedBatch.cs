@@ -17,6 +17,6 @@ public sealed record LoadedBatch(PreservationBatch Batch, PreservationPackage Pa
 
     /// <summary>Requires the batch to be sealed.</summary>
     /// <returns>The same batch.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The batch is still a draft.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The batch is still a draft.</exception>
     public LoadedBatch RequireSealed() => IsSealed ? this : throw BatchErrors.NotSealed();
 }

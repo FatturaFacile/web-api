@@ -19,7 +19,7 @@ public sealed class WebhookEndpointGate(IRepository<WebhookEndpoint> endpoints, 
     /// <param name="id">The endpoint.</param>
     /// <param name="cancellationToken">The token.</param>
     /// <returns>The tracked endpoint of the tenant.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The tenant has no such endpoint.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The tenant has no such endpoint.</exception>
     public async Task<WebhookEndpoint> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await endpoints.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw WebhookErrors.EndpointNotFound();
 

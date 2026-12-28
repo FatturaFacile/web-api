@@ -65,7 +65,7 @@ public sealed class LegalBookBuilder(
     /// <param name="year">The year; values outside 1900-2200 are ignored. Volunteers default to the current one.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The book.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The book is unknown.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The book is unknown.</exception>
     public async Task<LegalBookDto> BuildAsync(string book, int? year, CancellationToken cancellationToken)
     {
         var wanted = year is >= 1900 and <= 2200 ? year : null;

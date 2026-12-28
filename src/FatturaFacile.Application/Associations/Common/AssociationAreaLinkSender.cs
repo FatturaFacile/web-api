@@ -47,7 +47,7 @@ public sealed class AssociationAreaLinkSender(
     /// <param name="contact">The contact.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The contact cannot use the member area.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The contact cannot use the member area.</exception>
     public Task SendToContactAsync(Contact contact, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(contact);

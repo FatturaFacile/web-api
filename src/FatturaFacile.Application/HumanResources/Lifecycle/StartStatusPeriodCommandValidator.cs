@@ -15,7 +15,7 @@ public sealed class StartStatusPeriodCommandValidator : AbstractValidator<StartS
     /// <summary>Initializes a new instance of the <see cref="StartStatusPeriodCommandValidator"/> class.</summary>
     public StartStatusPeriodCommandValidator()
     {
-        this.Check<StartStatusPeriodCommand>((command, failures) =>
+        this.Check((command, failures) =>
             LifecycleValidation.Reason(failures, command.Reason, string.Equals(command.Status, EmploymentStatuses.Suspended, StringComparison.Ordinal) ? Presence.Required : Presence.Optional));
     }
 }

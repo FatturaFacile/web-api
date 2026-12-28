@@ -23,7 +23,7 @@ public sealed class PrintDesignerLogosTests(ApiFactory factory) : IClassFixture<
 
     private const string Svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#102030\"/></svg>";
 
-    private const string LogoLayout = "{\"elements\":[{\"id\":\"logo\",\"type\":\"image\",\"x\":10,\"y\":10,\"width\":40,\"height\":20,\"binding\":\"{{Brand.Logo}}\"}]}";
+    private const string LogoLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"logo\",\"type\":\"image\",\"x\":10,\"y\":10,\"width\":40,\"height\":20,\"binding\":\"{{Brand.Logo}}\"}]}";
 
     [Fact]
     public async Task Logo_IsUploadedListedDownloadedAndDeleted()

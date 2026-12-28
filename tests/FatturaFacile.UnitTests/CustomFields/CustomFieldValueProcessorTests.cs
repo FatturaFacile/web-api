@@ -18,22 +18,22 @@ public sealed class CustomFieldValueProcessorTests
     /// <param name="condition">The condition.</param>
     /// <param name="expected">Whether it holds.</param>
     [Theory]
-    [InlineData("""{"field":"sale_price","value":"10"}""", true)]
-    [InlineData("""{"field":"sale_price","operator":"neq","value":10}""", false)]
-    [InlineData("""{"field":"sale_price","operator":"gt","value":9}""", true)]
-    [InlineData("""{"field":"sale_price","operator":"gte","value":10}""", true)]
-    [InlineData("""{"field":"sale_price","operator":"lt","value":10}""", false)]
-    [InlineData("""{"field":"sale_price","operator":"lte","value":10}""", true)]
-    [InlineData("""{"field":"type","operator":"gt","value":1}""", false)]
-    [InlineData("""{"field":"type","operator":"in","value":["customer"]}""", true)]
-    [InlineData("""{"field":"type","operator":"not_in","value":["customer"]}""", false)]
-    [InlineData("""{"field":"type","operator":"in","value":"customer"}""", false)]
-    [InlineData("""{"field":"missing","operator":"empty"}""", true)]
-    [InlineData("""{"field":"type","operator":"not_empty"}""", true)]
-    [InlineData("""{"field":"type","operator":"contains","value":"TOM"}""", true)]
-    [InlineData("""{"field":"custom.tags","operator":"contains","value":"b"}""", true)]
-    [InlineData("""{"field":"custom.flag","value":"yes"}""", true)]
-    [InlineData("""{"field":"type","operator":"nope"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","value":"10"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","operator":"neq","value":10}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","operator":"gt","value":9}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","operator":"gte","value":10}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","operator":"lt","value":10}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"sale_price","operator":"lte","value":10}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"gt","value":1}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"in","value":["customer"]}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"not_in","value":["customer"]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"in","value":"customer"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"field":"missing","operator":"empty"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"not_empty"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"contains","value":"TOM"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"custom.tags","operator":"contains","value":"b"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"custom.flag","value":"yes"}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"field":"type","operator":"nope"}""", false)]
     public void Conditions_Operators(string condition, bool expected)
     {
         var context = CustomFieldValueProcessor.Context(Standard, new Dictionary<string, object?>(StringComparer.Ordinal) { ["tags"] = new List<object?> { "a", "b" }, ["flag"] = true });
@@ -47,8 +47,8 @@ public sealed class CustomFieldValueProcessorTests
     [Fact]
     public void Conditions_Groups()
     {
-        const string no = """{"field":"type","value":"x"}""";
-        const string yes = """{"field":"type","value":"customer"}""";
+        const string no = /*lang=json,strict*/ """{"field":"type","value":"x"}""";
+        const string yes = /*lang=json,strict*/ """{"field":"type","value":"customer"}""";
         var deep = yes;
         for (var level = 0; level < 9; level++)
         {
@@ -70,25 +70,25 @@ public sealed class CustomFieldValueProcessorTests
     [Theory]
     [InlineData("text", "{}", "\"ok\"", null)]
     [InlineData("text", "{}", "5", "string")]
-    [InlineData("text", """{"max_length":2}""", "\"abc\"", "max")]
-    [InlineData("text", """{"min_length":2}""", "\"a\"", "min")]
-    [InlineData("text", """{"pattern":"^[0-9]+$"}""", "\"a\"", "pattern_mismatch")]
+    [InlineData("text", /*lang=json,strict*/ """{"max_length":2}""", "\"abc\"", "max")]
+    [InlineData("text", /*lang=json,strict*/ """{"min_length":2}""", "\"a\"", "min")]
+    [InlineData("text", /*lang=json,strict*/ """{"pattern":"^[0-9]+$"}""", "\"a\"", "pattern_mismatch")]
     [InlineData("number", "{}", "\"x\"", "numeric")]
     [InlineData("number", "{}", "1.5", "integer")]
-    [InlineData("number", """{"precision":1}""", "1.25", "numeric")]
-    [InlineData("number", """{"min":2}""", "1", "min")]
-    [InlineData("number", """{"max":2}""", "3", "max")]
+    [InlineData("number", /*lang=json,strict*/ """{"precision":1}""", "1.25", "numeric")]
+    [InlineData("number", /*lang=json,strict*/ """{"min":2}""", "1", "min")]
+    [InlineData("number", /*lang=json,strict*/ """{"max":2}""", "3", "max")]
     [InlineData("date", "{}", "\"2026-02-30\"", "regex")]
     [InlineData("date", "{}", "\"2026-02-28\"", null)]
-    [InlineData("date", """{"include_time":true}""", "\"2026-02-28T10:00:00\"", null)]
+    [InlineData("date", /*lang=json,strict*/ """{"include_time":true}""", "\"2026-02-28T10:00:00\"", null)]
     [InlineData("boolean", "{}", "\"maybe\"", "boolean")]
     [InlineData("boolean", "{}", "\"1\"", null)]
-    [InlineData("select", """{"options":[{"value":"a"}]}""", "\"b\"", "in")]
-    [InlineData("select", """{"options":[{"value":"a"}]}""", "1", "string")]
-    [InlineData("multiselect", """{"options":[{"value":"a"}]}""", "\"a\"", "array")]
-    [InlineData("multiselect", """{"options":[{"value":"a"}]}""", """["a","z"]""", "in")]
-    [InlineData("entity_reference", """{"target_entity":"customer"}""", "\"nobody\"", "invalid_reference")]
-    [InlineData("entity_reference", """{"target_entity":"customer"}""", "4", "string")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":[{"value":"a"}]}""", "\"b\"", "in")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":[{"value":"a"}]}""", "1", "string")]
+    [InlineData("multiselect", /*lang=json,strict*/ """{"options":[{"value":"a"}]}""", "\"a\"", "array")]
+    [InlineData("multiselect", /*lang=json,strict*/ """{"options":[{"value":"a"}]}""", """["a","z"]""", "in")]
+    [InlineData("entity_reference", /*lang=json,strict*/ """{"target_entity":"customer"}""", "\"nobody\"", "invalid_reference")]
+    [InlineData("entity_reference", /*lang=json,strict*/ """{"target_entity":"customer"}""", "4", "string")]
     public void Check_Types(string type, string config, string value, string? code)
     {
         CustomFieldDefinition[] definitions = [Field("f", type, config)];
@@ -106,9 +106,9 @@ public sealed class CustomFieldValueProcessorTests
         required.IsRequired = true;
         var hidden = Field("b", "text");
         hidden.IsRequired = true;
-        hidden.VisibilityRuleJson = """{"conditions":[{"field":"type","value":"supplier"}]}""";
+        hidden.VisibilityRuleJson = /*lang=json,strict*/ """{"conditions":[{"field":"type","value":"supplier"}]}""";
         var conditional = Field("c", "text");
-        conditional.RequiredRuleJson = """{"conditions":[{"field":"sale_price","operator":"gt","value":5}]}""";
+        conditional.RequiredRuleJson = /*lang=json,strict*/ """{"conditions":[{"field":"sale_price","operator":"gt","value":5}]}""";
         var stored = new Dictionary<string, object?>(StringComparer.Ordinal) { ["a"] = "kept", ["old"] = "archived" };
 
         var errors = CustomFieldValueProcessor.Check([required, hidden, conditional], Standard, stored, Values("old", "\"archived\""), (_, _) => true);
@@ -124,9 +124,9 @@ public sealed class CustomFieldValueProcessorTests
     [Fact]
     public void Apply_MergesCastsAndComputes()
     {
-        var total = Field("total", "formula", """{"expression":"twice + 1","precision":0}""");
-        var twice = Field("twice", "formula", """{"expression":"qty * 2"}""");
-        var broken = Field("broken", "formula", """{"expression":"1 +"}""");
+        var total = Field("total", "formula", /*lang=json,strict*/ """{"expression":"twice + 1","precision":0}""");
+        var twice = Field("twice", "formula", /*lang=json,strict*/ """{"expression":"qty * 2"}""");
+        var broken = Field("broken", "formula", /*lang=json,strict*/ """{"expression":"1 +"}""");
         CustomFieldDefinition[] definitions =
         [
             total,

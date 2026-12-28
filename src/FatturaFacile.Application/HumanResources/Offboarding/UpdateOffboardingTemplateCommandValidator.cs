@@ -14,6 +14,6 @@ public sealed class UpdateOffboardingTemplateCommandValidator : AbstractValidato
     /// <summary>Initializes a new instance of the <see cref="UpdateOffboardingTemplateCommandValidator"/> class.</summary>
     public UpdateOffboardingTemplateCommandValidator()
     {
-        this.Check<UpdateOffboardingTemplateCommand>((command, failures) => OffboardingValidation.Check(failures, command, Presence.RequiredWhenSent));
+        this.Check((command, failures) => OffboardingValidation.Check(failures, command, Presence.RequiredWhenSent));
     }
 }

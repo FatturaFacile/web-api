@@ -114,8 +114,8 @@ public sealed class AnalyticalFormsTests
         Assert.Equal(("OLD", "New", true, "Keep"), untouched);
         Assert.Equal(("C1", "Name", "PROFIT_CENTER", "PROFIT", false, "Boss"), (center.Code, center.Name, center.CenterType, center.Category, center.IsActive, center.ManagerName));
         Assert.Equal((new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31), "REVENUE"), (center.ValidFrom, center.ValidTo, center.DefaultCostElementType));
-        Assert.Equal("""{"it":"Nome"}""", center.NameTranslationsJson);
-        Assert.Equal("""{"a":1}""", center.MetadataJson);
+        Assert.Equal(/*lang=json,strict*/ """{"it":"Nome"}""", center.NameTranslationsJson);
+        Assert.Equal(/*lang=json,strict*/ """{"a":1}""", center.MetadataJson);
         Assert.NotNull(center.ParentId);
         Assert.NotNull(center.ManagerUserId);
         Assert.NotNull(center.DefaultProjectId);

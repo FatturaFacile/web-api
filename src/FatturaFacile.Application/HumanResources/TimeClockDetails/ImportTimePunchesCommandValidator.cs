@@ -24,7 +24,7 @@ public sealed class ImportTimePunchesCommandValidator : AbstractValidator<Import
     /// <summary>Initializes a new instance of the <see cref="ImportTimePunchesCommandValidator"/> class.</summary>
     public ImportTimePunchesCommandValidator()
     {
-        this.Check<ImportTimePunchesCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "reader_id", command.ReaderId, Presence.Required, 120);
             ContractRules.OneOf(failures, "source", command.Source, Presence.Optional, Sources);

@@ -20,8 +20,8 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Careers = "/api/v1/public/careers";
-    private const string StandardTexts = """{"en":{"title":"Engineer","description":"Build things","requirements":"C#","benefits":"Gym"},"it-CH":{"title":"Ingegnere","description":"Costruisci"}}""";
-    private const string DesignerTexts = """{"en":{"title":"Designer","description":"Draw things"},"it-CH":{"title":"Grafico","description":"Disegna"}}""";
+    private const string StandardTexts = /*lang=json,strict*/ """{"en":{"title":"Engineer","description":"Build things","requirements":"C#","benefits":"Gym"},"it-CH":{"title":"Ingegnere","description":"Costruisci"}}""";
+    private const string DesignerTexts = /*lang=json,strict*/ """{"en":{"title":"Designer","description":"Draw things"},"it-CH":{"title":"Grafico","description":"Disegna"}}""";
 
     /// <summary>Only the published openings that are still open are listed, with their filters and the language asked for.</summary>
     /// <returns>A task.</returns>
@@ -98,7 +98,7 @@ public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassF
         Assert.Equal(["it-CH", "en"], (await before.ReadJsonAsync()).GetProperty("data").GetProperty("available_locales").EnumerateArray().Select(x => x.GetString()));
         using var hidden = await anonymous.GetAtAsync($"{Careers}/{slug}/jobs/{internalOnly}");
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
-        _ = await SeedOpeningAsync(world.Tenant, refs.Position, null, JobOpeningStatuses.Published, "Lugano", "full_time", """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"x":{"title":"?"}}""", languages: """["de-CH","xx","fr-CH","fr-CH"]""");
+        _ = await SeedOpeningAsync(world.Tenant, refs.Position, null, JobOpeningStatuses.Published, "Lugano", "full_time", /*lang=json,strict*/ """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"x":{"title":"?"}}""", languages: """["de-CH","xx","fr-CH","fr-CH"]""");
         using var after = await anonymous.GetAtAsync($"{Careers}/{slug}");
         Assert.Equal(["de-CH", "fr-CH"], (await after.ReadJsonAsync()).GetProperty("data").GetProperty("available_locales").EnumerateArray().Select(x => x.GetString()));
     }
@@ -112,7 +112,7 @@ public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassF
         var slug = await SeedPageAsync(world.Tenant, company: "Acme & Co");
         var refs = await SeedReferencesAsync(world.Tenant);
         var engineer = await SeedOpeningAsync(world.Tenant, refs.Position, refs.Department, JobOpeningStatuses.Published, "Lugano", "full_time", StandardTexts, closesAt: new DateOnly(2099, 1, 31), salary: (50000m, 70000.5m));
-        var bare = await SeedOpeningAsync(world.Tenant, refs.Position, null, JobOpeningStatuses.Published, "Zurich", "part_time", """{"en":{"title":"Bare","description":"Line one\nLine <two>","requirements":"  ","benefits":"Gym"}}""", languages: "[]", salary: (null, 60000m));
+        var bare = await SeedOpeningAsync(world.Tenant, refs.Position, null, JobOpeningStatuses.Published, "Zurich", "part_time", /*lang=json,strict*/ """{"en":{"title":"Bare","description":"Line one\nLine <two>","requirements":"  ","benefits":"Gym"}}""", languages: "[]", salary: (null, 60000m));
         _ = await SeedOpeningAsync(world.Tenant, refs.Position, null, JobOpeningStatuses.Draft, "Basel", "full_time", StandardTexts);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
@@ -347,7 +347,7 @@ public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassF
                 CareersSlug = slug,
                 CareersEnabled = true,
                 CompanyName = company,
-                Intro = """{"it-CH":"Unisciti a noi","en":"Join us"}""",
+                Intro = /*lang=json,strict*/ """{"it-CH":"Unisciti a noi","en":"Join us"}""",
                 ConsentTextVersion = version,
                 RetentionDefaultMonths = retentionMonths,
             };

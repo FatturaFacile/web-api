@@ -22,7 +22,7 @@ public sealed class IntercompanyMirrorPayments(IRepository<PassiveInvoice> passi
     /// <param name="paid">The paid amount.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the mirror is saved.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the mirror is gone.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">When the mirror is gone.</exception>
     public Task ApplyAsync(Guid mirrorTenantId, Guid documentId, decimal paid, CancellationToken cancellationToken) =>
         tenantScope.RunAsAsync(mirrorTenantId, async () =>
         {

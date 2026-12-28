@@ -246,7 +246,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@move.test", ApplicationStages.Applied));
         var bob = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Bob", "Babbage", "bob@move.test", ApplicationStages.Applied) { Position = 1 });
         var erased = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Anonymized", "Candidate", null, ApplicationStages.Applied) { Anonymized = true });
-        await SeedPipelineAsync(world.Tenant, """{"technical_interview":{"enabled":false}}""");
+        await SeedPipelineAsync(world.Tenant, /*lang=json,strict*/ """{"technical_interview":{"enabled":false}}""");
         var path = $"{Applications}/{ada}/move";
 
         using var empty = await owner.PostAsJsonAsync(path, new { });
@@ -727,7 +727,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
                 OpeningsCount = openings,
                 Status = status,
                 PublishedLanguages = """["en"]""",
-                Translations = """{"en":{"title":"Seeded","description":"Seeded text"}}""",
+                Translations = /*lang=json,strict*/ """{"en":{"title":"Seeded","description":"Seeded text"}}""",
             };
             opening.AssignTenant(tenant);
             db.Add(opening);
@@ -786,7 +786,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     private Task SeedTemplateAsync(Guid tenant) =>
         factory.InGlobalScopeAsync(async db =>
         {
-            var template = new OnboardingTemplate { Name = "Welcome", Tasks = """[{"title":"Laptop","due_after_days":2},{"title":"Badge","due_after_days":0}]""" };
+            var template = new OnboardingTemplate { Name = "Welcome", Tasks = /*lang=json,strict*/ """[{"title":"Laptop","due_after_days":2},{"title":"Badge","due_after_days":0}]""" };
             template.AssignTenant(tenant);
             db.Add(template);
             await db.SaveChangesAsync();

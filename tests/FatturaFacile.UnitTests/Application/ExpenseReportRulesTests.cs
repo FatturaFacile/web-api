@@ -114,11 +114,11 @@ public sealed class ExpenseReportRulesTests
     [Fact]
     public void Json_ReadsTheColumns()
     {
-        Assert.Equal("daily_cap", Assert.Single(ExpenseJson.Warnings("""[{"code":"daily_cap","params":{"limit":"10"}}]""")).Code);
+        Assert.Equal("daily_cap", Assert.Single(ExpenseJson.Warnings(/*lang=json,strict*/ """[{"code":"daily_cap","params":{"limit":"10"}}]""")).Code);
         Assert.Empty(ExpenseJson.Warnings(null));
         Assert.Empty(ExpenseJson.Warnings("{broken"));
         Assert.Empty(ExpenseJson.Warnings("null"));
-        Assert.Equal("fine", ExpenseJson.Payload("""{"comment":"fine"}""")["comment"].GetString());
+        Assert.Equal("fine", ExpenseJson.Payload(/*lang=json,strict*/ """{"comment":"fine"}""")["comment"].GetString());
         Assert.Empty(ExpenseJson.Payload(" "));
         Assert.Empty(ExpenseJson.Payload("{broken"));
         Assert.Empty(ExpenseJson.Payload("null"));
@@ -246,10 +246,10 @@ public sealed class ExpenseReportRulesTests
         {
             MerchantName = "Bar",
             ReceiptId = receipt,
-            PolicyViolationsJson = """[{"code":"x","severity":"warning","params":{}}]""",
+            PolicyViolationsJson = /*lang=json,strict*/ """[{"code":"x","severity":"warning","params":{}}]""",
         };
-        var allowance = new ExpensePerDiem { WarningsJson = """[{"code":"w","params":{}}]""", CountryCode = "IT" };
-        var log = new ExpenseAuditLog { Action = "approved", PayloadJson = """{"a":"b"}""" };
+        var allowance = new ExpensePerDiem { WarningsJson = /*lang=json,strict*/ """[{"code":"w","params":{}}]""", CountryCode = "IT" };
+        var log = new ExpenseAuditLog { Action = "approved", PayloadJson = /*lang=json,strict*/ """{"a":"b"}""" };
         var payout = new ExpensePayout { Channel = "payroll", TotalAmount = 5m };
 
         var mappedLine = mapper.Map<ExpenseClaimLineDto>(line);

@@ -115,7 +115,7 @@ public sealed class IntercompanyMirrorService(
     /// <param name="link">The tracked link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the mirror is posted.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the state or the version does not allow the change.</exception>
+    /// <exception cref="ConflictException">When the state or the version does not allow the change.</exception>
     public Task ConfirmAsync(IntercompanyTransactionLink link, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(link);

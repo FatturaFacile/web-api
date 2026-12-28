@@ -42,6 +42,23 @@ public sealed class LedgerVatCodePacksTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Options_ListTheImportedCodesToTheMembersWithLedgerAccess()
+    {
+        const string options = "/api/v1/tax/vat-codes";
+        using var world = await factory.SeedVatWorldAsync("VcpOptions");
+        var access = await factory.SeedLedgerWorldAsync("VcpOptionsAccess");
+        using var denied = await factory.CreateBearerClientAsync(access.DeniedEmail);
+        _ = await world.Client.PostAsJsonAsync(VatCodePacksRoot + "/IT/import", new { });
+
+        var codes = await world.Client.ReadDataAsync(options);
+        using var refused = await denied.GetAtAsync(options);
+
+        Assert.Equal(7, codes.GetArrayLength());
+        Assert.All(codes.EnumerateArray(), c => Assert.NotEqual(Guid.Empty, c.GetProperty("id").GetGuid()));
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+    }
+
+    [Fact]
     public async Task Import_ACountryWithoutAPackIsNotFound()
     {
         using var world = await factory.SeedVatWorldAsync("VcpUnknown");

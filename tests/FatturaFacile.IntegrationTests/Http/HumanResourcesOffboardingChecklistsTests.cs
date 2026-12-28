@@ -153,7 +153,7 @@ public sealed class HumanResourcesOffboardingChecklistsTests(ApiFactory factory)
     private Task<Staff> SeedAsync(Guid tenant) =>
         factory.InGlobalScopeAsync(async db =>
         {
-            var withAssets = Leaver("OB-1", new DateOnly(2027, 3, 1), "{\"equipment_assigned\":[\"Laptop\",{\"name\":\"Badge\"}]}");
+            var withAssets = Leaver("OB-1", new DateOnly(2027, 3, 1), /*lang=json,strict*/ "{\"equipment_assigned\":[\"Laptop\",{\"name\":\"Badge\"}]}");
             var plain = Leaver("OB-2", new DateOnly(2027, 3, 1), null);
             var undated = Leaver("OB-3", null, null);
             var active = new Employee { EmployeeNumber = "OB-4", FirstName = "Ada", LastName = "Active", FullName = "Ada Active", WorkEmail = "ob-4@example.test", HireDate = new DateOnly(2020, 1, 1), EmploymentStatus = EmploymentStatuses.Active };

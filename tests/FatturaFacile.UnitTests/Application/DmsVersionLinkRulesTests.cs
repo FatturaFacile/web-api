@@ -93,6 +93,6 @@ public sealed class DmsVersionLinkRulesTests
         public string Type => type;
 
         public Task<string?> FindLabelAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult<string?>(id == Known ? $"{type} record" : null);
+            Task.FromResult(id == Known ? $"{type} record" : null);
     }
 }

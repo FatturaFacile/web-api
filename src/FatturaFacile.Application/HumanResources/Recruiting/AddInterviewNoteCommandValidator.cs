@@ -18,7 +18,7 @@ public sealed class AddInterviewNoteCommandValidator : AbstractValidator<AddInte
     /// <summary>Initializes a new instance of the <see cref="AddInterviewNoteCommandValidator"/> class.</summary>
     public AddInterviewNoteCommandValidator()
     {
-        this.Check<AddInterviewNoteCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeRulesValidation.Whole(failures, "rating", command.Rating, Presence.Optional, 1, 5);
             ContractRules.Text(failures, "note", command.Note, Presence.Required, MaximumNote);

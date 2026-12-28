@@ -14,6 +14,6 @@ public sealed class CreateGeofenceSiteCommandValidator : AbstractValidator<Creat
     /// <summary>Initializes a new instance of the <see cref="CreateGeofenceSiteCommandValidator"/> class.</summary>
     public CreateGeofenceSiteCommandValidator()
     {
-        this.Check<CreateGeofenceSiteCommand>((command, failures) => GeofenceSiteRules.Check(failures, command.Fields, Presence.Required));
+        this.Check((command, failures) => GeofenceSiteRules.Check(failures, command.Fields, Presence.Required));
     }
 }

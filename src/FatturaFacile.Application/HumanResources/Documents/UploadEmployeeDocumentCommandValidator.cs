@@ -14,6 +14,6 @@ public sealed class UploadEmployeeDocumentCommandValidator : AbstractValidator<U
     /// <param name="clock">The clock.</param>
     public UploadEmployeeDocumentCommandValidator(TimeProvider clock)
     {
-        this.Check<UploadEmployeeDocumentCommand>((command, failures) => DocumentUploadValidation.Check(failures, command, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)));
+        this.Check((command, failures) => DocumentUploadValidation.Check(failures, command, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)));
     }
 }

@@ -88,7 +88,7 @@ public sealed class ArubaSdiGatewayTests
         _ = standard.AddArubaInfrastructure(configuration);
         var custom = new ServiceCollection();
         _ = custom.AddSingleton(TimeProvider.System);
-        _ = custom.AddScoped<ISdiGateway>(_ => _inner.Object);
+        _ = custom.AddScoped(_ => _inner.Object);
         _ = custom.AddArubaInfrastructure(configuration);
 
         using var standardProvider = standard.BuildServiceProvider();
