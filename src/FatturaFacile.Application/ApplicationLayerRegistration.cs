@@ -19,6 +19,7 @@ using FatturaFacile.Application.Associations;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
+using FatturaFacile.Application.Beekeeping;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.BillsPortfolio;
 using FatturaFacile.Application.Budgeting;
@@ -268,6 +269,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.MultiCountryTaxEngine",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
+        "FatturaFacile.Application.Beekeeping",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -462,6 +464,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
+            cfg.AddProfile<BeekeepingMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -630,6 +633,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
+        _ = services.AddBeekeeping();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
