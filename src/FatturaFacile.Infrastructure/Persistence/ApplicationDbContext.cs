@@ -1668,6 +1668,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the till payment lines.</summary>
     public DbSet<FatturaFacile.Domain.PointOfSale.PosPaymentLine> PosPaymentLines => Set<FatturaFacile.Domain.PointOfSale.PosPaymentLine>();
 
+    /// <summary>Gets the till order lines.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosOrderLine> PosOrderLines => Set<FatturaFacile.Domain.PointOfSale.PosOrderLine>();
+
+    /// <summary>Gets the Z reports.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosZReport> PosZReports => Set<FatturaFacile.Domain.PointOfSale.PosZReport>();
+
+    /// <summary>Gets the goods sold beyond the stock.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosStockShortfall> PosStockShortfalls => Set<FatturaFacile.Domain.PointOfSale.PosStockShortfall>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

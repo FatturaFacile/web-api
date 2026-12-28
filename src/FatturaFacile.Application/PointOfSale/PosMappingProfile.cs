@@ -26,5 +26,13 @@ public sealed class PosMappingProfile : Profile
             .ForMember(d => d.CashDifferenceAmount, o => o.Ignore())
             .ForMember(d => d.OrdersCount, o => o.Ignore());
         _ = CreateMap<PosCashMovement, PosCashMovementDto>();
+        _ = CreateMap<PosOrderLine, PosOrderLineDto>();
+        _ = CreateMap<PosPaymentLine, PosPaymentDto>();
+        _ = CreateMap<PosOrder, PosOrderDto>()
+            .ForMember(d => d.PayableTotal, o => o.Ignore())
+            .ForMember(d => d.ConflictDetails, o => o.Ignore())
+            .ForMember(d => d.Lines, o => o.Ignore())
+            .ForMember(d => d.Payments, o => o.Ignore())
+            .ForMember(d => d.Invoice, o => o.Ignore());
     }
 }

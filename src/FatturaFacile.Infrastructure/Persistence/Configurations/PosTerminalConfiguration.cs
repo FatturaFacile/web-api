@@ -28,6 +28,8 @@ public sealed class PosTerminalConfiguration : IEntityTypeConfiguration<PosTermi
         _ = builder.Property(e => e.Jurisdiction).HasMaxLength(2).IsRequired();
         _ = builder.Property(e => e.SettingsJson);
         _ = builder.Property(e => e.IsActive);
+        _ = builder.Property(e => e.LastOrderNumber);
+        _ = builder.Property(e => e.LastReportNumber);
         _ = builder.HasIndex(e => new { e.TenantId, e.TerminalCode }).IsUnique().HasFilter("deleted_at IS NULL");
     }
 }

@@ -55,4 +55,34 @@ public sealed class PosCounterController(ISender mediator, ResourceMessages mess
         var message = await messages.TranslateAsync("pos_terminal.customer_saved", "Customer saved.", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
+
+    /// <summary>Looks a gift card up by its code.</summary>
+    /// <param name="body">The code.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("gift-cards/lookup", Name = "api.v1.pos-terminal.gift-cards.lookup")]
+    [ProducesResponseType<ApiResponse<PosGiftCardDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> GiftCard([FromBody] LookupPosGiftCardCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("pos_terminal.listed", "POS data retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Looks the loyalty points of a customer up.</summary>
+    /// <param name="body">The customer and till.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("loyalty/lookup", Name = "api.v1.pos-terminal.loyalty.lookup")]
+    [ProducesResponseType<ApiResponse<PosLoyaltyDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Loyalty([FromBody] LookupPosLoyaltyCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("pos_terminal.listed", "POS data retrieved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
 }
