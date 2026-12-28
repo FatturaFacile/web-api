@@ -28,6 +28,7 @@ public static class PosRegistration
             .AddScoped<PosInvoicing>()
             .AddScoped<PosCheckout>()
             .AddScoped<PosFigures>()
-            .AddScoped<PosLedger>();
+            .AddScoped<PosLedger>()
+            .AddScoped<PosStockReturner>();
     }
 }

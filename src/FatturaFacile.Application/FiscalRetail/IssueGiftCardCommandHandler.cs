@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Security.Cryptography;
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Crm;
@@ -31,8 +30,6 @@ public sealed class IssueGiftCardCommandHandler(
     IMapper mapper,
     IUnitOfWork unitOfWork) : IRequestHandler<IssueGiftCardCommand, GiftCardDto>
 {
-    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
     /// <inheritdoc/>
     public Task<GiftCardDto> Handle(IssueGiftCardCommand request, CancellationToken cancellationToken)
     {
@@ -49,7 +46,7 @@ public sealed class IssueGiftCardCommandHandler(
             throw new FieldRuleViolationException("pos_reference_not_found", "contact_id", "The selected record does not exist.");
         }
 
-        var code = request.Code is null ? await GenerateAsync(request.Type!, cancellationToken).ConfigureAwait(false) : GiftCardLedger.Normalize(request.Code);
+        var code = request.Code is null ? await ledger.GenerateCodeAsync(request.Type!, cancellationToken).ConfigureAwait(false) : GiftCardLedger.Normalize(request.Code);
         if (await cards.AnyAsync(c => c.Code == code, cancellationToken).ConfigureAwait(false))
         {
             throw Taken();
@@ -78,23 +75,5 @@ public sealed class IssueGiftCardCommandHandler(
         }
 
         return mapper.Map<GiftCardDto>(card);
-    }
-
-    private async Task<string> GenerateAsync(string type, CancellationToken cancellationToken)
-    {
-        var prefix = type switch
-        {
-            RetailGiftCardTypes.Voucher => "VC",
-            RetailGiftCardTypes.StoreCredit => "SC",
-            _ => "GC",
-        };
-        string code;
-        do
-        {
-            code = $"{prefix}-{RandomNumberGenerator.GetString(Alphabet, 4)}-{RandomNumberGenerator.GetString(Alphabet, 4)}";
-        }
-        while (await cards.AnyAsync(c => c.Code == code, cancellationToken).ConfigureAwait(false));
-
-        return code;
     }
 }

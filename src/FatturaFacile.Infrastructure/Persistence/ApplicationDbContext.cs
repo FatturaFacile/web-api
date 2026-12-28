@@ -1126,6 +1126,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the channel events.</summary>
     public DbSet<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent> RetailChannelEvents => Set<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent>();
 
+    /// <summary>Gets the returns of till sales.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturn> RetailReturns => Set<FatturaFacile.Domain.FiscalRetail.RetailReturn>();
+
+    /// <summary>Gets the returned lines.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturnLine> RetailReturnLines => Set<FatturaFacile.Domain.FiscalRetail.RetailReturnLine>();
+
     /// <summary>Gets the gift cards.</summary>
     public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCard>();
 

@@ -48,6 +48,23 @@ public static class CommercialDocumentCorrections
         };
     }
 
+    /// <summary>Gets the part of a sold line that a return corrects; the last part takes what is left.</summary>
+    /// <param name="sold">The line of the sale document.</param>
+    /// <param name="quantity">The quantity returned.</param>
+    /// <param name="returned">The earlier returns of the line.</param>
+    /// <returns>The line of the return document.</returns>
+    public static CommercialDocumentLineDraft Part(CommercialDocumentLine sold, decimal quantity, IReadOnlyList<CommercialDocumentLine> returned)
+    {
+        ArgumentNullException.ThrowIfNull(sold);
+        ArgumentNullException.ThrowIfNull(returned);
+        var open = sold.Quantity - returned.Sum(r => r.Quantity);
+
+        // The last part takes what is left, so the returns of a line add up to the cent.
+        var net = quantity == open ? sold.NetAmount - returned.Sum(r => r.NetAmount) : Math.Round(sold.NetAmount * quantity / sold.Quantity, 2, MidpointRounding.AwayFromZero);
+        var tax = quantity == open ? sold.TaxAmount - returned.Sum(r => r.TaxAmount) : Math.Round(sold.TaxAmount * quantity / sold.Quantity, 2, MidpointRounding.AwayFromZero);
+        return new CommercialDocumentLineDraft(sold.Description, quantity, sold.UnitPrice, sold.TaxRate, sold.VatNature, net, tax) { SourceLineId = sold.Id };
+    }
+
     private static async Task<(CommercialDocument Sale, IReadOnlyList<CommercialDocumentLine> Lines)> SaleCoreAsync(
         IRepository<CommercialDocument> documents,
         IRepository<CommercialDocumentLine> lines,

@@ -16,6 +16,9 @@ public static class PosCashMovementTypes
     /// <summary>Cash moved to the safe.</summary>
     public const string SafeDrop = "safe_drop";
 
-    /// <summary>Gets every type.</summary>
+    /// <summary>Cash handed back for a return; written by the returns, never recorded by hand.</summary>
+    public const string CashRefund = "cash_refund";
+
+    /// <summary>Gets every type that can be recorded by hand.</summary>
     public static IReadOnlyList<string> All { get; } = [CashIn, CashOut, SafeDrop];
 }

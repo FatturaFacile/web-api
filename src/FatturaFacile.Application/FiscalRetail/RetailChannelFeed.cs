@@ -123,6 +123,25 @@ public sealed partial class RetailChannelFeed(
             cancellationToken);
     }
 
+    /// <summary>Records that the stock of products changed at a till.</summary>
+    /// <param name="productIds">The products.</param>
+    /// <param name="warehouseId">The warehouse.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task StockChangedAsync(IReadOnlyList<Guid> productIds, Guid warehouseId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(productIds);
+        return PublishAsync(
+            async () =>
+            {
+                foreach (var product in productIds)
+                {
+                    await StageAsync(RetailChannelEventTypes.StockUpdated, TillChannel, StockPayload(product, warehouseId), cancellationToken).ConfigureAwait(false);
+                }
+            },
+            cancellationToken);
+    }
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "The channel feed could not record an event.")]
     private static partial void LogFailure(ILogger logger, Exception exception);
 

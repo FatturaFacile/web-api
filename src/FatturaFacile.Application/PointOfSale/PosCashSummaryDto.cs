@@ -22,6 +22,9 @@ public sealed record PosCashSummaryDto
     /// <summary>Gets the cash moved to the safe.</summary>
     public decimal SafeDrops { get; init; }
 
+    /// <summary>Gets the cash handed back for returns.</summary>
+    public decimal CashRefunds { get; init; }
+
     /// <summary>Gets the cash the drawer should hold.</summary>
     public decimal? ExpectedClosingCash { get; init; }
 

@@ -21,5 +21,7 @@ public sealed class FiscalRetailMappingProfile : Profile
         _ = CreateMap<RetailPromotion, RetailPromotionDto>()
             .ForMember(d => d.Weekdays, o => o.MapFrom(s => RetailPromotionWeekdays.Parse(s.Weekdays)));
         _ = CreateMap<RetailStockReservation, RetailStockReservationDto>();
+        _ = CreateMap<RetailReturn, RetailReturnDto>().ForMember(d => d.Lines, o => o.Ignore());
+        _ = CreateMap<RetailReturnLine, RetailReturnLineDto>();
     }
 }

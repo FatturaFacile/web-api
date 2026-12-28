@@ -31,16 +31,6 @@ public sealed class ReturnCommercialDocumentCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static CommercialDocumentLineDraft Part(CommercialDocumentLine sold, decimal quantity, IReadOnlyList<CommercialDocumentLine> returned)
-    {
-        var open = sold.Quantity - returned.Sum(r => r.Quantity);
-
-        // The last part takes what is left, so the returns of a line add up to the cent.
-        var net = quantity == open ? sold.NetAmount - returned.Sum(r => r.NetAmount) : Math.Round(sold.NetAmount * quantity / sold.Quantity, 2, MidpointRounding.AwayFromZero);
-        var tax = quantity == open ? sold.TaxAmount - returned.Sum(r => r.TaxAmount) : Math.Round(sold.TaxAmount * quantity / sold.Quantity, 2, MidpointRounding.AwayFromZero);
-        return new CommercialDocumentLineDraft(sold.Description, quantity, sold.UnitPrice, sold.TaxRate, sold.VatNature, net, tax) { SourceLineId = sold.Id };
-    }
-
     private async Task<CommercialDocumentDto> HandleCoreAsync(ReturnCommercialDocumentCommand request, CancellationToken cancellationToken)
     {
         var id = await StoreAsync(request, cancellationToken).ConfigureAwait(false);
@@ -89,7 +79,7 @@ public sealed class ReturnCommercialDocumentCommandHandler(
                 throw new BusinessRuleViolationException("commercial_document_return_exceeds", "The quantity is above what is still open on the line.");
             }
 
-            parts.Add(Part(line, quantity, returned));
+            parts.Add(CommercialDocumentCorrections.Part(line, quantity, returned));
         }
 
         return parts.Count == 0 || requested.Count > 0
