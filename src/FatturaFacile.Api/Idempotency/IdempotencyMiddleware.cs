@@ -144,7 +144,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     {
 
         string? key = context.Request.Headers[HeaderName];
-        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId)
+        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId
+            || context.GetEndpoint()?.Metadata.GetMetadata<NeverStoreRequestAttribute>() is not null)
         {
             await next(context).ConfigureAwait(false);
             return;

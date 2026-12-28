@@ -11,7 +11,7 @@ namespace FatturaFacile.Infrastructure.Persistence.Interceptors;
 
 /// <summary>
 /// Stamps the audit columns of <see cref="IAuditableEntity"/> rows and turns the deletion of <see cref="ISoftDeletable"/>
-/// rows into a logical delete ("deleted_at", "deleted_by").
+/// rows into a logical delete ("deleted_at", "deleted_by"). <see cref="IAnonymousRecord"/> rows are never stamped.
 /// </summary>
 /// <param name="currentUser">The caller.</param>
 /// <param name="clock">The clock.</param>
@@ -61,7 +61,7 @@ public sealed class AuditableEntityInterceptor(ICurrentUserService currentUser, 
                 version.CurrentValue = (int)version.OriginalValue! + 1;
             }
 
-            if (entry.Entity is not IAuditableEntity auditable)
+            if (entry.Entity is not IAuditableEntity auditable || entry.Entity is IAnonymousRecord)
             {
                 continue;
             }

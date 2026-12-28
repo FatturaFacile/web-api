@@ -35,6 +35,9 @@ public sealed class AssociationMembershipType : BaseEnterpriseEntity, ITenantEnt
     /// <summary>Gets or sets the optional description.</summary>
     public string? Description { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether members of this type vote.</summary>
+    public bool HasVotingRights { get; set; } = true;
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }
