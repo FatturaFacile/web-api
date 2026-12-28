@@ -4,6 +4,7 @@
 
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.FiscalPrinters;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.PointOfSale;
@@ -17,9 +18,10 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="companies">The companies.</param>
 /// <param name="priceLists">The price lists.</param>
+/// <param name="fiscalDevices">The fiscal devices.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class SavePosTerminalCommandHandler(IRepository<PosTerminal> terminals, IRepository<Warehouse> warehouses, IRepository<Company> companies, IRepository<PriceList> priceLists, PosPresenter presenter, IUnitOfWork unitOfWork) : IRequestHandler<SavePosTerminalCommand, PosTerminalDto>
+public sealed class SavePosTerminalCommandHandler(IRepository<PosTerminal> terminals, IRepository<Warehouse> warehouses, IRepository<Company> companies, IRepository<PriceList> priceLists, IRepository<FiscalPrinterDevice> fiscalDevices, PosPresenter presenter, IUnitOfWork unitOfWork) : IRequestHandler<SavePosTerminalCommand, PosTerminalDto>
 {
     /// <inheritdoc/>
     public Task<PosTerminalDto> Handle(SavePosTerminalCommand request, CancellationToken cancellationToken)
@@ -78,6 +80,11 @@ public sealed class SavePosTerminalCommandHandler(IRepository<PosTerminal> termi
         if (request.DefaultPriceListId is { } list && !await priceLists.AnyAsync(l => l.Id == list, cancellationToken).ConfigureAwait(false))
         {
             throw Unknown("default_price_list_id");
+        }
+
+        if (request.FiscalDeviceId is { } device && !await fiscalDevices.AnyAsync(d => d.Id == device, cancellationToken).ConfigureAwait(false))
+        {
+            throw Unknown("fiscal_device_id");
         }
     }
 }

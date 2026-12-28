@@ -30,5 +30,14 @@ public sealed class FakeFiscalConnection : IFiscalDeviceConnection
     }
 
     /// <inheritdoc/>
+    public Task<string> RequestAsync(FiscalCloudRequest request, int timeoutMs, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var path = request.Url.AbsolutePath;
+        const string Paid = "{\"status\":\"succeeded\",\"latest_charge\":{\"payment_method_details\":{\"card_present\":{\"last4\":\"4242\",\"brand\":\"visa\",\"authorization_code\":\"A1\"}}}}";
+        return Task.FromResult(path.EndsWith("/payment_intents", StringComparison.Ordinal) ? "{\"id\":\"pi_1\"}" : Paid);
+    }
+
+    /// <inheritdoc/>
     public Task ProbeAsync(FiscalDeviceEndpoint endpoint, CancellationToken cancellationToken) => Task.CompletedTask;
 }

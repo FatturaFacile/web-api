@@ -24,5 +24,10 @@ public sealed class FiscalPrinterMappingProfile : Profile
             .ForMember(d => d.Lines, o => o.Ignore())
             .ForMember(d => d.RawRequestPayload, o => o.Ignore())
             .ForMember(d => d.RawDeviceResponse, o => o.Ignore());
+        _ = CreateMap<DailyCorrispettiviClosure, FiscalClosureDto>()
+            .ForMember(d => d.Device, o => o.Ignore())
+            .ForMember(d => d.TotalVatBreakdown, o => o.Ignore());
+        _ = CreateMap<PaymentTerminalTransaction, PaymentTerminalTransactionDto>()
+            .ForMember(d => d.IsFinal, o => o.MapFrom(s => TerminalTransactionStatuses.IsFinal(s.Status)));
     }
 }

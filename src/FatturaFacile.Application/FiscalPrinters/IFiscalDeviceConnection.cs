@@ -16,6 +16,14 @@ public interface IFiscalDeviceConnection
     /// <exception cref="FiscalDeviceUnreachableException">The device did not answer.</exception>
     public Task<string> ExchangeAsync(FiscalDeviceEndpoint endpoint, string operation, string payload, CancellationToken cancellationToken);
 
+    /// <summary>Calls a cloud payment provider over HTTPS; private addresses are refused.</summary>
+    /// <param name="request">The call.</param>
+    /// <param name="timeoutMs">The time budget.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The answer body.</returns>
+    /// <exception cref="FiscalDeviceUnreachableException">The provider did not answer successfully.</exception>
+    public Task<string> RequestAsync(FiscalCloudRequest request, int timeoutMs, CancellationToken cancellationToken);
+
     /// <summary>Checks that the device accepts a connection; nothing is printed.</summary>
     /// <param name="endpoint">The target.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -23,7 +23,9 @@ public sealed class PaymentTerminalTransactionConfiguration : IEntityTypeConfigu
         _ = builder.Property(e => e.Provider).HasMaxLength(30).IsRequired();
         _ = builder.Property(e => e.Amount).HasPrecision(15, 2);
         _ = builder.Property(e => e.Currency).HasMaxLength(3).IsRequired();
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+
+        // A callback and a status check that finish together must not overwrite each other: the second write conflicts.
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.TerminalReferenceId).HasMaxLength(100);
         _ = builder.Property(e => e.AuthorizationCode).HasMaxLength(40);
         _ = builder.Property(e => e.MaskedPan).HasMaxLength(25);

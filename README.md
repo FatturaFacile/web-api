@@ -236,9 +236,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
-- Fiscal printers (T1-323, 15 of 24 routes under `/api/v1/fiscal-printers`: `options`, `devices` CRUD, `test-connection`, `status`, `receipts` preview/index/store/show/void/return/confirm; no EF migration). T1-324 starts at `POST devices/{id}/z-closure` and adds closures (4) and payment terminal transactions (3 plus the signed callback); their tables and the device credentials exist already.
+- Fiscal printers (T1-323 and T1-324, all 24 routes: `/api/v1/fiscal-printers` `options`, `devices` CRUD, `test-connection`, `status`, `z-closure`, `receipts`, `closures` index/show/xml/retry-transmission, `payment-terminal-transactions` store/show/cancel, and the anonymous `POST /api/v1/fiscal-printer-callbacks/payment-terminal-transactions/{id}`; no EF migration).
   - Differences from Laravel: `receipts` store, void and return require an `Idempotency-Key` header (8 to 100 characters) that is stored on the receipt; a document whose delivery is unknown (timeout after sending, unreadable answer) stays `Pending` and is never sent again (Laravel marked it `Failed`), to be resolved with `confirm`; printer and terminal targets refuse loopback, link-local, multicast and metadata addresses (LAN stays allowed) and the AdE cloud URL must be public.
-  - Known gaps: `pos_order_id` points at `pos_orders` and `lines` are always required, because till order lines are not stored yet (Laravel read them from the retail `pos_sales`, which is not migrated, including its refunded state); `pos_terminals.fiscal_device_id` is not validated against the devices. Unit and HTTP tests compile but have not been run (CI only).
+  - A receipt with `pos_order_id` needs a paid or invoiced order and prints its stored lines (lines in the request are ignored; the discount is folded into the unit price).
+  - The terminal callback is signed: `X-Timestamp` (unix seconds, 300 s tolerance) and `X-Signature`, the hex HMAC-SHA256 under the device `webhook_secret` of `{timestamp}.{transaction id}.{raw body}` (Laravel signed the body only). A completed payment never changes. Rate limit 120 per minute per client.
+  - Settings under `FiscalPrinters`: `Transport` and `TerminalTransport` (`simulated` or `network`), `TerminalTimeoutSeconds`, `CallbackToleranceSeconds`, `SumUpUrl`, `StripeUrl`. Cloud terminals need the driver setting `terminal_api_key`. No real printer, terminal or provider was called.
+  - A Z closure is recorded even when the transmission or the ledger posting fails; `retry-transmission` completes a Pending or Rejected Italian closure. A closure with no AdE channel has nothing to retry, so a missing journal entry then stays. Corrispettivi rows already written by the commercial documents for the same day, rate and nature are not changed.
+  - Known gaps: refunded retail `pos_sales` are not migrated, so a receipt does not know about a refund of its order. Unit and HTTP tests compile but have not been run (CI only).
 - Collaboration workspace (T1-302, 10 routes under `/api/v1/collaboration`: `status`, `oauth/{platform}/authorize-url` and `callback`, `identity/link`, `identity/unlink/{platform}`, `integrations/{id}` PATCH and DELETE, `integrations/{id}/channels` and `health-check`, `deliveries`):
   - T1-303 added the calendar bindings, the synchronisation and the Teams and Slack callbacks (now under `/api/v1/webhooks/collaboration`, not `/api/webhooks/collaboration`: the platform apps must be configured with the new addresses). Extra settings: `CollaborationWorkspace:Slack:SigningSecret`, `CardTtlHours`, `Worker:Enabled`; without the secret (Slack) or the client id (Teams) every callback is answered 401. No real provider was called.
   - Calendars publish approved absences (dates only) and tax deadlines (F24, Swiss installments). CRM meetings and field service visits are not held by this platform: their two switches are stored but publish nothing, so no calendar change is ever applied to the ERP (`pulled` is always 0).
@@ -4240,7 +4244,7 @@ of the previous one.
   cannot be issued, for example on a closed day).
 - A sale beyond the stock is kept as a shortfall, subtracted from the catalog availability and settled by the next till
   sale of the product in that warehouse; goods received by other modules do not settle it until then.
-- The seal is a plain SHA-256 chain, not a signature of a certified fiscal device (`fiscal_device_id` is stored unchecked).
+- The seal is a plain SHA-256 chain, not a signature of a certified fiscal device (`fiscal_device_id` of a terminal must be a fiscal printer of the tenant).
 - A quick customer address needs street, postal code and city. The duplicate check matches the VAT number, then the
   tax code, then the UID.
 - A cash-out refused for lack of cash does not return the drawer balance, to keep the closing count blind.

@@ -82,13 +82,17 @@ public sealed class FiscalPrinterTests(ApiFactory factory) : IClassFixture<ApiFa
         var device = await client.CreateAsync(Devices, Italian("192.168.1.20"));
         var order = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = new PosOrder { PosSessionId = Guid.NewGuid(), ClientOfflineUuid = Guid.NewGuid() };
+            var row = new PosOrder { PosSessionId = Guid.NewGuid(), ClientOfflineUuid = Guid.NewGuid(), Status = PosOrderStatuses.Paid };
             row.AssignTenant(world.Tenant);
             _ = ctx.Set<PosOrder>().Add(row);
+            var line = new PosOrderLine { PosOrderId = row.Id, ProductId = Guid.NewGuid(), Description = "Coffee", Quantity = 2m, UnitPriceNet = 10m, VatRate = 22m };
+            line.AssignTenant(world.Tenant);
+            _ = ctx.Set<PosOrderLine>().Add(line);
             _ = await ctx.SaveChangesAsync();
             return row.Id;
         });
-        var sale = new { fiscal_device_id = device.Id(), pos_order_id = order, lines = new[] { Line(2m) } };
+        // The stored lines of the order are printed, whatever the request says.
+        var sale = new { fiscal_device_id = device.Id(), pos_order_id = order, lines = new[] { Line(9m) } };
 
         using var preview = await reader.PostAsJsonAsync(Receipts + "/preview", sale);
         using var keyless = await client.PostAsJsonAsync(Receipts, sale);
@@ -120,6 +124,7 @@ public sealed class FiscalPrinterTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal("Simulated", receipt.GetProperty("transmission_status").GetString());
         Assert.Equal(1, receipt.GetProperty("receipt_progressive_number").GetInt32());
+        Assert.Equal(24.4m, receipt.GetProperty("total_amount").GetDecimal());
         Assert.Equal(receipt.Id(), (await retried.DataAsync()).Id());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, twice.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);

@@ -63,6 +63,9 @@ public sealed class EpsonFiscalXmlBuilder : XmlFiscalProtocolBuilder
     }
 
     /// <inheritdoc/>
+    public override string BuildZClosure(FiscalPrinterDevice device, DateOnly date) => Envelope($"<printerFiscalReport><displayText operator=\"1\" data=\"Chiusura {Day(date)}\"/><printZReport operator=\"1\"/></printerFiscalReport>");
+
+    /// <inheritdoc/>
     public override string BuildStatusRequest() => Envelope("<printerCommand><queryPrinterStatus operator=\"1\" statusType=\"1\"/></printerCommand>");
 
     private static long Cents(decimal amount) => (long)Math.Round(amount * 100m, 0, MidpointRounding.AwayFromZero);

@@ -19,6 +19,15 @@ public static class FiscalTransmissionStatuses
     /// <summary>Certainly not printed.</summary>
     public const string Failed = "Failed";
 
-    /// <summary>Gets every state.</summary>
+    /// <summary>A closure handed to the tax authority.</summary>
+    public const string Transmitted = "Transmitted";
+
+    /// <summary>A closure the tax authority accepted.</summary>
+    public const string Accepted = "Accepted";
+
+    /// <summary>A closure the tax authority refused.</summary>
+    public const string Rejected = "Rejected";
+
+    /// <summary>Gets every state of a receipt; a closure uses Pending, Transmitted, Accepted and Rejected.</summary>
     public static IReadOnlyList<string> All { get; } = [Pending, Sent, Simulated, Failed];
 }
