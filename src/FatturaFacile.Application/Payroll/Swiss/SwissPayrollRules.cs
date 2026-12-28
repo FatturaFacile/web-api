@@ -10,26 +10,6 @@ namespace FatturaFacile.Application.Payroll.Swiss;
 public static class SwissPayrollRules
 {
     /// <summary>
-    /// BVG entry threshold (annual salary), valid from 2025.
-    /// </summary>
-    public const decimal BvgEntryThreshold = 22_680m;
-
-    /// <summary>
-    /// BVG coordination deduction, valid from 2025.
-    /// </summary>
-    public const decimal BvgCoordinationDeduction = 26_460m;
-
-    /// <summary>
-    /// BVG upper limit of the annual salary, valid from 2025.
-    /// </summary>
-    public const decimal BvgMaximumSalary = 90_720m;
-
-    /// <summary>
-    /// BVG minimum coordinated salary, valid from 2025.
-    /// </summary>
-    public const decimal BvgMinimumCoordinatedSalary = 3780m;
-
-    /// <summary>
     /// Minimum weekly hours for compulsory non-occupational accident insurance.
     /// </summary>
     public const decimal NbuMinimumWeeklyHours = 8m;
@@ -93,17 +73,9 @@ public static class SwissPayrollRules
     /// Returns the annual coordinated (insured) BVG salary for an annual salary.
     /// </summary>
     /// <param name="annualSalary">The annual salary.</param>
+    /// <param name="year">The year of the payroll period, which selects the BVG amounts.</param>
     /// <returns>The coordinated salary (0 below the entry threshold).</returns>
-    public static decimal BvgCoordinatedSalary(decimal annualSalary)
-    {
-        if (annualSalary < BvgEntryThreshold)
-        {
-            return 0m;
-        }
-
-        var capped = Math.Min(annualSalary, BvgMaximumSalary);
-        return Math.Max(capped - BvgCoordinationDeduction, BvgMinimumCoordinatedSalary);
-    }
+    public static decimal BvgCoordinatedSalary(decimal annualSalary, int year) => BvgThresholds.ForYear(year).CoordinatedSalary(annualSalary);
 
     /// <summary>
     /// Returns whether a canton applies the annual withholding tax model (FR, GE, TI, VD, VS).

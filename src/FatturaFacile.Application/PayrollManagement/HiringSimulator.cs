@@ -94,7 +94,7 @@ public static class HiringSimulator
             var alvBasis = contributes ? Math.Min(gross, settings.AlvAnnualCeiling) : 0m;
             var ahv = FrontierDecimals.Round(ahvBasis * settings.AhvEmployeeRatePercent / Hundred);
             var alv = FrontierDecimals.Round(alvBasis * settings.AlvEmployeeRatePercent / Hundred);
-            var insured = FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(gross / fte) * fte);
+            var insured = FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(gross / fte, year) * fte);
             var rate = pensionRate ?? (SwissPayrollRules.BvgAgeCreditPercent(birth, year) * ((Hundred - settings.BvgEmployerSharePercent) / Hundred));
             var bvg = FrontierDecimals.Round(insured * rate / Hundred);
             var tax = FrontierDecimals.Round(gross * taxRate / Hundred);
