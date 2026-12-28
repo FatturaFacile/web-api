@@ -176,6 +176,16 @@ public static class BeekeepingErrors
             "The batch does not hold enough honey for this run.",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["remaining"] = remaining.ToString("0.00", CultureInfo.InvariantCulture) });
 
+    /// <summary>The census declaration does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException CensusNotFound() =>
+        new("beekeeping_census_not_found", "The census declaration does not exist.", parameters: null);
+
+    /// <summary>A submitted census cannot change.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException CensusSubmitted() =>
+        new("census_submitted", "The census of this year was already submitted.");
+
     /// <summary>A forward trace lacks its type or identifier.</summary>
     /// <returns>The exception to throw.</returns>
     public static BusinessRuleViolationException TraceReferenceRequired() =>

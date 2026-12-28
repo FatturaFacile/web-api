@@ -24,6 +24,7 @@ public static class BeekeepingRegistration
         _ = services.AddScoped<ExtractionBatchReader>();
         _ = services.AddScoped<TraceabilityReader>();
         _ = services.AddScoped<PackagingStockIssuer>();
+        _ = services.AddScoped<BeekeepingDocumentKit>();
         return services;
     }
 }

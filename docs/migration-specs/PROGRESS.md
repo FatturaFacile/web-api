@@ -491,7 +491,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-27: `beekeeping 1/4` (15 of 49 routes under `/api/v1/beekeeping`, module `beekeeping`: `lookups`, `apiaries` CRUD, `hives` CRUD and `by-qr/{token}`, `hives/{id}/inspections` index/store, `inspections/batch`; tables `bee_apiaries`, `bee_hives`, `bee_inspections`, `bee_varroa_treatments` (read by the withdrawal lock). Parts: 2/4 (12) starts at `GET apiaries/{id}/locks`: locks, `varroa/*` (4), `movements*` (4), `tax/*` (3); 3/4 (11): `intakes` (2), `batches*` (5), `traceability/*` (2), `dashboard`, `map`; 4/4 (11): `census*` (5), `documents/*` (6))
 - [x] T2-28: `beekeeping 2/4` (12 routes: `apiaries/{id}/locks`, `varroa/*`, `movements*`, `tax/*`; tables `bee_varroa_counts`, `bee_nomadism_movements`, `bee_tax_profiles`; tax profile save gated by module `beekeeping_tax`. 3/4 starts at `intakes`)
 - [x] T2-29: `beekeeping 3/4` (11 routes: `intakes`, `batches*`, `traceability/*`, `dashboard`, `map`; tables `bee_super_intakes`, `bee_extraction_batches`, `bee_jarring_runs`; harvest and extraction blocked by the varroa withdrawal. 4/4 starts at `census`)
-- [ ] T2-30: `beekeeping 4/4`
+- [x] T2-30: `beekeeping 4/4` (11 routes: `census*` (5), `documents/*` (6); table `bee_census_declarations`; all 49 spec routes exist; PDFs use the built-in text writers, not the Laravel HTML layout)
 - [ ] T2-31: `bonded-warehouses 1/2`
 - [ ] T2-32: `bonded-warehouses 2/2`
 - [ ] T2-33: `certified-mail-nlp-gateway 1/2`
