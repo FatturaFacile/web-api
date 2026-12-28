@@ -122,4 +122,62 @@ public static class BeekeepingErrors
             "movement_quantity_exceeds_hives",
             "The origin apiary does not hold that many hives.",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["available"] = available });
+
+    /// <summary>No honey may be harvested during the withdrawal period.</summary>
+    /// <param name="hives">The locked hive codes.</param>
+    /// <param name="until">The end of the last withdrawal.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException HarvestBlocked(string hives, DateOnly until) =>
+        new(
+            "harvest_blocked_by_withdrawal",
+            "Honey cannot be harvested during the withdrawal period.",
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["hives"] = hives,
+                ["until"] = until.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            });
+
+    /// <summary>The extraction batch does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException BatchNotFound() =>
+        new("beekeeping_batch_not_found", "The extraction batch does not exist.", parameters: null);
+
+    /// <summary>The super intake does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException IntakeNotFound() =>
+        new("beekeeping_intake_not_found", "The super intake does not exist.", parameters: null);
+
+    /// <summary>No jar lot has the code.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException JarLotNotFound() =>
+        new("jar_lot_not_found", "Unknown jar lot.", parameters: null);
+
+    /// <summary>A super intake already belongs to a batch.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException IntakeAlreadyExtracted() =>
+        new("intake_already_extracted", "A super intake already belongs to a batch.");
+
+    /// <summary>The supers differ in origin and the batch origin was not chosen.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException IntakeOriginMixed() =>
+        new("intake_origin_mixed", "The supers have different botanical origins: choose the origin of the batch.");
+
+    /// <summary>The batch exceeds a statutory limit.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException BatchNotMarketable() =>
+        new("batch_not_marketable", "The batch exceeds a statutory limit and cannot be jarred as honey.");
+
+    /// <summary>The batch holds less honey than the run needs.</summary>
+    /// <param name="remaining">The honey left in kilograms.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException BatchExhausted(decimal remaining) =>
+        new(
+            "batch_exhausted",
+            "The batch does not hold enough honey for this run.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["remaining"] = remaining.ToString("0.00", CultureInfo.InvariantCulture) });
+
+    /// <summary>A forward trace lacks its type or identifier.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException TraceReferenceRequired() =>
+        new("trace_reference_required", "A forward trace needs a type (apiary, batch, intake) and an id.");
 }

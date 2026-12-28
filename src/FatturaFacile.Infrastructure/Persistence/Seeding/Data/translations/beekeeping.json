@@ -15,7 +15,20 @@
     "problems.movement_same_apiary": "Origin and destination are the same apiary.",
     "problems.movement_quantity_exceeds_hives": "The origin apiary only holds :available hives.",
     "problems.movement_invalid_transition": "The movement cannot change to that status.",
-    "problems.tax_regime_invalid": "The regime does not exist in this country."
+    "problems.tax_regime_invalid": "The regime does not exist in this country.",
+    "beekeeping.message.intakeRecorded": "Super intake recorded.",
+    "beekeeping.message.batchCreated": "Extraction batch created.",
+    "beekeeping.message.analysisRecorded": "Analysis recorded.",
+    "beekeeping.message.jarringRecorded": "Jarring recorded and stock deducted.",
+    "problems.harvest_blocked_by_withdrawal": "Harvest blocked: hives in withdrawal until :until (:hives).",
+    "problems.beekeeping_batch_not_found": "The extraction batch does not exist.",
+    "problems.beekeeping_intake_not_found": "The super intake does not exist.",
+    "problems.jar_lot_not_found": "Unknown jar lot.",
+    "problems.intake_already_extracted": "A super intake already belongs to a batch.",
+    "problems.intake_origin_mixed": "The supers have different botanical origins: choose the origin of the batch (wildflower).",
+    "problems.batch_not_marketable": "The batch exceeds a statutory limit and cannot be jarred as honey.",
+    "problems.batch_exhausted": "The batch does not hold enough honey (remaining: :remaining kg).",
+    "problems.trace_reference_required": "A forward trace needs a type (apiary, batch, intake) and an id."
   },
   "de-CH": {
     "beekeeping.message.inspectionsSaved": "Durchsichten erfasst.",
@@ -33,7 +46,20 @@
     "problems.movement_same_apiary": "Herkunft und Ziel sind derselbe Bienenstand.",
     "problems.movement_quantity_exceeds_hives": "Der Herkunftsstand hat nur :available Völker.",
     "problems.movement_invalid_transition": "Die Wanderung kann nicht in diesen Status wechseln.",
-    "problems.tax_regime_invalid": "Diese Besteuerungsart gibt es in diesem Land nicht."
+    "problems.tax_regime_invalid": "Diese Besteuerungsart gibt es in diesem Land nicht.",
+    "beekeeping.message.intakeRecorded": "Honigraum-Eingang erfasst.",
+    "beekeeping.message.batchCreated": "Schleuderlos erstellt.",
+    "beekeeping.message.analysisRecorded": "Analyse erfasst.",
+    "beekeeping.message.jarringRecorded": "Abfüllung erfasst und Lager abgebucht.",
+    "problems.harvest_blocked_by_withdrawal": "Ernte gesperrt: Völker in Wartezeit bis :until (:hives).",
+    "problems.beekeeping_batch_not_found": "Das Schleuderlos existiert nicht.",
+    "problems.beekeeping_intake_not_found": "Der Honigraum-Eingang existiert nicht.",
+    "problems.jar_lot_not_found": "Unbekanntes Glaslos.",
+    "problems.intake_already_extracted": "Ein Honigraum-Eingang gehört bereits zu einem Los.",
+    "problems.intake_origin_mixed": "Die Honigräume haben verschiedene botanische Herkünfte: Herkunft des Loses wählen (Blütenhonig).",
+    "problems.batch_not_marketable": "Das Los überschreitet einen gesetzlichen Grenzwert und darf nicht als Honig abgefüllt werden.",
+    "problems.batch_exhausted": "Das Los enthält nicht genug Honig (Rest: :remaining kg).",
+    "problems.trace_reference_required": "Die Rückverfolgung braucht Typ (Stand, Los, Eingang) und ID."
   },
   "fr-CH": {
     "beekeeping.message.inspectionsSaved": "Visites enregistrées.",
@@ -51,7 +77,20 @@
     "problems.movement_same_apiary": "L'origine et la destination sont le même rucher.",
     "problems.movement_quantity_exceeds_hives": "Le rucher d'origine ne contient que :available ruches.",
     "problems.movement_invalid_transition": "Le déplacement ne peut pas passer à ce statut.",
-    "problems.tax_regime_invalid": "Ce régime n'existe pas dans ce pays."
+    "problems.tax_regime_invalid": "Ce régime n'existe pas dans ce pays.",
+    "beekeeping.message.intakeRecorded": "Entrée de hausses enregistrée.",
+    "beekeeping.message.batchCreated": "Lot d’extraction créé.",
+    "beekeeping.message.analysisRecorded": "Analyse enregistrée.",
+    "beekeeping.message.jarringRecorded": "Mise en pots enregistrée et stock déduit.",
+    "problems.harvest_blocked_by_withdrawal": "Récolte bloquée : ruches en délai d'attente jusqu'au :until (:hives).",
+    "problems.beekeeping_batch_not_found": "Le lot d'extraction n'existe pas.",
+    "problems.beekeeping_intake_not_found": "L'entrée de hausses n'existe pas.",
+    "problems.jar_lot_not_found": "Lot de pots inconnu.",
+    "problems.intake_already_extracted": "Une entrée de hausses appartient déjà à un lot.",
+    "problems.intake_origin_mixed": "Les hausses ont des origines botaniques différentes : choisissez l'origine du lot (toutes fleurs).",
+    "problems.batch_not_marketable": "Le lot dépasse une limite légale et ne peut pas être mis en pots comme miel.",
+    "problems.batch_exhausted": "Le lot ne contient pas assez de miel (reste : :remaining kg).",
+    "problems.trace_reference_required": "La traçabilité requiert un type (rucher, lot, entrée) et un identifiant."
   },
   "it-CH": {
     "beekeeping.message.inspectionsSaved": "Visite registrate.",
@@ -69,7 +108,20 @@
     "problems.movement_same_apiary": "Origine e destinazione sono lo stesso apiario.",
     "problems.movement_quantity_exceeds_hives": "L'apiario di origine ha solo :available arnie.",
     "problems.movement_invalid_transition": "Lo spostamento non può passare a questo stato.",
-    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese."
+    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese.",
+    "beekeeping.message.intakeRecorded": "Ingresso melari registrato.",
+    "beekeeping.message.batchCreated": "Lotto di smielatura creato.",
+    "beekeeping.message.analysisRecorded": "Analisi registrata.",
+    "beekeeping.message.jarringRecorded": "Invasettamento registrato e magazzino scaricato.",
+    "problems.harvest_blocked_by_withdrawal": "Smielatura bloccata: arnie in sospensione fino al :until (:hives).",
+    "problems.beekeeping_batch_not_found": "Il lotto di smielatura non esiste.",
+    "problems.beekeeping_intake_not_found": "L'ingresso melari non esiste.",
+    "problems.jar_lot_not_found": "Lotto di vasetti sconosciuto.",
+    "problems.intake_already_extracted": "Un ingresso melari appartiene già a un lotto.",
+    "problems.intake_origin_mixed": "I melari hanno origini botaniche diverse: scegli l'origine del lotto (millefiori).",
+    "problems.batch_not_marketable": "Il lotto supera un limite di legge e non può essere invasettato come miele.",
+    "problems.batch_exhausted": "Il lotto non contiene abbastanza miele (residuo: :remaining kg).",
+    "problems.trace_reference_required": "La tracciabilità richiede tipo (apiario, lotto, ingresso) e identificativo."
   },
   "it-IT": {
     "beekeeping.message.inspectionsSaved": "Visite registrate.",
@@ -87,6 +139,19 @@
     "problems.movement_same_apiary": "Origine e destinazione sono lo stesso apiario.",
     "problems.movement_quantity_exceeds_hives": "L'apiario di origine ha solo :available arnie.",
     "problems.movement_invalid_transition": "Lo spostamento non può passare a questo stato.",
-    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese."
+    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese.",
+    "beekeeping.message.intakeRecorded": "Ingresso melari registrato.",
+    "beekeeping.message.batchCreated": "Lotto di smielatura creato.",
+    "beekeeping.message.analysisRecorded": "Analisi registrata.",
+    "beekeeping.message.jarringRecorded": "Invasettamento registrato e magazzino scaricato.",
+    "problems.harvest_blocked_by_withdrawal": "Smielatura bloccata: arnie in sospensione fino al :until (:hives).",
+    "problems.beekeeping_batch_not_found": "Il lotto di smielatura non esiste.",
+    "problems.beekeeping_intake_not_found": "L'ingresso melari non esiste.",
+    "problems.jar_lot_not_found": "Lotto di vasetti sconosciuto.",
+    "problems.intake_already_extracted": "Un ingresso melari appartiene già a un lotto.",
+    "problems.intake_origin_mixed": "I melari hanno origini botaniche diverse: scegli l'origine del lotto (millefiori).",
+    "problems.batch_not_marketable": "Il lotto supera un limite di legge e non può essere invasettato come miele.",
+    "problems.batch_exhausted": "Il lotto non contiene abbastanza miele (residuo: :remaining kg).",
+    "problems.trace_reference_required": "La tracciabilità richiede tipo (apiario, lotto, ingresso) e identificativo."
   }
 }
