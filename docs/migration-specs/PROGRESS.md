@@ -492,7 +492,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-28: `beekeeping 2/4` (12 routes: `apiaries/{id}/locks`, `varroa/*`, `movements*`, `tax/*`; tables `bee_varroa_counts`, `bee_nomadism_movements`, `bee_tax_profiles`; tax profile save gated by module `beekeeping_tax`. 3/4 starts at `intakes`)
 - [x] T2-29: `beekeeping 3/4` (11 routes: `intakes`, `batches*`, `traceability/*`, `dashboard`, `map`; tables `bee_super_intakes`, `bee_extraction_batches`, `bee_jarring_runs`; harvest and extraction blocked by the varroa withdrawal. 4/4 starts at `census`)
 - [x] T2-30: `beekeeping 4/4` (11 routes: `census*` (5), `documents/*` (6); table `bee_census_declarations`; all 49 spec routes exist; PDFs use the built-in text writers, not the Laravel HTML layout)
-- [ ] T2-31: `bonded-warehouses 1/2`
+- [x] T2-31: `bonded-warehouses 1/2` (15 routes: `dashboard`, `reference`, `authorizations*` (5), `mrn-lots*` (5), `mrn-proposals*` (3); MRN lot proposals raised by accepted customs imports; tables `customs_warehouse_authorizations`, `customs_bonded_mrn_lots`, `customs_bonded_mrn_lot_proposals`, `customs_discharge_movements`, `customs_cgu_guarantee_ledger`, `aeo_compliance_audits`, column `stock_lots.customs_status`; tests written, not run locally; 2/2 starts at `GET /api/v1/bonded-warehouses/cgu/plafond`: `cgu/*`, `vat-register*`, `aeo/*`, `exports/*`, 10 routes)
 - [ ] T2-32: `bonded-warehouses 2/2`
 - [ ] T2-33: `certified-mail-nlp-gateway 1/2`
 - [ ] T2-34: `certified-mail-nlp-gateway 2/2`
