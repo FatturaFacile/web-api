@@ -383,6 +383,8 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.EbillWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.FiscalTerminalCallbackPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("fiscal-terminal-callback:" + ClientAddress(context), _ => Window(settings.FiscalTerminalCallbackPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EbillHubWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ebill-hub-webhook:" + ClientAddress(context), _ => Window(settings.EbillHubWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.PagoPaWebhookPolicy, context =>

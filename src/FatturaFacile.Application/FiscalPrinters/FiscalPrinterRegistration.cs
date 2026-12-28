@@ -21,6 +21,14 @@ public static class FiscalPrinterRegistration
             .AddScoped<FiscalDeviceGateway>()
             .AddScoped<FiscalOpenDay>()
             .AddScoped<FiscalReceiptDraftFactory>()
+            .AddScoped<FiscalClosurePresenter>()
+            .AddScoped<FiscalClosureTransmitter>()
+            .AddScoped<FiscalClosureLedgerPoster>()
+            .AddScoped<FiscalClosureCompleter>()
+            .AddScoped<IPaymentTerminal, Ep2PaymentTerminal>()
+            .AddScoped<IPaymentTerminal, CloudPaymentTerminal>()
+            .AddScoped<IPaymentTerminal, TwintPaymentTerminal>()
+            .AddScoped<PaymentTerminalService>()
             .AddScoped<FiscalReceiptIssuer>();
     }
 }

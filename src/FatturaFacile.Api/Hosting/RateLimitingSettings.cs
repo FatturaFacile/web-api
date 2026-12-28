@@ -40,6 +40,11 @@ public sealed class RateLimitingSettings
     public const string EbillWebhookPolicy = "ebill-webhook";
 
     /// <summary>
+    /// The policy of the anonymous payment terminal callback.
+    /// </summary>
+    public const string FiscalTerminalCallbackPolicy = "fiscal-terminal-callback";
+
+    /// <summary>
     /// The policy of the anonymous eBill hub network webhook.
     /// </summary>
     public const string EbillHubWebhookPolicy = "ebill-hub-webhook";
@@ -238,6 +243,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the permits per minute of the Aruba webhook, per client address.
     /// </summary>
     public int ArubaWebhookPermitsPerMinute { get; set; } = 240;
+
+    /// <summary>
+    /// Gets or sets the payment terminal callbacks a client may send per minute.
+    /// </summary>
+    public int FiscalTerminalCallbackPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the Swiss eBill webhook calls per minute and client address (Laravel "throttle:300,1").

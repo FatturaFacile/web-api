@@ -71,6 +71,9 @@ public sealed class RchProtocolBuilder : XmlFiscalProtocolBuilder
     }
 
     /// <inheritdoc/>
+    public override string BuildZClosure(FiscalPrinterDevice device, DateOnly date) => Frame($"<RCHXml><Report type=\"Z\" date=\"{Day(date)}\"/></RCHXml>");
+
+    /// <inheritdoc/>
     public override string BuildStatusRequest() => Frame("<RCHXml><Status/></RCHXml>");
 
     private static string Frame(string xml) => $"{Xon}<?xml version=\"1.0\" encoding=\"UTF-8\"?>{xml}{Xoff}";

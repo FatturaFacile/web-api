@@ -22,6 +22,7 @@ public static class FiscalPrinterInfrastructureRegistration
             .AddSingleton<IFiscalProtocolBuilder, RchProtocolBuilder>()
             .AddSingleton<IFiscalProtocolBuilder, AdeCloudProtocolBuilder>()
             .AddSingleton<IFiscalProtocolBuilder, SwissEscPosBuilder>()
-            .AddSingleton<IFiscalDeviceConnection, NetworkFiscalDeviceConnection>();
+            .AddSingleton<IFiscalDeviceConnection, NetworkFiscalDeviceConnection>()
+            .AddScoped<IFiscalCorrispettiviRegister, EfFiscalCorrispettiviRegister>();
     }
 }

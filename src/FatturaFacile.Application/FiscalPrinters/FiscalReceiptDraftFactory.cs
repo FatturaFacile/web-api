@@ -10,9 +10,10 @@ namespace FatturaFacile.Application.FiscalPrinters;
 
 /// <summary>Builds the draft of a sale from what the till sends.</summary>
 /// <param name="orders">The till orders.</param>
+/// <param name="orderLines">The lines of the till orders.</param>
 /// <param name="payments">The till payments.</param>
 /// <param name="transactions">The terminal payments.</param>
-public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRepository<PosPaymentLine> payments, IRepository<PaymentTerminalTransaction> transactions)
+public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRepository<PosOrderLine> orderLines, IRepository<PosPaymentLine> payments, IRepository<PaymentTerminalTransaction> transactions)
 {
     /// <summary>Builds the draft of a sale.</summary>
     /// <param name="input">The request.</param>
@@ -26,6 +27,8 @@ public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRep
         return BuildAsync(input, deviceId, cancellationToken);
     }
 
+    private static List<ReceiptLine> SentLines(FiscalReceiptInput input) => [.. (input.Lines ?? []).Select(l => l.ToLine())];
+
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static decimal Capped(decimal amount, decimal total) =>
@@ -35,12 +38,11 @@ public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRep
 
     private async Task<ReceiptDraft> BuildAsync(FiscalReceiptInput input, Guid deviceId, CancellationToken cancellationToken)
     {
-        List<ReceiptLine> lines = [.. (input.Lines ?? []).Select(l => l.ToLine())];
+        // The stored lines of a till order are what was sold: lines sent with an order are not used.
+        var lines = input.PosOrderId is { } order
+            ? await OrderLinesAsync(order, cancellationToken).ConfigureAwait(false)
+            : SentLines(input);
         var total = lines.Sum(l => l.Gross());
-        if (input.PosOrderId is { } order && !await orders.AnyAsync(o => o.Id == order, cancellationToken).ConfigureAwait(false))
-        {
-            throw FiscalRule.Broken("pos_order_id", "order_not_found", "The selected order does not exist.");
-        }
 
         var cash = input.CashAmount;
         var electronic = input.ElectronicAmount;
@@ -66,10 +68,25 @@ public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRep
         };
     }
 
+    private async Task<List<ReceiptLine>> OrderLinesAsync(Guid orderId, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetByIdAsync(orderId, cancellationToken).ConfigureAwait(false)
+            ?? throw FiscalRule.Broken("pos_order_id", "order_not_found", "The selected order does not exist.");
+        if (!PosOrderStatuses.IsSettled(order.Status))
+        {
+            throw FiscalRule.Broken("pos_order_id", "order_not_settled", "Only a paid order can get a receipt.");
+        }
+
+        var rows = await orderLines.ListAsync(l => l.PosOrderId == orderId, cancellationToken).ConfigureAwait(false);
+
+        // The discount is folded into the unit price, so that the receipt line rounds to the same amounts as the order line.
+        return [.. rows.OrderBy(l => l.Position).Select(l => new ReceiptLine(l.Description, l.Quantity, l.UnitPriceNet * (1m - (l.DiscountPercent / 100m)), l.VatRate))];
+    }
+
     private async Task<decimal> ApprovedAmountAsync(Guid deviceId, Guid transactionId, decimal total, CancellationToken cancellationToken)
     {
         var transaction = await transactions.GetByIdAsync(transactionId, cancellationToken).ConfigureAwait(false);
-        return transaction?.FiscalDeviceId == deviceId && string.Equals(transaction.Status, "Approved", StringComparison.Ordinal)
+        return transaction?.FiscalDeviceId == deviceId && string.Equals(transaction.Status, TerminalTransactionStatuses.Approved, StringComparison.Ordinal)
             ? Capped(transaction.Amount, total)
             : throw FiscalRule.Broken("payment_terminal_transaction_id", "terminal_not_approved", "The terminal payment is not approved for this device.");
     }

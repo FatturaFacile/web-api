@@ -12,6 +12,7 @@ using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -145,6 +146,25 @@ public sealed class FiscalDevicesController(ISender mediator, ResourceMessages m
         var result = await mediator.Send(new CheckFiscalDeviceStatusCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("fiscal_printers.status_checked", "Device status retrieved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Closes the fiscal day of a device (Z closure).</summary>
+    /// <param name="id">The device.</param>
+    /// <param name="body">The day to close; today when empty.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("devices/{id:guid}/z-closure", Name = "fiscal-printers.devices.z-closure")]
+    [ModuleAccess(FiscalPrintersModule.Name, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FiscalClosureDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ZClosure(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ExecuteFiscalZClosureCommand? body, CancellationToken cancellationToken)
+    {
+        var command = (body ?? new ExecuteFiscalZClosureCommand()) with { DeviceId = id };
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("fiscal_printers.closure_executed", "Daily Z closure executed.", CancellationToken.None).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 
     private async Task<IActionResult> UpdateCoreAsync(Guid id, SaveFiscalDeviceCommand body, CancellationToken cancellationToken)

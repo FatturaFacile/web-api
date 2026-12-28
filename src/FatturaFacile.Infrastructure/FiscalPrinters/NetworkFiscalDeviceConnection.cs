@@ -22,12 +22,19 @@ public sealed class NetworkFiscalDeviceConnection : IFiscalDeviceConnection
 {
     private const int MaxResponseBytes = 262144;
     private const int DefaultPrinterPort = 9100;
+    private static readonly string[] AnswerEnds = [$"{RchProtocolBuilder.Xoff}", "</response>", "</CustomResponse>", "</RchResponse>", "</CardServiceResponse>"];
 
     /// <inheritdoc/>
     public Task<string> ExchangeAsync(FiscalDeviceEndpoint endpoint, string operation, string payload, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(endpoint);
         ArgumentNullException.ThrowIfNull(payload);
+        if (string.Equals(operation, "transmit", StringComparison.Ordinal))
+        {
+            // The closure goes to the AdE cloud channel whatever prints the receipts.
+            return CloudAsync(endpoint, operation, payload, cancellationToken);
+        }
+
         return endpoint.Protocol switch
         {
             FiscalDriverProtocols.EpsonFiscalXml => EpsonAsync(endpoint, payload, cancellationToken),
@@ -35,6 +42,15 @@ public sealed class NetworkFiscalDeviceConnection : IFiscalDeviceConnection
             FiscalDriverProtocols.SwissEscPos => SocketExchangeAsync(endpoint, Convert.FromBase64String(payload), expectAnswer: false, cancellationToken),
             _ => SocketExchangeAsync(endpoint, Encoding.UTF8.GetBytes(payload), expectAnswer: true, cancellationToken),
         };
+    }
+
+    /// <inheritdoc/>
+    public Task<string> RequestAsync(FiscalCloudRequest request, int timeoutMs, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return string.Equals(request.Url.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal)
+            ? CallProviderAsync(request, timeoutMs, cancellationToken)
+            : throw new FiscalDeviceUnreachableException("The payment provider address is not valid.");
     }
 
     /// <inheritdoc/>
@@ -133,10 +149,7 @@ public sealed class NetworkFiscalDeviceConnection : IFiscalDeviceConnection
 
             answer.Write(buffer.AsSpan(0, count));
             var text = Encoding.UTF8.GetString(answer.WrittenSpan);
-            if (text.Contains(RchProtocolBuilder.Xoff, StringComparison.Ordinal)
-                || text.Contains("</response>", StringComparison.Ordinal)
-                || text.Contains("</CustomResponse>", StringComparison.Ordinal)
-                || text.Contains("</RchResponse>", StringComparison.Ordinal))
+            if (AnswerEnds.Any(end => text.Contains(end, StringComparison.Ordinal)))
             {
                 break;
             }
@@ -196,6 +209,24 @@ public sealed class NetworkFiscalDeviceConnection : IFiscalDeviceConnection
         return await SendAsync(endpoint, request, FiscalNetworkTarget.IsAllowed, cancellationToken).ConfigureAwait(false);
     }
 
+    private static async Task<string> CallProviderAsync(FiscalCloudRequest call, int timeoutMs, CancellationToken cancellationToken)
+    {
+        var method = call.IsPost || call.Form is not null || call.Json is not null ? HttpMethod.Post : HttpMethod.Get;
+        using var request = new HttpRequestMessage(method, call.Url);
+        if (call.Form is not null)
+        {
+            request.Content = new FormUrlEncodedContent(call.Form);
+        }
+        else if (call.Json is not null)
+        {
+            request.Content = new StringContent(call.Json, Encoding.UTF8, "application/json");
+        }
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", call.BearerToken);
+        var endpoint = new FiscalDeviceEndpoint("Cloud", call.Url.Host, call.Url.Port, timeoutMs, new Dictionary<string, string>(StringComparer.Ordinal));
+        return await SendAsync(endpoint, request, OutboundAddressGuard.IsPublic, cancellationToken).ConfigureAwait(false);
+    }
+
     private static Uri CloudUri(FiscalDeviceEndpoint endpoint, string path) =>
         endpoint.Settings.TryGetValue("ade_base_url", out var url) && Uri.TryCreate(url.TrimEnd('/') + path, UriKind.Absolute, out var uri) && string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal)
             ? uri
@@ -228,7 +259,13 @@ public sealed class NetworkFiscalDeviceConnection : IFiscalDeviceConnection
 
     private static async Task<string> CloudAsync(FiscalDeviceEndpoint endpoint, string operation, string payload, CancellationToken cancellationToken)
     {
-        var path = string.Equals(operation, "receipt", StringComparison.Ordinal) ? "/documenti-commerciali" : "/stato";
+        var path = operation switch
+        {
+            "receipt" => "/documenti-commerciali",
+            "closure" => "/chiusure",
+            "transmit" => "/corrispettivi",
+            _ => "/stato",
+        };
         var token = await CloudTokenAsync(endpoint, cancellationToken).ConfigureAwait(false);
         using var request = new HttpRequestMessage(HttpMethod.Post, CloudUri(endpoint, path)) { Content = new StringContent(payload, Encoding.UTF8, "application/json") };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

@@ -65,5 +65,8 @@ public sealed class CustomProtocolBuilder : XmlFiscalProtocolBuilder
     }
 
     /// <inheritdoc/>
+    public override string BuildZClosure(FiscalPrinterDevice device, DateOnly date) => $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><CustomFiscal><Report type=\"Z\" date=\"{Day(date)}\"/></CustomFiscal>";
+
+    /// <inheritdoc/>
     public override string BuildStatusRequest() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CustomFiscal><Status/></CustomFiscal>";
 }

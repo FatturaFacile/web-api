@@ -12,11 +12,26 @@ public interface IFiscalProtocolBuilder
     /// <summary>Gets the driver.</summary>
     public string Protocol { get; }
 
+    /// <summary>Gets a value indicating whether the device answers a Z closure with its own totals.</summary>
+    public bool ReportsZClosure { get; }
+
     /// <summary>Writes a document.</summary>
     /// <param name="receipt">The receipt.</param>
     /// <param name="device">The device.</param>
     /// <returns>The payload.</returns>
     public string BuildReceipt(PreparedReceipt receipt, FiscalPrinterDevice device);
+
+    /// <summary>Writes a Z closure request.</summary>
+    /// <param name="device">The device.</param>
+    /// <param name="date">The closed day.</param>
+    /// <returns>The payload.</returns>
+    public string BuildZClosure(FiscalPrinterDevice device, DateOnly date);
+
+    /// <summary>Reads the Z report of the device.</summary>
+    /// <param name="raw">The answer.</param>
+    /// <returns>The totals.</returns>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The device refused the closure or reports none.</exception>
+    public ZReportTotals ParseZReport(string raw);
 
     /// <summary>Writes a status request.</summary>
     /// <returns>The payload.</returns>

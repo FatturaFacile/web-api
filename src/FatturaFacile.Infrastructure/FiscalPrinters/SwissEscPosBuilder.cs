@@ -24,6 +24,9 @@ public sealed class SwissEscPosBuilder : IFiscalProtocolBuilder
     public string Protocol => FiscalDriverProtocols.SwissEscPos;
 
     /// <inheritdoc/>
+    public bool ReportsZClosure => false;
+
+    /// <inheritdoc/>
     public string BuildReceipt(PreparedReceipt receipt, FiscalPrinterDevice device)
     {
         ArgumentNullException.ThrowIfNull(receipt);
@@ -74,6 +77,18 @@ public sealed class SwissEscPosBuilder : IFiscalProtocolBuilder
 
         return Encode(text.Append("\n\n").Append(Cut).ToString());
     }
+
+    /// <inheritdoc/>
+    public string BuildZClosure(FiscalPrinterDevice device, DateOnly date)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return Encode($"{Init}{Center}{BoldOn}TAGESABSCHLUSS {day}\n{BoldOff}{Ascii(device.Name)}\n\n\n{Cut}");
+    }
+
+    /// <inheritdoc/>
+    public ZReportTotals ParseZReport(string raw) =>
+        throw FiscalRule.Broken("fiscal_device_id", "z_closure_not_reported", "This device does not report a Z closure.");
 
     /// <inheritdoc/>
     public string BuildStatusRequest() => Encode("\u0010\u0004\u0001") /* DLE EOT 1: real-time printer status. */;

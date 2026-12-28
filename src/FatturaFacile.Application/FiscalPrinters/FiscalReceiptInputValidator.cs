@@ -13,7 +13,7 @@ public sealed class FiscalReceiptInputValidator : AbstractValidator<FiscalReceip
     public FiscalReceiptInputValidator()
     {
         _ = RuleFor(c => c.FiscalDeviceId).NotEmpty().OverridePropertyName("fiscal_device_id");
-        _ = RuleFor(c => c.Lines).Must(v => v is { Count: > 0 and <= 200 }).OverridePropertyName("lines");
+        _ = RuleFor(c => c.Lines).Must((c, v) => c.PosOrderId is not null || v is { Count: > 0 and <= 200 }).OverridePropertyName("lines");
         _ = RuleForEach(c => c.Lines).SetValidator(new ReceiptLineInputValidator()).OverridePropertyName("lines");
         _ = RuleFor(c => c.CashAmount).InclusiveBetween(0m, 99_999_999m).OverridePropertyName("cash_amount");
         _ = RuleFor(c => c.ElectronicAmount).InclusiveBetween(0m, 99_999_999m).OverridePropertyName("electronic_amount");

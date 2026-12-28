@@ -19,6 +19,9 @@ public sealed class AdeCloudProtocolBuilder : IFiscalProtocolBuilder
     public string Protocol => FiscalDriverProtocols.AdeCloud;
 
     /// <inheritdoc/>
+    public bool ReportsZClosure => true;
+
+    /// <inheritdoc/>
     public string BuildReceipt(PreparedReceipt receipt, FiscalPrinterDevice device)
     {
         ArgumentNullException.ThrowIfNull(receipt);
@@ -58,6 +61,51 @@ public sealed class AdeCloudProtocolBuilder : IFiscalProtocolBuilder
                 codice_fiscale_cliente = receipt.CustomerTaxId,
             },
             Json);
+    }
+
+    /// <inheritdoc/>
+    public string BuildZClosure(FiscalPrinterDevice device, DateOnly date) =>
+        JsonSerializer.Serialize(new { operazione = "chiusura_giornaliera", data = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }, Json);
+
+    /// <inheritdoc/>
+    public ZReportTotals ParseZReport(string raw)
+    {
+        using var document = Decode(raw);
+        if (document is null || !string.Equals(Text(document.RootElement, "esito"), "OK", StringComparison.Ordinal)
+            || Number(document.RootElement, "numero_chiusura") is not { } number)
+        {
+            var message = document is null ? null : Text(document.RootElement, "messaggio");
+            throw FiscalRule.Broken("fiscal_device_id", "z_closure_refused", "The device refused the Z closure.", ("message", message ?? "invalid_response"));
+        }
+
+        var totals = document.RootElement.TryGetProperty("totali", out var found) && found.ValueKind == JsonValueKind.Object ? found : default;
+        List<VatBreakdownRow> rows = [];
+        if (totals.ValueKind == JsonValueKind.Object && totals.TryGetProperty("riepilogo_iva", out var list) && list.ValueKind == JsonValueKind.Array)
+        {
+            for (var index = 0; index < list.GetArrayLength(); index++)
+            {
+                var row = list[index];
+                if (row.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                var net = Amount(row, "imponibile");
+                var vat = Amount(row, "imposta");
+                rows.Add(new VatBreakdownRow(Amount(row, "aliquota_iva"), Text(row, "natura") is { Length: > 0 } nature ? nature : null, Department: null, net, vat, net + vat));
+            }
+        }
+
+        return new ZReportTotals(
+            number,
+            (int)Amount(totals, "documenti"),
+            (int)Amount(totals, "annullamenti"),
+            (int)Amount(totals, "resi"),
+            Amount(totals, "contanti"),
+            Amount(totals, "elettronico"),
+            Amount(totals, "totale"),
+            rows,
+            Text(document.RootElement, "id_trasmissione"));
     }
 
     /// <inheritdoc/>
@@ -132,6 +180,18 @@ public sealed class AdeCloudProtocolBuilder : IFiscalProtocolBuilder
         {
             return null;
         }
+    }
+
+    private static decimal Amount(JsonElement root, string name)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(name, out var value))
+        {
+            return 0m;
+        }
+
+        // The service sends amounts as numbers or as text.
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
+        return decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) ? amount : 0m;
     }
 
     private static string? Text(JsonElement root, string name) =>
