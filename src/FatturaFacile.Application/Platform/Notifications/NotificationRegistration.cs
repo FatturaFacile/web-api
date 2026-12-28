@@ -21,6 +21,13 @@ public static class NotificationRegistration
             .AddScoped<UserNotificationInbox>()
             .AddScoped<NotificationMarker>()
             .AddScoped<NotificationPreferenceMatrix>()
-            .AddScoped<NotificationSettingStore>();
+            .AddScoped<NotificationSettingStore>()
+            .AddScoped<NotificationEmailRenderer>()
+            .AddScoped<NotificationChannelSender>()
+            .AddScoped<NotificationDispatcher>()
+            .AddScoped<NotificationDeliveryFlusher>()
+            .AddScoped<NotificationOpenTracker>()
+            .AddScoped<NotificationThresholdEvaluator>()
+            .AddScoped<NotificationWorkFinder>();
     }
 }

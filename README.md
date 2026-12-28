@@ -396,10 +396,17 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The permission catalogue holds only the keys the legacy platform declared; there is no `permissions:sync`, the defaults of built-in roles come from code.
   - Differences from Laravel: nobody can grant a permission they do not hold; a stale `If-Match` answers 412 (version derived from the last change); request validation answers 422.
   - No EF migration for the new tables, and the new tests are compiled but not run locally.
+- Platform 5/6 (T1-316, 15 routes: push devices, delivery register, e-mail templates and branding, alert rules; dispatcher and worker):
+  - The only producers that reach the dispatcher are the comment mention and the alert rules. No event catalogue exists: there are no mandatory categories or priorities, and the webhook channel arrives with 6/6 (T1-317).
+  - Nothing is retried automatically: a failed delivery waits for the manual retry. Sends happen inside the request or in the per-minute worker (`PlatformNotifications:Worker:Enabled`), which assumes a single API instance.
+  - Telegram needs `PlatformNotifications:Telegram:BotToken`; push uses the logging `IMobilePushGateway`, so no device receives anything until a real gateway is configured. E-mail and WhatsApp use the channels of the company.
+  - The e-mail language is that of the request (English or Italian default in the worker), not a per-user preference. The sender name and address of the branding are stored and returned by the preview but not used as `From`.
+  - Unlike Laravel: a changed default template always becomes a company copy, branding colours must be hexadecimal, reading the branding writes nothing, and the delivery register and alert rules are per company.
+  - No EF migration for the new tables and column; the new tests are compiled but not run locally.
 - Platform 4/6 (T1-315, 15 routes: notification inbox, preferences, quiet-hours settings, live channel, Telegram link and webhook):
-  - The only producer of inbox entries is the comment mention (T1-302). Preferences other than the in-app switch, quiet hours, snooze, digests, the Telegram chat and the WhatsApp number are stored but nothing sends on them until the dispatcher of platform 5/6 (T1-316). The platform declares no mandatory category.
+  - The only producer of inbox entries is the comment mention (T1-302). The platform declares no mandatory category.
   - Unlike Laravel the inbox is per company and user, archived entries leave the list, and `realtime` describes the SignalR hub (`NotificationsChanged` on the user group; the counter is that of the company where the change happened).
-  - Telegram settings: `PlatformNotifications:Telegram:BotUsername` and `WebhookSecret` (the bot webhook must point at `/api/v1/platform/telegram/webhook/{secret}`); without the user name linking is answered 409. Link tokens are stored hashed and do not expire. No real bot was called.
+  - Telegram settings: `PlatformNotifications:Telegram:BotUsername` and `WebhookSecret` (the bot webhook must point at `/api/v1/platform/telegram/webhook/{secret}`); without the user name linking is answered 409. Link tokens are stored hashed and expire after 15 minutes. No real bot was called.
 - Platform 3/6 (T1-314, 14 routes under `/api/v1/i18n`: bundles, dictionary, live channel and terminology customizer):
   - Company texts are tenant rows of the `translations` table (shared with `settings/translations`), not a separate override table; a preset writes such rows and its rollback removes the ones still equal to the preset text.
   - The locale is `en` (the legacy `en-US` is accepted as input). Live changes use the SignalR hub (`TranslationsUpdated`); `settings/translations` does not push them. Presets are built into the code and are not applied automatically when a module is activated.

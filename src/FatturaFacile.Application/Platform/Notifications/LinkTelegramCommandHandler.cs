@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -13,8 +14,9 @@ namespace FatturaFacile.Application.Platform.Notifications;
 /// <param name="user">The caller.</param>
 /// <param name="store">The settings.</param>
 /// <param name="options">The bot.</param>
+/// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class LinkTelegramCommandHandler(NotificationUser user, NotificationSettingStore store, IOptions<TelegramBotOptions> options, IUnitOfWork unitOfWork) : IRequestHandler<LinkTelegramCommand, TelegramLinkDto>
+public sealed class LinkTelegramCommandHandler(NotificationUser user, NotificationSettingStore store, IOptions<TelegramBotOptions> options, IDateTimeProvider clock, IUnitOfWork unitOfWork) : IRequestHandler<LinkTelegramCommand, TelegramLinkDto>
 {
     /// <inheritdoc/>
     public Task<TelegramLinkDto> Handle(LinkTelegramCommand request, CancellationToken cancellationToken)
@@ -35,6 +37,7 @@ public sealed class LinkTelegramCommandHandler(NotificationUser user, Notificati
         var token = TelegramLinkTokens.Create();
         var setting = await store.GetAsync(userId, create: true, cancellationToken).ConfigureAwait(false);
         setting.TelegramLinkTokenHash = TelegramLinkTokens.Hash(token);
+        setting.TelegramLinkTokenExpiresAt = clock.UtcNow.Add(TelegramLinkTokens.Lifetime);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new TelegramLinkDto($"https://t.me/{Uri.EscapeDataString(bot)}?start={token}");
     }

@@ -35,4 +35,7 @@ public sealed class UserNotificationSetting : BaseEnterpriseEntity
 
     /// <summary>Gets or sets the SHA-256 of the pending Telegram link token.</summary>
     public string? TelegramLinkTokenHash { get; set; }
+
+    /// <summary>Gets or sets until when the pending link token is accepted.</summary>
+    public DateTime? TelegramLinkTokenExpiresAt { get; set; }
 }

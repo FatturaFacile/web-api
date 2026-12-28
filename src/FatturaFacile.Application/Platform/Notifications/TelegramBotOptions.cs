@@ -15,4 +15,7 @@ public sealed class TelegramBotOptions
 
     /// <summary>Gets or sets the secret part of the webhook address.</summary>
     public string? WebhookSecret { get; set; }
+
+    /// <summary>Gets or sets the token of the bot, used to send; without it Telegram messages fail.</summary>
+    public string? BotToken { get; set; }
 }

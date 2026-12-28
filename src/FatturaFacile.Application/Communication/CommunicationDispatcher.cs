@@ -59,7 +59,7 @@ public sealed class CommunicationDispatcher(
     {
         var driver = setting?.Driver ?? CommunicationDrivers.DefaultFor(message.Channel);
         var result = await transport.SendAsync(
-            new TransportMessage(driver, message.Channel, message.Recipient, message.Subject, message.Body, channels.Credentials(setting).AsReadOnly(), message.Attachment),
+            new TransportMessage(driver, message.Channel, message.Recipient, message.Subject, message.Body, channels.Credentials(setting).AsReadOnly(), message.Attachment) { IsHtml = message.IsHtml },
             cancellationToken).ConfigureAwait(false);
 
         DeliveryLog log = new()

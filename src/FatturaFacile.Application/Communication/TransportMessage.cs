@@ -19,4 +19,8 @@ public sealed record TransportMessage(
     string Subject,
     string Body,
     IReadOnlyDictionary<string, string> Credentials,
-    TransportAttachment? Attachment = null);
+    TransportAttachment? Attachment = null)
+{
+    /// <summary>Gets a value indicating whether the body of an e-mail is HTML.</summary>
+    public bool IsHtml { get; init; }
+}

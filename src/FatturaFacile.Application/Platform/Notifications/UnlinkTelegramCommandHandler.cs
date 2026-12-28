@@ -25,6 +25,7 @@ public sealed class UnlinkTelegramCommandHandler(NotificationUser user, Notifica
         var setting = await store.GetAsync(user.RequireId(), create: false, cancellationToken).ConfigureAwait(false);
         setting.TelegramChatId = null;
         setting.TelegramLinkTokenHash = null;
+        setting.TelegramLinkTokenExpiresAt = null;
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;
     }
