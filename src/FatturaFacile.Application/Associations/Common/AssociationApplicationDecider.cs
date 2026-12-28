@@ -30,7 +30,7 @@ public sealed class AssociationApplicationDecider(
     /// <param name="notes">The notes.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The member to welcome when the application was approved now; otherwise null.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The application or its type is missing.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The application or its type is missing.</exception>
     public async Task<AssociationMember?> DecideAsync(Guid applicationId, bool approved, Guid? decidedBy, string? reference, string? notes, CancellationToken cancellationToken)
     {
         var application = await applications.GetByIdAsync(applicationId, cancellationToken).ConfigureAwait(false)

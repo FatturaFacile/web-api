@@ -54,7 +54,7 @@ public sealed class PlatformImportTask(
     /// <param name="task">The tracked task; the caller saves it.</param>
     /// <param name="cancellationToken">The token.</param>
     /// <returns>False when the task was cancelled; rows already saved stay.</returns>
-    /// <exception cref="Exceptions.GoneException">The uploaded file is gone.</exception>
+    /// <exception cref="GoneException">The uploaded file is gone.</exception>
     public Task<bool> RunAsync(BackgroundTask task, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(task);

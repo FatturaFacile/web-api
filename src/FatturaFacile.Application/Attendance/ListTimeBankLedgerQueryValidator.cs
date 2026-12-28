@@ -15,7 +15,7 @@ public sealed class ListTimeBankLedgerQueryValidator : AbstractValidator<ListTim
     /// <summary>Initializes a new instance of the <see cref="ListTimeBankLedgerQueryValidator"/> class.</summary>
     public ListTimeBankLedgerQueryValidator()
     {
-        this.Check<ListTimeBankLedgerQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Bucket is { } bucket && !AttBuckets.All.Contains(bucket, StringComparer.Ordinal))
             {

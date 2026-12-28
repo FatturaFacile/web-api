@@ -19,7 +19,7 @@ public sealed class AgreementViews(IRepository<TransferPricingAgreement> agreeme
     /// <param name="id">The agreement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entity.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the tenant has no such agreement.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the tenant has no such agreement.</exception>
     public async Task<TransferPricingAgreement> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await agreements.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw TransferPricingErrors.AgreementNotFound();
 

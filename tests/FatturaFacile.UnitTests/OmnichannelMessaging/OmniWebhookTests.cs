@@ -41,14 +41,14 @@ public sealed class OmniWebhookTests
     [Fact]
     public void Telegram_IsParsed()
     {
-        var text = Assert.Single(Parse(OmniChannelTypes.Telegram, """{"message":{"message_id":7,"chat":{"id":555},"date":1700000000,"text":"Hi"}}"""));
-        var file = Assert.Single(Parse(OmniChannelTypes.Telegram, """{"message":{"message_id":8,"chat":{"id":555},"document":{"mime_type":"application/pdf"}}}"""));
-        var tap = Assert.Single(Parse(OmniChannelTypes.Telegram, """{"callback_query":{"id":"c1","data":"PAY","message":{"message_id":3,"chat":{"id":555}}}}"""));
+        var text = Assert.Single(Parse(OmniChannelTypes.Telegram, /*lang=json,strict*/ """{"message":{"message_id":7,"chat":{"id":555},"date":1700000000,"text":"Hi"}}"""));
+        var file = Assert.Single(Parse(OmniChannelTypes.Telegram, /*lang=json,strict*/ """{"message":{"message_id":8,"chat":{"id":555},"document":{"mime_type":"application/pdf"}}}"""));
+        var tap = Assert.Single(Parse(OmniChannelTypes.Telegram, /*lang=json,strict*/ """{"callback_query":{"id":"c1","data":"PAY","message":{"message_id":3,"chat":{"id":555}}}}"""));
 
         Assert.Equal(("555:7", "555"), (text.ExternalId, text.From));
         Assert.Equal("[application/pdf]", file.Text);
         Assert.Equal(("cb:c1", "PAY", "3"), (tap.ExternalId, tap.ButtonId, tap.ReferencedExternalId));
-        Assert.Empty(Parse(OmniChannelTypes.Telegram, """{"edited_message":{}}"""));
+        Assert.Empty(Parse(OmniChannelTypes.Telegram, /*lang=json,strict*/ """{"edited_message":{}}"""));
         Assert.Empty(Parse(OmniChannelTypes.Telegram, "not json"));
     }
 
@@ -58,21 +58,21 @@ public sealed class OmniWebhookTests
     {
         var failed = Assert.Single(Parse(OmniChannelTypes.SmsTwilio, "MessageSid=SM1&MessageStatus=undelivered&ErrorCode=30003"));
         var inbound = Assert.Single(Parse(OmniChannelTypes.SmsTwilio, "MessageSid=SM2&SmsStatus=received&From=%2B41790000000&Body=STOP+now"));
-        var receipt = Assert.Single(Parse(OmniChannelTypes.SmsSkebby, """{"order_id":"o1","status":"DELIVRD"}"""));
-        var text = Assert.Single(Parse(OmniChannelTypes.SmsSwisscom, """{"from":"+41790000000","text":"STOP"}"""));
+        var receipt = Assert.Single(Parse(OmniChannelTypes.SmsSkebby, /*lang=json,strict*/ """{"order_id":"o1","status":"DELIVRD"}"""));
+        var text = Assert.Single(Parse(OmniChannelTypes.SmsSwisscom, /*lang=json,strict*/ """{"from":"+41790000000","text":"STOP"}"""));
 
         Assert.Equal((OmniDeliveryStatuses.Failed, "Twilio 30003"), (failed.Status, failed.FailureReason));
         Assert.Equal(("+41790000000", "STOP now"), (inbound.From, inbound.Text));
         Assert.Equal((OmniDeliveryStatuses.Delivered, "o1"), (receipt.Status, receipt.ExternalId));
         Assert.Equal((OmniInboundKinds.Message, "STOP"), (text.Kind, text.Text));
-        Assert.Empty(Parse(OmniChannelTypes.SmsSwisscom, """{"type":"dlr","id":"x","status":"odd"}"""));
+        Assert.Empty(Parse(OmniChannelTypes.SmsSwisscom, /*lang=json,strict*/ """{"type":"dlr","id":"x","status":"odd"}"""));
     }
 
     /// <summary>Each provider proves itself its own way, and nothing passes without a secret.</summary>
     [Fact]
     public void Signatures_AreVerified()
     {
-        const string Body = "{\"a\":1}";
+        const string Body = /*lang=json,strict*/ "{\"a\":1}";
         var seconds = new DateTimeOffset(Now).ToUnixTimeSeconds();
         var stale = seconds - 3600;
 

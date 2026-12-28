@@ -56,7 +56,7 @@ public sealed class WorkflowEngineTests
             new ExchangeRateResolver(new Mock<IRepository<ExchangeRate>>().Object));
         var calendars = new Mock<IRepository<WorkflowBusinessCalendar>>();
         _ = calendars
-            .Setup(c => c.ListAsync(It.IsAny<System.Linq.Expressions.Expression<Func<WorkflowBusinessCalendar, bool>>>(), It.IsAny<CancellationToken>()))
+            .Setup(c => c.ListAsync(It.IsAny<Expression<Func<WorkflowBusinessCalendar, bool>>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         _engine = new WorkflowEngine(
             new WorkflowApproverResolver(_people.Object),

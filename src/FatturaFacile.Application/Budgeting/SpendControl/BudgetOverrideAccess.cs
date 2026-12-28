@@ -35,7 +35,7 @@ public sealed class BudgetOverrideAccess(IRepository<TenantMembership> membershi
     /// <summary>Refuses a user who may not decide overrides.</summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The operation is refused.</exception>
+    /// <exception cref="ForbiddenAccessException">The operation is refused.</exception>
     public async Task EnsureCanDecideAsync(CancellationToken cancellationToken)
     {
         if (!await CanDecideAsync(cancellationToken).ConfigureAwait(false))

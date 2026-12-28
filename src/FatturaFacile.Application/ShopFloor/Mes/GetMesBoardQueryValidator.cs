@@ -19,7 +19,7 @@ public sealed class GetMesBoardQueryValidator : AbstractValidator<GetMesBoardQue
     /// <param name="members">The tenant members.</param>
     public GetMesBoardQueryValidator(IRepository<ManufacturingWorkCenter> centers, TenantMemberLookup members)
     {
-        this.CheckLookups<GetMesBoardQuery>(async (query, failures, cancellationToken) =>
+        this.CheckLookups(async (query, failures, cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(query.WorkCenterId))
             {

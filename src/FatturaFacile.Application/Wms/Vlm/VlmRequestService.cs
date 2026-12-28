@@ -33,7 +33,7 @@ public sealed class VlmRequestService(
     /// <param name="deviceId">The lift to load.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The loaded lift.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The lift does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The lift does not exist.</exception>
     public async Task<VlmDevice> DeviceAsync(Guid deviceId, CancellationToken cancellationToken) =>
         await devices.GetByIdAsync(deviceId, cancellationToken).ConfigureAwait(false) ?? throw WmsVlmErrors.DeviceNotFound();
 
@@ -41,7 +41,7 @@ public sealed class VlmRequestService(
     /// <param name="requestId">The request to load.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The loaded request.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
     public async Task<VlmRequest> RequestAsync(Guid requestId, CancellationToken cancellationToken) =>
         await requests.GetByIdAsync(requestId, cancellationToken).ConfigureAwait(false) ?? throw WmsVlmErrors.RequestNotFound();
 
@@ -51,7 +51,7 @@ public sealed class VlmRequestService(
     /// <param name="userId">The user who makes the request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The request, sent or failed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The lift is switched off.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The lift is switched off.</exception>
     public Task<VlmRequest> SubmitAsync(VlmDevice device, VlmSubmission data, Guid? userId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(device);
@@ -63,7 +63,7 @@ public sealed class VlmRequestService(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the request is sent or failed again.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The request did not fail.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The request did not fail.</exception>
     public Task RetryAsync(VlmRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -74,7 +74,7 @@ public sealed class VlmRequestService(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the state is applied.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The gateway cannot be reached.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The gateway cannot be reached.</exception>
     public Task PollAsync(VlmRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -85,7 +85,7 @@ public sealed class VlmRequestService(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the request is closed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The request is closed, or the gateway refused.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The request is closed, or the gateway refused.</exception>
     public Task CancelAsync(VlmRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -97,7 +97,7 @@ public sealed class VlmRequestService(
     /// <param name="payload">What the gateway reported.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The request.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The lift has no such request.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The lift has no such request.</exception>
     public Task<VlmRequest> ReceiveCallbackAsync(VlmDevice device, VlmCallbackPayload payload, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(device);

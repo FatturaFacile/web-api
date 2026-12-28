@@ -7,7 +7,7 @@ namespace FatturaFacile.Application.PrintDesigner;
 /// <summary>Writes a resolved template in one output format.</summary>
 public interface IPrintFormatRenderer
 {
-    /// <summary>Gets the format this renderer writes, see <see cref="FatturaFacile.Domain.PrintDesigner.PrintOutputFormats"/>.</summary>
+    /// <summary>Gets the format this renderer writes, see <see cref="Domain.PrintDesigner.PrintOutputFormats"/>.</summary>
     public string Format { get; }
 
     /// <summary>Renders the model.</summary>

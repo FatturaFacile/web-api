@@ -91,14 +91,14 @@ public static class InstrumentRules
 
         if (Math.Abs(error) > limit)
         {
-            throw Quality.Common.QualityErrors.ErrorExceedsTolerance();
+            throw Common.QualityErrors.ErrorExceedsTolerance();
         }
 
         // Guard band (ISO/IEC 17025 7.8.6): the error plus the expanded uncertainty must stay inside the tolerance.
         if (string.Equals(request.DecisionRule.Value, Domain.Quality.QualityVocabulary.GuardBand, StringComparison.Ordinal)
             && request.ExpandedUncertainty.Value is { } uncertainty && Math.Abs(error) + uncertainty > limit)
         {
-            throw Quality.Common.QualityErrors.GuardBandExceeded();
+            throw Common.QualityErrors.GuardBandExceeded();
         }
     }
 }

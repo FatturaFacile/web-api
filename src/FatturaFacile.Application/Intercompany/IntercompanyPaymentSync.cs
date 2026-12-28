@@ -35,7 +35,7 @@ public sealed class IntercompanyPaymentSync(
     /// <param name="enforceSetting">Whether a group with payment sync off is left alone.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the mirror is up to date.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the mirror does not exist or was reversed.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">When the mirror does not exist or was reversed.</exception>
     public Task SyncAsync(ConsolidationGroup group, IntercompanyTransactionLink link, bool enforceSetting, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(group);

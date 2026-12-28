@@ -17,7 +17,7 @@ public sealed class UpdateGoalCommandValidator : AbstractValidator<UpdateGoalCom
     public UpdateGoalCommandValidator(GoalReferences references)
     {
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<UpdateGoalCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             GoalValidation.CheckProhibited(failures, command.Prohibited);
             ContractRules.Text(failures, "title", command.Title, Presence.RequiredWhenSent, 180);
@@ -25,6 +25,6 @@ public sealed class UpdateGoalCommandValidator : AbstractValidator<UpdateGoalCom
             ContractRules.Amount(failures, "weight", command.Weight, Presence.RequiredWhenSent, 0m, 1000m, minExclusive: true);
             ContractRules.OneOf(failures, "status", command.Status, Presence.RequiredWhenSent, GoalStatuses.All);
         });
-        this.CheckLookups<UpdateGoalCommand>((command, failures, cancellationToken) => references.GoalAsync(failures, "parent_goal_id", command.ParentGoalId, cancellationToken));
+        this.CheckLookups((command, failures, cancellationToken) => references.GoalAsync(failures, "parent_goal_id", command.ParentGoalId, cancellationToken));
     }
 }

@@ -20,9 +20,9 @@ public sealed class IntercompanyTransactionAccess(IRepository<IntercompanyTransa
     /// <param name="expectedVersion">The version the change is based on, when stated.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The link and its group.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When an entity left the group.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the state or the version does not allow the change.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When an entity left the group.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">When the state or the version does not allow the change.</exception>
     public async Task<(IntercompanyTransactionLink Link, ConsolidationGroup Group)> GetAsync(Guid id, int? expectedVersion, CancellationToken cancellationToken)
     {
         var link = await links.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();

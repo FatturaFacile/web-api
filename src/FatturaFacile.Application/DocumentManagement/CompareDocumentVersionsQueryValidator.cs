@@ -19,7 +19,7 @@ public sealed class CompareDocumentVersionsQueryValidator : AbstractValidator<Co
         });
     }
 
-    private static void Check(int? value, string field, FluentValidation.ValidationContext<CompareDocumentVersionsQuery> context)
+    private static void Check(int? value, string field, ValidationContext<CompareDocumentVersionsQuery> context)
     {
         if (value is null)
         {

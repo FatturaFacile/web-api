@@ -16,7 +16,7 @@ public sealed class UpdateDossierCommandValidator : AbstractValidator<UpdateDoss
     public UpdateDossierCommandValidator(DossierLookups lookups)
     {
         ArgumentNullException.ThrowIfNull(lookups);
-        this.Check<UpdateDossierCommand>((command, failures) => DossierValidation.Check(failures, command, Presence.RequiredWhenSent));
-        this.CheckLookups<UpdateDossierCommand>(lookups.CheckAsync);
+        this.Check((command, failures) => DossierValidation.Check(failures, command, Presence.RequiredWhenSent));
+        this.CheckLookups(lookups.CheckAsync);
     }
 }

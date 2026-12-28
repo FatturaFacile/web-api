@@ -151,7 +151,7 @@ public sealed class ElectronicSignatureWebhookTests(SignatureFactory factory) : 
         using var native = await PostAsync(anonymous, "native", unknownEnvelope);
         using var notJson = await PostAsync(anonymous, "swisscom", "not json");
         using var array = await PostAsync(anonymous, "swisscom", "[1]");
-        using var noId = await PostAsync(anonymous, "swisscom", """{"status":"completed"}""");
+        using var noId = await PostAsync(anonymous, "swisscom", /*lang=json,strict*/ """{"status":"completed"}""");
         using var ghost = await PostAsync(anonymous, "SwissCom", unknownEnvelope, new HookOptions { Sign = false });
 
         Assert.Equal(HttpStatusCode.NotFound, nobody.StatusCode);

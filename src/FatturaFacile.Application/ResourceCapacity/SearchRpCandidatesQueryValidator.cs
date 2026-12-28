@@ -20,7 +20,7 @@ public sealed class SearchRpCandidatesQueryValidator : AbstractValidator<SearchR
     /// <param name="skills">The skills.</param>
     public SearchRpCandidatesQueryValidator(IRepository<RpSkill> skills)
     {
-        this.Check<SearchRpCandidatesQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             var start = query.StartDate.Or(fallback: null);
             var end = query.EndDate.Or(fallback: null);
@@ -36,7 +36,7 @@ public sealed class SearchRpCandidatesQueryValidator : AbstractValidator<SearchR
             Requirements(query, failures);
             ClmValidation.Whole(failures, "limit", query.Limit, Presence.Optional, 1, 50);
         });
-        this.CheckLookups<SearchRpCandidatesQuery>(async (query, failures, cancellationToken) =>
+        this.CheckLookups(async (query, failures, cancellationToken) =>
         {
             var requirements = query.Requirements.Or(fallback: null) ?? [];
             for (var index = 0; index < requirements.Count; index++)

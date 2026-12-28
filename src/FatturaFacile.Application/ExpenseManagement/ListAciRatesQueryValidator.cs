@@ -22,7 +22,7 @@ public sealed class ListAciRatesQueryValidator : AbstractValidator<ListAciRatesQ
         });
     }
 
-    private static void Length(string? value, int maxLength, string field, FluentValidation.ValidationContext<ListAciRatesQuery> context)
+    private static void Length(string? value, int maxLength, string field, ValidationContext<ListAciRatesQuery> context)
     {
         if (value is not null && value.Length > maxLength)
         {

@@ -85,7 +85,7 @@ public sealed class LiquidityPlanningTests
     [Fact]
     public void Levers_ReadTheLaravelRows_Leniently()
     {
-        var levers = Levers.FromJson("""{"collection_delay_days":"45","collection_delay_share_percent":250,"inflow_change_percent":"abc","outflow_change_percent":true,"raw_material_increase_percent":"15.00","capex_acceleration_days":12.9,"additional_financing_amount":"2500.5","additional_financing_date":"not a date"}""");
+        var levers = Levers.FromJson(/*lang=json,strict*/ """{"collection_delay_days":"45","collection_delay_share_percent":250,"inflow_change_percent":"abc","outflow_change_percent":true,"raw_material_increase_percent":"15.00","capex_acceleration_days":12.9,"additional_financing_amount":"2500.5","additional_financing_date":"not a date"}""");
 
         Assert.Equal(45, levers.CollectionDelayDays);
         Assert.Equal(100, levers.CollectionDelaySharePercent);
@@ -147,7 +147,7 @@ public sealed class LiquidityPlanningTests
         Assert.Equal("""["a@x.test","b@x.test"]""", LiquidityFormat.EmailsJson(["a@x.test", "b@x.test", "a@x.test"]));
         Assert.Empty(LiquidityFormat.AlertParams(json: null));
         Assert.Empty(LiquidityFormat.AlertParams("[1]"));
-        var values = LiquidityFormat.AlertParams("""{"amount":"-12.00","days":3}""");
+        var values = LiquidityFormat.AlertParams(/*lang=json,strict*/ """{"amount":"-12.00","days":3}""");
         Assert.Equal("-12.00", values["amount"].GetString());
         Assert.Equal(3, values["days"].GetInt32());
     }
@@ -178,7 +178,7 @@ public sealed class LiquidityPlanningTests
     public void Mapping_ReadsTheStoredScenarioAlertAndItem()
     {
         var scenario = Mapper.Map<WhatIfScenarioDto>(new WhatIfScenario { Name = "Stress", LeversJson = new Levers { CollectionDelayDays = 10 }.ToJson() });
-        var alert = Mapper.Map<LiquidityAlertDto>(new LiquidityAlert { Type = "dscr_below_threshold", ParamsJson = """{"value":"0.80"}""" });
+        var alert = Mapper.Map<LiquidityAlertDto>(new LiquidityAlert { Type = "dscr_below_threshold", ParamsJson = /*lang=json,strict*/ """{"value":"0.80"}""" });
         var bare = Mapper.Map<LiquidityAlertDto>(new LiquidityAlert());
         var item = Mapper.Map<ManualItemDto>(new ForecastManualItem { Amount = 10.5m });
 

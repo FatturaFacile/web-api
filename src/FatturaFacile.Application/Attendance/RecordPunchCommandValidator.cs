@@ -17,7 +17,7 @@ public sealed class RecordPunchCommandValidator : AbstractValidator<RecordPunchC
     /// <summary>Initializes a new instance of the <see cref="RecordPunchCommandValidator"/> class.</summary>
     public RecordPunchCommandValidator()
     {
-        this.Check<RecordPunchCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "event_type", command.Kind, Presence.Required, AttPunchKinds.All);
             ContractRules.OneOf(failures, "work_mode", command.WorkMode, command.RequireWorkMode ? Presence.Required : Presence.Optional, AttWorkModes.All);

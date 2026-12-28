@@ -150,7 +150,7 @@ public sealed class AuditLedgerHarness
                 CompanyId = TenantId,
                 EventTimestamp = Now.AddSeconds(i),
                 Sequence = firstSequence + i,
-                ChangesJson = /*lang=json,strict*/ "{\"new\":{\"n\":" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "},\"old\":{}}",
+                ChangesJson = "{\"new\":{\"n\":" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "},\"old\":{}}",
                 PreviousHash = i == 0 && firstSequence > 1 ? "f".PadLeft(64, 'f') : previous,
             };
             row = row with { RecordHash = Hasher.Hash(AuditHashInput.From(row), row.PreviousHash) };

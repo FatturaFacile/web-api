@@ -18,7 +18,7 @@ public sealed class IntercompanyReconciliationAccess(IntercompanyReconciliationR
     /// <param name="id">The identifier of the batch.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The batch.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
     public async Task<IntercompanyReconciliationBatch> BatchAsync(Guid id, CancellationToken cancellationToken)
     {
         var batch = await repositories.Batches.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();
@@ -30,8 +30,8 @@ public sealed class IntercompanyReconciliationAccess(IntercompanyReconciliationR
     /// <param name="id">The item.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The item and its group.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When an entity left the group.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When an entity left the group.</exception>
     public async Task<(IntercompanyReconciliationItem Item, ConsolidationGroup Group)> ItemAsync(Guid id, CancellationToken cancellationToken)
     {
         var item = await repositories.Items.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();

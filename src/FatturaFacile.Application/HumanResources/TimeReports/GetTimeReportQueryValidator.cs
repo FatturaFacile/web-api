@@ -13,6 +13,6 @@ public sealed class GetTimeReportQueryValidator : AbstractValidator<GetTimeRepor
     /// <summary>Initializes a new instance of the <see cref="GetTimeReportQueryValidator"/> class.</summary>
     public GetTimeReportQueryValidator()
     {
-        this.Check<GetTimeReportQuery>((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
+        this.Check((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
     }
 }

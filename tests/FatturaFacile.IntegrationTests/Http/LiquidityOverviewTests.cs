@@ -209,7 +209,7 @@ public sealed class LiquidityOverviewTests(ApiFactory factory) : IClassFixture<A
     private Task<Guid> SeedAlertAsync(Guid tenantId, string status, int daysAgo) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var alert = new FatturaFacile.Domain.LiquidityPlanning.LiquidityAlert
+            var alert = new Domain.LiquidityPlanning.LiquidityAlert
             {
                 Type = "negative_balance",
                 Severity = "critical",
@@ -220,7 +220,7 @@ public sealed class LiquidityOverviewTests(ApiFactory factory) : IClassFixture<A
                 DetectedAt = DateTime.UtcNow.AddDays(-daysAgo),
             };
             alert.AssignTenant(tenantId);
-            _ = ctx.Set<FatturaFacile.Domain.LiquidityPlanning.LiquidityAlert>().Add(alert);
+            _ = ctx.Set<Domain.LiquidityPlanning.LiquidityAlert>().Add(alert);
             _ = await ctx.SaveChangesAsync();
             return alert.Id;
         });

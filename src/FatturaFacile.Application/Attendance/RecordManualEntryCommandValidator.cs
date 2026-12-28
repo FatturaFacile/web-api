@@ -17,7 +17,7 @@ public sealed class RecordManualEntryCommandValidator : AbstractValidator<Record
     /// <summary>Initializes a new instance of the <see cref="RecordManualEntryCommandValidator"/> class.</summary>
     public RecordManualEntryCommandValidator()
     {
-        this.Check<RecordManualEntryCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             ContractRules.OneOf(failures, "event_type", command.EventType, Presence.Required, AttPunchKinds.All);

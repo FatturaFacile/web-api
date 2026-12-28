@@ -16,7 +16,7 @@ public sealed class DashboardFiltersTests
     [InlineData("null")]
     [InlineData("[]")]
     [InlineData("{}")]
-    [InlineData("{\"filters\":[],\"period\":{}}")]
+    [InlineData(/*lang=json,strict*/ "{\"filters\":[],\"period\":{}}")]
     public void Normalize_StoresNothingForEmptyFilters(string json)
     {
         var element = Parse(json);
@@ -30,11 +30,11 @@ public sealed class DashboardFiltersTests
     [Fact]
     public void Normalize_KeepsTheDeclaredProperties()
     {
-        var element = Parse("{\"period\":{\"preset\":\"last_month\",\"sql\":1},\"filters\":[{\"field\":\"customer\",\"operator\":\"eq\",\"value\":\"Acme\",\"extra\":2}],\"other\":true}");
+        var element = Parse(/*lang=json,strict*/ "{\"period\":{\"preset\":\"last_month\",\"sql\":1},\"filters\":[{\"field\":\"customer\",\"operator\":\"eq\",\"value\":\"Acme\",\"extra\":2}],\"other\":true}");
 
         Assert.Empty(DashboardFilters.Errors(element));
         Assert.Equal(
-            "{\"period\":{\"preset\":\"last_month\"},\"filters\":[{\"field\":\"customer\",\"operator\":\"eq\",\"value\":\"Acme\"}]}",
+            /*lang=json,strict*/ "{\"period\":{\"preset\":\"last_month\"},\"filters\":[{\"field\":\"customer\",\"operator\":\"eq\",\"value\":\"Acme\"}]}",
             DashboardFilters.Normalize(element));
     }
 
@@ -43,16 +43,16 @@ public sealed class DashboardFiltersTests
     /// <param name="field">The field of the error.</param>
     [Theory]
     [InlineData("5", "filters")]
-    [InlineData("{\"period\":5}", "filters.period")]
-    [InlineData("{\"period\":{\"preset\":\"ever\"}}", "filters.period.preset")]
-    [InlineData("{\"period\":{\"from\":\"2026-01-01\"}}", "filters.period.to")]
-    [InlineData("{\"period\":{\"to\":\"2026-01-01\"}}", "filters.period.from")]
-    [InlineData("{\"period\":{\"from\":\"01.01.2026\",\"to\":\"2026-01-31\"}}", "filters.period.from")]
-    [InlineData("{\"period\":{\"from\":\"2026-02-01\",\"to\":\"2026-01-01\"}}", "filters.period.to")]
-    [InlineData("{\"filters\":5}", "filters.filters")]
-    [InlineData("{\"filters\":[5]}", "filters.filters.0")]
-    [InlineData("{\"filters\":[{\"operator\":\"eq\"}]}", "filters.filters.0.field")]
-    [InlineData("{\"filters\":[{\"field\":\"a\",\"operator\":\"\"}]}", "filters.filters.0.operator")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":5}", "filters.period")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":{\"preset\":\"ever\"}}", "filters.period.preset")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":{\"from\":\"2026-01-01\"}}", "filters.period.to")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":{\"to\":\"2026-01-01\"}}", "filters.period.from")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":{\"from\":\"01.01.2026\",\"to\":\"2026-01-31\"}}", "filters.period.from")]
+    [InlineData(/*lang=json,strict*/ "{\"period\":{\"from\":\"2026-02-01\",\"to\":\"2026-01-01\"}}", "filters.period.to")]
+    [InlineData(/*lang=json,strict*/ "{\"filters\":5}", "filters.filters")]
+    [InlineData(/*lang=json,strict*/ "{\"filters\":[5]}", "filters.filters.0")]
+    [InlineData(/*lang=json,strict*/ "{\"filters\":[{\"operator\":\"eq\"}]}", "filters.filters.0.field")]
+    [InlineData(/*lang=json,strict*/ "{\"filters\":[{\"field\":\"a\",\"operator\":\"\"}]}", "filters.filters.0.operator")]
     public void Errors_NameTheField(string json, string field) =>
         Assert.Contains(DashboardFilters.Errors(Parse(json)), e => string.Equals(e.Field, field, StringComparison.Ordinal));
 

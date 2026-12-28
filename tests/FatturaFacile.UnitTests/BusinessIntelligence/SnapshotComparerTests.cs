@@ -11,14 +11,14 @@ namespace FatturaFacile.UnitTests.BusinessIntelligence;
 /// <summary>Comparing a frozen result with today.</summary>
 public sealed class SnapshotComparerTests
 {
-    private const string Columns = """[{"key":"name","label":"Name","kind":"dimension"},{"key":"amount","label":"Amount","kind":"measure"},{"key":"count","label":"Count","kind":"measure"}]""";
+    private const string Columns = /*lang=json,strict*/ """[{"key":"name","label":"Name","kind":"dimension"},{"key":"amount","label":"Amount","kind":"measure"},{"key":"count","label":"Count","kind":"measure"}]""";
 
     /// <summary>Rows are matched by members; missing sides stay empty.</summary>
     [Fact]
     public void Compare_MatchesMembersAndKeepsTheForm()
     {
-        var then = Result("""[{"name":"a","amount":"10.00","count":1},{"name":"gone","amount":"5.00","count":1}]""");
-        var now = Result("""[{"name":"new","amount":"1.00","count":1},{"name":"a","amount":"12.50","count":3}]""");
+        var then = Result(/*lang=json,strict*/ """[{"name":"a","amount":"10.00","count":1},{"name":"gone","amount":"5.00","count":1}]""");
+        var now = Result(/*lang=json,strict*/ """[{"name":"new","amount":"1.00","count":1},{"name":"a","amount":"12.50","count":3}]""");
 
         var comparison = SnapshotComparer.Compare(new DateOnly(2026, 1, 1), then, now);
 

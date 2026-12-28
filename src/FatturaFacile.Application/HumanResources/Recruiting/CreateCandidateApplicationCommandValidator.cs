@@ -21,7 +21,7 @@ public sealed class CreateCandidateApplicationCommandValidator : AbstractValidat
     public CreateCandidateApplicationCommandValidator(IRepository<JobOpening> openings)
     {
         ArgumentNullException.ThrowIfNull(openings);
-        this.Check<CreateCandidateApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "job_opening_id", command.JobOpeningId, Presence.Required);
             ContractRules.Text(failures, "first_name", command.FirstName, Presence.Required, 100);
@@ -43,7 +43,7 @@ public sealed class CreateCandidateApplicationCommandValidator : AbstractValidat
 
             Cv(failures, command);
         });
-        this.CheckLookups<CreateCandidateApplicationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.JobOpeningId.Or(fallback: null) is { } id && !await openings.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
             {

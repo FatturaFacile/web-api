@@ -214,7 +214,7 @@ public sealed class CustomsLedgerPoster(
     /// <param name="configured">The account of the customs settings.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The account.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">It is no input VAT account.</exception>
+    /// <exception cref="BusinessRuleViolationException">It is no input VAT account.</exception>
     private async Task<Guid> InputVatAccountAsync(Guid? configured, CancellationToken cancellationToken)
     {
         var values = await vatAccounts.SettingsAsync(cancellationToken).ConfigureAwait(false);
@@ -267,7 +267,7 @@ public sealed class CustomsLedgerPoster(
     /// <param name="sign">-1 for a refund.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The groups.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The goods items do not add up.</exception>
+    /// <exception cref="BusinessRuleViolationException">The goods items do not add up.</exception>
     private async Task<List<CustomsVatGroup>> VatGroupsAsync(CustomsAssessmentDecision decision, decimal sign, CancellationToken cancellationToken)
     {
         var content = await archive.ReadAsync(decision.XmlPath, cancellationToken).ConfigureAwait(false);

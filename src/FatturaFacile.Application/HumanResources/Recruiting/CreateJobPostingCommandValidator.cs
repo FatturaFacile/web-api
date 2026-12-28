@@ -21,7 +21,7 @@ public sealed class CreateJobPostingCommandValidator : AbstractValidator<CreateJ
     public CreateJobPostingCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<CreateJobPostingCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "title", command.Title, Presence.Required, 180);
             ContractRules.Text(failures, "description", command.Description, Presence.Optional, MaximumDescription);
@@ -33,7 +33,7 @@ public sealed class CreateJobPostingCommandValidator : AbstractValidator<CreateJ
                 ContractRules.Add(failures, "closes_on", "The closes on field must be a date after or equal to opens on.");
             }
         });
-        this.CheckLookups<CreateJobPostingCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken).ConfigureAwait(false);
             await hr.PositionAsync(failures, "position_id", command.PositionId, cancellationToken).ConfigureAwait(false);

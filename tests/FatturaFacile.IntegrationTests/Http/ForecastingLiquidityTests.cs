@@ -91,11 +91,11 @@ public sealed class ForecastingLiquidityTests(ApiFactory factory) : IClassFixtur
 
     [Theory]
     [InlineData("liquidity/simulate", "{}", "horizon_days")]
-    [InlineData("liquidity/simulate", "{\"horizon_days\":100}", "horizon_days")]
-    [InlineData("liquidity/simulate", "{\"horizon_days\":91,\"what_if\":5}", "what_if")]
-    [InlineData("liquidity/simulate", "{\"horizon_days\":91,\"what_if\":{\"interest_rate_delta\":30}}", "what_if.interest_rate_delta")]
-    [InlineData("payment-models/train", "{\"half_life_days\":1}", "half_life_days")]
-    [InlineData("payment-models/train", "{\"lookback_months\":\"x\"}", "lookback_months")]
+    [InlineData("liquidity/simulate", /*lang=json,strict*/ "{\"horizon_days\":100}", "horizon_days")]
+    [InlineData("liquidity/simulate", /*lang=json,strict*/ "{\"horizon_days\":91,\"what_if\":5}", "what_if")]
+    [InlineData("liquidity/simulate", /*lang=json,strict*/ "{\"horizon_days\":91,\"what_if\":{\"interest_rate_delta\":30}}", "what_if.interest_rate_delta")]
+    [InlineData("payment-models/train", /*lang=json,strict*/ "{\"half_life_days\":1}", "half_life_days")]
+    [InlineData("payment-models/train", /*lang=json,strict*/ "{\"lookback_months\":\"x\"}", "lookback_months")]
     public async Task InvalidBodies_AreRefused(string path, string json, string field)
     {
         var world = await factory.SeedPurchasesWorldAsync("FcLiquidityInvalid" + Guid.NewGuid().ToString("N")[..6]);

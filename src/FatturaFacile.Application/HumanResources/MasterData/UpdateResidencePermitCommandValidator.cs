@@ -13,6 +13,6 @@ public sealed class UpdateResidencePermitCommandValidator : AbstractValidator<Up
     /// <summary>Initializes a new instance of the <see cref="UpdateResidencePermitCommandValidator"/> class.</summary>
     public UpdateResidencePermitCommandValidator()
     {
-        this.Check<UpdateResidencePermitCommand>((command, failures) => MasterDataValidation.CheckPermitChange(failures, command));
+        this.Check((command, failures) => MasterDataValidation.CheckPermitChange(failures, command));
     }
 }

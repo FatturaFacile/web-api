@@ -84,7 +84,7 @@ public sealed class SavePerDiemRateCommandValidator : AbstractValidator<SavePerD
         });
     }
 
-    private static void CheckYear(int? year, FluentValidation.ValidationContext<SavePerDiemRateCommand> context)
+    private static void CheckYear(int? year, ValidationContext<SavePerDiemRateCommand> context)
     {
         if (year is not { } value)
         {
@@ -96,7 +96,7 @@ public sealed class SavePerDiemRateCommandValidator : AbstractValidator<SavePerD
         }
     }
 
-    private static void Percent(decimal? value, string field, string label, FluentValidation.ValidationContext<SavePerDiemRateCommand> context)
+    private static void Percent(decimal? value, string field, string label, ValidationContext<SavePerDiemRateCommand> context)
     {
         if (value is < 0 or > MaxPercent)
         {
@@ -104,7 +104,7 @@ public sealed class SavePerDiemRateCommandValidator : AbstractValidator<SavePerD
         }
     }
 
-    private static void Hours(int? value, string field, string label, FluentValidation.ValidationContext<SavePerDiemRateCommand> context)
+    private static void Hours(int? value, string field, string label, ValidationContext<SavePerDiemRateCommand> context)
     {
         if (value is < 1 or > MaxHours)
         {

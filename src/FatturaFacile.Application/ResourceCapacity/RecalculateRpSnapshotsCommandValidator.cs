@@ -17,7 +17,7 @@ public sealed class RecalculateRpSnapshotsCommandValidator : AbstractValidator<R
     /// <param name="employees">The employees.</param>
     public RecalculateRpSnapshotsCommandValidator(IRepository<Employee> employees)
     {
-        this.Check<RecalculateRpSnapshotsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             var from = command.From.Or(fallback: null);
             var to = command.To.Or(fallback: null);
@@ -29,7 +29,7 @@ public sealed class RecalculateRpSnapshotsCommandValidator : AbstractValidator<R
                 ContractRules.Add(failures, "to", "The to field must be a date before or equal to one year after from.");
             }
         });
-        this.CheckLookups<RecalculateRpSnapshotsCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.EmployeeId.Or(fallback: null) is { } employeeId && !await employees.AnyAsync(e => e.Id == employeeId, cancellationToken).ConfigureAwait(false))
             {

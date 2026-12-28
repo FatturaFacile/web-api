@@ -110,7 +110,7 @@ public sealed class GroupConsolidationRunTests(ApiFactory factory) : IClassFixtu
         var listed = await DataAsync(() => client.GetAtAsync(mappingsPath));
         using var badTag = await client.PutJsonAsync(mappingsPath, new { mappings = new[] { new { source_account_code = "1", group_account_code = "1", ic_tag = "nope" } } });
         using var stranger = await client.PutJsonAsync(mappingsPath, new { mappings = new[] { new { node_id = Guid.NewGuid(), source_account_code = "1", group_account_code = "1" } } });
-        using var imported = await ImportAsync(client, holding, "h.json", "[{\"account_code\":\"1000\",\"debit\":10},{\"account_code\":\"3000\",\"credit\":10}]");
+        using var imported = await ImportAsync(client, holding, "h.json", /*lang=json,strict*/ "[{\"account_code\":\"1000\",\"debit\":10},{\"account_code\":\"3000\",\"credit\":10}]");
         var mapped = (await imported.ReadJsonAsync()).GetProperty("data").GetProperty("lines")[0].GetProperty("group_account_code").GetString();
         using var wrongType = await ImportAsync(client, holding, "h.pdf", HoldingCsv);
         using var broken = await ImportAsync(client, holding, "h.csv", "account_code;debit\n1000;abc\n");

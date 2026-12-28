@@ -42,8 +42,8 @@ public sealed class GroupPackageParserTests
     /// <summary>A JSON array or an object with lines is accepted.</summary>
     /// <param name="content">The JSON.</param>
     [Theory]
-    [InlineData("[{\"Account_Code\":\"1000\",\"debit\":7,\"nature\":\"ASSET\",\"opening_balance\":\"2\"}]")]
-    [InlineData("{\"lines\":[{\"account_code\":\"1000\",\"debit\":\"7\",\"nature\":\"asset\",\"opening_balance\":2}]}")]
+    [InlineData(/*lang=json,strict*/ "[{\"Account_Code\":\"1000\",\"debit\":7,\"nature\":\"ASSET\",\"opening_balance\":\"2\"}]")]
+    [InlineData(/*lang=json,strict*/ "{\"lines\":[{\"account_code\":\"1000\",\"debit\":\"7\",\"nature\":\"asset\",\"opening_balance\":2}]}")]
     public void Json_ReadsRows(string content)
     {
         var row = Assert.Single(Parse("p.json", content).Rows);
@@ -73,9 +73,9 @@ public sealed class GroupPackageParserTests
     [InlineData("account_code;debit\n;2\n", "package_row_invalid")]
     [InlineData("account_code;debit\n1;x\n", "package_number_invalid")]
     [InlineData("account_code;debit\n1;999999999999999999\n", "package_number_invalid")]
-    [InlineData("{\"rows\":[]}", "package_json_invalid")]
+    [InlineData(/*lang=json,strict*/ "{\"rows\":[]}", "package_json_invalid")]
     [InlineData("[1]", "package_row_invalid")]
-    [InlineData("[{\"account_code\":{}}]", "package_row_invalid")]
+    [InlineData(/*lang=json,strict*/ "[{\"account_code\":{}}]", "package_row_invalid")]
     [InlineData("[", "package_json_invalid")]
     [InlineData("PK\u0003\u0004broken", "package_unreadable")]
     public void Invalid_IsRefused(string content, string code)

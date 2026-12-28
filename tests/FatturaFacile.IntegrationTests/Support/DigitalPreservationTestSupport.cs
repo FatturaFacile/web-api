@@ -73,20 +73,20 @@ public static class DigitalPreservationTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async db =>
         {
-            var package = new FatturaFacile.Domain.DocumentTrust.PreservationPackage
+            var package = new Domain.DocumentTrust.PreservationPackage
             {
                 Name = "Seeded " + Guid.NewGuid().ToString("N")[..8],
-                DocumentClass = FatturaFacile.Domain.DocumentTrust.PreservationDocumentClasses.Document,
+                DocumentClass = Domain.DocumentTrust.PreservationDocumentClasses.Document,
             };
             package.AssignTenant(tenantId);
-            _ = db.Set<FatturaFacile.Domain.DocumentTrust.PreservationPackage>().Add(package);
+            _ = db.Set<Domain.DocumentTrust.PreservationPackage>().Add(package);
             _ = await db.SaveChangesAsync();
             var batch = new PreservationBatch
             {
                 PackageId = package.Id,
                 BatchNumber = "SEED-" + Guid.NewGuid().ToString("N")[..8],
                 Jurisdiction = jurisdiction,
-                DocumentCategory = FatturaFacile.Domain.DocumentTrust.PreservationDocumentClasses.Document,
+                DocumentCategory = Domain.DocumentTrust.PreservationDocumentClasses.Document,
                 PeriodFrom = new DateOnly(2024, 1, 1),
                 PeriodTo = new DateOnly(2024, 12, 31),
                 Status = status,

@@ -12,11 +12,11 @@ namespace FatturaFacile.Infrastructure.Persistence.Seeding;
 /// <param name="context">The database.</param>
 public sealed class CustomPrintTemplateSeeder(ApplicationDbContext context) : IDataSeeder
 {
-    private const string Margins = """{"top":15,"right":15,"bottom":18,"left":15}""";
-    private const string Fonts = """{"body":"Helvetica","heading":"Helvetica","size":9.5,"source":"system"}""";
-    private const string BrandedFonts = """{"body":"Inter","heading":"Montserrat","size":9.5,"source":"google"}""";
-    private const string Palette = """{"primary":"#1d4ed8","secondary":"#cbd5e1","accent":"#0f172a"}""";
-    private const string BrandedPalette = """{"primary":"#0f766e","secondary":"#99f6e4","accent":"#134e4a"}""";
+    private const string Margins = /*lang=json,strict*/ """{"top":15,"right":15,"bottom":18,"left":15}""";
+    private const string Fonts = /*lang=json,strict*/ """{"body":"Helvetica","heading":"Helvetica","size":9.5,"source":"system"}""";
+    private const string BrandedFonts = /*lang=json,strict*/ """{"body":"Inter","heading":"Montserrat","size":9.5,"source":"google"}""";
+    private const string Palette = /*lang=json,strict*/ """{"primary":"#1d4ed8","secondary":"#cbd5e1","accent":"#0f172a"}""";
+    private const string BrandedPalette = /*lang=json,strict*/ """{"primary":"#0f766e","secondary":"#99f6e4","accent":"#134e4a"}""";
 
     /// <inheritdoc/>
     public int Order => 87;

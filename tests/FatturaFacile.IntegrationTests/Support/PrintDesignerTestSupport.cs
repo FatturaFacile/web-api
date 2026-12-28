@@ -15,7 +15,7 @@ public static class PrintDesignerTestSupport
 
     public const string Letterheads = Root + "/letterhead-profiles";
 
-    public const string ValidLayout = "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
+    public const string ValidLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
 
     public static Task<CatalogWorld> SeedPrintWorldAsync(this ApiFactory factory, string label)
     {

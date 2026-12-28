@@ -17,7 +17,7 @@ public sealed class GetLeaveCalendarQueryValidator : AbstractValidator<GetLeaveC
     /// <param name="references">The reference checks.</param>
     public GetLeaveCalendarQueryValidator(HrReferences references)
     {
-        this.Check<GetLeaveCalendarQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.From is null)
             {
@@ -34,7 +34,7 @@ public sealed class GetLeaveCalendarQueryValidator : AbstractValidator<GetLeaveC
                 ContractRules.Add(failures, "to", "The to field must be a date after or equal to from and at most 366 days later.");
             }
         });
-        this.CheckLookups<GetLeaveCalendarQuery>((query, failures, cancellationToken) =>
+        this.CheckLookups((query, failures, cancellationToken) =>
             references.DepartmentAsync(failures, "department_id", new Optional<Guid?>(query.DepartmentId), cancellationToken));
     }
 }

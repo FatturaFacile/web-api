@@ -47,7 +47,7 @@ public sealed class PrintTemplatePresenter(IMapper mapper, PrintDesignerTexts te
     /// <param name="state">The template with its zones and versions.</param>
     /// <param name="versionNumber">The number of the version.</param>
     /// <returns>The version with its snapshot.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The template has no such version.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The template has no such version.</exception>
     public PrintTemplateVersionDetailDto Version(PrintTemplateState state, int versionNumber)
     {
         ArgumentNullException.ThrowIfNull(state);

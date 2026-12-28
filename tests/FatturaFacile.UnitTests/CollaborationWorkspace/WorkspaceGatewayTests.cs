@@ -61,7 +61,7 @@ public sealed class WorkspaceGatewayTests
         {
             var p when p.EndsWith("/token", StringComparison.Ordinal) => Json($$"""{"access_token":"a","id_token":"{{token}}"}"""),
             var p when p.EndsWith("/keys", StringComparison.Ordinal) => Json(Jwks(rsa)),
-            _ => Json("""{"value":[{"displayName":"Acme"}]}"""),
+            _ => Json(/*lang=json,strict*/ """{"value":[{"displayName":"Acme"}]}"""),
         });
         var down = OAuth(_ => throw new HttpRequestException("down"));
 
@@ -81,8 +81,8 @@ public sealed class WorkspaceGatewayTests
     public async Task Slack_KeepsTheBotToken()
     {
         var exchange = new WorkspaceOAuthExchange(WorkspacePlatforms.Slack, OAuthPurposes.Workspace, "c", Nonce);
-        var accepting = OAuth(_ => Json("""{"ok":true,"access_token":"xoxb","bot_user_id":"B","team":{"id":"T1","name":"Acme"},"authed_user":{"id":"U"}}"""));
-        var refusing = OAuth(_ => Json("""{"ok":false,"error":"invalid_code"}"""));
+        var accepting = OAuth(_ => Json(/*lang=json,strict*/ """{"ok":true,"access_token":"xoxb","bot_user_id":"B","team":{"id":"T1","name":"Acme"},"authed_user":{"id":"U"}}"""));
+        var refusing = OAuth(_ => Json(/*lang=json,strict*/ """{"ok":false,"error":"invalid_code"}"""));
         var identity = new WorkspaceOAuthExchange(WorkspacePlatforms.Slack, OAuthPurposes.Identity, "c", Nonce);
 
         var result = await accepting.ExchangeAsync(exchange, CancellationToken.None);
@@ -105,12 +105,12 @@ public sealed class WorkspaceGatewayTests
         var teams = new WorkspaceConnection(WorkspacePlatforms.Teams, "dir", bare.Tokens);
         var ok = Chat(request => request.RequestUri!.AbsolutePath switch
         {
-            var p when p.EndsWith("/token", StringComparison.Ordinal) => Json("""{"access_token":"a"}"""),
-            var p when p.EndsWith("/groups", StringComparison.Ordinal) => Json("""{"value":[{"id":"g","displayName":"Sales"}]}"""),
-            var p when p.EndsWith("/channels", StringComparison.Ordinal) => Json("""{"value":[{"id":"c1","displayName":"General"}]}"""),
-            _ => Json("""{"ok":true,"channels":[{"id":"C1","name":"general"}]}"""),
+            var p when p.EndsWith("/token", StringComparison.Ordinal) => Json(/*lang=json,strict*/ """{"access_token":"a"}"""),
+            var p when p.EndsWith("/groups", StringComparison.Ordinal) => Json(/*lang=json,strict*/ """{"value":[{"id":"g","displayName":"Sales"}]}"""),
+            var p when p.EndsWith("/channels", StringComparison.Ordinal) => Json(/*lang=json,strict*/ """{"value":[{"id":"c1","displayName":"General"}]}"""),
+            _ => Json(/*lang=json,strict*/ """{"ok":true,"channels":[{"id":"C1","name":"general"}]}"""),
         });
-        var failing = Chat(_ => Json("""{"ok":false,"error":"invalid_auth"}""", HttpStatusCode.Unauthorized));
+        var failing = Chat(_ => Json(/*lang=json,strict*/ """{"ok":false,"error":"invalid_auth"}""", HttpStatusCode.Unauthorized));
 
         Assert.Null(await ok.CheckAsync(slack, CancellationToken.None));
         Assert.Null(await ok.CheckAsync(teams, CancellationToken.None));

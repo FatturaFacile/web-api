@@ -16,7 +16,7 @@ public sealed class SubmitLeaveRequestCommandValidator : AbstractValidator<Submi
     /// <param name="references">The reference checks.</param>
     public SubmitLeaveRequestCommandValidator(HrReferences references)
     {
-        this.Check<SubmitLeaveRequestCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "leave_type_id", command.LeaveTypeId, Presence.Required);
@@ -30,7 +30,7 @@ public sealed class SubmitLeaveRequestCommandValidator : AbstractValidator<Submi
                 ContractRules.Add(failures, "end_date", "The end date field must be a date after or equal to start date.");
             }
         });
-        this.CheckLookups<SubmitLeaveRequestCommand>((command, failures, cancellationToken) =>
+        this.CheckLookups((command, failures, cancellationToken) =>
             references.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken));
     }
 }

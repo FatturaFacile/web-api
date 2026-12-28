@@ -24,7 +24,7 @@ internal static class PrintSvgRasterizer
     private const double RegularWeight = 0.08d;
     private const double BoldWeight = 0.14d;
 
-    private static readonly FrozenSet<string> Skipped = FrozenSet.ToFrozenSet<string>(
+    private static readonly FrozenSet<string> Skipped = FrozenSet.ToFrozenSet(
     [
         "defs", "clipPath", "mask", "symbol", "marker", "pattern", "style", "title", "desc", "metadata", "linearGradient", "radialGradient", "filter", "image",
         "use", "foreignObject", "script", "switch",

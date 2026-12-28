@@ -17,11 +17,11 @@ public sealed class OaiReportingRulesTests
     /// <param name="failures">The failing paths.</param>
     [Theory]
     [InlineData("close", "{}", "")]
-    [InlineData("emergency-report", """{"reason":"x"}""", "outage_started_at,reason")]
-    [InlineData("offline-communication", """{"start_at":"2026-01-02","end_at":"2026-01-01"}""", "end_at")]
-    [InlineData("offline-communication", """{"start_at":"soon"}""", "start_at,end_at")]
-    [InlineData("inactivity-communication", """{"datetime":"2026-01-01","documents_count":-1,"entries":[]}""", "documents_count,entries")]
-    [InlineData("inactivity-communication", """{"datetime":"2026-01-01","documents_count":0,"entries":[{}]}""", "entries.0.partial_amount")]
+    [InlineData("emergency-report", /*lang=json,strict*/ """{"reason":"x"}""", "outage_started_at,reason")]
+    [InlineData("offline-communication", /*lang=json,strict*/ """{"start_at":"2026-01-02","end_at":"2026-01-01"}""", "end_at")]
+    [InlineData("offline-communication", /*lang=json,strict*/ """{"start_at":"soon"}""", "start_at,end_at")]
+    [InlineData("inactivity-communication", /*lang=json,strict*/ """{"datetime":"2026-01-01","documents_count":-1,"entries":[]}""", "documents_count,entries")]
+    [InlineData("inactivity-communication", /*lang=json,strict*/ """{"datetime":"2026-01-01","documents_count":0,"entries":[{}]}""", "entries.0.partial_amount")]
     public void StoreAction_Validation(string action, string json, string failures)
     {
         var command = new RunOaiStoreActionCommand("store-1", action, JsonNode.Parse(json)!.AsObject());
@@ -35,13 +35,13 @@ public sealed class OaiReportingRulesTests
     /// <param name="json">The body.</param>
     /// <param name="failures">The failing paths.</param>
     [Theory]
-    [InlineData("""{"fiscal_id":"F","type_code":"RE","document_id":"D"}""", "")]
+    [InlineData(/*lang=json,strict*/ """{"fiscal_id":"F","type_code":"RE","document_id":"D"}""", "")]
     [InlineData("{}", "fiscal_id,type_code,document_id")]
     [InlineData(
-        """{"fiscal_id":"F","type_code":"IN","document_id":"D","issue_date":"1/1/2026","payment_report":{"b2c_payments":[{"date":"2026-01-01","amount":"x"}]}}""",
+        /*lang=json,strict*/ """{"fiscal_id":"F","type_code":"IN","document_id":"D","issue_date":"1/1/2026","payment_report":{"b2c_payments":[{"date":"2026-01-01","amount":"x"}]}}""",
         "issue_date,payment_report.b2c_payments.0.amount,payment_report.b2c_payments.0.vat_amount")]
     [InlineData(
-        """{"fiscal_id":"F","type_code":"IN","document_id":"D","transaction_report":{"b2bi_invoices":[{}]},"payment_report":[]}""",
+        /*lang=json,strict*/ """{"fiscal_id":"F","type_code":"IN","document_id":"D","transaction_report":{"b2bi_invoices":[{}]},"payment_report":[]}""",
         "transaction_report.b2bi_invoices.0.document_id,transaction_report.b2bi_invoices.0.issue_date,payment_report")]
     public void Ereport_Validation(string json, string failures)
     {
@@ -58,12 +58,12 @@ public sealed class OaiReportingRulesTests
     [Fact]
     public void StoreMirror_MergesTheMatchingStore()
     {
-        var row = new OaiCompanyConfiguration { StoresJson = """[{"store_id":"a","label":"A"},{"store_id":"b"}]""" };
+        var row = new OaiCompanyConfiguration { StoresJson = /*lang=json,strict*/ """[{"store_id":"a","label":"A"},{"store_id":"b"}]""" };
 
         OaiStoreMirror.Apply(row, "a", new JsonObject { ["status"] = "closed" });
         OaiStoreMirror.Apply(row, "missing", new JsonObject { ["status"] = "lost" });
 
-        Assert.Equal("""[{"store_id":"a","label":"A","status":"closed"},{"store_id":"b"}]""", row.StoresJson);
+        Assert.Equal(/*lang=json,strict*/ """[{"store_id":"a","label":"A","status":"closed"},{"store_id":"b"}]""", row.StoresJson);
     }
 
     /// <summary>Identifiers are escaped and kept out of the logged path.</summary>

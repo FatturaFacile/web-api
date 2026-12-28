@@ -171,7 +171,7 @@ public static class ApiHostRegistration
         });
         _ = services.AddScoped<XsrfCookieIssuer>();
         _ = services.AddScoped<SignInIssuer>();
-        _ = services.AddScoped<FatturaFacile.Application.Iam.Impersonation.IImpersonationTokenIssuer, ImpersonationTokenIssuer>();
+        _ = services.AddScoped<Application.Iam.Impersonation.IImpersonationTokenIssuer, ImpersonationTokenIssuer>();
         _ = services.AddScoped<ISamlServiceProviderUrls, HttpSamlServiceProviderUrls>();
 
         _ = services.AddScoped<IAuthorizationHandler, ModuleAccessHandler>();

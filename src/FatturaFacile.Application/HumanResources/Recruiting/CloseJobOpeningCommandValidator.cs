@@ -17,6 +17,6 @@ public sealed class CloseJobOpeningCommandValidator : AbstractValidator<CloseJob
     /// <summary>Initializes a new instance of the <see cref="CloseJobOpeningCommandValidator"/> class.</summary>
     public CloseJobOpeningCommandValidator()
     {
-        this.Check<CloseJobOpeningCommand>((command, failures) => ContractRules.OneOf(failures, "outcome", command.Outcome, Presence.Required, Outcomes));
+        this.Check((command, failures) => ContractRules.OneOf(failures, "outcome", command.Outcome, Presence.Required, Outcomes));
     }
 }

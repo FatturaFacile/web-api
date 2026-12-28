@@ -16,7 +16,7 @@ public sealed class CreateRpSkillCommandValidator : AbstractValidator<CreateRpSk
     /// <param name="skills">The skills.</param>
     public CreateRpSkillCommandValidator(IRepository<RpSkill> skills)
     {
-        this.Check<CreateRpSkillCommand>((command, failures) => RpSkillValidation.Check(failures, command));
-        this.CheckLookups<CreateRpSkillCommand>((command, failures, cancellationToken) => RpSkillValidation.UniqueAsync(skills, failures, command, Guid.Empty, cancellationToken));
+        this.Check((command, failures) => RpSkillValidation.Check(failures, command));
+        this.CheckLookups((command, failures, cancellationToken) => RpSkillValidation.UniqueAsync(skills, failures, command, Guid.Empty, cancellationToken));
     }
 }

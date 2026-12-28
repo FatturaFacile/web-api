@@ -19,7 +19,7 @@ public sealed class GenerateShiftsCommandValidator : AbstractValidator<GenerateS
     public GenerateShiftsCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<GenerateShiftsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ShiftPeriodRules.Check(failures, command.From, command.To);
             if (command.EmployeeIds.HasValue && command.EmployeeIds.Value is null)
@@ -31,7 +31,7 @@ public sealed class GenerateShiftsCommandValidator : AbstractValidator<GenerateS
                 ContractRules.Add(failures, "employee_ids", string.Create(CultureInfo.InvariantCulture, $"The employee ids field must not have more than {ShiftValidation.MaximumEmployees} items."));
             }
         });
-        this.CheckLookups<GenerateShiftsCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             var list = command.EmployeeIds.Or(fallback: null);
             for (var index = 0; list is not null && index < list.Count; index++)

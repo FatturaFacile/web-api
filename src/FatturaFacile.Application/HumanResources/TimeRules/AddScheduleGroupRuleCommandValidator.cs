@@ -13,6 +13,6 @@ public sealed class AddScheduleGroupRuleCommandValidator : AbstractValidator<Add
     /// <summary>Initializes a new instance of the <see cref="AddScheduleGroupRuleCommandValidator"/> class.</summary>
     public AddScheduleGroupRuleCommandValidator()
     {
-        this.Check<AddScheduleGroupRuleCommand>((command, failures) => TimeRulesValidation.Check(failures, command));
+        this.Check((command, failures) => TimeRulesValidation.Check(failures, command));
     }
 }

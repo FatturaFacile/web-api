@@ -18,7 +18,7 @@ public sealed class AssignUnmatchedPageCommandValidator : AbstractValidator<Assi
     public AssignUnmatchedPageCommandValidator(IRepository<Employee> employees)
     {
         ArgumentNullException.ThrowIfNull(employees);
-        this.Check<AssignUnmatchedPageCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.EmployeeId.Or(fallback: null) is null)
             {
@@ -30,7 +30,7 @@ public sealed class AssignUnmatchedPageCommandValidator : AbstractValidator<Assi
                 ContractRules.Add(failures, "page", "The page field is required.");
             }
         });
-        this.CheckLookups<AssignUnmatchedPageCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.EmployeeId.Or(fallback: null) is { } id && !await employees.AnyAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false))
             {

@@ -130,7 +130,7 @@ public sealed class ItalianPayrollValidatorTests
         Assert.Null(ItalianPayrollJson.Read(null));
         Assert.Null(ItalianPayrollJson.Read("  "));
         Assert.Null(ItalianPayrollJson.Read("{not json"));
-        Assert.Equal(1, ItalianPayrollJson.Read("""{"a":1}""")!.Value.GetProperty("a").GetInt32());
+        Assert.Equal(1, ItalianPayrollJson.Read(/*lang=json,strict*/ """{"a":1}""")!.Value.GetProperty("a").GetInt32());
     }
 
     /// <summary>The errors carry the codes the translations are keyed by.</summary>

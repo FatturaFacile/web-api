@@ -21,8 +21,8 @@ public sealed class StartOffboardingCommandValidator : AbstractValidator<StartOf
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(templates);
-        this.Check<StartOffboardingCommand>((command, failures) => _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required));
-        this.CheckLookups<StartOffboardingCommand>(async (command, failures, cancellationToken) =>
+        this.Check((command, failures) => _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required));
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             if (command.TemplateId.Or(fallback: null) is { } templateId && !await templates.AnyAsync(x => x.Id == templateId, cancellationToken).ConfigureAwait(false))

@@ -8,7 +8,7 @@ using FatturaFacile.Domain.HumanResources;
 namespace FatturaFacile.Application.Payroll.Employees;
 
 /// <summary>
-/// The payroll view of an employee, composed from <see cref="Domain.HumanResources.Employee"/>, the payroll employee profile,
+/// The payroll view of an employee, composed from <see cref="Employee"/>, the payroll employee profile,
 /// the employment contract and its salary components. It is not persisted as such: <see cref="IPayrollEmployeeStore"/>
 /// reads and writes the underlying records.
 /// </summary>

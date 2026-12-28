@@ -29,7 +29,7 @@ public sealed class WorkflowNodeWriter(
     /// <param name="prefix">The path of the node in the request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The task.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">The escalation rule or an assignee is invalid.</exception>
+    /// <exception cref="RequestValidationException">The escalation rule or an assignee is invalid.</exception>
     public Task ApplyAsync(WorkflowNode node, WorkflowNodeFields fields, string prefix, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(node);

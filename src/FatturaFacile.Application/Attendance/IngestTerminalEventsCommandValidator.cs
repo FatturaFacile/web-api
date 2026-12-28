@@ -18,7 +18,7 @@ public sealed class IngestTerminalEventsCommandValidator : AbstractValidator<Ing
     /// <summary>Initializes a new instance of the <see cref="IngestTerminalEventsCommandValidator"/> class.</summary>
     public IngestTerminalEventsCommandValidator()
     {
-        this.Check<IngestTerminalEventsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.Events.Count == 0)
             {

@@ -17,7 +17,7 @@ public sealed class RecordTimeEventCommandValidator : AbstractValidator<RecordTi
     /// <param name="clock">The clock.</param>
     public RecordTimeEventCommandValidator(ICurrentUserService currentUser, TimeProvider clock)
     {
-        this.Check<RecordTimeEventCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeValidation.Kind(failures, command.EventType, Presence.Required, command.Source, Presence.Optional);
             TimeValidation.Details(failures, command.Note, command.WorkLocation, command.WorkLocationNote);

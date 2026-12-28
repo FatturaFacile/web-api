@@ -13,6 +13,6 @@ public sealed class StartSetupCommandValidator : AbstractValidator<StartSetupCom
     /// <summary>Initializes a new instance of the <see cref="StartSetupCommandValidator"/> class.</summary>
     public StartSetupCommandValidator()
     {
-        this.Check<StartSetupCommand>(MesCommandRules.Check);
+        this.Check(MesCommandRules.Check);
     }
 }

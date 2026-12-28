@@ -25,7 +25,7 @@ public sealed class ConsolidationRates(InvoiceExchangeRateFreezer freezer)
     /// <param name="date">The date.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The rate with six decimals; 1 when the currencies are the same.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No rate is available.</exception>
+    /// <exception cref="BusinessRuleViolationException">No rate is available.</exception>
     public Task<decimal> RateAsync(string source, string target, DateOnly date, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -45,7 +45,7 @@ public sealed class ConsolidationRates(InvoiceExchangeRateFreezer freezer)
     /// <param name="fixedRates">The rates the group fixed for the period end, in the group currency.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The rates with six decimals.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">A rate that is needed is neither fixed nor published.</exception>
+    /// <exception cref="BusinessRuleViolationException">A rate that is needed is neither fixed nor published.</exception>
     public Task<ConsolidationTranslationRates> TranslationAsync(string currency, string groupCurrency, DateOnly yearStart, DateOnly periodEnd, IReadOnlyList<IntercompanyPeriodRate> fixedRates, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(currency);

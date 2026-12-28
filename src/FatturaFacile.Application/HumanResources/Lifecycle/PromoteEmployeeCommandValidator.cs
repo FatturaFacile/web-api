@@ -16,11 +16,11 @@ public sealed class PromoteEmployeeCommandValidator : AbstractValidator<PromoteE
     public PromoteEmployeeCommandValidator(LifecycleValidation rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        this.Check<PromoteEmployeeCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "new_base_annual_salary", command.NewBaseAnnualSalary, Presence.Required, 0m, LifecycleValidation.MaxSalary);
             ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 500);
         });
-        this.CheckLookups<PromoteEmployeeCommand>(rules.CheckAsync);
+        this.CheckLookups(rules.CheckAsync);
     }
 }

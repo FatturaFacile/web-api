@@ -30,7 +30,7 @@ public static class ItalianPayrollMonth
     /// <summary>Checks that a period is in one of the allowed states.</summary>
     /// <param name="period">The period.</param>
     /// <param name="allowed">The accepted states.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The period is in another state.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The period is in another state.</exception>
     public static void Require(ItalianPayrollPeriod period, params string[] allowed)
     {
         ArgumentNullException.ThrowIfNull(period);

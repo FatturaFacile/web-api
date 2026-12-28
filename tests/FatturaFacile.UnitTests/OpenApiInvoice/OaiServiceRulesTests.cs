@@ -17,13 +17,13 @@ public sealed class OaiServiceRulesTests
     /// <param name="name">The expected event.</param>
     /// <param name="resource">The expected resource.</param>
     [Theory]
-    [InlineData("""{"event":"receipt"}""", null, "receipt", "receipt")]
-    [InlineData("""{"custom":"{\"event\":\"supplier-invoice\"}"}""", null, "supplier-invoice", "invoice")]
-    [InlineData("""{"custom":"broken"}""", "formal-agreement", "formal-agreement", "configuration")]
-    [InlineData("""{"data":{"items":[],"status":"failed"}}""", null, "receipt-error", "receipt")]
-    [InlineData("""{"items":[],"status":"ready"}""", null, "receipt", "receipt")]
-    [InlineData("""{"state":"x","direction":"incoming"}""", null, "supplier-invoice", "invoice")]
-    [InlineData("""{"state":"x"}""", null, "customer-invoice", "invoice")]
+    [InlineData(/*lang=json,strict*/ """{"event":"receipt"}""", null, "receipt", "receipt")]
+    [InlineData(/*lang=json,strict*/ """{"custom":"{\"event\":\"supplier-invoice\"}"}""", null, "supplier-invoice", "invoice")]
+    [InlineData(/*lang=json,strict*/ """{"custom":"broken"}""", "formal-agreement", "formal-agreement", "configuration")]
+    [InlineData(/*lang=json,strict*/ """{"data":{"items":[],"status":"failed"}}""", null, "receipt-error", "receipt")]
+    [InlineData(/*lang=json,strict*/ """{"items":[],"status":"ready"}""", null, "receipt", "receipt")]
+    [InlineData(/*lang=json,strict*/ """{"state":"x","direction":"incoming"}""", null, "supplier-invoice", "invoice")]
+    [InlineData(/*lang=json,strict*/ """{"state":"x"}""", null, "customer-invoice", "invoice")]
     [InlineData("{}", null, "unknown", "other")]
     public void Delivery_FindsTheEvent(string json, string? header, string name, string resource)
     {
@@ -53,8 +53,8 @@ public sealed class OaiServiceRulesTests
     /// <param name="accepted">Whether it is read.</param>
     [Theory]
     [InlineData("", true)]
-    [InlineData("""{"a":{"b":1}}""", true)]
-    [InlineData("""{"a":{"b":1,"b":2}}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"a":{"b":1}}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"a":{"b":1,"b":2}}""", false)]
     [InlineData("[1]", false)]
     [InlineData("{", false)]
     public void Delivery_ReadsStrictly(string json, bool accepted) =>
@@ -66,7 +66,7 @@ public sealed class OaiServiceRulesTests
     {
         var delivery = OaiWebhookDelivery.Parse(JsonNode.Parse("""{"event":"formal-agreement","data":{"fiscal_id":"F","status":"signed"}}""")!.AsObject(), null);
 
-        var merged = JsonNode.Parse(delivery.MergeFormalAgreement("""{"siren":"1","formal_agreement":{"id":"a"}}"""))!;
+        var merged = JsonNode.Parse(delivery.MergeFormalAgreement(/*lang=json,strict*/ """{"siren":"1","formal_agreement":{"id":"a"}}"""))!;
 
         Assert.Equal("1", merged["siren"]!.GetValue<string>());
         Assert.Equal("a", merged["formal_agreement"]!["id"]!.GetValue<string>());

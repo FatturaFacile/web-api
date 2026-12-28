@@ -112,7 +112,7 @@ public sealed class AssistantTests(ApiFactory factory) : IClassFixture<ApiFactor
         var world = await factory.SeedInvoicingWorldAsync("AssistantReadOnlyRunner");
         await using var scope = factory.Services.CreateAsyncScope();
         var runner = scope.ServiceProvider.GetRequiredService<IAssistantReadOnlyRunner>();
-        var db = scope.ServiceProvider.GetRequiredService<FatturaFacile.Infrastructure.Persistence.ApplicationDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
 
         _ = await Assert.ThrowsAnyAsync<Exception>(() =>
             runner.RunAsync(

@@ -16,8 +16,8 @@ public sealed class ListRpAllocationsQueryValidator : AbstractValidator<ListRpAl
     /// <param name="employees">The employees.</param>
     public ListRpAllocationsQueryValidator(IRepository<Employee> employees)
     {
-        this.Check<ListRpAllocationsQuery>((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: false));
-        this.CheckLookups<ListRpAllocationsQuery>((query, failures, cancellationToken) =>
+        this.Check((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: false));
+        this.CheckLookups((query, failures, cancellationToken) =>
             RpWindowRules.CheckLookupsAsync(employees, failures, query.Window, cancellationToken));
     }
 }

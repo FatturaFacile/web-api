@@ -14,7 +14,7 @@ public sealed class UpdateCandidateApplicationCommandValidator : AbstractValidat
     /// <summary>Initializes a new instance of the <see cref="UpdateCandidateApplicationCommandValidator"/> class.</summary>
     public UpdateCandidateApplicationCommandValidator()
     {
-        this.Check<UpdateCandidateApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, 20_000);
             ContractRules.Text(failures, "phone", command.Phone, Presence.Optional, 50);

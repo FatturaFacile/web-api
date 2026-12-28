@@ -14,7 +14,7 @@ public sealed class ListAuditLogsQueryValidator : AbstractValidator<ListAuditLog
     /// <summary>Initializes a new instance of the <see cref="ListAuditLogsQueryValidator"/> class.</summary>
     public ListAuditLogsQueryValidator()
     {
-        this.Check<ListAuditLogsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Action is { } action && !AttAuditActions.All.Contains(action, StringComparer.Ordinal))
             {

@@ -41,7 +41,7 @@ public sealed class OmnichannelWebhookTests(OmnichannelFactory factory) : IClass
             verify_token = "verify-me",
         });
         var url = $"{Hooks}/whatsapp/{account}";
-        const string Text = """{"entry":[{"changes":[{"value":{"messages":[{"from":"41791112233","id":"wamid.1","type":"text","text":{"body":"STOP"}}]}}]}]}""";
+        const string Text = /*lang=json,strict*/ """{"entry":[{"changes":[{"value":{"messages":[{"from":"41791112233","id":"wamid.1","type":"text","text":{"body":"STOP"}}]}}]}]}""";
 
         using var challenge = await anonymous.GetAsync(new Uri($"{url}?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=123", UriKind.Relative));
         using var wrong = await anonymous.GetAsync(new Uri($"{url}?hub.mode=subscribe&hub.verify_token=no&hub.challenge=123", UriKind.Relative));
@@ -95,7 +95,7 @@ public sealed class OmnichannelWebhookTests(OmnichannelFactory factory) : IClass
         using var noDocument = await owner.PostJsonAsync(Root + "/messages/dispatch", new { template_id = template, entity_type = "contact", entity_id = contact, attach_pdf = true });
         using var sent = await owner.PostIdempotentAsync(Root + "/messages/dispatch", message, "omni-dispatch-0001");
         var data = await sent.DataAsync(HttpStatusCode.Created);
-        const string Receipt = """{"entry":[{"changes":[{"value":{"statuses":[{"id":"wamid.out","status":"read"}]}}]}]}""";
+        const string Receipt = /*lang=json,strict*/ """{"entry":[{"changes":[{"value":{"statuses":[{"id":"wamid.out","status":"read"}]}}]}]}""";
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var row = await ctx.OmniMessages.IgnoreQueryFilters().SingleAsync(m => m.TenantId == world.Tenant);

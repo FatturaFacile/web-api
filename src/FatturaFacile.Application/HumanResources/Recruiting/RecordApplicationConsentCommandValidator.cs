@@ -16,7 +16,7 @@ public sealed class RecordApplicationConsentCommandValidator : AbstractValidator
     public RecordApplicationConsentCommandValidator(TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        this.Check<RecordApplicationConsentCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (ContractRules.Filled(failures, "consent_until", command.ConsentUntil, Presence.Required) && command.ConsentUntil.Value!.Value <= DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime))
             {

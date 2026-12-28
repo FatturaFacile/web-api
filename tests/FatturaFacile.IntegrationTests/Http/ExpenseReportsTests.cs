@@ -112,7 +112,7 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         var older = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0001", periodStart: new DateOnly(2028, 1, 1));
         var newer = await factory.SeedReportAsync(world.Tenant, memberId, "submitted", number: "ER-2028-0002", periodStart: new DateOnly(2028, 5, 1));
         var foreign = await factory.SeedReportAsync(world.Tenant, world.Owner, "approved", number: "ER-2028-0003", periodStart: new DateOnly(2028, 3, 1));
-        _ = await factory.SeedLineAsync(world.Tenant, newer, violationsJson: """[{"code":"receipt_required","severity":"blocking","params":{}},{"code":"x","severity":"warning","params":{}}]""");
+        _ = await factory.SeedLineAsync(world.Tenant, newer, violationsJson: /*lang=json,strict*/ """[{"code":"receipt_required","severity":"blocking","params":{}},{"code":"x","severity":"warning","params":{}}]""");
         _ = await factory.SeedLineAsync(world.Tenant, newer, merchant: "Bar");
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -160,7 +160,7 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         var memberId = await factory.TravelUserIdAsync(world.MemberEmail);
         var report = await factory.SeedReportAsync(world.Tenant, memberId, "submitted", number: "ER-2028-0001", total: 100m);
         var other = await factory.SeedReportAsync(world.Tenant, world.Owner, number: "ER-2028-0002");
-        var line = await factory.SeedLineAsync(world.Tenant, report, 100m, violationsJson: """[{"code":"receipt_required","severity":"blocking","params":{"limit":"25.00"}}]""");
+        var line = await factory.SeedLineAsync(world.Tenant, report, 100m, violationsJson: /*lang=json,strict*/ """[{"code":"receipt_required","severity":"blocking","params":{"limit":"25.00"}}]""");
         await factory.SeedPerDiemAsync(world.Tenant, report, 10m);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
