@@ -68,9 +68,21 @@ public sealed class PosInvoicing(InvoiceIssuer issuer, ITranslator translator)
             locale: null,
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = orderNumber },
             cancellationToken).ConfigureAwait(false) ?? ("Till sale " + orderNumber);
-        var drafts = draft.Lines
-            .Select(l => new InvoiceLineDraft(l.Description, l.Quantity, l.UnitPriceNet, l.VatRate, l.DiscountPercent) { ProductId = l.ProductId })
-            .ToList();
+        var drafts = new List<InvoiceLineDraft>(draft.Lines.Count);
+        foreach (var line in draft.Lines)
+        {
+            drafts.Add(new InvoiceLineDraft(line.Description, line.Quantity, line.UnitPriceNet, line.VatRate, line.DiscountPercent) { ProductId = line.ProductId });
+            if (line.PromotionDiscount > 0m)
+            {
+                var label = await translator.TranslateAsync(
+                    "pos_terminal.promotion_discount",
+                    locale: null,
+                    new Dictionary<string, object?>(StringComparer.Ordinal) { ["item"] = line.Description },
+                    cancellationToken).ConfigureAwait(false) ?? ("Discount " + line.Description);
+                drafts.Add(new InvoiceLineDraft(label, 1m, -line.PromotionDiscount, line.VatRate));
+            }
+        }
+
         var invoice = await issuer.IssueAsync(
             customer.Id,
             InvoiceTypes.Standard,

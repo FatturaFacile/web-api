@@ -60,6 +60,8 @@ public sealed class ReserveRetailStockCommandHandler(
         var lines = request.Lines!;
         await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         _ = await sequence.NextAsync("retail_stock_holds", 0, cancellationToken).ConfigureAwait(false);
+        await feed.ExpireHoldsAsync(cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var ids = lines.Select(l => l.ProductId!.Value).Distinct().ToArray();
         var found = (await products.ListAsync(p => ids.Contains(p.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.Id);
         var sellable = await stock.SellableAsync(request.WarehouseId, ids, cancellationToken).ConfigureAwait(false);

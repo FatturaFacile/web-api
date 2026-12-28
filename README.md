@@ -4235,14 +4235,12 @@ Served under `/api/v1/fiscal-retail` (module `fiscal_retail`), 13 of 46 routes: 
 `omnichannel` (7) and `pos/promotions` (6): 26 of 46 routes. `3/4` starts at `GET pos/returns` (returns and refund,
 `pos/sales/{id}/invoice`, sessions cash movements and X/Z reports, `pos/z-reports`, sync, terminals, tickets).
 
-- Promotions apply to the preview only (tickets arrive with a later slice); the POS terminal does not apply them.
-  Weekdays and time windows follow the time zone of the tenant.
+- Weekdays and time windows of promotions follow the time zone of the tenant.
 - The channel feed records till sales, session closures, the stock of the lines of a till sale and stock holds. Stock
   movements of other modules are not announced, and an event that cannot be written is logged and dropped.
-- Stock holds do not stop the till from selling the held goods. A hold without warehouse counts against every
-  warehouse; expired holds stop counting but keep the status `active`.
-- The overview reports till sales as channel `pos` and counts till sales with a sync conflict; the retail sync
-  conflicts of Laravel arrive with the sync routes.
+- A hold without warehouse counts against every warehouse.
+- The overview reports till sales as channel `pos` and counts till sales with a sync conflict, not the open conflicts
+  of `pos/sync/conflicts` (offline sales that were not taken in).
 
 ### Fiscal retail (T1-327, `fiscal-retail 3/4`)
 
@@ -4253,12 +4251,32 @@ Served under `/api/v1/fiscal-retail` (module `fiscal_retail`), 13 of 46 routes: 
   ticket (refused with 422); sell the new goods as a new sale.
 - A cash refund is a `cash_refund` drawer movement and lowers the expected cash of the POS X and Z reports too. The
   closure of the session books the revenue and tax reversal of its returns.
-- The refund method is not compared with how the sale was paid (a sale on customer account can be refunded in cash).
-  Gift cards spent on a returned sale are not re-credited.
-- Only a sale without returns can be invoiced; simplified invoices are refused. A sale that has a commercial document
-  can also be invoiced, so both then carry its takings.
+- Only a sale without returns can be invoiced; simplified invoices are refused. A sale with a commercial document
+  that is not voided is not invoiced (422), so its takings are declared once.
 - X readings are not stored. The Z report is the one the POS terminal sealed; its returns and reconciliation are computed
   when read.
+
+### Fiscal retail (T1-328, `fiscal-retail 4/4`)
+
+`pos/sync/sales`, `pos/sync/conflicts` (and `resolve`), `pos/terminals` (5) and `pos/tickets` (2): all 46 routes.
+
+- Tickets and offline sales are `pos_orders` sold by the checkout of the POS terminal; `client_uuid` is the order's
+  client key, so a retry returns the stored sale. Every ticket line needs a `product_id` (free-text lines of Laravel are
+  refused). `bank_transfer` and `other` payments stay on the customer account and need a `contact_id`; `voucher` and
+  `store_credit` spend the gift card ledger.
+- Running promotions are applied by the server to tickets, offline sales (as of `offline_created_at`) and to online
+  `pos-terminal/orders/complete`; the discount is taken off the lines and printed as its own line on an invoice. A
+  client must price a cart with `pos/promotions/preview`. Carts replayed by `pos-terminal/orders/sync` keep the price
+  the till charged, and parked carts are discounted when completed.
+- Held goods are refused at an online till (422 `pos_stock_held`); offline sales are kept and flagged, since the goods
+  left the shop. The check does not lock the holds, so a hold made during a checkout can be missed. Lapsed holds are
+  marked `expired` by the next till sale, reservation, commit or release (no scheduled job).
+- A return first gives back what gift cards paid (as store credit when a card is cancelled or expired). The rest must be
+  covered by the payments: cash by cash, card by card or TWINT, store credit by money received, `other` also by the
+  customer account. A card sale is therefore not refunded in cash.
+- The terminal configuration columns are stored only: `payment_methods` and `offline_enabled` are not enforced, and
+  `receipt_prefix` is not used for numbering. `PUT` replaces the optional fields; the jurisdiction is set at creation.
+- No EF migration (schema through `EnsureCreated`): an existing database lacks the new columns and tables.
 
 ### POS terminal (T1-321 and T1-322)
 

@@ -92,7 +92,10 @@ public static class RetailPromotionEngine
                 promotion.Code,
                 promotion.Name,
                 total,
-                [.. shares.GroupBy(s => lines[s.Key].TaxRate).OrderBy(g => g.Key).Select(g => new RetailRateDiscountDto(g.Key, g.Sum(s => s.Value)))]));
+                [.. shares.GroupBy(s => lines[s.Key].TaxRate).OrderBy(g => g.Key).Select(g => new RetailRateDiscountDto(g.Key, g.Sum(s => s.Value)))])
+            {
+                LineShares = shares,
+            });
         }
 
         return applied;

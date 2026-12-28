@@ -48,6 +48,9 @@ public sealed class PosOrderLine : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the amount without VAT.</summary>
     public decimal NetAmount { get; set; }
 
+    /// <summary>Gets or sets the promotion discount already taken off <see cref="NetAmount"/>.</summary>
+    public decimal PromotionDiscount { get; set; }
+
     /// <summary>Gets or sets the VAT amount.</summary>
     public decimal VatAmount { get; set; }
 

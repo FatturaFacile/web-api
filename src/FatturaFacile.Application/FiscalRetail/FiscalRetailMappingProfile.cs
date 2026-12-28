@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Domain.FiscalRetail;
+using FatturaFacile.Domain.PointOfSale;
 using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.FiscalRetail;
@@ -23,5 +24,9 @@ public sealed class FiscalRetailMappingProfile : Profile
         _ = CreateMap<RetailStockReservation, RetailStockReservationDto>();
         _ = CreateMap<RetailReturn, RetailReturnDto>().ForMember(d => d.Lines, o => o.Ignore());
         _ = CreateMap<RetailReturnLine, RetailReturnLineDto>();
+        _ = CreateMap<PosTerminal, RetailTerminalDto>()
+            .ForMember(d => d.PaymentMethods, o => o.MapFrom(s => RetailTerminalMethods.Split(s.PaymentMethods)));
+        _ = CreateMap<RetailSyncConflict, RetailSyncConflictDto>()
+            .ForMember(d => d.Payload, o => o.MapFrom(s => RetailSyncPayload.Element(s.PayloadJson)));
     }
 }

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.PointOfSale;
+using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.PointOfSale;
 using FatturaFacile.Domain.Repositories;
@@ -19,6 +20,7 @@ namespace FatturaFacile.Application.FiscalRetail;
 /// <param name="payments">The payments.</param>
 /// <param name="transmitter">The transmitter.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="sequence">The sequence that serialises the changes of a sale.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class IssueCommercialDocumentCommandHandler(
     CommercialDocumentIssuer issuer,
@@ -28,6 +30,7 @@ public sealed class IssueCommercialDocumentCommandHandler(
     IRepository<PosPaymentLine> payments,
     CorrispettiviTransmitter transmitter,
     CommercialDocumentPresenter presenter,
+    IDocumentSequence sequence,
     IUnitOfWork unitOfWork) : IRequestHandler<IssueCommercialDocumentCommand, CommercialDocumentDto>
 {
     /// <inheritdoc/>
@@ -55,6 +58,9 @@ public sealed class IssueCommercialDocumentCommandHandler(
         CommercialDocumentDraft draft;
         if (request.PosSaleId is { } saleId)
         {
+            // The lock of the invoice of a sale: a sale cannot get both at once.
+            _ = await sequence.NextAsync(RetailReturnService.SaleLock, 0, cancellationToken).ConfigureAwait(false);
+
             // A sale gets one document: asking again returns it.
             var issued = await documents.ListAsync(d => d.PosSaleId == saleId && d.DocumentType == CommercialDocument.SaleType, cancellationToken).ConfigureAwait(false);
             if (issued.Count > 0)

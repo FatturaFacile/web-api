@@ -24,15 +24,12 @@ namespace FatturaFacile.Application.FiscalRetail;
 /// <param name="orderLines">The sale lines.</param>
 /// <param name="sessions">The sessions.</param>
 /// <param name="terminals">The tills.</param>
-/// <param name="movements">The cash movements.</param>
-/// <param name="cards">The gift cards.</param>
-/// <param name="ledger">The gift card ledger.</param>
-/// <param name="drawer">The cash drawer.</param>
 /// <param name="stock">The stock coming back.</param>
 /// <param name="documents">The return document.</param>
 /// <param name="issuer">The day lock of the fiscal documents.</param>
 /// <param name="transmitter">The transmission.</param>
 /// <param name="feed">The channel feed.</param>
+/// <param name="refunds">The refund of the money.</param>
 /// <param name="sequence">The numbering.</param>
 /// <param name="currentUser">The user.</param>
 /// <param name="clock">The clock.</param>
@@ -47,15 +44,12 @@ public sealed class RetailReturnService(
     IRepository<PosOrderLine> orderLines,
     IRepository<PosSession> sessions,
     IRepository<PosTerminal> terminals,
-    IRepository<PosCashMovement> movements,
-    IRepository<RetailGiftCard> cards,
-    GiftCardLedger ledger,
-    PosCashDrawer drawer,
     PosStockReturner stock,
     RetailReturnDocument documents,
     CommercialDocumentIssuer issuer,
     CorrispettiviTransmitter transmitter,
     RetailChannelFeed feed,
+    RetailRefunds refunds,
     IDocumentSequence sequence,
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
@@ -140,7 +134,7 @@ public sealed class RetailReturnService(
             await returnLines.AddAsync(line, cancellationToken).ConfigureAwait(false);
         }
 
-        await RefundAsync(record, order, session, terminal, cancellationToken).ConfigureAwait(false);
+        await refunds.RefundAsync(record, order, session, terminal, cancellationToken).ConfigureAwait(false);
         record.CommercialDocumentId = await documents.StageAsync(order.Id, sold, lines, cancellationToken).ConfigureAwait(false);
         session.LastMovementAt = clock.UtcNow;
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -202,51 +196,5 @@ public sealed class RetailReturnService(
         return lines.Count > 0
             ? lines
             : throw new BusinessRuleViolationException("pos_sale_fully_returned", "There is nothing left to return.");
-    }
-
-    private async Task RefundAsync(RetailReturn record, PosOrder order, PosSession session, PosTerminal terminal, CancellationToken cancellationToken)
-    {
-        if (string.Equals(record.RefundMethod, RetailRefundMethods.Cash, StringComparison.Ordinal))
-        {
-            var roundCash = string.Equals(PosTerminalSettings.Of(terminal).Rounding.Mode, "chf_005", StringComparison.Ordinal);
-            record.CashRefunded = roundCash ? Math.Round(record.TotalGross * 20m, 0, MidpointRounding.AwayFromZero) / 20m : record.TotalGross;
-            if (await drawer.ExpectedCashAsync(session, cancellationToken).ConfigureAwait(false) < record.CashRefunded)
-            {
-                throw new BusinessRuleViolationException("pos_cash_drawer_insufficient", "The cash drawer does not hold that much cash.");
-            }
-
-            await movements.AddAsync(
-                new PosCashMovement
-                {
-                    PosSessionId = session.Id,
-                    ClientOfflineUuid = record.Id,
-                    UserId = currentUser.UserId,
-                    Type = PosCashMovementTypes.CashRefund,
-                    Amount = record.CashRefunded,
-                    Reference = record.Number,
-                    OccurredAt = clock.UtcNow,
-                },
-                cancellationToken).ConfigureAwait(false);
-            return;
-        }
-
-        record.OtherRefunded = record.TotalGross;
-        if (!string.Equals(record.RefundMethod, RetailRefundMethods.StoreCredit, StringComparison.Ordinal) || record.TotalGross <= 0m)
-        {
-            return;
-        }
-
-        var card = new RetailGiftCard
-        {
-            Code = await ledger.GenerateCodeAsync(RetailGiftCardTypes.StoreCredit, cancellationToken).ConfigureAwait(false),
-            Type = RetailGiftCardTypes.StoreCredit,
-            InitialAmount = record.TotalGross,
-            Balance = record.TotalGross,
-            Currency = string.Equals(terminal.Jurisdiction, PosJurisdictions.Switzerland, StringComparison.Ordinal) ? "CHF" : "EUR",
-            ContactId = order.CustomerId,
-        };
-        await cards.AddAsync(card, cancellationToken).ConfigureAwait(false);
-        await ledger.RecordAsync(card, "issue", card.Balance, order.Id, record.Number, cancellationToken).ConfigureAwait(false);
-        record.StoreCreditCode = card.Code;
     }
 }

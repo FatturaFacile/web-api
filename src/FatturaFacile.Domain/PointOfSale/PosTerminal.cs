@@ -42,6 +42,30 @@ public sealed class PosTerminal : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets a value indicating whether the till is in use.</summary>
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Gets or sets the sales channel: physical or web.</summary>
+    public string Channel { get; set; } = "physical";
+
+    /// <summary>Gets or sets the branch.</summary>
+    public string? BranchName { get; set; }
+
+    /// <summary>Gets or sets the serial number of the hardware.</summary>
+    public string? HardwareSerial { get; set; }
+
+    /// <summary>Gets or sets the serial number of the telematic recorder.</summary>
+    public string? RtSerialNumber { get; set; }
+
+    /// <summary>Gets or sets the model of the fiscal printer.</summary>
+    public string? FiscalPrinterModel { get; set; }
+
+    /// <summary>Gets or sets the provider of the payment terminal.</summary>
+    public string? PaymentTerminalProvider { get; set; }
+
+    /// <summary>Gets or sets the accepted payment methods, separated by commas.</summary>
+    public string? PaymentMethods { get; set; }
+
+    /// <summary>Gets or sets the prefix of the offline receipts.</summary>
+    public string? ReceiptPrefix { get; set; }
+
     /// <summary>Gets or sets the number of the last sale; it only grows, so sale numbers have no gaps.</summary>
     public int LastOrderNumber { get; set; }
 

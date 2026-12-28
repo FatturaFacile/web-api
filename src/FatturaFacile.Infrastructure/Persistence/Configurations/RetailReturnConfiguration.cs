@@ -29,6 +29,7 @@ public sealed class RetailReturnConfiguration : IEntityTypeConfiguration<RetailR
         _ = builder.Property(e => e.TotalGross).HasPrecision(15, 2);
         _ = builder.Property(e => e.CashRefunded).HasPrecision(15, 2);
         _ = builder.Property(e => e.OtherRefunded).HasPrecision(15, 2);
+        _ = builder.Property(e => e.GiftCardRefunded).HasPrecision(15, 2);
         _ = builder.Property(e => e.StoreCreditCode).HasMaxLength(40);
         _ = builder.Property(e => e.UserId);
         _ = builder.HasIndex(e => new { e.TenantId, e.Number }).IsUnique();

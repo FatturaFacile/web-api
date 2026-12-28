@@ -15,7 +15,7 @@ using FatturaFacile.Domain.Sales;
 namespace FatturaFacile.Application.PointOfSale;
 
 /// <summary>
-/// Checks a cart out in one transaction: prices it on the server, settles the split payments, takes the goods out of the till
+/// Checks a cart out in one transaction: prices it on the server, applies the running promotions, respects the stock holds, settles the split payments, takes the goods out of the till
 /// warehouse, issues the invoice or commercial document asked for and gives the sale the next number of its till. A second call with the same client key
 /// returns the stored order untouched.
 /// </summary>
@@ -29,6 +29,8 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="fiscalDocuments">The commercial documents.</param>
 /// <param name="transmitter">The transmission of commercial documents.</param>
 /// <param name="feed">The channel feed.</param>
+/// <param name="promotions">The promotions of the till.</param>
+/// <param name="holds">The stock holds of the channels.</param>
 /// <param name="problems">The problem texts.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="calendar">The calendar of the tenant.</param>
@@ -46,6 +48,8 @@ public sealed class PosCheckout(
     CommercialDocumentIssuer fiscalDocuments,
     CorrispettiviTransmitter transmitter,
     RetailChannelFeed feed,
+    RetailSalePromotions promotions,
+    RetailHoldGuard holds,
     PosProblemText problems,
     PosOrderPresenter presenter,
     ITenantCalendar calendar,
@@ -118,6 +122,19 @@ public sealed class PosCheckout(
         var draft = await builder.BuildAsync(input, parked?.PosSessionId ?? input.PosSessionId!.Value, documentType, cancellationToken).ConfigureAwait(false);
         PosInvoicing.EnsureCustomerFits(documentType, draft.Customer);
 
+        // A sale synced by the POS terminal was already charged at the price of the till: nothing is discounted afterwards.
+        var applied = fromSync ? [] : await promotions.ApplyAsync(draft.Lines, input.IssuedAt, cancellationToken).ConfigureAwait(false);
+        var held = draft.Terminal.WarehouseId is { } shelf
+            ? await holds.CheckAsync(shelf, draft.Lines, cancellationToken).ConfigureAwait(false)
+            : [];
+        if (held.Count > 0 && !fromSync && !input.MadeOffline)
+        {
+            throw new BusinessRuleViolationException(
+                RetailHoldGuard.Code,
+                held[0].Message,
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["product_id"] = held[0].ProductId });
+        }
+
         var verified = await tenders.CheckAsync(input.Payments ?? [], draft, fromSync, order.Id, cancellationToken).ConfigureAwait(false);
         var roundCash = string.Equals(PosTerminalSettings.Of(draft.Terminal).Rounding.Mode, "chf_005", StringComparison.Ordinal);
         var settlement = PosTenderSettlement.Settle(draft.TotalGross, roundCash, verified.Payments);
@@ -125,6 +142,7 @@ public sealed class PosCheckout(
         var number = string.Create(CultureInfo.InvariantCulture, $"{draft.Terminal.TerminalCode}-{sequence:D6}");
 
         var conflicts = new List<PosConflictDto>(verified.Conflicts);
+        conflicts.AddRange(held);
         if (draft.Terminal.WarehouseId is { } warehouse)
         {
             conflicts.AddRange(await stock.IssueAsync(order.Id, number, warehouse, draft.Customer?.Id, draft.Lines, cancellationToken).ConfigureAwait(false));
@@ -174,10 +192,13 @@ public sealed class PosCheckout(
         order.IssuedAt = input.IssuedAt?.UtcDateTime ?? clock.UtcNow;
         order.Note = input.Note ?? order.Note;
         order.TableLabel = input.TableLabel ?? order.TableLabel;
+        order.OfflineReceiptNumber = input.OfflineReceiptNumber;
+        order.SyncedAt = fromSync || input.MadeOffline ? clock.UtcNow : null;
         order.SyncConflict = conflicts.Count > 0;
         order.ConflictDetails = PosOrderPresenter.Serialize(conflicts);
 
         await StoreAsync(order, parked is not null, draft.Lines, settlement, cancellationToken).ConfigureAwait(false);
+        await promotions.RecordAsync(order.Id, applied, cancellationToken).ConfigureAwait(false);
         draft.Terminal.LastOrderNumber = sequence;
         draft.Session.TotalSales += draft.TotalGross;
         draft.Session.LastMovementAt = clock.UtcNow;

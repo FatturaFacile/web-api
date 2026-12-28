@@ -124,7 +124,7 @@ public sealed class PosOrderBuilder(
             var quantity = Math.Round(input.Quantity!.Value, 4, MidpointRounding.AwayFromZero);
             var unit = Math.Round(input.UnitPriceNet ?? price(product, quantity), 4, MidpointRounding.AwayFromZero);
             var discount = PosTotals.Money(input.DiscountPercent ?? 0m);
-            var rate = PosTotals.Money(code?.TaxRatePercent ?? code?.Rate ?? product.TaxRate);
+            var rate = PosTotals.Money(input.TaxRateOverride ?? code?.TaxRatePercent ?? code?.Rate ?? product.TaxRate);
             var amounts = PosTotals.Line(quantity, unit, discount, rate);
             lines.Add(new PosOrderLine
             {

@@ -30,6 +30,7 @@ public sealed class PosOrderLineConfiguration : IEntityTypeConfiguration<PosOrde
         _ = builder.Property(e => e.VatRateId);
         _ = builder.Property(e => e.VatRate).HasPrecision(5, 2);
         _ = builder.Property(e => e.NetAmount).HasPrecision(15, 2);
+        _ = builder.Property(e => e.PromotionDiscount).HasPrecision(15, 2);
         _ = builder.Property(e => e.VatAmount).HasPrecision(15, 2);
         _ = builder.Property(e => e.LineTotalGross).HasPrecision(15, 2);
         _ = builder.Property(e => e.Position);
