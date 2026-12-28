@@ -123,7 +123,7 @@ public sealed class PurchaseOrderWriter(
     {
         await EnsureProjectAsync(input.ProjectId.Value, cancellationToken).ConfigureAwait(false);
         var supplier = await suppliers.RequireAsync(input.SupplierId.Value!.Value, cancellationToken).ConfigureAwait(false);
-        await eligibility.RequireAsync(supplier, cancellationToken).ConfigureAwait(false);
+        await eligibility.RequireForNewOrderAsync(supplier, cancellationToken).ConfigureAwait(false);
         var orderDate = input.OrderDate.Value!.Value;
         var contract = await ContractOfAsync(input, supplier, orderDate, cancellationToken).ConfigureAwait(false);
         var number = await journal.NextNumberAsync(orderDate, cancellationToken).ConfigureAwait(false);

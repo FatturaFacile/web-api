@@ -122,6 +122,7 @@ using FatturaFacile.Infrastructure.RmaEngine;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
+using FatturaFacile.Infrastructure.SupplierMaster;
 using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
 using FatturaFacile.Infrastructure.TenantBackups;
@@ -256,6 +257,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddPasskeys(configuration);
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
+        _ = services.AddSupplierMasterInfrastructure(configuration);
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         services.TryAddScoped<IVlmGateway, LoggingVlmGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));

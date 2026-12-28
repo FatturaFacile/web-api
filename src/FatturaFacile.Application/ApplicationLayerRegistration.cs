@@ -104,6 +104,7 @@ using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.SubscriptionBilling;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
@@ -219,6 +220,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.Returns",
         "FatturaFacile.Application.RmaEngine",
+        "FatturaFacile.Application.SupplierMaster",
         "FatturaFacile.Application.SupportBootstrap",
         "FatturaFacile.Application.TenantBackups",
         "FatturaFacile.Application.Sales.BillingPlans",
@@ -459,6 +461,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddCustoms();
+        _ = services.AddSupplierMaster();
         _ = services.AddIntrastat();
         _ = services.AddTaxEngine();
         _ = services.AddPagoPa();

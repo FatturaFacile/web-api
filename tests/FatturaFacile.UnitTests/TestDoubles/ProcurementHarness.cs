@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Buying.Requisitions;
 using FatturaFacile.Application.Catalog.PriceLists;
@@ -25,6 +26,7 @@ using FatturaFacile.Application.Procurement.Suppliers;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
@@ -102,6 +104,8 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(TestMapper.Create());
         _ = services.AddProcurement();
         _ = services.AddBuying();
+        _ = services.AddSupplierMaster();
+        _ = services.AddSingleton(Mock.Of<IAuditLedger>());
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);
         _ = services.AddScoped<FatturaFacile.Application.Procurement.InvoiceMatching.InvoiceMatchSupplierSummarySource>();

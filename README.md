@@ -233,6 +233,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- Supplier master (T2-247/T2-248, `supplier-master`, 28 routes, module `procurement`):
+  - The daily certificate expiry alerts (Laravel console command and notifications) are not ported; `alert_days` is stored but nothing sends alerts.
+  - The ESG questionnaire is a built-in catalogue (`EsgCatalog`), not tenant tables.
+  - Zefix needs `SupplierMaster:Registries:ZefixUsername`/`ZefixPassword`, otherwise lookups answer `unavailable`; registry answers are not cached.
+  - The block modes default to `warn`, so orders and payments are refused only after the policy is set to `block`.
+  - No EF migration (tables come from `EnsureCreated`, including the new `supplier_documents` columns). The XLSX export has no rating history sheet. Tests are written but not run (CI only).
 - Customs 1/6 (T1-232, `customs`, 15 routes of 87, module `customs`: settings, code tables and declaration drafting with `validate`): no official BAZG master data is seeded or imported, so empty code tables only give warnings; `dossier_id` is refused until the dossiers are ported; `from-delivery-note` takes the tariff number from the CN8 code of the INTRASTAT profile (the product master has no HS code); the schema errors are worded by .NET, not by libxml; `workflow_stage` never reaches `archived_evv` until the assessment decisions are ported; the number of a deleted declaration cannot be reused. Tests are written but have not been run (CI only). The planned split of the other routes is on the T1-232 line of `docs/migration-specs/PROGRESS.md`.
 - International tax engine (T1-238, `international-tax-engine 1/2`, 10 routes under `/api/v1/tax-engine`, module `tax_engine`):
   - Pro-rata, rules, settings, transaction recording and VAT rates are T1-239; until then nothing writes the ledger through the API, so returns and the summary are empty on a new company.
