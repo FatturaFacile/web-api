@@ -303,6 +303,96 @@ public sealed class AssociationCoursesController(ISender mediator, ResourceMessa
         return NoContent();
     }
 
+    /// <summary>Assigns an instructor to a course.</summary>
+    /// <param name="id">The course.</param>
+    /// <param name="payload">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("courses/{id:guid}/instructors", Name = "associations.courses.instructors.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CourseInstructorDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> AssignInstructor(Guid id, [FromBody] CourseMemberPayload payload, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AssignInstructorCoreAsync(id, payload, cancellationToken);
+    }
+
+    /// <summary>Lists the registrations of an event.</summary>
+    /// <param name="id">The event.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("courses/{id:guid}/registrations", Name = "associations.courses.registrations")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<EventRegistrationDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Registrations(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ListCourseRegistrationsQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.registrations_loaded", "Registrations retrieved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Adds a lesson time to a course.</summary>
+    /// <param name="id">The course.</param>
+    /// <param name="payload">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("courses/{id:guid}/schedules", Name = "associations.courses.schedules.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CourseScheduleDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> AddSchedule(Guid id, [FromBody] CourseSchedulePayload payload, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AddScheduleCoreAsync(id, payload, cancellationToken);
+    }
+
+    /// <summary>Pauses a course between two dates.</summary>
+    /// <param name="id">The course.</param>
+    /// <param name="payload">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("courses/{id:guid}/suspensions", Name = "associations.courses.suspensions.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CourseSuspensionDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> AddSuspension(Guid id, [FromBody] CourseSuspensionPayload payload, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AddSuspensionCoreAsync(id, payload, cancellationToken);
+    }
+
+    /// <summary>Adds a ticket type to an event.</summary>
+    /// <param name="id">The course.</param>
+    /// <param name="payload">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("courses/{id:guid}/ticket-types", Name = "associations.courses.ticket-types.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<TicketTypeDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> AddTicketType(Guid id, [FromBody] TicketTypePayload payload, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AddTicketTypeCoreAsync(id, payload, cancellationToken);
+    }
+
     private async Task<IActionResult> StoreCoreAsync(CourseFields payload, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new SaveCourseCommand(Id: null, payload), cancellationToken).ConfigureAwait(false);
@@ -342,6 +432,34 @@ public sealed class AssociationCoursesController(ISender mediator, ResourceMessa
     {
         var result = await mediator.Send(new EnrolCourseParticipantCommand(id, payload.MemberId), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("associations.messages.participant_enrolled", "Participant enrolled", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AssignInstructorCoreAsync(Guid id, CourseMemberPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new AssignCourseInstructorCommand(id, payload.MemberId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.instructor_assigned", "Instructor assigned", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AddScheduleCoreAsync(Guid id, CourseSchedulePayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new AddCourseScheduleCommand(id, payload.Pattern, payload.Weekday, payload.OnDate, payload.StartsAt, payload.EndsAt, payload.ResourceId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.schedule_added", "Schedule added", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AddSuspensionCoreAsync(Guid id, CourseSuspensionPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new AddCourseSuspensionCommand(id, payload.StartsOn, payload.EndsOn, payload.Reason), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.suspension_added", "Course suspended", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AddTicketTypeCoreAsync(Guid id, TicketTypePayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new AddTicketTypeCommand(id, payload.Name, payload.Price, payload.Quantity), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.ticket_type_added", "Ticket type added", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 }
