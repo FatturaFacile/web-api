@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Portal;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.Crm;
@@ -13,27 +14,31 @@ using MediatR;
 namespace FatturaFacile.Application.Communication;
 
 /// <summary>
-/// Handles <see cref="SendDocumentCommand"/>: the text comes from the template "document.invoice" or "document.quote" of
+/// Handles <see cref="SendDocumentCommand"/>: the text comes from the template "document.{type}" of
 /// the company when there is one, otherwise from the standard wording; an e-mail carries the PDF.
 /// </summary>
 /// <param name="invoices">The invoices.</param>
 /// <param name="quotes">The quotes.</param>
+/// <param name="deliveryNotes">The delivery notes.</param>
 /// <param name="contacts">The contacts.</param>
 /// <param name="templates">The template rules.</param>
 /// <param name="placeholders">The placeholders.</param>
 /// <param name="dispatcher">The dispatcher.</param>
 /// <param name="invoicePdf">The invoice renderer.</param>
 /// <param name="quotePdf">The quote renderer.</param>
+/// <param name="deliveryNotePdf">The delivery note renderer.</param>
 /// <param name="translator">The translations.</param>
 public sealed class SendDocumentCommandHandler(
     IRepository<Invoice> invoices,
     IRepository<Quote> quotes,
+    IRepository<DeliveryNote> deliveryNotes,
     IRepository<Contact> contacts,
     CommunicationTemplates templates,
     CommunicationPlaceholders placeholders,
     CommunicationDispatcher dispatcher,
     PortalInvoicePdfRenderer invoicePdf,
     PortalQuotePdfRenderer quotePdf,
+    PortalDeliveryNotePdfRenderer deliveryNotePdf,
     ITranslator translator)
     : IRequestHandler<SendDocumentCommand, DeliveryLogDto>
 {
@@ -53,20 +58,7 @@ public sealed class SendDocumentCommandHandler(
     private async Task<DeliveryLogDto> HandleCoreAsync(DocumentSendInput input, CancellationToken cancellationToken)
     {
         var (type, id, channel) = (input.DocumentType!, input.DocumentId!.Value, input.Channel!);
-        Invoice? invoice = null;
-        Quote? quote = null;
-        if (string.Equals(type, CommunicationPlaceholders.Invoice, StringComparison.Ordinal))
-        {
-            invoice = await invoices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
-            invoice = invoice is { IsDeleted: false } ? invoice : throw CommunicationErrors.DocumentNotFound();
-        }
-        else
-        {
-            quote = await quotes.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
-            quote = quote is { IsDeleted: false } ? quote : throw CommunicationErrors.DocumentNotFound();
-        }
-
-        var contactId = invoice is null ? quote!.ContactId : invoice.ContactId;
+        var (contactId, printAsync) = await DocumentAsync(type, id, cancellationToken).ConfigureAwait(false);
         var setting = await dispatcher.SettingAsync(channel, cancellationToken).ConfigureAwait(false);
         var recipient = string.IsNullOrEmpty(input.Recipient)
             ? await ContactAddressAsync(contactId, channel, cancellationToken).ConfigureAwait(false)
@@ -87,9 +79,7 @@ public sealed class SendDocumentCommandHandler(
         TransportAttachment? attachment = null;
         if (string.Equals(channel, CommunicationChannelCodes.Email, StringComparison.Ordinal))
         {
-            var file = invoice is not null
-                ? await invoicePdf.RenderAsync(invoice, cancellationToken).ConfigureAwait(false)
-                : await quotePdf.RenderAsync(quote!, cancellationToken).ConfigureAwait(false);
+            var file = await printAsync(cancellationToken).ConfigureAwait(false);
             attachment = new TransportAttachment(file.FileName, file.ContentType, file.Content);
         }
 
@@ -101,6 +91,28 @@ public sealed class SendDocumentCommandHandler(
             Attachment = attachment,
         };
         return await dispatcher.DispatchAsync(message, setting, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<(Guid ContactId, Func<CancellationToken, Task<PortalPdfFileDto>> PrintAsync)> DocumentAsync(string type, Guid id, CancellationToken cancellationToken)
+    {
+        switch (type)
+        {
+            case CommunicationPlaceholders.Invoice:
+                var invoice = await invoices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+                return invoice is { IsDeleted: false }
+                    ? (invoice.ContactId, token => invoicePdf.RenderAsync(invoice, token))
+                    : throw CommunicationErrors.DocumentNotFound();
+            case CommunicationPlaceholders.DeliveryNote:
+                var note = await deliveryNotes.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+                return note is { IsDeleted: false }
+                    ? (note.ContactId, token => deliveryNotePdf.RenderAsync(note, token))
+                    : throw CommunicationErrors.DocumentNotFound();
+            default:
+                var quote = await quotes.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+                return quote is { IsDeleted: false }
+                    ? (quote.ContactId, token => quotePdf.RenderAsync(quote, token))
+                    : throw CommunicationErrors.DocumentNotFound();
+        }
     }
 
     private async Task<string> ContactAddressAsync(Guid contactId, string channel, CancellationToken cancellationToken)

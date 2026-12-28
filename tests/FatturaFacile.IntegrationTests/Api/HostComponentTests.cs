@@ -53,6 +53,7 @@ public sealed class HostComponentTests
     [InlineData("GET", null, null, false)]
     [InlineData("POST", null, null, false)]
     [InlineData("POST", AuthSettings.SessionCookieName, null, true)]
+    [InlineData("POST", AuthSettings.ImpersonationCookieName, null, true)]
     [InlineData("POST", null, "useCookies=true", true)]
     [InlineData("POST", null, "useSessionCookies=true", true)]
     [InlineData("POST", null, "useCookies=nope", false)]

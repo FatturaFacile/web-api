@@ -7,7 +7,7 @@ namespace FatturaFacile.Application.Communication;
 /// <summary>An invoice or quote to send.</summary>
 public sealed class DocumentSendInput
 {
-    /// <summary>Gets the document type: invoice or quote.</summary>
+    /// <summary>Gets the document type: invoice, quote or delivery_note.</summary>
     public string? DocumentType { get; init; }
 
     /// <summary>Gets the document.</summary>

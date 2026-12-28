@@ -12,11 +12,13 @@ public sealed class SendDocumentCommandValidator : AbstractValidator<SendDocumen
 {
     private const int MaxMessageLength = 1000;
 
+    private static readonly string[] Types = [CommunicationPlaceholders.Invoice, CommunicationPlaceholders.Quote, CommunicationPlaceholders.DeliveryNote];
+
     /// <summary>Initializes a new instance of the <see cref="SendDocumentCommandValidator"/> class.</summary>
     public SendDocumentCommandValidator()
     {
         _ = RuleFor(c => c.Input.DocumentType)
-            .Must(v => string.Equals(v, CommunicationPlaceholders.Invoice, StringComparison.Ordinal) || string.Equals(v, CommunicationPlaceholders.Quote, StringComparison.Ordinal))
+            .Must(v => Types.Contains(v, StringComparer.Ordinal))
             .OverridePropertyName("document_type").WithMessage("Unsupported document type.");
         _ = RuleFor(c => c.Input.DocumentId).NotNull().OverridePropertyName("document_id").WithMessage("The document is required.");
         _ = RuleFor(c => c.Input.Channel).Must(v => CommunicationChannelCodes.All.Contains(v, StringComparer.Ordinal))

@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Iam.Impersonation;
 using FatturaFacile.Application.Iam.Pii;
 using FatturaFacile.Application.Iam.Sessions;
 using FatturaFacile.Domain.Exceptions;
@@ -91,6 +92,20 @@ public sealed class PiiAndLogoutHandlerTests
         Assert.Equal(Now, session.RevokedAt);
         _audit.Verify(a => a.RecordAsync(It.Is<SecurityAuditRecord>(r => r.EventType == SecurityAuditEvents.SessionRevoked && r.Reason == "logout"), It.IsAny<CancellationToken>()), Times.Once);
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => Handler().Handle(null!, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task LogoutOfAnImpersonation_IsAuditedAsItsEnd()
+    {
+        var session = new UserSession(_userId, SessionKinds.Token, Now.AddMinutes(-5));
+        session.Describe(ImpersonationSessions.MethodFor(Guid.NewGuid()), ipAddress: null, userAgent: null);
+        _sessions.Items.Add(session);
+        _client.SetupGet(c => c.CurrentSessionId).Returns(session.Id);
+
+        Assert.True(await Handler().Handle(new RevokeCurrentSessionCommand(), CancellationToken.None));
+
+        _audit.Verify(a => a.RecordAsync(It.Is<SecurityAuditRecord>(r => r.EventType == SecurityAuditEvents.ImpersonationEnded && r.SubjectUserId == _userId), It.IsAny<CancellationToken>()), Times.Once);
+        _audit.Verify(a => a.RecordAsync(It.Is<SecurityAuditRecord>(r => r.EventType == SecurityAuditEvents.SessionRevoked), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
