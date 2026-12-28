@@ -95,6 +95,7 @@ using FatturaFacile.Infrastructure.AiOrchestrator;
 using FatturaFacile.Infrastructure.Analytics;
 using FatturaFacile.Infrastructure.Aruba;
 using FatturaFacile.Infrastructure.Assistant;
+using FatturaFacile.Infrastructure.Associations;
 using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
@@ -232,6 +233,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSingleton<IPackingScaleClient, TcpPackingScaleClient>();
         _ = services.AddOptions<FiscalPrinterOptions>().Bind(configuration.GetSection(FiscalPrinterOptions.SectionName));
         _ = services.AddFiscalPrinterInfrastructure();
+        _ = services.AddAssociationsInfrastructure(configuration);
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();

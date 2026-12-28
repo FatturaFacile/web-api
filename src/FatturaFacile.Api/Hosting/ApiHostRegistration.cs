@@ -327,6 +327,13 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.AcademyVerificationPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("academy-verify:" + ClientAddress(context), _ => Window(settings.AcademyVerificationPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.AssociationPublicPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("association-public:" + ClientAddress(context), _ => Window(settings.AssociationPublicPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.AssociationEnrolmentPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("association-enrolment:" + ClientAddress(context), _ => Window(settings.AssociationEnrolmentPermitsPerMinute)));
+            _ = options.AddPolicy(RateLimitingSettings.AssociationPaymentPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("association-payment:" + ClientAddress(context), _ => Window(settings.AssociationPaymentPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
 

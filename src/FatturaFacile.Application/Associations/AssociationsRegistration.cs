@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Associations.Enrolment;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Associations;
@@ -28,6 +29,12 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationCourseCalendar>();
         _ = services.AddScoped<AssociationFeeStandingService>();
         _ = services.AddScoped<AssociationCertificateService>();
+        _ = services.AddScoped<AssociationFeeAssigner>();
+        _ = services.AddScoped<AssociationMembershipActivator>();
+        _ = services.AddScoped<AssociationFeePaymentRecorder>();
+        _ = services.AddScoped<AssociationAreaLinkSender>();
+        _ = services.AddScoped<EnrolmentFormResolver>();
+        _ = services.AddScoped<EnrolmentCandidateRegistrar>();
         return services;
     }
 }

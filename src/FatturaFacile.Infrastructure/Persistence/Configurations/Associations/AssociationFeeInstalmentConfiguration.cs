@@ -21,7 +21,7 @@ public sealed class AssociationFeeInstalmentConfiguration : IEntityTypeConfigura
         _ = builder.ToTable("assoc_fee_instalments");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.Amount).HasPrecision(12, 2);
-        _ = builder.Property(e => e.PaidAmount).HasPrecision(12, 2);
+        _ = builder.Property(e => e.PaidAmount).HasPrecision(12, 2).IsConcurrencyToken();
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
         _ = builder.Ignore(e => e.Outstanding);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);

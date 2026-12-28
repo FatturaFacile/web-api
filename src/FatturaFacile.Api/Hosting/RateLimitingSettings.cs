@@ -104,6 +104,21 @@ public sealed class RateLimitingSettings
     public const string ParkWaiverPolicy = "park-waiver";
 
     /// <summary>
+    /// The policy of the anonymous enrolment form of the associations.
+    /// </summary>
+    public const string AssociationPublicPolicy = "association-public";
+
+    /// <summary>
+    /// The policy of the enrolment submissions of the associations.
+    /// </summary>
+    public const string AssociationEnrolmentPolicy = "association-enrolment";
+
+    /// <summary>
+    /// The policy of the payment callback of the associations.
+    /// </summary>
+    public const string AssociationPaymentPolicy = "association-payment";
+
+    /// <summary>
     /// The policy of the anonymous careers page of the companies.
     /// </summary>
     public const string CareersPolicy = "careers";
@@ -308,6 +323,21 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public waiver requests of the adventure parks per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int ParkWaiverPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the public enrolment form requests of the associations per minute and client address.
+    /// </summary>
+    public int AssociationPublicPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the enrolment submissions per minute and client address.
+    /// </summary>
+    public int AssociationEnrolmentPermitsPerMinute { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets the association payment callbacks per minute and client address.
+    /// </summary>
+    public int AssociationPaymentPermitsPerMinute { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets the public careers page requests per minute and client address (Laravel "throttle:60,1").
