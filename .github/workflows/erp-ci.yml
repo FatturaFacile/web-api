@@ -220,6 +220,10 @@ jobs:
           docker logs postgres
           exit 1
 
+      # `dotnet ef` reads the migrations project before building, so its assets file must already exist.
+      - name: Restore Dependencies
+        run: dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
+
       - name: Apply the migrations
         run: |
           dotnet tool restore
