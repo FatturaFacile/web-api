@@ -2,13 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Customs.TradeCompliance;
+using FatturaFacile.Domain.Customs;
 using MediatR;
 
 namespace FatturaFacile.Application.Customs;
 
 /// <summary>Handles <see cref="GetCustomsDeclarationQuery"/>.</summary>
 /// <param name="store">The declarations.</param>
-public sealed class GetCustomsDeclarationQueryHandler(CustomsDeclarationStore store)
+/// <param name="assessments">The assessment decisions.</param>
+public sealed class GetCustomsDeclarationQueryHandler(CustomsDeclarationStore store, ICustomsAssessmentReader assessments)
     : IRequestHandler<GetCustomsDeclarationQuery, CustomsDeclarationDto>
 {
     /// <inheritdoc/>
@@ -22,6 +25,10 @@ public sealed class GetCustomsDeclarationQueryHandler(CustomsDeclarationStore st
     {
         var declaration = await store.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var lines = await store.ItemsAsync(declaration.Id, cancellationToken).ConfigureAwait(false);
-        return store.Present(declaration, lines);
+        var decisions = await assessments.ListAsync(cancellationToken).ConfigureAwait(false);
+        var dto = store.Present(declaration, lines);
+        return decisions.Any(d => d.DeclarationId == declaration.Id)
+            ? dto.WithWorkflowStage(CustomsWorkflowStages.Resolve(declaration.Status, hasAssessmentDecision: true))
+            : dto;
     }
 }

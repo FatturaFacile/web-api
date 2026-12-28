@@ -146,6 +146,11 @@ public static class JournalTypes
     public const string EnasarcoPrincipalStatementSource = "enasarco_principal_statement";
 
     /// <summary>
+    /// The Z closure of a till shift.
+    /// </summary>
+    public const string PosSessionSource = "pos_session";
+
+    /// <summary>
     /// The source of the entry of a posted sales invoice.
     /// </summary>
     public const string SalesInvoiceSource = "sales_invoice";
@@ -390,6 +395,6 @@ public static class JournalTypes
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
         TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource, TreasuryFxRevaluationSource, CurrencyFxRevaluationSource, SddReturnFeeSource,
-        PortfolioRegistrationSource, AccountingTemplateSource,
+        PortfolioRegistrationSource, AccountingTemplateSource, PosSessionSource,
     ];
 }

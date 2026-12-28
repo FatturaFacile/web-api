@@ -17,7 +17,7 @@ public sealed class AdjustTimeBankCommandValidator : AbstractValidator<AdjustTim
     /// <summary>Initializes a new instance of the <see cref="AdjustTimeBankCommandValidator"/> class.</summary>
     public AdjustTimeBankCommandValidator()
     {
-        this.Check<AdjustTimeBankCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "bucket", command.Bucket, Presence.Optional, AttBuckets.All);
             ContractRules.OneOf(failures, "type", command.Type, Presence.Optional, AttTransactionTypes.Manual);

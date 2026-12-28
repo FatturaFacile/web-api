@@ -22,6 +22,11 @@ public static class AssociationErrors
     public static UnauthenticatedException AreaTokenRequired() =>
         new("associations.area_token_required", "The X-Area-Token header is required.");
 
+    /// <summary>Creates a 403 exception when the role does not give the capability the records need.</summary>
+    /// <returns>The exception.</returns>
+    public static ForbiddenAccessException CapabilityForbidden() =>
+        new("associations.capability_forbidden", "Your role does not give access to these records.");
+
     /// <summary>Creates a 404 exception when an association resource is not found or outside the caller's scope.</summary>
     /// <param name="message">The error message.</param>
     /// <returns>The exception.</returns>

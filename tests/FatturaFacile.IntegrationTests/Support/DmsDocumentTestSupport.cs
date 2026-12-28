@@ -68,7 +68,7 @@ public static class DmsDocumentTestSupport
     public static async Task<Guid> UploadedAsync(this HttpClient client, string title, string seed)
     {
         using var response = await client.UploadAsync(title, seed);
-        return (await response.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetGuid();
+        return (await response.ReadJsonSucceedingAsync()).GetProperty("data").GetProperty("id").GetGuid();
     }
 
     /// <summary>Changes a stored document.</summary>
@@ -107,7 +107,7 @@ public static class DmsDocumentTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyList<DmsDocumentVersion>>(async db =>
-            await db.Set<DmsDocumentVersion>().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
+            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
     }
 
     /// <summary>Reads the vault file rows of a company.</summary>

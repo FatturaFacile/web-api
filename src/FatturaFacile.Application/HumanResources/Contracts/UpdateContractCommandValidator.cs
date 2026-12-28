@@ -13,6 +13,6 @@ public sealed class UpdateContractCommandValidator : AbstractValidator<UpdateCon
     /// <summary>Initializes a new instance of the <see cref="UpdateContractCommandValidator"/> class.</summary>
     public UpdateContractCommandValidator()
     {
-        this.Check<UpdateContractCommand>((command, failures) => ContractValidation.Check(failures, command));
+        this.Check((command, failures) => ContractValidation.Check(failures, command));
     }
 }

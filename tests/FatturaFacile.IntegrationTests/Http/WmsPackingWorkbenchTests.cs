@@ -296,5 +296,5 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
     }
 
     private Task<string> OrderNumberAsync(Guid orderId) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<SalesOrder>().Where(o => o.Id == orderId).Select(o => o.OrderNumber).SingleAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<SalesOrder>().IgnoreQueryFilters().Where(o => o.Id == orderId).Select(o => o.OrderNumber).SingleAsync());
 }

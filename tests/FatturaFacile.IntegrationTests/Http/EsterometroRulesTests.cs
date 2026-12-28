@@ -142,7 +142,7 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
     public async Task ClassifyPreview_SuggestsTheTypeOfTheOperation()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroClassify");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-1");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         const string Path = EsterometroTestSupport.Root + "/classify-preview";
@@ -188,7 +188,7 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
     public async Task Dashboard_SummarizesTheSelfInvoices()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroDashboard");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-2");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 

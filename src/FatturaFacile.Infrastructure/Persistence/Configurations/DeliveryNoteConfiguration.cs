@@ -21,6 +21,7 @@ public sealed class DeliveryNoteConfiguration : IEntityTypeConfiguration<Deliver
     {
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("delivery_notes");
+        _ = builder.Property(n => n.Locale).HasMaxLength(10);
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
 
         _ = builder.Property(n => n.TenantId);

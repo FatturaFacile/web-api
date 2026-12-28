@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>The monthly family allowances of a canton by validity date.</summary>
-public sealed class PayrollFamilyAllowanceRate : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollFamilyAllowanceRate : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

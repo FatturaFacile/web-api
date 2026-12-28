@@ -17,7 +17,7 @@ public sealed class RequestCorrectionCommandValidator : AbstractValidator<Reques
     /// <summary>Initializes a new instance of the <see cref="RequestCorrectionCommandValidator"/> class.</summary>
     public RequestCorrectionCommandValidator()
     {
-        this.Check<RequestCorrectionCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Optional);
             _ = ContractRules.Filled(failures, "work_date", command.WorkDate, Presence.Required);

@@ -4,6 +4,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
@@ -87,6 +88,23 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return InvokeCoreAsync(context, store, currentUser, tenantProvider, clock);
     }
 
+    private static string Stored(HttpContext context, string body)
+    {
+        var redaction = context.GetEndpoint()?.Metadata.GetMetadata<RedactStoredResponseAttribute>();
+        if (redaction is null || context.Response.StatusCode >= StatusCodes.Status300MultipleChoices)
+        {
+            return body;
+        }
+
+        var response = JsonNode.Parse(body);
+        if (response?["data"] is JsonObject data && data.ContainsKey(redaction.Property))
+        {
+            data[redaction.Property] = null;
+        }
+
+        return response?.ToJsonString() ?? string.Empty;
+    }
+
     private static async Task<string> ReadBodyAsync(HttpRequest request)
     {
         request.EnableBuffering();
@@ -126,7 +144,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     {
 
         string? key = context.Request.Headers[HeaderName];
-        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId)
+        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId
+            || context.GetEndpoint()?.Metadata.GetMetadata<NeverStoreRequestAttribute>() is not null)
         {
             await next(context).ConfigureAwait(false);
             return;
@@ -190,7 +209,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
                 var headers = ReplayedHeaders
                     .Where(context.Response.Headers.ContainsKey)
                     .ToDictionary(name => name, name => context.Response.Headers[name].ToString(), StringComparer.OrdinalIgnoreCase);
-                record.Complete(context.Response.StatusCode, headers, Encoding.UTF8.GetString(buffer.ToArray()));
+                record.Complete(context.Response.StatusCode, headers, Stored(context, Encoding.UTF8.GetString(buffer.ToArray())));
                 await store.CompleteAsync(record, CancellationToken.None).ConfigureAwait(false);
             }
             else

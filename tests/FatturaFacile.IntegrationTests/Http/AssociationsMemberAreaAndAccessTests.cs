@@ -279,7 +279,7 @@ public sealed class AssociationsMemberAreaAndAccessTests(ApiFactory factory) : I
     {
         var world = await factory.SeedInvoicingWorldAsync("AssociationsT27");
         await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<FatturaFacile.Infrastructure.Persistence.ApplicationDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
         var credService = scope.ServiceProvider.GetRequiredService<AssociationCredentialService>();
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);

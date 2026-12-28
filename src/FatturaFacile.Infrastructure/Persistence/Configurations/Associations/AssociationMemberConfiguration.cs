@@ -27,5 +27,6 @@ public sealed class AssociationMemberConfiguration : IEntityTypeConfiguration<As
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(e => e.ContactId).OnDelete(DeleteBehavior.Restrict);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
         _ = builder.HasIndex(e => new { e.TenantId, e.ContactId });
+        _ = builder.HasIndex(e => new { e.TenantId, e.TaxCodeHash }).IsUnique().HasFilter("deleted_at IS NULL AND tax_code_hash IS NOT NULL");
     }
 }

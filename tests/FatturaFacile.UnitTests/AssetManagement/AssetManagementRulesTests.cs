@@ -43,14 +43,14 @@ public sealed class AssetManagementRulesTests
             IncentiveRatePercent = 30m,
             IncentiveTaxCreditTotal = 12.345m,
             InsuredValue = 99m,
-            SpecificationsJson = """{"power":"5kW"}""",
+            SpecificationsJson = /*lang=json,strict*/ """{"power":"5kW"}""",
             WarrantyExpiryDate = new DateOnly(2028, 1, 2),
         };
         var plain = Mapper.Map<ManagedAssetDto>(new ManagedAsset());
         var dto = Mapper.Map<ManagedAssetDto>(asset);
-        var category = Mapper.Map<AssetCategoryDto>(new AssetCategory { StatutoryRatePercent = 20m, SalvageValuePercent = 5.5m, FiscalRatePercent = 12.5m, TranslationsJson = """{"en":"Machines"}""" });
+        var category = Mapper.Map<AssetCategoryDto>(new AssetCategory { StatutoryRatePercent = 20m, SalvageValuePercent = 5.5m, FiscalRatePercent = 12.5m, TranslationsJson = /*lang=json,strict*/ """{"en":"Machines"}""" });
         var bare = Mapper.Map<AssetCategoryDto>(new AssetCategory());
-        var rate = Mapper.Map<FiscalRateDto>(new FiscalDepreciationRate { LinearRatePercent = 3m, ImmediateExpensingThreshold = 516.46m, TranslationsJson = """{"en":"Buildings"}""" });
+        var rate = Mapper.Map<FiscalRateDto>(new FiscalDepreciationRate { LinearRatePercent = 3m, ImmediateExpensingThreshold = 516.46m, TranslationsJson = /*lang=json,strict*/ """{"en":"Buildings"}""" });
 
         Assert.Equal(("1200.50", "0.00", "20.00", "2.0000", "30.0000", "12.35", "99.00", "2028-01-02"), (dto.AcquisitionCost, dto.CapitalizedCost, dto.DepreciationRatePercent, dto.DecliningBalanceFactor, dto.IncentiveRatePercent, dto.IncentiveTaxCreditTotal, dto.InsuredValue, dto.WarrantyExpiryDate!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
         Assert.Equal("5kW", dto.Specifications!.Value.GetProperty("power").GetString());
@@ -133,7 +133,7 @@ public sealed class AssetManagementRulesTests
     [Fact]
     public void FiscalRateNames_FallBackAlongTheLanguage()
     {
-        var rate = new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = """{"it-CH":"A","de-CH":"B","fr-CH":"C","en":"D","it-IT":"E"}""" };
+        var rate = new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = /*lang=json,strict*/ """{"it-CH":"A","de-CH":"B","fr-CH":"C","en":"D","it-IT":"E"}""" };
 
         Assert.Equal(["B", "E", "A", "C", "B", "E", "D", "D"], new[] { "de-CH", "it-IT", "it-CH", "fr", "de", "it", "es-ES", "en" }.Select(locale => FiscalRateNames.Localized(rate, locale)));
     }
@@ -143,8 +143,8 @@ public sealed class AssetManagementRulesTests
     {
         Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored" }, "en"));
         Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = "[1]" }, "en"));
-        Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = """{"en":""}""" }, "en"));
-        Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = """{"de-CH":5}""" }, "de-CH"));
+        Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = /*lang=json,strict*/ """{"en":""}""" }, "en"));
+        Assert.Equal("Stored", FiscalRateNames.Localized(new FiscalDepreciationRate { CategoryName = "Stored", TranslationsJson = /*lang=json,strict*/ """{"de-CH":5}""" }, "de-CH"));
         Assert.Throws<ArgumentNullException>(() => FiscalRateNames.Localized(null!, "en"));
         Assert.Throws<ArgumentNullException>(() => FiscalRateNames.Localized(new FiscalDepreciationRate(), null!));
     }
@@ -157,7 +157,7 @@ public sealed class AssetManagementRulesTests
         Assert.Equal(("0.5000", null, "0.50", "0.5000"), (AssetFormat.Rate(0.5m, 4), AssetFormat.OptionalRate(null, 2), AssetFormat.OptionalRate(0.5m, 2), AssetFormat.OptionalRate(0.5m, 4)));
         Assert.Null(AssetFormat.Json(null));
         Assert.Null(AssetFormat.Json("  "));
-        Assert.Equal(JsonValueKind.Object, AssetFormat.Json("""{"a":1}""")!.Value.ValueKind);
+        Assert.Equal(JsonValueKind.Object, AssetFormat.Json(/*lang=json,strict*/ """{"a":1}""")!.Value.ValueKind);
     }
 
     [Fact]

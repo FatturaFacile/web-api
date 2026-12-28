@@ -19,7 +19,7 @@ public sealed class SetRpTargetCommandValidator : AbstractValidator<SetRpTargetC
     /// <param name="costCenters">The cost centers.</param>
     public SetRpTargetCommandValidator(IRepository<Department> departments, IRepository<CostCenter> costCenters)
     {
-        this.Check<SetRpTargetCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "target_percent", command.TargetPercent, Presence.Required, 0m, 100m);
             if (command.DepartmentId.Or(fallback: null) is not null && command.CostCenterId.Or(fallback: null) is not null)
@@ -27,7 +27,7 @@ public sealed class SetRpTargetCommandValidator : AbstractValidator<SetRpTargetC
                 ContractRules.Add(failures, "department_id", "The department id field prohibits cost center id from being present.");
             }
         });
-        this.CheckLookups<SetRpTargetCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.DepartmentId.Or(fallback: null) is { } departmentId && !await departments.AnyAsync(d => d.Id == departmentId, cancellationToken).ConfigureAwait(false))
             {

@@ -16,8 +16,8 @@ public sealed class GetRpUtilizationQueryValidator : AbstractValidator<GetRpUtil
     /// <param name="employees">The employees.</param>
     public GetRpUtilizationQueryValidator(IRepository<Employee> employees)
     {
-        this.Check<GetRpUtilizationQuery>((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
-        this.CheckLookups<GetRpUtilizationQuery>((query, failures, cancellationToken) =>
+        this.Check((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
+        this.CheckLookups((query, failures, cancellationToken) =>
             RpWindowRules.CheckLookupsAsync(employees, failures, query.Window, cancellationToken));
     }
 }

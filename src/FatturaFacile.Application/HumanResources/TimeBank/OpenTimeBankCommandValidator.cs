@@ -15,7 +15,7 @@ public sealed class OpenTimeBankCommandValidator : AbstractValidator<OpenTimeBan
     /// <summary>Initializes a new instance of the <see cref="OpenTimeBankCommandValidator"/> class.</summary>
     public OpenTimeBankCommandValidator()
     {
-        this.Check<OpenTimeBankCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             TimeBankValidation.SignedMinutes(failures, command.Minutes, allowZero: true);

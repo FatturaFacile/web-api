@@ -146,7 +146,7 @@ public static class PagoPaTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyList<PagoPaInstallment>>(async ctx =>
-            await ctx.Set<PagoPaInstallment>().AsNoTracking().Where(i => i.DebtPositionId == position).OrderBy(i => i.InstallmentNumber).ToListAsync());
+            await ctx.Set<PagoPaInstallment>().IgnoreQueryFilters().AsNoTracking().Where(i => i.DebtPositionId == position).OrderBy(i => i.InstallmentNumber).ToListAsync());
     }
 
     /// <summary>Counts the stored debt positions of a tenant.</summary>

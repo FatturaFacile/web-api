@@ -30,10 +30,22 @@ public sealed class PortalInvoicePdfRenderer(
     public Task<PortalPdfFileDto> RenderAsync(Invoice invoice, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        return RenderCoreAsync(invoice, cancellationToken);
+        return RenderCoreAsync(invoice, language: null, cancellationToken);
     }
 
-    private async Task<PortalPdfFileDto> RenderCoreAsync(Invoice invoice, CancellationToken cancellationToken)
+    /// <summary>Renders the invoice PDF in a language other than the one of the invoice.</summary>
+    /// <param name="invoice">The invoice.</param>
+    /// <param name="language">The language, for example "it".</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rendered PDF file DTO.</returns>
+    public Task<PortalPdfFileDto> RenderInLanguageAsync(Invoice invoice, string language, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        ArgumentException.ThrowIfNullOrWhiteSpace(language);
+        return RenderCoreAsync(invoice, language, cancellationToken);
+    }
+
+    private async Task<PortalPdfFileDto> RenderCoreAsync(Invoice invoice, string? language, CancellationToken cancellationToken)
     {
         var draft = await PortalPrintTemplateSupport.ResolveDraftAsync(
             templates,
@@ -43,7 +55,7 @@ public sealed class PortalInvoicePdfRenderer(
                 ? ItalianCourtesyInvoiceTemplate.Build()
                 : SwissInvoiceTemplate.Build(),
             cancellationToken).ConfigureAwait(false);
-        var values = await data.ResolveAsync(PrintDocumentTypes.Invoice, invoice.Id, language: null, draft.LetterheadProfileId, cancellationToken).ConfigureAwait(false);
+        var values = await data.ResolveAsync(PrintDocumentTypes.Invoice, invoice.Id, language, draft.LetterheadProfileId, cancellationToken).ConfigureAwait(false);
         var output = engine.Render(PrintOutputFormats.Pdf, PrintLayoutResolver.Resolve(draft, values));
         var fileName = PortalPrintTemplateSupport.SanitizeFileName($"invoice-{invoice.InvoiceNumber}.pdf");
         return new PortalPdfFileDto(output.Content, "application/pdf", fileName);

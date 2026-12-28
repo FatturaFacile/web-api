@@ -237,6 +237,7 @@ public sealed class JournalPostingService(
             JournalTypes.Reversing);
         reversal.LinkSource(original.SourceDocumentType, original.SourceDocumentId, original.DocumentNumber, original.BatchId, recurringJournalId: null, workflowInstanceId: null);
         reversal.ReverseOf(original.Id);
+        reversal.AssignBranch(original.BranchId);
         reversal.SetTotal(original.TotalAmount);
         reversal.Post(now, actor);
         await entries.AddAsync(reversal, cancellationToken).ConfigureAwait(false);

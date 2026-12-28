@@ -4,8 +4,10 @@
 
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -17,13 +19,19 @@ namespace FatturaFacile.Application.Crm.Contacts;
 /// <param name="contacts">The contact repository.</param>
 /// <param name="gridQuery">The grid engine.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class ListContactsQueryHandler(IRepository<Contact> contacts, IGridQuery gridQuery, IMapper mapper)
+/// <param name="customFields">The custom field filters.</param>
+public sealed class ListContactsQueryHandler(IRepository<Contact> contacts, IGridQuery gridQuery, IMapper mapper, CustomFieldListSearch customFields)
     : IRequestHandler<ListContactsQuery, GridResult<ContactDto>>
 {
     /// <inheritdoc/>
     public Task<GridResult<ContactDto>> Handle(ListContactsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<GridResult<ContactDto>> HandleCoreAsync(ListContactsQuery request, CancellationToken cancellationToken)
+    {
         var query = contacts.Query();
         var clientTypes = ContactTypes.ClientSide.ToArray();
         var supplierTypes = ContactTypes.SupplierSide.ToArray();
@@ -57,11 +65,12 @@ public sealed class ListContactsQueryHandler(IRepository<Contact> contacts, IGri
             query = query.Where(ContactListing.Matches(search.ToLowerInvariant()));
         }
 
-        return gridQuery.ExecuteAsync(
-            query.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id),
+        var ordered = await customFields.ApplyAsync(CustomFieldEntities.Customer, query.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id), request.CustomFields, cancellationToken).ConfigureAwait(false);
+        return await gridQuery.ExecuteAsync(
+            ordered,
             ContactListing.Columns,
             request.Grid,
             rows => rows.ProjectTo<ContactDto>(mapper.ConfigurationProvider),
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
     }
 }

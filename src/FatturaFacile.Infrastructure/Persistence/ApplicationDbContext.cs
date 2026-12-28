@@ -3,18 +3,39 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Analytics;
 using FatturaFacile.Domain.Associations;
+using FatturaFacile.Domain.BulkOperations;
+using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Collaboration;
+using FatturaFacile.Domain.CollaborationWorkspace;
+using FatturaFacile.Domain.Communication;
+using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomFields;
+using FatturaFacile.Domain.DataExport;
+using FatturaFacile.Domain.Forecasting;
+using FatturaFacile.Domain.Governance;
+using FatturaFacile.Domain.GroupConsolidation;
+using FatturaFacile.Domain.Integrations;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.KpiDashboards;
+using FatturaFacile.Domain.MasterData;
+using FatturaFacile.Domain.MultiBranch;
+using FatturaFacile.Domain.OmnichannelMessaging;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.ResponsibilityCenters;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Sales.BoundedContext;
 using FatturaFacile.Domain.Settings;
+using FatturaFacile.Domain.StatutoryFinancials;
+using FatturaFacile.Domain.TransferPricing;
+using FatturaFacile.Domain.Workflows;
 using FatturaFacile.Infrastructure.Identity;
 using FatturaFacile.Infrastructure.Persistence.Conventions;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
@@ -58,6 +79,33 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Company> Companies => Set<Company>();
 
+    /// <summary>Gets the sites of the companies.</summary>
+    public DbSet<CompanySite> CompanySites => Set<CompanySite>();
+
+    /// <summary>Gets the accesses of users to companies.</summary>
+    public DbSet<CompanyMember> CompanyMembers => Set<CompanyMember>();
+
+    /// <summary>Gets the intercompany accounts of the companies.</summary>
+    public DbSet<CompanyAccountingSetting> CompanyAccountingSettings => Set<CompanyAccountingSetting>();
+
+    /// <summary>Gets the intercompany operations of the corporate groups.</summary>
+    public DbSet<CorporateIntercompanyTransaction> CorporateIntercompanyTransactions => Set<CorporateIntercompanyTransaction>();
+
+    /// <summary>Gets the documents of the corporate intercompany operations.</summary>
+    public DbSet<CorporateIntercompanyDocument> CorporateIntercompanyDocuments => Set<CorporateIntercompanyDocument>();
+
+    /// <summary>Gets the document counters of the companies.</summary>
+    public DbSet<CompanyDocumentSequence> CompanyDocumentSequences => Set<CompanyDocumentSequence>();
+
+    /// <summary>Gets the consolidation runs of the corporate groups.</summary>
+    public DbSet<CorporateConsolidationRun> CorporateConsolidationRuns => Set<CorporateConsolidationRun>();
+
+    /// <summary>Gets the accounts of the corporate consolidation runs.</summary>
+    public DbSet<CorporateConsolidationLine> CorporateConsolidationLines => Set<CorporateConsolidationLine>();
+
+    /// <summary>Gets the eliminations of the corporate consolidation runs.</summary>
+    public DbSet<CorporateConsolidationElimination> CorporateConsolidationEliminations => Set<CorporateConsolidationElimination>();
+
     /// <summary>
     /// Gets the branches.
     /// </summary>
@@ -67,6 +115,118 @@ public sealed class ApplicationDbContext(
     /// Gets the branch assignments.
     /// </summary>
     public DbSet<UserBranchAssignment> UserBranchAssignments => Set<UserBranchAssignment>();
+
+    /// <summary>
+    /// Gets the separate VAT activities of art. 36 DPR 633/72.
+    /// </summary>
+    public DbSet<SeparateVatActivityArt36> SeparateVatActivitiesArt36 => Set<SeparateVatActivityArt36>();
+
+    /// <summary>
+    /// Gets the sectional numbering sequences of the branches.
+    /// </summary>
+    public DbSet<SectionalDocumentSequence> SectionalDocumentSequences => Set<SectionalDocumentSequence>();
+
+    /// <summary>
+    /// Gets the geographic and regional price lists.
+    /// </summary>
+    public DbSet<GeographicRegionalPriceList> GeographicRegionalPriceLists => Set<GeographicRegionalPriceList>();
+
+    /// <summary>
+    /// Gets the item prices of the geographic price lists.
+    /// </summary>
+    public DbSet<GeographicPriceListItemOverride> GeographicPriceListItemOverrides => Set<GeographicPriceListItemOverride>();
+
+    /// <summary>Gets the intercompany agreements of the transfer pricing module.</summary>
+    public DbSet<TransferPricingAgreement> TransferPricingAgreements => Set<TransferPricingAgreement>();
+
+    /// <summary>Gets the transfer pricing allocation runs.</summary>
+    public DbSet<TransferPricingRun> TransferPricingRuns => Set<TransferPricingRun>();
+
+    /// <summary>Gets the lines of the allocation runs.</summary>
+    public DbSet<TransferPricingRunLine> TransferPricingRunLines => Set<TransferPricingRunLine>();
+
+    /// <summary>Gets the invoices of the allocation runs.</summary>
+    public DbSet<TransferPricingRunInvoice> TransferPricingRunInvoices => Set<TransferPricingRunInvoice>();
+
+    /// <summary>Gets the benefit test dossiers.</summary>
+    public DbSet<TransferPricingDossier> TransferPricingDossiers => Set<TransferPricingDossier>();
+
+    /// <summary>Gets the responsibility centers.</summary>
+    public DbSet<ResponsibilityCenter> ResponsibilityCenters => Set<ResponsibilityCenter>();
+
+    /// <summary>Gets the internal transfers between responsibility centers.</summary>
+    public DbSet<InternalTransfer> InternalTransfers => Set<InternalTransfer>();
+
+    /// <summary>Gets the statutory financial statement dossiers.</summary>
+    public DbSet<StatutoryDossier> StatutoryDossiers => Set<StatutoryDossier>();
+
+    /// <summary>Gets the notes of the statutory dossiers.</summary>
+    public DbSet<StatutoryNotes> StatutoryNotes => Set<StatutoryNotes>();
+
+    /// <summary>Gets the saved analytics reports.</summary>
+    public DbSet<ReportDefinition> AnalyticsReportDefinitions => Set<ReportDefinition>();
+
+    /// <summary>Gets the designed analytics reports.</summary>
+    public DbSet<DesignedReport> AnalyticsDesignedReports => Set<DesignedReport>();
+
+    /// <summary>Gets the daily KPI snapshots.</summary>
+    public DbSet<KpiSnapshot> AnalyticsKpiSnapshots => Set<KpiSnapshot>();
+
+    /// <summary>Gets the analytics export schedules.</summary>
+    public DbSet<ExportSchedule> AnalyticsExportSchedules => Set<ExportSchedule>();
+
+    /// <summary>Gets the analytics export runs.</summary>
+    public DbSet<ExportRun> AnalyticsExportRuns => Set<ExportRun>();
+
+    /// <summary>Gets the documents of the statutory dossiers.</summary>
+    public DbSet<StatutoryArtifact> StatutoryArtifacts => Set<StatutoryArtifact>();
+
+    /// <summary>Gets the deposit packages of the statutory dossiers.</summary>
+    public DbSet<StatutoryPackage> StatutoryPackages => Set<StatutoryPackage>();
+
+    /// <summary>Gets the benchmark studies of the transfer pricing module.</summary>
+    public DbSet<BenchmarkCorridor> BenchmarkCorridors => Set<BenchmarkCorridor>();
+
+    /// <summary>Gets the consolidation perimeters.</summary>
+    public DbSet<GroupPerimeter> GroupPerimeters => Set<GroupPerimeter>();
+
+    /// <summary>Gets the nodes of the ownership trees.</summary>
+    public DbSet<OwnershipNode> OwnershipNodes => Set<OwnershipNode>();
+
+    /// <summary>Gets the exchange rates of the perimeters.</summary>
+    public DbSet<PerimeterExchangeRate> PerimeterExchangeRates => Set<PerimeterExchangeRate>();
+
+    /// <summary>Gets the audit trail of the perimeters.</summary>
+    public DbSet<PerimeterAuditEvent> PerimeterAuditEvents => Set<PerimeterAuditEvent>();
+
+    /// <summary>Gets the account mappings of the perimeters.</summary>
+    public DbSet<PerimeterAccountMapping> PerimeterAccountMappings => Set<PerimeterAccountMapping>();
+
+    /// <summary>Gets the reporting packages.</summary>
+    public DbSet<ReportingPackage> ReportingPackages => Set<ReportingPackage>();
+
+    /// <summary>Gets the rows of the reporting packages.</summary>
+    public DbSet<ReportingPackageLine> ReportingPackageLines => Set<ReportingPackageLine>();
+
+    /// <summary>Gets the translated balances of the runs.</summary>
+    public DbSet<CurrencyTranslationRun> CurrencyTranslationRuns => Set<CurrencyTranslationRun>();
+
+    /// <summary>Gets the consolidation journals.</summary>
+    public DbSet<EliminationJournal> EliminationJournals => Set<EliminationJournal>();
+
+    /// <summary>Gets the lines of the consolidation journals.</summary>
+    public DbSet<EliminationJournalLine> EliminationJournalLines => Set<EliminationJournalLine>();
+
+    /// <summary>Gets the goodwill schedules.</summary>
+    public DbSet<GoodwillSchedule> GoodwillSchedules => Set<GoodwillSchedule>();
+
+    /// <summary>Gets the lots with unrealized profit.</summary>
+    public DbSet<InventoryProfitLot> InventoryProfitLots => Set<InventoryProfitLot>();
+
+    /// <summary>
+    /// Gets the internal transfer invoices between separate VAT activities.
+    /// </summary>
+    public DbSet<Art36InternalTransfer> Art36InternalTransfers => Set<Art36InternalTransfer>();
 
     /// <summary>
     /// Gets the RBAC roles.
@@ -87,6 +247,47 @@ public sealed class ApplicationDbContext(
     /// Gets the translations.
     /// </summary>
     public DbSet<TranslationEntry> Translations => Set<TranslationEntry>();
+
+    /// <summary>Gets the translations of master data records.</summary>
+    public DbSet<RecordTranslation> RecordTranslations => Set<RecordTranslation>();
+
+    /// <summary>Gets the in-app notifications.</summary>
+    public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
+
+    /// <summary>Gets the notification preferences of the users.</summary>
+    public DbSet<UserNotificationPreference> UserNotificationPreferences => Set<UserNotificationPreference>();
+
+    /// <summary>Gets the notification settings of the users.</summary>
+    public DbSet<UserNotificationSetting> UserNotificationSettings => Set<UserNotificationSetting>();
+
+    /// <summary>Gets the push devices.</summary>
+    public DbSet<NotificationDevice> NotificationDevices => Set<NotificationDevice>();
+
+    /// <summary>Gets the notification delivery register.</summary>
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+
+    /// <summary>Gets the notification e-mail templates.</summary>
+    public DbSet<NotificationEmailTemplate> NotificationEmailTemplates => Set<NotificationEmailTemplate>();
+
+    /// <summary>Gets the notification e-mail branding.</summary>
+    public DbSet<NotificationBrandingSetting> NotificationBrandingSettings => Set<NotificationBrandingSetting>();
+
+    /// <summary>Gets the notification alert rules.</summary>
+    public DbSet<NotificationAlertRule> NotificationAlertRules => Set<NotificationAlertRule>();
+
+    /// <summary>Gets the raised alert subjects.</summary>
+    public DbSet<NotificationAlertHit> NotificationAlertHits => Set<NotificationAlertHit>();
+
+    /// <summary>
+    /// Gets the outbound notification webhooks.
+    /// </summary>
+    public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
+
+    /// <summary>Gets the applications of the terminology presets.</summary>
+    public DbSet<AppliedTerminologyPreset> AppliedTerminologyPresets => Set<AppliedTerminologyPreset>();
+
+    /// <summary>Gets the delta manifests of the translation bundles.</summary>
+    public DbSet<TranslationBundleManifest> TranslationBundleManifests => Set<TranslationBundleManifest>();
 
     /// <summary>
     /// Gets the idempotency records.
@@ -913,6 +1114,36 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<CommercialDocument> CommercialDocuments => Set<CommercialDocument>();
 
+    /// <summary>Gets the lines of the commercial documents.</summary>
+    public DbSet<CommercialDocumentLine> CommercialDocumentLines => Set<CommercialDocumentLine>();
+
+    /// <summary>Gets the POS promotions.</summary>
+    public DbSet<Domain.FiscalRetail.RetailPromotion> RetailPromotions => Set<Domain.FiscalRetail.RetailPromotion>();
+
+    /// <summary>Gets the stock holds of the channels.</summary>
+    public DbSet<Domain.FiscalRetail.RetailStockReservation> RetailStockReservations => Set<Domain.FiscalRetail.RetailStockReservation>();
+
+    /// <summary>Gets the channel events.</summary>
+    public DbSet<Domain.FiscalRetail.RetailChannelEvent> RetailChannelEvents => Set<Domain.FiscalRetail.RetailChannelEvent>();
+
+    /// <summary>Gets the returns of till sales.</summary>
+    public DbSet<Domain.FiscalRetail.RetailReturn> RetailReturns => Set<Domain.FiscalRetail.RetailReturn>();
+
+    /// <summary>Gets the offline sales waiting for a manager.</summary>
+    public DbSet<Domain.FiscalRetail.RetailSyncConflict> RetailSyncConflicts => Set<Domain.FiscalRetail.RetailSyncConflict>();
+
+    /// <summary>Gets the promotions applied to till sales.</summary>
+    public DbSet<Domain.FiscalRetail.RetailSalePromotion> RetailSalePromotions => Set<Domain.FiscalRetail.RetailSalePromotion>();
+
+    /// <summary>Gets the returned lines.</summary>
+    public DbSet<Domain.FiscalRetail.RetailReturnLine> RetailReturnLines => Set<Domain.FiscalRetail.RetailReturnLine>();
+
+    /// <summary>Gets the gift cards.</summary>
+    public DbSet<Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<Domain.FiscalRetail.RetailGiftCard>();
+
+    /// <summary>Gets the movements of the gift cards.</summary>
+    public DbSet<Domain.FiscalRetail.RetailGiftCardTransaction> RetailGiftCardTransactions => Set<Domain.FiscalRetail.RetailGiftCardTransaction>();
+
     /// <summary>
     /// Gets the password reset tokens.
     /// </summary>
@@ -942,6 +1173,51 @@ public sealed class ApplicationDbContext(
     /// Gets the authenticated sessions.
     /// </summary>
     public DbSet<Domain.Iam.UserSession> UserSessions => Set<Domain.Iam.UserSession>();
+
+    /// <summary>Gets the SIEM UserAccessLogs.</summary>
+    public DbSet<Domain.Siem.UserAccessLog> UserAccessLogs => Set<Domain.Siem.UserAccessLog>();
+
+    /// <summary>Gets the SIEM PersonalDataAccessLogs.</summary>
+    public DbSet<Domain.Siem.PersonalDataAccessLog> PersonalDataAccessLogs => Set<Domain.Siem.PersonalDataAccessLog>();
+
+    /// <summary>Gets the SIEM TechnicalErrorLogs.</summary>
+    public DbSet<Domain.Siem.TechnicalErrorLog> TechnicalErrorLogs => Set<Domain.Siem.TechnicalErrorLog>();
+
+    /// <summary>Gets the observability SlowQueryCaptures.</summary>
+    public DbSet<Domain.Observability.SlowQueryCapture> SlowQueryCaptures => Set<Domain.Observability.SlowQueryCapture>();
+
+    /// <summary>Gets the observability EndpointSamples.</summary>
+    public DbSet<Domain.Observability.EndpointSample> EndpointSamples => Set<Domain.Observability.EndpointSample>();
+
+    /// <summary>Gets the observability ConnectorChecks.</summary>
+    public DbSet<Domain.Observability.ConnectorCheck> ConnectorChecks => Set<Domain.Observability.ConnectorCheck>();
+
+    /// <summary>Gets the observability ConnectorStatuses.</summary>
+    public DbSet<Domain.Observability.ConnectorStatus> ConnectorStatuses => Set<Domain.Observability.ConnectorStatus>();
+
+    /// <summary>Gets the observability MetricSnapshots.</summary>
+    public DbSet<Domain.Observability.MetricSnapshot> MetricSnapshots => Set<Domain.Observability.MetricSnapshot>();
+
+    /// <summary>Gets the observability AlertRules.</summary>
+    public DbSet<Domain.Observability.AlertRule> AlertRules => Set<Domain.Observability.AlertRule>();
+
+    /// <summary>Gets the observability AlertIncidents.</summary>
+    public DbSet<Domain.Observability.AlertIncident> AlertIncidents => Set<Domain.Observability.AlertIncident>();
+
+    /// <summary>Gets the observability Runbooks.</summary>
+    public DbSet<Domain.Observability.Runbook> Runbooks => Set<Domain.Observability.Runbook>();
+
+    /// <summary>Gets the observability MaintenanceWindows.</summary>
+    public DbSet<Domain.Observability.MaintenanceWindow> MaintenanceWindows => Set<Domain.Observability.MaintenanceWindow>();
+
+    /// <summary>Gets the observability StatusDays.</summary>
+    public DbSet<Domain.Observability.StatusDay> StatusDays => Set<Domain.Observability.StatusDay>();
+
+    /// <summary>Gets the observability SloObjectives.</summary>
+    public DbSet<Domain.Observability.SloObjective> SloObjectives => Set<Domain.Observability.SloObjective>();
+
+    /// <summary>Gets the observability ObservabilitySettings.</summary>
+    public DbSet<Domain.Observability.ObservabilitySetting> ObservabilitySettings => Set<Domain.Observability.ObservabilitySetting>();
 
     /// <summary>
     /// Gets the tenant security policies.
@@ -1013,6 +1289,123 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the assoc_social_roles rows.</summary>
+    public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
+
+    /// <summary>Gets the assoc_custom_fields rows.</summary>
+    public DbSet<AssociationCustomField> AssociationCustomFields => Set<AssociationCustomField>();
+
+    /// <summary>Gets the assoc_families rows.</summary>
+    public DbSet<AssociationFamily> AssociationFamilies => Set<AssociationFamily>();
+
+    /// <summary>Gets the assoc_disciplines rows.</summary>
+    public DbSet<AssociationDiscipline> AssociationDisciplines => Set<AssociationDiscipline>();
+
+    /// <summary>Gets the assoc_departments rows.</summary>
+    public DbSet<AssociationDepartment> AssociationDepartments => Set<AssociationDepartment>();
+
+    /// <summary>Gets the assoc_volunteer_trainings rows.</summary>
+    public DbSet<AssociationVolunteerTraining> AssociationVolunteerTrainings => Set<AssociationVolunteerTraining>();
+
+    /// <summary>Gets the assoc_shifts rows.</summary>
+    public DbSet<AssociationShift> AssociationShifts => Set<AssociationShift>();
+
+    /// <summary>Gets the assoc_campaigns rows.</summary>
+    public DbSet<AssociationCampaign> AssociationCampaigns => Set<AssociationCampaign>();
+
+    /// <summary>Gets the assoc_campaign_expenses rows.</summary>
+    public DbSet<AssociationCampaignExpense> AssociationCampaignExpenses => Set<AssociationCampaignExpense>();
+
+    /// <summary>Gets the assoc_donations rows.</summary>
+    public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
+
+    /// <summary>Gets the donation receipts.</summary>
+    public DbSet<AssociationDonationReceipt> AssociationDonationReceipts => Set<AssociationDonationReceipt>();
+
+    /// <summary>Gets the assoc_legal_parameters rows.</summary>
+    public DbSet<AssociationLegalParameter> AssociationLegalParameters => Set<AssociationLegalParameter>();
+
+    /// <summary>Gets the assoc_privacy_subjects rows.</summary>
+    public DbSet<AssociationPrivacySubject> AssociationPrivacySubjects => Set<AssociationPrivacySubject>();
+
+    /// <summary>Gets the assoc_data_assets rows.</summary>
+    public DbSet<AssociationDataAsset> AssociationDataAssets => Set<AssociationDataAsset>();
+
+    /// <summary>Gets the assoc_donors rows.</summary>
+    public DbSet<AssociationDonor> AssociationDonors => Set<AssociationDonor>();
+
+    /// <summary>Gets the assoc_sponsors rows.</summary>
+    public DbSet<AssociationSponsor> AssociationSponsors => Set<AssociationSponsor>();
+
+    /// <summary>Gets the assoc_sponsor_contracts rows.</summary>
+    public DbSet<AssociationSponsorContract> AssociationSponsorContracts => Set<AssociationSponsorContract>();
+
+    /// <summary>Gets the assoc_expense_categories rows.</summary>
+    public DbSet<AssociationExpenseCategory> AssociationExpenseCategories => Set<AssociationExpenseCategory>();
+
+    /// <summary>Gets the assoc_general_interest_activities rows.</summary>
+    public DbSet<AssociationGeneralInterestActivity> AssociationGeneralInterestActivities => Set<AssociationGeneralInterestActivity>();
+
+    /// <summary>Gets the assoc_sport_collaborators rows.</summary>
+    public DbSet<AssociationSportCollaborator> AssociationSportCollaborators => Set<AssociationSportCollaborator>();
+
+    /// <summary>Gets the assoc_sport_contracts rows.</summary>
+    public DbSet<AssociationSportContract> AssociationSportContracts => Set<AssociationSportContract>();
+
+    /// <summary>Gets the assoc_sections rows.</summary>
+    public DbSet<AssociationSection> AssociationSections => Set<AssociationSection>();
+
+    /// <summary>Gets the association member documents.</summary>
+    public DbSet<AssociationMemberDocument> AssociationMemberDocuments => Set<AssociationMemberDocument>();
+
+    /// <summary>Gets the association receipts.</summary>
+    public DbSet<AssociationReceipt> AssociationReceipts => Set<AssociationReceipt>();
+
+    /// <summary>Gets the association fee payments.</summary>
+    public DbSet<AssociationFeePayment> AssociationFeePayments => Set<AssociationFeePayment>();
+
+    /// <summary>Gets the association enrolment forms.</summary>
+    public DbSet<AssociationEnrolmentForm> AssociationEnrolmentForms => Set<AssociationEnrolmentForm>();
+
+    /// <summary>Gets the association enrolment form documents.</summary>
+    public DbSet<AssociationEnrolmentFormDocument> AssociationEnrolmentFormDocuments => Set<AssociationEnrolmentFormDocument>();
+
+    /// <summary>Gets the association enrolment applications.</summary>
+    public DbSet<AssociationEnrolmentApplication> AssociationEnrolmentApplications => Set<AssociationEnrolmentApplication>();
+
+    /// <summary>Gets the association enrolment uploads.</summary>
+    public DbSet<AssociationEnrolmentUpload> AssociationEnrolmentUploads => Set<AssociationEnrolmentUpload>();
+
+    /// <summary>Gets the association registry types.</summary>
+    public DbSet<AssociationRegistryType> AssociationRegistryTypes => Set<AssociationRegistryType>();
+
+    /// <summary>Gets the association registry assignments.</summary>
+    public DbSet<AssociationRegistryAssignment> AssociationRegistryAssignments => Set<AssociationRegistryAssignment>();
+
+    /// <summary>Gets the association family discounts.</summary>
+    public DbSet<AssociationFamilyDiscount> AssociationFamilyDiscounts => Set<AssociationFamilyDiscount>();
+
+    /// <summary>Gets the association agenda items.</summary>
+    public DbSet<AssociationMeetingAgendaItem> AssociationMeetingAgendaItems => Set<AssociationMeetingAgendaItem>();
+
+    /// <summary>Gets the association minutes.</summary>
+    public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
+
+    /// <summary>Gets the association protocol entries.</summary>
+    public DbSet<AssociationProtocolEntry> AssociationProtocolEntries => Set<AssociationProtocolEntry>();
+
+    /// <summary>Gets the association volunteers.</summary>
+    public DbSet<AssociationVolunteer> AssociationVolunteers => Set<AssociationVolunteer>();
+
+    /// <summary>Gets the association reimbursements.</summary>
+    public DbSet<AssociationReimbursement> AssociationReimbursements => Set<AssociationReimbursement>();
+
+    /// <summary>Gets the association bookable resources.</summary>
+    public DbSet<AssociationResource> AssociationResources => Set<AssociationResource>();
+
+    /// <summary>Gets the association resource bookings.</summary>
+    public DbSet<AssociationResourceBooking> AssociationResourceBookings => Set<AssociationResourceBooking>();
+
     /// <summary>Gets the association settings.</summary>
     public DbSet<AssociationSetting> AssociationSettings => Set<AssociationSetting>();
 
@@ -1051,6 +1444,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association courses.</summary>
     public DbSet<AssociationCourse> AssociationCourses => Set<AssociationCourse>();
+
+    /// <summary>Gets the association ticket types.</summary>
+    public DbSet<AssociationTicketType> AssociationTicketTypes => Set<AssociationTicketType>();
+
+    /// <summary>Gets the association event registrations.</summary>
+    public DbSet<AssociationEventRegistration> AssociationEventRegistrations => Set<AssociationEventRegistration>();
 
     /// <summary>Gets the association course schedules.</summary>
     public DbSet<AssociationCourseSchedule> AssociationCourseSchedules => Set<AssociationCourseSchedule>();
@@ -1097,6 +1496,298 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association ballot votes.</summary>
     public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
 
+    /// <summary>Gets the payment behaviour models of the customers.</summary>
+    public DbSet<CustomerPaymentModel> CustomerPaymentModels => Set<CustomerPaymentModel>();
+
+    /// <summary>Gets the expected collection dates of the open receivables.</summary>
+    public DbSet<InvoiceExpectedCollection> InvoiceExpectedCollections => Set<InvoiceExpectedCollection>();
+
+    /// <summary>Gets the stored liquidity projections.</summary>
+    public DbSet<LiquidityForecastRun> LiquidityForecastRuns => Set<LiquidityForecastRun>();
+
+    /// <summary>Gets the workflow definitions.</summary>
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+
+    /// <summary>Gets the nodes of the workflow definitions.</summary>
+    public DbSet<WorkflowNode> WorkflowNodes => Set<WorkflowNode>();
+
+    /// <summary>Gets the transitions of the workflow definitions.</summary>
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
+
+    /// <summary>Gets the workflow instances.</summary>
+    public DbSet<WorkflowInstance> WorkflowInstances => Set<WorkflowInstance>();
+
+    /// <summary>Gets the approval steps of the workflow instances.</summary>
+    public DbSet<WorkflowInstanceStep> WorkflowInstanceSteps => Set<WorkflowInstanceStep>();
+
+    /// <summary>Gets the recorded approval decisions.</summary>
+    public DbSet<WorkflowApprovalDecision> WorkflowApprovalDecisions => Set<WorkflowApprovalDecision>();
+
+    /// <summary>Gets the audit chain of the workflow instances.</summary>
+    public DbSet<WorkflowAuditEntry> WorkflowAuditEntries => Set<WorkflowAuditEntry>();
+
+    /// <summary>Gets the approval matrices.</summary>
+    public DbSet<WorkflowApprovalMatrix> WorkflowApprovalMatrices => Set<WorkflowApprovalMatrix>();
+
+    /// <summary>Gets the approval delegations.</summary>
+    public DbSet<WorkflowDelegation> WorkflowDelegations => Set<WorkflowDelegation>();
+
+    /// <summary>Gets the escalation rules.</summary>
+    public DbSet<WorkflowEscalationRule> WorkflowEscalationRules => Set<WorkflowEscalationRule>();
+
+    /// <summary>Gets the business calendars of the approvals.</summary>
+    public DbSet<WorkflowBusinessCalendar> WorkflowBusinessCalendars => Set<WorkflowBusinessCalendar>();
+
+    /// <summary>Gets the holidays of the business calendars.</summary>
+    public DbSet<WorkflowCalendarHoliday> WorkflowCalendarHolidays => Set<WorkflowCalendarHoliday>();
+
+    /// <summary>Gets the single-use approval links.</summary>
+    public DbSet<WorkflowApprovalToken> WorkflowApprovalTokens => Set<WorkflowApprovalToken>();
+
+    /// <summary>Gets the SKU demand forecasts.</summary>
+    public DbSet<SkuDemandForecast> SkuDemandForecasts => Set<SkuDemandForecast>();
+
+    /// <summary>Gets the business intelligence dashboards.</summary>
+    public DbSet<BiDashboard> BiDashboards => Set<BiDashboard>();
+
+    /// <summary>Gets the dashboard widgets.</summary>
+    public DbSet<BiDashboardWidget> BiDashboardWidgets => Set<BiDashboardWidget>();
+
+    /// <summary>Gets the saved queries.</summary>
+    public DbSet<BiSavedQuery> BiSavedQueries => Set<BiSavedQuery>();
+
+    /// <summary>Gets the calculated measures.</summary>
+    public DbSet<BiCalculatedMeasure> BiCalculatedMeasures => Set<BiCalculatedMeasure>();
+
+    /// <summary>Gets the shares of dashboards and saved queries.</summary>
+    public DbSet<BiShare> BiShares => Set<BiShare>();
+
+    /// <summary>Gets the business intelligence snapshots.</summary>
+    public DbSet<BiSnapshot> BiSnapshots => Set<BiSnapshot>();
+
+    /// <summary>Gets the bulk operations.</summary>
+    public DbSet<BulkOperation> BulkOperations => Set<BulkOperation>();
+
+    /// <summary>Gets the snapshots of bulk operations.</summary>
+    public DbSet<BulkOperationSnapshot> BulkOperationSnapshots => Set<BulkOperationSnapshot>();
+
+    /// <summary>Gets the rejected rows of bulk operations.</summary>
+    public DbSet<BulkOperationError> BulkOperationErrors => Set<BulkOperationError>();
+
+    /// <summary>Gets the parked duplicates of bulk operations.</summary>
+    public DbSet<BulkDuplicateReview> BulkDuplicateReviews => Set<BulkDuplicateReview>();
+
+    /// <summary>
+    /// Gets the data quality rules of the bulk engine.
+    /// </summary>
+    public DbSet<BulkDataQualityRule> BulkDataQualityRules => Set<BulkDataQualityRule>();
+
+    /// <summary>Gets the data exports.</summary>
+    public DbSet<DataExportJob> DataExportJobs => Set<DataExportJob>();
+
+    /// <summary>Gets the background tasks.</summary>
+    public DbSet<Domain.PlatformScalability.BackgroundTask> BackgroundTasks => Set<Domain.PlatformScalability.BackgroundTask>();
+
+    /// <summary>Gets the recurring data exports.</summary>
+    public DbSet<DataExportSchedule> DataExportSchedules => Set<DataExportSchedule>();
+
+    /// <summary>Gets the API keys.</summary>
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+
+    /// <summary>Gets the OpenAPI.com Invoice connections.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiSetting> OaiSettings => Set<Domain.OpenApiInvoice.OaiSetting>();
+
+    /// <summary>Gets the companies registered at OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiCompanyConfiguration> OaiCompanyConfigurations => Set<Domain.OpenApiInvoice.OaiCompanyConfiguration>();
+
+    /// <summary>Gets the recorded OpenAPI.com calls.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiApiLog> OaiApiLogs => Set<Domain.OpenApiInvoice.OaiApiLog>();
+
+    /// <summary>Gets the cashiers of the e-receipt flow.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiCashier> OaiCashiers => Set<Domain.OpenApiInvoice.OaiCashier>();
+
+    /// <summary>Gets the callbacks received from OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiWebhookEvent> OaiWebhookEvents => Set<Domain.OpenApiInvoice.OaiWebhookEvent>();
+
+    /// <summary>Gets the journal of the store actions.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiStoreEvent> OaiStoreEvents => Set<Domain.OpenApiInvoice.OaiStoreEvent>();
+
+    /// <summary>Gets the French e-reports and payment notifications.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiEreport> OaiEreports => Set<Domain.OpenApiInvoice.OaiEreport>();
+
+    /// <summary>Gets the Italian receipts and e-receipts.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiReceipt> OaiReceipts => Set<Domain.OpenApiInvoice.OaiReceipt>();
+
+    /// <summary>Gets the electronic invoices exchanged through OpenAPI.com.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiInvoice> OaiInvoices => Set<Domain.OpenApiInvoice.OaiInvoice>();
+
+    /// <summary>Gets the timeline entries of the electronic invoices.</summary>
+    public DbSet<Domain.OpenApiInvoice.OaiInvoiceEvent> OaiInvoiceEvents => Set<Domain.OpenApiInvoice.OaiInvoiceEvent>();
+
+    /// <summary>Gets the webhook endpoints.</summary>
+    public DbSet<WebhookEndpoint> WebhookEndpoints => Set<WebhookEndpoint>();
+
+    /// <summary>Gets the payment gateway settings.</summary>
+    public DbSet<PaymentGatewaySetting> PaymentGatewaySettings => Set<PaymentGatewaySetting>();
+
+    /// <summary>Gets the processed payment webhook events.</summary>
+    public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+
+    /// <summary>Gets the communication templates.</summary>
+    public DbSet<CommunicationTemplate> CommunicationTemplates => Set<CommunicationTemplate>();
+
+    /// <summary>Gets the communication channel configurations.</summary>
+    public DbSet<CommunicationChannelSetting> CommunicationChannelSettings => Set<CommunicationChannelSetting>();
+
+    /// <summary>Gets the communication campaigns.</summary>
+    public DbSet<CommunicationCampaign> CommunicationCampaigns => Set<CommunicationCampaign>();
+
+    /// <summary>Gets the send log of the campaigns.</summary>
+    public DbSet<CampaignRecipient> CampaignRecipients => Set<CampaignRecipient>();
+
+    /// <summary>Gets the conversations of the communication inbox.</summary>
+    public DbSet<CommunicationConversation> CommunicationConversations => Set<CommunicationConversation>();
+
+    /// <summary>Gets the messages of the communication inbox.</summary>
+    public DbSet<ConversationMessage> CommunicationConversationMessages => Set<ConversationMessage>();
+
+    /// <summary>Gets the channel opt-outs of contacts.</summary>
+    public DbSet<ContactChannelPreference> ContactChannelPreferences => Set<ContactChannelPreference>();
+
+    /// <summary>Gets the CRM segments.</summary>
+    public DbSet<CrmSegment> CrmSegments => Set<CrmSegment>();
+
+    /// <summary>Gets the delivery log.</summary>
+    public DbSet<DeliveryLog> DeliveryLogs => Set<DeliveryLog>();
+
+    /// <summary>Gets the messaging accounts.</summary>
+    public DbSet<OmniMessagingAccount> OmniMessagingAccounts => Set<OmniMessagingAccount>();
+
+    /// <summary>Gets the message templates.</summary>
+    public DbSet<OmniMessageTemplate> OmniMessageTemplates => Set<OmniMessageTemplate>();
+
+    /// <summary>
+    /// Gets the conversations of the shared inbox.
+    /// </summary>
+    public DbSet<OmniConversationThread> OmniConversationThreads => Set<OmniConversationThread>();
+
+    /// <summary>
+    /// Gets the messages of the conversations.
+    /// </summary>
+    public DbSet<OmniMessage> OmniMessages => Set<OmniMessage>();
+
+    /// <summary>
+    /// Gets the messaging consents.
+    /// </summary>
+    public DbSet<OmniContactConsent> OmniContactConsents => Set<OmniContactConsent>();
+
+    /// <summary>
+    /// Gets the comments on records.
+    /// </summary>
+    public DbSet<CollabComment> CollabComments => Set<CollabComment>();
+
+    /// <summary>Gets the shared tags of collaboration.</summary>
+    public DbSet<CollabTag> CollabTags => Set<CollabTag>();
+
+    /// <summary>Gets the links of the collaboration tags to records.</summary>
+    public DbSet<CollabTaggable> CollabTaggables => Set<CollabTaggable>();
+
+    /// <summary>Gets the risk register.</summary>
+    public DbSet<GovRisk> GovRisks => Set<GovRisk>();
+
+    /// <summary>Gets the controls library.</summary>
+    public DbSet<GovControl> GovControls => Set<GovControl>();
+
+    /// <summary>Gets the links between risks and controls.</summary>
+    public DbSet<GovRiskControl> GovRiskControls => Set<GovRiskControl>();
+
+    /// <summary>Gets the tests of the controls.</summary>
+    public DbSet<GovControlTestRun> GovControlTestRuns => Set<GovControlTestRun>();
+
+    /// <summary>Gets the governance findings.</summary>
+    public DbSet<GovFinding> GovFindings => Set<GovFinding>();
+
+    /// <summary>Gets the annual audit plans.</summary>
+    public DbSet<GovAuditPlan> GovAuditPlans => Set<GovAuditPlan>();
+
+    /// <summary>Gets the internal audits.</summary>
+    public DbSet<GovAudit> GovAudits => Set<GovAudit>();
+
+    /// <summary>Gets the remediation actions of governance.</summary>
+    public DbSet<GovAction> GovActions => Set<GovAction>();
+
+    /// <summary>Gets the compliance calendar.</summary>
+    public DbSet<GovObligation> GovObligations => Set<GovObligation>();
+
+    /// <summary>Gets the segregation of duties rules.</summary>
+    public DbSet<GovSodRule> GovSodRules => Set<GovSodRule>();
+
+    /// <summary>Gets the segregation of duties exceptions.</summary>
+    public DbSet<GovSodWaiver> GovSodWaivers => Set<GovSodWaiver>();
+
+    /// <summary>Gets the segregation of duties violations.</summary>
+    public DbSet<GovSodViolation> GovSodViolations => Set<GovSodViolation>();
+
+    /// <summary>Gets the per-document segregation rules.</summary>
+    public DbSet<GovSodDocumentRule> GovSodDocumentRules => Set<GovSodDocumentRule>();
+
+    /// <summary>Gets the connected Teams, Slack and Google workspaces.</summary>
+    public DbSet<WorkspaceIntegration> WorkspaceIntegrations => Set<WorkspaceIntegration>();
+
+    /// <summary>Gets the personal accounts linked on the platforms.</summary>
+    public DbSet<WorkspaceUserIdentity> WorkspaceUserIdentities => Set<WorkspaceUserIdentity>();
+
+    /// <summary>Gets the approval cards sent into chats.</summary>
+    public DbSet<ApprovalCardDelivery> ApprovalCardDeliveries => Set<ApprovalCardDelivery>();
+
+    /// <summary>Gets the bound calendars.</summary>
+    public DbSet<CalendarSyncBinding> CalendarSyncBindings => Set<CalendarSyncBinding>();
+
+    /// <summary>Gets the events published to bound calendars.</summary>
+    public DbSet<CalendarSyncedEvent> CalendarSyncedEvents => Set<CalendarSyncedEvent>();
+
+    /// <summary>Gets the provider callbacks already applied.</summary>
+    public DbSet<OmniWebhookReceipt> OmniWebhookReceipts => Set<OmniWebhookReceipt>();
+
+    /// <summary>Gets the webhook deliveries.</summary>
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+
+    /// <summary>Gets the webhook delivery attempts.</summary>
+    public DbSet<WebhookDeliveryAttempt> WebhookDeliveryAttempts => Set<WebhookDeliveryAttempt>();
+
+    /// <summary>Gets the custom field definitions.</summary>
+    public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();
+
+    /// <summary>Gets the custom fields form layouts.</summary>
+    public DbSet<CustomFormLayout> CustomFormLayouts => Set<CustomFormLayout>();
+
+    /// <summary>Gets the custom field values of records.</summary>
+    public DbSet<CustomFieldValue> CustomFieldValues => Set<CustomFieldValue>();
+
+    /// <summary>Gets the print templates of documents.</summary>
+    public DbSet<CustomPrintTemplate> CustomPrintTemplates => Set<CustomPrintTemplate>();
+
+    /// <summary>Gets the print templates chosen for single documents.</summary>
+    public DbSet<DocumentPrintTemplate> DocumentPrintTemplates => Set<DocumentPrintTemplate>();
+
+    /// <summary>Gets the KPI cockpit layouts.</summary>
+    public DbSet<KpiDashboard> KpiDashboards => Set<KpiDashboard>();
+
+    /// <summary>Gets the duplicate candidates.</summary>
+    public DbSet<DuplicateCandidate> DuplicateCandidates => Set<DuplicateCandidate>();
+
+    /// <summary>Gets the partner merge records.</summary>
+    public DbSet<PartnerMergeAudit> PartnerMergeAudits => Set<PartnerMergeAudit>();
+
+    /// <summary>Gets the KPI cockpit widgets.</summary>
+    public DbSet<KpiWidget> KpiWidgets => Set<KpiWidget>();
+
+    /// <summary>Gets the KPI threshold rules.</summary>
+    public DbSet<KpiThresholdRule> KpiThresholdRules => Set<KpiThresholdRule>();
+
+    /// <summary>Gets the KPI threshold breaches.</summary>
+    public DbSet<KpiThresholdAlert> KpiThresholdAlerts => Set<KpiThresholdAlert>();
+
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
     /// </summary>
@@ -1114,6 +1805,45 @@ public sealed class ApplicationDbContext(
     public IList<Guid> CompanyScopeIds => companyBranchProvider.ActiveCompanyId is { } active
         ? [active]
         : [.. companyBranchProvider.AllowedCompanyIds ?? []];
+
+    /// <summary>Gets the point of sale tills.</summary>
+    public DbSet<Domain.PointOfSale.PosTerminal> PosTerminals => Set<Domain.PointOfSale.PosTerminal>();
+
+    /// <summary>Gets the cashier shifts.</summary>
+    public DbSet<Domain.PointOfSale.PosSession> PosSessions => Set<Domain.PointOfSale.PosSession>();
+
+    /// <summary>Gets the cash drawer movements.</summary>
+    public DbSet<Domain.PointOfSale.PosCashMovement> PosCashMovements => Set<Domain.PointOfSale.PosCashMovement>();
+
+    /// <summary>Gets the till orders.</summary>
+    public DbSet<Domain.PointOfSale.PosOrder> PosOrders => Set<Domain.PointOfSale.PosOrder>();
+
+    /// <summary>Gets the till payment lines.</summary>
+    public DbSet<Domain.PointOfSale.PosPaymentLine> PosPaymentLines => Set<Domain.PointOfSale.PosPaymentLine>();
+
+    /// <summary>Gets the till order lines.</summary>
+    public DbSet<Domain.PointOfSale.PosOrderLine> PosOrderLines => Set<Domain.PointOfSale.PosOrderLine>();
+
+    /// <summary>Gets the Z reports.</summary>
+    public DbSet<Domain.PointOfSale.PosZReport> PosZReports => Set<Domain.PointOfSale.PosZReport>();
+
+    /// <summary>Gets the goods sold beyond the stock.</summary>
+    public DbSet<Domain.PointOfSale.PosStockShortfall> PosStockShortfalls => Set<Domain.PointOfSale.PosStockShortfall>();
+
+    /// <summary>Gets the fiscal devices.</summary>
+    public DbSet<Domain.FiscalPrinters.FiscalPrinterDevice> FiscalPrinterDevices => Set<Domain.FiscalPrinters.FiscalPrinterDevice>();
+
+    /// <summary>Gets the fiscal documents.</summary>
+    public DbSet<Domain.FiscalPrinters.FiscalReceiptEmission> FiscalReceiptEmissions => Set<Domain.FiscalPrinters.FiscalReceiptEmission>();
+
+    /// <summary>Gets the daily Z closures.</summary>
+    public DbSet<Domain.FiscalPrinters.DailyCorrispettiviClosure> DailyCorrispettiviClosures => Set<Domain.FiscalPrinters.DailyCorrispettiviClosure>();
+
+    /// <summary>Gets the terminal payments.</summary>
+    public DbSet<Domain.FiscalPrinters.PaymentTerminalTransaction> PaymentTerminalTransactions => Set<Domain.FiscalPrinters.PaymentTerminalTransaction>();
+
+    /// <summary>Gets the drafts of the utilities of the "Tools" section.</summary>
+    public DbSet<Domain.Tools.ToolDocument> ToolDocuments => Set<Domain.Tools.ToolDocument>();
 
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)

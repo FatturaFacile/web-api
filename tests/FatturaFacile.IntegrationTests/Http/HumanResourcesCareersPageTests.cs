@@ -28,8 +28,8 @@ public sealed class HumanResourcesCareersPageTests(ApiFactory factory) : IClassF
         {
             CareersSlug = slug,
             CareersEnabled = true,
-            Intro = """{"en":"Join us","it-CH":"Unisciti a noi","de-CH":""}""",
-            PrivacyNotice = """{"en":"Privacy","fr-CH":7}""",
+            Intro = /*lang=json,strict*/ """{"en":"Join us","it-CH":"Unisciti a noi","de-CH":""}""",
+            PrivacyNotice = /*lang=json,strict*/ """{"en":"Privacy","fr-CH":7}""",
             PrivacyPolicyUrl = "https://example.test/privacy",
             ConsentTextVersion = "v2",
             RetentionDefaultMonths = 9,
@@ -68,7 +68,7 @@ public sealed class HumanResourcesCareersPageTests(ApiFactory factory) : IClassF
             CareersSlug = slug,
             CareersEnabled = true,
             CompanyName = "  Acme Careers  ",
-            PrivacyNotice = """{"de-CH":"Datenschutz"}""",
+            PrivacyNotice = /*lang=json,strict*/ """{"de-CH":"Datenschutz"}""",
         });
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
@@ -131,7 +131,7 @@ public sealed class HumanResourcesCareersPageTests(ApiFactory factory) : IClassF
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await SeedSettingsAsync(world.Tenant, new RecruitingCareersSettings
         {
-            Pipeline = """{"hr_screening":{"enabled":false},"technical_interview":{"enabled":true},"manager_interview":{"auto_email":false},"offer_extended":"off","applied":{"enabled":false}}""",
+            Pipeline = /*lang=json,strict*/ """{"hr_screening":{"enabled":false},"technical_interview":{"enabled":true},"manager_interview":{"auto_email":false},"offer_extended":"off","applied":{"enabled":false}}""",
         });
 
         using var screening = await owner.GetAtAsync($"{Templates}?stage=hr_screening&locale=en");

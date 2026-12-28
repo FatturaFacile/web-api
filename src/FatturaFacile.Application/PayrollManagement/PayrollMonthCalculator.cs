@@ -68,7 +68,7 @@ public static class PayrollMonthCalculator
         var alvBasis = Math.Min(gross, settings.AlvAnnualCeiling / MonthsPerYear);
         var uvgBasis = Math.Min(gross, settings.UvgAnnualCeiling / MonthsPerYear);
         var ktgBasis = gross;
-        var insured = FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(gross * installments / fte) * fte);
+        var insured = FrontierDecimals.Round(SwissPayrollRules.BvgCoordinatedSalary(gross * installments / fte, year) * fte);
         var pensionRate = profile?.PensionFundEmployeeRatePercent
             ?? (SwissPayrollRules.BvgAgeCreditPercent(dateOfBirth: null, year) * ((Hundred - settings.BvgEmployerSharePercent) / Hundred));
         var bvg = FrontierDecimals.Round(insured * pensionRate / Hundred / installments);

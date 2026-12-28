@@ -283,7 +283,7 @@ public sealed class InvoiceHarness
     /// </summary>
     /// <returns>The handler.</returns>
     public PostInvoiceCommandHandler PostHandler() =>
-        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, Journal.Object, Academy.Object);
+        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, Journal.Object, Academy.Object, Sales.Sequence.Object);
 
     public ConvertProformaCommandHandler ConvertProformaHandler() => new(Invoices, Lines, Issuer, Sales.Calendar.Object, Completion);
 }

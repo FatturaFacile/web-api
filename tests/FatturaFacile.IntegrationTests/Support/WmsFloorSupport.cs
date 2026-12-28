@@ -87,7 +87,7 @@ public static class WmsFloorSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<WmsTask>().SingleAsync(t => t.Id == taskId);
+            var row = await ctx.Set<WmsTask>().IgnoreQueryFilters().SingleAsync(t => t.Id == taskId);
             ctx.Entry(row).Property(nameof(WmsTask.Status)).CurrentValue = status;
             return await ctx.SaveChangesAsync();
         });
@@ -100,7 +100,7 @@ public static class WmsFloorSupport
     public static Task<Guid?> WaveOfTaskAsync(this ApiFactory factory, Guid taskId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(async ctx => (await ctx.Set<WmsTask>().SingleAsync(t => t.Id == taskId)).WaveId);
+        return factory.InGlobalScopeAsync(async ctx => (await ctx.Set<WmsTask>().IgnoreQueryFilters().SingleAsync(t => t.Id == taskId)).WaveId);
     }
 
     /// <summary>Reads a task.</summary>

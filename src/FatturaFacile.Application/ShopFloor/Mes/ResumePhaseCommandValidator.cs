@@ -13,6 +13,6 @@ public sealed class ResumePhaseCommandValidator : AbstractValidator<ResumePhaseC
     /// <summary>Initializes a new instance of the <see cref="ResumePhaseCommandValidator"/> class.</summary>
     public ResumePhaseCommandValidator()
     {
-        this.Check<ResumePhaseCommand>(MesCommandRules.Check);
+        this.Check(MesCommandRules.Check);
     }
 }

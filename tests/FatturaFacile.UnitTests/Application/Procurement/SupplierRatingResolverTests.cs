@@ -144,7 +144,7 @@ public sealed class SupplierRatingResolverTests : IDisposable
 
     private void AddEvaluation(Supplier supplier, string periodEnd, decimal onTime, decimal quality, decimal price)
     {
-        var end = DateOnly.ParseExact(periodEnd, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var end = DateOnly.ParseExact(periodEnd, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var evaluation = new SupplierEvaluation(supplier.Id, Guid.NewGuid(), end.AddMonths(-3), end);
         evaluation.Conclude(onTime, quality, price, SupplierRatings.A, isApprovedVendor: true, null);
         _harness.Repository<SupplierEvaluation>().Items.Add(evaluation);

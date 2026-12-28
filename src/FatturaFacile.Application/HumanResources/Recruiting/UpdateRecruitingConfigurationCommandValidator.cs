@@ -23,11 +23,11 @@ public sealed partial class UpdateRecruitingConfigurationCommandValidator : Abst
     /// <summary>Initializes a new instance of the <see cref="UpdateRecruitingConfigurationCommandValidator"/> class.</summary>
     /// <param name="slugs">The settings of every company, to keep the slugs unique.</param>
     /// <param name="tenants">The active company.</param>
-    public UpdateRecruitingConfigurationCommandValidator(ICrossTenantReader<RecruitingCareersSettings> slugs, Application.Abstractions.ITenantProvider tenants)
+    public UpdateRecruitingConfigurationCommandValidator(ICrossTenantReader<RecruitingCareersSettings> slugs, Abstractions.ITenantProvider tenants)
     {
         ArgumentNullException.ThrowIfNull(slugs);
         ArgumentNullException.ThrowIfNull(tenants);
-        this.Check<UpdateRecruitingConfigurationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.Careers.Or(fallback: null) is { } careers)
             {
@@ -41,7 +41,7 @@ public sealed partial class UpdateRecruitingConfigurationCommandValidator : Abst
 
             CheckStages(failures, command.PipelineStages);
         });
-        this.CheckLookups<UpdateRecruitingConfigurationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.Careers.Or(fallback: null)?.Slug.Or(fallback: null) is { Length: > 0 } slug
                 && await slugs.CountAsync(x => x.CareersSlug == slug && x.TenantId != tenants.TenantId, cancellationToken).ConfigureAwait(false) > 0)

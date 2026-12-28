@@ -20,7 +20,7 @@ public sealed class UpsertRecruitingEmailTemplateCommandValidator : AbstractVali
     /// <summary>Initializes a new instance of the <see cref="UpsertRecruitingEmailTemplateCommandValidator"/> class.</summary>
     public UpsertRecruitingEmailTemplateCommandValidator()
     {
-        this.Check<UpsertRecruitingEmailTemplateCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "subject", command.Subject, Presence.Required, MaximumSubject);
             ContractRules.Text(failures, "body", command.Body, Presence.Required, MaximumBody);

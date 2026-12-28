@@ -19,7 +19,7 @@ namespace FatturaFacile.Domain.Sales;
 /// <param name="invoiceType">The invoice type (see <see cref="InvoiceTypes"/>).</param>
 /// <param name="date">The document date.</param>
 /// <param name="currency">The ISO 4217 currency code (three characters).</param>
-public sealed class Invoice(Guid contactId, string invoiceNumber, string invoiceType, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity
+public sealed class Invoice(Guid contactId, string invoiceNumber, string invoiceType, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity, IBranchDocument
 {
     /// <summary>
     /// The code of an invalid status change.
@@ -52,6 +52,11 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public const int QrReferenceMaxLength = 27;
 
     /// <summary>
+    /// The prefix of the provisional number of a draft (Laravel "DRAFT_PREFIX").
+    /// </summary>
+    public const string DraftNumberPrefix = "DRAFT-";
+
+    /// <summary>
     /// The Italian jurisdiction.
     /// </summary>
     public const string JurisdictionItaly = "IT";
@@ -69,6 +74,14 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// </summary>
     public Guid ContactId { get; } = contactId;
 
+    /// <inheritdoc/>
+    public Guid? BranchId { get; private set; }
+
+    /// <summary>
+    /// Gets the part of the net total charged for the transport zone (Mod 185).
+    /// </summary>
+    public decimal TransportSurchargeAmount { get; private set; }
+
     /// <summary>
     /// Gets the invoice type (see <see cref="InvoiceTypes"/>).
     /// </summary>
@@ -77,7 +90,7 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// <summary>
     /// Gets the number taken from the series of the invoice type.
     /// </summary>
-    public string InvoiceNumber { get; } = CatalogText.Required(invoiceNumber, ShortTextMaxLength, nameof(invoiceNumber));
+    public string InvoiceNumber { get; private set; } = CatalogText.Required(invoiceNumber, ShortTextMaxLength, nameof(invoiceNumber));
 
     /// <summary>
     /// Gets the fiscal year of the number.
@@ -451,6 +464,15 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public decimal OutstandingAmount => Math.Round(AmountDue - TotalPaid, 2, MidpointRounding.AwayFromZero);
 
     /// <inheritdoc/>
+    public void AssignBranch(Guid? branchId) => BranchId = branchId;
+
+    /// <summary>
+    /// Records the transport zone surcharge included in the net total.
+    /// </summary>
+    /// <param name="amount">The surcharge.</param>
+    public void SetTransportSurcharge(decimal amount) => TransportSurchargeAmount = amount;
+
+    /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <summary>Stores the Italian fiscal charges of the document.</summary>
@@ -807,6 +829,30 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     {
         FiscalYear = fiscalYear;
         SequentialNumber = sequentialNumber;
+    }
+
+    /// <summary>
+    /// Determines whether the document still waits for its series number.
+    /// </summary>
+    /// <returns><see langword="true"/> for a provisional number.</returns>
+    public bool HasDraftNumber() => InvoiceNumber.StartsWith(DraftNumberPrefix, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Replaces the provisional number of a draft with the number of its series, when it is posted.
+    /// </summary>
+    /// <param name="invoiceNumber">The series number.</param>
+    /// <param name="fiscalYear">The fiscal year of the series.</param>
+    /// <param name="sequentialNumber">The sequential number inside the series.</param>
+    /// <exception cref="InvalidOperationException">The number is not provisional.</exception>
+    public void AssignIssueNumber(string invoiceNumber, int fiscalYear, int sequentialNumber)
+    {
+        if (!HasDraftNumber())
+        {
+            throw new InvalidOperationException("Only a provisional number can be replaced.");
+        }
+
+        InvoiceNumber = CatalogText.Required(invoiceNumber, ShortTextMaxLength, nameof(invoiceNumber));
+        SetNumbering(fiscalYear, sequentialNumber);
     }
 
     /// <summary>

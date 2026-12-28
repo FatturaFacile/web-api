@@ -30,6 +30,9 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         _ = builder.Property(c => c.Country).HasMaxLength(2).IsRequired();
         _ = builder.Property(c => c.Currency).HasMaxLength(3).IsRequired();
         _ = builder.Property(c => c.IsActive);
+        _ = builder.Property(c => c.ConsolidationMethod).HasMaxLength(20).IsRequired();
+        _ = builder.Property(c => c.OwnershipPercentage).HasPrecision(5, 2);
+        _ = builder.Property(c => c.SharesMasterData);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Company>().WithMany().HasForeignKey(c => c.ParentCompanyId).OnDelete(DeleteBehavior.Restrict);

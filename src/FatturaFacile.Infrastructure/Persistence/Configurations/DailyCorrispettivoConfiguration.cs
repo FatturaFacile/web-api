@@ -40,6 +40,7 @@ public sealed class DailyCorrispettivoConfiguration : IEntityTypeConfiguration<D
         _ = builder.Property(e => e.GatewayError).HasMaxLength(500);
         _ = builder.Property(e => e.TransmissionKey);
         _ = builder.Property(e => e.ClosedAt);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.BusinessDate, e.TaxRate, e.VatNature }).IsUnique();

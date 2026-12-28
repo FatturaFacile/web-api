@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Text.RegularExpressions;
+using FatturaFacile.Domain.Platform;
 using FluentValidation;
 
 namespace FatturaFacile.Application.Platform.Companies;
@@ -24,6 +25,10 @@ public sealed partial class CreateCompanyCommandValidator : AbstractValidator<Cr
         _ = RuleFor(c => c.TaxCode).MaximumLength(30);
         _ = RuleFor(c => c.Country).NotEmpty().Length(2);
         _ = RuleFor(c => c.Currency).NotEmpty().Length(3);
+        _ = RuleFor(c => c.ConsolidationMethod)
+            .Must(method => method is null || CompanyConsolidationMethods.All.Contains(method, StringComparer.Ordinal))
+            .WithMessage("The selected consolidation method is invalid.");
+        _ = RuleFor(c => c.OwnershipPercentage).InclusiveBetween(0m, 100m);
     }
 
     [GeneratedRegex("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]

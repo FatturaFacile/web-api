@@ -14,6 +14,6 @@ public sealed class EndStatusPeriodCommandValidator : AbstractValidator<EndStatu
     /// <summary>Initializes a new instance of the <see cref="EndStatusPeriodCommandValidator"/> class.</summary>
     public EndStatusPeriodCommandValidator()
     {
-        this.Check<EndStatusPeriodCommand>((command, failures) => LifecycleValidation.Reason(failures, command.Reason, Presence.Optional));
+        this.Check((command, failures) => LifecycleValidation.Reason(failures, command.Reason, Presence.Optional));
     }
 }

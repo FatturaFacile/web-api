@@ -147,7 +147,7 @@ public sealed class ContractSigningTests(ApiFactory factory) : IClassFixture<Api
         var token = (await sent.ReportDataAsync()).GetProperty("signing_tokens").EnumerateObject().Single().Value.GetString()!;
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<ContractSignatureRequest>().SingleAsync(r => r.Id == Guid.Parse(request.Id()));
+            var row = await ctx.Set<ContractSignatureRequest>().IgnoreQueryFilters().SingleAsync(r => r.Id == Guid.Parse(request.Id()));
             ctx.Entry(row).Property(r => r.ExpiresOn).CurrentValue = new DateOnly(2020, 1, 1);
             return await ctx.SaveChangesAsync();
         });
@@ -175,7 +175,7 @@ public sealed class ContractSigningTests(ApiFactory factory) : IClassFixture<Api
         var token = (await sent.ReportDataAsync()).GetProperty("signing_tokens").EnumerateObject().Single().Value.GetString()!;
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<ContractSignatureRequest>().SingleAsync(r => r.Id == Guid.Parse(request.Id()));
+            var row = await ctx.Set<ContractSignatureRequest>().IgnoreQueryFilters().SingleAsync(r => r.Id == Guid.Parse(request.Id()));
             ctx.Entry(row).Property(r => r.ExpiresOn).CurrentValue = new DateOnly(2020, 1, 1);
             return await ctx.SaveChangesAsync();
         });

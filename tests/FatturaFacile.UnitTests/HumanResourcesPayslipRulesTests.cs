@@ -73,9 +73,9 @@ public sealed class HumanResourcesPayslipRulesTests
     public void ProposedValues_AreRestricted()
     {
         var accepted = new List<ValidationFailure>();
-        var proposed = ProfilePayload.Read(Payload("""{"iban":"CH93 0076 2011 6238 5295 7","dependent_children_count":1,"marital_status":null}"""), accepted);
+        var proposed = ProfilePayload.Read(Payload(/*lang=json,strict*/ """{"iban":"CH93 0076 2011 6238 5295 7","dependent_children_count":1,"marital_status":null}"""), accepted);
         var refused = new List<ValidationFailure>();
-        _ = ProfilePayload.Read(Payload("""{"base_annual_salary":1,"first_name":null,"iban":"CH00","dependent_children_count":"2","bank_name":3}"""), refused);
+        _ = ProfilePayload.Read(Payload(/*lang=json,strict*/ """{"base_annual_salary":1,"first_name":null,"iban":"CH00","dependent_children_count":"2","bank_name":3}"""), refused);
 
         Assert.Empty(accepted);
         Assert.True(proposed.MaritalStatus.HasValue);

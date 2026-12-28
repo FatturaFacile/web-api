@@ -18,7 +18,7 @@ public sealed class CreateShiftSequenceCommandValidator : AbstractValidator<Crea
     public CreateShiftSequenceCommandValidator(ShiftReferences references)
     {
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateShiftSequenceCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "name", command.Name, Presence.Required, 120);
             ContractRules.OneOf(failures, "pattern", command.Pattern, Presence.Required, ShiftSequencePatterns.All);
@@ -38,6 +38,6 @@ public sealed class CreateShiftSequenceCommandValidator : AbstractValidator<Crea
             _ = ContractRules.Filled(failures, "skip_holidays", command.SkipHolidays, Presence.RequiredWhenSent);
             _ = ContractRules.Filled(failures, "is_active", command.IsActive, Presence.RequiredWhenSent);
         });
-        this.CheckLookups<CreateShiftSequenceCommand>((command, failures, cancellationToken) => references.StepsAsync(failures, "steps", command.Steps, cancellationToken));
+        this.CheckLookups((command, failures, cancellationToken) => references.StepsAsync(failures, "steps", command.Steps, cancellationToken));
     }
 }

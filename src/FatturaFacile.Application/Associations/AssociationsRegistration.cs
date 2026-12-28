@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Associations.Enrolment;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Associations;
@@ -28,6 +29,24 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationCourseCalendar>();
         _ = services.AddScoped<AssociationFeeStandingService>();
         _ = services.AddScoped<AssociationCertificateService>();
+        _ = services.AddScoped<AssociationFeeAssigner>();
+        _ = services.AddScoped<AssociationAttendanceRecorder>();
+        _ = services.AddScoped<AssociationCourseRoster>();
+        _ = services.AddScoped<AssociationMembershipActivator>();
+        _ = services.AddScoped<AssociationFeePaymentRecorder>();
+        _ = services.AddScoped<AssociationAreaLinkSender>();
+        _ = services.AddScoped<EnrolmentFormResolver>();
+        _ = services.AddScoped<EnrolmentCandidateRegistrar>();
+        _ = services.AddScoped<AssociationApplicationDecider>();
+        _ = services.AddScoped<AssociationBoardAgenda>();
+        _ = services.AddScoped<Ballots.AssociationBallotTally>();
+        _ = services.AddScoped<Ballots.AssociationBallotVoting>();
+        _ = services.AddScoped<Books.LegalBookBuilder>();
+        _ = services.AddScoped<AssociationCapabilityGate>();
+        _ = services.AddScoped<Catalogs.CatalogReferences>();
+        _ = services.AddScoped<Catalogs.CatalogSupport>();
+        _ = services.AddScoped<Catalogs.CatalogOpener>();
+        _ = services.AddScoped<Certificates.CertificateListing>();
         return services;
     }
 }

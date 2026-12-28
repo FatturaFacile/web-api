@@ -50,7 +50,7 @@ public sealed class HumanResourcesTalentRulesTests
     [Fact]
     public void ReviewView_ParsesTheStoredJson()
     {
-        var review = new PerformanceReview { ReviewNumber = "PRV-1", Goals = "[{\"title\":\"Ship\"}]", Competencies = " ", ReviewDate = new DateOnly(2027, 1, 1) };
+        var review = new PerformanceReview { ReviewNumber = "PRV-1", Goals = /*lang=json,strict*/ "[{\"title\":\"Ship\"}]", Competencies = " ", ReviewDate = new DateOnly(2027, 1, 1) };
         var view = TalentViews.ReviewOf(review);
         Assert.Equal("Ship", view.Goals!.Value[0].GetProperty("title").GetString());
         Assert.Null(view.Competencies);
@@ -129,7 +129,7 @@ public sealed class HumanResourcesTalentRulesTests
     [Fact]
     public void TemplateView_ShowsTheTasks()
     {
-        var template = new OnboardingTemplate { Kind = OnboardingKinds.Offboarding, Name = "Exit", Tasks = "[{\"title\":\"A\",\"due_after_days\":2,\"code\":\"custom\"}]" };
+        var template = new OnboardingTemplate { Kind = OnboardingKinds.Offboarding, Name = "Exit", Tasks = /*lang=json,strict*/ "[{\"title\":\"A\",\"due_after_days\":2,\"code\":\"custom\"}]" };
         var view = OffboardingTemplateViews.TemplateOf(template);
         Assert.Equal("Exit", view.Name);
         Assert.Equal("custom", Assert.Single(view.Tasks).Code);

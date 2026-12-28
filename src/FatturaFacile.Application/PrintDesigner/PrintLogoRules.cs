@@ -51,7 +51,7 @@ public static partial class PrintLogoRules
     public static string ContentTypeOf(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return System.IO.Path.GetExtension(name).ToLowerInvariant() switch
+        return Path.GetExtension(name).ToLowerInvariant() switch
         {
             ".png" => "image/png",
             ".gif" => "image/gif",

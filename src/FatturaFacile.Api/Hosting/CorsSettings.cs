@@ -24,7 +24,7 @@ public sealed class CorsSettings
     /// </summary>
     public static IReadOnlyList<string> AllowedHeaders { get; } =
     [
-        "Accept", "Authorization", "Content-Type", "Idempotency-Key", "X-Branch-Id", "X-Company-Id", "X-Correlation-Id",
+        "Accept", "Authorization", "Content-Type", "Idempotency-Key", "X-Active-Branch-Id", "X-Branch-Id", "X-Company-Id", "X-Correlation-Id",
         "X-Device-Id", "X-Language-Code", "X-Proposal-Session", "X-Requested-With", "X-SignalR-User-Agent", "X-Tenant-Id", "X-User-Id", "X-XSRF-TOKEN",
     ];
 

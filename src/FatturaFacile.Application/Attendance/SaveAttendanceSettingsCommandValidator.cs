@@ -17,7 +17,7 @@ public sealed class SaveAttendanceSettingsCommandValidator : AbstractValidator<S
     /// <summary>Initializes a new instance of the <see cref="SaveAttendanceSettingsCommandValidator"/> class.</summary>
     public SaveAttendanceSettingsCommandValidator()
     {
-        this.Check<SaveAttendanceSettingsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "default_country_regime", command.DefaultCountryRegime, Presence.RequiredWhenSent, AttJurisdictions.All);
             AttRules.Range(failures, "standard_daily_minutes", command.StandardDailyMinutes, 60, 1440);

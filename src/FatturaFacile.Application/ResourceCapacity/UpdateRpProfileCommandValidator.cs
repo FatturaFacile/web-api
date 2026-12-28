@@ -14,7 +14,7 @@ public sealed class UpdateRpProfileCommandValidator : AbstractValidator<UpdateRp
     /// <summary>Initializes a new instance of the <see cref="UpdateRpProfileCommandValidator"/> class.</summary>
     public UpdateRpProfileCommandValidator()
     {
-        this.Check<UpdateRpProfileCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.EmployeeId.HasValue)
             {

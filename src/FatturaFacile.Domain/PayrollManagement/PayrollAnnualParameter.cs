@@ -8,10 +8,10 @@ namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>
 /// The legal figures of a country and year (contribution rates, ceilings, thresholds) as a JSON object of numbers. A row without
-/// company is shared; a company row overrides it (Laravel "payroll_annual_parameters"). No figure is shipped: the company enters
-/// the ones its payroll applies.
+/// company is shared; a company row overrides it (Laravel "payroll_annual_parameters"). The shared rows are seeded with the
+/// starting figures; the company enters the ones its payroll applies.
 /// </summary>
-public sealed class PayrollAnnualParameter : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollAnnualParameter : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

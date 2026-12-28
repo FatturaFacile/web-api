@@ -101,7 +101,7 @@ public sealed class MasterProductionScheduleTests(ApiFactory factory) : IClassFi
         using var request = new HttpRequestMessage(method, url);
         if (body is not null || method == HttpMethod.Post)
         {
-            request.Content = System.Net.Http.Json.JsonContent.Create(body ?? new { });
+            request.Content = JsonContent.Create(body ?? new { });
         }
 
         using var response = await client.SendAsync(request);

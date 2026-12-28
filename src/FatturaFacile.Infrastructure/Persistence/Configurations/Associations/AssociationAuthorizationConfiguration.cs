@@ -23,7 +23,7 @@ public sealed class AssociationAuthorizationConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.Title).HasMaxLength(255).IsRequired();
         _ = builder.Property(e => e.Body).IsRequired();
         _ = builder.Property(e => e.BodyHash).HasMaxLength(64).IsRequired();
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.SignedIp).HasMaxLength(45);
         _ = builder.Property(e => e.SignedUserAgent).HasMaxLength(500);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);

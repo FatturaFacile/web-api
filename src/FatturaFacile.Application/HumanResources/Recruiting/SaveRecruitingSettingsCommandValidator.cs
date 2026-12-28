@@ -18,7 +18,7 @@ public sealed class SaveRecruitingSettingsCommandValidator : AbstractValidator<S
     /// <summary>Initializes a new instance of the <see cref="SaveRecruitingSettingsCommandValidator"/> class.</summary>
     public SaveRecruitingSettingsCommandValidator()
     {
-        this.Check<SaveRecruitingSettingsCommand>((command, failures) =>
+        this.Check((command, failures) =>
             TimeRulesValidation.Whole(failures, "retention_days", command.RetentionDays, Presence.Required, 1, MaximumRetentionDays));
     }
 }

@@ -187,7 +187,7 @@ public static class VatTestSupport
         var account = Guid.Parse(vatAccount, CultureInfo.InvariantCulture);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            foreach (var line in await ctx.Set<JournalLine>().Where(l => l.JournalEntryId == entry && l.AccountId == account).ToListAsync())
+            foreach (var line in await ctx.Set<JournalLine>().IgnoreQueryFilters().Where(l => l.JournalEntryId == entry && l.AccountId == account).ToListAsync())
             {
                 line.Vat(null, stamp.Base, stamp.Tax, stamp.Rate, "standard");
             }

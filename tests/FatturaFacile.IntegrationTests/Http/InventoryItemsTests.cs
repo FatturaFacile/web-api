@@ -291,5 +291,5 @@ public sealed class InventoryItemsTests(ApiFactory factory) : IClassFixture<ApiF
         });
 
     private async Task<Guid> CategoryOfAsync(Guid item) =>
-        await factory.InGlobalScopeAsync(async ctx => (await ctx.StockItems.AsNoTracking().SingleAsync(i => i.Id == item)).CategoryId);
+        await factory.InGlobalScopeAsync(async ctx => (await ctx.StockItems.IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.Id == item)).CategoryId);
 }

@@ -235,7 +235,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         Assert.Equal(JsonValueKind.Null, first.GetProperty("notice_given_at").ValueKind);
         Assert.Equal(HttpStatusCode.OK, noBody.StatusCode);
         Assert.Equal(end.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), (await toDate.ReportDataAsync()).GetProperty("end_date").GetString());
-        var renewals = await factory.InGlobalScopeAsync(async ctx => await ctx.Set<ContractRenewal>().AsNoTracking().Where(r => r.ContractId == contract).OrderBy(r => r.NewEndDate).ToListAsync());
+        var renewals = await factory.InGlobalScopeAsync(async ctx => await ctx.Set<ContractRenewal>().IgnoreQueryFilters().AsNoTracking().Where(r => r.ContractId == contract).OrderBy(r => r.NewEndDate).ToListAsync());
         Assert.Equal(3, renewals.Count);
         Assert.All(renewals, r => Assert.Equal(("supplier", ContractRenewal.ManualMode), (r.ContractKind, r.Mode)));
         Assert.Equal(end, renewals[0].PreviousEndDate);
@@ -249,7 +249,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<SupplierContract>().SingleAsync(c => c.Id == renewal);
+            var row = await ctx.Set<SupplierContract>().IgnoreQueryFilters().SingleAsync(c => c.Id == renewal);
             row.SetRenewalTerms(autoRenew: false, noticePeriodDays: null, renewalTermMonths: 6, alertDaysBefore: 30);
             return await ctx.SaveChangesAsync();
         });
@@ -497,7 +497,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
     }
 
     private async Task<DateOnly> EndOfAsync(Guid contract) =>
-        await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<SupplierContract>().AsNoTracking().SingleAsync(c => c.Id == contract)).EndsAt);
+        await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<SupplierContract>().IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Id == contract)).EndsAt);
 
     private async Task<(CatalogWorld World, Guid Supplier, Guid Contract)> SeedAsync(string name, Action<SupplierContract>? configure = null, CatalogWorld? world = null)
     {

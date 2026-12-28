@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -180,5 +181,5 @@ public sealed class QualityNcrTests(ApiFactory factory) : IClassFixture<ApiFacto
     }
 
     private Task<string?> LotStatusAsync(Guid lot) =>
-        factory.InGlobalScopeAsync(async ctx => (await ctx.StockLots.FindAsync(lot))!.ComplianceStatus);
+        factory.InGlobalScopeAsync(async ctx => (await ctx.StockLots.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == lot))!.ComplianceStatus);
 }

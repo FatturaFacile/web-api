@@ -20,6 +20,11 @@ public sealed class AuthSettings
     public const string SessionCookieName = "__Host-fatturafacile_session";
 
     /// <summary>
+    /// The name of the HttpOnly cookie that carries a support impersonation next to the session of the owner.
+    /// </summary>
+    public const string ImpersonationCookieName = "__Host-fatturafacile_impersonation";
+
+    /// <summary>
     /// The name of the HttpOnly antiforgery cookie token.
     /// </summary>
     public const string AntiforgeryCookieName = "__Host-fatturafacile_csrf";

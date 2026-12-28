@@ -21,7 +21,7 @@ public sealed class PreservationItemLoader(
     /// <param name="id">The document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The document and its batch.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The document does not exist or is not kept in a batch.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The document does not exist or is not kept in a batch.</exception>
     public Task<LoadedItem> LoadAsync(Guid id, CancellationToken cancellationToken) => LoadCoreAsync(id, cancellationToken);
 
     /// <summary>Builds the proof that the file of a sealed document belongs to the Merkle root of its batch.</summary>

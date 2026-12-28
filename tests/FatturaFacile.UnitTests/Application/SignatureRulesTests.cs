@@ -207,7 +207,7 @@ public sealed class SignatureRulesTests
         Assert.Equal(first.EntryHash, second.PreviousHash);
         Assert.Equal(second.EntryHash, third.PreviousHash);
         Assert.Equal(500, first.UserAgent!.Length);
-        Assert.StartsWith("""{"a":{"b":[3],"y":2},"z":1}""", first.MetadataJson, StringComparison.Ordinal);
+        Assert.StartsWith(/*lang=json,strict*/ """{"a":{"b":[3],"y":2},"z":1}""", first.MetadataJson, StringComparison.Ordinal);
         Assert.Null(second.MetadataJson);
         Assert.Equal(first.EntryHash, SignatureAuditTrail.HashOf(first));
         Assert.True(await trail.VerifyChainAsync(envelope, CancellationToken.None));
@@ -336,7 +336,7 @@ public sealed class SignatureRulesTests
         var mapper = configuration.CreateMapper();
         var recipient = new SignatureRecipient { FullName = "Anna", SignatureBoxJson = SignatureJson.Write(new SignatureBox(1, 0.1, 0.2, 0.3, 0.4)) };
         var envelope = new SignatureEnvelope { Title = "T", SignedPath = "p", MetadataJson = SignatureJson.Write(new SignatureEnvelopeMetadata { Sandbox = true }) };
-        var entry = new SignatureAuditLog { MetadataJson = """{"a":1}""", TimestampToken = "t", Event = "e" };
+        var entry = new SignatureAuditLog { MetadataJson = /*lang=json,strict*/ """{"a":1}""", TimestampToken = "t", Event = "e" };
 
         Assert.Equal(1, mapper.Map<SignatureRecipientDto>(recipient).SignatureBox!.Page);
         Assert.Null(mapper.Map<SignatureRecipientDto>(new SignatureRecipient()).SignatureBox);

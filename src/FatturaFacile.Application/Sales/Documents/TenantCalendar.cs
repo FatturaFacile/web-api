@@ -20,6 +20,14 @@ public sealed class TenantCalendar(IRepository<Tenant> tenants, ITenantProvider 
     private const string CompanyGroup = "company";
     private const string TimezoneKey = "timezone";
 
+    /// <summary>Gets the time zone name in the "company" preferences of a tenant.</summary>
+    /// <param name="tenant">The tenant.</param>
+    /// <returns>The name; null when not set.</returns>
+    public static string? ZoneName(Tenant? tenant) =>
+        tenant is not null && tenant.Preferences().TryGetValue(CompanyGroup, out var company)
+            ? StringProperty(company, TimezoneKey)
+            : null;
+
     /// <inheritdoc/>
     public async Task<DateOnly> TodayAsync(CancellationToken cancellationToken) =>
         DateOnly.FromDateTime(await NowAsync(cancellationToken).ConfigureAwait(false));
@@ -37,11 +45,6 @@ public sealed class TenantCalendar(IRepository<Tenant> tenants, ITenantProvider 
     private static string? StringProperty(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()
-            : null;
-
-    private static string? ZoneName(Tenant? tenant) =>
-        tenant is not null && tenant.Preferences().TryGetValue(CompanyGroup, out var company)
-            ? StringProperty(company, TimezoneKey)
             : null;
 
     private async Task<TimeZoneInfo?> FindZoneAsync(Guid tenantId, CancellationToken cancellationToken)

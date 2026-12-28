@@ -13,6 +13,6 @@ public sealed class GetPayrollTimeViewQueryValidator : AbstractValidator<GetPayr
     /// <summary>Initializes a new instance of the <see cref="GetPayrollTimeViewQueryValidator"/> class.</summary>
     public GetPayrollTimeViewQueryValidator()
     {
-        this.Check<GetPayrollTimeViewQuery>((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
+        this.Check((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
     }
 }

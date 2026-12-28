@@ -55,7 +55,7 @@ public sealed class CreateMileageClaimCommandValidator : AbstractValidator<Creat
         });
     }
 
-    private static void Location(string? value, string field, string label, FluentValidation.ValidationContext<CreateMileageClaimCommand> context)
+    private static void Location(string? value, string field, string label, ValidationContext<CreateMileageClaimCommand> context)
     {
         if (string.IsNullOrWhiteSpace(value))
         {

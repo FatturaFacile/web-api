@@ -350,7 +350,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         {
             d.FolderId = folder;
             d.DocumentType = "invoice";
-            d.MetadataJson = "{\"client\":\"acme\",\"year\":\"2026\"}";
+            d.MetadataJson = /*lang=json,strict*/ "{\"client\":\"acme\",\"year\":\"2026\"}";
         });
         await factory.ChangeDocumentAsync(gamma, d =>
         {

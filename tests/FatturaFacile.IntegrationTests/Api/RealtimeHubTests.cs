@@ -8,6 +8,8 @@ using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Realtime;
 using FatturaFacile.Domain.Platform;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Connections.Features;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.SignalR;
 
 namespace FatturaFacile.IntegrationTests.Api;
@@ -58,7 +60,7 @@ public sealed class RealtimeHubTests
         var context = new Mock<HubCallerContext>();
         _ = context.SetupGet(c => c.ConnectionId).Returns("conn");
         _ = context.SetupGet(c => c.User).Returns(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())], "test")));
-        _ = context.Setup(c => c.GetHttpContext()).Returns(new DefaultHttpContext());
+        UseHttpContext(context, new DefaultHttpContext());
         var hub = new RealtimeHub { Context = context.Object, Groups = groups.Object };
 
         await hub.OnConnectedAsync();
@@ -74,9 +76,19 @@ public sealed class RealtimeHubTests
         http.Features.Set(new TenantContext(new Tenant("T", "T Srl"), new TenantMembership(Guid.NewGuid(), Guid.NewGuid()), null, BranchScope.Unrestricted));
         var context = new Mock<HubCallerContext>();
         _ = context.SetupGet(c => c.User).Returns(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "not-a-guid")], "test")));
-        _ = context.Setup(c => c.GetHttpContext()).Returns(http);
+        UseHttpContext(context, http);
 
         Assert.Null(RealtimeHub.ResolveIdentity(context.Object));
+    }
+
+    /// <summary>Provides the HTTP context through the features: GetHttpContext() is an extension method and cannot be mocked.</summary>
+    /// <param name="context">The mocked hub caller context.</param>
+    /// <param name="http">The HTTP context to expose.</param>
+    private static void UseHttpContext(Mock<HubCallerContext> context, HttpContext http)
+    {
+        var features = new FeatureCollection();
+        features.Set<IHttpContextFeature>(new HttpContextFeature { HttpContext = http });
+        _ = context.SetupGet(c => c.Features).Returns(features);
     }
 
     private static RealtimeHub CreateHub(Mock<IGroupManager> groups, string connectionId, Guid userId, Tenant tenant)
@@ -87,12 +99,17 @@ public sealed class RealtimeHubTests
         _ = context.SetupGet(c => c.ConnectionId).Returns(connectionId);
         _ = context.SetupGet(c => c.User).Returns(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, userId.ToString())], "test")));
         _ = context.SetupGet(c => c.ConnectionAborted).Returns(CancellationToken.None);
-        _ = context.Setup(c => c.GetHttpContext()).Returns(http);
+        UseHttpContext(context, http);
         return new RealtimeHub
         {
             Context = context.Object,
             Groups = groups.Object,
             Clients = new Mock<IHubCallerClients>().Object,
         };
+    }
+
+    private sealed class HttpContextFeature : IHttpContextFeature
+    {
+        public HttpContext? HttpContext { get; set; }
     }
 }

@@ -22,7 +22,7 @@ public sealed class PortfolioPlanRulesTests
 
         PflRollup.Recalculate(project, [second, phase, first]);
 
-        Assert.Equal<string>(["1", "1.1", "1.2"], [phase.WbsCode, first.WbsCode, second.WbsCode]);
+        Assert.Equal(["1", "1.1", "1.2"], [phase.WbsCode, first.WbsCode, second.WbsCode]);
         Assert.Equal(40m, phase.PlannedHours);
         Assert.Equal(75m, phase.PercentComplete);
         Assert.Equal(new DateOnly(2026, 1, 2), phase.StartDate);

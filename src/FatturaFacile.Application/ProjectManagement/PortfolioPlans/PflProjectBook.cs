@@ -41,7 +41,7 @@ public sealed class PflProjectBook(IRepository<PflProject> projects)
 
     /// <summary>Refuses a project that ends before it starts.</summary>
     /// <param name="project">The changed project.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The end precedes the start.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The end precedes the start.</exception>
     public static void EnsureDates(PflProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
@@ -55,7 +55,7 @@ public sealed class PflProjectBook(IRepository<PflProject> projects)
     /// <param name="id">The project.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The found project.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The project does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The project does not exist.</exception>
     public async Task<PflProject> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await projects.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw PflErrors.ProjectNotFound();
 }

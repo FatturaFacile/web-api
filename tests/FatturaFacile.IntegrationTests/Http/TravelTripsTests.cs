@@ -221,7 +221,7 @@ public sealed class TravelTripsTests(ApiFactory factory) : IClassFixture<ApiFact
     private Task SetStatusAsync(string id, string status) =>
         factory.InGlobalScopeAsync(async db =>
         {
-            var trip = await db.Set<FatturaFacile.Domain.Travel.TravelTrip>().IgnoreQueryFilters().FirstAsync(x => x.Id == Guid.Parse(id));
+            var trip = await db.Set<Domain.Travel.TravelTrip>().IgnoreQueryFilters().FirstAsync(x => x.Id == Guid.Parse(id));
             trip.Status = status;
             return await db.SaveChangesAsync();
         });

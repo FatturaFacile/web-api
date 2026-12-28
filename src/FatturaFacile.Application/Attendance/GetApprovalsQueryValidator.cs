@@ -15,7 +15,7 @@ public sealed class GetApprovalsQueryValidator : AbstractValidator<GetApprovalsQ
     /// <summary>Initializes a new instance of the <see cref="GetApprovalsQueryValidator"/> class.</summary>
     public GetApprovalsQueryValidator()
     {
-        this.Check<GetApprovalsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Year is { } year && year is < 2000 or > 2100)
             {

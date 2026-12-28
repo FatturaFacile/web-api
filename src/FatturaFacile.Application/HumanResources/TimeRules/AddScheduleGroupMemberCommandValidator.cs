@@ -14,7 +14,7 @@ public sealed class AddScheduleGroupMemberCommandValidator : AbstractValidator<A
     /// <summary>Initializes a new instance of the <see cref="AddScheduleGroupMemberCommandValidator"/> class.</summary>
     public AddScheduleGroupMemberCommandValidator()
     {
-        this.Check<AddScheduleGroupMemberCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "valid_from", command.ValidFrom, Presence.Required);

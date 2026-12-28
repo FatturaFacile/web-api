@@ -41,7 +41,7 @@ public sealed class LiquidityAlertEvaluationTests(ApiFactory factory) : IClassFi
         Assert.Equal(JsonValueKind.String, raised.GetProperty("last_notified_at").ValueKind);
         var again = Assert.Single((await second.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal((raised.Id(), raised.LpStr("detected_at"), raised.LpStr("last_notified_at")), (again.Id(), again.LpStr("detected_at"), again.LpStr("last_notified_at")));
-        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<LiquidityAlert>().Where(a => a.TenantId == world.Tenant).CountAsync());
+        var stored = await factory.InGlobalScopeAsync(ctx => ctx.Set<LiquidityAlert>().IgnoreQueryFilters().Where(a => a.TenantId == world.Tenant).CountAsync());
         Assert.Equal(1, stored);
     }
 
@@ -57,7 +57,7 @@ public sealed class LiquidityAlertEvaluationTests(ApiFactory factory) : IClassFi
         var old = DateTime.UtcNow.AddDays(-3);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var alert = await ctx.Set<LiquidityAlert>().SingleAsync(a => a.Id == id);
+            var alert = await ctx.Set<LiquidityAlert>().IgnoreQueryFilters().SingleAsync(a => a.Id == id);
             alert.LastNotifiedAt = old;
             return await ctx.SaveChangesAsync();
         });
@@ -100,7 +100,7 @@ public sealed class LiquidityAlertEvaluationTests(ApiFactory factory) : IClassFi
         using var acknowledged = await client.PostAsJsonAsync($"{Alerts}/{alert.Id()}/acknowledge", new { });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var stored = await ctx.Set<LiquidityAlert>().SingleAsync(a => a.Id == Guid.Parse(alert.Id()));
+            var stored = await ctx.Set<LiquidityAlert>().IgnoreQueryFilters().SingleAsync(a => a.Id == Guid.Parse(alert.Id()));
             stored.LastNotifiedAt = DateTime.UtcNow.AddDays(-5);
             return await ctx.SaveChangesAsync();
         });

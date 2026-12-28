@@ -16,7 +16,7 @@ public sealed class ApplyToJobCommandValidator : AbstractValidator<ApplyToJobCom
     /// <summary>Initializes a new instance of the <see cref="ApplyToJobCommandValidator"/> class.</summary>
     public ApplyToJobCommandValidator()
     {
-        this.Check<ApplyToJobCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "first_name", command.FirstName, Presence.Required, 100);
             ContractRules.Text(failures, "last_name", command.LastName, Presence.Required, 100);

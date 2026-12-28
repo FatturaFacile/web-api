@@ -159,6 +159,27 @@ public static class DocumentTypes
     /// <summary>A customs declaration (its trader declaration number).</summary>
     public const string CustomsDeclaration = "customs_declaration";
 
+    /// <summary>A forwarding dossier of customs.</summary>
+    public const string CustomsDossier = "customs_dossier";
+
+    /// <summary>A freight quote of a customs dossier.</summary>
+    public const string FreightQuote = "freight_quote";
+
+    /// <summary>Risk of the governance register.</summary>
+    public const string GovernanceRisk = "governance_risk";
+
+    /// <summary>Control of the governance library.</summary>
+    public const string GovernanceControl = "governance_control";
+
+    /// <summary>Governance finding.</summary>
+    public const string GovernanceFinding = "governance_finding";
+
+    /// <summary>Internal audit of governance.</summary>
+    public const string GovernanceAudit = "governance_audit";
+
+    /// <summary>Remediation action of a governance finding.</summary>
+    public const string GovernanceAction = "governance_action";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -186,6 +207,13 @@ public static class DocumentTypes
         [DepositReceipt] = "CAP-",
         [Lease] = "LS-",
         [CustomsDeclaration] = "CUS-",
+        [CustomsDossier] = "DOS-",
+        [FreightQuote] = "FRE-",
+        [GovernanceRisk] = "RSK-",
+        [GovernanceControl] = "CTL-",
+        [GovernanceFinding] = "FND-",
+        [GovernanceAudit] = "AUD-",
+        [GovernanceAction] = "ACT-",
     };
 
     /// <summary>

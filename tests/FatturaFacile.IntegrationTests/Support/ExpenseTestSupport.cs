@@ -178,7 +178,7 @@ public static class ExpenseTestSupport
                 ExpenseDate = DateOnly.Parse(day, System.Globalization.CultureInfo.InvariantCulture),
                 CategoryId = categoryId,
                 MerchantName = merchant,
-                NormalizedMerchant = FatturaFacile.Application.ExpenseManagement.ExpenseDuplicateDetector.NormalizeMerchant(merchant),
+                NormalizedMerchant = Application.ExpenseManagement.ExpenseDuplicateDetector.NormalizeMerchant(merchant),
                 OriginalAmount = amount,
                 OriginalCurrency = "EUR",
                 AmountInBaseCurrency = amount,

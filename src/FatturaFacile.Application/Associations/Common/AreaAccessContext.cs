@@ -36,7 +36,7 @@ public sealed record AreaAccessContext(
     /// </summary>
     /// <param name="memberId">The member identifier.</param>
     /// <returns>The matching member.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the member is not in scope.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the member is not in scope.</exception>
     public AssociationMember Subject(Guid memberId) =>
         Subjects().FirstOrDefault(m => m.Id == memberId)
         ?? throw AssociationErrors.NotFound("Member not found.");
@@ -53,7 +53,7 @@ public sealed record AreaAccessContext(
     /// </summary>
     /// <param name="courseId">The course identifier.</param>
     /// <returns>The matching course.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the course is not taught by the caller.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the course is not taught by the caller.</exception>
     public AssociationCourse Course(Guid courseId) =>
         Courses.FirstOrDefault(c => c.Id == courseId)
         ?? throw AssociationErrors.NotFound("Course not found.");

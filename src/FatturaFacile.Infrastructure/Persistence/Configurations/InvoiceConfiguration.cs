@@ -44,6 +44,9 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         _ = builder.HasOne<Invoice>().WithMany().HasForeignKey(i => i.RelatedInvoiceId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<FreeTradeAgreement>().WithMany().HasForeignKey(i => i.FreeTradeAgreementId).OnDelete(DeleteBehavior.SetNull);
 
+        _ = builder.Property(i => i.BranchId);
+        _ = builder.Property(i => i.TransportSurchargeAmount).HasPrecision(15, 2);
+        _ = builder.HasIndex(i => i.BranchId);
         _ = builder.HasIndex(i => i.InvoiceNumber);
         _ = builder.HasIndex(i => i.Jurisdiction);
         _ = builder.HasIndex(i => i.PaymentStatus);

@@ -80,7 +80,7 @@ public sealed class AuditLedgerWriter(
             actorUserId,
             entry.ActorType ?? (actorUserId is null ? AuditActorTypes.System : AuditActorTypes.User),
             ActorRef: null,
-            ImpersonatorRef: null,
+            ImpersonatorRef: (currentUser as IImpersonationContext)?.ActorId?.ToString("D"),
             Channel: "api",
             RequestId: null,
             entry.Category ?? AuditCategories.Infer(action, module),
