@@ -586,11 +586,17 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Associations (T2-9, `associations 3/20`, 15 routes):
-  - The remaining 242 routes are scheduled for `T2-10..T2-26`.
   - A board application is put on the agenda of the next board meeting and decided there, but the routes that prepare, convene and hold meetings come in a later part, so no meeting can reach `held` through the API yet. Applications submitted before this part have no agenda point.
   - Meetings, participants, ballots, resources, minutes, protocol entries, volunteers and reimbursements have no write routes yet.
-  - Secret ballots: voter and vote rows carry ordered identifiers and creation times, so someone with database access could match them; the legacy system used random identifiers and no times. No database triggers keep votes and access logs append-only.
-  - Two concurrent bookings of a resource are serialised by its `LockVersion` (the second gets 409); PostgreSQL has no exclusion constraint. The books are built in memory without paging, and the PDF of a book comes with `associations 4/20`.
+  - No database triggers keep votes and access logs append-only.
+  - Two concurrent bookings of a resource are serialised by its `LockVersion` (the second gets 409); PostgreSQL has no exclusion constraint. The books are built in memory without paging.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+- Associations (T2-10, `associations 4/20`, 14 routes: printable books, campaign costs and account, the 27 catalogs, certificates, contact area links):
+  - The remaining 228 routes are scheduled for `T2-11..T2-26`.
+  - Secret ballots: voter and vote rows have random identifiers, no times and no author, and the vote request is never kept by the idempotency store. The two rows are still written in one transaction, so the physical order of the database (PostgreSQL `xmin`/`ctid`, SQLite `rowid`) can still relate them to someone with raw database access, as in the legacy system; rows written before this part keep their ordered identifiers and times.
+  - Catalog validation messages are in English. Donations, reimbursements and documents of sponsor and sport contracts have no write routes yet; campaign costs are posted to cash (1000) or to the default bank account.
+  - The printable book is a plain-text PDF (`SimplePdfWriter`), not the landscape table of the legacy system.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):

@@ -9,7 +9,7 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>
 /// A type of the member registry ("assoc_registry_types").
 /// </summary>
-public sealed class AssociationRegistryType : BaseEnterpriseEntity, ITenantEntity
+public sealed class AssociationRegistryType : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <summary>Kind of the applicants.</summary>
     public const string CandidateKind = "candidate";
@@ -28,6 +28,12 @@ public sealed class AssociationRegistryType : BaseEnterpriseEntity, ITenantEntit
 
     /// <summary>Gets or sets a value indicating whether the type is active.</summary>
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Gets or sets the description.</summary>
+    public string? Description { get; set; }
+
+    /// <summary>Gets or sets the display order.</summary>
+    public int SortOrder { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

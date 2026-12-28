@@ -107,7 +107,20 @@
     "association_governance.columns.direction": "Type",
     "association_governance.columns.correspondent": "Sender or recipient",
     "association_governance.columns.subject": "Subject",
-    "association_governance.columns.cancelled_on": "Cancelled on"
+    "association_governance.columns.cancelled_on": "Cancelled on",
+    "associations.messages.catalog_loaded": "Entries retrieved",
+    "associations.messages.catalog_entry_loaded": "Entry retrieved",
+    "associations.messages.catalog_entry_created": "Entry created",
+    "associations.messages.catalog_entry_updated": "Entry updated",
+    "associations.messages.certificates_loaded": "Certificates retrieved",
+    "associations.messages.campaign_expense_recorded": "Campaign cost recorded",
+    "associations.messages.campaign_report_loaded": "Campaign account retrieved",
+    "associations.messages.area_link_sent": "Link sent",
+    "problems.associations.capability_forbidden": "Your role does not give access to these records.",
+    "problems.associations.area_not_a_person": "This contact is neither a member nor a guardian.",
+    "problems.associations.area_minor": "A minor uses the member area through a guardian.",
+    "problems.associations.area_no_email": "The contact has no email address.",
+    "problems.association_finance.expense_account_missing": "No expense account is set for this campaign."
   },
   "de-CH": {
     "associations.messages.access_verified": "Zutritt geprüft",
@@ -217,7 +230,20 @@
     "association_governance.columns.direction": "Art",
     "association_governance.columns.correspondent": "Absender oder Empfänger",
     "association_governance.columns.subject": "Betreff",
-    "association_governance.columns.cancelled_on": "Storniert am"
+    "association_governance.columns.cancelled_on": "Storniert am",
+    "associations.messages.catalog_loaded": "Einträge geladen",
+    "associations.messages.catalog_entry_loaded": "Eintrag geladen",
+    "associations.messages.catalog_entry_created": "Eintrag erstellt",
+    "associations.messages.catalog_entry_updated": "Eintrag aktualisiert",
+    "associations.messages.certificates_loaded": "Atteste geladen",
+    "associations.messages.campaign_expense_recorded": "Kampagnenkosten erfasst",
+    "associations.messages.campaign_report_loaded": "Kampagnenrechnung geladen",
+    "associations.messages.area_link_sent": "Link gesendet",
+    "problems.associations.capability_forbidden": "Ihre Rolle erlaubt keinen Zugriff auf diese Daten.",
+    "problems.associations.area_not_a_person": "Dieser Kontakt ist weder Mitglied noch gesetzliche Vertretung.",
+    "problems.associations.area_minor": "Minderjährige nutzen den Mitgliederbereich über eine gesetzliche Vertretung.",
+    "problems.associations.area_no_email": "Der Kontakt hat keine E-Mail-Adresse.",
+    "problems.association_finance.expense_account_missing": "Für diese Kampagne ist kein Aufwandskonto hinterlegt."
   },
   "fr-CH": {
     "associations.messages.access_verified": "Accès vérifié",
@@ -327,7 +353,20 @@
     "association_governance.columns.direction": "Type",
     "association_governance.columns.correspondent": "Expéditeur ou destinataire",
     "association_governance.columns.subject": "Objet",
-    "association_governance.columns.cancelled_on": "Annulé le"
+    "association_governance.columns.cancelled_on": "Annulé le",
+    "associations.messages.catalog_loaded": "Entrées chargées",
+    "associations.messages.catalog_entry_loaded": "Entrée chargée",
+    "associations.messages.catalog_entry_created": "Entrée créée",
+    "associations.messages.catalog_entry_updated": "Entrée mise à jour",
+    "associations.messages.certificates_loaded": "Certificats chargés",
+    "associations.messages.campaign_expense_recorded": "Coût de la campagne enregistré",
+    "associations.messages.campaign_report_loaded": "Compte de la campagne chargé",
+    "associations.messages.area_link_sent": "Lien envoyé",
+    "problems.associations.capability_forbidden": "Votre rôle ne donne pas accès à ces données.",
+    "problems.associations.area_not_a_person": "Ce contact n'est ni membre ni représentant légal.",
+    "problems.associations.area_minor": "Un mineur utilise l'espace membre par son représentant légal.",
+    "problems.associations.area_no_email": "Le contact n'a pas d'adresse e-mail.",
+    "problems.association_finance.expense_account_missing": "Aucun compte de charges n'est défini pour cette campagne."
   },
   "it-CH": {
     "associations.messages.access_verified": "Accesso verificato",
@@ -437,7 +476,20 @@
     "association_governance.columns.direction": "Tipo",
     "association_governance.columns.correspondent": "Mittente o destinatario",
     "association_governance.columns.subject": "Oggetto",
-    "association_governance.columns.cancelled_on": "Annullato il"
+    "association_governance.columns.cancelled_on": "Annullato il",
+    "associations.messages.catalog_loaded": "Voci caricate",
+    "associations.messages.catalog_entry_loaded": "Voce caricata",
+    "associations.messages.catalog_entry_created": "Voce creata",
+    "associations.messages.catalog_entry_updated": "Voce aggiornata",
+    "associations.messages.certificates_loaded": "Certificati caricati",
+    "associations.messages.campaign_expense_recorded": "Costo della campagna registrato",
+    "associations.messages.campaign_report_loaded": "Rendiconto della campagna caricato",
+    "associations.messages.area_link_sent": "Link inviato",
+    "problems.associations.capability_forbidden": "Il tuo ruolo non dà accesso a questi dati.",
+    "problems.associations.area_not_a_person": "Questo contatto non è né un socio né un tutore.",
+    "problems.associations.area_minor": "Un minorenne accede all’area riservata tramite un tutore.",
+    "problems.associations.area_no_email": "Il contatto non ha un indirizzo e-mail.",
+    "problems.association_finance.expense_account_missing": "Nessun conto di costo è impostato per questa campagna."
   },
   "it-IT": {
     "associations.messages.access_verified": "Accesso verificato",
@@ -547,6 +599,19 @@
     "association_governance.columns.direction": "Tipo",
     "association_governance.columns.correspondent": "Mittente o destinatario",
     "association_governance.columns.subject": "Oggetto",
-    "association_governance.columns.cancelled_on": "Annullato il"
+    "association_governance.columns.cancelled_on": "Annullato il",
+    "associations.messages.catalog_loaded": "Voci caricate",
+    "associations.messages.catalog_entry_loaded": "Voce caricata",
+    "associations.messages.catalog_entry_created": "Voce creata",
+    "associations.messages.catalog_entry_updated": "Voce aggiornata",
+    "associations.messages.certificates_loaded": "Certificati caricati",
+    "associations.messages.campaign_expense_recorded": "Costo della campagna registrato",
+    "associations.messages.campaign_report_loaded": "Rendiconto della campagna caricato",
+    "associations.messages.area_link_sent": "Link inviato",
+    "problems.associations.capability_forbidden": "Il tuo ruolo non dà accesso a questi dati.",
+    "problems.associations.area_not_a_person": "Questo contatto non è né un socio né un tutore.",
+    "problems.associations.area_minor": "Un minorenne accede all’area riservata tramite un tutore.",
+    "problems.associations.area_no_email": "Il contatto non ha un indirizzo e-mail.",
+    "problems.association_finance.expense_account_missing": "Nessun conto di costo è impostato per questa campagna."
   }
 }
