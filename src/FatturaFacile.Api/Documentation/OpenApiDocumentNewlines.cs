@@ -14,6 +14,10 @@ namespace FatturaFacile.Api.Documentation;
 /// </summary>
 public static partial class OpenApiDocumentNewlines
 {
+    /// <summary>An escaped CRLF; the leading group keeps escaped backslashes apart, after which an "r" is plain text.</summary>
+    [GeneratedRegex(@"(?<!\\)(?<backslashes>(?:\\\\)*)\\r\\n", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
+    private static partial Regex EscapedCrLf { get; }
+
     /// <summary>Replaces the escaped CRLF newlines inside the strings of a JSON document with LF newlines.</summary>
     /// <param name="document">The JSON text.</param>
     /// <returns>The JSON text with LF newlines inside its strings; everything else is unchanged.</returns>
@@ -35,8 +39,4 @@ public static partial class OpenApiDocumentNewlines
             File.WriteAllText(path, normalized, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
     }
-
-    // The leading group keeps escaped backslashes apart: in "\\r" the 'r' is text, not the start of a newline.
-    [GeneratedRegex(@"(?<!\\)(?<backslashes>(?:\\\\)*)\\r\\n", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
-    private static partial Regex EscapedCrLf { get; }
 }

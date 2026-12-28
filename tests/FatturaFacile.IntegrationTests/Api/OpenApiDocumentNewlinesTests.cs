@@ -28,7 +28,7 @@ public sealed class OpenApiDocumentNewlinesTests
     [Fact]
     public void NormalizeFile_RewritesTheDocumentAndKeepsItsOwnLineBreaks()
     {
-        var path = Path.GetTempFileName();
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         try
         {
             File.WriteAllText(path, "{\r\n  \"description\": \"one\\r\\ntwo\"\r\n}");
