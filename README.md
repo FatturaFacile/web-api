@@ -599,6 +599,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The printable book is a plain-text PDF (`SimplePdfWriter`), not the landscape table of the legacy system.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
+- Associations (T2-11, `associations 5/20`, 15 routes: courses, calendar, participants, attendance, lesson booking, ticket check-in):
+  - The remaining 213 routes are scheduled for `T2-12..T2-26`.
+  - Instructors, schedules, suspensions, ticket types and event registrations can be removed or checked in but not yet created through the API.
+  - Attendance, enrolments and fee charges have no database locks: concurrent enrolments are serialised by the course `LockVersion` (the second gets 409). Booking lessons is limited to one year per request.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
   - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.
   - `ModelIntentResolver` delegates external model calls to `IAiProviderGateway` (whose default `UnavailableAiProviderGateway` refuses external calls until a provider adapter is registered) and falls back to `KeywordIntentResolver` when tenant AI consent is disabled.

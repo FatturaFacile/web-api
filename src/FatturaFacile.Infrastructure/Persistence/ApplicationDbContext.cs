@@ -1442,6 +1442,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association courses.</summary>
     public DbSet<AssociationCourse> AssociationCourses => Set<AssociationCourse>();
 
+    /// <summary>Gets the association ticket types.</summary>
+    public DbSet<AssociationTicketType> AssociationTicketTypes => Set<AssociationTicketType>();
+
+    /// <summary>Gets the association event registrations.</summary>
+    public DbSet<AssociationEventRegistration> AssociationEventRegistrations => Set<AssociationEventRegistration>();
+
     /// <summary>Gets the association course schedules.</summary>
     public DbSet<AssociationCourseSchedule> AssociationCourseSchedules => Set<AssociationCourseSchedule>();
 
