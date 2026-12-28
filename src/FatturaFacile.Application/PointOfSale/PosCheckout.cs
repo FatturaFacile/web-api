@@ -5,16 +5,18 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.FiscalRetail;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.PointOfSale;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.PointOfSale;
 
 /// <summary>
 /// Checks a cart out in one transaction: prices it on the server, settles the split payments, takes the goods out of the till
-/// warehouse, issues the invoice asked for and gives the sale the next number of its till. A second call with the same client key
+/// warehouse, issues the invoice or commercial document asked for and gives the sale the next number of its till. A second call with the same client key
 /// returns the stored order untouched.
 /// </summary>
 /// <param name="orders">The orders.</param>
@@ -24,6 +26,8 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="tenders">The tender checks.</param>
 /// <param name="stock">The stock issue.</param>
 /// <param name="invoicing">The invoicing.</param>
+/// <param name="fiscalDocuments">The commercial documents.</param>
+/// <param name="transmitter">The transmission of commercial documents.</param>
 /// <param name="problems">The problem texts.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="calendar">The calendar of the tenant.</param>
@@ -38,6 +42,8 @@ public sealed class PosCheckout(
     PosTenderCheck tenders,
     PosStockIssuer stock,
     PosInvoicing invoicing,
+    CommercialDocumentIssuer fiscalDocuments,
+    CorrispettiviTransmitter transmitter,
     PosProblemText problems,
     PosOrderPresenter presenter,
     ITenantCalendar calendar,
@@ -73,7 +79,13 @@ public sealed class PosCheckout(
                 attempt = await AttemptAsync(input, fromSync, problem, cancellationToken).ConfigureAwait(false);
             }
 
-            return attempt.Result!;
+            // Sent only once the sale is committed: the channel is never called while the numbering and the day are locked.
+            if (attempt.Result!.Order.CommercialDocumentId is { } issued)
+            {
+                await transmitter.TransmitDocumentAsync(issued, cancellationToken).ConfigureAwait(false);
+            }
+
+            return attempt.Result;
         }
         catch (Exception exception) when (exception is UniqueConstraintViolationException or ConflictException)
         {
@@ -102,7 +114,7 @@ public sealed class PosCheckout(
         var draft = await builder.BuildAsync(input, parked?.PosSessionId ?? input.PosSessionId!.Value, documentType, cancellationToken).ConfigureAwait(false);
         PosInvoicing.EnsureCustomerFits(documentType, draft.Customer);
 
-        var verified = await tenders.CheckAsync(input.Payments ?? [], draft, fromSync, cancellationToken).ConfigureAwait(false);
+        var verified = await tenders.CheckAsync(input.Payments ?? [], draft, fromSync, order.Id, cancellationToken).ConfigureAwait(false);
         var roundCash = string.Equals(PosTerminalSettings.Of(draft.Terminal).Rounding.Mode, "chf_005", StringComparison.Ordinal);
         var settlement = PosTenderSettlement.Settle(draft.TotalGross, roundCash, verified.Payments);
         var sequence = draft.Terminal.LastOrderNumber + 1;
@@ -115,6 +127,7 @@ public sealed class PosCheckout(
         }
 
         Guid? invoiceId = null;
+        Guid? commercialDocumentId = null;
         if (invoiceProblem is not null)
         {
             conflicts.Add(await problems.ConflictAsync(invoiceProblem, cancellationToken).ConfigureAwait(false));
@@ -124,7 +137,14 @@ public sealed class PosCheckout(
             var date = input.IssuedAt is { } made ? DateOnly.FromDateTime(made.DateTime) : await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                invoiceId = await invoicing.IssueAsync(draft, settlement, number, date, cancellationToken).ConfigureAwait(false);
+                if (string.Equals(documentType, PosDocumentTypes.CommercialDocument, StringComparison.Ordinal))
+                {
+                    commercialDocumentId = await CommercialDocumentAsync(order.Id, draft, settlement, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    invoiceId = await invoicing.IssueAsync(draft, settlement, number, date, cancellationToken).ConfigureAwait(false);
+                }
             }
             catch (DomainException problem) when (fromSync)
             {
@@ -146,6 +166,7 @@ public sealed class PosCheckout(
         order.Status = invoiceId is null ? PosOrderStatuses.Paid : PosOrderStatuses.Invoiced;
         order.DocumentType = documentType;
         order.LinkedInvoiceId = invoiceId;
+        order.CommercialDocumentId = commercialDocumentId;
         order.IssuedAt = input.IssuedAt?.UtcDateTime ?? clock.UtcNow;
         order.Note = input.Note ?? order.Note;
         order.TableLabel = input.TableLabel ?? order.TableLabel;
@@ -161,6 +182,21 @@ public sealed class PosCheckout(
 
         var dto = await presenter.PresentAsync(order, cancellationToken).ConfigureAwait(false);
         return new PosCheckoutAttempt(new PosOrderResult(dto, Created: true), InvoiceProblem: null);
+    }
+
+    private async Task<Guid> CommercialDocumentAsync(Guid orderId, PosOrderDraft draft, PosSettlement settlement, CancellationToken cancellationToken)
+    {
+        var document = await fiscalDocuments.StageAsync(
+            new CommercialDocumentDraft(CommercialDocument.SaleType, [.. draft.Lines.Select(CommercialDocumentLineDraft.From)])
+            {
+                PosSaleId = orderId,
+                PaymentMethod = PosPaymentCodes.Of(settlement.Tenders.Select(t => (t.TenderType, t.Amount))),
+                CustomerId = draft.Customer?.Id,
+                CustomerFiscalCode = draft.Customer?.FiscalCode,
+                CustomerVatNumber = draft.Customer?.VatNumber,
+            },
+            cancellationToken).ConfigureAwait(false);
+        return document.Id;
     }
 
     private async Task StoreAsync(PosOrder order, bool existing, IReadOnlyList<PosOrderLine> priced, PosSettlement settlement, CancellationToken cancellationToken)

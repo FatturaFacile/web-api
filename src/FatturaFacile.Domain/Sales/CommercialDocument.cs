@@ -17,12 +17,22 @@ namespace FatturaFacile.Domain.Sales;
 /// <param name="sequentialNumber">The sequential number inside the series.</param>
 /// <param name="documentNumber">The number as printed.</param>
 /// <param name="issueDate">The issue date.</param>
-public sealed class CommercialDocument(string documentType, int fiscalYear, int sequentialNumber, string documentNumber, DateOnly issueDate) : BaseEnterpriseEntity, ITenantEntity
+public sealed class CommercialDocument(string documentType, int fiscalYear, int sequentialNumber, string documentNumber, DateOnly issueDate) : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <summary>
     /// The document type of a sale, the only type the document quota counts.
     /// </summary>
     public const string SaleType = "sale";
+
+    /// <summary>
+    /// The document type that cancels a whole sale.
+    /// </summary>
+    public const string VoidType = "void";
+
+    /// <summary>
+    /// The document type of goods given back.
+    /// </summary>
+    public const string ReturnType = "return";
 
     /// <summary>
     /// The gateway status of a document not transmitted yet.
@@ -73,9 +83,42 @@ public sealed class CommercialDocument(string documentType, int fiscalYear, int 
     public decimal TotalGross { get; private set; }
 
     /// <summary>
-    /// Gets the transmission status of the document.
+    /// Gets or sets the transmission status of the document.
     /// </summary>
-    public string GatewayStatus { get; } = PendingGatewayStatus;
+    public string GatewayStatus { get; set; } = PendingGatewayStatus;
+
+    /// <summary>Gets or sets the transmission channel.</summary>
+    public string Gateway { get; set; } = "none";
+
+    /// <summary>Gets or sets the reference given by the channel.</summary>
+    public string? GatewayReference { get; set; }
+
+    /// <summary>Gets or sets the error of the last transmission.</summary>
+    public string? GatewayError { get; set; }
+
+    /// <summary>Gets or sets the idempotency key of the transmission, the same on every attempt.</summary>
+    public Guid? TransmissionKey { get; set; }
+
+    /// <summary>Gets or sets the till sale the document was issued for.</summary>
+    public Guid? PosSaleId { get; set; }
+
+    /// <summary>Gets or sets the sale document a void or return corrects.</summary>
+    public Guid? RelatedDocumentId { get; set; }
+
+    /// <summary>Gets or sets the payment method as printed.</summary>
+    public string? PaymentMethod { get; set; }
+
+    /// <summary>Gets or sets the buyer, when one was named.</summary>
+    public Guid? CustomerId { get; set; }
+
+    /// <summary>Gets or sets the tax code of the buyer.</summary>
+    public string? CustomerFiscalCode { get; set; }
+
+    /// <summary>Gets or sets the VAT number of the buyer.</summary>
+    public string? CustomerVatNumber { get; set; }
+
+    /// <inheritdoc/>
+    public int LockVersion { get; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

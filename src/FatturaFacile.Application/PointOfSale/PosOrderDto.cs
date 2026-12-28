@@ -52,6 +52,9 @@ public sealed record PosOrderDto
     /// <summary>Gets the invoice.</summary>
     public Guid? LinkedInvoiceId { get; init; }
 
+    /// <summary>Gets the commercial document.</summary>
+    public Guid? CommercialDocumentId { get; init; }
+
     /// <summary>Gets when the sale was made.</summary>
     public DateTime? IssuedAt { get; init; }
 

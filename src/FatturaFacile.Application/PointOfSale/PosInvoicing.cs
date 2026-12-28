@@ -59,24 +59,8 @@ public sealed class PosInvoicing(InvoiceIssuer issuer, ITranslator translator)
         return IssueCoreAsync(draft, settlement, orderNumber, date, cancellationToken);
     }
 
-    private static string PaymentCode(PosSettlement settlement)
-    {
-        var main = settlement.Tenders.GroupBy(t => t.TenderType, StringComparer.Ordinal).OrderByDescending(g => g.Sum(t => t.Amount)).FirstOrDefault()?.Key;
-        return main switch
-        {
-            PosTenderTypes.Cash => "MP01",
-            PosTenderTypes.CardEft or PosTenderTypes.Twint => "MP08",
-            _ => "MP05",
-        };
-    }
-
     private async Task<Guid> IssueCoreAsync(PosOrderDraft draft, PosSettlement settlement, string orderNumber, DateOnly date, CancellationToken cancellationToken)
     {
-        if (string.Equals(draft.DocumentType, PosDocumentTypes.CommercialDocument, StringComparison.Ordinal))
-        {
-            throw new BusinessRuleViolationException("pos_document_unavailable", "This document cannot be issued yet.");
-        }
-
         var customer = draft.Customer!;
         var swiss = string.Equals(draft.DocumentType, PosDocumentTypes.SwissQrBill, StringComparison.Ordinal);
         var note = await translator.TranslateAsync(
@@ -98,7 +82,7 @@ public sealed class PosInvoicing(InvoiceIssuer issuer, ITranslator translator)
                 created.SetDueDate(date);
                 created.SetNotes(note);
                 created.SetLocale(customer.DocumentLanguage);
-                created.SetPaymentDetails(paymentTermId: null, PaymentCode(settlement), paymentTerms: null);
+                created.SetPaymentDetails(paymentTermId: null, PosPaymentCodes.Of(settlement.Tenders.Select(t => (t.TenderType, t.Amount))), paymentTerms: null);
             },
             drafts,
             cancellationToken).ConfigureAwait(false);

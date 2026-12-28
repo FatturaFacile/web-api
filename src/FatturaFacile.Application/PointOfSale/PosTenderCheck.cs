@@ -2,37 +2,36 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.FiscalRetail;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.PointOfSale;
 
 namespace FatturaFacile.Application.PointOfSale;
 
 /// <summary>
-/// Checks the gift card, loyalty and account tenders. The platform keeps no gift card or loyalty card ledger, so those cards are
-/// unknown: an online checkout is refused, a sale already made at an offline counter is kept and reported.
+/// Checks the gift card, loyalty and account tenders. Gift cards are spent from their ledger; the platform keeps no loyalty card
+/// ledger, so those cards are unknown. An online checkout is refused, a sale already made at an offline counter is kept and reported.
 /// </summary>
 /// <param name="problems">The problem texts.</param>
-public sealed class PosTenderCheck(PosProblemText problems)
+/// <param name="giftCards">The gift card ledger.</param>
+public sealed class PosTenderCheck(PosProblemText problems, GiftCardLedger giftCards)
 {
-    /// <summary>Checks the payments.</summary>
+    /// <summary>Checks the payments and spends the gift cards; nothing is saved.</summary>
     /// <param name="payments">The payments of the till.</param>
     /// <param name="draft">The priced cart.</param>
     /// <param name="fromSync">Whether the sale was already made offline.</param>
+    /// <param name="orderId">The sale that spends the cards.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The payments and conflicts.</returns>
-    public Task<PosCheckedPayments> CheckAsync(IReadOnlyList<PosPaymentInput> payments, PosOrderDraft draft, bool fromSync, CancellationToken cancellationToken)
+    public Task<PosCheckedPayments> CheckAsync(IReadOnlyList<PosPaymentInput> payments, PosOrderDraft draft, bool fromSync, Guid orderId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(payments);
         ArgumentNullException.ThrowIfNull(draft);
-        return CheckCoreAsync(payments, draft, fromSync, cancellationToken);
+        return CheckCoreAsync(payments, draft, fromSync, orderId, cancellationToken);
     }
 
     private static DomainException? Refusal(PosPaymentInput payment, bool hasCustomer) => payment.TenderType switch
     {
-        PosTenderTypes.GiftCard => new EntityNotFoundException(
-            "pos_gift_card_not_found",
-            "Unknown gift card.",
-            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = payment.GiftCardCode }),
         PosTenderTypes.LoyaltyPoints when hasCustomer => new EntityNotFoundException("pos_loyalty_card_not_found", "No loyalty card.", parameters: null),
         PosTenderTypes.LoyaltyPoints or PosTenderTypes.CustomerAccount when !hasCustomer => new BusinessRuleViolationException("pos_customer_required", "A buyer is required."),
         _ => null,
@@ -41,14 +40,20 @@ public sealed class PosTenderCheck(PosProblemText problems)
     private static bool IsCard(string? tender) =>
         string.Equals(tender, PosTenderTypes.GiftCard, StringComparison.Ordinal) || string.Equals(tender, PosTenderTypes.LoyaltyPoints, StringComparison.Ordinal);
 
-    private async Task<PosCheckedPayments> CheckCoreAsync(IReadOnlyList<PosPaymentInput> payments, PosOrderDraft draft, bool fromSync, CancellationToken cancellationToken)
+    private async Task<PosCheckedPayments> CheckCoreAsync(IReadOnlyList<PosPaymentInput> payments, PosOrderDraft draft, bool fromSync, Guid orderId, CancellationToken cancellationToken)
     {
         var conflicts = new List<PosConflictDto>();
         var pointValue = decimal.Parse(PosTerminalSettings.Of(draft.Terminal).LoyaltyPointValue, System.Globalization.CultureInfo.InvariantCulture);
         var checkedPayments = new List<PosPaymentInput>(payments.Count);
         foreach (var payment in payments)
         {
-            if (Refusal(payment, draft.Customer is not null) is { } refusal)
+            var refusal = Refusal(payment, draft.Customer is not null);
+            if (string.Equals(payment.TenderType, PosTenderTypes.GiftCard, StringComparison.Ordinal) && PosTotals.Money(payment.Amount ?? 0m) is > 0m and var spent)
+            {
+                refusal = await giftCards.TryRedeemAsync(payment.GiftCardCode, spent, orderId, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (refusal is not null)
             {
                 if (!fromSync || !IsCard(payment.TenderType))
                 {

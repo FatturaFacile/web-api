@@ -457,7 +457,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-322: `pos-terminal 2/2` (14 routes: orders, parked-orders, x-report, close, z-reports, gift-card and loyalty lookups; all 28 done. Gapless per-terminal numbering, sealed Z reports, VAT rules and shortfalls in the catalog. Tests compile only. See README Known gaps.)
 - [ ] T1-323: `fiscal-printers 1/2`
 - [ ] T1-324: `fiscal-printers 2/2`
-- [ ] T1-325: `fiscal-retail 1/4`
+- [x] T1-325: `fiscal-retail 1/4` (13 of 46 routes: commercial-documents (6), corrispettivi daily/close/register, pos/gift-cards (4). 2/4 (T1-326) starts at `GET /omnichannel/catalog`: omnichannel (7), then pos/promotions. Tests compile only. See README Known gaps.)
 - [ ] T1-326: `fiscal-retail 2/4`
 - [ ] T1-327: `fiscal-retail 3/4`
 - [ ] T1-328: `fiscal-retail 4/4`
