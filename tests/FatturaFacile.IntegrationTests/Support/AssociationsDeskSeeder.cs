@@ -32,7 +32,7 @@ public static class AssociationsDeskSeeder
         var protector = scope.ServiceProvider.GetRequiredService<ISecretProtector>();
 
         T Add<T>(T entity)
-            where T : class, FatturaFacile.Domain.Primitives.ITenantEntity
+            where T : class, Domain.Primitives.ITenantEntity
         {
             entity.AssignTenant(tenant);
             _ = db.Add(entity);
@@ -45,7 +45,7 @@ public static class AssociationsDeskSeeder
         var application = Add(new AssociationEnrolmentApplication
         {
             FormId = form.Id,
-            PayloadProtected = protector.Protect("""{"person":{"first_name":"Anna"}}"""),
+            PayloadProtected = protector.Protect(/*lang=json,strict*/ """{"person":{"first_name":"Anna"}}"""),
             TrackingHash = Guid.NewGuid().ToString("N"),
         });
         _ = await db.SaveChangesAsync();

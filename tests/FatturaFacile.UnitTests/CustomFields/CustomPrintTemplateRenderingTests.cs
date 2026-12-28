@@ -32,8 +32,7 @@ public sealed class CustomPrintTemplateRenderingTests
         """{"id":"text","type":"rich_text","props":{"html":"<p onclick=\"x()\">Hello {{ customer.name }}</p><script>alert(1)</script>"}},""" +
         """{"id":"hidden","type":"rich_text","props":{"html":"never shown"},"visibility":{"conditions":[{"field":"document.currency","operator":"eq","value":"EUR"}]}},""" +
         """{"id":"footer","type":"footer","props":{"text_key":"footer_thanks","html":"<em>bye</em>"}},""" +
-        /*lang=json,strict*/ """{"id":"qr","type":"swiss_qr_bill"}""" +
-        "]";
+        """{"id":"qr","type":"swiss_qr_bill"}]""";
 
     /// <summary>Variables are escaped, filtered, looped and capped; nothing is executed.</summary>
     [Fact]
