@@ -611,6 +611,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The donation receipt is a plain-text PDF in English (`SimplePdfWriter`). The application list leaves out the submitted data, which only the single application returns.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
+- Associations (T2-13, `associations 7/20`, 15 routes: enrolment forms and their documents, upload download, event registration cancellation, fee assignments, payment reversal, 5x1000):
+  - The remaining 183 routes are scheduled for `T2-14..T2-26`.
+  - Payment reversal cancels the receipt and reopens the instalment only: fee payments still post nothing to the ledger, so no collection is reversed and no credit note is issued (`reversed_on` is validated but unused). Both come with the ledger bridge of the staff fee payments part.
+  - No route sets the 5x1000 revenue account (nor the jurisdiction, donation revenue account or receipt prefix): without it an allocation is recorded and not posted. Expenses, report and CSV of an allocation are in the next part.
+  - Uploaded form documents are checked by extension and size, not by content; files of removed documents and deleted forms stay in the store.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
   - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.
   - `ModelIntentResolver` delegates external model calls to `IAiProviderGateway` (whose default `UnavailableAiProviderGateway` refuses external calls until a provider adapter is registered) and falls back to `KeywordIntentResolver` when tenant AI consent is disabled.

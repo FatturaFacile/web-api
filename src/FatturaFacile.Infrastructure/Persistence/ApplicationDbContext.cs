@@ -1316,6 +1316,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_campaign_expenses rows.</summary>
     public DbSet<AssociationCampaignExpense> AssociationCampaignExpenses => Set<AssociationCampaignExpense>();
 
+    /// <summary>Gets the allocations of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleAllocation> AssociationFivePerMilleAllocations => Set<AssociationFivePerMilleAllocation>();
+
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
 

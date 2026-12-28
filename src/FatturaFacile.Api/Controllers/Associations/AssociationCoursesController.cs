@@ -393,6 +393,24 @@ public sealed class AssociationCoursesController(ISender mediator, ResourceMessa
         return AddTicketTypeCoreAsync(id, payload, cancellationToken);
     }
 
+    /// <summary>Cancels an event registration; the place goes to the waiting list.</summary>
+    /// <param name="id">The registration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("event-registrations/{id:guid}/cancel", Name = "associations.event-registrations.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<EventRegistrationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CancelRegistration(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new CancelEventRegistrationCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.registration_cancelled", "Registration cancelled", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     private async Task<IActionResult> StoreCoreAsync(CourseFields payload, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new SaveCourseCommand(Id: null, payload), cancellationToken).ConfigureAwait(false);

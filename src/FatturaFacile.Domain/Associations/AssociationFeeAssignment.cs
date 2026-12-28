@@ -14,6 +14,9 @@ public sealed class AssociationFeeAssignment : BaseEnterpriseEntity, ITenantEnti
     /// <summary>Status for an active fee assignment.</summary>
     public const string ActiveStatus = "active";
 
+    /// <summary>Status of a cancelled assignment.</summary>
+    public const string CancelledStatus = "cancelled";
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

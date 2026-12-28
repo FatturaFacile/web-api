@@ -53,6 +53,9 @@ public sealed class AssociationSetting : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the revenue account of donations without a campaign account.</summary>
     public Guid? DonationRevenueAccountId { get; set; }
 
+    /// <summary>Gets or sets the revenue account of the 5x1000; without it nothing is posted.</summary>
+    public Guid? FivePerMilleRevenueAccountId { get; set; }
+
     /// <summary>Gets or sets the optional federation/network code.</summary>
     public string? NetworkCode { get; set; }
 
