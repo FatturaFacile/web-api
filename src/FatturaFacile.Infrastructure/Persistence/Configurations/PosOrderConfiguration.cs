@@ -39,6 +39,8 @@ public sealed class PosOrderConfiguration : IEntityTypeConfiguration<PosOrder>
         _ = builder.Property(e => e.TableLabel).HasMaxLength(80);
         _ = builder.Property(e => e.SyncConflict);
         _ = builder.Property(e => e.ConflictDetails);
+        _ = builder.Property(e => e.OfflineReceiptNumber).HasMaxLength(50);
+        _ = builder.Property(e => e.SyncedAt);
         _ = builder.HasIndex(e => new { e.TenantId, e.ClientOfflineUuid }).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => new { e.PosTerminalId, e.SequenceNumber }).IsUnique().HasFilter("sequence_number IS NOT NULL");
         _ = builder.HasIndex(e => new { e.PosSessionId, e.Status });

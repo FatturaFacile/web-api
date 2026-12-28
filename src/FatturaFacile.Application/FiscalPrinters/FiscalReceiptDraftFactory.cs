@@ -27,6 +27,11 @@ public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRep
         return BuildAsync(input, deviceId, cancellationToken);
     }
 
+    private static decimal UnitNet(PosOrderLine line) =>
+        line.PromotionDiscount == 0m
+            ? line.UnitPriceNet * (1m - (line.DiscountPercent / 100m))
+            : Math.Round(line.NetAmount / line.Quantity, 4, MidpointRounding.AwayFromZero);
+
     private static List<ReceiptLine> SentLines(FiscalReceiptInput input) => [.. (input.Lines ?? []).Select(l => l.ToLine())];
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -80,7 +85,7 @@ public sealed class FiscalReceiptDraftFactory(IRepository<PosOrder> orders, IRep
         var rows = await orderLines.ListAsync(l => l.PosOrderId == orderId, cancellationToken).ConfigureAwait(false);
 
         // The discount is folded into the unit price, so that the receipt line rounds to the same amounts as the order line.
-        return [.. rows.OrderBy(l => l.Position).Select(l => new ReceiptLine(l.Description, l.Quantity, l.UnitPriceNet * (1m - (l.DiscountPercent / 100m)), l.VatRate))];
+        return [.. rows.OrderBy(l => l.Position).Select(l => new ReceiptLine(l.Description, l.Quantity, UnitNet(l), l.VatRate))];
     }
 
     private async Task<decimal> ApprovedAmountAsync(Guid deviceId, Guid transactionId, decimal total, CancellationToken cancellationToken)

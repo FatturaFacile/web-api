@@ -26,6 +26,7 @@ namespace FatturaFacile.Application.FiscalRetail;
 /// <param name="terminals">The tills.</param>
 /// <param name="contacts">The customers.</param>
 /// <param name="returns">The returns.</param>
+/// <param name="documents">The commercial documents.</param>
 /// <param name="invoices">The invoices.</param>
 /// <param name="invoicing">The invoice of the till.</param>
 /// <param name="ledger">The till bookings.</param>
@@ -41,6 +42,7 @@ public sealed class InvoiceRetailSaleCommandHandler(
     IRepository<PosTerminal> terminals,
     IRepository<Contact> contacts,
     IRepository<RetailReturn> returns,
+    IRepository<CommercialDocument> documents,
     IRepository<Invoice> invoices,
     PosInvoicing invoicing,
     PosLedger ledger,
@@ -72,6 +74,16 @@ public sealed class InvoiceRetailSaleCommandHandler(
             || await returns.AnyAsync(r => r.PosSaleId == order.Id, cancellationToken).ConfigureAwait(false))
         {
             throw new BusinessRuleViolationException("pos_invoice_sale_not_invoiceable", "Only a completed sale without returns can be invoiced.");
+        }
+
+        // The takings of a documented sale are already in the corrispettivi: an invoice would declare them twice.
+        var issuedFor = await documents.ListAsync(
+            d => d.PosSaleId == order.Id,
+            cancellationToken).ConfigureAwait(false);
+        var voided = issuedFor.Where(d => string.Equals(d.DocumentType, CommercialDocument.VoidType, StringComparison.Ordinal)).Select(d => d.RelatedDocumentId).ToHashSet();
+        if (issuedFor.Any(d => string.Equals(d.DocumentType, CommercialDocument.SaleType, StringComparison.Ordinal) && !voided.Contains(d.Id)))
+        {
+            throw new BusinessRuleViolationException("pos_invoice_sale_documented", "This sale has a commercial document: void it before invoicing the sale.");
         }
 
         var customer = await contacts.GetByIdAsync(request.ContactId!.Value, cancellationToken).ConfigureAwait(false)

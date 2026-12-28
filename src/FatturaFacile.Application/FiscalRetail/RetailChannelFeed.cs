@@ -23,14 +23,17 @@ namespace FatturaFacile.Application.FiscalRetail;
 /// <param name="sequence">The counter.</param>
 /// <param name="sessions">The till sessions.</param>
 /// <param name="terminals">The tills.</param>
+/// <param name="reservations">The stock holds.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="logger">The logger.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the one feed, injected.")]
 public sealed partial class RetailChannelFeed(
     IRepository<RetailChannelEvent> events,
     IDocumentSequence sequence,
     IRepository<PosSession> sessions,
     IRepository<PosTerminal> terminals,
+    IRepository<RetailStockReservation> reservations,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork,
     ILogger<RetailChannelFeed> logger)
@@ -65,6 +68,23 @@ public sealed partial class RetailChannelFeed(
             cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Marks the holds that ran out as expired and stages their stock events; the caller saves.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task ExpireHoldsAsync(CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+        var lapsed = await reservations.ListAsync(
+            r => r.Status == RetailStockReservationStatuses.Active && r.ExpiresAt != null && r.ExpiresAt <= now,
+            cancellationToken).ConfigureAwait(false);
+        foreach (var row in lapsed)
+        {
+            var hold = (await reservations.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false))!;
+            hold.Status = RetailStockReservationStatuses.Expired;
+            await StageAsync(RetailChannelEventTypes.StockUpdated, hold.Channel, StockPayload(hold.ProductId, hold.WarehouseId), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Tells the channels about a committed till sale. A failure never touches the sale.</summary>
     /// <param name="order">The sale.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -75,6 +95,7 @@ public sealed partial class RetailChannelFeed(
         return PublishAsync(
             async () =>
             {
+                await ExpireHoldsAsync(cancellationToken).ConfigureAwait(false);
                 await StageAsync(
                     RetailChannelEventTypes.PosSaleCompleted,
                     TillChannel,

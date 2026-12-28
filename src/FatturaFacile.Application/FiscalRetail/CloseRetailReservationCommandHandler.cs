@@ -27,6 +27,9 @@ public sealed class CloseRetailReservationCommandHandler(
     private async Task<RetailReservationClosedDto> HandleCoreAsync(CloseRetailReservationCommand request, CancellationToken cancellationToken)
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        // A hold that ran out can no longer be committed.
+        await feed.ExpireHoldsAsync(cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var found = await reservations.ListAsync(
             r => r.Reference == request.Reference && r.Status == RetailStockReservationStatuses.Active,
             cancellationToken).ConfigureAwait(false);

@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.FiscalRetail;
 
 /// <summary>A promotion applied to a ticket.</summary>
@@ -10,4 +12,9 @@ namespace FatturaFacile.Application.FiscalRetail;
 /// <param name="Name">The name.</param>
 /// <param name="DiscountNet">The discount without VAT.</param>
 /// <param name="ByRate">The discount by VAT rate.</param>
-public sealed record RetailAppliedPromotionDto(Guid PromotionId, string Code, string Name, decimal DiscountNet, IReadOnlyList<RetailRateDiscountDto> ByRate);
+public sealed record RetailAppliedPromotionDto(Guid PromotionId, string Code, string Name, decimal DiscountNet, IReadOnlyList<RetailRateDiscountDto> ByRate)
+{
+    /// <summary>Gets the discount of each cart line, by its position.</summary>
+    [JsonIgnore]
+    public IReadOnlyDictionary<int, decimal> LineShares { get; init; } = new Dictionary<int, decimal>();
+}

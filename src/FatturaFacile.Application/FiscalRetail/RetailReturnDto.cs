@@ -43,6 +43,9 @@ public sealed record RetailReturnDto
     /// <summary>Gets the value refunded otherwise.</summary>
     public decimal OtherRefunded { get; init; }
 
+    /// <summary>Gets what went back to the gift cards the sale was paid with.</summary>
+    public decimal GiftCardRefunded { get; init; }
+
     /// <summary>Gets the store credit code.</summary>
     public string? StoreCreditCode { get; init; }
 

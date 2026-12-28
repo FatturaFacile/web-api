@@ -1129,6 +1129,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the returns of till sales.</summary>
     public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturn> RetailReturns => Set<FatturaFacile.Domain.FiscalRetail.RetailReturn>();
 
+    /// <summary>Gets the offline sales waiting for a manager.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailSyncConflict> RetailSyncConflicts => Set<FatturaFacile.Domain.FiscalRetail.RetailSyncConflict>();
+
+    /// <summary>Gets the promotions applied to till sales.</summary>
+    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailSalePromotion> RetailSalePromotions => Set<FatturaFacile.Domain.FiscalRetail.RetailSalePromotion>();
+
     /// <summary>Gets the returned lines.</summary>
     public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturnLine> RetailReturnLines => Set<FatturaFacile.Domain.FiscalRetail.RetailReturnLine>();
 

@@ -45,6 +45,9 @@ public sealed class RetailReturn : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the value refunded by another method.</summary>
     public decimal OtherRefunded { get; set; }
 
+    /// <summary>Gets or sets the part given back to the gift cards the sale was paid with.</summary>
+    public decimal GiftCardRefunded { get; set; }
+
     /// <summary>Gets or sets the code of the store credit issued.</summary>
     public string? StoreCreditCode { get; set; }
 

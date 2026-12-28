@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.PointOfSale;
 
 /// <summary>A cart sent by a till, shared by checkout, parking and the offline batch.</summary>
@@ -39,4 +41,12 @@ public record PosOrderInput
 
     /// <summary>Gets the split payments.</summary>
     public IReadOnlyList<PosPaymentInput>? Payments { get; init; }
+
+    /// <summary>Gets a value indicating whether the goods already left the shop (set by the server, never by the caller): stock holds are reported, not enforced.</summary>
+    [JsonIgnore]
+    public bool MadeOffline { get; init; }
+
+    /// <summary>Gets the receipt number printed offline (set by the server from the retail ticket).</summary>
+    [JsonIgnore]
+    public string? OfflineReceiptNumber { get; init; }
 }

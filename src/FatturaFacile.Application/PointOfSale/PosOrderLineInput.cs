@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.PointOfSale;
 
 /// <summary>One line of a cart.</summary>
@@ -23,4 +25,9 @@ public sealed record PosOrderLineInput(
     string? BarcodeScanned = null,
     decimal? UnitPriceNet = null,
     decimal? DiscountPercent = null,
-    Guid? VatRateId = null);
+    Guid? VatRateId = null)
+{
+    /// <summary>Gets the VAT rate of a retail ticket line (set by the server, never by the till API).</summary>
+    [JsonIgnore]
+    public decimal? TaxRateOverride { get; init; }
+}

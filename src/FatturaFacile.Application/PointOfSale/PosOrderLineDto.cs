@@ -43,6 +43,9 @@ public sealed record PosOrderLineDto
     /// <summary>Gets the amount without VAT.</summary>
     public decimal NetAmount { get; init; }
 
+    /// <summary>Gets the promotion discount already taken off the net amount.</summary>
+    public decimal PromotionDiscount { get; init; }
+
     /// <summary>Gets the VAT amount.</summary>
     public decimal VatAmount { get; init; }
 

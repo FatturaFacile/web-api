@@ -75,6 +75,12 @@ public sealed class PosOrder : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the conflict description as JSON.</summary>
     public string? ConflictDetails { get; set; }
 
+    /// <summary>Gets or sets the receipt number the till printed while offline.</summary>
+    public string? OfflineReceiptNumber { get; set; }
+
+    /// <summary>Gets or sets when an offline sale was taken in by the server.</summary>
+    public DateTime? SyncedAt { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

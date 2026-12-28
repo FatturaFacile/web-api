@@ -146,6 +146,13 @@ public sealed class PosLedger(LedgerSourcePoster poster, LedgerDefaultAccounts a
             Add(lines, await accounts.OutputVatAsync(cancellationToken).ConfigureAwait(false), tax, "POS returns VAT");
         }
 
+        var recredited = given.Sum(r => r.GiftCardRefunded);
+        if (recredited != 0m)
+        {
+            var liability = await TenderAccountAsync(PosTenderTypes.GiftCard, cancellationToken).ConfigureAwait(false);
+            Add(lines, liability, -recredited, "POS refunds to gift cards");
+        }
+
         foreach (var group in given.GroupBy(r => r.RefundMethod, StringComparer.Ordinal))
         {
             var cash = string.Equals(group.Key, RetailRefundMethods.Cash, StringComparison.Ordinal);
@@ -158,7 +165,7 @@ public sealed class PosLedger(LedgerSourcePoster poster, LedgerDefaultAccounts a
             };
             var account = await TenderAccountAsync(tender, cancellationToken).ConfigureAwait(false);
             Add(lines, account, -group.Sum(r => cash ? r.CashRefunded : r.OtherRefunded), "POS refunds " + group.Key);
-            var rounding = cash ? group.Sum(r => r.TotalGross - r.CashRefunded) : 0m;
+            var rounding = cash ? group.Sum(r => r.TotalGross - r.GiftCardRefunded - r.CashRefunded) : 0m;
             if (rounding != 0m)
             {
                 Add(lines, await accounts.RoundingAsync(cancellationToken).ConfigureAwait(false), -rounding, "POS refund rounding");

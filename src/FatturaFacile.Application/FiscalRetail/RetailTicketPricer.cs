@@ -54,8 +54,14 @@ public sealed class RetailTicketPricer(IRepository<CatalogProduct> products, Pos
 
         var running = await promotions.RunningAsync(cancellationToken).ConfigureAwait(false);
         var applied = RetailPromotionEngine.Evaluate([.. lines.Select(l => new PromotionCartLine(l.ProductId, l.Quantity, l.UnitPrice, l.TaxRate))], running);
+        // The discount comes off each line, rounded as the sale will be: the preview is what the till charges.
+        var amounts = lines.Select((l, index) =>
+        {
+            var net = PosTotals.Money(l.Quantity * l.UnitPrice) - applied.Sum(a => a.LineShares.GetValueOrDefault(index));
+            var vat = PosTotals.Money(net * l.TaxRate / 100m);
+            return new PosLineAmounts(net, vat, net + vat);
+        }).ToList();
         lines.AddRange(applied.SelectMany(a => a.ByRate.Select(r => new RetailTicketItemDto(ProductId: null, a.Name, 1m, -r.DiscountNet, r.TaxRate))));
-        var amounts = lines.ConvertAll(l => PosTotals.Line(l.Quantity, l.UnitPrice, discountPercent: 0m, l.TaxRate));
         return new RetailTicketPreviewDto(
             lines,
             applied,

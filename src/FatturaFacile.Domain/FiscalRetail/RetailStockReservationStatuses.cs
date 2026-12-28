@@ -15,4 +15,7 @@ public static class RetailStockReservationStatuses
 
     /// <summary>The order was dropped.</summary>
     public const string Released = "released";
+
+    /// <summary>The hold ran out before it was committed or released.</summary>
+    public const string Expired = "expired";
 }
