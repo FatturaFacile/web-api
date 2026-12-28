@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Realtime;
 using FatturaFacile.Domain.Platform;
@@ -15,6 +16,11 @@ public sealed class NotificationMappingProfile : Profile
     public NotificationMappingProfile()
     {
         CreateMap<UserNotification, NotificationPayload>().ConvertUsing(source => Present(source));
+        _ = CreateMap<NotificationDevice, NotificationDeviceDto>();
+        _ = CreateMap<NotificationDelivery, NotificationDeliveryDto>();
+        _ = CreateMap<NotificationEmailTemplate, NotificationTemplateDto>();
+        _ = CreateMap<NotificationBrandingSetting, NotificationBrandingDto>();
+        CreateMap<NotificationAlertRule, NotificationAlertRuleDto>().ConvertUsing(source => Present(source));
     }
 
     private static NotificationPayload Present(UserNotification source) => new(
@@ -29,6 +35,16 @@ public sealed class NotificationMappingProfile : Profile
         },
         Utc(source.ReadAt),
         Utc(source.CreatedAt) ?? default);
+
+    private static NotificationAlertRuleDto Present(NotificationAlertRule source) => new(
+        source.Id,
+        source.Name,
+        source.Metric,
+        source.Threshold,
+        source.Currency,
+        source.Category,
+        JsonSerializer.Deserialize<List<Guid>>(source.RecipientsJson) ?? [],
+        source.IsActive);
 
     private static DateTimeOffset? Utc(DateTime? value) =>
         value is { } at ? new DateTimeOffset(DateTime.SpecifyKind(at, DateTimeKind.Utc)) : null;

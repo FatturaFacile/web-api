@@ -4,6 +4,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -15,8 +16,9 @@ namespace FatturaFacile.Application.Platform.Notifications;
 /// <summary>Handles <see cref="ReceiveTelegramUpdateCommand"/>.</summary>
 /// <param name="settings">The settings.</param>
 /// <param name="options">The bot.</param>
+/// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class ReceiveTelegramUpdateCommandHandler(IRepository<UserNotificationSetting> settings, IOptions<TelegramBotOptions> options, IUnitOfWork unitOfWork) : IRequestHandler<ReceiveTelegramUpdateCommand, Unit>
+public sealed class ReceiveTelegramUpdateCommandHandler(IRepository<UserNotificationSetting> settings, IOptions<TelegramBotOptions> options, IDateTimeProvider clock, IUnitOfWork unitOfWork) : IRequestHandler<ReceiveTelegramUpdateCommand, Unit>
 {
     /// <inheritdoc/>
     public Task<Unit> Handle(ReceiveTelegramUpdateCommand request, CancellationToken cancellationToken)
@@ -41,10 +43,12 @@ public sealed class ReceiveTelegramUpdateCommandHandler(IRepository<UserNotifica
             if (token.Length == TelegramLinkTokens.Length)
             {
                 var hash = TelegramLinkTokens.Hash(token);
-                foreach (var setting in await settings.ListAsync(s => s.TelegramLinkTokenHash == hash, cancellationToken).ConfigureAwait(false))
+                var now = clock.UtcNow;
+                foreach (var setting in await settings.ListAsync(s => s.TelegramLinkTokenHash == hash && s.TelegramLinkTokenExpiresAt > now, cancellationToken).ConfigureAwait(false))
                 {
                     setting.TelegramChatId = chatId;
                     setting.TelegramLinkTokenHash = null;
+                    setting.TelegramLinkTokenExpiresAt = null;
                     settings.Update(setting);
                 }
 

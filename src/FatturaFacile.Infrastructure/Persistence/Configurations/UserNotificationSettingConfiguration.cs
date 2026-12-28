@@ -27,6 +27,7 @@ public sealed class UserNotificationSettingConfiguration : IEntityTypeConfigurat
         _ = builder.Property(e => e.WhatsappNumber).HasMaxLength(20);
         _ = builder.Property(e => e.TelegramChatId).HasMaxLength(40);
         _ = builder.Property(e => e.TelegramLinkTokenHash).HasMaxLength(64);
+        _ = builder.Property(e => e.TelegramLinkTokenExpiresAt);
         _ = builder.HasIndex(e => e.UserId).IsUnique().HasFilter("deleted_at IS NULL");
         _ = builder.HasIndex(e => e.TelegramLinkTokenHash);
     }

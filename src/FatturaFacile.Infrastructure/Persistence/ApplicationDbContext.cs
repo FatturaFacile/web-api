@@ -260,6 +260,24 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the notification settings of the users.</summary>
     public DbSet<UserNotificationSetting> UserNotificationSettings => Set<UserNotificationSetting>();
 
+    /// <summary>Gets the push devices.</summary>
+    public DbSet<NotificationDevice> NotificationDevices => Set<NotificationDevice>();
+
+    /// <summary>Gets the notification delivery register.</summary>
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+
+    /// <summary>Gets the notification e-mail templates.</summary>
+    public DbSet<NotificationEmailTemplate> NotificationEmailTemplates => Set<NotificationEmailTemplate>();
+
+    /// <summary>Gets the notification e-mail branding.</summary>
+    public DbSet<NotificationBrandingSetting> NotificationBrandingSettings => Set<NotificationBrandingSetting>();
+
+    /// <summary>Gets the notification alert rules.</summary>
+    public DbSet<NotificationAlertRule> NotificationAlertRules => Set<NotificationAlertRule>();
+
+    /// <summary>Gets the raised alert subjects.</summary>
+    public DbSet<NotificationAlertHit> NotificationAlertHits => Set<NotificationAlertHit>();
+
     /// <summary>Gets the applications of the terminology presets.</summary>
     public DbSet<AppliedTerminologyPreset> AppliedTerminologyPresets => Set<AppliedTerminologyPreset>();
 

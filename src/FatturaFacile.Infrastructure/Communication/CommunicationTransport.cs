@@ -182,6 +182,7 @@ public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHo
                 From = new MailAddress(from, Value(message, CommunicationCredentials.FromName)),
                 Subject = message.Subject,
                 Body = message.Body,
+                IsBodyHtml = message.IsHtml,
             };
             mail.To.Add(message.Recipient);
             if (message.Attachment is { } file)

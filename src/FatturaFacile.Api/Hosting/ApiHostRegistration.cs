@@ -201,6 +201,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<CollaborationWorkspace.CollaborationWorkspaceHostedService>();
         _ = services.AddSingleton<OmnichannelMessaging.OmniFallbackRunner>();
         _ = services.AddHostedService<OmnichannelMessaging.OmniFallbackHostedService>();
+        _ = services.AddSingleton<PlatformNotifications.NotificationWorker>();
+        _ = services.AddHostedService<PlatformNotifications.NotificationHostedService>();
         _ = services.AddSingleton<Communication.CampaignScheduleRunner>();
         _ = services.AddHostedService<Communication.CampaignScheduleHostedService>();
         _ = services.AddAuthorizationBuilder()

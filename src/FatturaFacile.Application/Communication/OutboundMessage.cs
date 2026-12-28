@@ -13,6 +13,9 @@ namespace FatturaFacile.Application.Communication;
 /// <param name="Locale">The language of the template.</param>
 public sealed record OutboundMessage(string Channel, string Recipient, string Subject, string Body, string? TemplateCode = null, string? Locale = null)
 {
+    /// <summary>Gets a value indicating whether the body of an e-mail is HTML.</summary>
+    public bool IsHtml { get; init; }
+
     /// <summary>Gets the kind of message.</summary>
     public string MessageType { get; init; } = Domain.Communication.DeliveryMessageTypes.Message;
 

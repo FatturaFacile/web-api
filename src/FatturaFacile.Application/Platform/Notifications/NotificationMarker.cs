@@ -13,12 +13,14 @@ namespace FatturaFacile.Application.Platform.Notifications;
 /// <param name="inbox">The inbox.</param>
 /// <param name="notifications">The entries.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="tracker">The delivery register.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class NotificationMarker(
     NotificationUser user,
     UserNotificationInbox inbox,
     IRepository<UserNotification> notifications,
     IDateTimeProvider clock,
+    NotificationOpenTracker tracker,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Marks the unread entries.</summary>
@@ -36,6 +38,7 @@ public sealed class NotificationMarker(
             notifications.Update(entry);
         }
 
+        await tracker.OpenAsync(userId, [.. chosen.Select(n => n.Id)], cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await inbox.PublishAsync(userId, latest: null, cancellationToken).ConfigureAwait(false);
         return new MarkedNotificationsDto(chosen.Count);

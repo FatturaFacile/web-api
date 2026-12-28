@@ -13,6 +13,9 @@ public static class TelegramLinkTokens
     /// <summary>The length of a token.</summary>
     public const int Length = 40;
 
+    /// <summary>How long a token is accepted.</summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
+
     private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     /// <summary>Creates a random token.</summary>
