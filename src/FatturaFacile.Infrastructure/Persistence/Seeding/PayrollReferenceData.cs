@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Payroll.Swiss;
+
 namespace FatturaFacile.Infrastructure.Persistence.Seeding;
 
 /// <summary>
@@ -13,10 +15,10 @@ internal static class PayrollReferenceData
     /// <summary>Gets the Swiss parameters of 2026.</summary>
     public static IReadOnlyDictionary<string, decimal> Swiss2026 { get; } = new Dictionary<string, decimal>(StringComparer.Ordinal)
     {
-        ["bvg_entry_threshold"] = 22_680m,
-        ["bvg_coordination_deduction"] = 26_460m,
-        ["bvg_maximum_salary"] = 90_720m,
-        ["bvg_minimum_coordinated_salary"] = 3780m,
+        ["bvg_entry_threshold"] = BvgThresholds.ForYear(2026).EntryThreshold,
+        ["bvg_coordination_deduction"] = BvgThresholds.ForYear(2026).CoordinationDeduction,
+        ["bvg_maximum_salary"] = BvgThresholds.ForYear(2026).MaximumSalary,
+        ["bvg_minimum_coordinated_salary"] = BvgThresholds.ForYear(2026).MinimumCoordinatedSalary,
         ["nbu_minimum_weekly_hours"] = 8m,
         ["ahv_employee_rate"] = 0.053m,
         ["alv_employee_rate"] = 0.011m,

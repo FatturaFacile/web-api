@@ -52,6 +52,15 @@ public sealed record FrontierRules
     /// <summary>Gets the teleworking ratio from which the frontier status is lost, in percent.</summary>
     public decimal BreachPercent { get; init; } = 25m;
 
+    /// <summary>
+    /// Gets the share of working time from home, in percent, from which social security moves to the state of residence
+    /// (multilateral framework agreement on cross-border telework: below 50 % it stays with the state of the employer).
+    /// </summary>
+    public decimal SocialSecurityThresholdPercent { get; init; } = 50m;
+
+    /// <summary>Gets the first day the teleworking limits apply.</summary>
+    public DateOnly TeleworkValidFrom { get; init; } = new(2024, 1, 1);
+
     /// <summary>Gets the average CHF/EUR rate of the year, when it is known.</summary>
     public decimal? ChfEurRate { get; init; }
 }
