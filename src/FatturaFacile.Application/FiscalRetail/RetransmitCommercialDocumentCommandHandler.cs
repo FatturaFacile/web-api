@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Domain.Exceptions;
-using FatturaFacile.Domain.FiscalRetail;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using MediatR;
@@ -30,9 +29,9 @@ public sealed class RetransmitCommercialDocumentCommandHandler(
     {
         var document = await documents.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false)
             ?? throw EntityNotFoundException.For(nameof(CommercialDocument), request.Id);
-        if (!string.Equals(document.GatewayStatus, CorrispettiviGatewayStatuses.Failed, StringComparison.Ordinal))
+        if (!transmitter.CanSend(document.GatewayStatus, document.UpdatedAt))
         {
-            throw new BusinessRuleViolationException("commercial_document_not_failed", "Only a document whose transmission failed can be sent again.");
+            throw new BusinessRuleViolationException("commercial_document_not_failed", "Only a document whose transmission failed or stalled can be sent again.");
         }
 
         await transmitter.TransmitDocumentAsync(request.Id, cancellationToken).ConfigureAwait(false);

@@ -57,6 +57,7 @@ public sealed class CloseCorrispettiviDayCommandHandler(
             throw new BusinessRuleViolationException("corrispettivi_future_day", "A future day cannot be closed.");
         }
 
+        // Closing a closed day again only resends totals whose transmission failed or stalled.
         await FreezeAsync(day, cancellationToken).ConfigureAwait(false);
         await transmitter.TransmitDayAsync(day, cancellationToken).ConfigureAwait(false);
         var rows = await days.ListAsync(d => d.BusinessDate == day, cancellationToken).ConfigureAwait(false);
@@ -67,8 +68,14 @@ public sealed class CloseCorrispettiviDayCommandHandler(
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         await dayLock.AcquireAsync(day, cancellationToken).ConfigureAwait(false);
-        if (await days.AnyAsync(d => d.BusinessDate == day, cancellationToken).ConfigureAwait(false))
+        var frozen = await days.ListAsync(d => d.BusinessDate == day, cancellationToken).ConfigureAwait(false);
+        if (frozen.Count > 0)
         {
+            if (frozen.All(r => transmitter.CanSend(r.GatewayStatus, r.UpdatedAt)))
+            {
+                return;
+            }
+
             throw new BusinessRuleViolationException("corrispettivi_day_closed", "This day is already closed.");
         }
 

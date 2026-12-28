@@ -5,6 +5,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.FiscalRetail;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.PointOfSale;
@@ -24,6 +25,7 @@ namespace FatturaFacile.Application.PointOfSale;
 /// <param name="ledger">The ledger.</param>
 /// <param name="users">The users.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="feed">The channel feed.</param>
 /// <param name="currentUser">The user.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
@@ -36,6 +38,7 @@ public sealed class ClosePosSessionCommandHandler(
     PosLedger ledger,
     IUserDirectory users,
     PosPresenter presenter,
+    RetailChannelFeed feed,
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork) : IRequestHandler<ClosePosSessionCommand, PosCloseResultDto>
@@ -86,6 +89,7 @@ public sealed class ClosePosSessionCommandHandler(
         var report = await SealAsync(request, session, data, counted, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        await feed.SessionClosedAsync(session, cancellationToken).ConfigureAwait(false);
         return await ResultAsync(session, report, cancellationToken).ConfigureAwait(false);
     }
 

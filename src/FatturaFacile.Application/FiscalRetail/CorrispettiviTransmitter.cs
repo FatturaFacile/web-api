@@ -36,7 +36,7 @@ public sealed class CorrispettiviTransmitter(
     public async Task TransmitDocumentAsync(Guid id, CancellationToken cancellationToken)
     {
         var document = await documents.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
-        if (document is null || !Claimable(document.GatewayStatus, document.UpdatedAt))
+        if (document is null || !CanSend(document.GatewayStatus, document.UpdatedAt))
         {
             return;
         }
@@ -55,6 +55,17 @@ public sealed class CorrispettiviTransmitter(
         _ = await TrySaveAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Tells whether a row may be sent: never sent, failed, or left in transmission by a stopped process.</summary>
+    /// <param name="status">The gateway status.</param>
+    /// <param name="updatedAt">When the row last changed.</param>
+    /// <returns>Whether it may be sent.</returns>
+    public bool CanSend(string status, DateTime? updatedAt) => status switch
+    {
+        CorrispettiviGatewayStatuses.Pending or CorrispettiviGatewayStatuses.Failed => true,
+        CorrispettiviGatewayStatuses.Transmitting => updatedAt < clock.UtcNow - StaleClaim,
+        _ => false,
+    };
+
     /// <summary>Sends the closed totals of a day: its rows travel together, under one key.</summary>
     /// <param name="businessDate">The day.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -67,7 +78,7 @@ public sealed class CorrispettiviTransmitter(
             rows.Add((await days.GetByIdAsync(found.Id, cancellationToken).ConfigureAwait(false))!);
         }
 
-        if (rows.Count == 0 || !rows.TrueForAll(r => Claimable(r.GatewayStatus, r.UpdatedAt)))
+        if (rows.Count == 0 || !rows.TrueForAll(r => CanSend(r.GatewayStatus, r.UpdatedAt)))
         {
             return;
         }
@@ -103,13 +114,6 @@ public sealed class CorrispettiviTransmitter(
             return (null, exception.Message[..Math.Min(exception.Message.Length, 500)]);
         }
     }
-
-    private bool Claimable(string status, DateTime? updatedAt) => status switch
-    {
-        CorrispettiviGatewayStatuses.Pending or CorrispettiviGatewayStatuses.Failed => true,
-        CorrispettiviGatewayStatuses.Transmitting => updatedAt < clock.UtcNow - StaleClaim,
-        _ => false,
-    };
 
     private async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
     {
