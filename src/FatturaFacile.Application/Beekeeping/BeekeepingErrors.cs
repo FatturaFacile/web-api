@@ -68,4 +68,58 @@ public static class BeekeepingErrors
                 ["until"] = until.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 ["product"] = product,
             });
+
+    /// <summary>The movement does not exist.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static EntityNotFoundException MovementNotFound() =>
+        new("beekeeping_movement_not_found", "The movement does not exist.", parameters: null);
+
+    /// <summary>A partial treatment lacks its hives.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException TreatmentHivesRequired() =>
+        new("treatment_hives_required", "Select the treated hives.");
+
+    /// <summary>A treated hive stands in another apiary.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException TreatmentHiveOutsideApiary() =>
+        new("treatment_hive_outside_apiary", "A treated hive does not belong to the apiary.");
+
+    /// <summary>A nomadism movement lacks its destination.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementDestinationRequired() =>
+        new("movement_destination_required", "A nomadism movement needs a destination.");
+
+    /// <summary>A nomadism movement lacks the target flora.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementFloraRequired() =>
+        new("movement_flora_required", "A nomadism movement needs the target flora.");
+
+    /// <summary>A sale or purchase lacks the counterpart.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementCounterpartRequired() =>
+        new("movement_counterpart_required", "A sale or purchase needs the counterpart.");
+
+    /// <summary>Origin and destination are the same apiary.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementSameApiary() =>
+        new("movement_same_apiary", "Origin and destination are the same apiary.");
+
+    /// <summary>The movement cannot change to the requested status.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementInvalidTransition() =>
+        new("movement_invalid_transition", "The movement cannot change to that status.");
+
+    /// <summary>The regime does not exist in the country.</summary>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException TaxRegimeInvalid() =>
+        new("tax_regime_invalid", "The regime does not exist in this country.");
+
+    /// <summary>The origin apiary holds fewer hives than the movement.</summary>
+    /// <param name="available">The hives of the apiary.</param>
+    /// <returns>The exception to throw.</returns>
+    public static BusinessRuleViolationException MovementQuantityExceedsHives(int available) =>
+        new(
+            "movement_quantity_exceeds_hives",
+            "The origin apiary does not hold that many hives.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["available"] = available });
 }

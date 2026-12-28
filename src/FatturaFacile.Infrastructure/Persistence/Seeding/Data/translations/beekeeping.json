@@ -5,7 +5,17 @@
     "problems.beekeeping_hive_not_found": "The hive does not exist.",
     "problems.apiary_has_hives": "An apiary with hives cannot be deleted.",
     "problems.batch_inspection_incomplete": "A batch inspection needs the apiary and its hives.",
-    "problems.supers_blocked_by_withdrawal": "Super placement blocked: hive :hive is in withdrawal until :until (:product)."
+    "problems.supers_blocked_by_withdrawal": "Super placement blocked: hive :hive is in withdrawal until :until (:product).",
+    "problems.beekeeping_movement_not_found": "The movement does not exist.",
+    "problems.treatment_hives_required": "Select the treated hives.",
+    "problems.treatment_hive_outside_apiary": "A treated hive does not belong to the apiary.",
+    "problems.movement_destination_required": "A nomadism movement needs a destination.",
+    "problems.movement_flora_required": "A nomadism movement needs the target flora.",
+    "problems.movement_counterpart_required": "A sale or purchase needs the counterpart.",
+    "problems.movement_same_apiary": "Origin and destination are the same apiary.",
+    "problems.movement_quantity_exceeds_hives": "The origin apiary only holds :available hives.",
+    "problems.movement_invalid_transition": "The movement cannot change to that status.",
+    "problems.tax_regime_invalid": "The regime does not exist in this country."
   },
   "de-CH": {
     "beekeeping.message.inspectionsSaved": "Durchsichten erfasst.",
@@ -13,7 +23,17 @@
     "problems.beekeeping_hive_not_found": "Das Bienenvolk existiert nicht.",
     "problems.apiary_has_hives": "Ein Bienenstand mit Völkern kann nicht gelöscht werden.",
     "problems.batch_inspection_incomplete": "Eine Sammeldurchsicht benötigt den Bienenstand und seine Völker.",
-    "problems.supers_blocked_by_withdrawal": "Aufsetzen der Honigräume gesperrt: Volk :hive ist bis :until in der Wartezeit (:product)."
+    "problems.supers_blocked_by_withdrawal": "Aufsetzen der Honigräume gesperrt: Volk :hive ist bis :until in der Wartezeit (:product).",
+    "problems.beekeeping_movement_not_found": "Die Wanderung existiert nicht.",
+    "problems.treatment_hives_required": "Wählen Sie die behandelten Völker aus.",
+    "problems.treatment_hive_outside_apiary": "Ein behandeltes Volk gehört nicht zum Bienenstand.",
+    "problems.movement_destination_required": "Eine Wanderung benötigt ein Ziel.",
+    "problems.movement_flora_required": "Eine Wanderung benötigt die Zieltracht.",
+    "problems.movement_counterpart_required": "Ein Verkauf oder Kauf benötigt die Gegenpartei.",
+    "problems.movement_same_apiary": "Herkunft und Ziel sind derselbe Bienenstand.",
+    "problems.movement_quantity_exceeds_hives": "Der Herkunftsstand hat nur :available Völker.",
+    "problems.movement_invalid_transition": "Die Wanderung kann nicht in diesen Status wechseln.",
+    "problems.tax_regime_invalid": "Diese Besteuerungsart gibt es in diesem Land nicht."
   },
   "fr-CH": {
     "beekeeping.message.inspectionsSaved": "Visites enregistrées.",
@@ -21,7 +41,17 @@
     "problems.beekeeping_hive_not_found": "La ruche n'existe pas.",
     "problems.apiary_has_hives": "Un rucher contenant des ruches ne peut pas être supprimé.",
     "problems.batch_inspection_incomplete": "Une visite groupée requiert le rucher et ses ruches.",
-    "problems.supers_blocked_by_withdrawal": "Pose des hausses bloquée : la ruche :hive est en délai d'attente jusqu'au :until (:product)."
+    "problems.supers_blocked_by_withdrawal": "Pose des hausses bloquée : la ruche :hive est en délai d'attente jusqu'au :until (:product).",
+    "problems.beekeeping_movement_not_found": "Le déplacement n'existe pas.",
+    "problems.treatment_hives_required": "Sélectionnez les ruches traitées.",
+    "problems.treatment_hive_outside_apiary": "Une ruche traitée n'appartient pas au rucher.",
+    "problems.movement_destination_required": "Une transhumance requiert une destination.",
+    "problems.movement_flora_required": "Une transhumance requiert la flore visée.",
+    "problems.movement_counterpart_required": "Une vente ou un achat requiert la contrepartie.",
+    "problems.movement_same_apiary": "L'origine et la destination sont le même rucher.",
+    "problems.movement_quantity_exceeds_hives": "Le rucher d'origine ne contient que :available ruches.",
+    "problems.movement_invalid_transition": "Le déplacement ne peut pas passer à ce statut.",
+    "problems.tax_regime_invalid": "Ce régime n'existe pas dans ce pays."
   },
   "it-CH": {
     "beekeeping.message.inspectionsSaved": "Visite registrate.",
@@ -29,7 +59,17 @@
     "problems.beekeeping_hive_not_found": "L'arnia non esiste.",
     "problems.apiary_has_hives": "Un apiario con arnie non può essere eliminato.",
     "problems.batch_inspection_incomplete": "Una visita multipla richiede l'apiario e le sue arnie.",
-    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product)."
+    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product).",
+    "problems.beekeeping_movement_not_found": "Lo spostamento non esiste.",
+    "problems.treatment_hives_required": "Seleziona le arnie trattate.",
+    "problems.treatment_hive_outside_apiary": "Un'arnia trattata non appartiene all'apiario.",
+    "problems.movement_destination_required": "Uno spostamento per nomadismo richiede una destinazione.",
+    "problems.movement_flora_required": "Uno spostamento per nomadismo richiede la flora di destinazione.",
+    "problems.movement_counterpart_required": "Una vendita o un acquisto richiede la controparte.",
+    "problems.movement_same_apiary": "Origine e destinazione sono lo stesso apiario.",
+    "problems.movement_quantity_exceeds_hives": "L'apiario di origine ha solo :available arnie.",
+    "problems.movement_invalid_transition": "Lo spostamento non può passare a questo stato.",
+    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese."
   },
   "it-IT": {
     "beekeeping.message.inspectionsSaved": "Visite registrate.",
@@ -37,6 +77,16 @@
     "problems.beekeeping_hive_not_found": "L'arnia non esiste.",
     "problems.apiary_has_hives": "Un apiario con arnie non può essere eliminato.",
     "problems.batch_inspection_incomplete": "Una visita multipla richiede l'apiario e le sue arnie.",
-    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product)."
+    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product).",
+    "problems.beekeeping_movement_not_found": "Lo spostamento non esiste.",
+    "problems.treatment_hives_required": "Seleziona le arnie trattate.",
+    "problems.treatment_hive_outside_apiary": "Un'arnia trattata non appartiene all'apiario.",
+    "problems.movement_destination_required": "Uno spostamento per nomadismo richiede una destinazione.",
+    "problems.movement_flora_required": "Uno spostamento per nomadismo richiede la flora di destinazione.",
+    "problems.movement_counterpart_required": "Una vendita o un acquisto richiede la controparte.",
+    "problems.movement_same_apiary": "Origine e destinazione sono lo stesso apiario.",
+    "problems.movement_quantity_exceeds_hives": "L'apiario di origine ha solo :available arnie.",
+    "problems.movement_invalid_transition": "Lo spostamento non può passare a questo stato.",
+    "problems.tax_regime_invalid": "Il regime non esiste in questo Paese."
   }
 }
