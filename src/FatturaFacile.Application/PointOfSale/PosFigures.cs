@@ -31,6 +31,7 @@ public sealed class PosFigures(IRepository<PosOrder> orders, IRepository<PosOrde
             CashIn = Moved(PosCashMovementTypes.CashIn),
             CashOut = Moved(PosCashMovementTypes.CashOut),
             SafeDrops = Moved(PosCashMovementTypes.SafeDrop),
+            CashRefunds = Moved(PosCashMovementTypes.CashRefund),
         };
         return new PosFiguresDto
         {
@@ -48,7 +49,7 @@ public sealed class PosFigures(IRepository<PosOrder> orders, IRepository<PosOrde
                     .Select(g => new PosTenderTotalDto(g.Key, g.Sum(p => p.Amount), g.Count())),
             ],
             VatBreakdown = PosTotals.ByRate(data.Lines),
-            Cash = cash with { ExpectedClosingCash = cash.OpeningCashFloat + cash.CashSales + cash.CashIn - cash.CashOut - cash.SafeDrops },
+            Cash = cash with { ExpectedClosingCash = cash.OpeningCashFloat + cash.CashSales + cash.CashIn - cash.CashOut - cash.SafeDrops - cash.CashRefunds },
         };
     }
 

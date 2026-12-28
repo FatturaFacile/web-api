@@ -4244,6 +4244,22 @@ Served under `/api/v1/fiscal-retail` (module `fiscal_retail`), 13 of 46 routes: 
 - The overview reports till sales as channel `pos` and counts till sales with a sync conflict; the retail sync
   conflicts of Laravel arrive with the sync routes.
 
+### Fiscal retail (T1-327, `fiscal-retail 3/4`)
+
+`pos/returns`, `pos/sales/{id}/returns|refund|invoice`, session cash movements, X and Z reports and `pos/z-reports`: 36 of
+46 routes. `4/4` starts at `POST pos/sync/sales` (sync sales, conflicts and resolve, terminals, tickets).
+
+- Sales, sessions, drawer movements and Z reports are those of the POS terminal. A return does not support an exchange
+  ticket (refused with 422); sell the new goods as a new sale.
+- A cash refund is a `cash_refund` drawer movement and lowers the expected cash of the POS X and Z reports too. The
+  closure of the session books the revenue and tax reversal of its returns.
+- The refund method is not compared with how the sale was paid (a sale on customer account can be refunded in cash).
+  Gift cards spent on a returned sale are not re-credited.
+- Only a sale without returns can be invoiced; simplified invoices are refused. A sale that has a commercial document
+  can also be invoiced, so both then carry its takings.
+- X readings are not stored. The Z report is the one the POS terminal sealed; its returns and reconciliation are computed
+  when read.
+
 ### POS terminal (T1-321 and T1-322)
 
 Served under `/api/v1/pos-terminal` (module `pos_terminal`), all 28 routes: terminals, sessions with cash movements,

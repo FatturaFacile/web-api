@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Security.Cryptography;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.FiscalRetail;
@@ -23,6 +24,8 @@ public sealed class GiftCardLedger(
     ICurrentUserService currentUser,
     IDateTimeProvider clock)
 {
+    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
     /// <summary>Normalises a code as it is stored.</summary>
     /// <param name="code">The code.</param>
     /// <returns>The trimmed upper case code.</returns>
@@ -111,6 +114,28 @@ public sealed class GiftCardLedger(
                 Note = note,
             },
             cancellationToken);
+    }
+
+    /// <summary>Makes an unused card code.</summary>
+    /// <param name="type">The kind of card.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The code.</returns>
+    public async Task<string> GenerateCodeAsync(string type, CancellationToken cancellationToken)
+    {
+        var prefix = type switch
+        {
+            RetailGiftCardTypes.Voucher => "VC",
+            RetailGiftCardTypes.StoreCredit => "SC",
+            _ => "GC",
+        };
+        string code;
+        do
+        {
+            code = $"{prefix}-{RandomNumberGenerator.GetString(Alphabet, 4)}-{RandomNumberGenerator.GetString(Alphabet, 4)}";
+        }
+        while (await cards.AnyAsync(c => c.Code == code, cancellationToken).ConfigureAwait(false));
+
+        return code;
     }
 
     private static BusinessRuleViolationException Refused(string code, string message, string? card) =>

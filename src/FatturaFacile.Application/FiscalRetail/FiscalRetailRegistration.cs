@@ -27,6 +27,8 @@ public static class FiscalRetailRegistration
             .AddScoped<RetailPromotionReader>()
             .AddScoped<RetailPromotionWriter>()
             .AddScoped<RetailStockReader>()
-            .AddScoped<RetailTicketPricer>();
+            .AddScoped<RetailTicketPricer>()
+            .AddScoped<RetailReturnDocument>()
+            .AddScoped<RetailReturnService>();
     }
 }
