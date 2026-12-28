@@ -29,6 +29,8 @@ namespace FatturaFacile.Application.Platform.Notifications;
 /// <param name="store">The settings of the users.</param>
 /// <param name="devices">The devices.</param>
 /// <param name="deliveries">The register.</param>
+/// <param name="webhooks">The webhooks.</param>
+/// <param name="webhookSender">The signed webhook posts.</param>
 /// <param name="options">The Telegram bot.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
@@ -43,6 +45,8 @@ public sealed class NotificationChannelSender(
     NotificationSettingStore store,
     IRepository<NotificationDevice> devices,
     IRepository<NotificationDelivery> deliveries,
+    IRepository<NotificationWebhook> webhooks,
+    NotificationWebhookSender webhookSender,
     IOptions<TelegramBotOptions> options,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
@@ -113,9 +117,32 @@ public sealed class NotificationChannelSender(
                 return await TelegramAsync(setting.TelegramChatId, title, text, cancellationToken).ConfigureAwait(false);
             case "push":
                 return await PushAsync(delivery, title, text, cancellationToken).ConfigureAwait(false);
+            case NotificationCatalog.WebhookChannel:
+                return await WebhookAsync(delivery, title, text, cancellationToken).ConfigureAwait(false);
             default:
                 return (null, NoDestination);
         }
+    }
+
+    private async Task<(string? Reference, string? Error)> WebhookAsync(NotificationDelivery delivery, string title, string text, CancellationToken cancellationToken)
+    {
+        var webhook = delivery.WebhookId is { } id ? await webhooks.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        if (webhook?.IsActive != true || webhook.UserId != delivery.UserId)
+        {
+            return (null, "The webhook does not exist or is inactive.");
+        }
+
+        var data = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["user_id"] = delivery.UserId,
+            ["notification_id"] = delivery.NotificationId,
+            ["category"] = delivery.Category,
+            ["title"] = title,
+            ["body"] = text,
+            ["url"] = delivery.Url,
+        };
+        var result = await webhookSender.SendAsync(webhook, delivery.EventKey, data, cancellationToken).ConfigureAwait(false);
+        return (null, result.Ok ? null : result.Error);
     }
 
     private async Task<(string? Reference, string? Error)> MailAsync(NotificationDelivery delivery, string title, string text, CancellationToken cancellationToken)

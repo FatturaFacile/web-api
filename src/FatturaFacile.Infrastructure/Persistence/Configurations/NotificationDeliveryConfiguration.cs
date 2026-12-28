@@ -21,6 +21,7 @@ public sealed class NotificationDeliveryConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.UserId);
         _ = builder.Property(e => e.NotificationId);
+        _ = builder.Property(e => e.WebhookId);
         _ = builder.Property(e => e.Digest);
         _ = builder.Property(e => e.DueAt);
         _ = builder.Property(e => e.AttemptCount);

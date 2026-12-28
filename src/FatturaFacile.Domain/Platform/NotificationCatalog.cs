@@ -10,6 +10,9 @@ public static class NotificationCatalog
     /// <summary>The in-app inbox channel.</summary>
     public const string InAppChannel = "database";
 
+    /// <summary>The outbound webhook channel; it is configured by administrators, not by preferences.</summary>
+    public const string WebhookChannel = "webhook";
+
     /// <summary>Delivered at once.</summary>
     public const string Immediate = "immediate";
 

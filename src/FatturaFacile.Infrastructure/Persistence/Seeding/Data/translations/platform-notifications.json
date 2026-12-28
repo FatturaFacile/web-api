@@ -31,7 +31,17 @@
     "platform_notifications.alert.sdi_rejected_count": ":value invoices rejected by SDI (limit :limit)",
     "problems.delivery_not_failed": "Only failed deliveries can be retried.",
     "problems.unknown_recipient": "Every recipient must be a member of the company.",
-    "problems.recipient_required": "A recipient address is required."
+    "problems.recipient_required": "A recipient address is required.",
+    "platform_notifications.webhooks": "Webhooks loaded.",
+    "platform_notifications.webhook_saved": "Webhook saved.",
+    "platform_notifications.webhook_tested": "Test event processed.",
+    "platform.recycle_bin": "Recycle bin loaded.",
+    "platform.recycle_bin_restored": "Record restored.",
+    "problems.unsafe_webhook_url": "The webhook address must be a public https address.",
+    "problems.webhook_limit": "The maximum number of webhooks has been reached.",
+    "problems.recycle_bin_conflict": "Another record already uses one of the unique values of this record.",
+    "problems.recycle_bin_not_purgeable": "Records of this type are kept for legal retention.",
+    "problems.recycle_bin_in_use": "The record is still referenced elsewhere and cannot be destroyed."
   },
   "it-CH": {
     "platform_notifications.listed": "Notifiche caricate.",
@@ -65,7 +75,17 @@
     "platform_notifications.alert.sdi_rejected_count": ":value fatture scartate dal SDI (limite :limit)",
     "problems.delivery_not_failed": "Solo le consegne fallite possono essere ritentate.",
     "problems.unknown_recipient": "Ogni destinatario deve essere un membro dell'azienda.",
-    "problems.recipient_required": "È richiesto un indirizzo del destinatario."
+    "problems.recipient_required": "È richiesto un indirizzo del destinatario.",
+    "platform_notifications.webhooks": "Webhook caricati.",
+    "platform_notifications.webhook_saved": "Webhook salvato.",
+    "platform_notifications.webhook_tested": "Evento di prova elaborato.",
+    "platform.recycle_bin": "Cestino caricato.",
+    "platform.recycle_bin_restored": "Record ripristinato.",
+    "problems.unsafe_webhook_url": "L'indirizzo del webhook deve essere https e pubblico.",
+    "problems.webhook_limit": "È stato raggiunto il numero massimo di webhook.",
+    "problems.recycle_bin_conflict": "Un altro record usa già un valore univoco di questo record.",
+    "problems.recycle_bin_not_purgeable": "I record di questo tipo sono conservati per obblighi di legge.",
+    "problems.recycle_bin_in_use": "Il record è ancora utilizzato altrove e non può essere eliminato."
   },
   "it-IT": {
     "platform_notifications.listed": "Notifiche caricate.",
@@ -99,7 +119,17 @@
     "platform_notifications.alert.sdi_rejected_count": ":value fatture scartate dal SDI (limite :limit)",
     "problems.delivery_not_failed": "Solo le consegne fallite possono essere ritentate.",
     "problems.unknown_recipient": "Ogni destinatario deve essere un membro dell'azienda.",
-    "problems.recipient_required": "È richiesto un indirizzo del destinatario."
+    "problems.recipient_required": "È richiesto un indirizzo del destinatario.",
+    "platform_notifications.webhooks": "Webhook caricati.",
+    "platform_notifications.webhook_saved": "Webhook salvato.",
+    "platform_notifications.webhook_tested": "Evento di prova elaborato.",
+    "platform.recycle_bin": "Cestino caricato.",
+    "platform.recycle_bin_restored": "Record ripristinato.",
+    "problems.unsafe_webhook_url": "L'indirizzo del webhook deve essere https e pubblico.",
+    "problems.webhook_limit": "È stato raggiunto il numero massimo di webhook.",
+    "problems.recycle_bin_conflict": "Un altro record usa già un valore univoco di questo record.",
+    "problems.recycle_bin_not_purgeable": "I record di questo tipo sono conservati per obblighi di legge.",
+    "problems.recycle_bin_in_use": "Il record è ancora utilizzato altrove e non può essere eliminato."
   },
   "de-CH": {
     "platform_notifications.listed": "Benachrichtigungen geladen.",
@@ -133,7 +163,17 @@
     "platform_notifications.alert.sdi_rejected_count": ":value vom SDI abgelehnte Rechnungen (Limit :limit)",
     "problems.delivery_not_failed": "Nur fehlgeschlagene Zustellungen können wiederholt werden.",
     "problems.unknown_recipient": "Jeder Empfänger muss Mitglied des Unternehmens sein.",
-    "problems.recipient_required": "Eine Empfängeradresse ist erforderlich."
+    "problems.recipient_required": "Eine Empfängeradresse ist erforderlich.",
+    "platform_notifications.webhooks": "Webhooks geladen.",
+    "platform_notifications.webhook_saved": "Webhook gespeichert.",
+    "platform_notifications.webhook_tested": "Testereignis verarbeitet.",
+    "platform.recycle_bin": "Papierkorb geladen.",
+    "platform.recycle_bin_restored": "Datensatz wiederhergestellt.",
+    "problems.unsafe_webhook_url": "Die Webhook-Adresse muss eine öffentliche https-Adresse sein.",
+    "problems.webhook_limit": "Die maximale Anzahl Webhooks ist erreicht.",
+    "problems.recycle_bin_conflict": "Ein anderer Datensatz verwendet bereits einen eindeutigen Wert dieses Datensatzes.",
+    "problems.recycle_bin_not_purgeable": "Datensätze dieser Art werden aus gesetzlichen Gründen aufbewahrt.",
+    "problems.recycle_bin_in_use": "Der Datensatz wird noch verwendet und kann nicht gelöscht werden."
   },
   "fr-CH": {
     "platform_notifications.listed": "Notifications chargées.",
@@ -167,6 +207,16 @@
     "platform_notifications.alert.sdi_rejected_count": ":value factures rejetées par le SDI (limite :limit)",
     "problems.delivery_not_failed": "Seules les livraisons échouées peuvent être relancées.",
     "problems.unknown_recipient": "Chaque destinataire doit être membre de l'entreprise.",
-    "problems.recipient_required": "Une adresse de destinataire est requise."
+    "problems.recipient_required": "Une adresse de destinataire est requise.",
+    "platform_notifications.webhooks": "Webhooks chargés.",
+    "platform_notifications.webhook_saved": "Webhook enregistré.",
+    "platform_notifications.webhook_tested": "Événement de test traité.",
+    "platform.recycle_bin": "Corbeille chargée.",
+    "platform.recycle_bin_restored": "Enregistrement restauré.",
+    "problems.unsafe_webhook_url": "L'adresse du webhook doit être une adresse https publique.",
+    "problems.webhook_limit": "Le nombre maximal de webhooks est atteint.",
+    "problems.recycle_bin_conflict": "Un autre enregistrement utilise déjà une valeur unique de celui-ci.",
+    "problems.recycle_bin_not_purgeable": "Les enregistrements de ce type sont conservés pour des raisons légales.",
+    "problems.recycle_bin_in_use": "L'enregistrement est encore utilisé ailleurs et ne peut pas être détruit."
   }
 }

@@ -44,6 +44,7 @@ public sealed class LedgerJournalsController(ISender mediator, ResourceMessages 
     /// <param name="fiduciaryVerified">The fiduciary verification filter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("ledger.journals.view")]
     [HttpGet(Name = "general-ledger.journals.index")]
     [ModuleAccess(GeneralLedgerModule.Code)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<JournalDto>>>(StatusCodes.Status200OK)]
@@ -117,6 +118,7 @@ public sealed class LedgerJournalsController(ISender mediator, ResourceMessages 
     /// <param name="id">The journal identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The journal.</returns>
+    [RoleRule("ledger.journals.view")]
     [HttpGet("{id:guid}", Name = "general-ledger.journals.show")]
     [ModuleAccess(GeneralLedgerModule.Code)]
     [ProducesResponseType<ApiResponse<JournalDto>>(StatusCodes.Status200OK)]
@@ -172,6 +174,7 @@ public sealed class LedgerJournalsController(ISender mediator, ResourceMessages 
     /// <param name="id">The journal identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The journal.</returns>
+    [RoleRule("ledger.journals.post")]
     [HttpPost("{id:guid}/post", Name = "general-ledger.journals.post")]
     [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<JournalDto>>(StatusCodes.Status200OK)]
@@ -221,6 +224,7 @@ public sealed class LedgerJournalsController(ISender mediator, ResourceMessages 
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The reversal journal.</returns>
+    [RoleRule("ledger.journals.post")]
     [HttpPost("{id:guid}/reverse", Name = "general-ledger.journals.reverse")]
     [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<JournalDto>>(StatusCodes.Status200OK)]

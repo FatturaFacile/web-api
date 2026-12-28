@@ -278,6 +278,11 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the raised alert subjects.</summary>
     public DbSet<NotificationAlertHit> NotificationAlertHits => Set<NotificationAlertHit>();
 
+    /// <summary>
+    /// Gets the outbound notification webhooks.
+    /// </summary>
+    public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
+
     /// <summary>Gets the applications of the terminology presets.</summary>
     public DbSet<AppliedTerminologyPreset> AppliedTerminologyPresets => Set<AppliedTerminologyPreset>();
 
