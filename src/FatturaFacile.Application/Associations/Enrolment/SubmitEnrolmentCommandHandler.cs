@@ -4,6 +4,7 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Portal.Common;
@@ -28,6 +29,9 @@ namespace FatturaFacile.Application.Associations.Enrolment;
 /// <param name="uploads">The uploads.</param>
 /// <param name="activator">The activator.</param>
 /// <param name="areaLinks">The area link sender.</param>
+/// <param name="boardAgenda">The board agenda.</param>
+/// <param name="mailer">The mailer.</param>
+/// <param name="translator">The translator.</param>
 /// <param name="files">The file store.</param>
 /// <param name="protector">The secret protector.</param>
 /// <param name="options">The options.</param>
@@ -46,6 +50,9 @@ public sealed class SubmitEnrolmentCommandHandler(
     IRepository<AssociationEnrolmentUpload> uploads,
     AssociationMembershipActivator activator,
     AssociationAreaLinkSender areaLinks,
+    AssociationBoardAgenda boardAgenda,
+    IAssociationMailer mailer,
+    ITranslator translator,
     IAssociationFileStore files,
     ISecretProtector protector,
     IOptions<AssociationOptions> options,
@@ -114,6 +121,10 @@ public sealed class SubmitEnrolmentCommandHandler(
                 if (string.Equals(form.ApprovalMode, AssociationEnrolmentForm.BoardApproval, StringComparison.Ordinal) || type.RequiresBoardDecision)
                 {
                     application.Status = AssociationEnrolmentApplication.PendingBoardStatus;
+                    application.DecisionReference = await boardAgenda.AddApplicationAsync(
+                        application.Id,
+                        $"{request.Person.FirstName} {request.Person.LastName}".Trim(),
+                        cancellationToken).ConfigureAwait(false);
                 }
                 else
                 {
@@ -133,8 +144,22 @@ public sealed class SubmitEnrolmentCommandHandler(
         {
             await areaLinks.SendAsync(member, cancellationToken).ConfigureAwait(false);
         }
+        else if (!string.IsNullOrWhiteSpace(request.Person.Email))
+        {
+            await AcknowledgeAsync(request.Person.Email, form.Title, cancellationToken).ConfigureAwait(false);
+        }
 
         return new SubmitEnrolmentResultDto(trackingCode, Received: true);
+    }
+
+    private async Task AcknowledgeAsync(string email, string title, CancellationToken cancellationToken)
+    {
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = title };
+        var subject = await translator.TranslateAsync("associations.mail.application_subject", cancellationToken: cancellationToken).ConfigureAwait(false)
+            ?? "We received your application";
+        var line = await translator.TranslateAsync("associations.mail.application_line", parameters: parameters, cancellationToken: cancellationToken).ConfigureAwait(false)
+            ?? $"We received your application for \"{title}\". We will write to you when it has been examined.";
+        await mailer.SendAsync(email, subject, line, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<AssociationMembership> MembershipForAsync(AssociationMember member, AssociationEnrolmentForm form, CancellationToken cancellationToken)

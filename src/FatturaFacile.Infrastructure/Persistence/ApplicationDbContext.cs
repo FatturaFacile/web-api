@@ -1319,6 +1319,27 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association family discounts.</summary>
     public DbSet<AssociationFamilyDiscount> AssociationFamilyDiscounts => Set<AssociationFamilyDiscount>();
 
+    /// <summary>Gets the association agenda items.</summary>
+    public DbSet<AssociationMeetingAgendaItem> AssociationMeetingAgendaItems => Set<AssociationMeetingAgendaItem>();
+
+    /// <summary>Gets the association minutes.</summary>
+    public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
+
+    /// <summary>Gets the association protocol entries.</summary>
+    public DbSet<AssociationProtocolEntry> AssociationProtocolEntries => Set<AssociationProtocolEntry>();
+
+    /// <summary>Gets the association volunteers.</summary>
+    public DbSet<AssociationVolunteer> AssociationVolunteers => Set<AssociationVolunteer>();
+
+    /// <summary>Gets the association reimbursements.</summary>
+    public DbSet<AssociationReimbursement> AssociationReimbursements => Set<AssociationReimbursement>();
+
+    /// <summary>Gets the association bookable resources.</summary>
+    public DbSet<AssociationResource> AssociationResources => Set<AssociationResource>();
+
+    /// <summary>Gets the association resource bookings.</summary>
+    public DbSet<AssociationResourceBooking> AssociationResourceBookings => Set<AssociationResourceBooking>();
+
     /// <summary>Gets the association settings.</summary>
     public DbSet<AssociationSetting> AssociationSettings => Set<AssociationSetting>();
 

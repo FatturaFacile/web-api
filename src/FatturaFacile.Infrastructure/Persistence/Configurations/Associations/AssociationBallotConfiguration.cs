@@ -24,7 +24,7 @@ public sealed class AssociationBallotConfiguration : IEntityTypeConfiguration<As
         _ = builder.Property(e => e.OptionsJson).IsRequired();
         _ = builder.Property(e => e.MajorityRule).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.QualifiedPercent).HasPrecision(5, 2);
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationMeeting>().WithMany().HasForeignKey(e => e.MeetingId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.MeetingId });
