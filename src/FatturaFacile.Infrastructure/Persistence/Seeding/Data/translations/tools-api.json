@@ -1,0 +1,62 @@
+{
+  "it-CH": {
+    "tools.messages.documents_listed": "Bozze caricate.",
+    "tools.messages.document_loaded": "Bozza caricata.",
+    "tools.messages.document_created": "Bozza creata.",
+    "tools.messages.document_updated": "Bozza salvata.",
+    "tools.messages.document_deleted": "Bozza eliminata.",
+    "problems.tool_document_not_found": "Bozza non trovata.",
+    "problems.tool_unknown": "Strumento sconosciuto.",
+    "problems.tool_document_stale": "La bozza è stata modificata nel frattempo. Ricaricala e riprova.",
+    "problems.tool_document_limit": "Troppe bozze per questo strumento. Eliminane qualcuna.",
+    "problems.user_context_required": "È necessario un utente connesso."
+  },
+  "de-CH": {
+    "tools.messages.documents_listed": "Entwürfe geladen.",
+    "tools.messages.document_loaded": "Entwurf geladen.",
+    "tools.messages.document_created": "Entwurf erstellt.",
+    "tools.messages.document_updated": "Entwurf gespeichert.",
+    "tools.messages.document_deleted": "Entwurf gelöscht.",
+    "problems.tool_document_not_found": "Entwurf nicht gefunden.",
+    "problems.tool_unknown": "Unbekanntes Werkzeug.",
+    "problems.tool_document_stale": "Der Entwurf wurde inzwischen geändert. Laden Sie ihn neu und versuchen Sie es noch einmal.",
+    "problems.tool_document_limit": "Zu viele Entwürfe für dieses Werkzeug. Löschen Sie zuerst einige.",
+    "problems.user_context_required": "Ein angemeldeter Benutzer ist erforderlich."
+  },
+  "fr-CH": {
+    "tools.messages.documents_listed": "Brouillons chargés.",
+    "tools.messages.document_loaded": "Brouillon chargé.",
+    "tools.messages.document_created": "Brouillon créé.",
+    "tools.messages.document_updated": "Brouillon enregistré.",
+    "tools.messages.document_deleted": "Brouillon supprimé.",
+    "problems.tool_document_not_found": "Brouillon introuvable.",
+    "problems.tool_unknown": "Outil inconnu.",
+    "problems.tool_document_stale": "Le brouillon a été modifié entre-temps. Rechargez-le et réessayez.",
+    "problems.tool_document_limit": "Trop de brouillons pour cet outil. Supprimez-en d’abord quelques-uns.",
+    "problems.user_context_required": "Un utilisateur connecté est requis."
+  },
+  "en": {
+    "tools.messages.documents_listed": "Drafts loaded.",
+    "tools.messages.document_loaded": "Draft loaded.",
+    "tools.messages.document_created": "Draft created.",
+    "tools.messages.document_updated": "Draft saved.",
+    "tools.messages.document_deleted": "Draft deleted.",
+    "problems.tool_document_not_found": "Draft not found.",
+    "problems.tool_unknown": "Unknown tool.",
+    "problems.tool_document_stale": "The draft was changed in the meantime. Reload it and try again.",
+    "problems.tool_document_limit": "Too many drafts for this tool. Delete some first.",
+    "problems.user_context_required": "A signed-in user is required."
+  },
+  "it-IT": {
+    "tools.messages.documents_listed": "Bozze caricate.",
+    "tools.messages.document_loaded": "Bozza caricata.",
+    "tools.messages.document_created": "Bozza creata.",
+    "tools.messages.document_updated": "Bozza salvata.",
+    "tools.messages.document_deleted": "Bozza eliminata.",
+    "problems.tool_document_not_found": "Bozza non trovata.",
+    "problems.tool_unknown": "Strumento sconosciuto.",
+    "problems.tool_document_stale": "La bozza è stata modificata nel frattempo. Ricaricala e riprova.",
+    "problems.tool_document_limit": "Troppe bozze per questo strumento. Eliminane qualcuna.",
+    "problems.user_context_required": "È necessario un utente connesso."
+  }
+}

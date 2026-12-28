@@ -1842,6 +1842,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the terminal payments.</summary>
     public DbSet<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction> PaymentTerminalTransactions => Set<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction>();
 
+    /// <summary>Gets the drafts of the utilities of the "Tools" section.</summary>
+    public DbSet<Domain.Tools.ToolDocument> ToolDocuments => Set<Domain.Tools.ToolDocument>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

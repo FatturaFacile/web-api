@@ -1661,6 +1661,17 @@
       ]
     },
     {
+      "module": "tools",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
       "module": "swiss_fiscal",
       "read": [
         "owner",
