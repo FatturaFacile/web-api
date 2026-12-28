@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers.Associations;
 
-/// <summary>The staff side of access control: readers and occupancy.</summary>
+/// <summary>The staff side of access control: readers, access log and occupancy.</summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>
 [ApiController]
@@ -95,6 +95,46 @@ public sealed class AssociationAccessAdminController(ISender mediator, ResourceM
         var result = await mediator.Send(new GetAreaOccupancyQuery(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("associations.messages.occupancy_loaded", "Occupancy retrieved", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Replaces the secret of a reader; shown only in this response.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Secret replaced.</returns>
+    [HttpPost("access-devices/{id:guid}/rotate-secret", Name = "associations.access-devices.rotate-secret")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RotatedDeviceSecretDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RotateSecret(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RotateAccessDeviceSecretCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.secret_rotated", "Secret replaced", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Lists the access log (grid protocol).</summary>
+    /// <param name="areaId">Only this area.</param>
+    /// <param name="memberId">Only this member.</param>
+    /// <param name="decision">Only this decision.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Access log retrieved.</returns>
+    [HttpGet("access-logs", Name = "associations.access-logs.index")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<AccessLogDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Logs([FromQuery(Name = "area_id")] Guid? areaId, [FromQuery(Name = "member_id")] Guid? memberId, [FromQuery] string? decision, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ListAccessLogsQuery(GridRequestReader.Read(Request.Query), areaId, memberId, decision), cancellationToken).ConfigureAwait(false);
+        if (result.IsValues)
+        {
+            return Ok(ApiResponse.Values(result.Values!));
+        }
+
+        var message = await messages.TranslateAsync("associations.messages.access_logs_loaded", "Access log retrieved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result.Page!, message));
     }
 
     private async Task<IActionResult> RegisterCoreAsync(RegisterAssociationDevicePayload payload, CancellationToken cancellationToken)

@@ -35,6 +35,11 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationAreaLinkSender>();
         _ = services.AddScoped<EnrolmentFormResolver>();
         _ = services.AddScoped<EnrolmentCandidateRegistrar>();
+        _ = services.AddScoped<AssociationApplicationDecider>();
+        _ = services.AddScoped<AssociationBoardAgenda>();
+        _ = services.AddScoped<Ballots.AssociationBallotTally>();
+        _ = services.AddScoped<Ballots.AssociationBallotVoting>();
+        _ = services.AddScoped<Books.LegalBookBuilder>();
         return services;
     }
 }

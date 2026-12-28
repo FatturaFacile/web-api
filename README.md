@@ -578,11 +578,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.
   - `POST /association-area/instalments/{id}/pay` supports the local payment link provider only; there is no external gateway adapter.
 - Associations (T2-8, `associations 2/20`, 15 routes):
-  - The remaining 257 routes (staff management, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-9..T2-26`.
   - Fee payments confirmed online record the payment and the receipt but post no ledger invoice or payment; that bridge comes with the staff fee payments part.
   - `POST /association-payments/callback` refuses every call until `Associations:PaymentWebhookSecret` is configured; `Associations:CredentialSecret` must be set outside development.
-  - Applications waiting for the board stay `pending_board` until the staff decision routes exist; no "application received" email is sent, and the area link goes through `IPortalMailer` (the default one only logs).
+  - The area link goes through `IPortalMailer` and the "application received" notice through `IAssociationMailer`; both default implementations only log.
   - Public submissions are limited to 5 per minute and address (no hourly limit); the member tax code is stored unencrypted next to its blind index; registry types are per company only.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+- Associations (T2-9, `associations 3/20`, 15 routes):
+  - The remaining 242 routes are scheduled for `T2-10..T2-26`.
+  - A board application is put on the agenda of the next board meeting and decided there, but the routes that prepare, convene and hold meetings come in a later part, so no meeting can reach `held` through the API yet. Applications submitted before this part have no agenda point.
+  - Meetings, participants, ballots, resources, minutes, protocol entries, volunteers and reimbursements have no write routes yet.
+  - Secret ballots: voter and vote rows carry ordered identifiers and creation times, so someone with database access could match them; the legacy system used random identifiers and no times. No database triggers keep votes and access logs append-only.
+  - Two concurrent bookings of a resource are serialised by its `LockVersion` (the second gets 409); PostgreSQL has no exclusion constraint. The books are built in memory without paging, and the PDF of a book comes with `associations 4/20`.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):

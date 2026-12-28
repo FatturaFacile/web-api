@@ -25,6 +25,7 @@ public static class AssociationsInfrastructureRegistration
         _ = services.AddOptions<AssociationOptions>().Bind(configuration.GetSection(OptionsSection));
         _ = services.AddOptions<AssociationStorageOptions>().Bind(configuration.GetSection(AssociationStorageOptions.SectionName));
         services.TryAddScoped<IAssociationFileStore, FileSystemAssociationFileStore>();
+        services.TryAddScoped<IAssociationMailer, LoggingAssociationMailer>();
         return services;
     }
 }
