@@ -4192,3 +4192,19 @@ Differences from the Laravel module:
 - `GET /docs/asset/{asset}` is not ported: the HTML reference has no assets.
 - `GET` and `PUT /storage/{path}` (Laravel's signed access to the private disk) are not ported: nothing issued their signed URLs. There is no generic file route; files are read and written only through the authorized endpoints of their modules.
 - `/sanctum/csrf-cookie` is `GET /api/v1/auth/csrf-cookie`; `/up` is `/health/live` (and `/api/health`).
+
+### POS terminal (T1-321, `pos-terminal 1/2`)
+
+Served under `/api/v1/pos-terminal` (module `pos_terminal`): terminals (5), sessions index, current, show, open,
+begin-closing and cash movements (7), `catalog-snapshot` and `customers/quick`. New tables `pos_terminals`,
+`pos_sessions`, `pos_cash_movements`, `pos_orders` and `pos_payment_lines` (the last two are only read until 2/2).
+
+- 2/2 (T1-322) starts at `orders`: index, complete, park, sync, show, receipt, discard, `sessions/{id}/parked-orders`,
+  `sessions/{id}/x-report`, `sessions/{id}/close` (Z report and ledger posting), `z-reports` (2),
+  `gift-cards/lookup` and `loyalty/lookup` (14 routes; order lines and Z report tables are still to add).
+- The catalog snapshot returns no VAT rules and no `vat_rate_id`: the API stores no VAT code table. Stock is the
+  on-hand minus reserved quantity of the bins of the terminal warehouse; legacy stock shortfalls are not subtracted.
+- A quick customer address needs street, postal code and city (a contact address cannot be stored without them).
+  The duplicate check matches the VAT number, then the tax code, then the UID.
+- A cash-out refused for lack of cash no longer returns the drawer balance, to keep the closing count blind.
+- A second open session is refused with 422, or 409 when two requests race; `fiscal_device_id` is stored unchecked.
