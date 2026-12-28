@@ -13,6 +13,7 @@
     <Project Path="src/FatturaFacile.Application/FatturaFacile.Application.csproj" />
     <Project Path="src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj" />
     <Project Path="src/FatturaFacile.Infrastructure.Desktop/FatturaFacile.Infrastructure.Desktop.csproj" />
+    <Project Path="src/FatturaFacile.Migrations.PostgreSql/FatturaFacile.Migrations.PostgreSql.csproj" />
     <Project Path="src/FatturaFacile.Api/FatturaFacile.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
