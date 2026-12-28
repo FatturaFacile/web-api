@@ -575,9 +575,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Exchange rates live in their own table (`tax_engine_exchange_rates`), not in the settings exchange rates; amounts are decimals, not minor units. No EF migration (tables come from `EnsureCreated`).
   - The unit and HTTP tests are written but have not been run (CI only).
 - Associations (T2-7, `associations 1/20`, 14 routes under `/api/v1/association-access` and `/api/v1/association-area`):
-  - Remaining 272 routes (staff management, enrolment, fees/receipts, documents, authorizations sign, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-8..T2-26`.
   - `GET /association-area/members/{id}/card/pdf` renders a plain-text PDF via `SimplePdfWriter` (with the signed QR payload text) rather than an HTML/image QR-embedded template.
-  - `POST /association-area/instalments/{id}/pay` uses the local payment link provider (`/local-payment/{id}`) until the association payment callback and external gateway adapter are ported in `T2-8`.
+  - `POST /association-area/instalments/{id}/pay` supports the local payment link provider only; there is no external gateway adapter.
+- Associations (T2-8, `associations 2/20`, 15 routes):
+  - The remaining 257 routes (staff management, meetings, fundraising, legal books, third-sector statements, lex 398, sport work, sections, non-profit) are scheduled for `T2-9..T2-26`.
+  - Fee payments confirmed online record the payment and the receipt but post no ledger invoice or payment; that bridge comes with the staff fee payments part.
+  - `POST /association-payments/callback` refuses every call until `Associations:PaymentWebhookSecret` is configured; `Associations:CredentialSecret` must be set outside development.
+  - Applications waiting for the board stay `pending_board` until the staff decision routes exist; no "application received" email is sent, and the area link goes through `IPortalMailer` (the default one only logs).
+  - Public submissions are limited to 5 per minute and address (no hourly limit); the member tax code is stored unencrypted next to its blind index; registry types are per company only.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
 - Assistant (T2-6, `assistant`, 7 routes under `/api/v1/assistant`):
   - The `expiring_contracts` catalogue query currently reads `SupplierContract` (`supplier_contracts`) only; customer `ServiceContract` rows will be included once `service-management` (`T2-212..224`) is migrated.

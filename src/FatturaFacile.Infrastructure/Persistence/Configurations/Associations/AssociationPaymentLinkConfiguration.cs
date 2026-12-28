@@ -23,7 +23,7 @@ public sealed class AssociationPaymentLinkConfiguration : IEntityTypeConfigurati
         _ = builder.Property(e => e.Provider).HasMaxLength(30).IsRequired();
         _ = builder.Property(e => e.ProviderReference).HasMaxLength(100).IsRequired();
         _ = builder.Property(e => e.Amount).HasPrecision(12, 2);
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationFeeInstalment>().WithMany().HasForeignKey(e => e.FeeInstalmentId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.ProviderReference).IsUnique();

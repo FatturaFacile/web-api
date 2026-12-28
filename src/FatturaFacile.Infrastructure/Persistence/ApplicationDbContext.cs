@@ -1277,6 +1277,36 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the association member documents.</summary>
+    public DbSet<AssociationMemberDocument> AssociationMemberDocuments => Set<AssociationMemberDocument>();
+
+    /// <summary>Gets the association receipts.</summary>
+    public DbSet<AssociationReceipt> AssociationReceipts => Set<AssociationReceipt>();
+
+    /// <summary>Gets the association fee payments.</summary>
+    public DbSet<AssociationFeePayment> AssociationFeePayments => Set<AssociationFeePayment>();
+
+    /// <summary>Gets the association enrolment forms.</summary>
+    public DbSet<AssociationEnrolmentForm> AssociationEnrolmentForms => Set<AssociationEnrolmentForm>();
+
+    /// <summary>Gets the association enrolment form documents.</summary>
+    public DbSet<AssociationEnrolmentFormDocument> AssociationEnrolmentFormDocuments => Set<AssociationEnrolmentFormDocument>();
+
+    /// <summary>Gets the association enrolment applications.</summary>
+    public DbSet<AssociationEnrolmentApplication> AssociationEnrolmentApplications => Set<AssociationEnrolmentApplication>();
+
+    /// <summary>Gets the association enrolment uploads.</summary>
+    public DbSet<AssociationEnrolmentUpload> AssociationEnrolmentUploads => Set<AssociationEnrolmentUpload>();
+
+    /// <summary>Gets the association registry types.</summary>
+    public DbSet<AssociationRegistryType> AssociationRegistryTypes => Set<AssociationRegistryType>();
+
+    /// <summary>Gets the association registry assignments.</summary>
+    public DbSet<AssociationRegistryAssignment> AssociationRegistryAssignments => Set<AssociationRegistryAssignment>();
+
+    /// <summary>Gets the association family discounts.</summary>
+    public DbSet<AssociationFamilyDiscount> AssociationFamilyDiscounts => Set<AssociationFamilyDiscount>();
+
     /// <summary>Gets the association settings.</summary>
     public DbSet<AssociationSetting> AssociationSettings => Set<AssociationSetting>();
 
