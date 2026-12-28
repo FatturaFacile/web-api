@@ -27,6 +27,7 @@ public sealed class BiResources(IRepository<BiDashboard> dashboards, IRepository
     /// <summary>Changes who can open a record.</summary>
     /// <param name="resource">The record.</param>
     /// <param name="visibility">The new visibility.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The record is neither a dashboard nor a saved query.</exception>
     public void SetVisibility(IBiShareable resource, string visibility)
     {
         ArgumentNullException.ThrowIfNull(resource);

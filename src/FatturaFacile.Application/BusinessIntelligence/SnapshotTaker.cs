@@ -22,6 +22,7 @@ public sealed class SnapshotTaker(BiQueryRunner runner, DashboardFigures figures
     /// <param name="day">The day of the figures.</param>
     /// <param name="cancellationToken">The token.</param>
     /// <returns>The snapshot, not yet stored.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The source is neither a saved query nor a dashboard.</exception>
     public Task<BiSnapshot> TakeAsync(IBiShareable source, string trigger, Guid takenBy, DateOnly day, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
