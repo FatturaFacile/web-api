@@ -16,8 +16,8 @@ public sealed class GetRpHeatmapQueryValidator : AbstractValidator<GetRpHeatmapQ
     /// <param name="employees">The employees.</param>
     public GetRpHeatmapQueryValidator(IRepository<Employee> employees)
     {
-        this.Check<GetRpHeatmapQuery>((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
-        this.CheckLookups<GetRpHeatmapQuery>((query, failures, cancellationToken) =>
+        this.Check((query, failures) => RpWindowRules.Check(failures, query.Window, limitSpan: true));
+        this.CheckLookups((query, failures, cancellationToken) =>
             RpWindowRules.CheckLookupsAsync(employees, failures, query.Window, cancellationToken));
     }
 }

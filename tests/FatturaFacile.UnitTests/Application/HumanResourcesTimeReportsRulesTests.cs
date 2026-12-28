@@ -210,7 +210,7 @@ public sealed class HumanResourcesTimeReportsRulesTests
         Assert.Null(TimeReportJson.ToValues(null));
         Assert.Null(TimeReportJson.ToValues("[1,2]"));
 
-        var values = TimeReportJson.ToValues("{\"a\":\"text\",\"b\":3,\"c\":true,\"d\":false,\"e\":null,\"f\":1.5,\"g\":[1]}")!;
+        var values = TimeReportJson.ToValues(/*lang=json,strict*/ "{\"a\":\"text\",\"b\":3,\"c\":true,\"d\":false,\"e\":null,\"f\":1.5,\"g\":[1]}")!;
 
         Assert.Equal("text", values["a"]);
         Assert.Equal(3L, values["b"]);

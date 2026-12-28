@@ -16,7 +16,7 @@ public static class SnapshotComparer
     /// <param name="snapshot">The frozen result.</param>
     /// <param name="current">The result of today.</param>
     /// <returns>The comparison.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The two results group differently.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The two results group differently.</exception>
     public static SnapshotComparisonDto Compare(DateOnly takenOn, JsonElement snapshot, JsonElement current)
     {
         var then = Columns(snapshot);

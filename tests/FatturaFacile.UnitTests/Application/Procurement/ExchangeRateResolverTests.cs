@@ -77,7 +77,7 @@ public sealed class ExchangeRateResolverTests : IDisposable
 
     private void AddRate(string source, string target, string day, decimal rate)
     {
-        var effective = DateOnly.ParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var effective = DateOnly.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var row = new ExchangeRate(source, target, effective, rate);
         row.AssignTenant(_harness.Tenant);
         _harness.Repository<ExchangeRate>().Items.Add(row);

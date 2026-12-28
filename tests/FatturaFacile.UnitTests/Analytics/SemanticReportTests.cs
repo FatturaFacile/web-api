@@ -27,7 +27,7 @@ public sealed class SemanticReportTests
     [Fact]
     public void Parse_KeepsOnlyWhatIsAllowed()
     {
-        var spec = Parse("""{"dimensions":["date:month","name"],"measures":["amount"],"filters":[{"field":"name","operator":"in","value":["a","b"]},{"field":"amount","operator":"gt","value":10}],"filter_tree":{"logic":"or","conditions":[{"field":"flag","operator":"eq","value":true},{"logic":"and","conditions":[{"field":"rate","operator":"between","value":["1","2"]}]}]},"sort":[{"field":"name","direction":"desc"}],"limit":5,"period":{"preset":"year_to_date"},"compare":"previous_year"}""");
+        var spec = Parse(/*lang=json,strict*/ """{"dimensions":["date:month","name"],"measures":["amount"],"filters":[{"field":"name","operator":"in","value":["a","b"]},{"field":"amount","operator":"gt","value":10}],"filter_tree":{"logic":"or","conditions":[{"field":"flag","operator":"eq","value":true},{"logic":"and","conditions":[{"field":"rate","operator":"between","value":["1","2"]}]}]},"sort":[{"field":"name","direction":"desc"}],"limit":5,"period":{"preset":"year_to_date"},"compare":"previous_year"}""");
 
         Assert.Equal(["date:month", "name"], spec.Dimensions.Select(d => d.Token));
         Assert.Equal(2, spec.Filters.Count);
@@ -37,21 +37,21 @@ public sealed class SemanticReportTests
     }
 
     [Theory]
-    [InlineData("""{"measures":[]}""", "measures")]
-    [InlineData("""{"measures":["secret"]}""", "measures.0")]
-    [InlineData("""{"measures":["amount","amount"]}""", "measures.1")]
-    [InlineData("""{"measures":["amount"],"dimensions":["password"]}""", "dimensions.0")]
-    [InlineData("""{"measures":["amount"],"dimensions":["name:month"]}""", "dimensions.0")]
-    [InlineData("""{"measures":["amount"],"dimensions":["name","name"]}""", "dimensions.1")]
-    [InlineData("""{"measures":["amount"],"filters":[{"field":"x","operator":"eq","value":1}]}""", "filters.0.field")]
-    [InlineData("""{"measures":["amount"],"filters":[{"field":"name","operator":"gt","value":1}]}""", "filters.0.operator")]
-    [InlineData("""{"measures":["amount"],"filters":[{"field":"date","operator":"eq","value":"1 OR 1=1"}]}""", "filters.0.value")]
-    [InlineData("""{"measures":["amount"],"filter_tree":{"conditions":[{"field":"amount","operator":"gt","value":1}]}}""", "filter_tree.conditions.0.field")]
-    [InlineData("""{"measures":["amount"],"sort":[{"field":"name"}]}""", "sort.0.field")]
-    [InlineData("""{"measures":["amount"],"limit":100000}""", "limit")]
-    [InlineData("""{"measures":["amount"],"period":{"from":"2020-01-01","to":"2026-01-01"}}""", "period")]
-    [InlineData("""{"measures":["amount"],"period":{"preset":"forever"}}""", "period.preset")]
-    [InlineData("""{"measures":["amount"],"compare":"previous_period"}""", "compare")]
+    [InlineData(/*lang=json,strict*/ """{"measures":[]}""", "measures")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["secret"]}""", "measures.0")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount","amount"]}""", "measures.1")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"dimensions":["password"]}""", "dimensions.0")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"dimensions":["name:month"]}""", "dimensions.0")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"dimensions":["name","name"]}""", "dimensions.1")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"filters":[{"field":"x","operator":"eq","value":1}]}""", "filters.0.field")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"filters":[{"field":"name","operator":"gt","value":1}]}""", "filters.0.operator")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"filters":[{"field":"date","operator":"eq","value":"1 OR 1=1"}]}""", "filters.0.value")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"filter_tree":{"conditions":[{"field":"amount","operator":"gt","value":1}]}}""", "filter_tree.conditions.0.field")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"sort":[{"field":"name"}]}""", "sort.0.field")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"limit":100000}""", "limit")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"period":{"from":"2020-01-01","to":"2026-01-01"}}""", "period")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"period":{"preset":"forever"}}""", "period.preset")]
+    [InlineData(/*lang=json,strict*/ """{"measures":["amount"],"compare":"previous_period"}""", "compare")]
     public void Parse_RefusesAnythingElse(string json, string key)
     {
         var error = Assert.Throws<RequestValidationException>(() => Parse(json));
@@ -69,7 +69,7 @@ public sealed class SemanticReportTests
             Row(new DateOnly(2026, 3, 9), "b", 50m),
             Row(new DateOnly(2026, 3, 9), name: null, 1m),
         };
-        var spec = Parse("""{"dimensions":["name"],"measures":["amount","average","rows","names"],"filters":[{"field":"amount","operator":"gte","value":2}]}""");
+        var spec = Parse(/*lang=json,strict*/ """{"dimensions":["name"],"measures":["amount","average","rows","names"],"filters":[{"field":"amount","operator":"gte","value":2}]}""");
 
         var groups = ReportAggregator.Aggregate(Dataset, spec, rows);
         var total = ReportAggregator.Aggregate(Dataset, spec with { Dimensions = [], Filters = [] }, []);

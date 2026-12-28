@@ -30,7 +30,7 @@ public sealed class AssetSourceReader(
     /// <param name="sourceId">The line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The data of the line.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The line does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The line does not exist in the company.</exception>
     public Task<AssetSource> ReadAsync(string sourceType, Guid sourceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(sourceType);

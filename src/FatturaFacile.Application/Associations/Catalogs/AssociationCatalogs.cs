@@ -18,7 +18,7 @@ public static class AssociationCatalogs
     /// <summary>Finds a catalog.</summary>
     /// <param name="name">The name.</param>
     /// <returns>The catalog.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The catalog is unknown.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The catalog is unknown.</exception>
     public static ICatalogDefinition Get(string name) =>
         All.TryGetValue(name, out var found) ? found : throw AssociationErrors.NotFound("Unknown catalog.");
 }

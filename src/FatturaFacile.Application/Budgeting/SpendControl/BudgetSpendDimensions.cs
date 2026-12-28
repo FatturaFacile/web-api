@@ -21,7 +21,7 @@ public sealed class BudgetSpendDimensions(IRepository<LedgerAccount> accounts, I
     /// <param name="projectId">The project.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The operation is refused.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The operation is refused.</exception>
     public async Task EnsureAsync(Guid? accountId, Guid? costCenterId, Guid? projectId, CancellationToken cancellationToken)
     {
         if (accountId is { } account && !await accounts.AnyAsync(a => a.Id == account, cancellationToken).ConfigureAwait(false))

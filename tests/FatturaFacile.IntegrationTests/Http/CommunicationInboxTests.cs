@@ -116,13 +116,13 @@ public sealed class CommunicationInboxTests(CommunicationFactory factory) : ICla
         using var saved = await owner.PutJsonAsync($"{Root}/channels/email", new { driver = "mail", credentials = new { inbound_secret = Secret } });
         var channel = (await saved.DataAsync()).Id();
         var route = $"/api/v1/webhooks/communication/email/{channel}";
-        const string body = "{\"from\":\"carla@example.com\",\"from_name\":\"Carla\",\"text\":\"Hello\"}";
+        const string body = /*lang=json,strict*/ "{\"from\":\"carla@example.com\",\"from_name\":\"Carla\",\"text\":\"Hello\"}";
 
         var sentAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
         using var accepted = await PostSignedAsync(anonymous, route, body, Secret, sentAt);
         using var replayed = await PostSignedAsync(anonymous, route, body, Secret, sentAt);
         using var forged = await PostSignedAsync(anonymous, route, body, "wrong");
-        using var invalid = await PostSignedAsync(anonymous, route, "{\"from\":\"nobody\"}", Secret);
+        using var invalid = await PostSignedAsync(anonymous, route, /*lang=json,strict*/ "{\"from\":\"nobody\"}", Secret);
         using var notJson = await PostSignedAsync(anonymous, route, "not json", Secret);
         using var unknown = await PostSignedAsync(anonymous, $"/api/v1/webhooks/communication/email/{Guid.NewGuid()}", body, Secret);
         var stored = await factory.InGlobalScopeAsync(ctx => ctx.CommunicationConversationMessages.IgnoreQueryFilters().Where(m => m.TenantId == world.Tenant).ToListAsync());

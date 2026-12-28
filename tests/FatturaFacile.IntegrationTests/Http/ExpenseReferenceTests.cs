@@ -187,8 +187,8 @@ public sealed class ExpenseReferenceTests(ApiFactory factory) : IClassFixture<Ap
         var world = await factory.SeedPurchasesWorldAsync("ExpenseViolations");
         var memberId = await factory.TravelUserIdAsync(world.MemberEmail);
         var ownerId = await factory.TravelUserIdAsync(world.OwnerEmail);
-        const string Warning = "[{\"code\":\"vat_not_recoverable\",\"severity\":\"warning\",\"params\":{}}]";
-        const string Both = "[{\"code\":\"receipt_required\",\"severity\":\"blocking\",\"params\":{\"threshold\":\"0.00\"}},{\"code\":\"vat_not_recoverable\",\"severity\":\"warning\",\"params\":{}}]";
+        const string Warning = /*lang=json,strict*/ "[{\"code\":\"vat_not_recoverable\",\"severity\":\"warning\",\"params\":{}}]";
+        const string Both = /*lang=json,strict*/ "[{\"code\":\"receipt_required\",\"severity\":\"blocking\",\"params\":{\"threshold\":\"0.00\"}},{\"code\":\"vat_not_recoverable\",\"severity\":\"warning\",\"params\":{}}]";
         var mine = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0001");
         var others = await factory.SeedReportAsync(world.Tenant, ownerId, number: "ER-2028-0002");
         var cancelled = await factory.SeedReportAsync(world.Tenant, memberId, "cancelled", number: "ER-2028-0003");

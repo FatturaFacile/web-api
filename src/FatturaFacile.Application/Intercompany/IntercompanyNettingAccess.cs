@@ -19,8 +19,8 @@ public sealed class IntercompanyNettingAccess(IRepository<IntercompanyNettingRun
     /// <param name="expectedVersion">The version the change is based on, when stated.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">When the version is old.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the record is missing.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">When the version is old.</exception>
     public async Task<IntercompanyNettingRun> GetAsync(Guid id, int? expectedVersion, CancellationToken cancellationToken)
     {
         var run = await runs.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.Missing();

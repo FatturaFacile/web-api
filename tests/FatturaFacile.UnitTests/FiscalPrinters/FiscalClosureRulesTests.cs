@@ -68,7 +68,7 @@ public sealed class FiscalClosureRulesTests
     public void Signature_IsBoundToPaymentAndTime()
     {
         var id = Guid.CreateVersion7();
-        var body = Encoding.UTF8.GetBytes("{\"status\":\"Approved\"}");
+        var body = Encoding.UTF8.GetBytes(/*lang=json,strict*/ "{\"status\":\"Approved\"}");
         var now = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
         var timestamp = new DateTimeOffset(now).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
         var signature = TerminalCallbackSignature.Sign("secret", timestamp, id, body);

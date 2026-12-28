@@ -28,7 +28,7 @@ public sealed class WidgetValidatorTests
         {
             Dataset = new Optional<string?>("Bad Key"),
             Spec = new Optional<JsonElement?>(Element("[1]")),
-            Config = new Optional<JsonElement?>(Element("""{"drill_path":["a",5]}""")),
+            Config = new Optional<JsonElement?>(Element(/*lang=json,strict*/ """{"drill_path":["a",5]}""")),
             Layout = new Optional<WidgetLayoutInput?>(new WidgetLayoutInput(12, -1, 0, 41)),
         };
 
@@ -42,7 +42,7 @@ public sealed class WidgetValidatorTests
     [Fact]
     public void View_UsesTheQueryNames()
     {
-        var view = new BiViewRequest(Element("""{"period":{"preset":"never"},"filters":[{"operator":"eq"}]}"""), [new BiDrillStep(Dimension: null, "x")]);
+        var view = new BiViewRequest(Element(/*lang=json,strict*/ """{"period":{"preset":"never"},"filters":[{"operator":"eq"}]}"""), [new BiDrillStep(Dimension: null, "x")]);
 
         var fields = new BiViewRequestValidator().Validate(view).Errors.ConvertAll(e => e.PropertyName);
 

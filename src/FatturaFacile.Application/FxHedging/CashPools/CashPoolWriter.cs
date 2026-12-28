@@ -16,7 +16,7 @@ namespace FatturaFacile.Application.FxHedging.CashPools;
 /// <param name="reader">The pool reader.</param>
 public sealed class CashPoolWriter(IRepository<FxCashPool> pools, CashPoolReader reader)
 {
-    private const string DefaultSchedule = "{\"frequency\":\"calendar_quarter\"}";
+    private const string DefaultSchedule = /*lang=json,strict*/ "{\"frequency\":\"calendar_quarter\"}";
 
     /// <summary>Adds a draft pool to the unit of work.</summary>
     /// <param name="body">The validated fields.</param>

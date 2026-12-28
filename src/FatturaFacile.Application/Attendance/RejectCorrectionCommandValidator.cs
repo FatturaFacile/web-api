@@ -16,7 +16,7 @@ public sealed class RejectCorrectionCommandValidator : AbstractValidator<RejectC
     /// <summary>Initializes a new instance of the <see cref="RejectCorrectionCommandValidator"/> class.</summary>
     public RejectCorrectionCommandValidator()
     {
-        this.Check<RejectCorrectionCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "rejection_reason", command.RejectionReason, Presence.Required, 1000);
             if (command.RejectionReason.Or(fallback: null)?.Trim() is { Length: > 0 and < MinLength })

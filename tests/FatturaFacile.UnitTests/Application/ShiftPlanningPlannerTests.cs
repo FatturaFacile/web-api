@@ -107,7 +107,7 @@ public sealed class ShiftPlanningPlannerTests
         Assert.Null(view.LockedAt);
         Assert.Equal(DateTimeKind.Utc, RosterViews.PeriodOf(new RosterSchedulePeriod { LockedAt = published }).LockedAt!.Value.Kind);
 
-        var template = new RosterShiftTemplate { Code = "EARLY", NameJson = "{\"en\":\"Early\"}", StartTime = new TimeOnly(6, 0), EndTime = new TimeOnly(14, 30), BreakMinutes = 30, ColorHex = "#112233" };
+        var template = new RosterShiftTemplate { Code = "EARLY", NameJson = /*lang=json,strict*/ "{\"en\":\"Early\"}", StartTime = new TimeOnly(6, 0), EndTime = new TimeOnly(14, 30), BreakMinutes = 30, ColorHex = "#112233" };
         var shown = RosterViews.TemplateOf(template);
         Assert.Equal("06:00", shown.StartTime);
         Assert.Equal("14:30", shown.EndTime);

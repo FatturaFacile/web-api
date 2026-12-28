@@ -19,7 +19,7 @@ public sealed class SplitPayslipsCommandValidator : AbstractValidator<SplitPaysl
     public SplitPayslipsCommandValidator(IRepository<Company> companies)
     {
         ArgumentNullException.ThrowIfNull(companies);
-        this.Check<SplitPayslipsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.File is not { } file || file.Content.IsEmpty)
             {
@@ -45,7 +45,7 @@ public sealed class SplitPayslipsCommandValidator : AbstractValidator<SplitPaysl
                 ContractRules.Add(failures, "period_month", "The period month field must be between 1 and 12.");
             }
         });
-        this.CheckLookups<SplitPayslipsCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.LegalEntityId.Or(fallback: null) is { } entity && !await companies.AnyAsync(x => x.Id == entity, cancellationToken).ConfigureAwait(false))
             {

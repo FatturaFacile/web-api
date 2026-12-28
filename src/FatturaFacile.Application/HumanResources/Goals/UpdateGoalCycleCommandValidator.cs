@@ -14,6 +14,6 @@ public sealed class UpdateGoalCycleCommandValidator : AbstractValidator<UpdateGo
     /// <summary>Initializes a new instance of the <see cref="UpdateGoalCycleCommandValidator"/> class.</summary>
     public UpdateGoalCycleCommandValidator()
     {
-        this.Check<UpdateGoalCycleCommand>((command, failures) => GoalValidation.CheckCycle(failures, command, Presence.RequiredWhenSent));
+        this.Check((command, failures) => GoalValidation.CheckCycle(failures, command, Presence.RequiredWhenSent));
     }
 }

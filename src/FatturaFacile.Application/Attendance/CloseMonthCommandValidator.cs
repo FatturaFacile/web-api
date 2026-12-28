@@ -19,7 +19,7 @@ public sealed class CloseMonthCommandValidator : AbstractValidator<CloseMonthCom
     /// <summary>Initializes a new instance of the <see cref="CloseMonthCommandValidator"/> class.</summary>
     public CloseMonthCommandValidator()
     {
-        this.Check<CloseMonthCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.WholeNumber(failures, "year", command.Year, Presence.Required, AttPeriodRules.MinYear);
             AttRules.Range(failures, "year", command.Year, AttPeriodRules.MinYear, AttPeriodRules.MaxYear);

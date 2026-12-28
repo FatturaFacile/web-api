@@ -14,7 +14,7 @@ public sealed class UpdatePositionCommandValidator : AbstractValidator<UpdatePos
     /// <param name="rules">The organisation rules.</param>
     public UpdatePositionCommandValidator(OrganizationRules rules)
     {
-        this.Check<UpdatePositionCommand>((command, failures) => OrganizationRules.Check(failures, command, creating: false));
-        this.CheckLookups<UpdatePositionCommand>((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
+        this.Check((command, failures) => OrganizationRules.Check(failures, command, creating: false));
+        this.CheckLookups((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
     }
 }

@@ -48,7 +48,7 @@ public static class ItalianPayrollTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async db =>
         {
-            var period = new ItalianPayrollPeriod { Year = year, Month = month, ValidationReportJson = """{"errors":0}""" };
+            var period = new ItalianPayrollPeriod { Year = year, Month = month, ValidationReportJson = /*lang=json,strict*/ """{"errors":0}""" };
             period.AssignTenant(tenantId);
             _ = db.Set<ItalianPayrollPeriod>().Add(period);
             _ = await db.SaveChangesAsync();

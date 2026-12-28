@@ -16,7 +16,7 @@ public sealed class StartProductionCommandValidator : AbstractValidator<StartPro
     /// <summary>Initializes a new instance of the <see cref="StartProductionCommandValidator"/> class.</summary>
     public StartProductionCommandValidator()
     {
-        this.Check<StartProductionCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             MesCommandRules.Check(command, failures);
             ContractRules.OneOf(failures, "machine_mode", command.MachineMode, Presence.Optional, [.. Enum.GetValues<MesMachineMode>().Select(MesWire.ToWire)]);

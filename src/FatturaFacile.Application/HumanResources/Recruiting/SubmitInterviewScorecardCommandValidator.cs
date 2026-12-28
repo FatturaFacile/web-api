@@ -19,7 +19,7 @@ public sealed class SubmitInterviewScorecardCommandValidator : AbstractValidator
     /// <summary>Initializes a new instance of the <see cref="SubmitInterviewScorecardCommandValidator"/> class.</summary>
     public SubmitInterviewScorecardCommandValidator()
     {
-        this.Check<SubmitInterviewScorecardCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "stage", command.Stage, Presence.Required, ApplicationStages.Interview);
             ContractRules.OneOf(failures, "recommendation", command.Recommendation, Presence.Required, ScorecardRecommendations.All);

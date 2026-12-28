@@ -16,7 +16,7 @@ public static class TransferPricer
     /// <param name="markupPct">The mark-up of the cost plus rule.</param>
     /// <param name="transferPrice">The price per unit of the transfer price rule.</param>
     /// <returns>Both amounts, to the cent.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the transfer price rule has no positive price.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the transfer price rule has no positive price.</exception>
     public static (decimal StandardCost, decimal Amount) Price(string rule, decimal quantity, decimal unitCost, decimal markupPct, decimal? transferPrice)
     {
         var standard = Cents(quantity * unitCost);

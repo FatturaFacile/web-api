@@ -14,6 +14,6 @@ public sealed class UpdateSalaryComponentCommandValidator : AbstractValidator<Up
     /// <summary>Initializes a new instance of the <see cref="UpdateSalaryComponentCommandValidator"/> class.</summary>
     public UpdateSalaryComponentCommandValidator()
     {
-        this.Check<UpdateSalaryComponentCommand>((command, failures) => ContractValidation.Component(failures, command, Presence.RequiredWhenSent));
+        this.Check((command, failures) => ContractValidation.Component(failures, command, Presence.RequiredWhenSent));
     }
 }

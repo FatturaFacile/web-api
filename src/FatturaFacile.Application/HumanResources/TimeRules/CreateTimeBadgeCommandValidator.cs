@@ -14,7 +14,7 @@ public sealed class CreateTimeBadgeCommandValidator : AbstractValidator<CreateTi
     /// <summary>Initializes a new instance of the <see cref="CreateTimeBadgeCommandValidator"/> class.</summary>
     public CreateTimeBadgeCommandValidator()
     {
-        this.Check<CreateTimeBadgeCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             ContractRules.Text(failures, "badge_code", command.BadgeCode, Presence.Required, 120);

@@ -20,7 +20,7 @@ internal sealed class KnownUserDirectory : IUserDirectory
     {
         Lookups++;
         var info = userId == Known ? new UserInfo { Id = userId, Name = "Known", Email = "known@api.test", Locale = "en" } : null;
-        return Task.FromResult<UserInfo?>(info);
+        return Task.FromResult(info);
     }
 
     /// <inheritdoc/>

@@ -20,11 +20,11 @@ public sealed class HttpOmniMessageSenderTests
     /// <param name="path">A part of the called address.</param>
     /// <returns>A task.</returns>
     [Theory]
-    [InlineData(OmniChannelTypes.WhatsApp, "{\"messages\":[{\"id\":\"X1\"}]}", "/123/messages")]
-    [InlineData(OmniChannelTypes.Telegram, "{\"ok\":true,\"result\":{\"message_id\":\"X1\"}}", "/botbot:token/sendMessage")]
-    [InlineData(OmniChannelTypes.SmsTwilio, "{\"sid\":\"X1\"}", "/Accounts/AC1/Messages.json")]
-    [InlineData(OmniChannelTypes.SmsSkebby, "{\"order_id\":\"X1\"}", "/sms")]
-    [InlineData(OmniChannelTypes.SmsSwisscom, "{\"message_id\":\"X1\"}", "/messaging/sms")]
+    [InlineData(OmniChannelTypes.WhatsApp, /*lang=json,strict*/ "{\"messages\":[{\"id\":\"X1\"}]}", "/123/messages")]
+    [InlineData(OmniChannelTypes.Telegram, /*lang=json,strict*/ "{\"ok\":true,\"result\":{\"message_id\":\"X1\"}}", "/botbot:token/sendMessage")]
+    [InlineData(OmniChannelTypes.SmsTwilio, /*lang=json,strict*/ "{\"sid\":\"X1\"}", "/Accounts/AC1/Messages.json")]
+    [InlineData(OmniChannelTypes.SmsSkebby, /*lang=json,strict*/ "{\"order_id\":\"X1\"}", "/sms")]
+    [InlineData(OmniChannelTypes.SmsSwisscom, /*lang=json,strict*/ "{\"message_id\":\"X1\"}", "/messaging/sms")]
     public async Task Send_PostsToTheProvider(string channel, string answer, string path)
     {
         using var handler = new Answer(HttpStatusCode.OK, answer);
@@ -44,7 +44,7 @@ public sealed class HttpOmniMessageSenderTests
     [Fact]
     public async Task Send_CarriesTemplateDocumentAndButtons()
     {
-        using var handler = new Answer(HttpStatusCode.OK, "{\"ok\":true}");
+        using var handler = new Answer(HttpStatusCode.OK, /*lang=json,strict*/ "{\"ok\":true}");
         var document = new Uri("https://erp.test/doc.pdf");
         OmniButton[] buttons = [new("PAY", "quick_reply", "Pay", Url: null), new(Id: null, "url", "Open", "https://erp.test/open")];
 
@@ -86,9 +86,9 @@ public sealed class HttpOmniMessageSenderTests
     /// <param name="answer">The provider answer.</param>
     /// <returns>A task.</returns>
     [Theory]
-    [InlineData(OmniChannelTypes.WhatsApp, HttpStatusCode.Unauthorized, "{\"error\":{\"message\":\"bad access-token\"}}")]
-    [InlineData(OmniChannelTypes.Telegram, HttpStatusCode.OK, "{\"ok\":false,\"description\":\"blocked\"}")]
-    [InlineData(OmniChannelTypes.SmsSkebby, HttpStatusCode.OK, "{\"result\":\"ERROR\"}")]
+    [InlineData(OmniChannelTypes.WhatsApp, HttpStatusCode.Unauthorized, /*lang=json,strict*/ "{\"error\":{\"message\":\"bad access-token\"}}")]
+    [InlineData(OmniChannelTypes.Telegram, HttpStatusCode.OK, /*lang=json,strict*/ "{\"ok\":false,\"description\":\"blocked\"}")]
+    [InlineData(OmniChannelTypes.SmsSkebby, HttpStatusCode.OK, /*lang=json,strict*/ "{\"result\":\"ERROR\"}")]
     [InlineData(OmniChannelTypes.SmsTwilio, HttpStatusCode.BadRequest, "not json")]
     public async Task Send_ReportsRefusals(string channel, HttpStatusCode status, string answer)
     {

@@ -21,14 +21,14 @@ public sealed class AssignTrainingCommandValidator : AbstractValidator<AssignTra
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(courses);
-        this.Check<AssignTrainingCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "course_id", command.CourseId, Presence.Required);
             ContractRules.Amount(failures, "override_cost", command.OverrideCost, Presence.Optional, 0m, CreateTrainingCourseCommandValidator.MaximumCost);
             ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, 1000);
         });
-        this.CheckLookups<AssignTrainingCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             if (command.CourseId.Or(fallback: null) is { } courseId && !await courses.AnyAsync(x => x.Id == courseId && x.IsActive, cancellationToken).ConfigureAwait(false))

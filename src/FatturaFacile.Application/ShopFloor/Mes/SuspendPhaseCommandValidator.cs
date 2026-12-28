@@ -16,7 +16,7 @@ public sealed class SuspendPhaseCommandValidator : AbstractValidator<SuspendPhas
     /// <summary>Initializes a new instance of the <see cref="SuspendPhaseCommandValidator"/> class.</summary>
     public SuspendPhaseCommandValidator()
     {
-        this.Check<SuspendPhaseCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             MesCommandRules.Check(command, failures);
             ContractRules.OneOf(failures, "reason", command.Reason, Presence.Required, [.. Enum.GetValues<MesSuspensionReason>().Select(MesWire.ToWire)]);

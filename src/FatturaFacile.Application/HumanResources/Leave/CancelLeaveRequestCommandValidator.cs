@@ -14,7 +14,7 @@ public sealed class CancelLeaveRequestCommandValidator : AbstractValidator<Cance
     /// <summary>Initializes a new instance of the <see cref="CancelLeaveRequestCommandValidator"/> class.</summary>
     public CancelLeaveRequestCommandValidator()
     {
-        this.Check<CancelLeaveRequestCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "reason", command.Reason, Presence.Required, 1000);
             if (command.Reason.Or(fallback: null) is { Length: < 3 })

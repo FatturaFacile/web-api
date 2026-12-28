@@ -149,7 +149,7 @@ public static class ArubaTestSupport
     /// <param name="id">The identifier.</param>
     /// <returns>The row.</returns>
     public static Task<T> ReadRowAsync<T>(this ApiFactory factory, Guid id)
-        where T : class, FatturaFacile.Domain.Primitives.IEntity
+        where T : class, Domain.Primitives.IEntity
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(ctx => ctx.Set<T>().IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.Id == id));

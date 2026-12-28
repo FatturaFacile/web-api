@@ -32,8 +32,7 @@ public sealed class CustomPrintTemplateRenderingTests
         """{"id":"text","type":"rich_text","props":{"html":"<p onclick=\"x()\">Hello {{ customer.name }}</p><script>alert(1)</script>"}},""" +
         """{"id":"hidden","type":"rich_text","props":{"html":"never shown"},"visibility":{"conditions":[{"field":"document.currency","operator":"eq","value":"EUR"}]}},""" +
         """{"id":"footer","type":"footer","props":{"text_key":"footer_thanks","html":"<em>bye</em>"}},""" +
-        """{"id":"qr","type":"swiss_qr_bill"}""" +
-        "]";
+        """{"id":"qr","type":"swiss_qr_bill"}]""";
 
     /// <summary>Variables are escaped, filtered, looped and capped; nothing is executed.</summary>
     [Fact]
@@ -84,7 +83,7 @@ public sealed class CustomPrintTemplateRenderingTests
     [Fact]
     public void Html_WritesBlocks()
     {
-        var layout = Layout(AllBlocks, """{"primary":"#123456","accent":"nope"}""", "body{color:red}</style><script>x</script>");
+        var layout = Layout(AllBlocks, /*lang=json,strict*/ """{"primary":"#123456","accent":"nope"}""", "body{color:red}</style><script>x</script>");
 
         var html = CustomPrintRenderer.Html(layout, Data("en"));
 
@@ -134,10 +133,10 @@ public sealed class CustomPrintTemplateRenderingTests
             Language = new("es"),
             PageFormat = new("A3"),
             Orientation = new("diagonal"),
-            Margins = new(Parse("""{"top":99,"left":"x"}""")),
-            Fonts = new(Parse("""{"body":"a;b","source":"remote","size":2}""")),
-            Palette = new(Parse("""{"primary":"blue"}""")),
-            Blocks = new(Parse("""[{"type":"nope","props":"x"},{"id":"a"}]""")),
+            Margins = new(Parse(/*lang=json,strict*/ """{"top":99,"left":"x"}""")),
+            Fonts = new(Parse(/*lang=json,strict*/ """{"body":"a;b","source":"remote","size":2}""")),
+            Palette = new(Parse(/*lang=json,strict*/ """{"primary":"blue"}""")),
+            Blocks = new(Parse(/*lang=json,strict*/ """[{"type":"nope","props":"x"},{"id":"a"}]""")),
             CustomCss = new(new string('a', 20_001)),
         };
 
@@ -148,7 +147,7 @@ public sealed class CustomPrintTemplateRenderingTests
             path => Assert.Contains(path, paths));
         Assert.Contains("blocks", PrintTemplateRules.Check(new PrintTemplateInput { Name = new("x"), Blocks = new(Parse("[]")) }, string.Empty, requireName: true).Select(f => f.Path));
         Assert.Empty(PrintTemplateRules.Check(new PrintTemplateInput(), string.Empty, requireName: false));
-        Assert.Equal([(0, "swiss_qr_bill")], CustomPrintTemplates.DisallowedBlocks(Parse("""[{"type":"swiss_qr_bill"}]"""), "quote"));
+        Assert.Equal([(0, "swiss_qr_bill")], CustomPrintTemplates.DisallowedBlocks(Parse(/*lang=json,strict*/ """[{"type":"swiss_qr_bill"}]"""), "quote"));
     }
 
     /// <summary>The best match wins; a template restricted to something else is not eligible.</summary>
@@ -174,7 +173,7 @@ public sealed class CustomPrintTemplateRenderingTests
     [Fact]
     public void Slugs_And_Bindings()
     {
-        var blocks = Parse("""[{"props":{"custom_fields":["tier"],"html":"{{ custom.po }} {{ customer.custom_fields.tier | upper }}"}},{"type":"divider"}]""");
+        var blocks = Parse(/*lang=json,strict*/ """[{"props":{"custom_fields":["tier"],"html":"{{ custom.po }} {{ customer.custom_fields.tier | upper }}"}},{"type":"divider"}]""");
 
         Assert.Equal("fattura-pro-forma-strasse", PrintTemplateSlug.Of("Fàttura  pro-forma (Straße)!"));
         Assert.Equal("template", PrintTemplateSlug.Of("***"));
@@ -185,7 +184,7 @@ public sealed class CustomPrintTemplateRenderingTests
     private static JsonElement Parse(string text) => JsonSerializer.Deserialize<JsonElement>(text);
 
     private static PrintTemplateLayout Layout(string blocks, string palette = "{}", string? css = null) =>
-        new("A4", "portrait", Parse("{}"), Parse("""{"size":10}"""), Parse(palette), Parse(blocks), css);
+        new("A4", "portrait", Parse("{}"), Parse(/*lang=json,strict*/ """{"size":10}"""), Parse(palette), Parse(blocks), css);
 
     private static IReadOnlyDictionary<string, object?> Line(string description, decimal quantity, decimal total) =>
         PrintMaps.Of(("description", description), ("quantity", quantity), ("unit_price", total), ("tax_rate", 8.1m), ("discount_percentage", 0m), ("line_total", total));

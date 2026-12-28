@@ -43,7 +43,7 @@ public sealed class IntercompanyMirrorDocuments(
     /// <param name="supplierId">The contact that stands for the issuing entity.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The supplier document.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the books cannot take the document.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the books cannot take the document.</exception>
     public Task<PassiveInvoice> CreateAsync(IntercompanyTransactionLink link, IntercompanySourceDocument source, Guid supplierId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(link);
@@ -55,7 +55,7 @@ public sealed class IntercompanyMirrorDocuments(
     /// <param name="documentId">The supplier document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the document is posted.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the books cannot take the document.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">When the books cannot take the document.</exception>
     public async Task PostAsync(Guid documentId, CancellationToken cancellationToken)
     {
         var passive = await passives.Invoices.GetByIdAsync(documentId, cancellationToken).ConfigureAwait(false) ?? throw IntercompanyErrors.SourceMissing();

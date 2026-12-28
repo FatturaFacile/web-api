@@ -95,7 +95,7 @@ public sealed class CollaborationCalendarAndWebhookTests(ApiFactory factory) : I
         await using var host = Host(new FakeWorkspaceProviders(), new FakeCalendarGateway(), new FakeChatMessenger());
         using var client = host.CreateClient();
         client.BaseAddress = new Uri("https://localhost");
-        const string Verification = """{"type":"url_verification","challenge":"abc"}""";
+        const string Verification = /*lang=json,strict*/ """{"type":"url_verification","challenge":"abc"}""";
 
         using var forged = await PostAsync(client, Hooks + "/slack/events", Verification, "application/json", "wrong");
         using var stale = await PostAsync(client, Hooks + "/slack/events", Verification, "application/json", Secret, DateTimeOffset.UtcNow.AddHours(-1));
@@ -103,11 +103,11 @@ public sealed class CollaborationCalendarAndWebhookTests(ApiFactory factory) : I
         using var malformed = await PostAsync(client, Hooks + "/slack/events", "[", "application/json", Secret);
         using var forgedInteraction = await PostAsync(client, Hooks + "/slack/interactions", "payload={}", "application/x-www-form-urlencoded", "wrong");
         using var empty = await PostAsync(client, Hooks + "/slack/interactions", "other=1", "application/x-www-form-urlencoded", Secret);
-        using var teams = await client.PostAsync(new Uri(Hooks + "/teams/messages", UriKind.Relative), new StringContent("""{"type":"message"}""", Encoding.UTF8, "application/json"));
+        using var teams = await client.PostAsync(new Uri(Hooks + "/teams/messages", UriKind.Relative), new StringContent(/*lang=json,strict*/ """{"type":"message"}""", Encoding.UTF8, "application/json"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, stale.StatusCode);
-        Assert.Equal("""{"challenge":"abc"}""", await verified.Content.ReadAsStringAsync());
+        Assert.Equal(/*lang=json,strict*/ """{"challenge":"abc"}""", await verified.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, forgedInteraction.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);

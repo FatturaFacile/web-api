@@ -24,7 +24,7 @@ public sealed class PublishShiftsCommandValidator : AbstractValidator<PublishShi
     public PublishShiftsCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<PublishShiftsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ShiftPeriodRules.Check(failures, command.From, command.To);
             ContractRules.Text(failures, "acknowledgement_reason", command.AcknowledgementReason, Presence.Optional, MaximumReason);
@@ -33,6 +33,6 @@ public sealed class PublishShiftsCommandValidator : AbstractValidator<PublishShi
                 ContractRules.Add(failures, "acknowledgement_reason", string.Create(CultureInfo.InvariantCulture, $"The acknowledgement reason field must be at least {MinimumReason} characters."));
             }
         });
-        this.CheckLookups<PublishShiftsCommand>((command, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken));
+        this.CheckLookups((command, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken));
     }
 }

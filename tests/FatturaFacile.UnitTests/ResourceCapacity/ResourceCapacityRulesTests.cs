@@ -42,9 +42,9 @@ public sealed class ResourceCapacityRulesTests
     [Fact]
     public void Weekdays_ReadTheTerms()
     {
-        Assert.Equal<int>([1, 3, 5], RpResourceRules.Weekdays("""{"work_weekdays":[1,3,3,5,9,0,"x"]}"""));
-        Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays("""{"work_weekdays":[]}"""));
-        Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays("""{"work_weekdays":"mon"}"""));
+        Assert.Equal<int>([1, 3, 5], RpResourceRules.Weekdays(/*lang=json,strict*/ """{"work_weekdays":[1,3,3,5,9,0,"x"]}"""));
+        Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays(/*lang=json,strict*/ """{"work_weekdays":[]}"""));
+        Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays(/*lang=json,strict*/ """{"work_weekdays":"mon"}"""));
         Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays("{}"));
         Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays("[1]"));
         Assert.Equal<int>([1, 2, 3, 4, 5], RpResourceRules.Weekdays("not json"));
@@ -56,11 +56,11 @@ public sealed class ResourceCapacityRulesTests
     [Fact]
     public void Location_FallsBackToTheTenantCountry()
     {
-        Assert.Equal(new RpWorkLocation("IT", "MI", "Milano"), RpResourceRules.Location("""{"work_location":{"country":"it","region":"mi","municipality":"Milano"}}""", "CH"));
-        Assert.Equal(new RpWorkLocation("DE", null, null), RpResourceRules.Location("""{"work_location":{"country":"de"}}""", "CH"));
-        Assert.Equal(new RpWorkLocation("CH", "TI", null), RpResourceRules.Location("""{"work_location":{"region":"ZH"}}""", "ch"));
+        Assert.Equal(new RpWorkLocation("IT", "MI", "Milano"), RpResourceRules.Location(/*lang=json,strict*/ """{"work_location":{"country":"it","region":"mi","municipality":"Milano"}}""", "CH"));
+        Assert.Equal(new RpWorkLocation("DE", null, null), RpResourceRules.Location(/*lang=json,strict*/ """{"work_location":{"country":"de"}}""", "CH"));
+        Assert.Equal(new RpWorkLocation("CH", "TI", null), RpResourceRules.Location(/*lang=json,strict*/ """{"work_location":{"region":"ZH"}}""", "ch"));
         Assert.Equal(new RpWorkLocation("CH", "TI", null), RpResourceRules.Location(null, "CH"));
-        Assert.Equal(new RpWorkLocation("IT", null, null), RpResourceRules.Location("""{"work_location":"x"}""", "it"));
+        Assert.Equal(new RpWorkLocation("IT", null, null), RpResourceRules.Location(/*lang=json,strict*/ """{"work_location":"x"}""", "it"));
         Assert.Equal(new RpWorkLocation("IT", null, null), RpResourceRules.Location("broken", "IT"));
         Assert.Throws<ArgumentNullException>(() => RpResourceRules.Location(null, null!));
     }

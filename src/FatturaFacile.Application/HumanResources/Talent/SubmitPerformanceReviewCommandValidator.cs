@@ -24,7 +24,7 @@ public sealed class SubmitPerformanceReviewCommandValidator : AbstractValidator<
     public SubmitPerformanceReviewCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<SubmitPerformanceReviewCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             ContractRules.Text(failures, "review_period", command.ReviewPeriod, Presence.Required, 30);
@@ -34,7 +34,7 @@ public sealed class SubmitPerformanceReviewCommandValidator : AbstractValidator<
             ContractRules.Amount(failures, "recommended_salary_increase_percent", command.RecommendedSalaryIncreasePercent, Presence.Optional, 0m, 100m);
             ContractRules.OneOf(failures, "successor_readiness", command.SuccessorReadiness, Presence.Optional, SuccessorReadiness.All);
         });
-        this.CheckLookups<SubmitPerformanceReviewCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             await hr.EmployeeAsync(failures, "reviewer_employee_id", command.ReviewerEmployeeId, cancellationToken).ConfigureAwait(false);

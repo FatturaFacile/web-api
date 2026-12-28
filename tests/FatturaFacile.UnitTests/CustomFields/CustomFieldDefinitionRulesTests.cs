@@ -19,33 +19,33 @@ public sealed class CustomFieldDefinitionRulesTests
     /// <param name="code">The expected code, or empty.</param>
     [Theory]
     [InlineData("select", "{}", "options_required")]
-    [InlineData("select", """{"options":[]}""", "options_required")]
-    [InlineData("multiselect", """{"options":[{"value":"a"},{"value":"a"}]}""", "options_invalid")]
-    [InlineData("select", """{"options":[{"value":" "}]}""", "options_invalid")]
-    [InlineData("select", """{"options":["a"]}""", "options_invalid")]
-    [InlineData("select", """{"options":[{"value":1},{"value":"b"}]}""", "")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":[]}""", "options_required")]
+    [InlineData("multiselect", /*lang=json,strict*/ """{"options":[{"value":"a"},{"value":"a"}]}""", "options_invalid")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":[{"value":" "}]}""", "options_invalid")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":["a"]}""", "options_invalid")]
+    [InlineData("select", /*lang=json,strict*/ """{"options":[{"value":1},{"value":"b"}]}""", "")]
     [InlineData("number", "{}", "")]
-    [InlineData("number", """{"precision":7}""", "precision_invalid")]
-    [InlineData("number", """{"precision":"x"}""", "precision_invalid")]
-    [InlineData("number", """{"min":5,"max":1}""", "range_invalid")]
-    [InlineData("number", """{"min":1,"max":"5","precision":"2"}""", "")]
-    [InlineData("text", """{"pattern":"["}""", "pattern_invalid")]
-    [InlineData("text", """{"pattern":"^a+$"}""", "")]
-    [InlineData("entity_reference", """{"target_entity":"order"}""", "invalid_reference_target")]
-    [InlineData("entity_reference", """{"target_entity":"user"}""", "")]
+    [InlineData("number", /*lang=json,strict*/ """{"precision":7}""", "precision_invalid")]
+    [InlineData("number", /*lang=json,strict*/ """{"precision":"x"}""", "precision_invalid")]
+    [InlineData("number", /*lang=json,strict*/ """{"min":5,"max":1}""", "range_invalid")]
+    [InlineData("number", /*lang=json,strict*/ """{"min":1,"max":"5","precision":"2"}""", "")]
+    [InlineData("text", /*lang=json,strict*/ """{"pattern":"["}""", "pattern_invalid")]
+    [InlineData("text", /*lang=json,strict*/ """{"pattern":"^a+$"}""", "")]
+    [InlineData("entity_reference", /*lang=json,strict*/ """{"target_entity":"order"}""", "invalid_reference_target")]
+    [InlineData("entity_reference", /*lang=json,strict*/ """{"target_entity":"user"}""", "")]
     [InlineData("formula", "{}", "formula_empty")]
-    [InlineData("formula", """{"expression":"new_field + 1"}""", "formula_self_reference")]
-    [InlineData("formula", """{"expression":"ghost + 1"}""", "formula_unknown_variable")]
-    [InlineData("formula", """{"expression":"sale_price * custom.base"}""", "")]
-    [InlineData("formula", """{"expression":"loop + 1"}""", "formula_cycle")]
+    [InlineData("formula", /*lang=json,strict*/ """{"expression":"new_field + 1"}""", "formula_self_reference")]
+    [InlineData("formula", /*lang=json,strict*/ """{"expression":"ghost + 1"}""", "formula_unknown_variable")]
+    [InlineData("formula", /*lang=json,strict*/ """{"expression":"sale_price * custom.base"}""", "")]
+    [InlineData("formula", /*lang=json,strict*/ """{"expression":"loop + 1"}""", "formula_cycle")]
     [InlineData("date", "{}", "")]
     public void Settings(string type, string config, string code)
     {
         List<CustomFieldDefinition> existing =
         [
             Field("base", "number", "{}"),
-            Field("loop", "formula", """{"expression":"custom.new_field"}"""),
-            Field("broken", "formula", """{"expression":"("}"""),
+            Field("loop", "formula", /*lang=json,strict*/ """{"expression":"custom.new_field"}"""),
+            Field("broken", "formula", /*lang=json,strict*/ """{"expression":"("}"""),
         ];
 
         var problems = DefinitionConfigValidator.Validate(Field("new_field", type, config), visibilityRule: null, requiredRule: null, existing);
@@ -58,14 +58,14 @@ public sealed class CustomFieldDefinitionRulesTests
     /// <param name="valid">Whether it is accepted.</param>
     [Theory]
     [InlineData("{}", true)]
-    [InlineData("""{"combinator":"or","conditions":[{"field":"sku","operator":"eq","value":1},{"conditions":[{"field":"custom.base","operator":"empty"}]}]}""", true)]
-    [InlineData("""{"combinator":"xor"}""", false)]
-    [InlineData("""{"conditions":{}}""", false)]
-    [InlineData("""{"conditions":[1]}""", false)]
-    [InlineData("""{"conditions":[{"field":"A b","operator":"eq"}]}""", false)]
-    [InlineData("""{"conditions":[{"field":"sku","operator":"like"}]}""", false)]
-    [InlineData("""{"conditions":[{"field":"custom.ghost","operator":"eq"}]}""", false)]
-    [InlineData("""{"conditions":[{"field":"email","operator":"eq"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"combinator":"or","conditions":[{"field":"sku","operator":"eq","value":1},{"conditions":[{"field":"custom.base","operator":"empty"}]}]}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"combinator":"xor"}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":{}}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":[1]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":[{"field":"A b","operator":"eq"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":[{"field":"sku","operator":"like"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":[{"field":"custom.ghost","operator":"eq"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"conditions":[{"field":"email","operator":"eq"}]}""", false)]
     public void Rules(string rule, bool valid)
     {
         using var document = JsonDocument.Parse(rule);

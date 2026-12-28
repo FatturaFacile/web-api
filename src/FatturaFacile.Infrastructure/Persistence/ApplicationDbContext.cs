@@ -1118,31 +1118,31 @@ public sealed class ApplicationDbContext(
     public DbSet<CommercialDocumentLine> CommercialDocumentLines => Set<CommercialDocumentLine>();
 
     /// <summary>Gets the POS promotions.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailPromotion> RetailPromotions => Set<FatturaFacile.Domain.FiscalRetail.RetailPromotion>();
+    public DbSet<Domain.FiscalRetail.RetailPromotion> RetailPromotions => Set<Domain.FiscalRetail.RetailPromotion>();
 
     /// <summary>Gets the stock holds of the channels.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailStockReservation> RetailStockReservations => Set<FatturaFacile.Domain.FiscalRetail.RetailStockReservation>();
+    public DbSet<Domain.FiscalRetail.RetailStockReservation> RetailStockReservations => Set<Domain.FiscalRetail.RetailStockReservation>();
 
     /// <summary>Gets the channel events.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent> RetailChannelEvents => Set<FatturaFacile.Domain.FiscalRetail.RetailChannelEvent>();
+    public DbSet<Domain.FiscalRetail.RetailChannelEvent> RetailChannelEvents => Set<Domain.FiscalRetail.RetailChannelEvent>();
 
     /// <summary>Gets the returns of till sales.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturn> RetailReturns => Set<FatturaFacile.Domain.FiscalRetail.RetailReturn>();
+    public DbSet<Domain.FiscalRetail.RetailReturn> RetailReturns => Set<Domain.FiscalRetail.RetailReturn>();
 
     /// <summary>Gets the offline sales waiting for a manager.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailSyncConflict> RetailSyncConflicts => Set<FatturaFacile.Domain.FiscalRetail.RetailSyncConflict>();
+    public DbSet<Domain.FiscalRetail.RetailSyncConflict> RetailSyncConflicts => Set<Domain.FiscalRetail.RetailSyncConflict>();
 
     /// <summary>Gets the promotions applied to till sales.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailSalePromotion> RetailSalePromotions => Set<FatturaFacile.Domain.FiscalRetail.RetailSalePromotion>();
+    public DbSet<Domain.FiscalRetail.RetailSalePromotion> RetailSalePromotions => Set<Domain.FiscalRetail.RetailSalePromotion>();
 
     /// <summary>Gets the returned lines.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailReturnLine> RetailReturnLines => Set<FatturaFacile.Domain.FiscalRetail.RetailReturnLine>();
+    public DbSet<Domain.FiscalRetail.RetailReturnLine> RetailReturnLines => Set<Domain.FiscalRetail.RetailReturnLine>();
 
     /// <summary>Gets the gift cards.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCard>();
+    public DbSet<Domain.FiscalRetail.RetailGiftCard> RetailGiftCards => Set<Domain.FiscalRetail.RetailGiftCard>();
 
     /// <summary>Gets the movements of the gift cards.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalRetail.RetailGiftCardTransaction> RetailGiftCardTransactions => Set<FatturaFacile.Domain.FiscalRetail.RetailGiftCardTransaction>();
+    public DbSet<Domain.FiscalRetail.RetailGiftCardTransaction> RetailGiftCardTransactions => Set<Domain.FiscalRetail.RetailGiftCardTransaction>();
 
     /// <summary>
     /// Gets the password reset tokens.
@@ -1586,7 +1586,7 @@ public sealed class ApplicationDbContext(
     public DbSet<DataExportJob> DataExportJobs => Set<DataExportJob>();
 
     /// <summary>Gets the background tasks.</summary>
-    public DbSet<FatturaFacile.Domain.PlatformScalability.BackgroundTask> BackgroundTasks => Set<FatturaFacile.Domain.PlatformScalability.BackgroundTask>();
+    public DbSet<Domain.PlatformScalability.BackgroundTask> BackgroundTasks => Set<Domain.PlatformScalability.BackgroundTask>();
 
     /// <summary>Gets the recurring data exports.</summary>
     public DbSet<DataExportSchedule> DataExportSchedules => Set<DataExportSchedule>();
@@ -1807,40 +1807,40 @@ public sealed class ApplicationDbContext(
         : [.. companyBranchProvider.AllowedCompanyIds ?? []];
 
     /// <summary>Gets the point of sale tills.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosTerminal> PosTerminals => Set<FatturaFacile.Domain.PointOfSale.PosTerminal>();
+    public DbSet<Domain.PointOfSale.PosTerminal> PosTerminals => Set<Domain.PointOfSale.PosTerminal>();
 
     /// <summary>Gets the cashier shifts.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosSession> PosSessions => Set<FatturaFacile.Domain.PointOfSale.PosSession>();
+    public DbSet<Domain.PointOfSale.PosSession> PosSessions => Set<Domain.PointOfSale.PosSession>();
 
     /// <summary>Gets the cash drawer movements.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosCashMovement> PosCashMovements => Set<FatturaFacile.Domain.PointOfSale.PosCashMovement>();
+    public DbSet<Domain.PointOfSale.PosCashMovement> PosCashMovements => Set<Domain.PointOfSale.PosCashMovement>();
 
     /// <summary>Gets the till orders.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosOrder> PosOrders => Set<FatturaFacile.Domain.PointOfSale.PosOrder>();
+    public DbSet<Domain.PointOfSale.PosOrder> PosOrders => Set<Domain.PointOfSale.PosOrder>();
 
     /// <summary>Gets the till payment lines.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosPaymentLine> PosPaymentLines => Set<FatturaFacile.Domain.PointOfSale.PosPaymentLine>();
+    public DbSet<Domain.PointOfSale.PosPaymentLine> PosPaymentLines => Set<Domain.PointOfSale.PosPaymentLine>();
 
     /// <summary>Gets the till order lines.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosOrderLine> PosOrderLines => Set<FatturaFacile.Domain.PointOfSale.PosOrderLine>();
+    public DbSet<Domain.PointOfSale.PosOrderLine> PosOrderLines => Set<Domain.PointOfSale.PosOrderLine>();
 
     /// <summary>Gets the Z reports.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosZReport> PosZReports => Set<FatturaFacile.Domain.PointOfSale.PosZReport>();
+    public DbSet<Domain.PointOfSale.PosZReport> PosZReports => Set<Domain.PointOfSale.PosZReport>();
 
     /// <summary>Gets the goods sold beyond the stock.</summary>
-    public DbSet<FatturaFacile.Domain.PointOfSale.PosStockShortfall> PosStockShortfalls => Set<FatturaFacile.Domain.PointOfSale.PosStockShortfall>();
+    public DbSet<Domain.PointOfSale.PosStockShortfall> PosStockShortfalls => Set<Domain.PointOfSale.PosStockShortfall>();
 
     /// <summary>Gets the fiscal devices.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalPrinters.FiscalPrinterDevice> FiscalPrinterDevices => Set<FatturaFacile.Domain.FiscalPrinters.FiscalPrinterDevice>();
+    public DbSet<Domain.FiscalPrinters.FiscalPrinterDevice> FiscalPrinterDevices => Set<Domain.FiscalPrinters.FiscalPrinterDevice>();
 
     /// <summary>Gets the fiscal documents.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalPrinters.FiscalReceiptEmission> FiscalReceiptEmissions => Set<FatturaFacile.Domain.FiscalPrinters.FiscalReceiptEmission>();
+    public DbSet<Domain.FiscalPrinters.FiscalReceiptEmission> FiscalReceiptEmissions => Set<Domain.FiscalPrinters.FiscalReceiptEmission>();
 
     /// <summary>Gets the daily Z closures.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalPrinters.DailyCorrispettiviClosure> DailyCorrispettiviClosures => Set<FatturaFacile.Domain.FiscalPrinters.DailyCorrispettiviClosure>();
+    public DbSet<Domain.FiscalPrinters.DailyCorrispettiviClosure> DailyCorrispettiviClosures => Set<Domain.FiscalPrinters.DailyCorrispettiviClosure>();
 
     /// <summary>Gets the terminal payments.</summary>
-    public DbSet<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction> PaymentTerminalTransactions => Set<FatturaFacile.Domain.FiscalPrinters.PaymentTerminalTransaction>();
+    public DbSet<Domain.FiscalPrinters.PaymentTerminalTransaction> PaymentTerminalTransactions => Set<Domain.FiscalPrinters.PaymentTerminalTransaction>();
 
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)

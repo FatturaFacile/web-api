@@ -14,7 +14,7 @@ public sealed class RecordDowntimeCommandValidator : AbstractValidator<RecordDow
     /// <summary>Initializes a new instance of the <see cref="RecordDowntimeCommandValidator"/> class.</summary>
     public RecordDowntimeCommandValidator()
     {
-        this.Check<RecordDowntimeCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "downtime_minutes", command.DowntimeMinutes, Presence.Required, 0m, 100_000m, minExclusive: true);
             ContractRules.Text(failures, "reason", command.Reason, Presence.Required, 255);

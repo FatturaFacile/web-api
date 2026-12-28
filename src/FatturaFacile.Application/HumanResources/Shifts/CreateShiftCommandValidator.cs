@@ -18,8 +18,8 @@ public sealed class CreateShiftCommandValidator : AbstractValidator<CreateShiftC
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateShiftCommand>((command, failures) => ShiftFieldRules.Check(failures, command));
-        this.CheckLookups<CreateShiftCommand>(async (command, failures, cancellationToken) =>
+        this.Check((command, failures) => ShiftFieldRules.Check(failures, command));
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             await references.ShiftTypeAsync(failures, "shift_type_id", command.ShiftTypeId, cancellationToken).ConfigureAwait(false);

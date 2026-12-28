@@ -17,7 +17,7 @@ public sealed class BookMealCommandValidator : AbstractValidator<BookMealCommand
     /// <param name="clock">The clock.</param>
     public BookMealCommandValidator(TimeProvider clock)
     {
-        this.Check<BookMealCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "meal_type", command.MealType, Presence.Required, 30);
             _ = TimeValidation.Instant(failures, "occurred_at", command.OccurredAt, Presence.Optional, clock, refuseFuture: true);

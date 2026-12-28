@@ -53,12 +53,12 @@ public sealed class ManufacturingEdgeMesTests(ApiFactory factory) : IClassFixtur
         await Expect(() => Relay(device, $"{Root}/edge/telemetry", gateway.Id(), "wrong", telemetry), HttpStatusCode.Unauthorized);
         await Expect(() => Relay(device, $"{Root}/edge/telemetry", gateway.Id(), secret, "{}"), HttpStatusCode.UnprocessableEntity);
 
-        const string Mqtt = """{"protocol":"mqtt","messages":[{"topic":"plant/a/state","payload":1,"timestamp":1767600000},{"topic":"other","payload":1},{"payload":1}]}""";
+        const string Mqtt = /*lang=json,strict*/ """{"protocol":"mqtt","messages":[{"topic":"plant/a/state","payload":1,"timestamp":1767600000},{"topic":"other","payload":1},{"payload":1}]}""";
         var states = await Data(() => Relay(device, $"{Root}/edge/gateway-messages", gateway.Id(), secret, Mqtt), HttpStatusCode.OK);
         Assert.Equal(1, states.GetProperty("states").GetProperty("accepted").GetInt32());
         Assert.Equal(1, states.GetProperty("unmapped").GetInt32());
         Assert.Equal(1, states.GetProperty("errors").GetArrayLength());
-        const string Modbus = """{"protocol":"modbus","messages":[{"unit_id":1,"timestamp":"2026-01-05T09:00:00Z","blocks":[{"function":"holding","address":10,"registers":[0,21]}]}]}""";
+        const string Modbus = /*lang=json,strict*/ """{"protocol":"modbus","messages":[{"unit_id":1,"timestamp":"2026-01-05T09:00:00Z","blocks":[{"function":"holding","address":10,"registers":[0,21]}]}]}""";
         var readings = await Data(() => Relay(device, $"{Root}/edge/gateway-messages", gateway.Id(), secret, Modbus), HttpStatusCode.OK);
         Assert.Equal(1, readings.GetProperty("readings").GetProperty("accepted").GetInt32());
 

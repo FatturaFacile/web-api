@@ -26,8 +26,8 @@ public sealed class WidgetSpecOverlayTests
     public void Filter_LayersPeriodsAndFilters()
     {
         var spec = new JsonObject();
-        var board = Element("""{"period":{"preset":"last_month"},"filters":[{"field":"name","operator":"eq","value":"a"},{"field":"other","operator":"eq","value":"b"}]}""");
-        var viewer = Element("""{"period":{"from":"2026-01-01","to":"2026-01-31"},"filters":[{"field":"city","operator":"eq","value":"c"}]}""");
+        var board = Element(/*lang=json,strict*/ """{"period":{"preset":"last_month"},"filters":[{"field":"name","operator":"eq","value":"a"},{"field":"other","operator":"eq","value":"b"}]}""");
+        var viewer = Element(/*lang=json,strict*/ """{"period":{"from":"2026-01-01","to":"2026-01-31"},"filters":[{"field":"city","operator":"eq","value":"c"}]}""");
 
         WidgetSpecOverlay.Filter(spec, Dated, board, viewer, null);
 
@@ -42,7 +42,7 @@ public sealed class WidgetSpecOverlayTests
     {
         var spec = new JsonObject();
 
-        WidgetSpecOverlay.Filter(spec, Dated with { PeriodDimension = null }, Element("""{"period":{"preset":"last_month"}}"""));
+        WidgetSpecOverlay.Filter(spec, Dated with { PeriodDimension = null }, Element(/*lang=json,strict*/ """{"period":{"preset":"last_month"}}"""));
 
         Assert.False(spec.ContainsKey("period"));
     }

@@ -14,7 +14,7 @@ public sealed class AddRemoteWorkLogCommandValidator : AbstractValidator<AddRemo
     /// <summary>Initializes a new instance of the <see cref="AddRemoteWorkLogCommandValidator"/> class.</summary>
     public AddRemoteWorkLogCommandValidator()
     {
-        this.Check<AddRemoteWorkLogCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "day_fraction", command.DayFraction, Presence.Optional, 0.1m, 1m);
             ContractRules.Text(failures, "source", command.Source, Presence.Optional, 32);

@@ -39,15 +39,15 @@ public sealed class ProjectDeliveryTests
     /// <param name="json">The structure.</param>
     /// <param name="valid">Whether it can be instantiated.</param>
     [Theory]
-    [InlineData("""{"nodes":[{"title":"A","ref":"a"},{"title":"B","ref":"b"}],"dependencies":[{"predecessor":"a","successor":"b","type":"SS"}]}""", true)]
-    [InlineData("""{"nodes":[]}""", false)]
-    [InlineData("""{"nodes":[null]}""", false)]
-    [InlineData("""{"nodes":[{"title":" "}]}""", false)]
-    [InlineData("""{"nodes":[{"title":"A","node_type":"x"}]}""", false)]
-    [InlineData("""{"nodes":[{"title":"A","duration_days":-1}]}""", false)]
-    [InlineData("""{"nodes":[{"title":"A","node_type":"milestone","children":[{"title":"B"}]}]}""", false)]
-    [InlineData("""{"nodes":[{"title":"A","ref":"a","children":[{"title":"B","ref":"b"}]}],"dependencies":[{"predecessor":"a","successor":"b"}]}""", false)]
-    [InlineData("""{"nodes":[{"title":"A","ref":"a"}],"dependencies":[{"predecessor":"a","successor":"a"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","ref":"a"},{"title":"B","ref":"b"}],"dependencies":[{"predecessor":"a","successor":"b","type":"SS"}]}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[null]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":" "}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","node_type":"x"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","duration_days":-1}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","node_type":"milestone","children":[{"title":"B"}]}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","ref":"a","children":[{"title":"B","ref":"b"}]}],"dependencies":[{"predecessor":"a","successor":"b"}]}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"nodes":[{"title":"A","ref":"a"}],"dependencies":[{"predecessor":"a","successor":"a"}]}""", false)]
     [InlineData("""{"nodes":""", false)]
     public void Structure_IsChecked(string json, bool valid) => Assert.Equal(valid, TemplateStructures.IsValid(TemplateStructures.Parse(json)));
 

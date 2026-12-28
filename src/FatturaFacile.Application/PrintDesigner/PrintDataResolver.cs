@@ -25,7 +25,7 @@ public sealed class PrintDataResolver(IEnumerable<IPrintDocumentData> sources, I
     /// <param name="language">The language asked for; the language of the document by default.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The data.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The document does not exist or belongs to another company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The document does not exist or belongs to another company.</exception>
     public Task<PrintRenderData> ResolveAsync(string documentType, Guid? documentId, string? language, CancellationToken cancellationToken) =>
         ResolveAsync(documentType, documentId, language, letterheadProfileId: null, cancellationToken);
 
@@ -36,7 +36,7 @@ public sealed class PrintDataResolver(IEnumerable<IPrintDocumentData> sources, I
     /// <param name="letterheadProfileId">The letterhead profile of the template, or <see langword="null"/> for the default profile of the company.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The data.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The document does not exist or belongs to another company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The document does not exist or belongs to another company.</exception>
     public Task<PrintRenderData> ResolveAsync(string documentType, Guid? documentId, string? language, Guid? letterheadProfileId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(documentType);

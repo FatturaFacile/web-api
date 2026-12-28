@@ -17,7 +17,7 @@ public sealed class HireCandidateApplicationCommandValidator : AbstractValidator
     public HireCandidateApplicationCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<HireCandidateApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "work_email", command.WorkEmail, Presence.Optional, 180);
             if (command.WorkEmail.Or(fallback: null) is { } email && !RecruitingEmail.IsValid(email))
@@ -25,6 +25,6 @@ public sealed class HireCandidateApplicationCommandValidator : AbstractValidator
                 ContractRules.Add(failures, "work_email", "The work email field must be a valid email address.");
             }
         });
-        this.CheckLookups<HireCandidateApplicationCommand>((command, failures, cancellationToken) => hr.EmployeeAsync(failures, "manager_id", command.ManagerId, cancellationToken));
+        this.CheckLookups((command, failures, cancellationToken) => hr.EmployeeAsync(failures, "manager_id", command.ManagerId, cancellationToken));
     }
 }

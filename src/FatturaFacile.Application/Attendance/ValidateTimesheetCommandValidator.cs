@@ -14,6 +14,6 @@ public sealed class ValidateTimesheetCommandValidator : AbstractValidator<Valida
     /// <summary>Initializes a new instance of the <see cref="ValidateTimesheetCommandValidator"/> class.</summary>
     public ValidateTimesheetCommandValidator()
     {
-        this.Check<ValidateTimesheetCommand>((command, failures) => ContractRules.Text(failures, "note", command.Note, Presence.Optional, 1000));
+        this.Check((command, failures) => ContractRules.Text(failures, "note", command.Note, Presence.Optional, 1000));
     }
 }

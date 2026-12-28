@@ -25,7 +25,7 @@ public sealed class WorkflowConfigurationRulesTests
     {
         var matrix = Matrix(conditions: [new WorkflowMatrixCondition(Guid.NewGuid(), "category", comparison, Json(value))]);
 
-        var result = WorkflowMatrixPicker.Pick([matrix], Json("{\"category\":\"it\"}"), 500m, _noRates);
+        var result = WorkflowMatrixPicker.Pick([matrix], Json(/*lang=json,strict*/ "{\"category\":\"it\"}"), 500m, _noRates);
 
         Assert.Equal(expected, result.Matrix is not null);
     }

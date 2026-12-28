@@ -70,7 +70,7 @@ public sealed class IntercompanyRunWorkflows(
     /// <param name="expectedVersion">The version.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The row, or <see langword="null"/> before the first transition.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The version is old.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The version is old.</exception>
     public async Task<IntercompanyRunWorkflow?> FindAtAsync(Guid runId, int expectedVersion, CancellationToken cancellationToken)
     {
         var row = await FindAsync(runId, cancellationToken).ConfigureAwait(false);
@@ -81,7 +81,7 @@ public sealed class IntercompanyRunWorkflows(
     /// <param name="run">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the run can be changed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is locked.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is locked.</exception>
     public Task EnsureEditableAsync(ConsolidationRun run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);

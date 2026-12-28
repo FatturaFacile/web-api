@@ -75,7 +75,7 @@ public sealed class HumanResourcesWorkingTimeRulesTests
         Assert.NotEqual(hash, TimeAuditChain.ComputeHash(changed, prevHash: null));
         Assert.NotEqual(hash, TimeAuditChain.ComputeHash(first, "abc"));
         Assert.NotEqual(hash, TimeAuditChain.ComputeHash(anonymous, prevHash: null));
-        Assert.Equal("{\"a\":\"x\",\"b\":1}", TimeAuditChain.Canonical(first.After));
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":\"x\",\"b\":1}", TimeAuditChain.Canonical(first.After));
         Assert.Null(TimeAuditChain.Canonical(values: null));
     }
 

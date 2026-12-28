@@ -219,7 +219,7 @@ public sealed class WorkflowDefinitionsTests(ApiFactory factory) : IClassFixture
 
     private static HttpRequestMessage Matching(HttpMethod method, string path, string tag, object body)
     {
-        var request = new HttpRequestMessage(method, path) { Content = System.Net.Http.Json.JsonContent.Create(body) };
+        var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body) };
         request.Headers.TryAddWithoutValidation("If-Match", tag);
         return request;
     }

@@ -15,7 +15,7 @@ public sealed class CandidateFinder(IRepository<CandidateApplication> applicatio
     /// <param name="id">The identifier of the application.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The application found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">There is no such application.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">There is no such application.</exception>
     public async Task<CandidateApplication> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await applications.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CandidateErrors.NotFound();
 
@@ -23,8 +23,8 @@ public sealed class CandidateFinder(IRepository<CandidateApplication> applicatio
     /// <param name="id">The identifier of the application.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The application that can be changed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">There is no such application.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The data of the candidate were erased.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">There is no such application.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The data of the candidate were erased.</exception>
     public async Task<CandidateApplication> FindEditableAsync(Guid id, CancellationToken cancellationToken)
     {
         var application = await FindAsync(id, cancellationToken).ConfigureAwait(false);

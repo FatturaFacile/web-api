@@ -13,6 +13,6 @@ public sealed class ListRpResourcesQueryValidator : AbstractValidator<ListRpReso
     /// <summary>Initializes a new instance of the <see cref="ListRpResourcesQueryValidator"/> class.</summary>
     public ListRpResourcesQueryValidator()
     {
-        this.Check<ListRpResourcesQuery>((query, failures) => RpFilters.Uuid(failures, "department_id", query.DepartmentId));
+        this.Check((query, failures) => RpFilters.Uuid(failures, "department_id", query.DepartmentId));
     }
 }

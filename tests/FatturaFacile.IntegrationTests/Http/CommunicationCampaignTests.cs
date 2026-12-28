@@ -277,7 +277,7 @@ public sealed class CommunicationCampaignTests(CommunicationFactory factory) : I
             var optedOut = NewContact(tenant, "Bruno", "+41791112244");
             var silent = NewContact(tenant, "Carla", "+41791112255");
             var unreachable = NewContact(tenant, "Dario", null);
-            var segment = new CrmSegment { Name = "Segment", Filters = "[{\"field\":\"last_name\",\"operator\":\"eq\",\"value\":\"Segment\"}]" };
+            var segment = new CrmSegment { Name = "Segment", Filters = /*lang=json,strict*/ "[{\"field\":\"last_name\",\"operator\":\"eq\",\"value\":\"Segment\"}]" };
             segment.AssignTenant(tenant);
             ctx.AddRange(consenting, optedOut, silent, unreachable, segment);
             ctx.AddRange(

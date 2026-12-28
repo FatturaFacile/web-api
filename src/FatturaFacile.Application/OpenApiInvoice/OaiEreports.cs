@@ -36,7 +36,7 @@ public sealed class OaiEreports(IRepository<OaiEreport> reports, OaiStore store)
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked row.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The company has no such report.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The company has no such report.</exception>
     public async Task<OaiEreport> RequireAsync(Guid id, CancellationToken cancellationToken)
     {
         var company = store.CompanyId;

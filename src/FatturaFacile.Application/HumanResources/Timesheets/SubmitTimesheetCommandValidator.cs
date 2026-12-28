@@ -16,7 +16,7 @@ public sealed class SubmitTimesheetCommandValidator : AbstractValidator<SubmitTi
     /// <summary>Initializes a new instance of the <see cref="SubmitTimesheetCommandValidator"/> class.</summary>
     public SubmitTimesheetCommandValidator()
     {
-        this.Check<SubmitTimesheetCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "work_date", command.WorkDate, Presence.Required);

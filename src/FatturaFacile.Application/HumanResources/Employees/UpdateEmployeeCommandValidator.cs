@@ -13,6 +13,6 @@ public sealed class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmp
     /// <summary>Initializes a new instance of the <see cref="UpdateEmployeeCommandValidator"/> class.</summary>
     public UpdateEmployeeCommandValidator()
     {
-        this.Check<UpdateEmployeeCommand>((command, failures) => EmployeeValidation.Check(failures, command));
+        this.Check((command, failures) => EmployeeValidation.Check(failures, command));
     }
 }

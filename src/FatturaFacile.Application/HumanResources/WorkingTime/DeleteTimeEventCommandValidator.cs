@@ -14,6 +14,6 @@ public sealed class DeleteTimeEventCommandValidator : AbstractValidator<DeleteTi
     /// <summary>Initializes a new instance of the <see cref="DeleteTimeEventCommandValidator"/> class.</summary>
     public DeleteTimeEventCommandValidator()
     {
-        this.Check<DeleteTimeEventCommand>((command, failures) => TimeValidation.CheckReason(failures, command.Reason, Presence.Required));
+        this.Check((command, failures) => TimeValidation.CheckReason(failures, command.Reason, Presence.Required));
     }
 }

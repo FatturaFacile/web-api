@@ -56,7 +56,7 @@ public sealed class BiQueryRulesTests
     [Fact]
     public void SavedQuery_ReadsItsContent()
     {
-        var query = new BiSavedQuery { Dataset = "demo", SpecJson = """{"measures":["amount"]}""", CalculatedMeasuresJson = """["margin"]""", PivotJson = """{"rows":["name"]}""" };
+        var query = new BiSavedQuery { Dataset = "demo", SpecJson = /*lang=json,strict*/ """{"measures":["amount"]}""", CalculatedMeasuresJson = """["margin"]""", PivotJson = /*lang=json,strict*/ """{"rows":["name"]}""" };
 
         var read = SavedQueryContent.Read(query);
         var bare = SavedQueryContent.Read(new BiSavedQuery { Dataset = "demo" });

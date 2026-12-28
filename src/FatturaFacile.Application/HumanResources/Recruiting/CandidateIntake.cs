@@ -22,7 +22,7 @@ public sealed class CandidateIntake(IRepository<CandidateApplication> applicatio
     /// <param name="email">The e-mail address in lower case.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The candidate applied already.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The candidate applied already.</exception>
     public async Task EnsureNotDuplicateAsync(Guid openingId, string email, CancellationToken cancellationToken)
     {
         var open = await applications.ListAsync(x => x.JobOpeningId == openingId && x.Stage != ApplicationStages.Rejected, cancellationToken).ConfigureAwait(false);

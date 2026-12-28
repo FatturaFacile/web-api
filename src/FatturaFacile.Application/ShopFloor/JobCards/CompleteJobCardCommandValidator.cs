@@ -17,7 +17,7 @@ public sealed class CompleteJobCardCommandValidator : AbstractValidator<Complete
     /// <summary>Initializes a new instance of the <see cref="CompleteJobCardCommandValidator"/> class.</summary>
     public CompleteJobCardCommandValidator()
     {
-        this.Check<CompleteJobCardCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "good_units", command.GoodUnits, Presence.Required, 0m, MasterDataRules.MaxAmount);
             ContractRules.Amount(failures, "scrap_units", command.ScrapUnits, Presence.Optional, 0m, MasterDataRules.MaxAmount);

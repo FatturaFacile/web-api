@@ -14,7 +14,7 @@ public sealed class RecordOwnClockEventCommandValidator : AbstractValidator<Reco
     /// <summary>Initializes a new instance of the <see cref="RecordOwnClockEventCommandValidator"/> class.</summary>
     public RecordOwnClockEventCommandValidator()
     {
-        this.Check<RecordOwnClockEventCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeValidation.Kind(failures, command.EventType, Presence.Required, command.Source, Presence.Optional);
             TimeValidation.Details(failures, command.Note, command.WorkLocation, command.WorkLocationNote);

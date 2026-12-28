@@ -34,7 +34,7 @@ public static class AssociationsSeeder
         var tenant = world.Tenant;
 
         T Add<T>(T entity)
-            where T : class, FatturaFacile.Domain.Primitives.ITenantEntity
+            where T : class, Domain.Primitives.ITenantEntity
         {
             entity.AssignTenant(tenant);
             _ = db.Add(entity);
@@ -78,7 +78,7 @@ public static class AssociationsSeeder
             MembershipTypeId = type.Id,
             ApprovalMode = approvalMode,
             IsActive = active,
-            FieldsJson = """[{"code":"size","type":"select","required":true,"options":["S","M"]}]""",
+            FieldsJson = /*lang=json,strict*/ """[{"code":"size","type":"select","required":true,"options":["S","M"]}]""",
         });
 
         var form = Form(AssociationEnrolmentForm.AutomaticApproval, active: true);

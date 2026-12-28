@@ -73,8 +73,8 @@ public sealed class FiscalTerminalTests(ApiFactory factory) : IClassFixture<ApiF
         var payment = await client.CreateAsync(Payments, Payment(device.Id(), 12m));
         var other = await client.CreateAsync(Payments, Payment(device.Id(), 13m));
         var id = Guid.Parse(payment.Id());
-        const string Approval = "{\"status\":\"Approved\",\"masked_pan\":\"4111111111114242\"}";
-        const string Denial = "{\"status\":\"Declined\"}";
+        const string Approval = /*lang=json,strict*/ "{\"status\":\"Approved\",\"masked_pan\":\"4111111111114242\"}";
+        const string Denial = /*lang=json,strict*/ "{\"status\":\"Declined\"}";
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         using var unsigned = await SendAsync(anonymous, id, Approval, timestamp: null, signature: null);

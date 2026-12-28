@@ -14,6 +14,6 @@ public sealed class ListMealBookingsQueryValidator : AbstractValidator<ListMealB
     /// <summary>Initializes a new instance of the <see cref="ListMealBookingsQueryValidator"/> class.</summary>
     public ListMealBookingsQueryValidator()
     {
-        this.Check<ListMealBookingsQuery>((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
+        this.Check((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
     }
 }

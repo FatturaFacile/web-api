@@ -216,7 +216,7 @@ public static class InfrastructureServiceRegistration
         _ = services.AddScoped<ILocalAuditQueue, LocalAuditQueue>();
 
         // The security calls ride on the same typed HTTP client (session, token refresh) as the sync.
-        _ = services.AddTransient<ISecurityApiClient>(sp => (SyncApiClient)sp.GetRequiredService<ISyncApiClient>());
+        _ = services.AddTransient<ISecurityApiClient>(sp => sp.GetRequiredService<SyncApiClient>());
     }
 
     private static void AddManufacturing(IServiceCollection services, string databasePath)
@@ -234,7 +234,7 @@ public static class InfrastructureServiceRegistration
         _ = services.AddSingleton<IManufacturingOutboxStore>(sp => sp.GetRequiredService<WorkbenchStore>());
         _ = services.AddSingleton<IManufacturingSnapshotStore>(sp => sp.GetRequiredService<WorkbenchStore>());
         _ = services.AddSingleton<IManufacturingApiGateway>(sp => new ManufacturingApiGateway(
-            (SyncApiClient)sp.GetRequiredService<ISyncApiClient>(),
+            sp.GetRequiredService<SyncApiClient>(),
             sp.GetRequiredService<TimeProvider>()));
     }
 
@@ -248,7 +248,8 @@ public static class InfrastructureServiceRegistration
         _ = services.AddHostedService<SyncBackgroundService>();
         _ = services.AddScoped<ISyncStore, SyncStore>();
 
-        _ = services.AddHttpClient<ISyncApiClient, SyncApiClient>((sp, client) =>
+        _ = services.AddTransient<ISyncApiClient>(sp => sp.GetRequiredService<SyncApiClient>());
+        _ = services.AddHttpClient<SyncApiClient>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<SyncOptions>>().Value;
             if (options.IsEnabled)

@@ -56,7 +56,7 @@ public sealed class PrintLayoutFlowTests
     [Fact]
     public void CarryForward_CanBeSwitchedOff_AndNeedsATotalColumn()
     {
-        var off = Layout(TableWith("{'carry_forward':false,'columns':[{'key':'Line.Description','label':'D','width':100},{'key':'Line.Total','label':'T','width':30}]}"));
+        var off = Layout(TableWith(/*lang=json*/ "{'carry_forward':false,'columns':[{'key':'Line.Description','label':'D','width':100},{'key':'Line.Total','label':'T','width':30}]}"));
         var noTotal = Layout(Table("lines", new PrintArea(10, 40, 190, 200), 9d, 0d, ("Line.Description", "D", 100d)));
 
         var withoutCarry = PrintLayoutResolver.Resolve(Draft(off), Data(60, "10.00"));
@@ -143,7 +143,7 @@ public sealed class PrintLayoutFlowTests
     [Fact]
     public void AContainerThatFlows_MovesItsChildrenWithIt()
     {
-        var container = Json("{'elements':[{'id':'t','type':'table','x':10,'y':40,'width':190,'height':100,'table':{'columns':[{'key':'Line.Description','label':'D','width':100}]}},{'id':'c','type':'container','x':10,'y':200,'width':100,'height':30,'flow':'after_table','children':[{'id':'k','type':'text','x':5,'y':5,'width':50,'height':8,'content':'Child'}]},{'id':'hidden','type':'text','x':10,'y':240,'width':50,'height':8,'content':'Skipped','flow':'after_table','visible_if':'Document.Missing == 1'}]}");
+        var container = Json(/*lang=json*/ "{'elements':[{'id':'t','type':'table','x':10,'y':40,'width':190,'height':100,'table':{'columns':[{'key':'Line.Description','label':'D','width':100}]}},{'id':'c','type':'container','x':10,'y':200,'width':100,'height':30,'flow':'after_table','children':[{'id':'k','type':'text','x':5,'y':5,'width':50,'height':8,'content':'Child'}]},{'id':'hidden','type':'text','x':10,'y':240,'width':50,'height':8,'content':'Skipped','flow':'after_table','visible_if':'Document.Missing == 1'}]}");
 
         var page = Assert.Single(PrintLayoutResolver.Resolve(Draft(container), Data(2, "1.00")).Pages);
 

@@ -14,7 +14,7 @@ public sealed class GetPresenceQueryValidator : AbstractValidator<GetPresenceQue
     /// <summary>Initializes a new instance of the <see cref="GetPresenceQueryValidator"/> class.</summary>
     public GetPresenceQueryValidator()
     {
-        this.Check<GetPresenceQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.State is { } state && !AttPresenceStates.All.Contains(state, StringComparer.Ordinal))
             {

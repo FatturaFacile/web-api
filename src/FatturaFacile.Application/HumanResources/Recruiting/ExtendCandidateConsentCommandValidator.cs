@@ -14,7 +14,7 @@ public sealed class ExtendCandidateConsentCommandValidator : AbstractValidator<E
     /// <summary>Initializes a new instance of the <see cref="ExtendCandidateConsentCommandValidator"/> class.</summary>
     public ExtendCandidateConsentCommandValidator()
     {
-        this.Check<ExtendCandidateConsentCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (ContractRules.Filled(failures, "months", command.Months, Presence.Required) && !UpdateRecruitingConfigurationCommandValidator.AllowedRetentionMonths.Contains(command.Months.Value!.Value))
             {

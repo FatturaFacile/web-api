@@ -17,7 +17,7 @@ public sealed class GetAbsencePlanQueryValidator : AbstractValidator<GetAbsenceP
     public GetAbsencePlanQueryValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<GetAbsencePlanQuery>((query, failures) => ShiftPeriodRules.Check(failures, query.From, query.To));
-        this.CheckLookups<GetAbsencePlanQuery>((query, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", new Optional<Guid?>(query.DepartmentId), cancellationToken));
+        this.Check((query, failures) => ShiftPeriodRules.Check(failures, query.From, query.To));
+        this.CheckLookups((query, failures, cancellationToken) => hr.DepartmentAsync(failures, "department_id", new Optional<Guid?>(query.DepartmentId), cancellationToken));
     }
 }
