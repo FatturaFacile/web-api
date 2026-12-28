@@ -206,6 +206,45 @@ public sealed class CommunicationCampaignTests(CommunicationFactory factory) : I
         Assert.All(logs, l => Assert.Equal(DeliveryMessageTypes.Document, l.MessageType));
     }
 
+    /// <summary>The document routes send the PDF by e-mail and list what was sent for that document only.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task DocumentEmails_AreSentAndListedPerDocument()
+    {
+        var world = await factory.SeedCatalogWorldAsync("CommDocumentEmails");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
+        var (_, consenting, _) = await SeedAudienceAsync(world.Tenant);
+        var (invoice, note) = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var draft = new Invoice(consenting, "MAIL-I1", InvoiceTypes.Standard, new DateOnly(2026, 3, 1), "CHF");
+            draft.AssignTenant(world.Tenant);
+            var shipment = new DeliveryNote(consenting, "MAIL-D1", new DateOnly(2026, 3, 1));
+            shipment.AssignTenant(world.Tenant);
+            ctx.AddRange(draft, shipment);
+            _ = await ctx.SaveChangesAsync();
+            return (draft.Id, shipment.Id);
+        });
+
+        var toContact = await owner.CreateAsync($"/api/v1/documents/invoice/{invoice}/email", new { });
+        var toOther = await owner.CreateAsync($"/api/v1/documents/delivery_note/{note}/email", new { to = "depot@example.test", message = "Ramp 3" });
+        using var badRecipient = await owner.PostJsonAsync($"/api/v1/documents/invoice/{invoice}/email", new { to = "nobody" });
+        using var absent = await owner.PostJsonAsync($"/api/v1/documents/delivery_note/{Guid.NewGuid()}/email", new { });
+        using var unknownType = await owner.PostJsonAsync($"/api/v1/documents/order/{invoice}/email", new { });
+        using var refused = await denied.PostJsonAsync($"/api/v1/documents/invoice/{invoice}/email", new { });
+        using var refusedList = await denied.GetAtAsync($"/api/v1/documents/invoice/{invoice}/emails");
+        using var listed = await owner.GetAtAsync($"/api/v1/documents/delivery_note/{note}/emails");
+
+        Assert.Equal("simulated", toContact.GetProperty("status").GetString());
+        Assert.Equal("Document MAIL-D1", toOther.GetProperty("subject").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badRecipient.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, absent.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknownType.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, refusedList.StatusCode);
+        Assert.Equal("depot@example.test", Assert.Single((await listed.DataAsync()).EnumerateArray()).GetProperty("recipient").GetString());
+    }
+
     /// <summary>A due campaign whose segment was removed is marked failed and is not tried again.</summary>
     /// <returns>A task.</returns>
     [Fact]

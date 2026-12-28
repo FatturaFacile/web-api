@@ -45,6 +45,11 @@ public sealed class ListDeliveriesQueryHandler(IRepository<DeliveryLog> logs, IG
             source = source.Where(l => l.DocumentId == document);
         }
 
+        if (request.DocumentType is { } documentType)
+        {
+            source = source.Where(l => l.DocumentType == documentType);
+        }
+
         if (!string.IsNullOrEmpty(request.Channel))
         {
             source = source.Where(l => l.Channel == request.Channel);

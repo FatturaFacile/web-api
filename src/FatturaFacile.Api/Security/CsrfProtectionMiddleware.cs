@@ -36,7 +36,7 @@ public sealed class CsrfProtectionMiddleware(RequestDelegate next, IAntiforgery 
     {
         ArgumentNullException.ThrowIfNull(request);
         return !RequestMethods.IsSafe(request.Method)
-            && (request.Cookies.ContainsKey(AuthSettings.SessionCookieName)
+            && (CarriesSession(request.Cookies)
                 || IsTrue(request.Query["useCookies"])
                 || IsTrue(request.Query["useSessionCookies"]));
     }
@@ -53,6 +53,9 @@ public sealed class CsrfProtectionMiddleware(RequestDelegate next, IAntiforgery 
         ArgumentNullException.ThrowIfNull(writer);
         return InvokeCoreAsync(context, writer);
     }
+
+    private static bool CarriesSession(IRequestCookieCollection cookies) =>
+        cookies.ContainsKey(AuthSettings.SessionCookieName) || cookies.ContainsKey(AuthSettings.ImpersonationCookieName);
 
     private static bool IsTrue(string? value) => bool.TryParse(value, out var flag) && flag;
 

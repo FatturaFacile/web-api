@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Net.Http.Headers;
+using FatturaFacile.Api.Security;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 
@@ -14,6 +15,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class ImpersonationApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Profile = "/api/v1/profile/permissions";
+    private const string Leave = "/api/v1/auth/logout?impersonation_only=true";
 
     /// <summary>The token acts as the member, stays in the company, cannot touch sign-in routes and dies when ended.</summary>
     /// <returns>A task.</returns>
@@ -52,6 +54,38 @@ public sealed class ImpersonationApiTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(0, (await again.DataAsync()).GetInt32());
     }
 
+    /// <summary>In the browser the owner becomes the member, cannot be locked in, and is back after leaving.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task CookieImpersonation_SwitchesTheBrowserAndGivesTheOwnerBack()
+    {
+        var world = await factory.SeedCatalogWorldAsync("ImpCookie");
+        var (memberId, _) = await factory.AddMemberAsync(world.Tenant, "impcookie-member", TenantRoles.Member);
+        using var browser = factory.CreateHttpsClient();
+        browser.DefaultRequestHeaders.Add("X-Tenant-Id", world.Tenant.ToString());
+        var ownerToken = await browser.LoginWithCookieAsync(world.OwnerEmail);
+
+        using var started = await SendAsync(browser, Path(memberId) + "?useCookies=true", ownerToken, new { consent_reference = "TICKET-3" });
+        var grant = await started.DataAsync(HttpStatusCode.Created);
+        using var asMember = await browser.GetAtAsync(Profile);
+        using var withoutToken = await browser.PostJsonAsync(Leave, new { });
+        var memberToken = await browser.FetchXsrfTokenAsync();
+        using var left = await SendAsync(browser, Leave, memberToken, new { });
+        using var asOwner = await browser.GetAtAsync(Profile);
+        var backToken = await browser.FetchXsrfTokenAsync();
+        using var nothingToLeave = await SendAsync(browser, Leave, backToken, new { });
+        using var stillOwner = await browser.GetAtAsync(Profile);
+
+        Assert.True(!grant.TryGetProperty("token", out var token) || token.ValueKind == System.Text.Json.JsonValueKind.Null);
+        Assert.Contains(started.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AuthSettings.ImpersonationCookieName + "=", StringComparison.Ordinal) && c.Contains("httponly", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(world.Owner.ToString(), (await asMember.DataAsync()).GetProperty("impersonation").GetProperty("actor_id").GetString());
+        Assert.Equal(419, (int)withoutToken.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
+        Assert.False((await asOwner.DataAsync()).GetProperty("impersonation") is { ValueKind: System.Text.Json.JsonValueKind.Object } state && state.GetProperty("active").GetBoolean());
+        Assert.Equal(HttpStatusCode.NoContent, nothingToLeave.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, stillOwner.StatusCode);
+    }
+
     /// <summary>Only an owner starts it, never on oneself, another owner or a stranger, and only with a consent.</summary>
     /// <returns>A task.</returns>
     [Fact]
@@ -81,6 +115,13 @@ public sealed class ImpersonationApiTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noConsent.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, tooLong.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string xsrf, object body)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+        request.Headers.Add(ApiClientExtensions.XsrfHeader, xsrf);
+        return await client.SendAsync(request);
     }
 
     private static string Path(Guid user) => $"/api/v1/settings/users/{user}/impersonate";

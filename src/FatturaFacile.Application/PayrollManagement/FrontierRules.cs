@@ -39,7 +39,7 @@ public sealed record FrontierRules
     public IReadOnlyList<FrontierIrpefBracket> IrpefBrackets { get; init; } =
     [
         new(Upto: 28000m, Rate: 23m),
-        new(Upto: 50000m, Rate: 35m),
+        new(Upto: 50000m, Rate: 33m),
         new(Upto: null, Rate: 43m),
     ];
 

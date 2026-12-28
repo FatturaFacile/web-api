@@ -158,6 +158,7 @@ public static class ApiHostRegistration
         {
             options.BearerTokenExpiration = TimeSpan.FromMinutes(settings.AccessTokenLifetimeMinutes);
             options.RefreshTokenExpiration = TimeSpan.FromDays(settings.RefreshTokenLifetimeDays);
+            options.Events.OnMessageReceived = ImpersonationCookie.ReadAsync;
         });
 
         _ = services.AddAntiforgery(options =>
@@ -251,6 +252,8 @@ public static class ApiHostRegistration
                 options.SubstituteApiVersionInUrl = true;
             });
 
+        // The OpenAPI document reads the minimal API options, not the ones of the controllers.
+        _ = services.ConfigureHttpJsonOptions(ApiContractJson.Configure);
         _ = services.AddOpenApi("v1", options => options.CreateSchemaReferenceId = OpenApiSchemaIds.Create);
         OpenApiXmlCommentCache.Prime();
     }
