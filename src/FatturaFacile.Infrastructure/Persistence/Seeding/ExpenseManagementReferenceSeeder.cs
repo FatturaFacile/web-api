@@ -83,13 +83,13 @@ public sealed class ExpenseManagementReferenceSeeder(ApplicationDbContext contex
             .Where(r => r.TenantId == null && r.DeletedAt == null)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        var italy = Policy(policies, "IT_STANDARD", "Italy â€” standard expense policy", ExpenseJurisdictions.Italy, receiptThreshold: 0m, mileageRate: null, perDiemLimit: null);
+        var italy = Policy(policies, "IT_STANDARD", "Italy — standard expense policy", ExpenseJurisdictions.Italy, receiptThreshold: 0m, mileageRate: null, perDiemLimit: null);
         Rule(rules, italy, "meals", ExpensePolicyRuleTypes.MaxPerItem, 60m, ExpenseSeverities.Warning);
         Rule(rules, italy, "lodging", ExpensePolicyRuleTypes.MaxPerItem, 180m, ExpenseSeverities.Warning);
         Rule(rules, italy, "meals", ExpensePolicyRuleTypes.MaxPerDay, 90m, ExpenseSeverities.Warning);
         Rule(rules, italy, category: null, ExpensePolicyRuleTypes.MaxPerItem, 2000m, ExpenseSeverities.Blocking);
 
-        var swiss = Policy(policies, "CH_STANDARD", "Switzerland â€” expense regulation (Spesenreglement)", ExpenseJurisdictions.Switzerland, receiptThreshold: 25m, mileageRate: 0.7m, perDiemLimit: 120m);
+        var swiss = Policy(policies, "CH_STANDARD", "Switzerland — expense regulation (Spesenreglement)", ExpenseJurisdictions.Switzerland, receiptThreshold: 25m, mileageRate: 0.7m, perDiemLimit: 120m);
         Rule(rules, swiss, "meals", ExpensePolicyRuleTypes.MaxPerItem, 70m, ExpenseSeverities.Warning);
         Rule(rules, swiss, "lodging", ExpensePolicyRuleTypes.MaxPerItem, 220m, ExpenseSeverities.Warning);
         Rule(rules, swiss, "meals", ExpensePolicyRuleTypes.MaxPerDay, 100m, ExpenseSeverities.Warning);

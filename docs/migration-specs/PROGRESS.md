@@ -488,7 +488,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-24: `associations 18/20`
 - [ ] T2-25: `associations 19/20`
 - [ ] T2-26: `associations 20/20`
-- [ ] T2-27: `beekeeping 1/4`
+- [x] T2-27: `beekeeping 1/4` (15 of 49 routes under `/api/v1/beekeeping`, module `beekeeping`: `lookups`, `apiaries` CRUD, `hives` CRUD and `by-qr/{token}`, `hives/{id}/inspections` index/store, `inspections/batch`; tables `bee_apiaries`, `bee_hives`, `bee_inspections`, `bee_varroa_treatments` (read by the withdrawal lock). Parts: 2/4 (12) starts at `GET apiaries/{id}/locks`: locks, `varroa/*` (4), `movements*` (4), `tax/*` (3); 3/4 (11): `intakes` (2), `batches*` (5), `traceability/*` (2), `dashboard`, `map`; 4/4 (11): `census*` (5), `documents/*` (6))
 - [ ] T2-28: `beekeeping 2/4`
 - [ ] T2-29: `beekeeping 3/4`
 - [ ] T2-30: `beekeeping 4/4`

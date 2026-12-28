@@ -1,0 +1,42 @@
+{
+  "en": {
+    "beekeeping.message.inspectionsSaved": "Inspections recorded.",
+    "problems.beekeeping_apiary_not_found": "The apiary does not exist.",
+    "problems.beekeeping_hive_not_found": "The hive does not exist.",
+    "problems.apiary_has_hives": "An apiary with hives cannot be deleted.",
+    "problems.batch_inspection_incomplete": "A batch inspection needs the apiary and its hives.",
+    "problems.supers_blocked_by_withdrawal": "Super placement blocked: hive :hive is in withdrawal until :until (:product)."
+  },
+  "de-CH": {
+    "beekeeping.message.inspectionsSaved": "Durchsichten erfasst.",
+    "problems.beekeeping_apiary_not_found": "Der Bienenstand existiert nicht.",
+    "problems.beekeeping_hive_not_found": "Das Bienenvolk existiert nicht.",
+    "problems.apiary_has_hives": "Ein Bienenstand mit Völkern kann nicht gelöscht werden.",
+    "problems.batch_inspection_incomplete": "Eine Sammeldurchsicht benötigt den Bienenstand und seine Völker.",
+    "problems.supers_blocked_by_withdrawal": "Aufsetzen der Honigräume gesperrt: Volk :hive ist bis :until in der Wartezeit (:product)."
+  },
+  "fr-CH": {
+    "beekeeping.message.inspectionsSaved": "Visites enregistrées.",
+    "problems.beekeeping_apiary_not_found": "Le rucher n'existe pas.",
+    "problems.beekeeping_hive_not_found": "La ruche n'existe pas.",
+    "problems.apiary_has_hives": "Un rucher contenant des ruches ne peut pas être supprimé.",
+    "problems.batch_inspection_incomplete": "Une visite groupée requiert le rucher et ses ruches.",
+    "problems.supers_blocked_by_withdrawal": "Pose des hausses bloquée : la ruche :hive est en délai d'attente jusqu'au :until (:product)."
+  },
+  "it-CH": {
+    "beekeeping.message.inspectionsSaved": "Visite registrate.",
+    "problems.beekeeping_apiary_not_found": "L'apiario non esiste.",
+    "problems.beekeeping_hive_not_found": "L'arnia non esiste.",
+    "problems.apiary_has_hives": "Un apiario con arnie non può essere eliminato.",
+    "problems.batch_inspection_incomplete": "Una visita multipla richiede l'apiario e le sue arnie.",
+    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product)."
+  },
+  "it-IT": {
+    "beekeeping.message.inspectionsSaved": "Visite registrate.",
+    "problems.beekeeping_apiary_not_found": "L'apiario non esiste.",
+    "problems.beekeeping_hive_not_found": "L'arnia non esiste.",
+    "problems.apiary_has_hives": "Un apiario con arnie non può essere eliminato.",
+    "problems.batch_inspection_incomplete": "Una visita multipla richiede l'apiario e le sue arnie.",
+    "problems.supers_blocked_by_withdrawal": "Posa dei melari bloccata: l'arnia :hive è in sospensione fino al :until (:product)."
+  }
+}
