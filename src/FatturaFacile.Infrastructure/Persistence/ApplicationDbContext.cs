@@ -1630,6 +1630,21 @@ public sealed class ApplicationDbContext(
         ? [active]
         : [.. companyBranchProvider.AllowedCompanyIds ?? []];
 
+    /// <summary>Gets the point of sale tills.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosTerminal> PosTerminals => Set<FatturaFacile.Domain.PointOfSale.PosTerminal>();
+
+    /// <summary>Gets the cashier shifts.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosSession> PosSessions => Set<FatturaFacile.Domain.PointOfSale.PosSession>();
+
+    /// <summary>Gets the cash drawer movements.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosCashMovement> PosCashMovements => Set<FatturaFacile.Domain.PointOfSale.PosCashMovement>();
+
+    /// <summary>Gets the till orders.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosOrder> PosOrders => Set<FatturaFacile.Domain.PointOfSale.PosOrder>();
+
+    /// <summary>Gets the till payment lines.</summary>
+    public DbSet<FatturaFacile.Domain.PointOfSale.PosPaymentLine> PosPaymentLines => Set<FatturaFacile.Domain.PointOfSale.PosPaymentLine>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {
