@@ -32,7 +32,7 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         var xml = BankingTestSupport.BuildCamt(Iban, CamtEntry.Credit(50m, "Customer payment"), CamtEntry.Debit(10m, "Bank charges"));
 
         using var first = await Upload(client, xml, "statement.xml", ("format", "camt053"), ("auto_reconcile", "false"));
-        using var second = await Upload(client, xml, "statement.xml");
+        using var second = await Upload(client, xml, "statement.xml", ("format", "auto"));
         var data = (await first.ReadJsonAsync()).GetProperty("data");
         var repeated = (await second.ReadJsonAsync()).GetProperty("data");
 
@@ -130,7 +130,7 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         using var foreignList = await foreign.GetAtAsync(Profiles);
         var data = (await created.ReadJsonAsync()).GetProperty("data");
         using var empty = await client.PostAsJsonAsync(Profiles, new { });
-        using var invalid = await client.PostAsJsonAsync(Profiles, new { name = new string('n', 101), account_iban = new string('A', 35), currency = "EURO", delimiter = ";;", has_header = true, date_format = "d/m/Y", decimal_separator = ",", thousands_separator = "..", columns = new { amount = "1" } });
+        using var invalid = await client.PostAsJsonAsync(Profiles, new { name = new string('n', 121), account_iban = new string('A', 35), currency = "EURO", delimiter = ";;", has_header = true, date_format = "d/m/Y", decimal_separator = ",", thousands_separator = "..", columns = new { amount = "1" } });
         using var wrongType = await client.PostAsJsonAsync(Profiles, new { name = 1, currency = 2, delimiter = 3, has_header = "yes", date_format = 4, decimal_separator = 5, columns = "x" });
         using var crossDelete = await foreign.DeleteAsync($"{Profiles}/{data.Id()}");
         using var deniedList = await denied.GetAtAsync(Profiles);
