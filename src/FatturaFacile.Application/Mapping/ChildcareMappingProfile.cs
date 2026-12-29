@@ -39,9 +39,22 @@ public sealed class ChildcareMappingProfile : Profile
             .ForMember(d => d.EndsAt, o => o.Ignore())
             .ForMember(d => d.Enrolments, o => o.Ignore());
         _ = CreateMap<ChildcareActivityEnrolment, ChildcareActivityEnrolmentDto>();
+        _ = CreateMap<ChildcareDocumentRequirement, ChildcareDocumentRequirementDto>();
+        _ = CreateMap<ChildcareChildDocument, ChildcareChildDocumentDto>()
+            .ForCtorParam(nameof(ChildcareChildDocumentDto.SignedName), o => o.MapFrom(_ => (string?)null))
+            .ForMember(d => d.SignedName, o => o.Ignore());
+        _ = CreateMap<ChildcareSubsidyRule, ChildcareSubsidyRuleDto>()
+            .ForCtorParam(nameof(ChildcareSubsidyRuleDto.Parameters), o => o.MapFrom((s, _) => Parameters(s.ParametersJson)))
+            .ForMember(d => d.Parameters, o => o.Ignore());
     }
 
     private static string Time(TimeOnly value) => value.ToString(ChildcareClock.TimeFormat, CultureInfo.InvariantCulture);
+
+    private static JsonElement Parameters(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
 
     private static IReadOnlyDictionary<string, ChildcareWeeklyPlanDay> Days(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, ChildcareWeeklyPlanDay>>(json, JsonSerializerOptions.Web)

@@ -2,10 +2,21 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-21 associations
+
+- Associations (T2-21, `associations 15/20`, 15 routes: member directory, household, processing activities in versions with their notice, consents, processing register):
+  - `GET nonprofit/statements/{year}/fer21` (with `/csv` and `/pdf`) is deferred: it is built on the third-sector statements and their ledger mappings, which are not migrated yet. Do them with or after the `statements` part.
+  - The data subject requests and the appointment letter of the `privacy` group are in the next part.
+  - The directory filters `voting_rights` and `dues` are applied before paging (Laravel filtered the page already cut), at the cost of reading every matching person.
+  - The household can have more than one head (as in Laravel). The data assets of the catalog do not check that `activity_family_ids` name existing activities.
+  - The proof of a consent is stored protected, emptied in the idempotency record of the request, and returned only to owners, administrators and holders of `associations.privacy`. Activity texts are stored in clear.
+  - Notices and the register are templates in the language of the request; the PDFs are plain text layouts (Latin-1) and the CSV uses `;`. There is no retention or erasure for consents yet.
+  - Schema: migration `CatchUpThroughAssociationsPart15` for SQLite and PostgreSQL (`assoc_processing_activities`, `assoc_consents`, `assoc_members.is_household_head`, `assoc_fee_campaign_items` of T2-20). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-20 associations
 
 - Associations (T2-20, `associations 14/20`, 15 routes: yearly fee campaigns with preview, run, retry and payment notices; restricted funds with balances and movements):
-  - No EF migration yet for the new table `assoc_fee_campaign_items` (unique on tenant, campaign, member): a migrated database lacks it, so starting a campaign or listing its items fails there until the migration is added. No seeder writes to it. `assoc_fund_projects.updated_at` and `assoc_fee_campaign_items.status` are concurrency tokens (no column change).
+  - The table `assoc_fee_campaign_items` (unique on tenant, campaign, member) is migrated by `CatchUpThroughAssociationsPart15` (added with T2-21). No seeder writes to it. `assoc_fund_projects.updated_at` and `assoc_fee_campaign_items.status` are concurrency tokens (no column change).
   - A campaign runs inside the request, one commit per member; the Laravel queue for large registers (`fee_campaign_queue_threshold`, `202`) is not ported. An interrupted run stays `processing` and is finished with `retry`.
   - A run issues no document: the document is created when the fee is paid and is excluded from SDI, also for the `fattura_pa` channel, whose notice therefore promises a receipt, not an electronic invoice.
   - The `stripe` channel opens the local placeholder payment link. Nothing prevents a second campaign for the same year from charging the same members again (as in Laravel).
@@ -28,6 +39,16 @@ The root README no longer carries this list. Entries written before the README r
   - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
   - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
   - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
+
+## T2-37 childcare
+
+- Childcare (T2-37, `childcare 3/4`, 14 routes: messages, required forms, child documents and download, outstanding forms, monthly billing and bills, subsidy export, subsidy rules and verification):
+  - The remaining 9 routes (family portal) are scheduled for `T2-38`; part 4 starts at `GET childcare-family/children`.
+  - New tables without an EF migration (both providers, final catch-up): `cc_messages`, `cc_document_requirements`, `cc_child_documents`, `cc_subsidy_rules`, `cc_monthly_bills`. No seeder writes to them. A migrated database lacks them until then.
+  - Message texts, signer names and file contents are encrypted; document titles, form names and rules are in clear. Files are under `App_Data/childcare` (`ChildcareStorage:Directory`); deleting is not possible and there is no retention or erasure for children yet.
+  - Fee invoices are ordinary posted invoices dated as the run states, due after 30 days, carrying the reference code and never the name; as in Laravel they follow the normal e-invoicing rules (they are not excluded from SDI), so an Italian 0 % line needs a VAT nature before transmission. Line descriptions are English, as in Laravel.
+  - As in Laravel, the run also considers children on the waiting list (skipped as long as they have no fee plan), the subsidy rule with the latest start applies even if an older one is the verified one, and a bill with nothing to pay has no invoice. Only business rule violations are listed as skipped; another error stops the run and keeps the children already billed.
+  - A rule cannot be edited after it is entered; tests written, not run.
 
 ## T2-36 childcare
 

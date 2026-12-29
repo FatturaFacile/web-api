@@ -1326,6 +1326,21 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the childcare activity enrolments.</summary>
     public DbSet<ChildcareActivityEnrolment> ChildcareActivityEnrolments => Set<ChildcareActivityEnrolment>();
 
+    /// <summary>Gets the childcare messages.</summary>
+    public DbSet<ChildcareMessage> ChildcareMessages => Set<ChildcareMessage>();
+
+    /// <summary>Gets the childcare required forms.</summary>
+    public DbSet<ChildcareDocumentRequirement> ChildcareDocumentRequirements => Set<ChildcareDocumentRequirement>();
+
+    /// <summary>Gets the documents of the children.</summary>
+    public DbSet<ChildcareChildDocument> ChildcareChildDocuments => Set<ChildcareChildDocument>();
+
+    /// <summary>Gets the childcare subsidy rules.</summary>
+    public DbSet<ChildcareSubsidyRule> ChildcareSubsidyRules => Set<ChildcareSubsidyRule>();
+
+    /// <summary>Gets the childcare monthly bills.</summary>
+    public DbSet<ChildcareMonthlyBill> ChildcareMonthlyBills => Set<ChildcareMonthlyBill>();
+
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
 
@@ -1385,6 +1400,12 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the assoc_data_assets rows.</summary>
     public DbSet<AssociationDataAsset> AssociationDataAssets => Set<AssociationDataAsset>();
+
+    /// <summary>Gets the assoc_processing_activities rows.</summary>
+    public DbSet<AssociationProcessingActivity> AssociationProcessingActivities => Set<AssociationProcessingActivity>();
+
+    /// <summary>Gets the assoc_consents rows.</summary>
+    public DbSet<AssociationConsent> AssociationConsents => Set<AssociationConsent>();
 
     /// <summary>Gets the assoc_donors rows.</summary>
     public DbSet<AssociationDonor> AssociationDonors => Set<AssociationDonor>();
