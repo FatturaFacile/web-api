@@ -54,7 +54,7 @@ public static class DmsDocumentTestSupport
     /// <param name="seed">The text that makes the file unique.</param>
     /// <param name="fields">More form fields.</param>
     /// <returns>The response.</returns>
-    public static Task<HttpResponseMessage> UploadAsync(this HttpClient client, string title, string seed, params (string Key, string Value)[] fields)
+    public static Task<HttpResponseMessage> UploadDocumentAsync(this HttpClient client, string title, string seed, params (string Key, string Value)[] fields)
     {
         ArgumentNullException.ThrowIfNull(client);
         return UploadCoreAsync(client, title, seed, fields);
@@ -67,7 +67,7 @@ public static class DmsDocumentTestSupport
     /// <returns>The document.</returns>
     public static async Task<Guid> UploadedAsync(this HttpClient client, string title, string seed)
     {
-        using var response = await client.UploadAsync(title, seed);
+        using var response = await client.UploadDocumentAsync(title, seed);
         return (await response.ReadJsonSucceedingAsync()).GetProperty("data").GetProperty("id").GetGuid();
     }
 
