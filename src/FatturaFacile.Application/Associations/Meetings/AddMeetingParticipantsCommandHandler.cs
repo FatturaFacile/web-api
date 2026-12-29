@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Common.Exceptions;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using FluentValidation.Results;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Associations.Meetings;
 /// <param name="socialRoles">The offices.</param>
 /// <param name="assignments">The registry types held.</param>
 /// <param name="registryTypes">The registry types.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
@@ -35,6 +37,7 @@ public sealed class AddMeetingParticipantsCommandHandler(
     IRepository<AssociationSocialRole> socialRoles,
     IRepository<AssociationRegistryAssignment> assignments,
     IRepository<AssociationRegistryType> registryTypes,
+    ISecretProtector protector,
     TimeProvider timeProvider,
     IUnitOfWork unitOfWork)
     : IRequestHandler<AddMeetingParticipantsCommand, AddMeetingParticipantsResultDto>
@@ -72,7 +75,7 @@ public sealed class AddMeetingParticipantsCommandHandler(
                 {
                     MeetingId = meeting.Id,
                     MemberId = member.Id,
-                    IsEligibleVoter = (request.Eligible ?? true) && !member.IsMinor(day),
+                    IsEligibleVoter = (request.Eligible ?? true) && !member.IsMinor(protector, day),
                 },
                 cancellationToken).ConfigureAwait(false);
             added++;

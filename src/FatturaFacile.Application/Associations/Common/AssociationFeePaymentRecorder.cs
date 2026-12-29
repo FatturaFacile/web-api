@@ -168,8 +168,8 @@ public sealed class AssociationFeePaymentRecorder(
         var address = billing.Count > 0 ? billing[0] : null;
         return holder with
         {
-            TaxCode = member.TaxCode,
-            BirthDate = member.BirthDate,
+            TaxCode = protector.Reveal(member.TaxCodeProtected),
+            BirthDate = protector.Reveal(member.BirthDateProtected),
             Email = contact?.Email,
             Address = address is null ? null : $"{address.Street} {address.HouseNumber}, {address.PostalCode} {address.City}",
         };

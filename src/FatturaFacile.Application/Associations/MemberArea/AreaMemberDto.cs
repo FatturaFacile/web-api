@@ -5,6 +5,8 @@
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 
@@ -47,14 +49,16 @@ public sealed record AreaMemberDto(
     /// <param name="member">The member.</param>
     /// <param name="contact">The linked contact, if loaded.</param>
     /// <param name="today">The reference date for minor calculation.</param>
+    /// <param name="protector">The field protection.</param>
     /// <returns>The projected DTO.</returns>
-    public static AreaMemberDto FromEntity(AssociationMember member, Contact? contact, DateOnly today)
+    public static AreaMemberDto FromEntity(AssociationMember member, Contact? contact, DateOnly today, ISecretProtector protector)
     {
         ArgumentNullException.ThrowIfNull(member);
 
-        var customFields = string.IsNullOrWhiteSpace(member.CustomFieldsJson)
+        var customJson = protector.Reveal(member.CustomFieldsProtected);
+        var customFields = string.IsNullOrWhiteSpace(customJson)
             ? FrozenDictionary<string, object?>.Empty
-            : (IReadOnlyDictionary<string, object?>?)JsonSerializer.Deserialize<Dictionary<string, object?>>(member.CustomFieldsJson)
+            : (IReadOnlyDictionary<string, object?>?)JsonSerializer.Deserialize<Dictionary<string, object?>>(customJson)
               ?? FrozenDictionary<string, object?>.Empty;
 
         return new AreaMemberDto(
@@ -64,12 +68,12 @@ public sealed record AreaMemberDto(
             contact?.LastName,
             contact?.Email,
             contact?.Phone,
-            member.IsMinor(today),
-            member.BirthDate,
-            member.BirthPlace,
-            member.TaxCode,
-            member.Allergies,
-            member.EmergencyContact,
+            member.IsMinor(protector, today),
+            protector.Reveal(member.BirthDateProtected),
+            protector.Reveal(member.BirthPlaceProtected),
+            protector.Reveal(member.TaxCodeProtected),
+            protector.Reveal(member.AllergiesProtected),
+            protector.Reveal(member.EmergencyContactProtected),
             customFields);
     }
 }

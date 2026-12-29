@@ -281,6 +281,7 @@ public sealed class AssociationsMemberAreaAndAccessTests(ApiFactory factory) : I
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
         var credService = scope.ServiceProvider.GetRequiredService<AssociationCredentialService>();
+        var protector = scope.ServiceProvider.GetRequiredService<FatturaFacile.Application.Iam.Common.ISecretProtector>();
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var lessonDate = today.AddDays(-1);
@@ -300,7 +301,7 @@ public sealed class AssociationsMemberAreaAndAccessTests(ApiFactory factory) : I
         {
             ContactId = adultContact.Id,
             Status = "active",
-            BirthDate = "1990-05-10",
+            BirthDateProtected = protector.Protect("1990-05-10"),
         };
         adultMember.AssignTenant(world.Tenant);
 
@@ -308,7 +309,7 @@ public sealed class AssociationsMemberAreaAndAccessTests(ApiFactory factory) : I
         {
             ContactId = minorContact.Id,
             Status = "active",
-            BirthDate = today.AddYears(-10).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            BirthDateProtected = protector.Protect(today.AddYears(-10).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
         };
         minorMember.AssignTenant(world.Tenant);
         await db.AssociationMembers.AddRangeAsync(adultMember, minorMember);

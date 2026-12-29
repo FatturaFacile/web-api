@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Associations.MemberArea;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,10 +15,12 @@ namespace FatturaFacile.Application.Associations.Members;
 /// <remarks>The newest first.</remarks>
 /// <param name="gate">The capabilities.</param>
 /// <param name="members">The people.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="authorizations">The authorizations.</param>
 public sealed class ListStaffAuthorizationsQueryHandler(
     AssociationCapabilityGate gate,
     IRepository<AssociationMember> members,
+    ISecretProtector protector,
     IRepository<AssociationAuthorization> authorizations)
     : IRequestHandler<ListStaffAuthorizationsQuery, IReadOnlyList<AreaAuthorizationDto>>
 {
@@ -37,7 +40,7 @@ public sealed class ListStaffAuthorizationsQueryHandler(
         return
         [
             .. rows.OrderByDescending(a => a.CreatedAt).Select(a => new AreaAuthorizationDto(
-                a.Id, a.MinorMemberId, a.Title, a.Body, a.Status, a.ValidUntil, a.SignedAt, a.SignedName, a.RevokedAt)),
+                a.Id, a.MinorMemberId, a.Title, a.Body, a.Status, a.ValidUntil, a.SignedAt, protector.Reveal(a.SignedNameProtected), a.RevokedAt)),
         ];
     }
 }

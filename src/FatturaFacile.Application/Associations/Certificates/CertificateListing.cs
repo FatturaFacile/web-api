@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
@@ -13,11 +15,13 @@ namespace FatturaFacile.Application.Associations.Certificates;
 /// <param name="certificates">The certificates.</param>
 /// <param name="members">The members.</param>
 /// <param name="contacts">The contacts.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="grid">The grid engine.</param>
 public sealed class CertificateListing(
     IRepository<AssociationMedicalCertificate> certificates,
     IRepository<AssociationMember> members,
     IRepository<Contact> contacts,
+    ISecretProtector protector,
     IGridQuery grid)
 {
     private static readonly GridColumnMap<AssociationMedicalCertificate> Columns = new GridColumnMap<AssociationMedicalCertificate>()
@@ -69,7 +73,7 @@ public sealed class CertificateListing(
             c.ExpiresOn,
             c.ExpiresOn < today,
             c.Path is not null,
-            c.Physician,
-            c.Notes));
+            protector.Reveal(c.PhysicianProtected),
+            protector.Reveal(c.NotesProtected)));
     }
 }

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -13,9 +14,11 @@ namespace FatturaFacile.Application.Associations.MemberArea;
 /// Handles <see cref="ListMemberAuthorizationsQuery"/>.
 /// </summary>
 /// <param name="areaTokens">The area token service.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="authorizations">The authorization repository.</param>
 public sealed class ListMemberAuthorizationsQueryHandler(
     AssociationAreaTokenService areaTokens,
+    ISecretProtector protector,
     IRepository<AssociationAuthorization> authorizations)
     : IRequestHandler<ListMemberAuthorizationsQuery, IReadOnlyList<AreaAuthorizationDto>>
 {
@@ -46,7 +49,7 @@ public sealed class ListMemberAuthorizationsQueryHandler(
                 a.Status,
                 a.ValidUntil,
                 a.SignedAt,
-                a.SignedName,
+                protector.Reveal(a.SignedNameProtected),
                 a.RevokedAt))
             .ToList();
     }

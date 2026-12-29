@@ -26,17 +26,17 @@ public sealed class AssociationsTests
     private static readonly DateTimeOffset FixedNow = new(2026, 6, 15, 10, 0, 0, TimeSpan.Zero);
 
     /// <summary>
-    /// Verifies minor age calculation on <see cref="AssociationMember.IsMinor"/>.
+    /// Verifies minor age calculation on <see cref="AssociationMember.IsMinorBirthDate"/>.
     /// </summary>
     [Fact]
     public void MemberIsMinor_EvaluatesAgeCorrectly()
     {
         var today = new DateOnly(2026, 6, 15);
-        Assert.True(new AssociationMember { BirthDate = "2010-06-15" }.IsMinor(today));
-        Assert.True(new AssociationMember { BirthDate = "2008-06-16" }.IsMinor(today));
-        Assert.False(new AssociationMember { BirthDate = "2008-06-15" }.IsMinor(today));
-        Assert.False(new AssociationMember { BirthDate = null }.IsMinor(today));
-        Assert.False(new AssociationMember { BirthDate = "not-a-date" }.IsMinor(today));
+        Assert.True(AssociationMember.IsMinorBirthDate("2010-06-15", today));
+        Assert.True(AssociationMember.IsMinorBirthDate("2008-06-16", today));
+        Assert.False(AssociationMember.IsMinorBirthDate("2008-06-15", today));
+        Assert.False(AssociationMember.IsMinorBirthDate(null, today));
+        Assert.False(AssociationMember.IsMinorBirthDate("not-a-date", today));
     }
 
     /// <summary>
@@ -304,7 +304,7 @@ public sealed class AssociationsTests
         var contact = new Contact(ContactTypes.Customer, "CH");
         contact.SetLegalProfile(null, null, "Mario", "Rossi");
         var self = new AssociationMember { ContactId = contact.Id };
-        var ward = new AssociationMember { ContactId = Guid.CreateVersion7(), BirthDate = "2015-01-01" };
+        var ward = new AssociationMember { ContactId = Guid.CreateVersion7(), BirthDateProtected = "protected" };
         var course = new AssociationCourse { Title = "Yoga" };
         var token = new PortalAccessToken(contact.Id, "hash", AssociationAreaTokenService.TokenType, DateTime.UtcNow.AddDays(1), isSingleUse: false);
 

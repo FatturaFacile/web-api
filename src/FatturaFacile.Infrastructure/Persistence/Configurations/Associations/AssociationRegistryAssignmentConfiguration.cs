@@ -20,6 +20,7 @@ public sealed class AssociationRegistryAssignmentConfiguration : IEntityTypeConf
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("assoc_registry_assignments");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
+        _ = builder.Property(e => e.Notes).HasMaxLength(500);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationMember>().WithMany().HasForeignKey(e => e.MemberId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationRegistryType>().WithMany().HasForeignKey(e => e.RegistryTypeId).OnDelete(DeleteBehavior.Restrict);

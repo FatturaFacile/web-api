@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Associations.MemberArea;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,12 +15,14 @@ namespace FatturaFacile.Application.Associations.MemberRecords;
 /// <param name="areaTokens">The area token service.</param>
 /// <param name="authorizations">The authorizations.</param>
 /// <param name="guardianships">The guardianships.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SignAuthorizationCommandHandler(
     AssociationAreaTokenService areaTokens,
     IRepository<AssociationAuthorization> authorizations,
     IRepository<AssociationGuardianship> guardianships,
+    ISecretProtector protector,
     TimeProvider timeProvider,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SignAuthorizationCommand, AreaAuthorizationDto>
@@ -61,7 +64,7 @@ public sealed class SignAuthorizationCommandHandler(
         authorization.Status = "signed";
         authorization.GuardianshipId = guardianship.Id;
         authorization.SignedAt = now;
-        authorization.SignedName = request.SignedName.Trim();
+        authorization.SignedNameProtected = protector.Protect(request.SignedName.Trim());
         authorization.SignedIp = request.IpAddress;
         authorization.SignedUserAgent = request.UserAgent is { Length: > 500 } ? request.UserAgent[..500] : request.UserAgent;
         authorization.SignedWithTokenId = access.Token.Id;
@@ -75,7 +78,7 @@ public sealed class SignAuthorizationCommandHandler(
             authorization.Status,
             authorization.ValidUntil,
             authorization.SignedAt,
-            authorization.SignedName,
+            protector.Reveal(authorization.SignedNameProtected),
             authorization.RevokedAt);
     }
 }
