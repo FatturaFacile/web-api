@@ -24,6 +24,9 @@ public sealed record FatturaPaSource(Invoice Invoice, Tenant Tenant, Contact Con
     /// <summary>Gets the billing address of the counterparty.</summary>
     public ContactAddress? Address { get; init; }
 
+    /// <summary>Gets a value indicating whether the document, or the one it corrects, is internal and never transmitted.</summary>
+    public bool ExcludedFromSdi { get; init; }
+
     /// <summary>Gets the lines in their order.</summary>
     public IReadOnlyList<InvoiceItem> Items { get; init; } = [];
 

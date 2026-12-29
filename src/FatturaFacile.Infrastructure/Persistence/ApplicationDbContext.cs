@@ -1394,6 +1394,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association minutes.</summary>
     public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
 
+    /// <summary>Gets the deliveries of notices and minutes of the associations module.</summary>
+    public DbSet<AssociationDelivery> AssociationDeliveries => Set<AssociationDelivery>();
+
     /// <summary>Gets the association protocol entries.</summary>
     public DbSet<AssociationProtocolEntry> AssociationProtocolEntries => Set<AssociationProtocolEntry>();
 

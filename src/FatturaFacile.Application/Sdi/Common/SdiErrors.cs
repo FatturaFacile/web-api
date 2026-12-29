@@ -27,6 +27,9 @@ public static class SdiErrors
     /// <summary>The field of the errors about the invoice.</summary>
     public const string InvoiceField = "invoice";
 
+    /// <summary>Why an internal document is refused.</summary>
+    public const string InternalDocument = "This is an internal document and is not sent to SDI.";
+
     /// <summary>
     /// The invoice already reached SDI.
     /// </summary>

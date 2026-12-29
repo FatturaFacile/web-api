@@ -65857,6 +65857,7 @@
   "sdiPreflight.issue.SEND_FAILED": "The last transmission failed",
   "sdiPreflight.issue.SPLIT_PAYMENT_EXPECTED": "Public administration invoices normally use split payment (S)",
   "sdiPreflight.issue.XML_NOT_WELL_FORMED": "The XML is not well formed",
+  "sdiPreflight.issue.INTERNAL": "Internal document, not sent to SDI",
   "sdiPreflight.issue.XSD": "Schema violation",
   "sdiPreflight.menu": "Pre-flight check",
   "sdiPreflight.running": "Running the checks…",

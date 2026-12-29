@@ -46,6 +46,9 @@ public static class AssociationsRegistration
         _ = services.AddScoped<Ballots.AssociationBallotVoting>();
         _ = services.AddScoped<Books.LegalBookBuilder>();
         _ = services.AddScoped<AssociationCapabilityGate>();
+        _ = services.AddScoped<Meetings.MeetingRoster>();
+        _ = services.AddScoped<Meetings.MeetingTexts>();
+        _ = services.AddScoped<Meetings.MeetingMinutesWriter>();
         _ = services.AddScoped<Catalogs.CatalogReferences>();
         _ = services.AddScoped<Catalogs.CatalogSupport>();
         _ = services.AddScoped<Catalogs.CatalogOpener>();
