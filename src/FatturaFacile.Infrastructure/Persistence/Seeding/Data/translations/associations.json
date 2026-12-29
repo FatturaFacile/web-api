@@ -164,7 +164,18 @@
     "associations.messages.payment_reversed": "Payment reversed",
     "associations.messages.five_per_mille_loaded": "5x1000 allocations retrieved",
     "associations.messages.five_per_mille_recorded": "5x1000 allocation recorded",
-    "problems.associations.payment_already_reversed": "This payment has already been reversed."
+    "problems.associations.payment_already_reversed": "This payment has already been reversed.",
+    "associations.messages.proxy_revoked": "Proxy revoked",
+    "associations.messages.lex398_loaded": "Law 398/1991 register retrieved",
+    "associations.messages.lex398_recorded": "Register entry recorded",
+    "associations.messages.lex398_synced": "Invoices copied into the register",
+    "associations.messages.five_per_mille_expense_recorded": "5x1000 expense recorded",
+    "associations.messages.instalments_loaded": "Instalments retrieved",
+    "associations.messages.payment_recorded": "Payment recorded",
+    "problems.associations.vat_not_reconcilable": "No net amount gives exactly this amount with the VAT rate of the plan.",
+    "problems.association_finance.five_per_mille_exceeded": "The expenses exceed the amount received.",
+    "problems.association_finance.lex398_disabled": "The regime of Law 398/1991 is not enabled.",
+    "problems.association_governance.participant_holds_proxies": "Revoke the proxies this participant holds first."
   },
   "de-CH": {
     "associations.messages.access_verified": "Zutritt geprüft",
@@ -331,7 +342,18 @@
     "associations.messages.payment_reversed": "Zahlung storniert",
     "associations.messages.five_per_mille_loaded": "5-Promille-Zuweisungen geladen",
     "associations.messages.five_per_mille_recorded": "5-Promille-Zuweisung erfasst",
-    "problems.associations.payment_already_reversed": "Diese Zahlung wurde bereits storniert."
+    "problems.associations.payment_already_reversed": "Diese Zahlung wurde bereits storniert.",
+    "associations.messages.proxy_revoked": "Vollmacht widerrufen",
+    "associations.messages.lex398_loaded": "Register nach Gesetz 398/1991 geladen",
+    "associations.messages.lex398_recorded": "Registereintrag erfasst",
+    "associations.messages.lex398_synced": "Rechnungen ins Register übernommen",
+    "associations.messages.five_per_mille_expense_recorded": "5-Promille-Ausgabe erfasst",
+    "associations.messages.instalments_loaded": "Raten geladen",
+    "associations.messages.payment_recorded": "Zahlung erfasst",
+    "problems.associations.vat_not_reconcilable": "Kein Nettobetrag ergibt mit dem MWST-Satz des Plans genau diesen Betrag.",
+    "problems.association_finance.five_per_mille_exceeded": "Die Ausgaben übersteigen den erhaltenen Betrag.",
+    "problems.association_finance.lex398_disabled": "Die Regelung nach Gesetz 398/1991 ist nicht aktiviert.",
+    "problems.association_governance.participant_holds_proxies": "Zuerst die Vollmachten dieser Person widerrufen."
   },
   "fr-CH": {
     "associations.messages.access_verified": "Accès vérifié",
@@ -498,7 +520,18 @@
     "associations.messages.payment_reversed": "Paiement annulé",
     "associations.messages.five_per_mille_loaded": "Attributions du 5 pour mille chargées",
     "associations.messages.five_per_mille_recorded": "Attribution du 5 pour mille enregistrée",
-    "problems.associations.payment_already_reversed": "Ce paiement a déjà été annulé."
+    "problems.associations.payment_already_reversed": "Ce paiement a déjà été annulé.",
+    "associations.messages.proxy_revoked": "Procuration révoquée",
+    "associations.messages.lex398_loaded": "Registre loi 398/1991 récupéré",
+    "associations.messages.lex398_recorded": "Écriture du registre enregistrée",
+    "associations.messages.lex398_synced": "Factures reportées au registre",
+    "associations.messages.five_per_mille_expense_recorded": "Dépense du 5 pour mille enregistrée",
+    "associations.messages.instalments_loaded": "Échéances récupérées",
+    "associations.messages.payment_recorded": "Paiement enregistré",
+    "problems.associations.vat_not_reconcilable": "Aucun montant net ne donne exactement ce montant avec le taux de TVA du tarif.",
+    "problems.association_finance.five_per_mille_exceeded": "Les dépenses dépassent le montant reçu.",
+    "problems.association_finance.lex398_disabled": "Le régime de la loi 398/1991 n'est pas activé.",
+    "problems.association_governance.participant_holds_proxies": "Révoquez d'abord les procurations détenues par ce participant."
   },
   "it-CH": {
     "associations.messages.access_verified": "Accesso verificato",
@@ -665,7 +698,18 @@
     "associations.messages.payment_reversed": "Pagamento stornato",
     "associations.messages.five_per_mille_loaded": "Assegnazioni del 5x1000 recuperate",
     "associations.messages.five_per_mille_recorded": "Assegnazione del 5x1000 registrata",
-    "problems.associations.payment_already_reversed": "Questo pagamento è già stato stornato."
+    "problems.associations.payment_already_reversed": "Questo pagamento è già stato stornato.",
+    "associations.messages.proxy_revoked": "Delega revocata",
+    "associations.messages.lex398_loaded": "Registro Legge 398/1991 recuperato",
+    "associations.messages.lex398_recorded": "Voce di registro registrata",
+    "associations.messages.lex398_synced": "Fatture riportate nel registro",
+    "associations.messages.five_per_mille_expense_recorded": "Spesa del 5x1000 registrata",
+    "associations.messages.instalments_loaded": "Rate recuperate",
+    "associations.messages.payment_recorded": "Pagamento registrato",
+    "problems.associations.vat_not_reconcilable": "Nessun imponibile dà esattamente questo importo con l'aliquota IVA del piano.",
+    "problems.association_finance.five_per_mille_exceeded": "Le spese superano l'importo ricevuto.",
+    "problems.association_finance.lex398_disabled": "Il regime della Legge 398/1991 non è attivo.",
+    "problems.association_governance.participant_holds_proxies": "Revocare prima le deleghe detenute da questo partecipante."
   },
   "it-IT": {
     "associations.messages.access_verified": "Accesso verificato",
@@ -832,6 +876,17 @@
     "associations.messages.payment_reversed": "Pagamento stornato",
     "associations.messages.five_per_mille_loaded": "Assegnazioni del 5x1000 recuperate",
     "associations.messages.five_per_mille_recorded": "Assegnazione del 5x1000 registrata",
-    "problems.associations.payment_already_reversed": "Questo pagamento è già stato stornato."
+    "problems.associations.payment_already_reversed": "Questo pagamento è già stato stornato.",
+    "associations.messages.proxy_revoked": "Delega revocata",
+    "associations.messages.lex398_loaded": "Registro Legge 398/1991 recuperato",
+    "associations.messages.lex398_recorded": "Voce di registro registrata",
+    "associations.messages.lex398_synced": "Fatture riportate nel registro",
+    "associations.messages.five_per_mille_expense_recorded": "Spesa del 5x1000 registrata",
+    "associations.messages.instalments_loaded": "Rate recuperate",
+    "associations.messages.payment_recorded": "Pagamento registrato",
+    "problems.associations.vat_not_reconcilable": "Nessun imponibile dà esattamente questo importo con l'aliquota IVA del piano.",
+    "problems.association_finance.five_per_mille_exceeded": "Le spese superano l'importo ricevuto.",
+    "problems.association_finance.lex398_disabled": "Il regime della Legge 398/1991 non è attivo.",
+    "problems.association_governance.participant_holds_proxies": "Revocare prima le deleghe detenute da questo partecipante."
   }
 }

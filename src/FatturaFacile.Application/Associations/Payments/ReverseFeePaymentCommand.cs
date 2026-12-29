@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.Associations.Payments;
 /// <summary>Reverses a recorded payment: the receipt is cancelled and the instalment is due again.</summary>
 /// <param name="Id">The payment.</param>
 /// <param name="Reason">The reason.</param>
-/// <param name="ReversedOn">The accounting date of the reversal; used once payments reach the ledger.</param>
+/// <param name="ReversedOn">The date of the credit note; today when empty.</param>
 public sealed record ReverseFeePaymentCommand(
     Guid Id,
     string? Reason,

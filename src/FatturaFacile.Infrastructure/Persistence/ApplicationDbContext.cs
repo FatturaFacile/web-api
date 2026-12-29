@@ -1487,6 +1487,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association meetings.</summary>
     public DbSet<AssociationMeeting> AssociationMeetings => Set<AssociationMeeting>();
 
+    /// <summary>Gets the expenses of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleExpense> AssociationFivePerMilleExpenses => Set<AssociationFivePerMilleExpense>();
+
+    /// <summary>Gets the register of Law 398/1991.</summary>
+    public DbSet<AssociationLex398Entry> AssociationLex398Entries => Set<AssociationLex398Entry>();
+
+    /// <summary>Gets the meeting attachments.</summary>
+    public DbSet<AssociationMeetingAttachment> AssociationMeetingAttachments => Set<AssociationMeetingAttachment>();
+
     /// <summary>Gets the association meeting participants.</summary>
     public DbSet<AssociationMeetingParticipant> AssociationMeetingParticipants => Set<AssociationMeetingParticipant>();
 

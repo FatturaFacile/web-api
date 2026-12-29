@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.Associations;
 
 /// <summary>An amount of the 5x1000 received by the association ("assoc_five_per_mille_allocations").</summary>
-public sealed class AssociationFivePerMilleAllocation : BaseEnterpriseEntity, ITenantEntity
+public sealed class AssociationFivePerMilleAllocation : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -29,6 +29,9 @@ public sealed class AssociationFivePerMilleAllocation : BaseEnterpriseEntity, IT
 
     /// <summary>Gets or sets the ledger entry.</summary>
     public Guid? JournalEntryId { get; set; }
+
+    /// <summary>Gets or sets the version that keeps concurrent expenses within the amount.</summary>
+    public int LockVersion { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

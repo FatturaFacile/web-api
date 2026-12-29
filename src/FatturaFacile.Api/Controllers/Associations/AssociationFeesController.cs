@@ -8,6 +8,7 @@ using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Associations.FeeAssignments;
+using FatturaFacile.Application.Associations.FeeInstalments;
 using FatturaFacile.Application.Associations.Payments;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
@@ -101,6 +102,73 @@ public sealed class AssociationFeesController(ISender mediator, ResourceMessages
     {
         ArgumentNullException.ThrowIfNull(payload);
         return ReverseCoreAsync(id, payload, cancellationToken);
+    }
+
+    /// <summary>Lists the instalments (grid protocol).</summary>
+    /// <param name="status">The status filter.</param>
+    /// <param name="dueBefore">The latest due date.</param>
+    /// <param name="memberId">The member filter.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("instalments", Name = "associations.instalments.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<FeeInstalmentListItemDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Instalments([FromQuery] string? status, [FromQuery(Name = "due_before")] DateOnly? dueBefore, [FromQuery(Name = "member_id")] Guid? memberId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ListFeeInstalmentsQuery(GridRequestReader.Read(Request.Query), status, dueBefore, memberId), cancellationToken).ConfigureAwait(false);
+        if (result.IsValues)
+        {
+            return Ok(ApiResponse.Values(result.Values!));
+        }
+
+        var message = await messages.TranslateAsync("associations.messages.instalments_loaded", "Instalments retrieved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>Creates an online payment link for an instalment.</summary>
+    /// <param name="id">The instalment.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The link.</returns>
+    [HttpPost("instalments/{id:guid}/payment-link", Name = "associations.instalments.payment-link")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<InstalmentPaymentLinkDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> PaymentLink(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new CreateInstalmentPaymentLinkCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.payment_link_created", "Payment link created", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Records a payment of an instalment, with its receipt and accounting.</summary>
+    /// <param name="id">The instalment.</param>
+    /// <param name="payload">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The payment.</returns>
+    [HttpPost("instalments/{id:guid}/payments", Name = "associations.instalments.payments.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FeePaymentDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Pay(Guid id, [FromBody] RecordFeePaymentPayload payload, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return PayCoreAsync(id, payload, cancellationToken);
+    }
+
+    private async Task<IActionResult> PayCoreAsync(Guid id, RecordFeePaymentPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RecordFeePaymentCommand(id, payload.Amount, payload.PaidOn, payload.Method, payload.Reference, payload.ReceiptKind), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.payment_recorded", "Payment recorded", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 
     private async Task<IActionResult> StoreCoreAsync(AssignFeePayload payload, CancellationToken cancellationToken)

@@ -22,6 +22,7 @@ public sealed class AssociationFivePerMilleAllocationConfiguration : IEntityType
         _ = builder.Property(e => e.Amount).HasPrecision(14, 2);
         _ = builder.Property(e => e.PaymentMethod).HasMaxLength(20);
         _ = builder.Property(e => e.Notes).HasMaxLength(2000);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.HasIndex(e => e.TenantId);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
     }
