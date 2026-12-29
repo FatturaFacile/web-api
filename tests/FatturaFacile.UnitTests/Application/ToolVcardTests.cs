@@ -7,7 +7,6 @@ using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Models;
 using FatturaFacile.Application.Tools.VcardQr;
 using FatturaFacile.Domain.Exceptions;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application;
 
