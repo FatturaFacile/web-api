@@ -10,7 +10,7 @@ The root README no longer carries this list. Entries written before the README r
   - Raw XML files uploaded by the user (Aruba upload, OpenAPI invoice without a local reference) are not matched against the internal documents.
   - Meeting letters and minutes texts use the request locale; the letter PDF is a plain text layout.
   - Meetings share no lock on agenda positions; attachments are checked by extension and size, and files of deleted meetings stay in the store.
-  - EF migrations for SQLite and PostgreSQL were not added by T2-13, T2-14, T2-31 or this part, so `ProviderMigrationTests` fails until one catch-up migration is added after merging; tests written, not run.
+  - The migration `CatchUpAssociationsAndBondedWarehouses` (both providers) also carries the model changes T2-13, T2-14, T2-31 and T2-32 left without one; tests written, not run.
 
 ## T2-14 associations
 
