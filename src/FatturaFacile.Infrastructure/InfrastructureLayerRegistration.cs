@@ -245,6 +245,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddAssociationsInfrastructure(configuration);
         _ = services.AddCertifiedMailInfrastructure(configuration);
         _ = services.AddOptions<Application.Childcare.ChildcareOptions>().Bind(configuration.GetSection("Childcare"));
+        _ = services.AddOptions<Childcare.ChildcareStorageOptions>().Bind(configuration.GetSection(Childcare.ChildcareStorageOptions.SectionName));
+        services.TryAddScoped<Application.Childcare.IChildcareFileStore, Childcare.FileSystemChildcareFileStore>();
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();
