@@ -20,7 +20,7 @@ public sealed class ToleranceEvaluatorTests
     [InlineData(8.9, "fail")]
     [InlineData(20.1, "fail")]
     public void Quantitative_WithTwoLimits(double measured, string expected) =>
-        Assert.Equal(expected, ToleranceEvaluator.Quantitative((decimal)measured, 9m, 20m, 10m, nominal: null));
+        Assert.Equal(expected, ToleranceEvaluator.Quantitative(Math.Round((decimal)measured, 8, MidpointRounding.ToEven), 9m, 20m, 10m, nominal: null));
 
     /// <summary>A single limit uses the nominal distance or the limit itself.</summary>
     [Fact]

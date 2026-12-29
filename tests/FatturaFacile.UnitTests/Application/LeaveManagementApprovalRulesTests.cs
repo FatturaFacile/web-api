@@ -187,7 +187,7 @@ public sealed class LeaveManagementApprovalRulesTests
         var comporto = LmAbsenceRules.Comporto([(Today, Today, days)], Today.AddMonths(-12), 12, 180, applicable: true);
 
         Assert.Equal(status, comporto.Status);
-        Assert.Equal((decimal)percent, comporto.UtilizationPercent);
+        Assert.Equal(Math.Round((decimal)percent, 8, MidpointRounding.ToEven), comporto.UtilizationPercent);
         Assert.Equal(Math.Max(0, 180 - days), comporto.RemainingDays);
         Assert.True(comporto.Applicable);
     }

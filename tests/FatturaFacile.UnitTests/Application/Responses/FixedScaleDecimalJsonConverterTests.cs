@@ -16,7 +16,7 @@ public sealed class FixedScaleDecimalJsonConverterTests
     [InlineData(0, 3.4, "\"3\"")]
     public void Write_EmitsAFixedScaleString(int scale, double value, string expected)
     {
-        var json = JsonSerializer.Serialize((decimal)value, new JsonSerializerOptions { Converters = { new FixedScaleDecimalJsonConverter(scale) } });
+        var json = JsonSerializer.Serialize(Math.Round((decimal)value, 8, MidpointRounding.ToEven), new JsonSerializerOptions { Converters = { new FixedScaleDecimalJsonConverter(scale) } });
 
         Assert.Equal(expected, json);
     }
@@ -40,7 +40,7 @@ public sealed class FixedScaleDecimalJsonConverterTests
     {
         var options = new JsonSerializerOptions { Converters = { new FixedScaleDecimalJsonConverter(2) } };
 
-        Assert.Equal((decimal)expected, JsonSerializer.Deserialize<decimal>(json, options));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), JsonSerializer.Deserialize<decimal>(json, options));
     }
 
     [Fact]

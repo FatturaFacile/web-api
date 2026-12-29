@@ -43,11 +43,11 @@ public sealed class CreditScoringTests
     [InlineData(1000, 5000, 0, 100, 0)]
     public void OverdueRatio_FallsWithTheOverdueShare(double open, double overdue, int days, double raw, double sub)
     {
-        var outcome = ScoreCalculator.Compute([Factor("overdue_ratio", ScorecardFactorSources.OverdueRatio, 10m)], Figures((decimal)open, (decimal)overdue, days), NoInputs);
+        var outcome = ScoreCalculator.Compute([Factor("overdue_ratio", ScorecardFactorSources.OverdueRatio, 10m)], Figures(Math.Round((decimal)open, 8, MidpointRounding.ToEven), Math.Round((decimal)overdue, 8, MidpointRounding.ToEven), days), NoInputs);
 
         var line = Assert.Single(outcome.Lines);
-        Assert.Equal((ScoreCalculator.Text((decimal)raw), ScoreCalculator.Text((decimal)sub)), (line.RawValue, line.SubScore));
-        Assert.Equal((decimal)sub, outcome.Score);
+        Assert.Equal((ScoreCalculator.Text(Math.Round((decimal)raw, 8, MidpointRounding.ToEven)), ScoreCalculator.Text(Math.Round((decimal)sub, 8, MidpointRounding.ToEven))), (line.RawValue, line.SubScore));
+        Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
     }
 
     [Theory]
@@ -61,25 +61,25 @@ public sealed class CreditScoringTests
 
         var line = Assert.Single(outcome.Lines);
         Assert.Equal(days.ToString(System.Globalization.CultureInfo.InvariantCulture), line.RawValue);
-        Assert.Equal((decimal)sub, outcome.Score);
+        Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
     }
 
     [Theory]
     [InlineData(null, null, 50)]
-    [InlineData(50, "50.00", 100)]
-    [InlineData(70, "70.00", 100)]
-    [InlineData(110, "110.00", 50)]
-    [InlineData(150, "150.00", 0)]
-    [InlineData(300, "300.00", 0)]
+    [InlineData(50.0, "50.00", 100)]
+    [InlineData(70.0, "70.00", 100)]
+    [InlineData(110.0, "110.00", 50)]
+    [InlineData(150.0, "150.00", 0)]
+    [InlineData(300.0, "300.00", 0)]
     public void LimitUtilisation_StaysFullUpToSeventyPercent(double? utilisation, string? raw, double sub)
     {
-        var figures = new CustomerScoringFigures(0m, 0m, 0, utilisation is { } u ? (decimal)u : null, 0);
+        var figures = new CustomerScoringFigures(0m, 0m, 0, utilisation is { } u ? Math.Round((decimal)u, 8, MidpointRounding.ToEven) : null, 0);
 
         var outcome = ScoreCalculator.Compute([Factor("limit_utilisation", ScorecardFactorSources.LimitUtilisation, 10m)], figures, NoInputs);
 
         var line = Assert.Single(outcome.Lines);
         Assert.Equal(raw, line.RawValue);
-        Assert.Equal((decimal)sub, outcome.Score);
+        Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public sealed class CreditScoringTests
 
         var outcome = ScoreCalculator.Compute([Factor("relationship_months", ScorecardFactorSources.RelationshipMonths, 10m)], figures, NoInputs);
 
-        Assert.Equal((decimal)sub, outcome.Score);
+        Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
         Assert.Equal(months.ToString(System.Globalization.CultureInfo.InvariantCulture), outcome.Lines[0].RawValue);
     }
 
@@ -168,7 +168,7 @@ public sealed class CreditScoringTests
     [InlineData(10, 2.5)]
     [InlineData(0, 0)]
     public void Quarterly_IsAQuarterOfTheTurnover(double turnover, double expected) =>
-        Assert.Equal((decimal)expected, LimitProposalCalculator.Quarterly((decimal)turnover));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), LimitProposalCalculator.Quarterly(Math.Round((decimal)turnover, 8, MidpointRounding.ToEven)));
 
     [Theory]
     [InlineData(6000, 0.6, 30000, 3600)]
@@ -179,9 +179,9 @@ public sealed class CreditScoringTests
     [InlineData(50, 1, 100, 0)]
     public void Propose_CapsByTheCeilingAndRoundsDownToTheHundred(double quarterly, double multiplier, double ceiling, double expected)
     {
-        var band = new CreditRatingBand { LimitMultiplier = (decimal)multiplier, LimitCeiling = (decimal)ceiling };
+        var band = new CreditRatingBand { LimitMultiplier = Math.Round((decimal)multiplier, 8, MidpointRounding.ToEven), LimitCeiling = Math.Round((decimal)ceiling, 8, MidpointRounding.ToEven) };
 
-        Assert.Equal((decimal)expected, LimitProposalCalculator.Propose((decimal)quarterly, band));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), LimitProposalCalculator.Propose(Math.Round((decimal)quarterly, 8, MidpointRounding.ToEven), band));
     }
 
     [Fact]

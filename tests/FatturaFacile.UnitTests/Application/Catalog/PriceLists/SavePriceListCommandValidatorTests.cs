@@ -156,7 +156,7 @@ public sealed class SavePriceListCommandValidatorTests
     [InlineData(1000.5, false)]
     public async Task PriceAdjustmentPercent_MustBeInRange(double percent, bool valid)
     {
-        var result = await Validate(Valid() with { PriceAdjustmentPercent = Set<decimal?>((decimal)percent) });
+        var result = await Validate(Valid() with { PriceAdjustmentPercent = Set<decimal?>(Math.Round((decimal)percent, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(valid, result.IsValid);
     }

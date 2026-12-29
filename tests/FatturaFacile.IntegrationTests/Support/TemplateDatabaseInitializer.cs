@@ -3,8 +3,10 @@
 // </copyright>
 
 using System.Collections.Concurrent;
+using FatturaFacile.Infrastructure.Persistence;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -71,8 +73,16 @@ internal sealed class TemplateDatabaseInitializer(IServiceProvider services, Sql
         return (long)command.ExecuteScalar()! == 0;
     }
 
-    private Task RunInitializerAsync(CancellationToken cancellationToken) =>
-        ActivatorUtilities.CreateInstance<DatabaseInitializer>(services).InitializeAsync(cancellationToken);
+    private async Task RunInitializerAsync(CancellationToken cancellationToken)
+    {
+        await ActivatorUtilities.CreateInstance<DatabaseInitializer>(services).InitializeAsync(cancellationToken);
+
+        // The demo users work in Italian, while the tests read the messages of the API in English
+        _ = await services.GetRequiredService<ApplicationDbContext>().Users
+            .IgnoreQueryFilters()
+            .Where(user => user.Locale == "it")
+            .ExecuteUpdateAsync(users => users.SetProperty(user => user.Locale, "en"), cancellationToken);
+    }
 
     private void Save(string path)
     {

@@ -95,6 +95,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(Products.Object);
         _ = services.AddSingleton<IProjectLookup>(Projects);
         _ = services.AddSingleton(Budget.Object);
+        _ = services.AddSingleton(Mock.Of<FatturaFacile.Application.Budgeting.SpendControl.IPurchaseBudgetControl>());
         _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = services.AddSingleton<IRfqNotifier>(Notifier);
         _ = services.AddSingleton<IRfqFileStore>(Files);
@@ -108,6 +109,10 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddScoped<BinLocator>();
         _ = services.AddScoped<InventoryCostLayerKeeper>();
         _ = services.AddScoped<StockLedgerPoster>();
+        _ = FatturaFacile.Application.Quality.QualityRegistration.AddQuality(services);
+        _ = services.AddScoped<InboundInspections>();
+        _ = services.AddScoped<FatturaFacile.Application.Inventory.Lots.StockLotRestrictions>();
+        _ = services.AddScoped<FatturaFacile.Application.Inventory.Shared.InventoryManagerAccess>();
         _ = services.AddScoped<OrderLineItemIndex>();
         _ = services.AddScoped<ReceiptLotBook>();
         _ = services.AddScoped<InvoiceExchangeRateFreezer>();

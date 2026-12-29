@@ -36,7 +36,7 @@ public sealed class PreviewAccountingTemplateQueryValidatorTests
     [InlineData(-0.01)]
     [InlineData(100.01)]
     public async Task Validate_KeepsTheTaxRateBetween0And100(double rate) =>
-        Assert.Equal(["tax_rate"], await ErrorsAsync(new PreviewAccountingTemplateQuery(Guid.NewGuid()) { Amount = 1m, TaxRate = (decimal)rate }));
+        Assert.Equal(["tax_rate"], await ErrorsAsync(new PreviewAccountingTemplateQuery(Guid.NewGuid()) { Amount = 1m, TaxRate = Math.Round((decimal)rate, 8, MidpointRounding.ToEven) }));
 
     [Fact]
     public async Task Validate_LimitsTheLengthOfTheAccountReferences()

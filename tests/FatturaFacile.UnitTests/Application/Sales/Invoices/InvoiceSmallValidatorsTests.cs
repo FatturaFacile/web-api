@@ -48,7 +48,7 @@ public sealed class InvoiceSmallValidatorsTests
     [InlineData(100.5, "The percentage field must not be greater than 100.")]
     public async Task Deposit_ThePercentageMustBeBetweenZeroAndOneHundred(double percentage, string message)
     {
-        var result = await _deposit.ValidateAsync(new DepositInvoiceCommand(Guid.NewGuid()) { Percentage = Set<decimal?>((decimal)percentage) });
+        var result = await _deposit.ValidateAsync(new DepositInvoiceCommand(Guid.NewGuid()) { Percentage = Set<decimal?>(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(message, result.Errors.Single().ErrorMessage);
     }
@@ -57,7 +57,7 @@ public sealed class InvoiceSmallValidatorsTests
     [InlineData(0.01)]
     [InlineData(100)]
     public async Task Deposit_AValidPercentageIsAccepted(double percentage) =>
-        Assert.True((await _deposit.ValidateAsync(new DepositInvoiceCommand(Guid.NewGuid()) { Percentage = Set<decimal?>((decimal)percentage) })).IsValid);
+        Assert.True((await _deposit.ValidateAsync(new DepositInvoiceCommand(Guid.NewGuid()) { Percentage = Set<decimal?>(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven)) })).IsValid);
 
     [Fact]
     public async Task Payment_AmountAndDateAreRequired()

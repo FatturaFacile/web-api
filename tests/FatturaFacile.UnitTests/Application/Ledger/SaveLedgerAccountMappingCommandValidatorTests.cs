@@ -90,7 +90,7 @@ public sealed class SaveLedgerAccountMappingCommandValidatorTests
     [InlineData(100.01)]
     public async Task Validate_RejectsAnAllocationOutOfRange(double allocation)
     {
-        var result = await CreateValidator().ValidateAsync(Valid(_harness.AddAccount("1000").Id) with { AllocationPercentage = (decimal)allocation });
+        var result = await CreateValidator().ValidateAsync(Valid(_harness.AddAccount("1000").Id) with { AllocationPercentage = Math.Round((decimal)allocation, 8, MidpointRounding.ToEven) });
 
         Assert.Equal(["allocation_percentage"], result.Errors.Select(e => e.PropertyName));
     }
@@ -100,7 +100,7 @@ public sealed class SaveLedgerAccountMappingCommandValidatorTests
     [InlineData(100)]
     public async Task Validate_AcceptsTheAllocationBounds(double allocation)
     {
-        var result = await CreateValidator().ValidateAsync(Valid(_harness.AddAccount("1000").Id) with { AllocationPercentage = (decimal)allocation });
+        var result = await CreateValidator().ValidateAsync(Valid(_harness.AddAccount("1000").Id) with { AllocationPercentage = Math.Round((decimal)allocation, 8, MidpointRounding.ToEven) });
 
         Assert.True(result.IsValid);
     }

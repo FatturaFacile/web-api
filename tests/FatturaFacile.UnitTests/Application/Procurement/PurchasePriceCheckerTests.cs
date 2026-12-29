@@ -47,7 +47,7 @@ public sealed class PurchasePriceCheckerTests : IDisposable
     [InlineData(4.5, 10, PriceCheckStatuses.Ok)]
     public async Task Check_ComparesTheVariancePercentWithTheTolerance(double price, double tolerance, string status)
     {
-        var result = await CheckAsync((decimal)tolerance, Line("PN-1", null, 10m, (decimal)price));
+        var result = await CheckAsync(Math.Round((decimal)tolerance, 8, MidpointRounding.ToEven), Line("PN-1", null, 10m, Math.Round((decimal)price, 8, MidpointRounding.ToEven)));
 
         Assert.Equal(status, Assert.Single(result.Lines).Status);
         Assert.Equal(!string.Equals(status, PriceCheckStatuses.Ok, StringComparison.Ordinal), result.HasDifferences);
