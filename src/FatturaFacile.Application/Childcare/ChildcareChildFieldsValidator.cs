@@ -1,4 +1,4 @@
-﻿// <copyright file="ChildcareChildFieldsValidator.cs" company="Fattura Facile">
+// <copyright file="ChildcareChildFieldsValidator.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -8,7 +8,7 @@ using FluentValidation;
 namespace FatturaFacile.Application.Childcare;
 
 /// <summary>Validates the values of a child; the names, contact and enrolment date are required on enrolment.</summary>
-public sealed class ChildcareChildFieldsValidator : AbstractValidator<ChildcareChildFields>
+internal sealed class ChildcareChildFieldsValidator : AbstractValidator<ChildcareChildFields>
 {
     /// <summary>Initializes a new instance of the <see cref="ChildcareChildFieldsValidator"/> class.</summary>
     /// <param name="creating">Whether the child is being enrolled.</param>

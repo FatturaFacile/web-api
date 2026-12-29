@@ -1,4 +1,4 @@
-﻿// <copyright file="ListChildcareChildrenQuery.cs" company="Fattura Facile">
+// <copyright file="ListChildcareChildrenQuery.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

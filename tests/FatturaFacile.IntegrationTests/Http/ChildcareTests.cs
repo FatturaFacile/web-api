@@ -1,4 +1,4 @@
-﻿// <copyright file="ChildcareTests.cs" company="Fattura Facile">
+// <copyright file="ChildcareTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -67,7 +67,7 @@ public sealed class ChildcareTests(CustomerPortalTests.PortalApiFactory factory)
 
         var stored = await factory.InGlobalScopeAsync(ctx => ctx.ChildcareChildren.IgnoreQueryFilters().SingleAsync(c => c.Id == Guid.Parse(id)));
         Assert.DoesNotContain("Mia", stored.FirstNameProtected, StringComparison.Ordinal);
-        Assert.DoesNotContain("Nuts", stored.AllergiesProtected!, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nuts", stored.AllergiesProtected, StringComparison.Ordinal);
 
         using var full = await client.PostJsonAsync($"{Root}/children", new { group_id = groupId, billing_contact_id = contact, first_name = "Leo", last_name = "Bianchi", enrolled_on = "2026-01-01" });
         using var invalid = await client.PostJsonAsync($"{Root}/children", new { first_name = "Only" });

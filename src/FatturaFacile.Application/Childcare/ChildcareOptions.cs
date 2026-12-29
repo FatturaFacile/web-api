@@ -1,4 +1,4 @@
-﻿// <copyright file="ChildcareOptions.cs" company="Fattura Facile">
+// <copyright file="ChildcareOptions.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

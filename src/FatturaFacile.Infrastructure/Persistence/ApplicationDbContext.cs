@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Childcare;
 using FatturaFacile.Domain.Collaboration;
 using FatturaFacile.Domain.CollaborationWorkspace;
 using FatturaFacile.Domain.Communication;

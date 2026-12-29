@@ -1,4 +1,4 @@
-﻿// <copyright file="CreateChildcareFeePlanCommand.cs" company="Fattura Facile">
+// <copyright file="CreateChildcareFeePlanCommand.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

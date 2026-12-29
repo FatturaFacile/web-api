@@ -1,4 +1,4 @@
-﻿// <copyright file="ChildcareMappingProfile.cs" company="Fattura Facile">
+// <copyright file="ChildcareMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -29,5 +29,5 @@ public sealed class ChildcareMappingProfile : Profile
 
     private static IReadOnlyDictionary<string, ChildcareWeeklyPlanDay> Days(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, ChildcareWeeklyPlanDay>>(json, JsonSerializerOptions.Web)
-            ?? [];
+            ?? [with(StringComparer.Ordinal)];
 }
