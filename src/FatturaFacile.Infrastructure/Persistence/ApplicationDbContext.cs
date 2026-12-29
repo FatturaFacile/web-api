@@ -1739,6 +1739,11 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the send log of the campaigns.</summary>
     public DbSet<CampaignRecipient> CampaignRecipients => Set<CampaignRecipient>();
 
+    /// <summary>
+    /// Gets the recipient lists of mail merge campaigns.
+    /// </summary>
+    public DbSet<CampaignRecipientList> CampaignRecipientLists => Set<CampaignRecipientList>();
+
     /// <summary>Gets the conversations of the communication inbox.</summary>
     public DbSet<CommunicationConversation> CommunicationConversations => Set<CommunicationConversation>();
 

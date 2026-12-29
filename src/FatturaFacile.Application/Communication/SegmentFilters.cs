@@ -106,7 +106,7 @@ public static class SegmentFilters
     {
         null => false,
         { Field: Consent } => IsConsentChannel(filter.Channel ?? CommunicationChannelCodes.Email)
-            && CampaignPurposes.All.Contains(filter.Purpose ?? CampaignPurposes.Marketing, StringComparer.Ordinal),
+            && CampaignPurposes.Consented.Contains(filter.Purpose ?? CampaignPurposes.Marketing, StringComparer.Ordinal),
         _ => filter.Field is not null && Fields.ContainsKey(filter.Field) && Operators.Contains(filter.Operator, StringComparer.Ordinal),
     };
 }
