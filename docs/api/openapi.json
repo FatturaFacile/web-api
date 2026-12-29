@@ -298455,6 +298455,353 @@
         }
       }
     },
+    "/api/v1/tools/sender": {
+      "get": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Gets the company as the sender of a new document.",
+        "operationId": "tools.sender.show",
+        "responses": {
+          "200": {
+            "description": "The sender.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfToolSenderDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/qr-invoice/overview": {
+      "get": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Lists the saved invoices with the next number and the money awaited.",
+        "operationId": "tools.qr-invoice.overview",
+        "responses": {
+          "200": {
+            "description": "The list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfBillingOverviewDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/quote/overview": {
+      "get": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Lists the saved quotes with the next number and the money awaited.",
+        "operationId": "tools.quote.overview",
+        "responses": {
+          "200": {
+            "description": "The list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfBillingOverviewDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/qr-invoice/calculate": {
+      "post": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Calculates and checks an invoice.",
+        "operationId": "tools.qr-invoice.calculate",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfBillingDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/quote/calculate": {
+      "post": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Calculates and checks a quote.",
+        "operationId": "tools.quote.calculate",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfBillingDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/qr-invoice/pdf": {
+      "post": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Prints an invoice.",
+        "operationId": "tools.qr-invoice.pdf",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/quote/pdf": {
+      "post": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Prints a quote.",
+        "operationId": "tools.quote.pdf",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/quote/documents/{id}/invoice": {
+      "post": {
+        "tags": [
+          "ToolBilling"
+        ],
+        "summary": "Makes an invoice of a saved quote and marks the quote as accepted.",
+        "operationId": "tools.quote.invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The draft of the quote.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The date of the invoice.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceFromQuoteInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceFromQuoteInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceFromQuoteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfToolDocumentDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools/vat-calculator/rates": {
       "get": {
         "tags": [
@@ -299082,6 +299429,152 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/commercial-letter/templates": {
+      "get": {
+        "tags": [
+          "ToolLetter"
+        ],
+        "summary": "Gets the default formulas and the templates of a letter language.",
+        "operationId": "tools.commercial-letter.templates",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "description": "The language: \"it\", \"de\", \"fr\" or \"en\".",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfLetterCatalogDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/commercial-letter/calculate": {
+      "post": {
+        "tags": [
+          "ToolLetter"
+        ],
+        "summary": "Checks a letter.",
+        "operationId": "tools.commercial-letter.calculate",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfLetterDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/commercial-letter/pdf": {
+      "post": {
+        "tags": [
+          "ToolLetter"
+        ],
+        "summary": "Prints a letter.",
+        "operationId": "tools.commercial-letter.pdf",
+        "requestBody": {
+          "description": "What was entered.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -338786,6 +339279,449 @@
         }
       }
     },
+    "/api/v1/associations/nonprofit/certificates": {
+      "get": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "Lists the issued certificates (grid protocol).",
+        "operationId": "associations.nonprofit.certificates.index",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The year filter.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "donor_id",
+            "in": "query",
+            "description": "The donor filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfDonorCertificateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "Issues the certificates of a year.",
+        "operationId": "associations.nonprofit.certificates.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAssociationDonorCertificatesPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAssociationDonorCertificatesPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAssociationDonorCertificatesPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfGeneratedDonorCertificatesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/certificates/preview": {
+      "get": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "Previews the certificates of a year.",
+        "operationId": "associations.nonprofit.certificates.preview",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The year.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "donor_id",
+            "in": "query",
+            "description": "The donor filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfDonorCertificatePreviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/certificates/{id}/pdf": {
+      "get": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "Prints a certificate.",
+        "operationId": "associations.nonprofit.certificates.pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The certificate.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/certificates/{id}/cancel": {
+      "post": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "Cancels a certificate; its donations can be certified again.",
+        "operationId": "associations.nonprofit.certificates.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The certificate.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAssociationDonorCertificatePayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAssociationDonorCertificatePayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAssociationDonorCertificatePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDonorCertificateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/ade-donations/{year}": {
+      "get": {
+        "tags": [
+          "AssociationDonorCertificates"
+        ],
+        "summary": "The annual communication of the liberal donations to the Agenzia delle Entrate (Italy) as XML.",
+        "operationId": "associations.nonprofit.ade-donations",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "description": "The year.",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/associations/enrolment-applications": {
       "get": {
         "tags": [
@@ -347166,6 +348102,242 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/network/figures": {
+      "get": {
+        "tags": [
+          "AssociationNetwork"
+        ],
+        "summary": "As a parent body, reads the figures of the affiliates that gave consent.",
+        "operationId": "associations.network.figures",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfNetworkFiguresDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/dashboard": {
+      "get": {
+        "tags": [
+          "AssociationNonProfit"
+        ],
+        "summary": "Members, dues, funds and donations of a year.",
+        "operationId": "associations.nonprofit.dashboard",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The year.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfNonProfitDashboardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/defaults": {
+      "post": {
+        "tags": [
+          "AssociationNonProfit"
+        ],
+        "summary": "Creates the default categories, fee plans, family discount and fund templates.",
+        "operationId": "associations.nonprofit.defaults",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyAssociationNonProfitDefaultsPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyAssociationNonProfitDefaultsPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyAssociationNonProfitDefaultsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfNonProfitDefaultsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/donation-slip": {
+      "get": {
+        "tags": [
+          "AssociationNonProfit"
+        ],
+        "summary": "A Swiss QR-bill without an amount for a voluntary donation.",
+        "operationId": "associations.nonprofit.donation-slip",
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "description": "The message of the slip.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -359504,6 +360676,70 @@
           }
         }
       },
+      "ApiResponseOfBillingDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BillingDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfBillingOverviewDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BillingOverviewDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfBillingPlanDto": {
         "required": [
           "success",
@@ -371490,6 +372726,38 @@
           }
         }
       },
+      "ApiResponseOfDonorCertificateDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DonorCertificateDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfDossierDetailDto": {
         "required": [
           "success",
@@ -376375,6 +377643,38 @@
               },
               {
                 "$ref": "#/components/schemas/GeneralLedgerPageDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfGeneratedDonorCertificatesDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GeneratedDonorCertificatesDto"
               }
             ]
           },
@@ -389085,6 +390385,68 @@
             ],
             "items": {
               "$ref": "#/components/schemas/DonationDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfDonorCertificateDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DonorCertificateDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfDonorCertificatePreviewDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DonorCertificatePreviewDto"
             }
           },
           "meta": {
@@ -413176,6 +414538,70 @@
           }
         }
       },
+      "ApiResponseOfLetterCatalogDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LetterCatalogDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfLetterDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LetterDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfLetteringResultDto": {
         "required": [
           "success",
@@ -416536,6 +417962,38 @@
           }
         }
       },
+      "ApiResponseOfNetworkFiguresDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NetworkFiguresDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfNetworkLinkDto": {
         "required": [
           "success",
@@ -416653,6 +418111,70 @@
               },
               {
                 "$ref": "#/components/schemas/NonconformityDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfNonProfitDashboardDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NonProfitDashboardDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfNonProfitDefaultsDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NonProfitDefaultsDto"
               }
             ]
           },
@@ -441352,6 +442874,38 @@
           }
         }
       },
+      "ApiResponseOfToolSenderDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ToolSenderDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfTraceabilityDto": {
         "required": [
           "success",
@@ -446246,6 +447800,44 @@
             "format": "int32"
           }
         }
+      },
+      "ApplyAssociationNonProfitDefaultsPayload": {
+        "type": "object",
+        "properties": {
+          "amounts": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": [
+                "number",
+                "string"
+              ],
+              "format": "double"
+            },
+            "description": "Gets the annual fee by category code."
+          },
+          "family_discount_percentage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Gets the discount from the second member of a household.",
+            "format": "double"
+          },
+          "fund_templates": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Gets a value indicating whether to create the fund templates."
+          }
+        },
+        "description": "The defaults to create."
       },
       "ApplyPresetBody": {
         "type": "object",
@@ -456931,6 +458523,94 @@
           }
         }
       },
+      "BillingDto": {
+        "required": [
+          "issues",
+          "line_amounts",
+          "vat_rows",
+          "net_total",
+          "tax_total",
+          "total",
+          "due_date",
+          "reference_type",
+          "reference",
+          "payload",
+          "file_name"
+        ],
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "line_amounts": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": [
+                "null",
+                "number",
+                "string"
+              ],
+              "format": "double"
+            }
+          },
+          "vat_rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingVatDto"
+            }
+          },
+          "net_total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tax_total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "due_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "reference_type": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "payload": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "file_name": {
+            "type": "string"
+          }
+        }
+      },
       "BillingEventDto": {
         "type": "object",
         "properties": {
@@ -456972,6 +458652,261 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "BillingInput": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentSlipPartyInput"
+              }
+            ]
+          },
+          "sender_email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sender_phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vat_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "iban": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentSlipPartyInput"
+              }
+            ]
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "term_days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vat_enabled": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/BillingLineInput"
+            }
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closed_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BillingLineInput": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "unit_price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "vat_rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "BillingOpenTotalDto": {
+        "required": [
+          "currency",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "BillingOverviewDto": {
+        "required": [
+          "next_number",
+          "documents",
+          "open_totals",
+          "defaults"
+        ],
+        "type": "object",
+        "properties": {
+          "next_number": {
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingOverviewRowDto"
+            }
+          },
+          "open_totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingOpenTotalDto"
+            }
+          },
+          "defaults": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        }
+      },
+      "BillingOverviewRowDto": {
+        "required": [
+          "id",
+          "number",
+          "customer",
+          "date",
+          "currency",
+          "total",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -457330,6 +459265,40 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "BillingVatDto": {
+        "required": [
+          "rate",
+          "taxable",
+          "tax"
+        ],
+        "type": "object",
+        "properties": {
+          "rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "taxable": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tax": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -466578,6 +468547,19 @@
             ]
           }
         }
+      },
+      "CancelAssociationDonorCertificatePayload": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets the reason."
+          }
+        },
+        "description": "Why a certificate is cancelled."
       },
       "CancelDonationReceiptPayload": {
         "required": [
@@ -489299,6 +491281,18 @@
           }
         }
       },
+      "CreateInvoiceFromQuoteInput": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "CreateNotificationWebhookCommand": {
         "required": [
           "name",
@@ -498019,6 +500013,108 @@
           }
         }
       },
+      "DashboardDonationsDto": {
+        "required": [
+          "deductible",
+          "non_deductible",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "deductible": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "non_deductible": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "DashboardDuesDto": {
+        "required": [
+          "billed",
+          "collected",
+          "campaigns"
+        ],
+        "type": "object",
+        "properties": {
+          "billed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "collected": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "campaigns": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "DashboardFundsDto": {
+        "required": [
+          "restricted",
+          "unrestricted",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "restricted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "unrestricted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "DashboardKpisDto": {
         "required": [
           "contacts",
@@ -498101,6 +500197,31 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "DashboardMembersDto": {
+        "required": [
+          "active",
+          "voting"
+        ],
+        "type": "object",
+        "properties": {
+          "active": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "voting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -505653,6 +507774,190 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "DonorCertificateDto": {
+        "required": [
+          "id",
+          "donor_id",
+          "fiscal_year",
+          "certificate_number",
+          "sequential_number",
+          "jurisdiction",
+          "total_deductible_amount",
+          "total_non_deductible_amount",
+          "donations_count",
+          "issued_on",
+          "holder",
+          "cancelled_at",
+          "cancellation_reason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "donor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscal_year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "certificate_number": {
+            "type": "string"
+          },
+          "sequential_number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "total_deductible_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "total_non_deductible_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "donations_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "holder": {
+            "$ref": "#/components/schemas/DonorCertificateHolder"
+          },
+          "cancelled_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "cancellation_reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DonorCertificateHolder": {
+        "required": [
+          "name",
+          "tax_code",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tax_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DonorCertificatePreviewDto": {
+        "required": [
+          "donor_id",
+          "donor_name",
+          "tax_code",
+          "donations_count",
+          "total_deductible_amount",
+          "total_non_deductible_amount",
+          "can_issue",
+          "missing_tax_code",
+          "non_deductible_reasons"
+        ],
+        "type": "object",
+        "properties": {
+          "donor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "donor_name": {
+            "type": "string"
+          },
+          "tax_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "donations_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "total_deductible_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "total_non_deductible_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "can_issue": {
+            "type": "boolean"
+          },
+          "missing_tax_code": {
+            "type": "boolean"
+          },
+          "non_deductible_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -527560,6 +529865,62 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "GenerateAssociationDonorCertificatesPayload": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Gets the year.",
+            "format": "int32"
+          },
+          "donor_ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Gets the donors, all when not given."
+          },
+          "issued_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets the day of issue.",
+            "format": "date"
+          }
+        },
+        "description": "The certificates to issue."
+      },
+      "GeneratedDonorCertificatesDto": {
+        "required": [
+          "issued",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "issued": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DonorCertificateDto"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedDonorDto"
+            }
           }
         }
       },
@@ -555351,6 +557712,46 @@
           }
         }
       },
+      "LetterCatalogDto": {
+        "required": [
+          "salutation",
+          "closing",
+          "templates"
+        ],
+        "type": "object",
+        "properties": {
+          "salutation": {
+            "type": "string"
+          },
+          "closing": {
+            "type": "string"
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LetterTemplateDto"
+            }
+          }
+        }
+      },
+      "LetterDto": {
+        "required": [
+          "issues",
+          "file_name"
+        ],
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file_name": {
+            "type": "string"
+          }
+        }
+      },
       "LetteringDto": {
         "required": [
           "lettering_code",
@@ -555400,6 +557801,131 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "LetterInput": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentSlipPartyInput"
+              }
+            ]
+          },
+          "sender_email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sender_phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recipient": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentSlipPartyInput"
+              }
+            ]
+          },
+          "window": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "salutation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closing": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signature": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LetterTemplateDto": {
+        "required": [
+          "id",
+          "subject",
+          "body",
+          "salutation",
+          "closing"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "salutation": {
+            "type": "string"
+          },
+          "closing": {
+            "type": "string"
           }
         }
       },
@@ -572524,6 +575050,87 @@
           }
         }
       },
+      "NetworkAffiliateFiguresDto": {
+        "required": [
+          "tenant_id",
+          "name",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/NetworkFiguresCountsDto"
+          }
+        }
+      },
+      "NetworkFiguresCountsDto": {
+        "required": [
+          "members",
+          "active_memberships",
+          "active_courses",
+          "course_participants"
+        ],
+        "type": "object",
+        "properties": {
+          "members": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "active_memberships": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "active_courses": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "course_participants": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "NetworkFiguresDto": {
+        "required": [
+          "affiliates",
+          "totals"
+        ],
+        "type": "object",
+        "properties": {
+          "affiliates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NetworkAffiliateFiguresDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/NetworkFiguresCountsDto"
+          }
+        }
+      },
       "NetworkLinkDto": {
         "required": [
           "id",
@@ -573367,6 +575974,84 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "NonProfitDashboardDto": {
+        "required": [
+          "year",
+          "jurisdiction",
+          "currency",
+          "members",
+          "dues",
+          "funds",
+          "donations"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "members": {
+            "$ref": "#/components/schemas/DashboardMembersDto"
+          },
+          "dues": {
+            "$ref": "#/components/schemas/DashboardDuesDto"
+          },
+          "funds": {
+            "$ref": "#/components/schemas/DashboardFundsDto"
+          },
+          "donations": {
+            "$ref": "#/components/schemas/DashboardDonationsDto"
+          }
+        }
+      },
+      "NonProfitDefaultsDto": {
+        "required": [
+          "membership_types",
+          "fee_plans",
+          "family_discount",
+          "funds"
+        ],
+        "type": "object",
+        "properties": {
+          "membership_types": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "fee_plans": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "family_discount": {
+            "type": "boolean"
+          },
+          "funds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -658405,6 +661090,22 @@
           }
         }
       },
+      "SkippedDonorDto": {
+        "required": [
+          "donor_id",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "donor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "SkippedRuleDto": {
         "required": [
           "rule_id",
@@ -676720,6 +679421,45 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "ToolSenderDto": {
+        "required": [
+          "name",
+          "street",
+          "house_number",
+          "postal_code",
+          "town",
+          "country",
+          "vat_number",
+          "iban"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "house_number": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "town": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "vat_number": {
+            "type": "string"
+          },
+          "iban": {
+            "type": "string"
           }
         }
       },
@@ -695691,6 +698431,9 @@
       "name": "AssociationDonations"
     },
     {
+      "name": "AssociationDonorCertificates"
+    },
+    {
       "name": "AssociationEnrolmentApplications"
     },
     {
@@ -695740,6 +698483,9 @@
     },
     {
       "name": "AssociationNetwork"
+    },
+    {
+      "name": "AssociationNonProfit"
     },
     {
       "name": "AssociationPaymentCallback"
@@ -698421,10 +701167,16 @@
       "name": "TesseraSanitaria"
     },
     {
+      "name": "ToolBilling"
+    },
+    {
       "name": "ToolCalculators"
     },
     {
       "name": "ToolDocuments"
+    },
+    {
+      "name": "ToolLetter"
     },
     {
       "name": "ToolQr"

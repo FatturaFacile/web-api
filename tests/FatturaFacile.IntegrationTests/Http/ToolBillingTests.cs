@@ -96,7 +96,7 @@ public sealed class ToolBillingTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(1, (await invoices.DataAsync()).GetProperty("documents").GetArrayLength());
         var list = await quotes.DataAsync();
-        var accepted = list.GetProperty("documents").EnumerateArray().Single(row => row.GetProperty("number").GetString() == "2026-007");
+        var accepted = list.GetProperty("documents").EnumerateArray().Single(row => string.Equals(row.GetProperty("number").GetString(), "2026-007", StringComparison.Ordinal));
         Assert.Equal("accepted", accepted.GetProperty("status").GetString());
         Assert.Equal(0, list.GetProperty("open_totals").GetArrayLength());
         Assert.Equal(JsonValueKind.Object, list.GetProperty("defaults").ValueKind);

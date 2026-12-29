@@ -71,9 +71,9 @@ public sealed class ToolLetterTests
 
         Assert.Equal(LetterTemplateIds.All, catalog.Templates.Select(t => t.Id));
         Assert.Equal("TOOLS.LETTER.DEFAULT_CLOSING", catalog.Closing);
-        var certificate = catalog.Templates.Single(t => t.Id == "work_certificate");
+        var certificate = catalog.Templates.Single(t => string.Equals(t.Id, "work_certificate", StringComparison.Ordinal));
         Assert.Equal((string.Empty, string.Empty), (certificate.Salutation, certificate.Closing));
-        Assert.Equal("TOOLS.LETTER.TEMPLATE_DISMISSAL_SALUTATION", catalog.Templates.Single(t => t.Id == LetterTemplateIds.Dismissal).Salutation);
+        Assert.Equal("TOOLS.LETTER.TEMPLATE_DISMISSAL_SALUTATION", catalog.Templates.Single(t => string.Equals(t.Id, LetterTemplateIds.Dismissal, StringComparison.Ordinal)).Salutation);
     }
 
     /// <summary>The requests limit lengths and codes.</summary>
