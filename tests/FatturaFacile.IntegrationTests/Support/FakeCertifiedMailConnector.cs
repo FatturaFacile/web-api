@@ -16,6 +16,22 @@ public sealed class FakeCertifiedMailConnector : ICertifiedMailConnector
     /// <summary>Gets the failures to raise, by login name.</summary>
     public ConcurrentDictionary<string, string> Failures { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Gets the messages handed to the channel.</summary>
+    public ConcurrentQueue<OutboundMail> Sent { get; } = new();
+
+    /// <inheritdoc/>
+    public Task SendAsync(MailboxSettings settings, OutboundMail mail, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (Failures.TryGetValue(settings.Username ?? string.Empty, out var key))
+        {
+            throw new CertifiedMailConnectionException(key);
+        }
+
+        Sent.Enqueue(mail);
+        return Task.CompletedTask;
+    }
+
     /// <inheritdoc/>
     public Task<ConnectionCheck> TestAsync(MailboxSettings settings, CancellationToken cancellationToken)
     {

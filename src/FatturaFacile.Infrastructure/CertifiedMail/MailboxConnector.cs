@@ -54,6 +54,29 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
         return GuardAsync(token => UsesApi(settings) ? FetchApiAsync(settings, token) : FetchImapAsync(settings, token), Limit, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task SendAsync(MailboxSettings settings, OutboundMail mail, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(mail);
+        return GuardAsync(
+            async token =>
+            {
+                if (UsesApi(settings))
+                {
+                    await PostAsync(settings, mail, token).ConfigureAwait(false);
+                }
+                else
+                {
+                    await SmtpSendAsync(settings, mail, token).ConfigureAwait(false);
+                }
+
+                return true;
+            },
+            Limit,
+            cancellationToken);
+    }
+
     private static bool UsesApi(MailboxSettings settings) =>
         CertifiedMailVocabulary.IsSwissPlatform(settings.ProviderType) && !string.IsNullOrEmpty(settings.ApiBaseUrl);
 
@@ -101,11 +124,16 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
             ? value.GetString()
             : null;
 
-    private static async Task<bool> SmtpLoginAsync(MailboxSettings settings, string host, CancellationToken cancellationToken)
+    /// <summary>Opens an SMTP session and signs in; the caller disposes the connection.</summary>
+    /// <param name="settings">The mailbox.</param>
+    /// <param name="host">The SMTP host.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The signed-in connection.</returns>
+    private static async Task<MailConnection> SmtpOpenAsync(MailboxSettings settings, string host, CancellationToken cancellationToken)
     {
         var startTls = string.Equals(settings.SmtpEncryption, "tls", StringComparison.Ordinal);
         var connection = await MailConnection.OpenAsync(host, settings.SmtpPort ?? MailboxPresets.SmtpPort, !startTls, cancellationToken).ConfigureAwait(false);
-        await using (connection.ConfigureAwait(false))
+        try
         {
             await ReplyAsync(connection, "220", cancellationToken).ConfigureAwait(false);
             await SendAsync(connection, "EHLO fatturafacile", "250", cancellationToken).ConfigureAwait(false);
@@ -118,9 +146,40 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
 
             var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"\0{settings.Username}\0{settings.Password}"));
             await SendAsync(connection, "AUTH PLAIN " + credentials, "235", cancellationToken).ConfigureAwait(false);
-            await connection.WriteLineAsync("QUIT", cancellationToken).ConfigureAwait(false);
-            return true;
+            return connection;
         }
+        catch
+        {
+            await connection.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>Transparency of RFC 5321: a line starting with a dot gets a second one.</summary>
+    /// <param name="source">The message source.</param>
+    /// <returns>The data to send, ended by the final dot.</returns>
+    private static byte[] Stuffed(ReadOnlySpan<byte> source)
+    {
+        var data = new List<byte>(source.Length + 64);
+        var lineStart = true;
+        foreach (var value in source)
+        {
+            if (lineStart && value == (byte)'.')
+            {
+                data.Add(value);
+            }
+
+            data.Add(value);
+            lineStart = value == (byte)'\n';
+        }
+
+        if (!lineStart)
+        {
+            data.AddRange("\r\n"u8);
+        }
+
+        data.AddRange(".\r\n"u8);
+        return [.. data];
     }
 
     private static async Task SendAsync(MailConnection connection, string command, string expected, CancellationToken cancellationToken)
@@ -150,6 +209,70 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
         {
             throw new CertifiedMailConnectionException("connection_host_not_public");
         }
+    }
+
+    private async Task SmtpSendAsync(MailboxSettings settings, OutboundMail mail, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(settings.SmtpHost) || string.IsNullOrEmpty(settings.Username))
+        {
+            throw new CertifiedMailConnectionException("connection_not_configured");
+        }
+
+        await RequirePublicAsync(settings.SmtpHost, cancellationToken).ConfigureAwait(false);
+        var connection = await SmtpOpenAsync(settings, settings.SmtpHost, cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            await SendAsync(connection, $"MAIL FROM:<{mail.From}>", "250", cancellationToken).ConfigureAwait(false);
+            foreach (var recipient in mail.To)
+            {
+                await SendAsync(connection, $"RCPT TO:<{recipient}>", "25", cancellationToken).ConfigureAwait(false);
+            }
+
+            await SendAsync(connection, "DATA", "354", cancellationToken).ConfigureAwait(false);
+            await connection.WriteAsync(Stuffed(mail.Source.Span), cancellationToken).ConfigureAwait(false);
+            await ReplyAsync(connection, "250", cancellationToken).ConfigureAwait(false);
+            await connection.WriteLineAsync("QUIT", cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task PostAsync(MailboxSettings settings, OutboundMail mail, CancellationToken cancellationToken)
+    {
+        var address = await ApiAddressAsync(settings, "/messages", cancellationToken).ConfigureAwait(false);
+        using var client = clients.CreateClient(HttpClientName);
+        using var request = new HttpRequestMessage(HttpMethod.Post, address);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+        request.Content = JsonContent.Create(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["message_id"] = mail.MessageId,
+            ["from"] = mail.From,
+            ["to"] = mail.To,
+            ["subject"] = mail.Subject,
+            ["body"] = mail.Body,
+            ["attachments"] = mail.Attachments
+                .Select(a => new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["name"] = a.Name,
+                    ["mime"] = a.MimeType,
+                    ["content_base64"] = Convert.ToBase64String(a.Content.Span),
+                })
+                .ToList(),
+        });
+        using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new CertifiedMailConnectionException("connection_refused");
+        }
+    }
+
+    private async Task<Uri> ApiAddressAsync(MailboxSettings settings, string path, CancellationToken cancellationToken)
+    {
+        if (!Uri.TryCreate(settings.ApiBaseUrl!.TrimEnd('/') + path, UriKind.Absolute, out var address) || !string.Equals(address.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
+        {
+            throw new CertifiedMailConnectionException("connection_not_configured");
+        }
+
+        await RequirePublicAsync(address.Host, cancellationToken).ConfigureAwait(false);
+        return address;
     }
 
     private async Task<(MailConnection Connection, ImapSession Session)> ImapAsync(MailboxSettings settings, CancellationToken cancellationToken)
@@ -188,7 +311,12 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
         if (!string.IsNullOrEmpty(settings.SmtpHost))
         {
             await RequirePublicAsync(settings.SmtpHost, cancellationToken).ConfigureAwait(false);
-            smtp = await SmtpLoginAsync(settings, settings.SmtpHost, cancellationToken).ConfigureAwait(false);
+            var outgoing = await SmtpOpenAsync(settings, settings.SmtpHost, cancellationToken).ConfigureAwait(false);
+            await using (outgoing.ConfigureAwait(false))
+            {
+                await outgoing.WriteLineAsync("QUIT", cancellationToken).ConfigureAwait(false);
+                smtp = true;
+            }
         }
 
         return new ConnectionCheck(new Dictionary<string, object?>(StringComparer.Ordinal) { ["uid_validity"] = validity, ["smtp"] = smtp });
@@ -220,12 +348,7 @@ public sealed class MailboxConnector(IPublicHostChecker hosts, IHttpClientFactor
 
     private async Task<HttpResponseMessage> GetAsync(MailboxSettings settings, string path, CancellationToken cancellationToken)
     {
-        if (!Uri.TryCreate(settings.ApiBaseUrl!.TrimEnd('/') + path, UriKind.Absolute, out var address) || !string.Equals(address.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
-        {
-            throw new CertifiedMailConnectionException("connection_not_configured");
-        }
-
-        await RequirePublicAsync(address.Host, cancellationToken).ConfigureAwait(false);
+        var address = await ApiAddressAsync(settings, path, cancellationToken).ConfigureAwait(false);
         using var client = clients.CreateClient(HttpClientName);
         using var request = new HttpRequestMessage(HttpMethod.Get, address);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);

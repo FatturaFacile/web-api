@@ -423,6 +423,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, CostAllocationDriverSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, CertifiedReplyTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, CustomPrintTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxPaymentReferenceSeeder>();

@@ -69,4 +69,108 @@ public static class CertifiedMailPayload
         var command = new ResolveDeadlineCommand(id, reader.ReadString(body, "resolution_note").Value);
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>Reads an assignment.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    public static Task<AssignMessageCommand> AssignAsync(
+        Guid id,
+        JsonElement body,
+        IValidator<AssignMessageCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AssignMessageCommand(
+            id,
+            reader.ReadGuid(body, "user_id").Value,
+            reader.ReadString(body, "role").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a link.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    public static Task<LinkEntityCommand> LinkAsync(
+        Guid id,
+        JsonElement body,
+        IValidator<LinkEntityCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new LinkEntityCommand(
+            id,
+            reader.ReadString(body, "entity_type").Value,
+            reader.ReadGuid(body, "entity_id"));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a triage status.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    public static Task<TriageMessageCommand> TriageAsync(
+        Guid id,
+        JsonElement body,
+        IValidator<TriageMessageCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new TriageMessageCommand(
+            id,
+            reader.ReadString(body, "triage_status").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the message a template is filled with.</summary>
+    /// <param name="id">The route identifier.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    public static Task<RenderReplyTemplateQuery> RenderAsync(
+        Guid id,
+        JsonElement body,
+        IValidator<RenderReplyTemplateQuery> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RenderReplyTemplateQuery(
+            id,
+            reader.ReadGuid(body, "message_id").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a reply template.</summary>
+    /// <param name="id">The template to change; null to add.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    public static Task<SaveReplyTemplateCommand> TemplateAsync(
+        Guid? id,
+        JsonElement body,
+        IValidator<SaveReplyTemplateCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveReplyTemplateCommand(
+            id,
+            reader.ReadString(body, "code"),
+            reader.ReadString(body, "jurisdiction"),
+            reader.ReadString(body, "locale"),
+            reader.ReadString(body, "name"),
+            reader.ReadString(body, "subject_template"),
+            reader.ReadString(body, "body_template"),
+            reader.ReadStringList(body, "applicable_categories"),
+            reader.ReadBoolean(body, "is_active"));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
 }

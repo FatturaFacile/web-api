@@ -81,6 +81,9 @@ public static class CertifiedMailVocabulary
     /// <summary>Handed over to the conservator.</summary>
     public const string PreservationPreserved = "preserved";
 
+    /// <summary>The bundle is in a preservation batch not yet dispatched.</summary>
+    public const string PreservationBatched = "batched";
+
     /// <summary>Tax assessment.</summary>
     public const string TaxAssessment = "tax_assessment_cartella";
 
@@ -149,6 +152,16 @@ public static class CertifiedMailVocabulary
 
     /// <summary>Gets the triage states that still wait for an answer.</summary>
     public static IReadOnlyList<string> OpenTriage { get; } = [Unassigned, Assigned, InProgress];
+
+    /// <summary>Gets every triage status.</summary>
+    public static IReadOnlyList<string> TriageStatuses { get; } = [Unassigned, Assigned, InProgress, Replied, Archived, FalsePositive];
+
+    /// <summary>Gets every act category.</summary>
+    public static IReadOnlyList<string> ActCategories { get; } =
+    [
+        TaxAssessment, DebtEnforcement, Garnishment, CourtSummons, FormalNotice, ContractTermination, AuthorityRequest,
+        PublicTender, OrdinaryCommunication,
+    ];
 
     /// <summary>The jurisdiction of a provider type.</summary>
     /// <param name="providerType">The provider type.</param>

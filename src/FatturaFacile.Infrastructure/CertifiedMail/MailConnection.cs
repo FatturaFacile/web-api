@@ -76,6 +76,16 @@ public sealed class MailConnection : IAsyncDisposable
         (_start, _end) = (0, 0);
     }
 
+    /// <summary>Sends bytes as they are.</summary>
+    /// <param name="data">The bytes.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task WriteAsync(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+    {
+        await _stream.WriteAsync(data, cancellationToken).ConfigureAwait(false);
+        await _stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Sends a line.</summary>
     /// <param name="line">The line without line break.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

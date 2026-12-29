@@ -21,4 +21,11 @@ public interface ICertifiedMailConnector
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The messages.</returns>
     public Task<MailboxFetch> FetchAsync(MailboxSettings settings, CancellationToken cancellationToken);
+
+    /// <summary>Hands a message over to the certified channel: the platform API, or SMTP/S.</summary>
+    /// <param name="settings">The mailbox.</param>
+    /// <param name="mail">The message.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task SendAsync(MailboxSettings settings, OutboundMail mail, CancellationToken cancellationToken);
 }
