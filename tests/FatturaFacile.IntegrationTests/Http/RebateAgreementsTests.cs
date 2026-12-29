@@ -160,7 +160,23 @@ public sealed class RebateAgreementsTests(ApiFactory factory) : IClassFixture<Ap
 
         async Task<JsonElement> RefusedAsync(string code, object? tiers, string? type = null)
         {
-            using var response = await client.PostAsJsonAsync(Agreements, new { code, name = code, direction = "sales", contact_id = contact, starts_on = "2027-01-01", ends_on = "2027-12-31", rebate_type = type, tiers });
+            var body = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["code"] = code,
+                ["name"] = code,
+                ["direction"] = "sales",
+                ["contact_id"] = contact,
+                ["starts_on"] = "2027-01-01",
+                ["ends_on"] = "2027-12-31",
+                ["tiers"] = tiers,
+            };
+            if (type is not null)
+            {
+                // Without a kind the programme is a tiered one; an explicit null would be refused as a kind
+                body["rebate_type"] = type;
+            }
+
+            using var response = await client.PostAsJsonAsync(Agreements, body);
             Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
             return await response.ReadJsonAsync();
         }
@@ -330,7 +346,7 @@ public sealed class RebateAgreementsTests(ApiFactory factory) : IClassFixture<Ap
         var id = await CreateAsync(client, "UPI-1", contact, "One");
         _ = await CreateAsync(client, "UPI-2", contact, "Two");
 
-        using var invalid = await client.PutAsJsonAsync($"{Agreements}/{id}", new { code = new string('c', 41), name = new string('n', 161), direction = "sideways", contact_id = Guid.NewGuid(), tier_mode = "x", currency = "EU", rebate_type = "x", accrual_frequency = "x", supplier_contract_id = Guid.NewGuid(), fixed_bonus_target = -1, version = 0, tiers = Array.Empty<object>() });
+        using var invalid = await client.PutAsJsonAsync($"{Agreements}/{id}", new { code = new string('c', 41), name = new string('n', 161), direction = "sideways", contact_id = Guid.NewGuid(), tier_mode = "x", currency = "EU", rebate_type = "x", accrual_frequency = "x", supplier_contract_id = Guid.NewGuid(), fixed_bonus_target = -1, version = 0, tiers = "none" });
         using var nulls = await client.PutAsJsonAsync($"{Agreements}/{id}", new { code = (string?)null, name = (string?)null, contact_id = (Guid?)null, starts_on = (string?)null, tier_mode = (string?)null, version = (int?)null, tiers = (object?)null });
         using var typed = await client.PutAsJsonAsync($"{Agreements}/{id}", new { starts_on = "soon", version = "latest" });
         using var taken = await client.PutAsJsonAsync($"{Agreements}/{id}", new { code = "UPI-2" });
@@ -400,7 +416,10 @@ public sealed class RebateAgreementsTests(ApiFactory factory) : IClassFixture<Ap
         }
 
         var tiered = await ProgrammeAsync("ACT-1", "marketing_contribution", new { rebate_type = "tiered_volume" });
-        var bonus = await ProgrammeAsync("ACT-2", "marketing_contribution", new { rebate_type = "fixed_bonus", fixed_bonus_target = (decimal?)null, fixed_bonus_amount = 5 });
+        var bonus = await ProgrammeAsync("ACT-2", "marketing_contribution", new { rebate_type = "fixed_bonus", fixed_bonus_target = 100, fixed_bonus_amount = 5 });
+        // A fixed bonus is entered complete, but a later change may still clear its target
+        using var cleared = await client.PutAsJsonAsync($"{Agreements}/{bonus}", new { fixed_bonus_target = (decimal?)null });
+        Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
         var marketing = await ProgrammeAsync("ACT-3", "marketing_contribution");
         var ready = await ProgrammeAsync("ACT-4", "marketing_contribution");
 
