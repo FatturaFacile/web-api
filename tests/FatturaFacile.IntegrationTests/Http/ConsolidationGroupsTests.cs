@@ -724,7 +724,8 @@ public sealed class ConsolidationGroupsTests(ApiFactory factory) : IClassFixture
         using var show = await client.GetAtAsync($"{ConsolidationGroupsRoot}/{theirs}");
         using var update = await client.PutAsJsonAsync($"{ConsolidationGroupsRoot}/{theirs}", new { notes = "x" });
         using var addMember = await client.PostAsJsonAsync($"{ConsolidationGroupsRoot}/{theirs}/members", memberBody);
-        using var updateMember = await client.PutAsJsonAsync($"{ConsolidationGroupsRoot}/{theirs}/members/{Guid.NewGuid()}", memberBody);
+        // An update prohibits the company, so its body has only the terms and reaches the look up of the group
+        using var updateMember = await client.PutAsJsonAsync($"{ConsolidationGroupsRoot}/{theirs}/members/{Guid.NewGuid()}", new { ownership_percentage = 50, consolidation_method = "full" });
         using var removeMember = await client.DeleteAtAsync($"{ConsolidationGroupsRoot}/{theirs}/members/{Guid.NewGuid()}");
         using var storeRelation = await client.PostAsJsonAsync($"{ConsolidationGroupsRoot}/{theirs}/relations", new { entity_a_tenant_id = world.Tenant, entity_b_tenant_id = world.Foreign });
         using var storeMapping = await client.PostAsJsonAsync($"{ConsolidationRoot}/relations/{theirRelation.Id()}/mappings", new { mapping_type = "revenue_cost", account_a_id = Guid.NewGuid() });
@@ -837,6 +838,7 @@ public sealed class ConsolidationGroupsTests(ApiFactory factory) : IClassFixture
     private async Task<(HttpClient Client, LedgerWorld World)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        await factory.UseEuroAccountingAsync(world);
         return (await factory.CreateBearerClientAsync(world.OwnerEmail), world);
     }
 }
