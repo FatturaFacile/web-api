@@ -18,4 +18,10 @@ public static class ChildcareVocabulary
 
     /// <summary>Gets the bases of a fee plan.</summary>
     public static IReadOnlyList<string> FeeBases { get; } = ["monthly_flat", "per_day"];
+
+    /// <summary>Gets the categories of a note.</summary>
+    public static IReadOnlyList<string> NoteCategories { get; } = ["general", "meal", "sleep", "activity", "health", "behaviour"];
+
+    /// <summary>Gets the reasons of an absence.</summary>
+    public static IReadOnlyList<string> AbsenceReasons { get; } = ["sick", "holiday", "other"];
 }
