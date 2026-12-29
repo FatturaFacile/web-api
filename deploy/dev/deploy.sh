@@ -10,34 +10,44 @@ cd "$(dirname "$0")"
 mkdir -p fe inglorious
 
 # Previous image tag, kept for the automatic rollback
-PREV_TAG=$(docker compose images app --format '{{.Tag}}' 2>/dev/null | head -n 1 || true)
+PREV_IMAGE=$(docker inspect --format '{{.Config.Image}}' ffdev_app 2>/dev/null || true)
+PREV_TAG=${PREV_IMAGE##*:}
 
 echo "Pulling new images (API_TAG=${API_TAG:-dev})..."
 docker compose pull app
 
 rollback() {
   echo "HEALTHCHECK FAILED! Initiating automatic rollback..." >&2
-  docker compose logs --tail=50 app >&2 || true
+  docker compose logs --tail=80 app >&2 || true
   if [ -n "$PREV_TAG" ]; then
     echo "Rolling back app to $PREV_TAG..." >&2
-    API_TAG="$PREV_TAG" docker compose up -d --remove-orphans app || true
+    # Exported, so that the final `up -d` of the EXIT trap keeps the previous image instead of undoing the rollback
+    export API_TAG="$PREV_TAG"
+    docker compose up -d --remove-orphans app || true
     docker compose exec -T web nginx -s reload || true
   fi
   exit 1
 }
 
 # Whatever happens, leave the services running (up -d is idempotent) and keep the exit status
-trap 'rc=$?; [ $rc -ne 0 ] && echo "Deploy failed with exit code $rc" >&2; docker compose up -d app web >/dev/null 2>&1 || true; exit $rc' EXIT
+diagnose() {
+  echo "Deploy failed with exit code $1" >&2
+  docker compose ps -a >&2 || true
+  docker compose logs --tail=80 app web >&2 || true
+}
+
+trap 'rc=$?; [ $rc -ne 0 ] && diagnose $rc; docker compose up -d app web >/dev/null 2>&1 || true; docker compose exec -T web nginx -s reload >/dev/null 2>&1 || true; exit $rc' EXIT
 
 docker compose up -d postgres
 docker compose up -d --remove-orphans app web
 
-# Reload nginx to resolve the updated container address
-docker compose exec -T web nginx -s reload
+# Reload nginx to resolve the updated container address. A failure here must still reach the health check below
+docker compose exec -T web nginx -s reload || true
 
 echo "Running health check on /health/live..."
 HEALTH_OK=0
-for _ in $(seq 1 30); do
+# The first start of a release creates or migrates the schema and seeds it: allow five minutes
+for _ in $(seq 1 150); do
   if docker compose exec -T web wget -q -O /dev/null --header 'Host: dev-api.fatturafacile.eu' http://127.0.0.1/health/live; then
     HEALTH_OK=1
     break

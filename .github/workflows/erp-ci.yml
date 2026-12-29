@@ -254,6 +254,14 @@ jobs:
             -- --Persistence:Provider=PostgreSql \
             "--Persistence:ConnectionString=Host=localhost;Database=fatturafacile;Username=postgres;Password=ci"
 
+      # Migrations alone never run the seeders: start the API the way a server does, on the migrated database and on an
+      # empty one it creates itself, so a value that PostgreSQL rejects fails here and not during a deploy.
+      - name: Start the API on PostgreSQL
+        run: |
+          docker exec postgres createdb --username postgres ensured
+          bash .github/scripts/boot-api.sh fatturafacile Migrate
+          bash .github/scripts/boot-api.sh ensured EnsureCreated
+
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
   # gate and checks that the shards together ran every test exactly once.
   tests-gate:
