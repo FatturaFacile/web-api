@@ -18,6 +18,9 @@ public sealed class AssociationDelivery : BaseEnterpriseEntity, ITenantEntity
     /// <summary>A printed letter.</summary>
     public const string PrintedStatus = "printed";
 
+    /// <summary>The status of a send to a person without an address on the channel.</summary>
+    public const string NoRecipientStatus = "no_recipient";
+
     /// <summary>Gets the company.</summary>
     public Guid? TenantId { get; private set; }
 

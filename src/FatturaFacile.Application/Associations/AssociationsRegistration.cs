@@ -48,6 +48,10 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationCapabilityGate>();
         _ = services.AddScoped<Meetings.MeetingRoster>();
         _ = services.AddScoped<Meetings.MeetingTexts>();
+        _ = services.AddScoped<Meetings.MeetingLetters>();
+        _ = services.AddScoped<Members.MemberCustomFieldRules>();
+        _ = services.AddScoped<Members.MemberPresenter>();
+        _ = services.AddScoped<Members.MemberQueries>();
         _ = services.AddScoped<Meetings.MeetingMinutesWriter>();
         _ = services.AddScoped<Catalogs.CatalogReferences>();
         _ = services.AddScoped<Catalogs.CatalogSupport>();
