@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Sales.PaymentImports;
+using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Sales.PaymentImports;
