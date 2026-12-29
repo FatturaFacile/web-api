@@ -34,6 +34,9 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationCourseRoster>();
         _ = services.AddScoped<AssociationMembershipActivator>();
         _ = services.AddScoped<AssociationFeePaymentRecorder>();
+        _ = services.AddScoped<AssociationFeeLedgerBridge>();
+        _ = services.AddScoped<AssociationPaymentLinkOpener>();
+        _ = services.AddScoped<Lex398.Lex398Register>();
         _ = services.AddScoped<AssociationAreaLinkSender>();
         _ = services.AddScoped<EnrolmentFormResolver>();
         _ = services.AddScoped<EnrolmentCandidateRegistrar>();

@@ -18,6 +18,7 @@ namespace FatturaFacile.Application.Associations.Payments;
 /// <param name="currentUser">The current user.</param>
 /// <param name="timeProvider">The time provider.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="bridge">The accounting of the payment.</param>
 public sealed class ReverseFeePaymentCommandHandler(
     AssociationCapabilityGate gate,
     IRepository<AssociationFeePayment> payments,
@@ -25,7 +26,8 @@ public sealed class ReverseFeePaymentCommandHandler(
     IRepository<AssociationReceipt> receipts,
     ICurrentUserService currentUser,
     TimeProvider timeProvider,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    AssociationFeeLedgerBridge bridge)
     : IRequestHandler<ReverseFeePaymentCommand, FeePaymentDto>
 {
     /// <inheritdoc/>
@@ -51,9 +53,11 @@ public sealed class ReverseFeePaymentCommandHandler(
             ? await receipts.GetByIdAsync(receiptId, cancellationToken).ConfigureAwait(false)
             : null;
         var now = timeProvider.GetUtcNow().UtcDateTime;
-
+        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using var scope = transaction.ConfigureAwait(false);
         if (receipt is not null)
         {
+            await bridge.ReverseAsync(payment, receipt.Number, request.ReversedOn ?? DateOnly.FromDateTime(now), cancellationToken).ConfigureAwait(false);
             receipt.CancelledAt = now;
             receipt.CancellationReason = request.Reason;
             receipts.Update(receipt);
@@ -71,6 +75,7 @@ public sealed class ReverseFeePaymentCommandHandler(
         payment.ReversedBy = currentUser.UserId;
         payments.Update(payment);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
         return new FeePaymentDto(
             payment.Id,

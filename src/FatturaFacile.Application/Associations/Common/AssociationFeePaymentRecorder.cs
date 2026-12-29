@@ -13,8 +13,7 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Associations.Common;
 
 /// <summary>
-/// Records a payment of an instalment: numbered receipt, payment row and instalment state. The accounting document of the
-/// ledger is not created yet, so the accounting identifiers stay empty.
+/// Records a payment of an instalment: numbered receipt, accounting through the sales flow, payment row and instalment state.
 /// </summary>
 /// <param name="settings">The settings.</param>
 /// <param name="assignments">The fee assignments.</param>
@@ -25,6 +24,9 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="payments">The payments.</param>
 /// <param name="sequence">The document sequence that numbers the receipts.</param>
 /// <param name="protector">The secret protector.</param>
+/// <param name="plans">The fee plans.</param>
+/// <param name="courses">The courses.</param>
+/// <param name="bridge">The accounting of the payment.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class AssociationFeePaymentRecorder(
     IRepository<AssociationSetting> settings,
@@ -35,7 +37,10 @@ public sealed class AssociationFeePaymentRecorder(
     IRepository<AssociationReceipt> receipts,
     IRepository<AssociationFeePayment> payments,
     IDocumentSequence sequence,
-    ISecretProtector protector)
+    ISecretProtector protector,
+    IRepository<AssociationFeePlan> plans,
+    IRepository<AssociationCourse> courses,
+    AssociationFeeLedgerBridge bridge)
 {
     private const string ReceiptSequence = "association_receipt";
 
@@ -48,6 +53,7 @@ public sealed class AssociationFeePaymentRecorder(
     /// <param name="method">The method.</param>
     /// <param name="reference">The external reference.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="receiptKind">The receipt kind asked for; the default of the settings when null.</param>
     /// <returns>The payment.</returns>
     public Task<AssociationFeePayment> RecordAsync(
         AssociationFeeInstalment instalment,
@@ -55,10 +61,11 @@ public sealed class AssociationFeePaymentRecorder(
         DateOnly paidOn,
         string method,
         string? reference,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? receiptKind = null)
     {
         ArgumentNullException.ThrowIfNull(instalment);
-        return RecordCoreAsync(instalment, amount, paidOn, method, reference, cancellationToken);
+        return RecordCoreAsync(instalment, amount, paidOn, method, reference, receiptKind, cancellationToken);
     }
 
     private async Task<AssociationFeePayment> RecordCoreAsync(
@@ -67,6 +74,7 @@ public sealed class AssociationFeePaymentRecorder(
         DateOnly paidOn,
         string method,
         string? reference,
+        string? receiptKind,
         CancellationToken cancellationToken)
     {
         if (string.Equals(instalment.Status, AssociationFeeInstalment.PaidStatus, StringComparison.Ordinal)
@@ -84,7 +92,7 @@ public sealed class AssociationFeePaymentRecorder(
             ?? throw AssociationErrors.NotFound("Fee assignment not found.");
         var rows = await settings.ListAsync(_ => true, cancellationToken).ConfigureAwait(false);
         var setting = rows.Count > 0 ? rows[0] : new AssociationSetting();
-        var kind = string.Equals(setting.DefaultReceiptKind, FullKind, StringComparison.Ordinal) ? FullKind : "simple";
+        var kind = string.Equals(receiptKind ?? setting.DefaultReceiptKind, FullKind, StringComparison.Ordinal) ? FullKind : "simple";
         var holder = await HolderAsync(assignment, kind, cancellationToken).ConfigureAwait(false);
         var number = await sequence.NextAsync(ReceiptSequence, paidOn.Year, cancellationToken).ConfigureAwait(false);
 
@@ -112,6 +120,29 @@ public sealed class AssociationFeePaymentRecorder(
             Reference = reference is { Length: > 100 } ? reference[..100] : reference,
             ReceiptId = receipt.Id,
         };
+        if (setting.LedgerEnabled)
+        {
+            var plan = assignment.FeePlanId is { } planId
+                ? await plans.GetByIdAsync(planId, cancellationToken).ConfigureAwait(false)
+                : null;
+            var course = assignment.CourseId is { } courseId
+                ? await courses.GetByIdAsync(courseId, cancellationToken).ConfigureAwait(false)
+                : null;
+            var accounting = await bridge.PostAsync(
+                assignment,
+                receipt.Number,
+                amount,
+                paidOn,
+                method,
+                payment.Reference,
+                plan?.TaxRate ?? 0m,
+                plan?.RevenueAccountId ?? setting.DefaultRevenueAccountId,
+                course?.CostCenterId,
+                cancellationToken).ConfigureAwait(false);
+            payment.InvoiceId = accounting.InvoiceId;
+            payment.PaymentId = accounting.PaymentId;
+        }
+
         await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
 
         instalment.PaidAmount += amount;
