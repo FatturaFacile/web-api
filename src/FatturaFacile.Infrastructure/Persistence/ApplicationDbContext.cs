@@ -1391,6 +1391,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association agenda items.</summary>
     public DbSet<AssociationMeetingAgendaItem> AssociationMeetingAgendaItems => Set<AssociationMeetingAgendaItem>();
 
+    /// <summary>Gets the affiliations to parent bodies.</summary>
+    public DbSet<AssociationNetworkLink> AssociationNetworkLinks => Set<AssociationNetworkLink>();
+
     /// <summary>Gets the association minutes.</summary>
     public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
 

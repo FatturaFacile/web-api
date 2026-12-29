@@ -97,6 +97,26 @@ public sealed class AssociationCredentialService(
         return credential;
     }
 
+    /// <summary>Revokes every credential of a person. The caller saves.</summary>
+    /// <param name="memberId">The person.</param>
+    /// <param name="reason">Why.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task RevokeAllAsync(Guid memberId, string reason, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var live = await credentials.ListAsync(c => c.MemberId == memberId && c.RevokedAt == null, cancellationToken).ConfigureAwait(false);
+        foreach (var row in live)
+        {
+            var tracked = await credentials.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
+            if (tracked is not null)
+            {
+                tracked.RevokedAt = now;
+                tracked.RevokedReason = reason;
+            }
+        }
+    }
+
     /// <summary>
     /// Resolves a presented QR payload or badge UID for the specified tenant.
     /// </summary>

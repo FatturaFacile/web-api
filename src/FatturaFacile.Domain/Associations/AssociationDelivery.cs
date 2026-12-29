@@ -12,6 +12,9 @@ public sealed class AssociationDelivery : BaseEnterpriseEntity, ITenantEntity
     /// <summary>The notice of a meeting.</summary>
     public const string MeetingNoticeSubject = "meeting_notice";
 
+    /// <summary>A copy of the minutes of a meeting.</summary>
+    public const string MinutesSubject = "minutes";
+
     /// <summary>The letter channel.</summary>
     public const string LetterChannel = "letter";
 

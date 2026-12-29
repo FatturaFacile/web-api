@@ -2,6 +2,15 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-18 associations
+
+- Associations (T2-18, `associations 12/20`, 15 routes: membership card, suspension, renewal and end, minutes up to distribution, affiliation code, requests and consents):
+  - The remaining 108 routes are scheduled for `T2-19..T2-26`.
+  - `assoc_network_links` (new entity) and `assoc_member_social_roles` / `assoc_registry_assignments.notes` have no EF migration yet (final catch-up).
+  - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
+  - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
+  - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
+
 ## T2-17 associations
 
 - Associations (T2-17, `associations 11/20`, 15 routes: badges, QR, certificates and documents of a person, fee standing, guardians, registry types, offices and memberships up to activation):

@@ -39,6 +39,15 @@ public sealed class MeetingLetters(IRepository<AssociationMeetingAgendaItem> ite
         return SimplePdfWriter.Write(header, [.. lines.Skip(2)]);
     }
 
+    /// <summary>Cuts a text into lines that fit the page.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The lines.</returns>
+    public static IEnumerable<string> Wrap(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.Length == 0 ? [text] : text.ReplaceLineEndings(" ").Chunk(LineWidth).Select(c => new string(c));
+    }
+
     /// <summary>Builds the lines of the notice with its agenda.</summary>
     /// <param name="meeting">The meeting.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -48,9 +57,6 @@ public sealed class MeetingLetters(IRepository<AssociationMeetingAgendaItem> ite
         ArgumentNullException.ThrowIfNull(meeting);
         return BodyCoreAsync(meeting, cancellationToken);
     }
-
-    private static IEnumerable<string> Wrap(string text) =>
-        text.Length == 0 ? [text] : text.ReplaceLineEndings(" ").Chunk(LineWidth).Select(c => new string(c));
 
     private static string When(DateTime? moment) => moment?.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture) ?? "-";
 
