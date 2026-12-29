@@ -4,7 +4,6 @@
 
 using FatturaFacile.Application.Common.Models;
 using FatturaFacile.Application.Strategies.Swiss;
-using FatturaFacile.Domain.Banking;
 
 namespace FatturaFacile.Application.SwissFiscal;
 
@@ -16,6 +15,8 @@ public static class QrBillSlipPdf
     private const double QrSide = 46d;
     private const double QrLeft = 67d;
     private const double QrTop = 17d;
+    private const double ReceiptBottom = 72d;
+    private const double PaymentBottom = 104d;
 
     /// <summary>
     /// Writes the slip.
@@ -33,6 +34,7 @@ public static class QrBillSlipPdf
         var canvas = new PdfCanvas();
         canvas.Line(0, 0.2, 210, 0.2, dashed: true);
         canvas.Line(62, 0, 62, 105, dashed: true);
+        canvas.Text(88, -1.5, 7, bold: false, labels.Separate);
         Receipt(canvas, request, labels);
         PaymentPart(canvas, request, billInformation, labels);
         Code(canvas, modules);
@@ -41,17 +43,29 @@ public static class QrBillSlipPdf
 
     private static void Receipt(PdfCanvas canvas, SwissQrBillRequest request, QrBillSlipLabels labels)
     {
+        const double top = 14;
         var column = new Column(canvas, 5, 6, 8, 32);
         canvas.Text(5, 8, 11, bold: true, labels.Receipt);
-        var y = column.Section(14, labels.Account, Account(request));
-        if (request.Reference.Length > 0)
+        var account = Account(request);
+        var debtor = request.Debtor is null ? null : SwissQrBillSvgRenderer.AddressLines(request.Debtor);
+        List<string> reference = request.Reference.Length > 0 ? [Reference(request)] : [];
+
+        // Long names would reach the amount: the street is then left out of the receipt, as the style guide allows.
+        if (top + column.Height(account) + column.Height(reference) + column.Height(debtor) > ReceiptBottom)
         {
-            y = column.Section(y, labels.Reference, [Reference(request)]);
+            account = [account[0], account[1], account[^1]];
+            debtor = debtor is null ? null : [debtor[0], debtor[^1]];
         }
 
-        _ = request.Debtor is null
+        var y = column.Section(top, labels.Account, account);
+        if (reference.Count > 0)
+        {
+            y = column.Section(y, labels.Reference, reference);
+        }
+
+        _ = debtor is null
             ? column.Blank(y, labels.PayableByBlank, 50, 15)
-            : column.Section(y, labels.PayableBy, Lines(request.Debtor));
+            : column.Section(y, labels.PayableBy, debtor);
         canvas.Text(5, 74, 6, bold: true, labels.Currency);
         canvas.Text(20, 74, 6, bold: true, labels.Amount);
         canvas.Text(5, 78, 8, bold: false, request.Currency);
@@ -67,22 +81,34 @@ public static class QrBillSlipPdf
         canvas.Text(QrLeft, 77, 10, bold: false, request.Currency);
         canvas.Text(QrLeft + 18, 77, 10, bold: false, Amount(request));
 
+        const double top = 8;
+        var account = Account(request);
+        var debtor = request.Debtor is null ? null : SwissQrBillSvgRenderer.AddressLines(request.Debtor);
+        List<string> reference = request.Reference.Length > 0 ? [Reference(request)] : [];
+        var message = $"{request.UnstructuredMessage} {billInformation}".Trim();
+        List<string> information = message.Length > 0 ? [message] : [];
+
+        // Long names and messages take the smaller of the two type sizes the style guide allows.
         var column = new Column(canvas, 132, 8, 10, 38);
-        var y = column.Section(8, labels.Account, Account(request));
-        if (request.Reference.Length > 0)
+        if (top + column.Height(account) + column.Height(reference) + column.Height(information) + column.Height(debtor) > PaymentBottom)
         {
-            y = column.Section(y, labels.Reference, [Reference(request)]);
+            column = new Column(canvas, 132, 6, 8, 47);
         }
 
-        var information = $"{request.UnstructuredMessage} {billInformation}".Trim();
-        if (information.Length > 0)
+        var y = column.Section(top, labels.Account, account);
+        if (reference.Count > 0)
         {
-            y = column.Section(y, labels.Information, [information]);
+            y = column.Section(y, labels.Reference, reference);
         }
 
-        _ = request.Debtor is null
+        if (information.Count > 0)
+        {
+            y = column.Section(y, labels.Information, information);
+        }
+
+        _ = debtor is null
             ? column.Blank(y, labels.PayableByBlank, 65, 20)
-            : column.Section(y, labels.PayableBy, Lines(request.Debtor));
+            : column.Section(y, labels.PayableBy, debtor);
     }
 
     private static void Code(PdfCanvas canvas, QrCodeMatrix modules)
@@ -109,32 +135,20 @@ public static class QrBillSlipPdf
     }
 
     private static List<string> Account(SwissQrBillRequest request) =>
-        [SwissQrBillSvgRenderer.FormatIban(request.Account), .. Lines(request.Creditor)];
+        [SwissQrBillSvgRenderer.FormatIban(request.Account), .. SwissQrBillSvgRenderer.AddressLines(request.Creditor)];
 
     private static string Reference(SwissQrBillRequest request) =>
-        string.Equals(request.ReferenceType, QrBillReferenceTypes.QrReference, StringComparison.Ordinal)
-            ? SwissQrBillSvgRenderer.FormatReference(request.ReferenceType, request.Reference)
-            : request.Reference;
+        SwissQrBillSvgRenderer.FormatReference(request.ReferenceType, request.Reference);
 
     private static string Amount(SwissQrBillRequest request) =>
         request.Amount is { } amount ? SwissQrBillSvgRenderer.FormatAmount(amount) : string.Empty;
 
-    private static List<string> Lines(SwissQrBillAddress address)
-    {
-        var street = $"{address.Street} {address.HouseNumber}".Trim();
-        List<string> lines = [address.Name];
-        if (street.Length > 0)
-        {
-            lines.Add(street);
-        }
-
-        lines.Add($"{address.PostalCode} {address.Town}".Trim());
-        return lines;
-    }
-
     private sealed record Column(PdfCanvas Canvas, double Left, int HeadingSize, int TextSize, int Width)
     {
         private double Leading => TextSize * 0.45;
+
+        public double Height(IReadOnlyList<string>? values) =>
+            values is null || values.Count == 0 ? 0 : Leading * (values.Sum(value => Wrap(value, Width).Count()) + 1.4);
 
         public double Section(double top, string heading, IReadOnlyList<string> values)
         {
