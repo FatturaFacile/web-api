@@ -252,18 +252,26 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     }
 
     [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The fields of the recurring item form.")]
-    private static object Item(string name, string direction, decimal amount, string currency, string frequency, DateOnly next, DateOnly? end, string? category = null) =>
-        new
+    private static Dictionary<string, object?> Item(string name, string direction, decimal amount, string currency, string frequency, DateOnly next, DateOnly? end, string? category = null)
+    {
+        var item = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            name,
-            category,
-            direction,
-            amount,
-            currency,
-            frequency,
-            next_date = next.Day(),
-            end_date = end?.Day(),
+            ["name"] = name,
+            ["direction"] = direction,
+            ["amount"] = amount,
+            ["currency"] = currency,
+            ["frequency"] = frequency,
+            ["next_date"] = next.Day(),
+            ["end_date"] = end?.Day(),
         };
+        if (category is not null)
+        {
+            // A category is optional, yet one that is sent must be a text
+            item["category"] = category;
+        }
+
+        return item;
+    }
 
     private static async Task<string> CreateItemAsync(HttpClient client, string name, string direction, decimal amount, DateOnly next, string frequency, DateOnly? end = null)
     {
