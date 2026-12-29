@@ -134,7 +134,7 @@ public sealed class PaymentImportsTests(ApiFactory factory) : IClassFixture<ApiF
         using var noEntries = await client.UploadImportAsync("<Document><BkToCstmrStmt/></Document>");
         using var extension = await client.UploadImportAsync(valid, "statement.pdf");
         using var field = await client.UploadImportAsync(valid, field: "statement");
-        using var empty = await client.PostAsync(new Uri(Root, UriKind.Relative), new MultipartFormDataContent());
+        using var empty = await client.PostAsync(new Uri(Root, UriKind.Relative), new MultipartFormDataContent().Readable());
         using var text = await client.UploadImportAsync(valid, "statement.txt");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, notXml.StatusCode);

@@ -63,7 +63,7 @@ public sealed class BankIso20022Tests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedPurchasesWorldAsync("BankIsoNoFile");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var response = await client.PostAsync(new Uri(Path, UriKind.Relative), new MultipartFormDataContent());
+        using var response = await client.PostAsync(new Uri(Path, UriKind.Relative), new MultipartFormDataContent().Readable());
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.True((await response.ReadJsonAsync()).HasError("file"));

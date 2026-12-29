@@ -178,7 +178,7 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         var world = await factory.SeedCatalogWorldAsync("SysUploadBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var none = await client.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent());
+        using var none = await client.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var text = await UploadAsync(client, "hello"u8.ToArray(), "backup.txt");
         using var empty = await UploadAsync(client, [], "backup.zip");
 
@@ -363,7 +363,7 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
             await reader.PostAsJsonAsync(Root, new { }),
             await reader.PostAsJsonAsync($"{Root}/{id}/restore", new { }),
             await reader.DeleteAtAsync($"{Root}/{id}"),
-            await reader.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent()),
+            await reader.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent().Readable()),
             await blocked.GetAtAsync(Root),
             await blocked.GetAtAsync($"{Root}/status"),
             await blocked.GetAtAsync($"{Root}/{id}"),

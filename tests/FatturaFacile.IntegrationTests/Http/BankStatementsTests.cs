@@ -98,7 +98,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Credit(10m, "x"));
 
-        using var none = await client.PostAsync(new Uri(Root + "/import", UriKind.Relative), new MultipartFormDataContent());
+        using var none = await client.PostAsync(new Uri(Root + "/import", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var flag = await client.UploadStatementAsync(Root + "/import", xml, autoReconcile: "maybe");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, none.StatusCode);

@@ -52,7 +52,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     private static readonly string[] ReplayedHeaders = [HeaderNames.ContentType, HeaderNames.Location];
 
     /// <summary>
-    /// Computes the fingerprint of a request: SHA-256 of the method, path, query string and body.
+    /// Computes the fingerprint of a request: SHA-256 of the method, path, query string and body (the multipart boundary, new
+    /// on every attempt, is not part of it).
     /// </summary>
     /// <param name="method">The method.</param>
     /// <param name="path">The path.</param>
@@ -105,13 +106,22 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return response?.ToJsonString() ?? string.Empty;
     }
 
+    /// <summary>
+    /// Replaces the boundary of a multipart body with a fixed text: every attempt draws a new one, so a retry of the same upload
+    /// would otherwise count as another request.
+    /// </summary>
+    private static string WithoutBoundary(string? contentType, string body) =>
+        MediaTypeHeaderValue.TryParse(contentType, out var type) && HeaderUtilities.RemoveQuotes(type.Boundary) is { Length: > 0 } boundary
+            ? body.Replace(boundary.ToString(), "boundary", StringComparison.Ordinal)
+            : body;
+
     private static async Task<string> ReadBodyAsync(HttpRequest request)
     {
         request.EnableBuffering();
         using var reader = new StreamReader(request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
         var body = await reader.ReadToEndAsync(request.HttpContext.RequestAborted).ConfigureAwait(false);
         request.Body.Position = 0;
-        return body;
+        return WithoutBoundary(request.ContentType, body);
     }
 
     private static async Task ReplayAsync(HttpContext context, IdempotencyRecord existing, string method, string path, string hash)

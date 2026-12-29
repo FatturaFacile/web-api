@@ -76,7 +76,7 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         var mapping = new List<(string, string)> { ("format", "csv"), ("csv[account_iban]", Iban) };
         mapping.AddRange(Columns);
 
-        using var none = await client.PostAsync(Imports, new MultipartFormDataContent());
+        using var none = await client.PostAsync(Imports, new MultipartFormDataContent().Readable());
         using var extension = await Upload(client, xml, "statement.pdf");
         using var format = await Upload(client, xml, "statement.xml", ("format", "zip"));
         using var cbi = await Upload(client, "CBI FLAT FILE", "statement.cbi", ("format", "cbi"));
