@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+#pragma warning disable MA0136 // Raw XML literals read better on several lines.
+
 using System.Net;
 using System.Text;
 using FatturaFacile.IntegrationTests.Support;

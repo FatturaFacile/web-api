@@ -35,6 +35,8 @@ public sealed class ToolCamtController(ISender mediator, ResourceMessages messag
 
     private const string CsvType = "text/csv";
 
+    private const string UploadJustification = "Statement files of up to 25 MiB are accepted; the request stays limited just above that.";
+
     /// <summary>Reads camt.052, camt.053 and camt.054 files, or ZIP archives of them ("files").</summary>
     /// <param name="files">The files.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -43,12 +45,13 @@ public sealed class ToolCamtController(ISender mediator, ResourceMessages messag
     [ModuleAccess(ToolsRoutes.Module)]
     [NeverStoreRequest]
     [Consumes(FormType)]
+    [SuppressMessage("Security", "S5693:Limit the content length of HTTP requests", Justification = UploadJustification)]
     [RequestSizeLimit(CamtLimits.MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = CamtLimits.MaxRequestBytes)]
     [ProducesResponseType<ApiResponse<CamtViewDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
-    public async Task<IActionResult> Read(IFormFileCollection files, CancellationToken cancellationToken)
+    public async Task<IActionResult> Read(IFormFileCollection? files, CancellationToken cancellationToken)
     {
         var view = await mediator.Send(new ReadCamtFilesQuery(await ContentAsync(files, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("tools.messages.statements_read", "Statements read.", cancellationToken).ConfigureAwait(false);
@@ -64,32 +67,42 @@ public sealed class ToolCamtController(ISender mediator, ResourceMessages messag
     [ModuleAccess(ToolsRoutes.Module)]
     [NeverStoreRequest]
     [Consumes(FormType)]
+    [SuppressMessage("Security", "S5693:Limit the content length of HTTP requests", Justification = UploadJustification)]
     [RequestSizeLimit(CamtLimits.MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = CamtLimits.MaxRequestBytes)]
     [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, CsvType)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
-    public async Task<IActionResult> Csv(IFormFileCollection files, [FromForm] string? rows, CancellationToken cancellationToken)
+    public async Task<IActionResult> Csv(IFormFileCollection? files, [FromForm] string? rows, CancellationToken cancellationToken)
     {
         var query = new ExportCamtCsvQuery(await ContentAsync(files, cancellationToken).ConfigureAwait(false), RowNumbers(rows));
         var file = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
 
-    // Anything that is not a row number selects nothing.
-    private static List<int>? RowNumbers(string? rows) => string.IsNullOrWhiteSpace(rows)
-        ? null
-        : [.. rows.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(row => int.TryParse(row, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : -1)];
+    private static List<int>? RowNumbers(string? rows)
+    {
+        if (string.IsNullOrWhiteSpace(rows))
+        {
+            return null;
+        }
 
-    private static async Task<IReadOnlyList<CamtFile>> ContentAsync(IFormFileCollection files, CancellationToken cancellationToken)
+        // Anything that is not a row number selects nothing.
+        var written = rows.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        return [.. written.Select(row => int.TryParse(row, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : -1)];
+    }
+
+    private static async Task<IReadOnlyList<CamtFile>> ContentAsync(IFormFileCollection? files, CancellationToken cancellationToken)
     {
         List<CamtFile> content = [];
-        foreach (var file in files)
+        foreach (var file in files ?? (IEnumerable<IFormFile>)[])
         {
-            using var buffer = new MemoryStream();
-            await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
-            content.Add(new CamtFile(file.FileName, buffer.ToArray()));
+            var buffer = new MemoryStream();
+            await using (buffer.ConfigureAwait(false))
+            {
+                await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+                content.Add(new CamtFile(file.FileName, buffer.ToArray()));
+            }
         }
 
         return content;

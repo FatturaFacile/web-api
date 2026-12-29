@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+#pragma warning disable MA0136 // Raw XML literals read better on several lines.
+
 using System.IO.Compression;
 using System.Text;
 using FatturaFacile.Application.Tools.CamtStatement;
@@ -15,6 +17,10 @@ internal static class CamtSamples
     public const string Account = "CH9300762011623852957";
 
     /// <summary>A document with one statement.</summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="wrapper">The message element.</param>
+    /// <param name="item">The statement element.</param>
+    /// <returns>The XML.</returns>
     public static string Statement(string entries, string wrapper = "BkToCstmrStmt", string item = "Stmt") =>
         $"""
         <?xml version="1.0" encoding="UTF-8"?>
@@ -37,14 +43,26 @@ internal static class CamtSamples
         </Document>
         """;
 
-    /// <summary>One booked entry.</summary>
+    /// <summary>One entry.</summary>
+    /// <param name="amount">The amount as written.</param>
+    /// <param name="direction">Credit or debit.</param>
+    /// <param name="details">The transactions.</param>
+    /// <param name="status">The status code.</param>
+    /// <param name="currency">The currency.</param>
+    /// <param name="date">The booking date.</param>
+    /// <returns>The XML.</returns>
     public static string Entry(string amount, string direction = "CRDT", string details = "", string status = "BOOK", string currency = "CHF", string date = "2026-03-02") =>
         $"""<Ntry><Amt Ccy="{currency}">{amount}</Amt><CdtDbtInd>{direction}</CdtDbtInd><Sts><Cd>{status}</Cd></Sts><BookgDt><Dt>{date}</Dt></BookgDt><AcctSvcrRef>E1</AcctSvcrRef><AddtlNtryInf>Entry text</AddtlNtryInf><NtryDtls>{details}</NtryDtls></Ntry>""";
 
     /// <summary>A chosen XML file.</summary>
+    /// <param name="content">The text.</param>
+    /// <param name="name">The file name.</param>
+    /// <returns>The file.</returns>
     public static CamtFile File(string content, string name = "march.xml") => new(name, Encoding.UTF8.GetBytes(content));
 
     /// <summary>A chosen ZIP archive.</summary>
+    /// <param name="entries">The names and texts.</param>
+    /// <returns>The file.</returns>
     public static CamtFile Zip(params (string Name, string Content)[] entries)
     {
         using var stream = new MemoryStream();

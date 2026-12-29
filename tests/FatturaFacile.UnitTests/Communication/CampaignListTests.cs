@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Communication;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.Exceptions;
@@ -59,8 +60,8 @@ public sealed class CampaignListTests
     [Fact]
     public void Parse_RefusesUnusableLists()
     {
-        var rows = "email\n" + string.Join('\n', Enumerable.Range(0, CampaignListLimits.MaxRecipients + 1).Select(i => $"a{i}@example.ch"));
-        var columns = string.Join(';', Enumerable.Range(0, CampaignListLimits.MaxColumns + 1).Select(i => "c" + i));
+        var rows = "email\n" + string.Join('\n', Enumerable.Range(0, CampaignListLimits.MaxRecipients + 1).Select(i => string.Create(CultureInfo.InvariantCulture, $"a{i}@example.ch")));
+        var columns = string.Join(';', Enumerable.Range(0, CampaignListLimits.MaxColumns + 1).Select(i => "c" + i.ToString(CultureInfo.InvariantCulture)));
 
         Assert.Equal("communication_list_invalid", Code(" \n ", null));
         Assert.Equal("communication_list_invalid", Code("name\nAnna", null));

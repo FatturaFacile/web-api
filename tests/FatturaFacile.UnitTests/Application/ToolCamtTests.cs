@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+#pragma warning disable MA0136 // Raw XML literals read better on several lines.
+
 using FatturaFacile.Application.Tools.CamtStatement;
 using FatturaFacile.Domain.Exceptions;
 
@@ -14,7 +16,7 @@ public sealed class ToolCamtTests
     [Fact]
     public void Read_ShowsTheStatementAndItsMovement()
     {
-        var detail = """
+        const string detail = """
             <TxDtls><Refs><AcctSvcrRef>T1</AcctSvcrRef></Refs>
               <AmtDtls><InstdAmt><Amt Ccy="EUR">210.00</Amt></InstdAmt></AmtDtls>
               <RltdPties><Dbtr><Nm>Rossi SA</Nm></Dbtr><DbtrAcct><Id><IBAN>CH44 3199 9123 0008 8901 2</IBAN></Id></DbtrAcct></RltdPties>

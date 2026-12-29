@@ -257,7 +257,7 @@ public sealed class CommunicationCampaignsController(ISender mediator, ResourceM
     /// <summary>Removes the recipient list; the campaign goes back to a segment audience.</summary>
     /// <param name="id">The campaign.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The campaign.</returns>
+    /// <returns>The campaign without its list.</returns>
     [HttpDelete("{id:guid}/list", Name = "communication.campaigns.list.destroy")]
     [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<CampaignDto>>(StatusCodes.Status200OK)]
@@ -288,7 +288,7 @@ public sealed class CommunicationCampaignsController(ISender mediator, ResourceM
 
     /// <summary>Sends the message of one recipient to the signed-in user, as a test; the recipient receives nothing.</summary>
     /// <param name="id">The campaign.</param>
-    /// <param name="input">The recipient the message is written for.</param>
+    /// <param name="input">The recipient the message is written for; the first one when omitted.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The delivery attempt.</returns>
     [HttpPost("{id:guid}/test", Name = "communication.campaigns.test")]
@@ -296,10 +296,9 @@ public sealed class CommunicationCampaignsController(ISender mediator, ResourceM
     [ProducesResponseType<ApiResponse<DeliveryLogDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
-    public async Task<IActionResult> Test(Guid id, [FromBody] CampaignTestInput input, CancellationToken cancellationToken)
+    public async Task<IActionResult> Test(Guid id, [FromBody] CampaignTestInput? input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(input);
-        var delivery = await mediator.Send(new SendCampaignTestCommand(id, input.Position), cancellationToken).ConfigureAwait(false);
+        var delivery = await mediator.Send(new SendCampaignTestCommand(id, input?.Position ?? 0), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("communication.messages.test_sent", "Test message processed.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(delivery, message));
     }
