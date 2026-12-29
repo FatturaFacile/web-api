@@ -2,11 +2,21 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-15 associations
+
+- Associations (T2-15, `associations 9/20`, 15 routes: meetings up to the draft minutes):
+  - The remaining 153 routes are scheduled for `T2-16..T2-26`.
+  - Still no route sets `lex398_enabled` or the other association settings (`GET/PUT settings` belong to a later part), nor creates ticket-type registrations (later part).
+  - Raw XML files uploaded by the user (Aruba upload, OpenAPI invoice without a local reference) are not matched against the internal documents.
+  - Meeting letters and minutes texts use the request locale; the letter PDF is a plain text layout.
+  - Meetings share no lock on agenda positions; attachments are checked by extension and size, and files of deleted meetings stay in the store.
+  - EF migrations for SQLite and PostgreSQL were not added by T2-13, T2-14, T2-31 or this part, so `ProviderMigrationTests` fails until one catch-up migration is added after merging; tests written, not run.
+
 ## T2-14 associations
 
 - Associations (T2-14, `associations 8/20`, 15 routes: 5x1000 use, guardians, instalments and desk payments, Law 398/1991 register, meeting attachments and participants):
   - The remaining 168 routes are scheduled for `T2-15..T2-26`.
-  - Fee documents are ordinary posted invoices numbered with the receipt: there is no "excluded from SDI" flag, so they are listed with the sales documents and must not be transmitted. The Law 398/1991 copy leaves them out.
+  - Fee documents are ordinary posted invoices numbered with the receipt, listed with the sales documents; since T2-15 they are flagged `ExcludedFromSdi` and never transmitted. The Law 398/1991 copy leaves them out.
   - Sales posting has no per-line revenue account: the revenue account of the plan or of the settings (and the cost centre of the course) is reached with a second reclassification entry, which the VAT registers do not see.
   - No route sets `lex398_enabled` (new setting, off by default), like the other settings below; legal parameters of the ceiling come from the catalogs.
   - Online payment links keep the local address of the member area; no external payment driver.

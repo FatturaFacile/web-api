@@ -143,6 +143,7 @@ public sealed class AssociationFeeLedgerBridge(
             code,
             created =>
             {
+                created.ExcludeFromSdi();
                 created.SetFiscalFlags(jurisdiction, splitPayment: false, reverseCharge: false);
 
                 // The amount received is the amount of the document: no stamp duty is charged on top of it.
@@ -222,6 +223,7 @@ public sealed class AssociationFeeLedgerBridge(
             invoice.Currency,
             created =>
             {
+                created.ExcludeFromSdi();
                 created.SetFiscalFlags(invoice.Jurisdiction, splitPayment: false, reverseCharge: false);
                 created.SetDueDate(reversedOn);
                 created.SetNotes(reason);

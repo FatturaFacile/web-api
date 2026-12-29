@@ -409,6 +409,12 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// </summary>
     public string? VatNature { get; private set; }
 
+    /// <summary>
+    /// Gets a value indicating whether the document is an internal one that never goes to the exchange system
+    /// (Laravel "sdi_excluded"), such as the receipt of an association fee.
+    /// </summary>
+    public bool ExcludedFromSdi { get; private set; }
+
     /// <summary>Gets a value indicating whether the virtual stamp duty applies.</summary>
     public bool StampDutyApplied { get; private set; }
 
@@ -502,6 +508,9 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         EnasarcoEnabled = enasarcoEnabled;
         EnasarcoAgentType = CatalogText.Optional(enasarcoAgentType, ShortTextMaxLength, nameof(enasarcoAgentType));
     }
+
+    /// <summary>Marks the document as one that is never transmitted to the exchange system.</summary>
+    public void ExcludeFromSdi() => ExcludedFromSdi = true;
 
     /// <summary>
     /// Sets the VAT nature stated for the whole document.

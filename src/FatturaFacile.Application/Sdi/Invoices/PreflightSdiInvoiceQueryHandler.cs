@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Application.Sdi.Xml;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sdi;
@@ -31,6 +32,10 @@ public sealed class PreflightSdiInvoiceQueryHandler(FatturaPaSourceLoader loader
         var source = await loader.LoadAsync(request.InvoiceId, cancellationToken).ConfigureAwait(false);
         var xml = FatturaPaWriter.Build(source, Progressive);
         var result = FatturaPaCongruityValidator.Validate(xml);
+        if (source.ExcludedFromSdi)
+        {
+            result.Error("INTERNAL", string.Empty, ("message", SdiErrors.InternalDocument));
+        }
 
         // 00404: a document with the same number and date already reached its recipient.
         var number = source.Invoice.InvoiceNumber;

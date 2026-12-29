@@ -4,8 +4,10 @@
 
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Domain.OpenApiInvoice;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.OpenApiInvoice;
 
@@ -18,7 +20,14 @@ namespace FatturaFacile.Application.OpenApiInvoice;
 /// <param name="invoices">The invoices.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class OaiInvoiceTransmitter(OaiStore store, OaiGatewayClient gateway, OaiInvoices invoices, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+/// <param name="documents">The sales documents, to hold back the internal ones.</param>
+public sealed class OaiInvoiceTransmitter(
+    OaiStore store,
+    OaiGatewayClient gateway,
+    OaiInvoices invoices,
+    IDateTimeProvider clock,
+    IUnitOfWork unitOfWork,
+    IRepository<Invoice> documents)
 {
     private static readonly int[] BackoffSeconds = [30, 120, 600, 1800];
 
@@ -40,6 +49,15 @@ public sealed class OaiInvoiceTransmitter(OaiStore store, OaiGatewayClient gatew
 
     private async Task<OaiException?> TransmitCoreAsync(OaiInvoice row, string? signatureUser, string? signaturePassword, bool queued, CancellationToken cancellationToken)
     {
+        if (Guid.TryParse(row.LocalInvoiceId, out var localId)
+            && await documents.AnyAsync(i => i.Id == localId && i.ExcludedFromSdi, cancellationToken).ConfigureAwait(false))
+        {
+            var internalDocument = new OaiException(422, "sdi_excluded", SdiErrors.InternalDocument);
+            await invoices.FailAsync(row, internalDocument.Code, internalDocument.Message, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return internalDocument;
+        }
+
         var setting = await store.CurrentOrCreateAsync(cancellationToken).ConfigureAwait(false);
         OaiGatewayTarget target;
         try

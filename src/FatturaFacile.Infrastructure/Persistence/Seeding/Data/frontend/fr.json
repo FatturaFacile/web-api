@@ -65857,6 +65857,7 @@
   "sdiPreflight.issue.SEND_FAILED": "La dernière transmission a échoué",
   "sdiPreflight.issue.SPLIT_PAYMENT_EXPECTED": "Les factures aux administrations utilisent normalement le paiement scindé (S)",
   "sdiPreflight.issue.XML_NOT_WELL_FORMED": "Le XML n'est pas bien formé",
+  "sdiPreflight.issue.INTERNAL": "Document interne, non transmis au SdI",
   "sdiPreflight.issue.XSD": "Violation du schéma",
   "sdiPreflight.menu": "Contrôle préalable",
   "sdiPreflight.running": "Contrôles en cours…",
