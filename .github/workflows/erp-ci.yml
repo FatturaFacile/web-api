@@ -112,6 +112,11 @@ jobs:
         continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release --logger "trx;LogFileName=test-results.trx"
 
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.UnitTests/TestResults
+
       - name: Upload Test & Coverage Results
         if: always()
         uses: actions/upload-artifact@v7
@@ -178,8 +183,26 @@ jobs:
       - name: Run Tests of this shard
         continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: |
+          # A runner that exhausts its memory is shut down and the log is lost: the notices show how far it got
+          (
+            next=70
+            while sleep 30; do
+              used=$(free | awk '/^Mem:/ { printf "%d", ($2 - $7) * 100 / $2 }')
+              if [ "$used" -ge "$next" ]; then
+                echo "::notice title=Shard memory::${used}% of the runner memory in use, $(df -h --output=avail / | tail -1) free on disk"
+                next=$((used + 5))
+              fi
+            done
+          ) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           dotnet test tests/FatturaFacile.IntegrationTests --no-build -c Release -p:Threshold=0 \
             --filter "$(cat shard/filter.txt)" --logger "trx;LogFileName=test-results.trx"
+
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.IntegrationTests/TestResults
 
       - name: Upload Test & Coverage Results
         if: always()
