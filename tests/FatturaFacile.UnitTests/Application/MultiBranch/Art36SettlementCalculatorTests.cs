@@ -37,13 +37,13 @@ public sealed class Art36SettlementCalculatorTests
     [InlineData(-40, "quarterly", 2, 0, 0, 40)]
     public void Consolidate_ComputesThePayment(double output, string periodType, int period, double due, double carried, double credit)
     {
-        var figures = Art36SettlementCalculator.SettleActivity(0m, 0m, (decimal)output, 0m, 100m, 0m);
+        var figures = Art36SettlementCalculator.SettleActivity(0m, 0m, Math.Round((decimal)output, 8, MidpointRounding.ToEven), 0m, 100m, 0m);
 
         var result = Art36SettlementCalculator.Consolidate([figures], periodType, period, 0m, 0m);
 
-        Assert.Equal((decimal)due, result.F24.AmountDue);
-        Assert.Equal((decimal)carried, result.F24.CarriedForwardDebit);
-        Assert.Equal((decimal)credit, result.F24.AmountCredit);
+        Assert.Equal(Math.Round((decimal)due, 8, MidpointRounding.ToEven), result.F24.AmountDue);
+        Assert.Equal(Math.Round((decimal)carried, 8, MidpointRounding.ToEven), result.F24.CarriedForwardDebit);
+        Assert.Equal(Math.Round((decimal)credit, 8, MidpointRounding.ToEven), result.F24.AmountCredit);
         Assert.Equal(due > 0, result.F24.Payable);
     }
 

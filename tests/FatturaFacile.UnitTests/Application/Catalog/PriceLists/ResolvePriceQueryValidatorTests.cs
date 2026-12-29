@@ -62,7 +62,7 @@ public sealed class ResolvePriceQueryValidatorTests
     [InlineData(0.001, true)]
     public async Task Quantity_MustBeGreaterThanZero(double quantity, bool valid)
     {
-        var result = await Validate(Valid() with { Quantity = new Optional<decimal?>((decimal)quantity) });
+        var result = await Validate(Valid() with { Quantity = new Optional<decimal?>(Math.Round((decimal)quantity, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(valid, result.IsValid);
     }

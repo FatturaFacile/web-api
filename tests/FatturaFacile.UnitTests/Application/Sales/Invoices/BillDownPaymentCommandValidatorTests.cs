@@ -17,7 +17,7 @@ public sealed class BillDownPaymentCommandValidatorTests
     [InlineData(50)]
     [InlineData(100)]
     public async Task APercentageWithinBoundsIsValid(double percentage) =>
-        Assert.True((await Validate(WithPercentage((decimal)percentage))).IsValid);
+        Assert.True((await Validate(WithPercentage(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven)))).IsValid);
 
     [Theory]
     [InlineData("0.01")]

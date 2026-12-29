@@ -10159,7 +10159,7 @@
   "CUSTOM_FIELDS.UI.remove_tab": "Register entfernen",
   "CUSTOM_FIELDS.UI.required_hint": "Immer erforderlich oder nur, wenn die folgende Regel erfüllt ist.",
   "CUSTOM_FIELDS.UI.restore": "Wiederherstellen",
-  "CUSTOM_FIELDS.UI.rich_text_placeholder": "Text eingeben: Mit {{Variable}} fügen Sie einen Wert des Dokuments ein.",
+  "CUSTOM_FIELDS.UI.rich_text_placeholder": "Text eingeben: Mit {{variable}} fügen Sie einen Wert des Dokuments ein.",
   "CUSTOM_FIELDS.UI.rule_add_condition": "Bedingung hinzufügen",
   "CUSTOM_FIELDS.UI.rule_add_group": "Gruppe hinzufügen",
   "CUSTOM_FIELDS.UI.rule_combinator": "Verknüpfung",

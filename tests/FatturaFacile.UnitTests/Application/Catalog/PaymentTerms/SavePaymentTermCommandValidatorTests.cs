@@ -88,7 +88,7 @@ public sealed class SavePaymentTermCommandValidatorTests
     [InlineData(-1)]
     [InlineData(100.5)]
     public async Task Discount_PercentOutOfRange_Fails(double percent) =>
-        Assert.Equal(["discount_percent"], ErrorFields(await Validate(Valid() with { DiscountPercent = Set<decimal?>((decimal)percent), DiscountDays = Set<int?>(1) })));
+        Assert.Equal(["discount_percent"], ErrorFields(await Validate(Valid() with { DiscountPercent = Set<decimal?>(Math.Round((decimal)percent, 8, MidpointRounding.ToEven)), DiscountDays = Set<int?>(1) })));
 
     [Fact]
     public async Task Discount_NegativeDays_Fails() =>

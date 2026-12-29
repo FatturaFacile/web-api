@@ -40,7 +40,7 @@ public sealed class CommissionLedgerMathTests
     [InlineData(1, 1)]
     [InlineData(2, 1)]
     public void Fraction_IsClampedBetweenZeroAndOne(double value, double expected) =>
-        Assert.Equal((decimal)expected, CommissionMath.Fraction((decimal)value));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), CommissionMath.Fraction(Math.Round((decimal)value, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Spread_SharesTheAmountByBase_AndTheLastLineTakesTheRemainder()

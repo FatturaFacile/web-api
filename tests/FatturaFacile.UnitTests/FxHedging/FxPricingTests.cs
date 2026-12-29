@@ -93,7 +93,7 @@ public sealed class FxPricingTests
     public void Collar_IsWorthTheBreachOfItsBounds(double forward, int expected)
     {
         var terms = Terms(FxInstrumentTypes.OptionCollar) with { OptionCap = 1m, OptionFloor = 0.9m };
-        var market = new FxMarketSnapshot(0.95m, (decimal)forward, 0m, 1m, Observable: true);
+        var market = new FxMarketSnapshot(0.95m, Math.Round((decimal)forward, 8, MidpointRounding.ToEven), 0m, 1m, Observable: true);
 
         var value = FxForwardPricer.Value(terms, market, Valuation);
 

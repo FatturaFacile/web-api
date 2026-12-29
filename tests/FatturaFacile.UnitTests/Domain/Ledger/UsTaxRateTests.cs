@@ -24,7 +24,7 @@ public sealed class UsTaxRateTests
     [InlineData(-0.01)]
     [InlineData(25.01)]
     public void Constructor_RejectsARateOutOfRange(double value) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new UsTaxRate(Guid.NewGuid(), (decimal)value, Start, null, appliesToShipping: false));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new UsTaxRate(Guid.NewGuid(), Math.Round((decimal)value, 8, MidpointRounding.ToEven), Start, null, appliesToShipping: false));
 
     [Fact]
     public void Constructor_AcceptsTheLimits()

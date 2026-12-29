@@ -189,7 +189,7 @@ public sealed class YearEndClosingWorkflowTests
     {
         var year = _harness.AddCalendarYear();
         Complete(year, LedgerBook.Tax, 1);
-        _harness.YearEnd.Setup(g => g.NetResultAsync(year, LedgerBook.Tax, It.IsAny<CancellationToken>())).ReturnsAsync((decimal)net);
+        _harness.YearEnd.Setup(g => g.NetResultAsync(year, LedgerBook.Tax, It.IsAny<CancellationToken>())).ReturnsAsync(Math.Round((decimal)net, 8, MidpointRounding.ToEven));
 
         var run = await _harness.Workflow.ExecuteAsync(year.Id, LedgerBook.Tax, 2, CancellationToken.None);
 

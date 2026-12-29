@@ -46,7 +46,7 @@ public sealed class HealthExpenseValidatorTests
     [InlineData(100000, false)]
     public void Flag_BoundsTheAmount(double amount, bool valid)
     {
-        var result = new FlagHealthExpenseCommandValidator().Validate(Valid with { Amount = (decimal)amount });
+        var result = new FlagHealthExpenseCommandValidator().Validate(Valid with { Amount = Math.Round((decimal)amount, 8, MidpointRounding.ToEven) });
 
         Assert.Equal(valid, result.IsValid);
     }

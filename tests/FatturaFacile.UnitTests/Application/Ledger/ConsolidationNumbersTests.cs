@@ -34,5 +34,5 @@ public sealed class ConsolidationNumbersTests
     [InlineData(0.00005, false)]
     [InlineData(1, false)]
     public void IsZero_TellsWhetherTheRoundedAmountIsZero(double value, bool expected) =>
-        Assert.Equal(expected, ConsolidationNumbers.IsZero((decimal)value));
+        Assert.Equal(expected, ConsolidationNumbers.IsZero(Math.Round((decimal)value, 8, MidpointRounding.ToEven)));
 }

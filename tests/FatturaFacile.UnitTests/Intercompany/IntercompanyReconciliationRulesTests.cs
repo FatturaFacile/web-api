@@ -36,7 +36,7 @@ public sealed class IntercompanyReconciliationRulesTests
     {
         var issued = Issued();
         var groupAmount = string.Equals(reason, "rate_difference", StringComparison.Ordinal) ? amount + 10 : amount;
-        var received = new IntercompanyReceivedSide(amount, net, currency, issued.Date, (decimal)rate, "unpaid", true, groupAmount);
+        var received = new IntercompanyReceivedSide(amount, net, currency, issued.Date, Math.Round((decimal)rate, 8, MidpointRounding.ToEven), "unpaid", true, groupAmount);
 
         var verdict = IntercompanyClassifier.Classify(issued, received, AsOf, 1m, 5);
 
@@ -67,11 +67,11 @@ public sealed class IntercompanyReconciliationRulesTests
     [InlineData(100, 110, 1, 100, "paid", 0)]
     public void Settle_ClosesWithinTheTolerance(double gross, double paid, double tolerance, double applied, string state, double variance)
     {
-        var settlement = IntercompanyPaymentRules.Settle((decimal)gross, (decimal)paid, (decimal)tolerance);
+        var settlement = IntercompanyPaymentRules.Settle(Math.Round((decimal)gross, 8, MidpointRounding.ToEven), Math.Round((decimal)paid, 8, MidpointRounding.ToEven), Math.Round((decimal)tolerance, 8, MidpointRounding.ToEven));
 
-        Assert.Equal((decimal)applied, settlement.Applied);
+        Assert.Equal(Math.Round((decimal)applied, 8, MidpointRounding.ToEven), settlement.Applied);
         Assert.Equal(state, settlement.State);
-        Assert.Equal((decimal)variance, settlement.Variance);
+        Assert.Equal(Math.Round((decimal)variance, 8, MidpointRounding.ToEven), settlement.Variance);
     }
 
     [Fact]

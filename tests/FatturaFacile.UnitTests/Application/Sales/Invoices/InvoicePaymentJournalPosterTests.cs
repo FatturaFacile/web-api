@@ -207,7 +207,7 @@ public sealed class InvoicePaymentJournalPosterTests
     {
         var difference = _harness.AddRole(role, "7200", LedgerAccountTypes.Expense);
         var bank = _harness.Ledger.AddAccount("1010");
-        _harness.Journals.ExchangeRates.Items.Add(new ExchangeRate("CHF", "EUR", PaidAt, (decimal)paymentRate));
+        _harness.Journals.ExchangeRates.Items.Add(new ExchangeRate("CHF", "EUR", PaidAt, Math.Round((decimal)paymentRate, 8, MidpointRounding.ToEven)));
         var invoice = Invoice("CHF");
 
         _ = await Poster().PostAsync(invoice, Payment(invoice, 100m), bank.Id, CancellationToken.None);

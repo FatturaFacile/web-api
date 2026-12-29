@@ -40,7 +40,7 @@ public sealed class ApprovalMatrixEvaluationTests
     [InlineData(500, true)]
     [InlineData(500.01, false)]
     public void Covers_TheLowerBoundIsInclusiveAndTheUpperBoundToo(double amount, bool expected) =>
-        Assert.Equal(expected, ApprovalMatrixEvaluation.Covers(Tier(100m, 500m), (decimal)amount));
+        Assert.Equal(expected, ApprovalMatrixEvaluation.Covers(Tier(100m, 500m), Math.Round((decimal)amount, 8, MidpointRounding.ToEven)));
 
     [Theory]
     [InlineData(100, false)]
@@ -50,7 +50,7 @@ public sealed class ApprovalMatrixEvaluationTests
         var tier = Tier(100m, null);
         ProcurementHarness.SetProperty(tier, nameof(ApprovalMatrixTier.ThresholdMinInclusive), false);
 
-        Assert.Equal(expected, ApprovalMatrixEvaluation.Covers(tier, (decimal)amount));
+        Assert.Equal(expected, ApprovalMatrixEvaluation.Covers(tier, Math.Round((decimal)amount, 8, MidpointRounding.ToEven)));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class ApprovalMatrixEvaluationTests
         var view = View(null);
         ProcurementHarness.SetProperty(view.Matrix, nameof(ApprovalMatrix.AutoApproveBelow), 50m);
 
-        Assert.Equal(expected, ApprovalMatrixEvaluation.IsBelowAutoApproval(view, (decimal)amount));
+        Assert.Equal(expected, ApprovalMatrixEvaluation.IsBelowAutoApproval(view, Math.Round((decimal)amount, 8, MidpointRounding.ToEven)));
     }
 
     [Fact]

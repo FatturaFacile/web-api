@@ -49,7 +49,7 @@
     "TOOLS.VCARD.FORMAT_SHEET": "A4-Bogen mit 10 Karten und Schnittmarken",
     "TOOLS.VCARD.FORMAT_CARD": "Einzelkarte 85 x 55 mm",
     "TOOLS.VCARD.INCLUDE_QR": "QR-Code auf die Karte drucken",
-    "TOOLS.VCARD.LOGO": "Logo (optional)",
+    "TOOLS.VCARD.LOGO": "Logo (freiwillig)",
     "TOOLS.VCARD.LOGO_REMOVE": "Logo entfernen",
     "TOOLS.VCARD.LOGO_ERROR": "Das Bild konnte nicht gelesen werden.",
     "TOOLS.VCARD.QR_TITLE": "QR-Code des Kontakts",
