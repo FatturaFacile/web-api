@@ -15,6 +15,9 @@ public sealed class AssociationMember : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the voting right of the person; the membership type applies when not set.</summary>
     public bool? VotingRights { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the person heads the household.</summary>
+    public bool IsHouseholdHead { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
