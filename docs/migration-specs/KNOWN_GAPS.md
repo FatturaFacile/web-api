@@ -11,3 +11,12 @@ The root README no longer carries this list. Entries written before the README r
   - Uploaded form documents are checked by extension and size, not by content; files of removed documents and deleted forms stay in the store.
   - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
 
+
+## T2-31 bonded-warehouses
+
+- Bonded warehouses (T2-31, `bonded-warehouses 1/2`, 15 of 25 routes; T2-32 adds `cgu/*`, `vat-register*`, `aeo/*` and `exports/*`):
+  - MRN lot proposals are raised when a declaration is accepted on submission; the Laravel assessment-decision retrieval trigger has no .NET counterpart yet.
+  - Declarations sent through the `local` channel get a `LOCAL...` reference that is not a customs MRN, so their proposals cannot be confirmed.
+  - The Laravel `BondedMrnLotRegistered` and `BondedStockDischarged` events are not published.
+  - Automatic registration is off unless `BondedWarehouses:AutoRegisterFromCustoms` and `BondedWarehouses:AutoRegisterVatRatePercent` are set.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
