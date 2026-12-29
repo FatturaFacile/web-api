@@ -27,7 +27,9 @@ public sealed class AssociationDonationConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(e => e.NonDeductibleReason).HasMaxLength(60);
         _ = builder.Property(e => e.Purpose).HasMaxLength(500);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.CertificateId).IsConcurrencyToken();
         _ = builder.HasIndex(e => e.TenantId);
+        _ = builder.HasIndex(e => e.CertificateId);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -60,6 +60,7 @@ public static class AssociationsRegistration
         _ = services.AddScoped<Catalogs.CatalogSupport>();
         _ = services.AddScoped<Catalogs.CatalogOpener>();
         _ = services.AddScoped<Certificates.CertificateListing>();
+        _ = services.AddScoped<AssociationJurisdiction>();
         return services;
     }
 }

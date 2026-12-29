@@ -1338,6 +1338,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the allocations of the 5x1000.</summary>
     public DbSet<AssociationFivePerMilleAllocation> AssociationFivePerMilleAllocations => Set<AssociationFivePerMilleAllocation>();
 
+    /// <summary>Gets the assoc_donor_tax_certificates rows.</summary>
+    public DbSet<AssociationDonorTaxCertificate> AssociationDonorTaxCertificates => Set<AssociationDonorTaxCertificate>();
+
+    /// <summary>Gets the assoc_fund_projects rows.</summary>
+    public DbSet<AssociationFundProject> AssociationFundProjects => Set<AssociationFundProject>();
+
+    /// <summary>Gets the assoc_fund_movements rows.</summary>
+    public DbSet<AssociationFundMovement> AssociationFundMovements => Set<AssociationFundMovement>();
+
+    /// <summary>Gets the assoc_fee_campaigns rows.</summary>
+    public DbSet<AssociationFeeCampaign> AssociationFeeCampaigns => Set<AssociationFeeCampaign>();
+
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
 
