@@ -9,6 +9,8 @@ The root README no longer carries this list. Entries written before the README r
   - The portal link is sent with the generic portal magic-link mail, not a childcare text; the family portal that redeems `childcare_family` tokens arrives with its routes (`Childcare:FamilyPortalUrl`, `Childcare:FamilyTokenDays`).
   - Personal and health data are protected with the Data Protection key ring (`ISecretProtector`); the childcare tables are not in the privacy personal-data register, and there is no retention or erasure for children yet.
   - Capacity is guarded by a version on the group, so of two concurrent admissions to the last place one gets 409; tests written, not run.
+  - Only HTTP integration tests were added for this part (no dedicated unit tests).
+  - Schema: the migration `CatchUpThroughChildcarePart1` covers every model change up to here, so the "no EF migration yet" notes of earlier slices below are resolved. PostgreSQL was not applied to a server.
 
 ## T2-17 associations
 
