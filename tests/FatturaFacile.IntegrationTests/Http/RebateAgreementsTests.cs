@@ -511,6 +511,9 @@ public sealed class RebateAgreementsTests(ApiFactory factory) : IClassFixture<Ap
     private Task<Guid> SeedContractAsync(Guid tenant, Guid supplier) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
+            var profile = new Supplier(supplier, "S-" + Guid.NewGuid().ToString("N")[..8], "Supplier SA");
+            profile.AssignTenant(tenant);
+            _ = ctx.Set<Supplier>().Add(profile);
             var contract = new SupplierContract(supplier, "C-" + Guid.NewGuid().ToString("N")[..8], "Master", SupplierContractTypes.Framework, new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31));
             contract.AssignTenant(tenant);
             _ = ctx.Set<SupplierContract>().Add(contract);
