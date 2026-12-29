@@ -30,10 +30,10 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
 
     private static DateOnly Now => DateOnly.FromDateTime(DateTime.UtcNow);
 
-    [GeneratedRegex("<MsgId>([^<]+)</MsgId>", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex("<MsgId>(?<value>[^<]+)</MsgId>", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex MessageIdPattern { get; }
 
-    [GeneratedRegex("<EndToEndId>([^<]+)</EndToEndId>", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex("<EndToEndId>(?<value>[^<]+)</EndToEndId>", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex EndToEndPattern { get; }
 
     [Fact]
@@ -332,9 +332,9 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
         Assert.Equal(122m, paid.TotalPaid);
     }
 
-    private static string MessageIdOf(string xml) => MessageIdPattern.Match(xml).Groups[1].Value;
+    private static string MessageIdOf(string xml) => MessageIdPattern.Match(xml).Groups["value"].Value;
 
-    private static List<string> EndToEndIdsOf(string xml) => [.. EndToEndPattern.Matches(xml).Select(m => m.Groups[1].Value)];
+    private static List<string> EndToEndIdsOf(string xml) => [.. EndToEndPattern.Matches(xml).Select(m => m.Groups["value"].Value)];
 
     private static string Report(string message, string group, params (string EndToEnd, string Status, string? Reason)[] payments)
     {
