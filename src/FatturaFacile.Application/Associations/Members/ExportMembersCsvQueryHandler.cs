@@ -5,6 +5,7 @@
 using System.Text;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Common.Export;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Ledger.Export;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.Associations.Members;
 /// <param name="members">The people.</param>
 /// <param name="contacts">The contacts.</param>
 /// <param name="assignments">The registry types held.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="registryTypes">The registry types.</param>
 public sealed class ExportMembersCsvQueryHandler(
     AssociationCapabilityGate gate,
@@ -27,6 +29,7 @@ public sealed class ExportMembersCsvQueryHandler(
     IRepository<AssociationMember> members,
     IRepository<Contact> contacts,
     IRepository<AssociationRegistryAssignment> assignments,
+    ISecretProtector protector,
     IRepository<AssociationRegistryType> registryTypes)
     : IRequestHandler<ExportMembersCsvQuery, AssociationFileDto>
 {
@@ -53,7 +56,7 @@ public sealed class ExportMembersCsvQueryHandler(
         {
             var card = cards.GetValueOrDefault(member.ContactId);
             var code = held.TryGetValue(member.Id, out var typeId) ? codes.GetValueOrDefault(typeId) : null;
-            string?[] cells = [card?.FirstName, card?.LastName, card?.Email, card?.Phone, member.TaxCode, member.BirthDate, member.BirthPlace, member.Gender, code];
+            string?[] cells = [card?.FirstName, card?.LastName, card?.Email, card?.Phone, protector.Reveal(member.TaxCodeProtected), protector.Reveal(member.BirthDateProtected), protector.Reveal(member.BirthPlaceProtected), protector.Reveal(member.GenderProtected), code];
             csv.Row([.. cells.Select(object? (cell) => LedgerAccountsExporter.Neutralize(cell))]);
         }
 

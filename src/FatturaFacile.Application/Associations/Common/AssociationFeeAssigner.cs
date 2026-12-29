@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 
@@ -13,6 +14,7 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="discounts">The family discounts.</param>
 /// <param name="members">The members.</param>
 /// <param name="guardianships">The guardianships.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 public sealed class AssociationFeeAssigner(
     IRepository<AssociationFeeAssignment> assignments,
@@ -20,6 +22,7 @@ public sealed class AssociationFeeAssigner(
     IRepository<AssociationFamilyDiscount> discounts,
     IRepository<AssociationMember> members,
     IRepository<AssociationGuardianship> guardianships,
+    ISecretProtector protector,
     TimeProvider timeProvider)
 {
     /// <summary>Computes the months between two due dates of a frequency.</summary>
@@ -228,7 +231,7 @@ public sealed class AssociationFeeAssigner(
     private async Task<Guid> PayerContactAsync(AssociationMember member, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        if (!member.IsMinor(today))
+        if (!member.IsMinor(protector, today))
         {
             return member.ContactId;
         }

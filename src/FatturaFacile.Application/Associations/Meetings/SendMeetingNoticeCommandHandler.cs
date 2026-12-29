@@ -198,7 +198,7 @@ public sealed class SendMeetingNoticeCommandHandler(
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var people = await members.ListAsync(m => memberIds.Contains(m.Id), cancellationToken).ConfigureAwait(false);
-        var minors = people.Where(m => m.IsMinor(today)).Select(m => m.Id).ToHashSet();
+        var minors = people.Where(m => m.IsMinor(protector, today)).Select(m => m.Id).ToHashSet();
         var links = minors.Count == 0
             ? []
             : await guardianships.ListAsync(g => minors.Contains(g.MinorMemberId), cancellationToken).ConfigureAwait(false);

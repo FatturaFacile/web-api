@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using MediatR;
 
 namespace FatturaFacile.Application.Associations.MemberArea;
@@ -11,9 +12,11 @@ namespace FatturaFacile.Application.Associations.MemberArea;
 /// Handles <see cref="GetAreaMeQuery"/>.
 /// </summary>
 /// <param name="areaTokens">The area token service.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 public sealed class GetAreaMeQueryHandler(
     AssociationAreaTokenService areaTokens,
+    ISecretProtector protector,
     TimeProvider timeProvider)
     : IRequestHandler<GetAreaMeQuery, AreaMeDto>
 {
@@ -37,10 +40,10 @@ public sealed class GetAreaMeQueryHandler(
 
         var profile = access.Self is null
             ? null
-            : AreaMemberDto.FromEntity(access.Self, access.Contact, today);
+            : AreaMemberDto.FromEntity(access.Self, access.Contact, today, protector);
 
         var wards = access.Wards
-            .Select(w => AreaMemberDto.FromEntity(w, access.WardContacts.GetValueOrDefault(w.Id), today))
+            .Select(w => AreaMemberDto.FromEntity(w, access.WardContacts.GetValueOrDefault(w.Id), today, protector))
             .ToList();
 
         return new AreaMeDto(access.Roles(), contactSummary, profile, wards);

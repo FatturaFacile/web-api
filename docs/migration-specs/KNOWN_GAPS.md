@@ -2,6 +2,15 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-17 associations
+
+- Associations (T2-17, `associations 11/20`, 15 routes: badges, QR, certificates and documents of a person, fee standing, guardians, registry types, offices and memberships up to activation):
+  - The remaining 123 routes are scheduled for `T2-18..T2-26`.
+  - Personal and health data of members, the signed name of authorizations and the physician and notes of certificates are now stored protected (column names unchanged, no backfill: recreate existing databases). `Consent.proof`, data subject requests, donor tax certificates and import batches are encrypted by Laravel too: their slices must use `ISecretProtector`.
+  - `assoc_registry_assignments.notes` is new and has no EF migration yet (final catch-up).
+  - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
+  - Opening a membership does not refuse a second one of the same person and year (as in Laravel); files are checked by extension and size only; tests written, not run.
+
 ## T2-16 associations
 
 - Associations (T2-16, `associations 10/20`, 15 routes: meeting notices, participants, proxies, quorum, member documents, the registry of people and authorizations):

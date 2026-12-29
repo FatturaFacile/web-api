@@ -23,6 +23,8 @@ public sealed class AssociationCredentialService(
 {
     private const string Version = "AC1";
 
+    private const string PublicIdAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+
     /// <summary>
     /// Computes the blind-index lookup hash for a physical badge UID within a tenant.
     /// </summary>
@@ -61,6 +63,38 @@ public sealed class AssociationCredentialService(
             cancellationToken).ConfigureAwait(false);
 
         return list.OrderByDescending(c => c.CreatedAt).FirstOrDefault();
+    }
+
+    /// <summary>Issues a new QR for a person, revoking the current ones. The caller saves.</summary>
+    /// <param name="memberId">The person.</param>
+    /// <param name="expiresAt">When the QR stops working.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The new credential.</returns>
+    public async Task<AssociationCredential> IssueQrAsync(Guid memberId, DateTime? expiresAt, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var previous = await credentials.ListAsync(
+            c => c.MemberId == memberId && c.Kind == AssociationCredential.QrKind && c.RevokedAt == null,
+            cancellationToken).ConfigureAwait(false);
+        foreach (var row in previous)
+        {
+            var tracked = await credentials.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
+            if (tracked is not null)
+            {
+                tracked.RevokedAt = now;
+                tracked.RevokedReason = "replaced";
+            }
+        }
+
+        var credential = new AssociationCredential
+        {
+            MemberId = memberId,
+            Kind = AssociationCredential.QrKind,
+            PublicId = RandomNumberGenerator.GetString(PublicIdAlphabet, 32),
+            ExpiresAt = expiresAt,
+        };
+        await credentials.AddAsync(credential, cancellationToken).ConfigureAwait(false);
+        return credential;
     }
 
     /// <summary>
