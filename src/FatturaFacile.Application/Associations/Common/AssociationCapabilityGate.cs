@@ -58,6 +58,11 @@ public sealed class AssociationCapabilityGate(IRepository<TenantMembership> memb
     /// <returns>A task.</returns>
     public Task RequirePrivacyAsync(CancellationToken cancellationToken) => RequireAsync(PrivacyRoles, cancellationToken, "associations.privacy");
 
+    /// <summary>Requires the right to manage affiliations, which only owners and administrators have.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireNetworkAsync(CancellationToken cancellationToken) => RequireAsync(PrivacyRoles, cancellationToken);
+
     private async Task RequireAsync(string[] roles, CancellationToken cancellationToken, params string[] permissions)
     {
         if (!await AllowsAsync(roles, cancellationToken, permissions).ConfigureAwait(false))

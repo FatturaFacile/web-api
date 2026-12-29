@@ -12,6 +12,7 @@ using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers.Associations;
 
@@ -99,6 +100,82 @@ public sealed class AssociationMembershipsController(ISender mediator, ResourceM
     {
         var result = await mediator.Send(new ActivateMembershipCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("associations.messages.membership_activated", "Membership activated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Downloads the digital card of a membership.</summary>
+    /// <param name="id">The membership.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/card", Name = "associations.memberships.card")]
+    [ModuleAccess(Module)]
+    [Produces("application/pdf")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Card(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new DownloadMembershipCardQuery(id), cancellationToken).ConfigureAwait(false);
+        return File(result.Content.ToArray(), "application/pdf", result.FileName);
+    }
+
+    /// <summary>Ends a membership; its credentials stop working.</summary>
+    /// <param name="id">The membership.</param>
+    /// <param name="payload">The reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("{id:guid}/cease", Name = "associations.memberships.cease")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<MembershipDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Cease(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] MembershipReasonPayload? payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new EndMembershipCommand(id, Cease: true, payload?.Reason), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.membership_ceased", "Membership ended", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Renews a membership in a following year.</summary>
+    /// <param name="id">The membership.</param>
+    /// <param name="payload">The values.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("{id:guid}/renew", Name = "associations.memberships.renew")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<MembershipDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Renew(Guid id, [FromBody] MembershipRenewalFields payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RenewMembershipCommand(id, payload), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.membership_renewed", "Membership renewed", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Suspends a membership; its credentials stop working.</summary>
+    /// <param name="id">The membership.</param>
+    /// <param name="payload">The reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("{id:guid}/suspend", Name = "associations.memberships.suspend")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<MembershipDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Suspend(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] MembershipReasonPayload? payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new EndMembershipCommand(id, Cease: false, payload?.Reason), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.membership_suspended", "Membership suspended", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
 }
