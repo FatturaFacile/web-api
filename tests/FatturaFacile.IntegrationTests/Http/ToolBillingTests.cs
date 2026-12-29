@@ -91,7 +91,7 @@ public sealed class ToolBillingTests(ApiFactory factory) : IClassFixture<ApiFact
         var content = invoice.GetProperty("payload");
         Assert.Equal("2026-04-01", content.GetProperty("date").GetString());
         Assert.Equal("draft", content.GetProperty("status").GetString());
-        Assert.Equal(quote.Id().ToString(), content.GetProperty("sourceQuoteId").GetString());
+        Assert.Equal(quote.Id(), content.GetProperty("sourceQuoteId").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(1, (await invoices.DataAsync()).GetProperty("documents").GetArrayLength());
