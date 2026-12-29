@@ -13,6 +13,15 @@ public static class CampaignPurposes
     /// <summary>Newsletter.</summary>
     public const string Newsletter = "newsletter";
 
+    /// <summary>
+    /// An operational notice that is not advertising. It needs no marketing consent but still honours the opt-outs, and it
+    /// is only allowed for campaigns that carry their own recipient list.
+    /// </summary>
+    public const string Service = "service";
+
+    /// <summary>Gets the purposes that need a consent, the only ones a segment can filter on.</summary>
+    public static IReadOnlyList<string> Consented { get; } = [Marketing, Newsletter];
+
     /// <summary>Gets every purpose.</summary>
-    public static IReadOnlyList<string> All { get; } = [Marketing, Newsletter];
+    public static IReadOnlyList<string> All { get; } = [Marketing, Newsletter, Service];
 }

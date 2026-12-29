@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229094547_CatchUpThroughChildcarePart2";
+    public override string LastMigrationId => "20261229141225_MailMergeRecipientLists";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -31893,11 +31893,87 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("comm_campaign_recipients");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipientList", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CampaignId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("campaign_id");
+
+                b.Property<string>("Columns")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("columns");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("EmailColumn")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("email_column");
+
+                b.Property<string>("Entries")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("entries");
+
+                b.Property<int>("EntryCount")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("entry_count");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CampaignId")
+                    .IsUnique();
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("comm_campaign_lists");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Communication.CommunicationCampaign", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT")
                     .HasColumnName("id");
+
+                b.Property<string>("AudienceSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("segment")
+                    .HasColumnName("audience_source");
 
                 b.Property<string>("Body")
                     .IsRequired()
@@ -156432,6 +156508,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipient", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Communication.CommunicationCampaign", null)
+                    .WithMany()
+                    .HasForeignKey("CampaignId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipientList", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Communication.CommunicationCampaign", null)
                     .WithMany()
