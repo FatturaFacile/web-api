@@ -22,18 +22,10 @@ public sealed record LetterLabels(string Title, string Months, string LongDate, 
     /// <param name="language">The language of the letter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The words.</returns>
-    public static async Task<LetterLabels> LoadAsync(ToolTexts texts, string? language, CancellationToken cancellationToken)
+    public static Task<LetterLabels> LoadAsync(ToolTexts texts, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(texts);
-        var locale = ToolDocumentLanguages.LocaleOf(language);
-        async Task<string> Label(string key) =>
-            ToolPdfText.Clean(await texts.GetAsync(Prefix + key, locale, cancellationToken).ConfigureAwait(false));
-
-        return new LetterLabels(
-            await Label("LETTER").ConfigureAwait(false),
-            await Label("MONTHS").ConfigureAwait(false),
-            await Label("LONG_DATE").ConfigureAwait(false),
-            await Label("PAGE").ConfigureAwait(false));
+        return LoadCoreAsync(texts, language, cancellationToken);
     }
 
     /// <summary>Writes a date in words, as "28 December 2026"; French says "1er" for the first day.</summary>
@@ -54,5 +46,18 @@ public sealed record LetterLabels(string Title, string Months, string LongDate, 
             .Replace(":day", day, StringComparison.Ordinal)
             .Replace(":month", month, StringComparison.Ordinal)
             .Replace(":year", date.Year.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    private static async Task<LetterLabels> LoadCoreAsync(ToolTexts texts, string? language, CancellationToken cancellationToken)
+    {
+        var locale = ToolDocumentLanguages.LocaleOf(language);
+        async Task<string> Label(string key) =>
+            ToolPdfText.Clean(await texts.GetAsync(Prefix + key, locale, cancellationToken).ConfigureAwait(false));
+
+        return new LetterLabels(
+            await Label("LETTER").ConfigureAwait(false),
+            await Label("MONTHS").ConfigureAwait(false),
+            await Label("LONG_DATE").ConfigureAwait(false),
+            await Label("PAGE").ConfigureAwait(false));
     }
 }

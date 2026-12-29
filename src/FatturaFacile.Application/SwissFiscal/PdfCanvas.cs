@@ -210,16 +210,16 @@ internal sealed class PdfCanvas
         return Encoding.Latin1.GetBytes(pdf.ToString());
     }
 
-    private string Page(int content)
-    {
-        var pictures = _image is null ? string.Empty : " /XObject << /I1 7 0 R >>";
-        return string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageSize(_width)} {PageSize(_height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{pictures} >> /Contents {content} 0 R >>");
-    }
-
     private static string ContentStream(StringBuilder content) =>
         string.Create(CultureInfo.InvariantCulture, $"<< /Length {content.Length} >>\nstream\n{content}\nendstream");
 
     private static string PageSize(double millimetres) => (millimetres * PointsPerMillimetre).ToString("0.##", CultureInfo.InvariantCulture);
 
     private static string Point(double millimetres) => (millimetres * PointsPerMillimetre).ToString("0.###", CultureInfo.InvariantCulture);
+
+    private string Page(int content)
+    {
+        var pictures = _image is null ? string.Empty : " /XObject << /I1 7 0 R >>";
+        return string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageSize(_width)} {PageSize(_height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{pictures} >> /Contents {content} 0 R >>");
+    }
 }

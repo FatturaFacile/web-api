@@ -143,8 +143,8 @@ internal static class BillingBuilder
 
     private static SwissQrBillAddress Address(PaymentSlipPartyInput? party, bool requireStreet, string incomplete, List<string> issues)
     {
-        if (string.IsNullOrWhiteSpace(party?.Name) || string.IsNullOrWhiteSpace(party.PostalCode) || string.IsNullOrWhiteSpace(party.Town)
-            || (requireStreet && string.IsNullOrWhiteSpace(party.Street)))
+        string?[] required = [party?.Name, party?.PostalCode, party?.Town, requireStreet ? party?.Street : "-"];
+        if (required.Any(string.IsNullOrWhiteSpace))
         {
             issues.Add(incomplete);
         }

@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Platform;
@@ -48,10 +47,10 @@ public sealed class CreateInvoiceFromQuoteCommandHandler(
         var saved = await documents.ListAsync(d => d.OwnerUserId == owner && d.Tool == ToolIds.QrInvoice && d.DeletedAt == null, cancellationToken).ConfigureAwait(false);
         var invoices = saved.OrderByDescending(d => d.CreatedAt).Select(d => (Document: d, Content: BillingDraft.Parse(d.Payload))).ToList();
         var source = quote.Id.ToString();
-        var existing = invoices.Find(i => string.Equals(BillingDraft.Text(i.Content, SourceProperty), source, StringComparison.OrdinalIgnoreCase));
-        if (existing.Document is not null)
+        var (made, _) = invoices.Find(i => string.Equals(BillingDraft.Text(i.Content, SourceProperty), source, StringComparison.OrdinalIgnoreCase));
+        if (made is not null)
         {
-            return rules.Present(existing.Document);
+            return rules.Present(made);
         }
 
         var content = BillingDraft.Parse(quote.Payload);

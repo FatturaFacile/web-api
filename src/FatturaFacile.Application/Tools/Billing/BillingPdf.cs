@@ -19,7 +19,6 @@ internal static class BillingPdf
 {
     private const double WindowLeft = 118d;
     private const double RepeatedHeaderTop = 20d;
-    private const double SlipTop = 192d;
     private const double SlipHeight = 105d;
     private const double SlipClearance = 184d;
     private const double LineStep = 4.6d;
@@ -45,7 +44,7 @@ internal static class BillingPdf
     {
         var page = new ToolPageWriter();
         Heading(page, input, build, labels);
-        var columns = input.VatEnabled ? new Columns(86, 124, 148, 163) : new Columns(98, 134, 160, Vat: null);
+        var columns = input.VatEnabled ? new Columns(86, 124, 148, 163) : new Columns(98, 134, 160, VatRight: null);
         var y = Table(page, build.Print.Lines, labels, columns);
         y = Totals(page, y, input.Currency!, build.Result, labels);
         y = Notes(page, y, build.Print.Notes);
@@ -113,9 +112,9 @@ internal static class BillingPdf
     private static double TableHeader(ToolPageWriter page, double top, BillingLabels labels, Columns columns)
     {
         page.Text(ToolPageWriter.Left, top, 8.5, labels.Description, bold: true, ToolPageWriter.Gray);
-        page.TextRight(columns.Quantity, top, 8.5, labels.Quantity, bold: true, ToolPageWriter.Gray);
-        page.TextRight(columns.Price, top, 8.5, labels.Price, bold: true, ToolPageWriter.Gray);
-        if (columns.Vat is { } vat)
+        page.TextRight(columns.QuantityRight, top, 8.5, labels.Quantity, bold: true, ToolPageWriter.Gray);
+        page.TextRight(columns.PriceRight, top, 8.5, labels.Price, bold: true, ToolPageWriter.Gray);
+        if (columns.VatRight is { } vat)
         {
             page.TextRight(vat, top, 8.5, labels.Vat, bold: true, ToolPageWriter.Gray);
         }
@@ -130,7 +129,7 @@ internal static class BillingPdf
         var y = TableHeader(page, 114, labels, columns);
         foreach (var line in lines)
         {
-            var text = line.Description.SelectMany(part => ToolPageWriter.Wrap(part, columns.Description, 9.5)).ToList();
+            var text = line.Description.SelectMany(part => ToolPageWriter.Wrap(part, columns.TextWidth, 9.5)).ToList();
             var height = (Math.Max(1, text.Count) * LineStep) + RowPadding;
 
             // A row is kept together unless it is taller than a page.
@@ -175,7 +174,7 @@ internal static class BillingPdf
     {
         if (line.Quantity is { } quantity && line.Amount is not null)
         {
-            page.TextRight(columns.Quantity, y, 9.5, quantity.ToString("0.####", CultureInfo.InvariantCulture));
+            page.TextRight(columns.QuantityRight, y, 9.5, quantity.ToString("0.####", CultureInfo.InvariantCulture));
         }
 
         if (line.Amount is not { } amount)
@@ -183,8 +182,8 @@ internal static class BillingPdf
             return;
         }
 
-        page.TextRight(columns.Price, y, 9.5, Price(line.UnitPrice!.Value));
-        if (columns.Vat is { } vat)
+        page.TextRight(columns.PriceRight, y, 9.5, Price(line.UnitPrice!.Value));
+        if (columns.VatRight is { } vat)
         {
             page.TextRight(vat, y, 9.5, Percent(line.VatRate));
         }
@@ -225,15 +224,15 @@ internal static class BillingPdf
         return y + 9;
     }
 
-    private static double Notes(ToolPageWriter page, double y, IReadOnlyList<string> notes)
+    private static double Notes(ToolPageWriter page, double y, IReadOnlyList<string> paragraphs)
     {
-        if (notes.Count == 0)
+        if (paragraphs.Count == 0)
         {
             return y;
         }
 
         y += 4;
-        foreach (var line in notes.SelectMany(note => ToolPageWriter.Wrap(note, ToolPageWriter.Right - ToolPageWriter.Left, 9)))
+        foreach (var line in paragraphs.SelectMany(note => ToolPageWriter.Wrap(note, ToolPageWriter.Right - ToolPageWriter.Left, 9)))
         {
             if (y + NotesStep > ToolPageWriter.Bottom)
             {
@@ -252,7 +251,7 @@ internal static class BillingPdf
 
     private static string Percent(decimal rate) => rate.ToString("0.##", CultureInfo.InvariantCulture) + " %";
 
-    private static string Price(decimal price) => price.ToString("#,##0.00##", PriceFormat);
+    private static string Price(decimal value) => value.ToString("#,##0.00##", PriceFormat);
 
-    private sealed record Columns(double Description, double Quantity, double Price, double? Vat);
+    private sealed record Columns(double TextWidth, double QuantityRight, double PriceRight, double? VatRight);
 }

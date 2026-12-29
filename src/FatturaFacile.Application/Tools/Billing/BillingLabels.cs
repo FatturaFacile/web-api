@@ -45,11 +45,10 @@ public sealed record BillingLabels(
     /// <param name="language">The language of the document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>"Invoice" or "Quote", ready to print.</returns>
-    public static async Task<string> TitleAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
+    public static Task<string> TitleAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(texts);
-        var key = Prefix + (BillingTools.IsInvoice(tool) ? "INVOICE" : "QUOTE");
-        return ToolPdfText.Clean(await texts.GetAsync(key, ToolDocumentLanguages.LocaleOf(language), cancellationToken).ConfigureAwait(false));
+        return TitleCoreAsync(texts, tool, language, cancellationToken);
     }
 
     /// <summary>Gets every word of the document.</summary>
@@ -58,9 +57,20 @@ public sealed record BillingLabels(
     /// <param name="language">The language of the document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The words.</returns>
-    public static async Task<BillingLabels> LoadAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
+    public static Task<BillingLabels> LoadAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(texts);
+        return LoadCoreAsync(texts, tool, language, cancellationToken);
+    }
+
+    private static async Task<string> TitleCoreAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
+    {
+        var key = Prefix + (BillingTools.IsInvoice(tool) ? "INVOICE" : "QUOTE");
+        return ToolPdfText.Clean(await texts.GetAsync(key, ToolDocumentLanguages.LocaleOf(language), cancellationToken).ConfigureAwait(false));
+    }
+
+    private static async Task<BillingLabels> LoadCoreAsync(ToolTexts texts, string tool, string? language, CancellationToken cancellationToken)
+    {
         var locale = ToolDocumentLanguages.LocaleOf(language);
         var invoice = BillingTools.IsInvoice(tool);
         async Task<string> Label(string key) =>

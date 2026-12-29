@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Text;
-using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Common.Models;
@@ -125,7 +124,7 @@ public sealed class ToolBillingTests
     [Fact]
     public async Task Invoice_LeavesOutBillingInformationThatDoesNotFit()
     {
-        var input = Input(Iban, number: "ABCDEFGHIJ", vat: true, rates: [8.1m, 3.8m, 2.6m, 0m, 1m, 2m, 3m]);
+        var input = Input(Iban, number: "ABCDEFGHIJKLMNOPQRSTU", vat: true, rates: [8.1m, 3.8m, 2.6m, 0m, 1m, 2m, 3m]);
 
         var result = await Calculate(ToolIds.QrInvoice, input);
 
