@@ -39,7 +39,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Create_StoresTheBatch_AndListsShowsAndDownloadsIt()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchCreate");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchCreate");
         var supplier = await factory.AddBankedSupplierAsync(world.Tenant, "Banked", SupplierIban);
         var invoice = await factory.AddOpenInvoiceAsync(world.Tenant, supplier, "B-1", Now.AddDays(-5), Now.AddDays(5));
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -99,7 +99,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Workflow_NeedsASecondPerson_AndTheConfirmationSettlesTheInvoice()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchFlow");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchFlow");
         var accountant = await factory.AddTreasuryApproverAsync(world.Tenant, $"batch-approver-{Guid.NewGuid():N}@api.test");
         var supplier = await factory.AddBankedSupplierAsync(world.Tenant, "Banked", SupplierIban);
         var invoice = await factory.AddOpenInvoiceAsync(world.Tenant, supplier, "FLOW-1", Now.AddDays(-5), Now.AddDays(5));
@@ -152,7 +152,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Pain002_ExecutesTheAcceptedPayments_AndClosesTheRejectedOnes()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchPain002");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchPain002");
         var accountant = await factory.AddTreasuryApproverAsync(world.Tenant, $"pain-approver-{Guid.NewGuid():N}@api.test");
         var supplier = await factory.AddBankedSupplierAsync(world.Tenant, "Banked", SupplierIban);
         var first = await factory.AddOpenInvoiceAsync(world.Tenant, supplier, "P2-1", Now.AddDays(-5), Now.AddDays(5));
@@ -196,7 +196,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Pain002_FallsBackToTheGroupStatus_WhenTheReportNamesNoPayment()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchPain002Group");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchPain002Group");
         var accountant = await factory.AddTreasuryApproverAsync(world.Tenant, $"group-approver-{Guid.NewGuid():N}@api.test");
         using var author = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var approver = await factory.CreateBearerClientAsync(accountant);
@@ -220,7 +220,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Cancel_ClosesTheDraft_AndRibaBatchesAreKeptOutOfTheCreditTransferRoutes()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchCancel");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchCancel");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var bank = await OpenBankAsync(client);
         var draft = await CreateBatchAsync(client, bank);
@@ -248,8 +248,8 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Create_RefusesInvalidForms_UnclearedInvoices_AndTheGuards()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchBad");
-        var other = await factory.SeedPurchasesWorldAsync("TrBatchOther");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchBad");
+        var other = await factory.SeedItalianPurchasesWorldAsync("TrBatchOther");
         var supplier = await factory.AddBankedSupplierAsync(world.Tenant, "Banked", SupplierIban);
         var blocked = await factory.AddOpenInvoiceAsync(world.Tenant, supplier, "BAD-1", Now.AddDays(-5), Now.AddDays(5));
         await factory.BlockInvoiceAsync(blocked);
@@ -299,7 +299,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
     [Fact]
     public async Task Proposal_ApprovalCreatesAnApprovedBatch_AndTheConfirmationTakesTheDiscount()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrBatchProposal");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrBatchProposal");
         var accountant = await factory.AddTreasuryApproverAsync(world.Tenant, $"prop-approver-{Guid.NewGuid():N}@api.test");
         var term = await factory.AddDiscountTermAsync(world.Tenant, "D2-30", 2m, 30);
         var supplier = await factory.AddBankedSupplierAsync(world.Tenant, "Discounting", SupplierIban, term);

@@ -29,7 +29,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Scenarios_AreCreatedActive_ListedByCode_AndRefuseInvalidForms()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrScenarios");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrScenarios");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var created = await client.PostAsJsonAsync(Scenarios, new { code = "STRESS_1", name = "Stress", description = "Late customers", collection_delay_days = 15, disbursement_acceleration_days = -3, sales_growth_factor = 0.8m });
@@ -68,7 +68,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task RecurringItems_AreCreated_ListedByNextDate_Deleted_AndRefuseInvalidForms()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrRecurring");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrRecurring");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var rent = await CreateItemAsync(client, "Rent", "outflow", 1200m, Today.AddDays(10), "monthly");
@@ -106,7 +106,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Forecast_ProjectsTheCashAndTheOpenInvoicesDayByDay_AndAppliesTheScenarios()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrForecast");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrForecast");
         var customer = await factory.AddContactAsync(world.Tenant, "Forecast Customer");
         var cashAccount = await factory.AddLedgerAccountAsync(world.Tenant, "1301", "asset");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -164,7 +164,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Forecast_RefusesInvalidParameters_AndIsGuardedByTheModule()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrForecastBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrForecastBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
         var many = string.Join('&', Enumerable.Range(0, 6).Select(i => "scenarios[]=S" + i.ToString(CultureInfo.InvariantCulture)));
@@ -197,7 +197,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Kpis_ComputeDsoDpoAndLiquidity_FromTheInvoicesAndTheCash()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrKpis");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrKpis");
         var customer = await factory.AddContactAsync(world.Tenant, "Kpi Customer");
         var cashAccount = await factory.AddLedgerAccountAsync(world.Tenant, "1302", "asset");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -229,7 +229,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Kpis_RefuseInvalidParameters_AndAreGuardedByTheModule()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrKpisBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrKpisBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
 

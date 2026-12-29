@@ -59,7 +59,7 @@ public sealed class TreasuryPositionsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Positions_AreEmptyWithoutAccounts_AndTheModuleGuardsThem()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrPositionsEmpty");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrPositionsEmpty");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
 
