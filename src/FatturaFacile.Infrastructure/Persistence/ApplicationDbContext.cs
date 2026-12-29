@@ -1421,6 +1421,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association members.</summary>
     public DbSet<AssociationMember> AssociationMembers => Set<AssociationMember>();
 
+    /// <summary>Gets the offices people hold in the association.</summary>
+    public DbSet<AssociationMemberSocialRole> AssociationMemberSocialRoles => Set<AssociationMemberSocialRole>();
+
     /// <summary>Gets the association guardianships.</summary>
     public DbSet<AssociationGuardianship> AssociationGuardianships => Set<AssociationGuardianship>();
 

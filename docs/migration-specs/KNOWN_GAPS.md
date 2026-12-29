@@ -2,6 +2,16 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-16 associations
+
+- Associations (T2-16, `associations 10/20`, 15 routes: meeting notices, participants, proxies, quorum, member documents, the registry of people and authorizations):
+  - The remaining 138 routes are scheduled for `T2-17..T2-26`.
+  - `assoc_member_social_roles` has no EF migration yet (final catch-up): the schema of a migrated database lacks it until then. No route gives an office yet (`members/{id}/social-roles`, later part), so the `board` source and the office filter find nobody.
+  - Still no route sets `max_proxies_per_holder` (proxies are refused without it), `lex398_enabled` or the other association settings, nor creates ticket-type registrations.
+  - Person data (date and place of birth, tax code, identity document, health notes) is stored in clear, unlike the Laravel model which encrypts it; applies to the earlier enrolment slices too.
+  - The notice is sent within the request, one recipient after the other; proxies and agenda positions share no lock. Each e-mail carries only the letter of its recipient (Laravel attached all letters).
+  - A new contact takes the country of the company; files of deleted documents stay in the store; tests written, not run.
+
 ## T2-15 associations
 
 - Associations (T2-15, `associations 9/20`, 15 routes: meetings up to the draft minutes):
