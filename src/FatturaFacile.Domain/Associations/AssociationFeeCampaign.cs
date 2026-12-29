@@ -9,6 +9,18 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>The yearly membership fee run.</summary>
 public sealed class AssociationFeeCampaign : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>Prepared, not run.</summary>
+    public const string DraftStatus = "draft";
+
+    /// <summary>Running, or interrupted with fees still to charge.</summary>
+    public const string ProcessingStatus = "processing";
+
+    /// <summary>Every fee is charged or waived.</summary>
+    public const string CompletedStatus = "completed";
+
+    /// <summary>Some fees failed.</summary>
+    public const string PartiallyFailedStatus = "partially_failed";
+
     /// <summary>Gets the company that owns the row.</summary>
     public Guid? TenantId { get; private set; }
 

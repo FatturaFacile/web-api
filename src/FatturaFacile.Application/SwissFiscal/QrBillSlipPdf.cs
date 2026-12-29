@@ -30,15 +30,28 @@ public static class QrBillSlipPdf
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(modules);
-        var labels = QrBillSlipLabels.For(language);
         var canvas = new PdfCanvas();
+        Draw(canvas, request, billInformation, modules, language);
+        return canvas.ToPdf();
+    }
+
+    /// <summary>
+    /// Draws the slip at the bottom of the page a canvas measures.
+    /// </summary>
+    /// <param name="canvas">The canvas, measuring the 105 mm area of the slip.</param>
+    /// <param name="request">The slip.</param>
+    /// <param name="billInformation">The billing information.</param>
+    /// <param name="modules">The modules of the QR code.</param>
+    /// <param name="language">The language.</param>
+    internal static void Draw(PdfCanvas canvas, SwissQrBillRequest request, string? billInformation, QrCodeMatrix modules, string? language)
+    {
+        var labels = QrBillSlipLabels.For(language);
         canvas.Line(0, 0.2, 210, 0.2, dashed: true);
         canvas.Line(62, 0, 62, 105, dashed: true);
         canvas.Text(88, -1.5, 7, bold: false, labels.Separate);
         Receipt(canvas, request, labels);
         PaymentPart(canvas, request, billInformation, labels);
         Code(canvas, modules);
-        return canvas.ToPdf();
     }
 
     private static void Receipt(PdfCanvas canvas, SwissQrBillRequest request, QrBillSlipLabels labels)

@@ -8,9 +8,9 @@ using System.Text;
 namespace FatturaFacile.Application.SwissFiscal;
 
 /// <summary>
-/// A minimal dependency-free drawing surface for one page. Coordinates are millimetres from the top left corner of the
-/// drawing area: the bottom 105 mm of an A4 page for a payment slip, or the whole page otherwise. Text is Helvetica,
-/// characters outside Latin-1 become question marks.
+/// A minimal dependency-free drawing surface. Coordinates are millimetres from the top left corner of the drawing area:
+/// the bottom 105 mm of an A4 page for a payment slip, or the whole page otherwise. Text is Helvetica, characters
+/// outside Latin-1 become question marks.
 /// </summary>
 internal sealed class PdfCanvas
 {
@@ -19,11 +19,13 @@ internal sealed class PdfCanvas
     private const double A4Width = 210d;
     private const double A4Height = 297d;
     private const char LatinLimit = (char)255;
+    private const int PictureObject = 7;
 
-    private readonly StringBuilder _content = new();
+    private readonly List<StringBuilder> _pages = [new()];
     private readonly double _width;
     private readonly double _height;
-    private readonly double _origin;
+    private StringBuilder _content;
+    private double _origin;
     private string? _image;
 
     /// <summary>
@@ -49,7 +51,34 @@ internal sealed class PdfCanvas
         _width = width;
         _height = height;
         _origin = origin;
+        _content = _pages[0];
     }
+
+    /// <summary>
+    /// Gets the number of pages.
+    /// </summary>
+    public int PageCount => _pages.Count;
+
+    /// <summary>
+    /// Adds a page and draws on it from now on.
+    /// </summary>
+    public void NewPage()
+    {
+        _content = new StringBuilder();
+        _pages.Add(_content);
+    }
+
+    /// <summary>
+    /// Draws on an existing page from now on.
+    /// </summary>
+    /// <param name="index">The page, from zero.</param>
+    public void SelectPage(int index) => _content = _pages[index];
+
+    /// <summary>
+    /// Measures the rows from the top of an area at the bottom of the page from now on, as for a payment slip.
+    /// </summary>
+    /// <param name="height">The height of the area; none stands for the whole page.</param>
+    public void UseArea(double? height) => _origin = height ?? _height;
 
     /// <summary>
     /// Writes a line of text.
@@ -121,10 +150,13 @@ internal sealed class PdfCanvas
     /// <param name="toX">The end column.</param>
     /// <param name="toY">The end row.</param>
     /// <param name="dashed">Whether the line is dashed.</param>
-    public void Line(double fromX, double fromY, double toX, double toY, bool dashed = false)
+    /// <param name="gray">The shade, 0 for black.</param>
+    public void Line(double fromX, double fromY, double toX, double toY, bool dashed = false, double gray = 0)
     {
         var dash = dashed ? "[3 3] 0 d" : "[] 0 d";
-        _ = _content.Append(CultureInfo.InvariantCulture, $"{dash} 0.5 w {Point(fromX)} {Point(_origin - fromY)} m {Point(toX)} {Point(_origin - toY)} l S\n");
+        var shade = gray > 0 ? string.Create(CultureInfo.InvariantCulture, $"{gray:0.##} G ") : string.Empty;
+        var reset = gray > 0 ? " 0 G" : string.Empty;
+        _ = _content.Append(CultureInfo.InvariantCulture, $"{shade}{dash} 0.5 w {Point(fromX)} {Point(_origin - fromY)} m {Point(toX)} {Point(_origin - toY)} l S{reset}\n");
     }
 
     /// <summary>
@@ -133,20 +165,29 @@ internal sealed class PdfCanvas
     /// <returns>The bytes of the file.</returns>
     public byte[] ToPdf()
     {
-        var content = _content.ToString();
-        var pictures = _image is null ? string.Empty : " /XObject << /I1 7 0 R >>";
+        // Objects 1 to 6 are the catalog, the page tree, the first page, the two fonts and its content; then the picture,
+        // if any, and a page with its content for each further page.
+        var next = _image is null ? PictureObject : PictureObject + 1;
+        var kids = new List<int> { 3 };
+        kids.AddRange(Enumerable.Range(0, _pages.Count - 1).Select(index => next + (index * 2)));
         List<string> objects =
         [
             "<< /Type /Catalog /Pages 2 0 R >>",
-            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageSize(_width)} {PageSize(_height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{pictures} >> /Contents 6 0 R >>",
+            string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{string.Join(' ', kids.Select(kid => string.Create(CultureInfo.InvariantCulture, $"{kid} 0 R")))}] /Count {kids.Count} >>"),
+            Page(6),
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
-            string.Create(CultureInfo.InvariantCulture, $"<< /Length {content.Length} >>\nstream\n{content}\nendstream"),
+            ContentStream(_pages[0]),
         ];
         if (_image is not null)
         {
             objects.Add(_image);
+        }
+
+        for (var index = 1; index < _pages.Count; index++)
+        {
+            objects.Add(Page(objects.Count + 2));
+            objects.Add(ContentStream(_pages[index]));
         }
 
         // Every character is Latin-1, so the length of the text is its length in bytes.
@@ -169,7 +210,16 @@ internal sealed class PdfCanvas
         return Encoding.Latin1.GetBytes(pdf.ToString());
     }
 
+    private static string ContentStream(StringBuilder content) =>
+        string.Create(CultureInfo.InvariantCulture, $"<< /Length {content.Length} >>\nstream\n{content}\nendstream");
+
     private static string PageSize(double millimetres) => (millimetres * PointsPerMillimetre).ToString("0.##", CultureInfo.InvariantCulture);
 
     private static string Point(double millimetres) => (millimetres * PointsPerMillimetre).ToString("0.###", CultureInfo.InvariantCulture);
+
+    private string Page(int content)
+    {
+        var pictures = _image is null ? string.Empty : " /XObject << /I1 7 0 R >>";
+        return string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageSize(_width)} {PageSize(_height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{pictures} >> /Contents {content} 0 R >>");
+    }
 }
