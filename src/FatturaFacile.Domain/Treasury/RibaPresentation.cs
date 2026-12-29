@@ -72,7 +72,9 @@ public sealed class RibaPresentation : BaseEnterpriseEntity, ITenantEntity
     public void Export(string fileName, string flatFile, string sha256, DateTime at)
     {
         FileName = CatalogText.Required(fileName, FileNameMaxLength, nameof(fileName));
-        FlatFile = CatalogText.Required(flatFile, int.MaxValue, nameof(flatFile));
+        // Fixed width records: trimming would cut the leading blank of the first one and the trailing ones of the last
+        ArgumentException.ThrowIfNullOrWhiteSpace(flatFile);
+        FlatFile = flatFile;
         FileSha256 = CatalogText.Required(sha256, 64, nameof(sha256));
         ExportedAt = at;
     }
