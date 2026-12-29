@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Childcare;
@@ -25,7 +26,22 @@ public sealed class ChildcareMappingProfile : Profile
             .ForMember(d => d.Days, o => o.Ignore());
         _ = CreateMap<ChildcareFeePlan, ChildcareFeePlanDto>();
         _ = CreateMap<ChildcareChildFee, ChildcareChildFeeDto>();
+        _ = CreateMap<ChildcareStaffShift, ChildcareStaffShiftDto>()
+            .ForCtorParam(nameof(ChildcareStaffShiftDto.StartsAt), o => o.MapFrom((s, _) => Time(s.StartsAt)))
+            .ForCtorParam(nameof(ChildcareStaffShiftDto.EndsAt), o => o.MapFrom((s, _) => Time(s.EndsAt)))
+            .ForMember(d => d.StartsAt, o => o.Ignore())
+            .ForMember(d => d.EndsAt, o => o.Ignore());
+        _ = CreateMap<ChildcareActivity, ChildcareActivityDto>()
+            .ForCtorParam(nameof(ChildcareActivityDto.StartsAt), o => o.MapFrom((s, _) => Time(s.StartsAt)))
+            .ForCtorParam(nameof(ChildcareActivityDto.EndsAt), o => o.MapFrom((s, _) => Time(s.EndsAt)))
+            .ForCtorParam(nameof(ChildcareActivityDto.Enrolments), o => o.MapFrom(_ => (IReadOnlyList<ChildcareActivityEnrolmentDto>?)null))
+            .ForMember(d => d.StartsAt, o => o.Ignore())
+            .ForMember(d => d.EndsAt, o => o.Ignore())
+            .ForMember(d => d.Enrolments, o => o.Ignore());
+        _ = CreateMap<ChildcareActivityEnrolment, ChildcareActivityEnrolmentDto>();
     }
+
+    private static string Time(TimeOnly value) => value.ToString(ChildcareClock.TimeFormat, CultureInfo.InvariantCulture);
 
     private static IReadOnlyDictionary<string, ChildcareWeeklyPlanDay> Days(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, ChildcareWeeklyPlanDay>>(json, JsonSerializerOptions.Web)

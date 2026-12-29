@@ -1308,6 +1308,24 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the fee assignments of the children.</summary>
     public DbSet<ChildcareChildFee> ChildcareChildFees => Set<ChildcareChildFee>();
 
+    /// <summary>Gets the childcare attendances.</summary>
+    public DbSet<ChildcareAttendance> ChildcareAttendances => Set<ChildcareAttendance>();
+
+    /// <summary>Gets the childcare attendance corrections.</summary>
+    public DbSet<ChildcareAttendanceCorrection> ChildcareAttendanceCorrections => Set<ChildcareAttendanceCorrection>();
+
+    /// <summary>Gets the childcare notes.</summary>
+    public DbSet<ChildcareNote> ChildcareNotes => Set<ChildcareNote>();
+
+    /// <summary>Gets the childcare staff shifts.</summary>
+    public DbSet<ChildcareStaffShift> ChildcareStaffShifts => Set<ChildcareStaffShift>();
+
+    /// <summary>Gets the childcare activities.</summary>
+    public DbSet<ChildcareActivity> ChildcareActivities => Set<ChildcareActivity>();
+
+    /// <summary>Gets the childcare activity enrolments.</summary>
+    public DbSet<ChildcareActivityEnrolment> ChildcareActivityEnrolments => Set<ChildcareActivityEnrolment>();
+
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
 
