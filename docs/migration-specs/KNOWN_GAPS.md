@@ -41,12 +41,14 @@ The root README no longer carries this list. Entries written before the README r
   - Automatic registration is off unless `BondedWarehouses:AutoRegisterFromCustoms` and `BondedWarehouses:AutoRegisterVatRatePercent` are set.
   - The bonded tables are in no EF migration yet (`./tools/add-migration.ps1` after the parallel slices are merged); tests written, not run.
 
-## T2-33 certified-mail-nlp-gateway
+## T2-33 / T2-34 certified-mail-nlp-gateway
 
-- Certified mail (T2-33, 15 of 27 routes; the other 12 are in T2-34):
-  - No ERP task is created for a deadline (`task_id` stays null): CRM activities are not migrated.
+- Certified mail (T2-33, T2-34; all 27 routes):
+  - No ERP task is created for a deadline (`task_id` stays null): CRM activities are not migrated, so there is nothing to follow the assignee either.
   - There is no legal case register, so `legal_case` links and lookup are empty.
-  - The Laravel scheduled polling and escalation commands, events and notifications are not ported: mailboxes are read with the `sync` route and `escalation_level` stays 0.
+  - Escalations notify the owners and administrators (holders of `certified_mail.manage` are not added) and the recipients are not stored on the message.
+  - Polling and escalation run every five minutes (`CertifiedMail:Worker:Enabled`); there is no on-demand command.
+  - `preserve` builds a draft preservation batch of class `other` (digital preservation has no `certified_mail` class), sealed and dispatched with its own routes. Mailboxes with `auto_archive` only mark messages `pending`: nothing batches them automatically.
   - Employees are matched by their work or personal email, not by the user email.
   - The IMAP/SMTP connector is a minimal own client and was not run against a real provider; signature verification does not check revocation and uses the system trust store.
   - The certified mail tables are in no EF migration yet; tests written, not run.

@@ -11,6 +11,7 @@ using Asp.Versioning;
 using FatturaFacile.Api.Analytics;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.BusinessIntelligence;
+using FatturaFacile.Api.CertifiedMail;
 using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Documentation;
@@ -184,6 +185,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<QmcScheduleHostedService>();
         _ = services.AddSingleton<CmmsScheduleRunner>();
         _ = services.AddHostedService<CmmsScheduleHostedService>();
+        _ = services.AddSingleton<CertifiedMailRunner>();
+        _ = services.AddHostedService<CertifiedMailHostedService>();
         _ = services.AddSingleton<KpiSnapshotRunner>();
         _ = services.AddHostedService<KpiSnapshotHostedService>();
         _ = services.AddSingleton<WorkflowClockRunner>();

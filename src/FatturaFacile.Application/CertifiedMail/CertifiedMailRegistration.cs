@@ -22,6 +22,7 @@ public static class CertifiedMailRegistration
         _ = services.AddScoped<DeadlineService>();
         _ = services.AddScoped<EnvelopeIngestor>();
         _ = services.AddScoped<CertifiedMailViews>();
+        _ = services.AddScoped<MessageAcknowledger>();
         return services;
     }
 }

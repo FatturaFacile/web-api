@@ -20,6 +20,7 @@ public sealed class CertifiedMailFactory : ApiFactory
     protected override void ConfigureSettings(IDictionary<string, string?> settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        settings["CertifiedMail:Worker:Enabled"] = "false";
         settings["CertifiedMailStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-certified-mail", Guid.NewGuid().ToString("N"));
     }
 
