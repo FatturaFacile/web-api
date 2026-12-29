@@ -122,6 +122,26 @@ public static class BondedWarehouseErrors
     public static BusinessRuleViolationException ProposalProductRequired() =>
         new("mrn_proposal_product_required", "Choose the product of the lot.");
 
+    /// <summary>The authorization is not an IVA warehouse.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException RegimeNotVatDepot() =>
+        new("regime_not_vat_depot", "This authorization is not an Art. 50-bis IVA warehouse.");
+
+    /// <summary>The register holds less than asked.</summary>
+    /// <param name="available">The quantity held.</param>
+    /// <param name="requested">The quantity asked.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException InsufficientDepotStock(decimal available, decimal requested) =>
+        new(
+            "insufficient_depot_stock",
+            "The stock of the IVA warehouse is insufficient.",
+            Parameters(("available", available), ("requested", requested)));
+
+    /// <summary>The company has no contact of its own.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SelfContactMissing() =>
+        new("self_contact_missing", "Your own company contact (same VAT number) is missing, so the self-invoice cannot be issued.");
+
     private static string Money(decimal value) => value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Parameters(params (string Key, object? Value)[] values) =>

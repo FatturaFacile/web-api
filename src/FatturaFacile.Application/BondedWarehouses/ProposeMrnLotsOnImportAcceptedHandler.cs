@@ -24,6 +24,7 @@ namespace FatturaFacile.Application.BondedWarehouses;
 /// <param name="confirmer">The proposal confirmer.</param>
 /// <param name="options">The module settings.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="publisher">The publisher.</param>
 /// <param name="logger">The logger.</param>
 public sealed partial class ProposeMrnLotsOnImportAcceptedHandler(
     IRepository<CustomsDeclaration> declarations,
@@ -33,6 +34,7 @@ public sealed partial class ProposeMrnLotsOnImportAcceptedHandler(
     MrnProposalConfirmer confirmer,
     IOptions<BondedWarehousesOptions> options,
     IUnitOfWork unitOfWork,
+    IPublisher publisher,
     ILogger<ProposeMrnLotsOnImportAcceptedHandler> logger)
     : INotificationHandler<CustomsImportDeclarationAcceptedNotification>
 {
@@ -137,9 +139,10 @@ public sealed partial class ProposeMrnLotsOnImportAcceptedHandler(
             return;
         }
 
+        BondedMrnLot? lot = null;
         try
         {
-            _ = await confirmer.ConfirmAsync(
+            lot = await confirmer.ConfirmAsync(
                 proposal,
                 new ProposalOverrides(
                     proposal.SuggestedAuthorizationId,
@@ -159,5 +162,9 @@ public sealed partial class ProposeMrnLotsOnImportAcceptedHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (lot is not null)
+        {
+            await publisher.Publish(new BondedMrnLotRegisteredNotification(lot.Id, lot.AuthorizationId, lot.MrnNumber, lot.CguEngagedAmount), cancellationToken).ConfigureAwait(false);
+        }
     }
 }

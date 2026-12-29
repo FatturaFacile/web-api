@@ -21,6 +21,7 @@ namespace FatturaFacile.Application.BondedWarehouses;
 /// <param name="stockLots">The stock lots.</param>
 /// <param name="guarantee">The guarantee service.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="publisher">The publisher.</param>
 public sealed class DischargeMrnLotsCommandHandler(
     IRepository<CustomsWarehouseAuthorization> authorizations,
     IRepository<BondedMrnLot> lots,
@@ -28,7 +29,8 @@ public sealed class DischargeMrnLotsCommandHandler(
     IRepository<CustomsDeclaration> declarations,
     IRepository<StockLot> stockLots,
     CguGuaranteeService guarantee,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IPublisher publisher)
     : IRequestHandler<DischargeMrnLotsCommand, DischargeResultDto>
 {
     /// <inheritdoc/>
@@ -127,6 +129,9 @@ public sealed class DischargeMrnLotsCommandHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await publisher.Publish(
+            new BondedStockDischargedNotification(authorization.Id, request.DischargeType!, ids, summary.TotalCguReleased),
+            cancellationToken).ConfigureAwait(false);
         return new DischargeResultDto(Simulated: false, lines, summary, ids);
     }
 

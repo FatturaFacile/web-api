@@ -808,10 +808,10 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// issuing it opens no receivable.
     /// </summary>
     /// <param name="documentType">The FatturaPA document type (TD16 to TD29).</param>
-    /// <param name="sourcePassiveInvoiceId">The received invoice the document is issued from.</param>
+    /// <param name="sourcePassiveInvoiceId">The received invoice the document is issued from, or <see langword="null"/> when there is none (TD22, TD23 extractions).</param>
     /// <param name="vatNature">The VAT nature code, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">The document type or the VAT nature is not valid.</exception>
-    public void MarkSelfInvoice(string documentType, Guid sourcePassiveInvoiceId, string? vatNature)
+    public void MarkSelfInvoice(string documentType, Guid? sourcePassiveInvoiceId, string? vatNature)
     {
         ArgumentNullException.ThrowIfNull(documentType);
         if (!FiscalDocumentTypes.IsKnown(documentType))

@@ -203,18 +203,7 @@ public sealed class BondedMrnLotsController(ISender mediator, ResourceMessages m
 
     private async Task<IActionResult> IndexAsync(BondedMrnLotFilter filter, CancellationToken cancellationToken)
     {
-        var query = new ListMrnLotsQuery(
-            filter.Mrn,
-            filter.Taric,
-            filter.Origin,
-            filter.Status,
-            filter.AuthorizationId,
-            filter.ProductId,
-            filter.DeclarationType,
-            filter.RegimeType,
-            BondedWarehousesQuery.Flag(filter.HasBalance) ?? false,
-            BondedWarehousesQuery.Page(filter.Page),
-            BondedWarehousesQuery.PerPage(filter.PerPage));
+        var query = BondedRegisterQueries.Lots(filter);
         return Ok(ApiResponse.Paged(await mediator.Send(query, cancellationToken).ConfigureAwait(false)));
     }
 }
