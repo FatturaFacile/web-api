@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229162007_CatchUpThroughAssociationsPart15";
+    public override string LastMigrationId => "20261229181731_MailMergeRecipientListsAndChildcareCatchUp";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28446,6 +28446,106 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("cc_children");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChildDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("FileHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_hash");
+
+                b.Property<string>("FilePath")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_path");
+
+                b.Property<string>("MimeType")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("mime_type");
+
+                b.Property<Guid?>("RequirementId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("requirement_id");
+
+                b.Property<DateTime?>("SignedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("signed_at");
+
+                b.Property<Guid?>("SignedByContactId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("signed_by_contact_id");
+
+                b.Property<string>("SignedNameProtected")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("signed_name_protected");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(15)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("title");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid?>("UploadedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("uploaded_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChildId");
+
+                b.HasIndex("RequirementId");
+
+                b.HasIndex("SignedByContactId");
+
+                b.HasIndex("TenantId", "ChildId");
+
+                b.HasIndex("TenantId", "Status");
+
+                b.ToTable("cc_child_documents");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChildFee", b =>
             {
                 b.Property<Guid>("Id")
@@ -28505,6 +28605,61 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "ChildId");
 
                 b.ToTable("cc_child_fees");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareDocumentRequirement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<bool>("IsMandatory")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_mandatory");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("name");
+
+                b.Property<bool>("RequiresSignature")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("requires_signature");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Name");
+
+                b.ToTable("cc_document_requirements");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareFeePlan", b =>
@@ -28635,6 +28790,165 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Name");
 
                 b.ToTable("cc_groups");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("BodyProtected")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("body_protected");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Direction")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("direction");
+
+                b.Property<DateTime?>("ReadAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("read_at");
+
+                b.Property<Guid?>("SenderContactId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("sender_contact_id");
+
+                b.Property<Guid?>("SenderUserId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("sender_user_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChildId");
+
+                b.HasIndex("TenantId", "ChildId", "CreatedAt");
+
+                b.ToTable("cc_messages");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareMonthlyBill", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<int>("AttendedDays")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("attended_days");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal>("GrossAmount")
+                    .HasPrecision(15, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("gross_amount");
+
+                b.Property<Guid?>("InvoiceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("invoice_id");
+
+                b.Property<int>("Meals")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("meals");
+
+                b.Property<decimal>("NetAmount")
+                    .HasPrecision(15, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("net_amount");
+
+                b.Property<string>("Period")
+                    .IsRequired()
+                    .HasMaxLength(7)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("period");
+
+                b.Property<decimal>("SubsidyAmount")
+                    .HasPrecision(15, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("subsidy_amount");
+
+                b.Property<Guid?>("SubsidyRuleId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("subsidy_rule_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("SubsidyRuleId");
+
+                b.HasIndex("ChildId", "Period")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "Period");
+
+                b.ToTable("cc_monthly_bills");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareNote", b =>
@@ -28854,6 +29168,91 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Date");
 
                 b.ToTable("cc_staff_shifts");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareSubsidyRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("Canton")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("canton");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("method");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("name");
+
+                b.Property<string>("ParametersJson")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("parameters_json");
+
+                b.Property<string>("SourceReference")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("source_reference");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly>("ValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidTo")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_to");
+
+                b.Property<DateTime?>("VerifiedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("verified_at");
+
+                b.Property<Guid?>("VerifiedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("verified_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Canton", "ValidFrom");
+
+                b.ToTable("cc_subsidy_rules");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareWeeklyPlan", b =>
@@ -32226,11 +32625,87 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("comm_campaign_recipients");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipientList", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CampaignId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("campaign_id");
+
+                b.Property<string>("Columns")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("columns");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("EmailColumn")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("email_column");
+
+                b.Property<string>("Entries")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("entries");
+
+                b.Property<int>("EntryCount")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("entry_count");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CampaignId")
+                    .IsUnique();
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("comm_campaign_lists");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Communication.CommunicationCampaign", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT")
                     .HasColumnName("id");
+
+                b.Property<string>("AudienceSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("segment")
+                    .HasColumnName("audience_source");
 
                 b.Property<string>("Body")
                     .IsRequired()
@@ -156380,6 +156855,30 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChildDocument", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareDocumentRequirement", null)
+                    .WithMany()
+                    .HasForeignKey("RequirementId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("FatturaFacile.Domain.Crm.Contact", null)
+                    .WithMany()
+                    .HasForeignKey("SignedByContactId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChildFee", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
@@ -156400,6 +156899,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareDocumentRequirement", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareFeePlan", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
@@ -156410,6 +156917,44 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareGroup", b =>
             {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareMessage", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareMonthlyBill", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Sales.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareSubsidyRule", null)
+                    .WithMany()
+                    .HasForeignKey("SubsidyRuleId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -156456,6 +157001,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("GroupId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareSubsidyRule", b =>
+            {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -156789,6 +157342,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipient", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Communication.CommunicationCampaign", null)
+                    .WithMany()
+                    .HasForeignKey("CampaignId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Communication.CampaignRecipientList", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Communication.CommunicationCampaign", null)
                     .WithMany()

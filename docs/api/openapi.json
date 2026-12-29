@@ -334652,6 +334652,409 @@
         }
       }
     },
+    "/api/v1/childcare/billing/bills": {
+      "get": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Lists the bills of a month.",
+        "operationId": "childcare.bills.index",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "description": "The month, yyyy-MM.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareMonthlyBillDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/billing/runs": {
+      "post": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Bills the fees of a month to every child. Send an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "childcare.billing.run",
+        "requestBody": {
+          "description": "The month and invoice date.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunChildcareBillingCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunChildcareBillingCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunChildcareBillingCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareBillingRunDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/billing/subsidies/export": {
+      "get": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Exports the subsidies of a month as CSV; the file holds personal data.",
+        "operationId": "childcare.subsidies.export",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "description": "The month, yyyy-MM.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "canton",
+            "in": "query",
+            "description": "Only this canton.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/subsidy-rules": {
+      "get": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Lists the subsidy rules.",
+        "operationId": "childcare.subsidy-rules.index",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareSubsidyRuleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Enters a subsidy rule, not applied until verified.",
+        "operationId": "childcare.subsidy-rules.store",
+        "requestBody": {
+          "description": "The values.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareSubsidyRuleCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareSubsidyRuleCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareSubsidyRuleCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareSubsidyRuleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/subsidy-rules/{id}/verify": {
+      "post": {
+        "tags": [
+          "ChildcareBilling"
+        ],
+        "summary": "Records that a rule was checked against its official source; from now on it is applied.",
+        "operationId": "childcare.subsidy-rules.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The rule.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The source.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyChildcareSubsidyRuleCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyChildcareSubsidyRuleCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyChildcareSubsidyRuleCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareSubsidyRuleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/childcare/notes": {
       "get": {
         "tags": [
@@ -335768,6 +336171,389 @@
         }
       }
     },
+    "/api/v1/childcare/document-requirements": {
+      "get": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Lists the forms every child must return.",
+        "operationId": "childcare.document-requirements.index",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareDocumentRequirementDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Defines a form every child must return.",
+        "operationId": "childcare.document-requirements.store",
+        "requestBody": {
+          "description": "The values.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareDocumentRequirementCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareDocumentRequirementCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildcareDocumentRequirementCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareDocumentRequirementDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/children/{id}/documents": {
+      "get": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Returns the folder of a child.",
+        "operationId": "childcare.children.documents.index",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareChildDocumentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Puts a document in the folder of a child; without a file it is requested from the family.",
+        "operationId": "childcare.children.documents.store",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "A PDF, JPEG or PNG of at most 10 MB.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requirement_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareChildDocumentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/documents/{id}/download": {
+      "get": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Downloads the file of a document.",
+        "operationId": "childcare.documents.download",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The document.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/documents/outstanding": {
+      "get": {
+        "tags": [
+          "ChildcareDocuments"
+        ],
+        "summary": "Returns, per active child, the mandatory forms not yet returned or signed.",
+        "operationId": "childcare.documents.outstanding",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareOutstandingDocumentsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/childcare/fee-plans": {
       "get": {
         "tags": [
@@ -335969,6 +336755,161 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare/children/{id}/messages": {
+      "get": {
+        "tags": [
+          "ChildcareMessages"
+        ],
+        "summary": "Returns the conversation with the family of a child and marks its messages read.",
+        "operationId": "childcare.children.messages.index",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareMessageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChildcareMessages"
+        ],
+        "summary": "Sends a message to the family of a child. Send an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "childcare.children.messages.store",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The message.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareMessageCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareMessageCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareMessageCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareMessageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
@@ -350993,6 +351934,193 @@
         }
       }
     },
+    "/api/v1/associations/nonprofit/member-directory": {
+      "get": {
+        "tags": [
+          "AssociationNonProfit"
+        ],
+        "summary": "The member register with category, household, voting right and state of the dues.",
+        "operationId": "associations.nonprofit.member-directory",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Text in the name or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only this status of the person.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membership_type_id",
+            "in": "query",
+            "description": "Only people with an active membership of this category.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "family_id",
+            "in": "query",
+            "description": "Only this household.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "voting_rights",
+            "in": "query",
+            "description": "Only people with (\"1\", \"true\") or without the voting right.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dues",
+            "in": "query",
+            "description": "Only this state of the dues.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfMemberDirectoryEntryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/nonprofit/members/{id}/household": {
+      "put": {
+        "tags": [
+          "AssociationNonProfit"
+        ],
+        "summary": "Links a person to a household, marks the head and sets the voting right.",
+        "operationId": "associations.nonprofit.members.household",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The person.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssociationMemberHouseholdPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssociationMemberHouseholdPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssociationMemberHouseholdPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfMemberHouseholdDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/association-payments/callback": {
       "post": {
         "tags": [
@@ -351043,6 +352171,818 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Lists the processing activities (grid protocol).",
+        "operationId": "associations.privacy.activities.index",
+        "parameters": [
+          {
+            "name": "current",
+            "in": "query",
+            "description": "Only the versions in force.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfProcessingActivityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Describes a processing activity as a draft.",
+        "operationId": "associations.privacy.activities.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfProcessingActivityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities/{id}": {
+      "put": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Changes a draft; a final version is frozen.",
+        "operationId": "associations.privacy.activities.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The version.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssociationProcessingActivityPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfProcessingActivityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities/{id}/finalize": {
+      "post": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Freezes a draft; the previous final version becomes superseded.",
+        "operationId": "associations.privacy.activities.finalize",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The version.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfProcessingActivityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities/{id}/versions": {
+      "post": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Starts a new draft version.",
+        "operationId": "associations.privacy.activities.versions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The version.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfProcessingActivityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities/{id}/notice": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "The privacy notice of an activity, a template to validate.",
+        "operationId": "associations.privacy.activities.notice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The version.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfGeneratedPrivacyDocumentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/activities/{id}/notice/pdf": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "The privacy notice as PDF.",
+        "operationId": "associations.privacy.activities.notice.pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The version.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/consents": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Lists the consents (grid protocol).",
+        "operationId": "associations.privacy.consents.index",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "query",
+            "description": "Only this person.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "query",
+            "description": "Only this activity.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfConsentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Records a consent with the proof of how it was given.",
+        "operationId": "associations.privacy.consents.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAssociationConsentPayload"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAssociationConsentPayload"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAssociationConsentPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfConsentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/consents/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "Records the withdrawal of a consent.",
+        "operationId": "associations.privacy.consents.withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The consent.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfConsentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/register": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "The register of the processing activities in force.",
+        "operationId": "associations.privacy.register",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfProcessingRegisterDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/register/csv": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "The register as CSV.",
+        "operationId": "associations.privacy.register.csv",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/associations/privacy/register/pdf": {
+      "get": {
+        "tags": [
+          "AssociationPrivacy"
+        ],
+        "summary": "The register as PDF.",
+        "operationId": "associations.privacy.register.pdf",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -366769,6 +368709,70 @@
           }
         }
       },
+      "ApiResponseOfChildcareBillingRunDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareBillingRunDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfChildcareChildDocumentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareChildDocumentDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfChildcareChildDto": {
         "required": [
           "success",
@@ -366854,6 +368858,38 @@
               },
               {
                 "$ref": "#/components/schemas/ChildcareDailyReportDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfChildcareDocumentRequirementDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareDocumentRequirementDto"
               }
             ]
           },
@@ -366961,6 +368997,38 @@
           }
         }
       },
+      "ApiResponseOfChildcareMessageDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareMessageDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfChildcareNoteDto": {
         "required": [
           "success",
@@ -366982,6 +369050,38 @@
               },
               {
                 "$ref": "#/components/schemas/ChildcareNoteDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfChildcareOutstandingDocumentsDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareOutstandingDocumentsDto"
               }
             ]
           },
@@ -367078,6 +369178,38 @@
               },
               {
                 "$ref": "#/components/schemas/ChildcareStaffShiftDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfChildcareSubsidyRuleDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareSubsidyRuleDto"
               }
             ]
           },
@@ -369126,6 +371258,38 @@
               },
               {
                 "$ref": "#/components/schemas/ConnectorSummaryDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfConsentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ConsentDto"
               }
             ]
           },
@@ -380906,6 +383070,38 @@
           }
         }
       },
+      "ApiResponseOfGeneratedPrivacyDocumentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GeneratedPrivacyDocumentDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfGeneratedSdiXmlDto": {
         "required": [
           "success",
@@ -389275,6 +391471,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfChildcareChildDocumentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareChildDocumentDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfChildcareChildDto": {
         "required": [
           "success",
@@ -389296,6 +391523,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ChildcareChildDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareDocumentRequirementDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareDocumentRequirementDto"
             }
           },
           "meta": {
@@ -389368,6 +391626,68 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfChildcareMessageDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareMessageDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareMonthlyBillDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareMonthlyBillDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfChildcareNoteDto": {
         "required": [
           "success",
@@ -389420,6 +391740,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ChildcareStaffHoursDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareSubsidyRuleDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareSubsidyRuleDto"
             }
           },
           "meta": {
@@ -390474,6 +392825,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ConnectorDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfConsentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ConsentDto"
             }
           },
           "meta": {
@@ -400463,6 +402845,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfMemberDirectoryEntryDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MemberDirectoryEntryDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfMemberDocumentDto": {
         "required": [
           "success",
@@ -405785,6 +408198,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ProcedureDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfProcessingActivityDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProcessingActivityDto"
             }
           },
           "meta": {
@@ -420055,6 +422499,38 @@
           }
         }
       },
+      "ApiResponseOfMemberHouseholdDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemberHouseholdDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfMemberRegistryAssignmentDto": {
         "required": [
           "success",
@@ -430403,6 +432879,70 @@
               },
               {
                 "$ref": "#/components/schemas/ProcedureDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfProcessingActivityDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcessingActivityDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfProcessingRegisterDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcessingRegisterDto"
               }
             ]
           },
@@ -477893,6 +480433,158 @@
           }
         }
       },
+      "ChildcareBilledChildDto": {
+        "required": [
+          "child_id",
+          "reference_code",
+          "net_amount",
+          "invoice_id"
+        ],
+        "type": "object",
+        "properties": {
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_code": {
+            "type": "string"
+          },
+          "net_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "invoice_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ChildcareBillingRunDto": {
+        "required": [
+          "period",
+          "billed",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildcareBilledChildDto"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildcareSkippedChildDto"
+            }
+          }
+        }
+      },
+      "ChildcareChildDocumentDto": {
+        "required": [
+          "id",
+          "child_id",
+          "requirement_id",
+          "title",
+          "status",
+          "mime_type",
+          "file_hash",
+          "signed_name",
+          "signed_at",
+          "signed_by_contact_id",
+          "uploaded_by",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requirement_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "file_hash": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signed_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signed_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "signed_by_contact_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "uploaded_by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ChildcareChildDto": {
         "required": [
           "id",
@@ -478212,6 +480904,46 @@
           }
         }
       },
+      "ChildcareDocumentRequirementDto": {
+        "required": [
+          "id",
+          "name",
+          "requires_signature",
+          "is_mandatory",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "requires_signature": {
+            "type": "boolean"
+          },
+          "is_mandatory": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ChildcareFeePlanDto": {
         "required": [
           "id",
@@ -478371,6 +481103,215 @@
           }
         }
       },
+      "ChildcareMessageDto": {
+        "required": [
+          "id",
+          "child_id",
+          "direction",
+          "body",
+          "sender_user_id",
+          "sender_contact_id",
+          "read_at",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "sender_user_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sender_contact_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "read_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ChildcareMissingFormDto": {
+        "required": [
+          "requirement_id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "requirement_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChildcareMonthlyBillDto": {
+        "required": [
+          "id",
+          "child_id",
+          "period",
+          "attended_days",
+          "meals",
+          "gross_amount",
+          "subsidy_amount",
+          "net_amount",
+          "subsidy_rule_id",
+          "invoice_id",
+          "child_name",
+          "contact_id",
+          "contact_name",
+          "status",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string"
+          },
+          "attended_days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "meals": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gross_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "subsidy_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "net_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "subsidy_rule_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "invoice_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "child_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contact_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "contact_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ChildcareNoteDto": {
         "required": [
           "id",
@@ -478433,6 +481374,56 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "ChildcareOutstandingChildDto": {
+        "required": [
+          "child_id",
+          "reference_code",
+          "name",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildcareMissingFormDto"
+            }
+          }
+        }
+      },
+      "ChildcareOutstandingDocumentsDto": {
+        "required": [
+          "children",
+          "total_missing"
+        ],
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildcareOutstandingChildDto"
+            }
+          },
+          "total_missing": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -478593,6 +481584,26 @@
           }
         }
       },
+      "ChildcareSkippedChildDto": {
+        "required": [
+          "child_id",
+          "reference_code",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "ChildcareStaffHoursDto": {
         "required": [
           "user_id",
@@ -478676,6 +481687,86 @@
               "string"
             ],
             "format": "int32"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ChildcareSubsidyRuleDto": {
+        "required": [
+          "id",
+          "canton",
+          "name",
+          "method",
+          "parameters",
+          "valid_from",
+          "valid_to",
+          "source_reference",
+          "verified_at",
+          "verified_by",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canton": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "source_reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "verified_by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "created_at": {
             "type": [
@@ -486297,6 +489388,69 @@
             "items": {
               "$ref": "#/components/schemas/ConnectorDto"
             }
+          }
+        }
+      },
+      "ConsentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "contact_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "text_version": {
+            "type": "string"
+          },
+          "proof": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "proof_hash": {
+            "type": "string"
+          },
+          "given_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawn_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "recorded_by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -495681,6 +498835,34 @@
           }
         }
       },
+      "CreateChildcareDocumentRequirementCommand": {
+        "required": [
+          "name",
+          "requires_signature",
+          "is_mandatory"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requires_signature": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "is_mandatory": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "CreateChildcareFeePlanCommand": {
         "required": [
           "name",
@@ -495859,6 +499041,68 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "CreateChildcareSubsidyRuleCommand": {
+        "required": [
+          "canton",
+          "name",
+          "method",
+          "parameters",
+          "valid_from",
+          "valid_to",
+          "source_reference"
+        ],
+        "type": "object",
+        "properties": {
+          "canton": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "method": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "valid_from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "source_reference": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -535556,6 +538800,36 @@
           }
         }
       },
+      "GeneratedPrivacyDocumentDto": {
+        "required": [
+          "title",
+          "sections",
+          "warning"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacyDocumentSectionDto"
+            }
+          },
+          "warning": {
+            "type": "string"
+          },
+          "template": {
+            "type": "boolean",
+            "default": true
+          },
+          "requires_professional_validation": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
       "GeneratedSdiXmlDto": {
         "required": [
           "invoice_id",
@@ -574072,6 +577346,102 @@
           }
         }
       },
+      "MemberDirectoryEntryDto": {
+        "required": [
+          "id",
+          "member_number",
+          "name",
+          "email",
+          "status",
+          "category",
+          "membership_type_id",
+          "household",
+          "voting_rights",
+          "joined_on",
+          "dues"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "membership_type_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "household": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemberDirectoryHouseholdDto"
+              }
+            ]
+          },
+          "voting_rights": {
+            "type": "boolean"
+          },
+          "joined_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dues": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberDirectoryHouseholdDto": {
+        "required": [
+          "id",
+          "name",
+          "is_head"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_head": {
+            "type": "boolean"
+          }
+        }
+      },
       "MemberDocumentDto": {
         "required": [
           "id",
@@ -574440,6 +577810,37 @@
             "type": [
               "null",
               "object"
+            ]
+          }
+        }
+      },
+      "MemberHouseholdDto": {
+        "required": [
+          "id",
+          "family_id",
+          "is_household_head",
+          "voting_rights"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "family_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "is_household_head": {
+            "type": "boolean"
+          },
+          "voting_rights": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         }
@@ -613845,6 +617246,31 @@
           }
         }
       },
+      "PrivacyControllerIdentityDto": {
+        "required": [
+          "name",
+          "address",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PrivacyDataBreachDto": {
         "required": [
           "id",
@@ -614424,6 +617850,21 @@
             "items": {
               "$ref": "#/components/schemas/PrivacyDsrEventDto"
             }
+          }
+        }
+      },
+      "PrivacyDocumentSectionDto": {
+        "required": [
+          "heading",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -615382,6 +618823,230 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "ProcessingActivityDto": {
+        "required": [
+          "id",
+          "family_id",
+          "version",
+          "status",
+          "previous_version_id",
+          "name",
+          "description",
+          "data_subjects",
+          "data_categories",
+          "special_categories",
+          "purposes",
+          "legal_bases",
+          "collection_methods",
+          "storage",
+          "retention",
+          "recipients",
+          "transfers_outside_eu",
+          "security_measures",
+          "end_of_processing",
+          "finalized_at",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "family_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "previous_version_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "data_subjects": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_categories": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "special_categories": {
+            "type": "boolean"
+          },
+          "purposes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "legal_bases": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "collection_methods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "storage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "retention": {
+            "type": "string"
+          },
+          "recipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "transfers_outside_eu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "security_measures": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "end_of_processing": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "finalized_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ProcessingRegisterDto": {
+        "required": [
+          "title",
+          "controller",
+          "dpo",
+          "headers",
+          "rows",
+          "warning"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "controller": {
+            "$ref": "#/components/schemas/PrivacyControllerIdentityDto"
+          },
+          "dpo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrivacyControllerIdentityDto"
+              }
+            ]
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "warning": {
+            "type": "string"
+          },
+          "template": {
+            "type": "boolean",
+            "default": true
+          },
+          "requires_professional_validation": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -631600,6 +635265,82 @@
             ]
           }
         }
+      },
+      "RecordAssociationConsentPayload": {
+        "required": [
+          "member_id",
+          "contact_id",
+          "activity_id",
+          "purpose",
+          "method",
+          "text_version",
+          "proof",
+          "given_at"
+        ],
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The person.",
+            "format": "uuid"
+          },
+          "contact_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The contact.",
+            "format": "uuid"
+          },
+          "activity_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The activity.",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The purpose."
+          },
+          "method": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How it was collected."
+          },
+          "text_version": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the text shown."
+          },
+          "proof": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The proof."
+          },
+          "given_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was given.",
+            "format": "date-time"
+          }
+        },
+        "description": "A consent to record."
       },
       "RecordAssociationFundMovementPayload": {
         "required": [
@@ -648680,6 +652421,28 @@
           }
         }
       },
+      "RunChildcareBillingCommand": {
+        "required": [
+          "period",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "RunCostCenterDto": {
         "required": [
           "code",
@@ -653008,6 +656771,128 @@
             }
           }
         }
+      },
+      "SaveAssociationProcessingActivityPayload": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the name."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the description."
+          },
+          "data_subjects": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the data subjects."
+          },
+          "data_categories": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the data categories."
+          },
+          "special_categories": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Gets or sets whether special categories are processed."
+          },
+          "purposes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the purposes."
+          },
+          "legal_bases": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the legal bases."
+          },
+          "collection_methods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets how the data are collected."
+          },
+          "storage": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets where the data are stored."
+          },
+          "retention": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the retention period."
+          },
+          "recipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the recipients."
+          },
+          "transfers_outside_eu": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the transfers outside the EU."
+          },
+          "security_measures": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the security measures."
+          },
+          "end_of_processing": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets what happens at the end."
+          }
+        },
+        "description": "A processing activity as sent; a setter runs only for a property that was sent."
       },
       "SaveBulkQualityRulesInput": {
         "required": [
@@ -662424,6 +666309,20 @@
           },
           "unit": {
             "type": "string"
+          }
+        }
+      },
+      "SendChildcareMessageCommand": {
+        "required": [
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -690234,6 +694133,34 @@
         },
         "description": "The changes of a fund. A setter runs only for a property that was sent, so an explicit null clears a field."
       },
+      "UpdateAssociationMemberHouseholdPayload": {
+        "type": "object",
+        "properties": {
+          "family_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets or sets the household.",
+            "format": "uuid"
+          },
+          "is_household_head": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Gets or sets whether the person heads the household."
+          },
+          "voting_rights": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Gets or sets the voting right."
+          }
+        },
+        "description": "The household of a person. A setter runs only for a property that was sent, so an explicit null clears a field."
+      },
       "UpdateCalendarBindingInput": {
         "type": "object",
         "properties": {
@@ -695152,6 +699079,20 @@
           }
         },
         "description": "Request payload for POST /api/v1/association-access/verify."
+      },
+      "VerifyChildcareSubsidyRuleCommand": {
+        "required": [
+          "source_reference"
+        ],
+        "type": "object",
+        "properties": {
+          "source_reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "VerifyPortalLinkPayload": {
         "required": [
@@ -704310,6 +708251,9 @@
       "name": "AssociationPaymentCallback"
     },
     {
+      "name": "AssociationPrivacy"
+    },
+    {
       "name": "AssociationPublicEnrolment"
     },
     {
@@ -704529,6 +708473,9 @@
       "name": "ChildcareAttendances"
     },
     {
+      "name": "ChildcareBilling"
+    },
+    {
       "name": "ChildcareCare"
     },
     {
@@ -704538,10 +708485,16 @@
       "name": "ChildcareChildren"
     },
     {
+      "name": "ChildcareDocuments"
+    },
+    {
       "name": "ChildcareFeePlans"
     },
     {
       "name": "ChildcareGroups"
+    },
+    {
+      "name": "ChildcareMessages"
     },
     {
       "name": "ChildcareStaff"
