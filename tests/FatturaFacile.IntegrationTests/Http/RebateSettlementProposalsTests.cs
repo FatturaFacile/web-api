@@ -251,7 +251,8 @@ public sealed class RebateSettlementProposalsTests(ApiFactory factory) : IClassF
         (await covered.ReadJsonAsync()).AssertErrors("passive_invoice_id");
         Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
         var settled = await execute.ReportDataAsync();
-        Assert.Equal((50m, "settled"), (settled.Money("set_off_amount"), settled.GetProperty("status").GetString()));
+        // 5% of the net volume: the invoices of 1000 and 10 less the credit note of 100
+        Assert.Equal((45.5m, "settled"), (settled.Money("set_off_amount"), settled.GetProperty("status").GetString()));
         Assert.Equal(JsonValueKind.Null, settled.GetProperty("journal_entry_id").ValueKind);
     }
 
