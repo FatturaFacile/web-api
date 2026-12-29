@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.OpenApiInvoice;
@@ -10,6 +11,7 @@ using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.AdventureParks;
 using FatturaFacile.Domain.Exceptions;
+using FluentValidation;
 
 namespace FatturaFacile.Api.Errors;
 
@@ -39,6 +41,7 @@ public static class ProblemMapper
         return exception switch
         {
             RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
+            ValidationException thrown => FromException(FromFluentValidation(thrown)),
             FieldRuleViolationException rule => FromDomain(rule, StatusCodes.Status422UnprocessableEntity) with
             {
                 Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [rule.Field] = [rule.Message] },
@@ -82,6 +85,12 @@ public static class ProblemMapper
             _ => new ProblemDescriptor(StatusCodes.Status500InternalServerError, ServerError, "Server Error"),
         };
     }
+
+    // Handlers that check references also throw the FluentValidation exception: it is the same invalid input.
+    private static RequestValidationException FromFluentValidation(ValidationException exception) =>
+        new(exception.Errors
+            .GroupBy(f => FieldNames.ToSnakeCase(f.PropertyName), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(f => f.ErrorMessage)], StringComparer.Ordinal));
 
     private static ProblemDescriptor FromDomain(DomainException exception, int status) =>
         new(status, exception.Code, exception.Message) { Parameters = exception.Parameters };
