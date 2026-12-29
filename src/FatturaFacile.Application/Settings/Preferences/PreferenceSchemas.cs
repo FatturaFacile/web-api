@@ -41,6 +41,9 @@ public static partial class PreferenceSchemas
         "interest_expense_account_code", "fx_unrealised_gain_account_code", "fx_unrealised_loss_account_code",
         "cash_difference_account_code", "fx_realised_gain_account_code", "fx_realised_loss_account_code",
         "sdd_receivables_account_code",
+        "f24_vat_payable_account_code", "f24_withholding_payable_account_code", "f24_income_tax_payable_account_code",
+        "f24_social_security_payable_account_code", "f24_local_tax_payable_account_code", "f24_interest_expense_account_code",
+        "f24_penalty_expense_account_code", "f24_tax_credit_account_code",
     ];
 
     private static readonly string[] FundTypes = [.. Enumerable.Range(1, 22).Select(n => "TC" + n.ToString("00", System.Globalization.CultureInfo.InvariantCulture))];
