@@ -2,8 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.RecurringContracts.Common;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Rebates;
 using FatturaFacile.Domain.Repositories;
@@ -15,9 +15,9 @@ namespace FatturaFacile.Application.Rebates.Promotions;
 /// The checks of the promotion form that need the database: the unique code and the records the promotion points to.
 /// </summary>
 /// <param name="promotions">The promotions.</param>
-/// <param name="products">The lookup of the products of the catalogue.</param>
+/// <param name="products">The products of the catalogue.</param>
 /// <param name="contacts">The customers.</param>
-public sealed class RebatePromotionLookups(IRepository<RebatePromotion> promotions, IProductLookup products, IRepository<Contact> contacts)
+public sealed class RebatePromotionLookups(IRepository<RebatePromotion> promotions, IRepository<CatalogProduct> products, IRepository<Contact> contacts)
 {
     /// <summary>Checks the code, the product and the customer of the form.</summary>
     /// <param name="failures">The failures.</param>
@@ -40,7 +40,7 @@ public sealed class RebatePromotionLookups(IRepository<RebatePromotion> promotio
             ContractRules.Add(failures, "code", $"The code {code} is already used by another promotion.");
         }
 
-        if (body.ProductId.Value is { } productId && !await products.ExistsAsync(productId, cancellationToken).ConfigureAwait(false))
+        if (body.ProductId.Value is { } productId && !await products.AnyAsync(p => p.Id == productId, cancellationToken).ConfigureAwait(false))
         {
             ContractRules.Add(failures, "product_id", "The selected product id is invalid.");
         }
