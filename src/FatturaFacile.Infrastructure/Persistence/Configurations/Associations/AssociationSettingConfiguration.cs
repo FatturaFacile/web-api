@@ -29,6 +29,9 @@ public sealed class AssociationSettingConfiguration : IEntityTypeConfiguration<A
         _ = builder.Property(e => e.DonationReceiptPrefix).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.NetworkCode).HasMaxLength(40);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
+        _ = builder.Property(e => e.CertificatePrefix).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.TaxExemptReference).HasMaxLength(255);
+        _ = builder.Property(e => e.EtsStatus).HasMaxLength(20);
         _ = builder.HasIndex(e => e.TenantId).IsUnique();
         _ = builder.HasIndex(e => e.NetworkCode).IsUnique();
     }

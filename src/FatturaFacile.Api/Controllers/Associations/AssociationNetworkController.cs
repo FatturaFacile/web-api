@@ -113,6 +113,21 @@ public sealed class AssociationNetworkController(ISender mediator, ResourceMessa
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>As a parent body, reads the figures of the affiliates that gave consent.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("figures", Name = "associations.network.figures")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<NetworkFiguresDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Figures(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetNetworkFiguresQuery(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.network_figures_loaded", "Figures retrieved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
     private async Task<IActionResult> RequestAffiliationCoreAsync(RequestAffiliationPayload payload, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new RequestAffiliationCommand(payload.AffiliationCode), cancellationToken).ConfigureAwait(false);
