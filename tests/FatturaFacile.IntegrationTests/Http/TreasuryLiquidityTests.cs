@@ -51,7 +51,9 @@ public sealed class TreasuryLiquidityTests(ApiFactory factory) : IClassFixture<A
 
         Assert.Equal(HttpStatusCode.Created, imported.StatusCode);
         Assert.Equal((2, "draft"), (statement.GetProperty("lines_count").GetInt32(), statement.GetProperty("reconciliation_status").GetString()));
-        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+        // The same statement cannot be imported twice
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
+        Assert.Equal("duplicate_bank_statement", (await again.ReadJsonAsync()).GetProperty("code").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         AssertMissing(unknownBank);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
@@ -106,7 +108,7 @@ public sealed class TreasuryLiquidityTests(ApiFactory factory) : IClassFixture<A
         using var sourceAccount = await client.GetAtAsync($"{Treasury}/bank-accounts/{source}");
         using var targetAccount = await client.GetAtAsync($"{Treasury}/bank-accounts/{target}");
 
-        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, moved.StatusCode);
         Assert.Equal("executed", (await moved.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, same.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, mismatch.StatusCode);
