@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Associations.MemberArea;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -17,11 +18,13 @@ namespace FatturaFacile.Application.Associations.Members;
 /// <param name="gate">The capabilities.</param>
 /// <param name="members">The people.</param>
 /// <param name="authorizations">The authorizations.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class RequestAuthorizationCommandHandler(
     AssociationCapabilityGate gate,
     IRepository<AssociationMember> members,
     IRepository<AssociationAuthorization> authorizations,
+    ISecretProtector protector,
     IUnitOfWork unitOfWork)
     : IRequestHandler<RequestAuthorizationCommand, AreaAuthorizationDto>
 {
@@ -48,6 +51,6 @@ public sealed class RequestAuthorizationCommandHandler(
         await authorizations.AddAsync(authorization, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new AreaAuthorizationDto(
-            authorization.Id, member.Id, authorization.Title, authorization.Body, authorization.Status, authorization.ValidUntil, authorization.SignedAt, authorization.SignedName, authorization.RevokedAt);
+            authorization.Id, member.Id, authorization.Title, authorization.Body, authorization.Status, authorization.ValidUntil, authorization.SignedAt, protector.Reveal(authorization.SignedNameProtected), authorization.RevokedAt);
     }
 }

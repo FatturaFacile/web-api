@@ -6,6 +6,7 @@ using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Common.Exceptions;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
@@ -27,6 +28,7 @@ namespace FatturaFacile.Application.Associations.Members;
 /// <param name="customFields">The custom field rules.</param>
 /// <param name="presenter">The record presenter.</param>
 /// <param name="options">The module options.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
@@ -40,6 +42,7 @@ public sealed class SaveMemberCommandHandler(
     MemberCustomFieldRules customFields,
     MemberPresenter presenter,
     IOptions<AssociationOptions> options,
+    ISecretProtector protector,
     TimeProvider timeProvider,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveMemberCommand, MemberDto>
@@ -58,6 +61,8 @@ public sealed class SaveMemberCommandHandler(
     private static DateOnly? Date(string? value, DateOnly? current) => value is null ? current : Parse(value);
 
     private static DateOnly? Parse(string value) => value.Length == 0 ? null : DateOnly.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private string? Seal(string? value, string? current) => value is null ? current : protector.Seal(value);
 
     private async Task<MemberDto> HandleCoreAsync(SaveMemberCommand request, CancellationToken cancellationToken)
     {
@@ -90,12 +95,12 @@ public sealed class SaveMemberCommandHandler(
                 throw AssociationErrors.Conflict("associations.tax_code_already_registered", "Another person has this tax code.");
             }
 
-            member.TaxCode = values.TaxCode.Trim().ToUpperInvariant();
+            member.TaxCodeProtected = protector.Protect(values.TaxCode.Trim().ToUpperInvariant());
             member.TaxCodeHash = hash;
         }
         else if (values.TaxCode is not null)
         {
-            member.TaxCode = null;
+            member.TaxCodeProtected = null;
             member.TaxCodeHash = null;
         }
 
@@ -165,24 +170,25 @@ public sealed class SaveMemberCommandHandler(
         member.Status = values.Status ?? member.Status;
         member.JoinedOn = Date(values.JoinedOn, member.JoinedOn);
         member.LeftOn = Date(values.LeftOn, member.LeftOn);
-        member.BirthDate = Pick(values.BirthDate, member.BirthDate);
-        member.BirthPlace = Pick(values.BirthPlace, member.BirthPlace);
-        member.Gender = Pick(values.Gender, member.Gender);
-        member.IdentityDocument = Pick(values.IdentityDocument, member.IdentityDocument);
-        member.EmergencyContact = Pick(values.EmergencyContact, member.EmergencyContact);
-        member.InternalNotes = Pick(values.InternalNotes, member.InternalNotes);
+        member.BirthDateProtected = Seal(values.BirthDate, member.BirthDateProtected);
+        member.BirthPlaceProtected = Seal(values.BirthPlace, member.BirthPlaceProtected);
+        member.GenderProtected = Seal(values.Gender, member.GenderProtected);
+        member.IdentityDocumentProtected = Seal(values.IdentityDocument, member.IdentityDocumentProtected);
+        member.EmergencyContactProtected = Seal(values.EmergencyContact, member.EmergencyContactProtected);
+        member.InternalNotesProtected = Seal(values.InternalNotes, member.InternalNotesProtected);
         if (await gate.CanSeeHealthAsync(cancellationToken).ConfigureAwait(false))
         {
-            member.HealthNotes = Pick(values.HealthNotes, member.HealthNotes);
-            member.Allergies = Pick(values.Allergies, member.Allergies);
+            member.HealthNotesProtected = Seal(values.HealthNotes, member.HealthNotesProtected);
+            member.AllergiesProtected = Seal(values.Allergies, member.AllergiesProtected);
         }
 
         // A new person is checked against the required fields even without values.
         if (values.CustomFields is not null || member.CreatedAt is null)
         {
-            member.CustomFieldsJson = await customFields
+            var json = await customFields
                 .ValidateAsync(values.CustomFields ?? new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal), cancellationToken)
                 .ConfigureAwait(false);
+            member.CustomFieldsProtected = protector.Seal(json);
         }
     }
 }

@@ -25,6 +25,8 @@ public sealed class AssociationMedicalCertificateConfiguration : IEntityTypeConf
         _ = builder.Property(e => e.Path).HasMaxLength(500);
         _ = builder.Property(e => e.OriginalName).HasMaxLength(255);
         _ = builder.Property(e => e.MimeType).HasMaxLength(120);
+        _ = builder.Property(e => e.PhysicianProtected).HasColumnName("physician");
+        _ = builder.Property(e => e.NotesProtected).HasColumnName("notes");
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<AssociationMember>().WithMany().HasForeignKey(e => e.MemberId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.ExpiresOn });

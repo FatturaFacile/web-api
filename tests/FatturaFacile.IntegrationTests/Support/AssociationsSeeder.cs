@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
@@ -32,6 +33,7 @@ public static class AssociationsSeeder
         var files = scope.ServiceProvider.GetRequiredService<IAssociationFileStore>();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var tenant = world.Tenant;
+        var protector = scope.ServiceProvider.GetRequiredService<ISecretProtector>();
 
         T Add<T>(T entity)
             where T : class, Domain.Primitives.ITenantEntity
@@ -49,8 +51,8 @@ public static class AssociationsSeeder
         minorContact.SetLegalProfile(legalType: null, companyName: null, "Luca", "Bianchi");
         _ = Add(minorContact);
 
-        var adult = Add(new AssociationMember { ContactId = adultContact.Id, BirthDate = "1990-05-10" });
-        var minor = Add(new AssociationMember { ContactId = minorContact.Id, BirthDate = today.AddYears(-10).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+        var adult = Add(new AssociationMember { ContactId = adultContact.Id, BirthDateProtected = protector.Protect("1990-05-10") });
+        var minor = Add(new AssociationMember { ContactId = minorContact.Id, BirthDateProtected = protector.Protect(today.AddYears(-10).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) });
         var guardianship = Add(new AssociationGuardianship { MinorMemberId = minor.Id, GuardianContactId = adultContact.Id, IsPrimary = true });
         var authorization = Add(new AssociationAuthorization { MinorMemberId = minor.Id, GuardianshipId = guardianship.Id, Title = "Trip", Body = "Consent", BodyHash = "abc" });
 

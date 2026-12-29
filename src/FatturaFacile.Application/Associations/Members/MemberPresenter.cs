@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
@@ -14,8 +15,9 @@ namespace FatturaFacile.Application.Associations.Members;
 /// <summary>Shapes the people of the registry for the staff, hiding what the role may not see.</summary>
 /// <param name="gate">The capabilities.</param>
 /// <param name="contacts">The contacts.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The clock.</param>
-public sealed class MemberPresenter(AssociationCapabilityGate gate, IRepository<Contact> contacts, TimeProvider timeProvider)
+public sealed class MemberPresenter(AssociationCapabilityGate gate, IRepository<Contact> contacts, ISecretProtector protector, TimeProvider timeProvider)
 {
     /// <summary>Presents some people.</summary>
     /// <param name="people">The people.</param>
@@ -60,18 +62,18 @@ public sealed class MemberPresenter(AssociationCapabilityGate gate, IRepository<
                     card?.Phone,
                     m.JoinedOn,
                     m.LeftOn,
-                    m.IsMinor(today),
-                    m.BirthDate,
-                    m.BirthPlace,
-                    m.Gender,
-                    m.TaxCode,
-                    Custom(m.CustomFieldsJson))
+                    m.IsMinor(protector, today),
+                    protector.Reveal(m.BirthDateProtected),
+                    protector.Reveal(m.BirthPlaceProtected),
+                    protector.Reveal(m.GenderProtected),
+                    protector.Reveal(m.TaxCodeProtected),
+                    Custom(protector.Reveal(m.CustomFieldsProtected)))
                 {
-                    IdentityDocument = manage ? m.IdentityDocument : null,
-                    InternalNotes = manage ? m.InternalNotes : null,
-                    EmergencyContact = manage ? m.EmergencyContact : null,
-                    HealthNotes = health ? m.HealthNotes : null,
-                    Allergies = health ? m.Allergies : null,
+                    IdentityDocument = manage ? protector.Reveal(m.IdentityDocumentProtected) : null,
+                    InternalNotes = manage ? protector.Reveal(m.InternalNotesProtected) : null,
+                    EmergencyContact = manage ? protector.Reveal(m.EmergencyContactProtected) : null,
+                    HealthNotes = health ? protector.Reveal(m.HealthNotesProtected) : null,
+                    Allergies = health ? protector.Reveal(m.AllergiesProtected) : null,
                 };
             }),
         ];
