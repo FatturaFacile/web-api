@@ -274,20 +274,20 @@ public sealed class ToolBillingTests
         IReadOnlyList<decimal>? rates = null,
         string? notes = null,
         DateOnly? closedOn = null) => new()
-    {
-        Sender = Sender,
-        Customer = Customer,
-        Iban = account,
-        Currency = "CHF",
-        Language = "it",
-        Number = number,
-        Date = new DateOnly(2026, 3, 2),
-        TermDays = 30,
-        VatEnabled = vat,
-        Notes = notes,
-        ClosedOn = closedOn,
-        Lines = [.. (rates ?? [0m]).Select(rate => new BillingLineInput { Description = "Consulting", Quantity = 1m, UnitPrice = 10m, VatRate = rate })],
-    };
+        {
+            Sender = Sender,
+            Customer = Customer,
+            Iban = account,
+            Currency = "CHF",
+            Language = "it",
+            Number = number,
+            Date = new DateOnly(2026, 3, 2),
+            TermDays = 30,
+            VatEnabled = vat,
+            Notes = notes,
+            ClosedOn = closedOn,
+            Lines = [.. (rates ?? [0m]).Select(rate => new BillingLineInput { Description = "Consulting", Quantity = 1m, UnitPrice = 10m, VatRate = rate })],
+        };
 
     private static ToolTexts Texts()
     {
