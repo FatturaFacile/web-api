@@ -9,6 +9,12 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>A donation of money or in kind ("assoc_donations").</summary>
 public sealed class AssociationDonation : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>Gets or sets the fund the donation is earmarked for.</summary>
+    public Guid? FundProjectId { get; set; }
+
+    /// <summary>Gets or sets the donor certificate that covers the donation.</summary>
+    public Guid? CertificateId { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

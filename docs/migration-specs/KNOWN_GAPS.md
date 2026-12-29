@@ -2,6 +2,14 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-19 associations
+
+- Associations (T2-19, `associations 13/20`, 10 routes: network figures, non-profit dashboard, defaults and donation slip, donor certificates, communication of the donations to the Agenzia delle Entrate):
+  - `GET network/statements/{year}` is deferred: it needs the third-sector statements, mission report, processing register and privacy requests, which are not migrated yet.
+  - No EF migration yet (final catch-up) for the new tables `assoc_donor_tax_certificates`, `assoc_fund_projects`, `assoc_fund_movements`, `assoc_fee_campaigns` and the new columns `assoc_donations.fund_project_id` / `certificate_id` (indexed), `assoc_members.voting_rights`, `assoc_settings.certificate_prefix` / `tax_exempt_reference` / `ets_status`: a migrated database lacks them until then.
+  - No route writes funds, fund movements, fee campaigns, earmarked donations, voting rights or the certificate settings yet (later parts), so the dashboard shows zero dues.
+  - Issuing commits one certificate at a time: a conflict stops the run and keeps the certificates already issued (as in Laravel). The certificate PDF is a plain English text layout; tests written, not run.
+
 ## T2-18 associations
 
 - Associations (T2-18, `associations 12/20`, 15 routes: membership card, suspension, renewal and end, minutes up to distribution, affiliation code, requests and consents):
