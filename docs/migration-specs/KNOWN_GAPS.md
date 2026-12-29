@@ -14,9 +14,10 @@ The root README no longer carries this list. Entries written before the README r
 
 ## T2-31 bonded-warehouses
 
-- Bonded warehouses (T2-31, `bonded-warehouses 1/2`, 15 of 25 routes; T2-32 adds `cgu/*`, `vat-register*`, `aeo/*` and `exports/*`):
-  - MRN lot proposals are raised when a declaration is accepted on submission; the Laravel assessment-decision retrieval trigger has no .NET counterpart yet.
-  - Declarations sent through the `local` channel get a `LOCAL...` reference that is not a customs MRN, so their proposals cannot be confirmed.
-  - The Laravel `BondedMrnLotRegistered` and `BondedStockDischarged` events are not published.
+- Bonded warehouses (T2-31 and T2-32, 25 of 25 routes):
+  - Declarations sent through the `local` channel get a `LOCAL...` reference that is not a customs MRN, so their proposals cannot be confirmed (same as Laravel: the local gateway is a simulation).
+  - Unlike Laravel, `Internal_Transfer_NoVAT` rows count as loads in the IVA register balance.
+  - The bonded events are published, but nothing subscribes to them (as in Laravel).
+  - The PDF exports are plain tables titled with the dataset name; column titles are the column keys.
   - Automatic registration is off unless `BondedWarehouses:AutoRegisterFromCustoms` and `BondedWarehouses:AutoRegisterVatRatePercent` are set.
-  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+  - The bonded tables are in no EF migration yet (`./tools/add-migration.ps1` after the parallel slices are merged); tests written, not run.

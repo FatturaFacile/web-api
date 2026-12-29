@@ -22,6 +22,9 @@ public static class BondedWarehousesRegistration
         _ = services.AddScoped<BondedMrnLotRegistrar>();
         _ = services.AddScoped<MrnProposalConfirmer>();
         _ = services.AddScoped<BondedViews>();
+        _ = services.AddScoped<VatDepotRegister>();
+        _ = services.AddScoped<VatSelfInvoiceIssuer>();
+        _ = services.AddScoped<WarehouseStockReader>();
         return services;
     }
 }

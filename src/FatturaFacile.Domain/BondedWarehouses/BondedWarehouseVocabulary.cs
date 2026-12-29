@@ -87,6 +87,45 @@ public static class BondedWarehouseVocabulary
     /// <summary>Proposal rejected.</summary>
     public const string ProposalRejected = "rejected";
 
+    /// <summary>Load of goods in free circulation.</summary>
+    public const string InboundFreeCirculation = "Inbound_FreeCirculation";
+
+    /// <summary>Load of goods from another EU State.</summary>
+    public const string InboundIntraEu = "Inbound_IntraEU";
+
+    /// <summary>Transfer from another IVA warehouse without VAT.</summary>
+    public const string InternalTransfer = "Internal_Transfer_NoVAT";
+
+    /// <summary>Extraction with TD22.</summary>
+    public const string ExtractionTd22 = "Extraction_TD22";
+
+    /// <summary>Extraction with TD23.</summary>
+    public const string ExtractionTd23 = "Extraction_TD23";
+
+    /// <summary>Extraction with a letter of intent.</summary>
+    public const string ExtractionLetterOfIntent = "Extraction_LetterOfIntent";
+
+    /// <summary>TD22 self-invoice.</summary>
+    public const string SdiTd22 = "TD22";
+
+    /// <summary>TD23 self-invoice.</summary>
+    public const string SdiTd23 = "TD23";
+
+    /// <summary>No self-invoice.</summary>
+    public const string SdiNone = "None";
+
+    /// <summary>WMS against customs book.</summary>
+    public const string AuditPhysical = "Physical_Book_Reconciliation";
+
+    /// <summary>Security check of a partner.</summary>
+    public const string AuditPartner = "Security_Partner_Check";
+
+    /// <summary>Usual handling verification.</summary>
+    public const string AuditHandling = "Usual_Handling_Verification";
+
+    /// <summary>Guarantee threshold check.</summary>
+    public const string AuditCgu = "CGU_Threshold_Check";
+
     /// <summary>Regimes of an authorization.</summary>
     public static readonly IReadOnlyList<string> RegimeTypes = [CduPrivate7100, SwissOzl, SwissZollfreilager, VatDepot];
 
@@ -119,14 +158,13 @@ public static class BondedWarehouseVocabulary
 
     /// <summary>IVA warehouse movement types.</summary>
     public static readonly IReadOnlyList<string> VatMovementTypes =
-        ["Inbound_FreeCirculation", "Inbound_IntraEU", "Internal_Transfer_NoVAT", "Extraction_TD22", "Extraction_TD23", "Extraction_LetterOfIntent"];
+        [InboundFreeCirculation, InboundIntraEu, InternalTransfer, ExtractionTd22, ExtractionTd23, ExtractionLetterOfIntent];
 
     /// <summary>SdI document types of an extraction.</summary>
-    public static readonly IReadOnlyList<string> SdiDocumentTypes = ["TD22", "TD23", "None"];
+    public static readonly IReadOnlyList<string> SdiDocumentTypes = [SdiTd22, SdiTd23, SdiNone];
 
     /// <summary>AEO audit types.</summary>
-    public static readonly IReadOnlyList<string> AuditTypes =
-        ["Physical_Book_Reconciliation", "Security_Partner_Check", "Usual_Handling_Verification", "CGU_Threshold_Check"];
+    public static readonly IReadOnlyList<string> AuditTypes = [AuditPhysical, AuditPartner, AuditHandling, AuditCgu];
 
     /// <summary>AEO discrepancy statuses.</summary>
     public static readonly IReadOnlyList<string> DiscrepancyStatuses = [DiscrepancyMatched, DiscrepancyMinor, DiscrepancyCritical];

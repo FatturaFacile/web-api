@@ -143,4 +143,95 @@ public static class BondedWarehousesPayload
         var command = new RejectMrnProposalCommand(id, reader.ReadString(body, "reason").Value);
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>Reads the load payload of the IVA register.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The command.</returns>
+    public static Task<RegisterVatInboundCommand> VatInboundAsync(JsonElement body, IValidator<RegisterVatInboundCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RegisterVatInboundCommand(
+            reader.ReadGuid(body, "authorization_id").Value,
+            reader.ReadString(body, "movement_type").Value,
+            reader.ReadDateOnly(body, "movement_date").Value,
+            reader.ReadGuid(body, "product_id").Value,
+            reader.ReadString(body, "lot_reference").Value,
+            reader.ReadDecimal(body, "quantity").Value,
+            reader.ReadDecimal(body, "base_goods_value").Value,
+            reader.ReadString(body, "notes").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the extraction preview payload.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The command.</returns>
+    public static Task<VatExtractionCommand> PreviewExtractionAsync(JsonElement body, IValidator<VatExtractionCommand> validator, CancellationToken cancellationToken) =>
+        ExtractionAsync(preview: true, body, validator, cancellationToken);
+
+    /// <summary>Reads the payload of an extraction to record.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The command.</returns>
+    public static Task<VatExtractionCommand> ExtractAsync(JsonElement body, IValidator<VatExtractionCommand> validator, CancellationToken cancellationToken) =>
+        ExtractionAsync(preview: false, body, validator, cancellationToken);
+
+    /// <summary>Reads the AEO reconciliation payload.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The command.</returns>
+    public static Task<RunAeoReconciliationCommand> ReconciliationAsync(JsonElement body, IValidator<RunAeoReconciliationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var checks = reader.ReadArray(body, "partner_checks").Value?
+            .Select((row, index) =>
+            {
+                var prefix = string.Create(CultureInfo.InvariantCulture, $"partner_checks.{index}.");
+                return new PartnerCheckInput(
+                    reader.ReadString(row, "partner_or_carrier_name", prefix + "partner_or_carrier_name").Value,
+                    reader.ReadString(row, "partner_aeo_status", prefix + "partner_aeo_status").Value,
+                    reader.ReadBoolean(row, "security_seal_verified", prefix + "security_seal_verified").Value,
+                    reader.ReadString(row, "findings", prefix + "findings").Value,
+                    reader.ReadString(row, "corrective_action", prefix + "corrective_action").Value);
+            })
+            .ToList();
+        var command = new RunAeoReconciliationCommand(
+            reader.ReadGuid(body, "authorization_id").Value,
+            reader.ReadDateOnly(body, "audit_date").Value,
+            checks);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the extraction payload.</summary>
+    /// <param name="preview">Whether nothing is written.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The command.</returns>
+    private static Task<VatExtractionCommand> ExtractionAsync(bool preview, JsonElement body, IValidator<VatExtractionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new VatExtractionCommand(
+            preview,
+            reader.ReadGuid(body, "authorization_id").Value,
+            reader.ReadString(body, "movement_type").Value,
+            reader.ReadDateOnly(body, "movement_date").Value,
+            reader.ReadGuid(body, "product_id").Value,
+            reader.ReadString(body, "lot_reference").Value,
+            reader.ReadDecimal(body, "quantity").Value,
+            reader.ReadDecimal(body, "base_goods_value").Value,
+            reader.ReadDecimal(body, "storage_and_processing_services_value").Value,
+            reader.ReadDecimal(body, "vat_rate_percent").Value,
+            reader.ReadString(body, "f24_payment_reference").Value,
+            reader.ReadDateOnly(body, "f24_payment_date").Value,
+            reader.ReadGuid(body, "declaration_of_intent_id").Value,
+            reader.ReadGuid(body, "self_contact_id").Value,
+            reader.ReadString(body, "notes").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
 }

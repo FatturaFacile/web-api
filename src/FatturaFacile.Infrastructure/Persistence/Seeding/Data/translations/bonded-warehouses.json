@@ -22,7 +22,17 @@
     "problems.mrn_proposal_product_required": "Choose the product of the lot.",
     "problems.quantity_must_be_positive": "The quantity must be greater than zero.",
     "problems.insufficient_remaining_quantity": "The remaining quantity in the warehouse is insufficient: available :available, requested :requested.",
-    "problems.insufficient_remaining_weight": "The remaining net weight is insufficient for MRN :mrn."
+    "problems.insufficient_remaining_weight": "The remaining net weight is insufficient for MRN :mrn.",
+    "bondedWarehouses.message.vatInboundRegistered": "The load was recorded in the IVA warehouse register.",
+    "bondedWarehouses.message.extractionPreviewed": "Extraction preview calculated: nothing was recorded.",
+    "bondedWarehouses.message.extractionEmitted": "The extraction was recorded and the electronic self-invoice was created.",
+    "bondedWarehouses.message.reconciliationDone": "The AEO reconciliation was run.",
+    "problems.regime_not_vat_depot": "This authorization is not an Art. 50-bis IVA warehouse.",
+    "problems.insufficient_depot_stock": "The stock of the IVA warehouse is insufficient: available :available, requested :requested.",
+    "problems.self_contact_missing": "Your own company contact (same VAT number) is missing, so the self-invoice cannot be issued.",
+    "bondedWarehouses.invoice.goodsLine": "Extraction from IVA warehouse, lot :lot, quantity :quantity",
+    "bondedWarehouses.invoice.servicesLine": "Storage and processing services rendered in the IVA warehouse",
+    "bondedWarehouses.invoice.note": "Extraction from IVA warehouse (Art. 50-bis DL 331/1993), taxable base :base, document :type."
   },
   "de-CH": {
     "bondedWarehouses.message.mrnRegistered": "Der Eingang ins Lager unter der MRN wurde erfasst und die CGU-Garantie belastet.",
@@ -47,7 +57,17 @@
     "problems.mrn_proposal_product_required": "Wählen Sie das Produkt des Loses.",
     "problems.quantity_must_be_positive": "Die Menge muss grösser als null sein.",
     "problems.insufficient_remaining_quantity": "Die Restmenge im Lager reicht nicht aus: verfügbar :available, verlangt :requested.",
-    "problems.insufficient_remaining_weight": "Das Restnettogewicht der MRN :mrn reicht nicht aus."
+    "problems.insufficient_remaining_weight": "Das Restnettogewicht der MRN :mrn reicht nicht aus.",
+    "bondedWarehouses.message.vatInboundRegistered": "Der Zugang wurde im Register des IVA-Lagers erfasst.",
+    "bondedWarehouses.message.extractionPreviewed": "Vorschau der Auslagerung berechnet: nichts wurde erfasst.",
+    "bondedWarehouses.message.extractionEmitted": "Die Auslagerung wurde erfasst und die elektronische Eigenrechnung erstellt.",
+    "bondedWarehouses.message.reconciliationDone": "Der AEO-Abgleich wurde durchgeführt.",
+    "problems.regime_not_vat_depot": "Diese Bewilligung ist kein IVA-Lager nach Art. 50-bis.",
+    "problems.insufficient_depot_stock": "Der Bestand des IVA-Lagers reicht nicht aus: verfügbar :available, verlangt :requested.",
+    "problems.self_contact_missing": "Der Kontakt Ihres eigenen Unternehmens (gleiche MwSt-Nummer) fehlt: die Eigenrechnung kann nicht ausgestellt werden.",
+    "bondedWarehouses.invoice.goodsLine": "Auslagerung aus dem IVA-Lager, Partie :lot, Menge :quantity",
+    "bondedWarehouses.invoice.servicesLine": "Im IVA-Lager erbrachte Lagerungs- und Bearbeitungsleistungen",
+    "bondedWarehouses.invoice.note": "Auslagerung aus dem IVA-Lager (Art. 50-bis DL 331/1993), Bemessungsgrundlage :base, Dokument :type."
   },
   "fr-CH": {
     "bondedWarehouses.message.mrnRegistered": "L’entrée en entrepôt sous MRN a été enregistrée et la garantie CGU a été engagée.",
@@ -72,7 +92,17 @@
     "problems.mrn_proposal_product_required": "Choisissez le produit du lot.",
     "problems.quantity_must_be_positive": "La quantité doit être supérieure à zéro.",
     "problems.insufficient_remaining_quantity": "La quantité restante en entrepôt est insuffisante : disponible :available, demandée :requested.",
-    "problems.insufficient_remaining_weight": "Le poids net restant est insuffisant pour le MRN :mrn."
+    "problems.insufficient_remaining_weight": "Le poids net restant est insuffisant pour le MRN :mrn.",
+    "bondedWarehouses.message.vatInboundRegistered": "L’entrée a été enregistrée dans le registre de l’entrepôt IVA.",
+    "bondedWarehouses.message.extractionPreviewed": "Aperçu de l’extraction calculé : rien n’a été enregistré.",
+    "bondedWarehouses.message.extractionEmitted": "L’extraction a été enregistrée et l’autofacture électronique a été créée.",
+    "bondedWarehouses.message.reconciliationDone": "Le rapprochement AEO a été exécuté.",
+    "problems.regime_not_vat_depot": "Cette autorisation n’est pas un entrepôt IVA de l’art. 50-bis.",
+    "problems.insufficient_depot_stock": "Le stock de l’entrepôt IVA est insuffisant : disponible :available, demandé :requested.",
+    "problems.self_contact_missing": "Le contact de votre propre entreprise (même numéro de TVA) est absent : l’autofacture ne peut pas être émise.",
+    "bondedWarehouses.invoice.goodsLine": "Extraction de l’entrepôt IVA, lot :lot, quantité :quantity",
+    "bondedWarehouses.invoice.servicesLine": "Services de stockage et de transformation rendus dans l’entrepôt IVA",
+    "bondedWarehouses.invoice.note": "Extraction de l’entrepôt IVA (art. 50-bis DL 331/1993), base imposable :base, document :type."
   },
   "it-CH": {
     "bondedWarehouses.message.mrnRegistered": "L’ingresso in deposito sotto MRN è stato registrato e la garanzia CGU è stata impegnata.",
@@ -97,7 +127,17 @@
     "problems.mrn_proposal_product_required": "Scegli il prodotto del lotto.",
     "problems.quantity_must_be_positive": "La quantità deve essere maggiore di zero.",
     "problems.insufficient_remaining_quantity": "La quantità residua in deposito è insufficiente: disponibile :available, richiesta :requested.",
-    "problems.insufficient_remaining_weight": "Il peso netto residuo è insufficiente per l’MRN :mrn."
+    "problems.insufficient_remaining_weight": "Il peso netto residuo è insufficiente per l’MRN :mrn.",
+    "bondedWarehouses.message.vatInboundRegistered": "Il carico è stato registrato nel registro del deposito IVA.",
+    "bondedWarehouses.message.extractionPreviewed": "Anteprima dell’estrazione calcolata: nulla è stato registrato.",
+    "bondedWarehouses.message.extractionEmitted": "L’estrazione è stata registrata e l’autofattura elettronica è stata creata.",
+    "bondedWarehouses.message.reconciliationDone": "La riconciliazione AEO è stata eseguita.",
+    "problems.regime_not_vat_depot": "Questa autorizzazione non è un deposito IVA Art. 50-bis.",
+    "problems.insufficient_depot_stock": "La giacenza del deposito IVA è insufficiente: disponibile :available, richiesta :requested.",
+    "problems.self_contact_missing": "Manca l’anagrafica della tua azienda (stessa partita IVA) per emettere l’autofattura.",
+    "bondedWarehouses.invoice.goodsLine": "Estrazione da deposito IVA, lotto :lot, quantità :quantity",
+    "bondedWarehouses.invoice.servicesLine": "Servizi di magazzinaggio e lavorazione resi nel deposito IVA",
+    "bondedWarehouses.invoice.note": "Estrazione da deposito IVA (art. 50-bis DL 331/1993), base imponibile :base, documento :type."
   },
   "it-IT": {
     "bondedWarehouses.message.mrnRegistered": "L’ingresso in deposito sotto MRN è stato registrato e la garanzia CGU è stata impegnata.",
@@ -122,6 +162,16 @@
     "problems.mrn_proposal_product_required": "Scegli il prodotto del lotto.",
     "problems.quantity_must_be_positive": "La quantità deve essere maggiore di zero.",
     "problems.insufficient_remaining_quantity": "La quantità residua in deposito è insufficiente: disponibile :available, richiesta :requested.",
-    "problems.insufficient_remaining_weight": "Il peso netto residuo è insufficiente per l’MRN :mrn."
+    "problems.insufficient_remaining_weight": "Il peso netto residuo è insufficiente per l’MRN :mrn.",
+    "bondedWarehouses.message.vatInboundRegistered": "Il carico è stato registrato nel registro del deposito IVA.",
+    "bondedWarehouses.message.extractionPreviewed": "Anteprima dell’estrazione calcolata: nulla è stato registrato.",
+    "bondedWarehouses.message.extractionEmitted": "L’estrazione è stata registrata e l’autofattura elettronica è stata creata.",
+    "bondedWarehouses.message.reconciliationDone": "La riconciliazione AEO è stata eseguita.",
+    "problems.regime_not_vat_depot": "Questa autorizzazione non è un deposito IVA Art. 50-bis.",
+    "problems.insufficient_depot_stock": "La giacenza del deposito IVA è insufficiente: disponibile :available, richiesta :requested.",
+    "problems.self_contact_missing": "Manca l’anagrafica della tua azienda (stessa partita IVA) per emettere l’autofattura.",
+    "bondedWarehouses.invoice.goodsLine": "Estrazione da deposito IVA, lotto :lot, quantità :quantity",
+    "bondedWarehouses.invoice.servicesLine": "Servizi di magazzinaggio e lavorazione resi nel deposito IVA",
+    "bondedWarehouses.invoice.note": "Estrazione da deposito IVA (art. 50-bis DL 331/1993), base imponibile :base, documento :type."
   }
 }
