@@ -101,6 +101,7 @@ using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
 using FatturaFacile.Infrastructure.Catalog;
+using FatturaFacile.Infrastructure.CertifiedMail;
 using FatturaFacile.Infrastructure.Cmms;
 using FatturaFacile.Infrastructure.CollaborationWorkspace;
 using FatturaFacile.Infrastructure.Communication;
@@ -242,6 +243,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<FiscalPrinterOptions>().Bind(configuration.GetSection(FiscalPrinterOptions.SectionName));
         _ = services.AddFiscalPrinterInfrastructure();
         _ = services.AddAssociationsInfrastructure(configuration);
+        _ = services.AddCertifiedMailInfrastructure(configuration);
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();
