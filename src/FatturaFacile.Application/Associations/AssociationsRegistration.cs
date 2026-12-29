@@ -30,6 +30,12 @@ public static class AssociationsRegistration
         _ = services.AddScoped<AssociationFeeStandingService>();
         _ = services.AddScoped<AssociationCertificateService>();
         _ = services.AddScoped<AssociationFeeAssigner>();
+        _ = services.AddScoped<FeeCampaigns.FeeCampaignMemberNames>();
+        _ = services.AddScoped<FeeCampaigns.FeeCampaignPlanner>();
+        _ = services.AddScoped<FeeCampaigns.FeeCampaignTotals>();
+        _ = services.AddScoped<FeeCampaigns.FeeCampaignRunner>();
+        _ = services.AddScoped<FeeCampaigns.FeeNoticeDocument>();
+        _ = services.AddScoped<Funds.FundLedger>();
         _ = services.AddScoped<AssociationAttendanceRecorder>();
         _ = services.AddScoped<AssociationCourseRoster>();
         _ = services.AddScoped<AssociationMembershipActivator>();

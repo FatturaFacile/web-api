@@ -2,6 +2,16 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-20 associations
+
+- Associations (T2-20, `associations 14/20`, 15 routes: yearly fee campaigns with preview, run, retry and payment notices; restricted funds with balances and movements):
+  - No EF migration yet for the new table `assoc_fee_campaign_items` (unique on tenant, campaign, member): a migrated database lacks it, so starting a campaign or listing its items fails there until the migration is added. No seeder writes to it. `assoc_fund_projects.updated_at` and `assoc_fee_campaign_items.status` are concurrency tokens (no column change).
+  - A campaign runs inside the request, one commit per member; the Laravel queue for large registers (`fee_campaign_queue_threshold`, `202`) is not ported. An interrupted run stays `processing` and is finished with `retry`.
+  - A run issues no document: the document is created when the fee is paid and is excluded from SDI, also for the `fattura_pa` channel, whose notice therefore promises a receipt, not an electronic invoice.
+  - The `stripe` channel opens the local placeholder payment link. Nothing prevents a second campaign for the same year from charging the same members again (as in Laravel).
+  - A member with several active memberships in the year is charged once, on the latest one (Laravel created one item per membership).
+  - Still no route earmarks a donation to a fund, so balances move only through allocations and releases. Notices are plain layouts; tests written, not run.
+
 ## T2-19 associations
 
 - Associations (T2-19, `associations 13/20`, 10 routes: network figures, non-profit dashboard, defaults and donation slip, donor certificates, communication of the donations to the Agenzia delle Entrate):
