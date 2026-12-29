@@ -224,7 +224,7 @@ public sealed class WmsScannerDevicesTests(ApiFactory factory) : IClassFixture<A
         var rfid = await RegisterAsync(client, "PROV-RF", "uhf_rfid_reader", profile: rfidProfile);
         var camera = await RegisterAsync(client, "PROV-CAM", "mobile_camera", profile: cameraProfile);
         var wedge = await RegisterAsync(client, "PROV-KB", "keyboard_wedge", profile: wedgeProfile);
-        var bare = await RegisterAsync(client, "bare device/1", "zebra_datawedge");
+        var bare = await RegisterAsync(client, "bare.device:1", "zebra_datawedge");
 
         var zebraData = await ProvisioningAsync(client, zebra);
         var setConfig = zebraData.GetProperty("payload").GetProperty("extras").GetProperty("com.symbol.datawedge.api.SET_CONFIG");
