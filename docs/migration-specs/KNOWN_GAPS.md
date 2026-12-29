@@ -19,6 +19,16 @@ The root README no longer carries this list. Entries written before the README r
   - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
   - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
 
+## T2-37 childcare
+
+- Childcare (T2-37, `childcare 3/4`, 14 routes: messages, required forms, child documents and download, outstanding forms, monthly billing and bills, subsidy export, subsidy rules and verification):
+  - The remaining 9 routes (family portal) are scheduled for `T2-38`; part 4 starts at `GET childcare-family/children`.
+  - New tables without an EF migration (both providers, final catch-up): `cc_messages`, `cc_document_requirements`, `cc_child_documents`, `cc_subsidy_rules`, `cc_monthly_bills`. No seeder writes to them. A migrated database lacks them until then.
+  - Message texts, signer names and file contents are encrypted; document titles, form names and rules are in clear. Files are under `App_Data/childcare` (`ChildcareStorage:Directory`); deleting is not possible and there is no retention or erasure for children yet.
+  - Fee invoices are ordinary posted invoices dated as the run states, due after 30 days, carrying the reference code and never the name; as in Laravel they follow the normal e-invoicing rules (they are not excluded from SDI), so an Italian 0 % line needs a VAT nature before transmission. Line descriptions are English, as in Laravel.
+  - As in Laravel, the run also considers children on the waiting list (skipped as long as they have no fee plan), the subsidy rule with the latest start applies even if an older one is the verified one, and a bill with nothing to pay has no invoice. Only business rule violations are listed as skipped; another error stops the run and keeps the children already billed.
+  - A rule cannot be edited after it is entered; tests written, not run.
+
 ## T2-36 childcare
 
 - Childcare (T2-36, `childcare 2/4`, 15 routes: attendance check-in, check-out, absence, register, correction and history, notes, daily report, meals, staff shifts and hours, activities and enrolment):
