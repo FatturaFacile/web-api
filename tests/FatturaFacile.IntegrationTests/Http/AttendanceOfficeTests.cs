@@ -74,7 +74,8 @@ public sealed class AttendanceOfficeTests(ApiFactory factory) : IClassFixture<Ap
         using var foreign = await member.GetAtAsync($"{Base}/profiles/{Guid.NewGuid()}");
         using var unknown = await owner.GetAtAsync($"{Base}/profiles/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.OK, show.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+        // The profiles belong to the office: a member reads neither their own nor another one
+        Assert.Equal(HttpStatusCode.Forbidden, own.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
 

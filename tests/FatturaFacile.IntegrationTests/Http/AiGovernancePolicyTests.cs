@@ -37,7 +37,9 @@ public sealed class AiGovernancePolicyTests(ApiFactory factory) : IClassFixture<
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only accountant cannot write at all: that rule answers before the module rule
+            var readOnly = string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.Ordinal);
+            Assert.Equal(readOnly ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 

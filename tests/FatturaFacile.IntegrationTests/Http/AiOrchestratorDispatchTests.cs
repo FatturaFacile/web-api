@@ -412,7 +412,9 @@ public sealed class AiOrchestratorDispatchTests(AiDriverFactory factory) : IClas
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.PostAsJsonAsync(Root + "/dispatch", body);
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only accountant is refused before the module rule is read
+            var code = string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) ? "read_only_access" : "module_access_denied";
+            Assert.Equal(code, await response.ProblemCodeAsync());
         }
 
         foreach (var email in new[] { world.SalesEmail, grantedEmail })
