@@ -1401,6 +1401,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_data_assets rows.</summary>
     public DbSet<AssociationDataAsset> AssociationDataAssets => Set<AssociationDataAsset>();
 
+    /// <summary>Gets the assoc_processing_activities rows.</summary>
+    public DbSet<AssociationProcessingActivity> AssociationProcessingActivities => Set<AssociationProcessingActivity>();
+
+    /// <summary>Gets the assoc_consents rows.</summary>
+    public DbSet<AssociationConsent> AssociationConsents => Set<AssociationConsent>();
+
     /// <summary>Gets the assoc_donors rows.</summary>
     public DbSet<AssociationDonor> AssociationDonors => Set<AssociationDonor>();
 

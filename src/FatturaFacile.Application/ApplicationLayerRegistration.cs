@@ -395,6 +395,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
             cfg.AddProfile<NotificationMappingProfile>();
             cfg.AddProfile<PosMappingProfile>();
+            cfg.AddProfile<Associations.Privacy.AssociationPrivacyMappingProfile>();
             cfg.AddProfile<FiscalPrinterMappingProfile>();
             cfg.AddProfile<FiscalRetailMappingProfile>();
             cfg.AddProfile<CustomFieldsMappingProfile>();

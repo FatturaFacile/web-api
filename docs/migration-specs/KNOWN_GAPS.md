@@ -2,10 +2,21 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-21 associations
+
+- Associations (T2-21, `associations 15/20`, 15 routes: member directory, household, processing activities in versions with their notice, consents, processing register):
+  - `GET nonprofit/statements/{year}/fer21` (with `/csv` and `/pdf`) is deferred: it is built on the third-sector statements and their ledger mappings, which are not migrated yet. Do them with or after the `statements` part.
+  - The data subject requests and the appointment letter of the `privacy` group are in the next part.
+  - The directory filters `voting_rights` and `dues` are applied before paging (Laravel filtered the page already cut), at the cost of reading every matching person.
+  - The household can have more than one head (as in Laravel). The data assets of the catalog do not check that `activity_family_ids` name existing activities.
+  - The proof of a consent is stored protected, emptied in the idempotency record of the request, and returned only to owners, administrators and holders of `associations.privacy`. Activity texts are stored in clear.
+  - Notices and the register are templates in the language of the request; the PDFs are plain text layouts (Latin-1) and the CSV uses `;`. There is no retention or erasure for consents yet.
+  - Schema: migration `CatchUpThroughAssociationsPart15` for SQLite and PostgreSQL (`assoc_processing_activities`, `assoc_consents`, `assoc_members.is_household_head`, `assoc_fee_campaign_items` of T2-20). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-20 associations
 
 - Associations (T2-20, `associations 14/20`, 15 routes: yearly fee campaigns with preview, run, retry and payment notices; restricted funds with balances and movements):
-  - No EF migration yet for the new table `assoc_fee_campaign_items` (unique on tenant, campaign, member): a migrated database lacks it, so starting a campaign or listing its items fails there until the migration is added. No seeder writes to it. `assoc_fund_projects.updated_at` and `assoc_fee_campaign_items.status` are concurrency tokens (no column change).
+  - The table `assoc_fee_campaign_items` (unique on tenant, campaign, member) is migrated by `CatchUpThroughAssociationsPart15` (added with T2-21). No seeder writes to it. `assoc_fund_projects.updated_at` and `assoc_fee_campaign_items.status` are concurrency tokens (no column change).
   - A campaign runs inside the request, one commit per member; the Laravel queue for large registers (`fee_campaign_queue_threshold`, `202`) is not ported. An interrupted run stays `processing` and is finished with `retry`.
   - A run issues no document: the document is created when the fee is paid and is excluded from SDI, also for the `fattura_pa` channel, whose notice therefore promises a receipt, not an electronic invoice.
   - The `stripe` channel opens the local placeholder payment link. Nothing prevents a second campaign for the same year from charging the same members again (as in Laravel).
