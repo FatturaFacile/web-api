@@ -4,6 +4,7 @@
 
 using System.Net;
 using FatturaFacile.Api.Siem;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Siem;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -66,24 +67,25 @@ public sealed class SiemTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var world = await factory.SeedCatalogWorldAsync("SiemSessions");
         using var anonymous = factory.CreateHttpsClient();
-        var tokens = await anonymous.LoginBearerAsync(world.ReaderEmail, TestData.Password);
-        using var reader = factory.CreateHttpsClient();
-        reader.DefaultRequestHeaders.Authorization = new("Bearer", tokens.GetProperty("accessToken").GetString());
+        var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "siem-member", TenantRoles.Member);
+        var tokens = await anonymous.LoginBearerAsync(memberEmail, TestData.Password);
+        using var member = factory.CreateHttpsClient();
+        member.DefaultRequestHeaders.Authorization = new("Bearer", tokens.GetProperty("accessToken").GetString());
         using var owner = await factory.CreateHttpsClient().AuthorizeAsync(world.OwnerEmail);
 
-        using var mine = await reader.GetAtAsync(Security + "/me/sessions");
+        using var mine = await member.GetAtAsync(Security + "/me/sessions");
         using var all = await owner.GetAtAsync(Security + "/sessions?status=all");
-        using var forbidden = await reader.GetAtAsync(Security + "/sessions");
+        using var forbidden = await member.GetAtAsync(Security + "/sessions");
         using var invalid = await owner.GetAtAsync(Security + "/sessions?status=gone");
         var session = (await mine.DataAsync()).EnumerateArray().Single();
         var id = session.GetProperty("id").GetGuid();
         var ownerSession = (await all.DataAsync()).EnumerateArray().First(s => s.GetProperty("user_id").GetGuid() == world.Owner).GetProperty("id").GetGuid();
-        using var notMine = await reader.DeleteAtAsync($"{Security}/me/sessions/{ownerSession}");
+        using var notMine = await member.DeleteAtAsync($"{Security}/me/sessions/{ownerSession}");
         using var missing = await owner.DeleteAtAsync($"{Security}/sessions/{Guid.NewGuid()}");
-        using var bulkForbidden = await reader.PostJsonAsync(Security + "/sessions/revoke-all", new { });
-        using var others = await reader.PostJsonAsync(Security + "/me/sessions/revoke-all", new { });
+        using var bulkForbidden = await member.PostJsonAsync(Security + "/sessions/revoke-all", new { });
+        using var others = await member.PostJsonAsync(Security + "/me/sessions/revoke-all", new { });
         using var revoked = await owner.DeleteAtAsync($"{Security}/sessions/{id}");
-        using var refused = await reader.GetAtAsync(Security + "/me/sessions");
+        using var refused = await member.GetAtAsync(Security + "/me/sessions");
         using var refresh = await anonymous.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = tokens.GetProperty("refreshToken").GetString() });
         using var everyone = await owner.PostJsonAsync(Security + "/sessions/revoke-all", new { except_current = true });
         using var own = await owner.PostJsonAsync(Security + "/me/sessions/revoke-all", new { except_current = false });

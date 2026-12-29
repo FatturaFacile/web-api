@@ -5,6 +5,7 @@
 using System.Net;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
@@ -80,23 +81,24 @@ public sealed class CollaborationTests(ApiFactory factory) : IClassFixture<ApiFa
     {
         var world = await factory.SeedCatalogWorldAsync("CollabComments");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        var (_, authorEmail) = await factory.AddMemberAsync(world.Tenant, "commenter", TenantRoles.Member);
+        using var author = await factory.CreateBearerClientAsync(authorEmail);
         var records = await SeedRecordsAsync(world.Tenant, "Comment");
         var comments = $"{Root}/records/contact/{records.Contact}/comments";
 
-        using var mentionable = await owner.GetAtAsync($"{Root}/mentionable-users?q={Uri.EscapeDataString(world.ReaderEmail)}");
+        using var mentionable = await owner.GetAtAsync($"{Root}/mentionable-users?q={Uri.EscapeDataString(authorEmail)}");
         var colleague = (await mentionable.DataAsync()).EnumerateArray().Single().GetProperty("id").GetGuid();
-        using var created = await reader.PostIdempotentAsync(comments, new { body = "Please check", mentions = new[] { world.Owner, colleague } }, "collab-comment-0001");
-        using var repeated = await reader.PostIdempotentAsync(comments, new { body = "Please check", mentions = new[] { world.Owner, colleague } }, "collab-comment-0001");
+        using var created = await author.PostIdempotentAsync(comments, new { body = "Please check", mentions = new[] { world.Owner, colleague } }, "collab-comment-0001");
+        using var repeated = await author.PostIdempotentAsync(comments, new { body = "Please check", mentions = new[] { world.Owner, colleague } }, "collab-comment-0001");
         var comment = await created.DataAsync(HttpStatusCode.Created);
         var id = comment.Id();
         using var listed = await owner.GetAtAsync(comments);
         using var hijack = await owner.PutAsJsonAsync(new Uri($"{Root}/comments/{id}", UriKind.Relative), new { body = "Hijack" });
-        using var edited = await reader.PutAsJsonAsync(new Uri($"{Root}/comments/{id}", UriKind.Relative), new { body = "Edited" });
+        using var edited = await author.PutAsJsonAsync(new Uri($"{Root}/comments/{id}", UriKind.Relative), new { body = "Edited" });
         var stored = await factory.InGlobalScopeAsync(ctx => ctx.CollabComments.IgnoreQueryFilters().SingleAsync(c => c.Id == Guid.Parse(id)));
         using var ownerComment = await owner.PostJsonAsync(comments, new { body = "Mine" });
         var ownerId = (await ownerComment.DataAsync(HttpStatusCode.Created)).Id();
-        using var notAllowed = await reader.DeleteAtAsync($"{Root}/comments/{ownerId}");
+        using var notAllowed = await author.DeleteAtAsync($"{Root}/comments/{ownerId}");
         using var moderated = await owner.DeleteAtAsync($"{Root}/comments/{id}");
         using var gone = await owner.DeleteAtAsync($"{Root}/comments/{id}");
         using var after = await owner.GetAtAsync(comments);
