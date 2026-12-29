@@ -40,6 +40,7 @@ public static partial class PreferenceSchemas
         "internal_transfer_account_code", "generic_expense_account_code", "interest_income_account_code",
         "interest_expense_account_code", "fx_unrealised_gain_account_code", "fx_unrealised_loss_account_code",
         "cash_difference_account_code", "fx_realised_gain_account_code", "fx_realised_loss_account_code",
+        "sdd_receivables_account_code",
     ];
 
     private static readonly string[] FundTypes = [.. Enumerable.Range(1, 22).Select(n => "TC" + n.ToString("00", System.Globalization.CultureInfo.InvariantCulture))];
