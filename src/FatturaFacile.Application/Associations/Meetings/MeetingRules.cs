@@ -44,12 +44,6 @@ public static class MeetingRules
     /// <returns><see langword="true"/> when it is.</returns>
     public static bool IsIn(string status, params string[] wanted) => wanted.Contains(status, StringComparer.Ordinal);
 
-    private static async Task<AssociationMeeting> RequireCoreAsync(IRepository<AssociationMeeting> meetings, Guid id, CancellationToken cancellationToken)
-    {
-        return await meetings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
-            ?? throw AssociationErrors.NotFound("Meeting not found.");
-    }
-
     /// <summary>Refuses changes to a meeting that is neither a draft nor convened.</summary>
     /// <param name="meeting">The meeting.</param>
     /// <exception cref="Domain.Exceptions.ConflictException">The meeting is locked.</exception>
@@ -66,4 +60,10 @@ public static class MeetingRules
     /// <returns>The exception.</returns>
     public static Exception Locked() =>
         AssociationErrors.Conflict("association_governance.meeting_locked", "The meeting can no longer be changed.");
+
+    private static async Task<AssociationMeeting> RequireCoreAsync(IRepository<AssociationMeeting> meetings, Guid id, CancellationToken cancellationToken)
+    {
+        return await meetings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
+            ?? throw AssociationErrors.NotFound("Meeting not found.");
+    }
 }

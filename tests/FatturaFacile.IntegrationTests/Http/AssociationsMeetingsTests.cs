@@ -140,7 +140,7 @@ public sealed class AssociationsMeetingsTests(AssociationsFactory factory) : ICl
         using var owner = await factory.CreateBearerClientAsync(seed.Base.Base.World.OwnerEmail);
         var today = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         using var paid = await owner.PostAsJsonAsync($"{Admin}/instalments/{seed.Base.Base.InstalmentId}/payments", new { amount = "120.00", paid_on = today, method = "cash" });
-        var number = (await paid.DataAsync(HttpStatusCode.Created)).GetProperty("receipt").GetProperty("number").GetString()!;
+        var number = (await paid.DataAsync(HttpStatusCode.Created)).GetProperty("receipt").GetProperty("number").GetString();
 
         Invoice document;
         await using (var scope = factory.Services.CreateAsyncScope())

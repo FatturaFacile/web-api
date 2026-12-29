@@ -68,13 +68,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
         return StoreCoreAsync(payload, cancellationToken);
     }
 
-    private async Task<IActionResult> StoreCoreAsync(MeetingFields payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new SaveMeetingCommand(null, payload), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.meeting_created", "Meeting prepared", cancellationToken).ConfigureAwait(false);
-        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
-    }
-
     /// <summary>Shows a meeting with agenda, attachments, participants and quorum.</summary>
     /// <param name="id">The meeting.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -111,13 +104,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
         return UpdateCoreAsync(id, payload, cancellationToken);
     }
 
-    private async Task<IActionResult> UpdateCoreAsync(Guid id, MeetingFields payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new SaveMeetingCommand(id, payload), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.meeting_updated", "Meeting updated", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
-    }
-
     /// <summary>Deletes a draft meeting.</summary>
     /// <param name="id">The meeting.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -152,13 +138,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
     {
         ArgumentNullException.ThrowIfNull(payload);
         return AgendaItemsStoreCoreAsync(id, payload, cancellationToken);
-    }
-
-    private async Task<IActionResult> AgendaItemsStoreCoreAsync(Guid id, AgendaItemPayload payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new AddAgendaItemCommand(id, payload.Title, payload.Description), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.agenda_item_added", "Point added to the agenda", cancellationToken).ConfigureAwait(false);
-        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 
     /// <summary>Attaches a document to the notice.</summary>
@@ -213,13 +192,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
         return AttendanceCoreAsync(id, payload, cancellationToken);
     }
 
-    private async Task<IActionResult> AttendanceCoreAsync(Guid id, MeetingAttendancePayload payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new RecordMeetingAttendanceCommand(id, payload.Entries), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.attendance_recorded", "Attendance recorded", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
-    }
-
     /// <summary>Prepares a ballot.</summary>
     /// <param name="id">The meeting.</param>
     /// <param name="payload">The ballot.</param>
@@ -237,13 +209,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
     {
         ArgumentNullException.ThrowIfNull(payload);
         return BallotsStoreCoreAsync(id, payload, cancellationToken);
-    }
-
-    private async Task<IActionResult> BallotsStoreCoreAsync(Guid id, CreateBallotPayload payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new CreateBallotCommand(id, payload.Question, payload.Options, payload.IsSecret, payload.MajorityRule, payload.QualifiedPercent, payload.AgendaItemId), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.ballot_created", "Ballot prepared", cancellationToken).ConfigureAwait(false);
-        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 
     /// <summary>Cancels a meeting that has not been held.</summary>
@@ -323,13 +288,6 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
         return HoldCoreAsync(id, payload, cancellationToken);
     }
 
-    private async Task<IActionResult> HoldCoreAsync(Guid id, HoldMeetingPayload payload, CancellationToken cancellationToken)
-    {
-        var result = await mediator.Send(new HoldMeetingCommand(id, payload.Call), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("associations.messages.meeting_held", "Meeting opened", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
-    }
-
     /// <summary>Prints the letters of the notice and records them as delivered.</summary>
     /// <param name="id">The meeting.</param>
     /// <param name="participantIds">Comma separated participants, everybody when empty.</param>
@@ -371,5 +329,47 @@ public sealed class AssociationMeetingsController(ISender mediator, ResourceMess
         var result = await mediator.Send(new CreateMeetingMinutesCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("associations.messages.minutes_created", "Minutes drafted", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> StoreCoreAsync(MeetingFields payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SaveMeetingCommand(Id: null, payload), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.meeting_created", "Meeting prepared", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> UpdateCoreAsync(Guid id, MeetingFields payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SaveMeetingCommand(id, payload), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.meeting_updated", "Meeting updated", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AgendaItemsStoreCoreAsync(Guid id, AgendaItemPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new AddAgendaItemCommand(id, payload.Title, payload.Description), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.agenda_item_added", "Point added to the agenda", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> AttendanceCoreAsync(Guid id, MeetingAttendancePayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RecordMeetingAttendanceCommand(id, payload.Entries), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.attendance_recorded", "Attendance recorded", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> BallotsStoreCoreAsync(Guid id, CreateBallotPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new CreateBallotCommand(id, payload.Question, payload.Options, payload.IsSecret, payload.MajorityRule, payload.QualifiedPercent, payload.AgendaItemId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.ballot_created", "Ballot prepared", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> HoldCoreAsync(Guid id, HoldMeetingPayload payload, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new HoldMeetingCommand(id, payload.Call), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("associations.messages.meeting_held", "Meeting opened", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 }

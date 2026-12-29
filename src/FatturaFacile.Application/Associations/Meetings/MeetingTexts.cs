@@ -23,13 +23,6 @@ public sealed class MeetingTexts(ITranslator translator)
         return TextCoreAsync(key, fallback, parameters, cancellationToken);
     }
 
-    private async Task<string> TextCoreAsync(string key, string fallback, (string Name, object? Value)[] parameters, CancellationToken cancellationToken)
-    {
-        var values = parameters.ToDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);
-        return await translator.TranslateAsync("association_governance." + key, parameters: values, cancellationToken: cancellationToken).ConfigureAwait(false)
-            ?? fallback;
-    }
-
     /// <summary>The name of the body of a meeting.</summary>
     /// <param name="meeting">The meeting.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -40,5 +33,12 @@ public sealed class MeetingTexts(ITranslator translator)
         return string.Equals(meeting.Body, "other", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(meeting.BodyName)
             ? Task.FromResult(meeting.BodyName)
             : TextAsync("body." + meeting.Body, meeting.Body, cancellationToken);
+    }
+
+    private async Task<string> TextCoreAsync(string key, string fallback, (string Name, object? Value)[] parameters, CancellationToken cancellationToken)
+    {
+        var values = parameters.ToDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);
+        return await translator.TranslateAsync("association_governance." + key, parameters: values, cancellationToken: cancellationToken).ConfigureAwait(false)
+            ?? fallback;
     }
 }

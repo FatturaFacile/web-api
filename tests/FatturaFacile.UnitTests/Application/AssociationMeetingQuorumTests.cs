@@ -51,7 +51,7 @@ public sealed class AssociationMeetingQuorumTests
             SecondCallAt = new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc),
         };
 
-        var errors = validator.Validate(new SaveMeetingCommand(null, fields)).Errors.Select(e => e.PropertyName).ToList();
+        List<string> errors = [.. validator.Validate(new SaveMeetingCommand(Id: null, fields)).Errors.Select(e => e.PropertyName)];
 
         Assert.Contains("title", errors);
         Assert.Contains("body_name", errors);
