@@ -131,7 +131,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
             bank_account_id = bank,
             statement_number = number,
             statement_date = "2026-03-10",
-            format = "camt053",
+            format = "CAMT_053",
             opening_balance = 0m,
             closing_balance = lines.Sum(l => l.Amount),
             lines = lines.Select(l => new { booking_date = "2026-03-10", value_date = "2026-03-10", amount = l.Amount, remittance_information = l.Text, counterparty_name = l.Name }),
