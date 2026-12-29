@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Hosting;
 using FatturaFacile.Infrastructure;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
@@ -10,6 +11,13 @@ using FatturaFacile.Infrastructure.Persistence.Seeding;
 if (args is ["--export-i18n", var exportDirectory])
 {
     _ = SeededDictionaryExporter.Export(exportDirectory);
+    return 0;
+}
+
+// Build-time normalization of the exported OpenAPI document (same text on every operating system): nothing is hosted.
+if (args is ["--normalize-openapi", var documentPath])
+{
+    OpenApiDocumentNewlines.NormalizeFile(documentPath);
     return 0;
 }
 

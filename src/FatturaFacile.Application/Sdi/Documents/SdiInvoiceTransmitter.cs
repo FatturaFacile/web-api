@@ -85,6 +85,11 @@ public sealed class SdiInvoiceTransmitter(
             throw SdiErrors.Invoice(["SDI transmission is disabled for this tenant."]);
         }
 
+        if (source.ExcludedFromSdi)
+        {
+            throw SdiErrors.Invoice([SdiErrors.InternalDocument]);
+        }
+
         var invoice = source.Invoice;
         if (!string.Equals(invoice.Jurisdiction, Invoice.JurisdictionItaly, StringComparison.Ordinal)
             || invoice.IsProforma

@@ -36,6 +36,7 @@
     <ItemGroup>
         <EmbeddedResource Include="Persistence\Seeding\Data\module-permissions.json" LogicalName="FatturaFacile.Infrastructure.Seeding.module-permissions.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\academy-content.json" LogicalName="FatturaFacile.Infrastructure.Seeding.academy-content.json" />
+        <EmbeddedResource Include="Persistence\Seeding\Data\certified-reply-templates.json" LogicalName="FatturaFacile.Infrastructure.Seeding.certified-reply-templates.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\chart-templates.json" LogicalName="FatturaFacile.Infrastructure.Seeding.chart-templates.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\clm-clause-templates.json" LogicalName="FatturaFacile.Infrastructure.Seeding.clm-clause-templates.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\customs-master-data.json" LogicalName="FatturaFacile.Infrastructure.Seeding.customs-master-data.json" />

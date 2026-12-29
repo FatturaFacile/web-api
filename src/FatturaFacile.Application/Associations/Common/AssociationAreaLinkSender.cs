@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="mailer">The mailer.</param>
 /// <param name="options">The association options.</param>
 /// <param name="members">The members.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class AssociationAreaLinkSender(
@@ -31,6 +33,7 @@ public sealed class AssociationAreaLinkSender(
     IPortalMailer mailer,
     IOptions<AssociationOptions> options,
     IRepository<AssociationMember> members,
+    ISecretProtector protector,
     TimeProvider timeProvider)
 {
     /// <summary>Issues a link, revoking the previous ones; nothing is sent to a person without an email.</summary>
@@ -82,7 +85,7 @@ public sealed class AssociationAreaLinkSender(
             throw AssociationErrors.RuleViolation("associations.area_not_a_person", $"This {nameof(contact)} is neither a member nor a guardian.");
         }
 
-        if (found.Count > 0 && found[0].IsMinor(today) && !guardian)
+        if (found.Count > 0 && found[0].IsMinor(protector, today) && !guardian)
         {
             throw AssociationErrors.RuleViolation("associations.area_minor", "A minor uses the member area through a guardian.");
         }
@@ -100,7 +103,7 @@ public sealed class AssociationAreaLinkSender(
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(now);
         var contactId = member.ContactId;
-        if (member.IsMinor(today))
+        if (member.IsMinor(protector, today))
         {
             var links = await guardianships.ListAsync(g => g.MinorMemberId == member.Id, cancellationToken).ConfigureAwait(false);
             var primary = links.Where(g => g.IsActiveOn(today)).OrderByDescending(g => g.IsPrimary).FirstOrDefault();

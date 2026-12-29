@@ -9,7 +9,7 @@ namespace FatturaFacile.Domain.Associations;
 /// <summary>
 /// A payment of a fee instalment ("assoc_fee_payments").
 /// </summary>
-public sealed class AssociationFeePayment : BaseEnterpriseEntity, ITenantEntity
+public sealed class AssociationFeePayment : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <summary>Method of an online payment.</summary>
     public const string OnlineMethod = "online";
@@ -43,6 +43,18 @@ public sealed class AssociationFeePayment : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Gets or sets the receipt identifier.</summary>
     public Guid? ReceiptId { get; set; }
+
+    /// <summary>Gets or sets when the payment was reversed (UTC).</summary>
+    public DateTime? ReversedAt { get; set; }
+
+    /// <summary>Gets or sets why it was reversed.</summary>
+    public string? ReversalReason { get; set; }
+
+    /// <summary>Gets or sets who reversed it.</summary>
+    public Guid? ReversedBy { get; set; }
+
+    /// <summary>Gets or sets the version that lets a payment be reversed only once.</summary>
+    public int LockVersion { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

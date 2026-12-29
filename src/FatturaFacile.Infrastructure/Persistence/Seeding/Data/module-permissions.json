@@ -3,6 +3,7 @@
     "accountant_readonly"
   ],
   "readOnlySafeRoutes": [
+    "bonded-warehouses.mrn-lots.discharge.simulate",
     "olive-mill.settlements.preview",
     "crisis-monitoring.stress-test",
     "mobile.devices.register",

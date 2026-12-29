@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Childcare;
 using FatturaFacile.Domain.Collaboration;
 using FatturaFacile.Domain.CollaborationWorkspace;
 using FatturaFacile.Domain.Communication;
@@ -1289,6 +1290,24 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the childcare groups.</summary>
+    public DbSet<ChildcareGroup> ChildcareGroups => Set<ChildcareGroup>();
+
+    /// <summary>Gets the children of the childcare module.</summary>
+    public DbSet<ChildcareChild> ChildcareChildren => Set<ChildcareChild>();
+
+    /// <summary>Gets the reference persons of the children.</summary>
+    public DbSet<ChildcareReferencePerson> ChildcareReferencePersons => Set<ChildcareReferencePerson>();
+
+    /// <summary>Gets the weekly plans of the children.</summary>
+    public DbSet<ChildcareWeeklyPlan> ChildcareWeeklyPlans => Set<ChildcareWeeklyPlan>();
+
+    /// <summary>Gets the childcare fee plans.</summary>
+    public DbSet<ChildcareFeePlan> ChildcareFeePlans => Set<ChildcareFeePlan>();
+
+    /// <summary>Gets the fee assignments of the children.</summary>
+    public DbSet<ChildcareChildFee> ChildcareChildFees => Set<ChildcareChildFee>();
+
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
 
@@ -1315,6 +1334,9 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the assoc_campaign_expenses rows.</summary>
     public DbSet<AssociationCampaignExpense> AssociationCampaignExpenses => Set<AssociationCampaignExpense>();
+
+    /// <summary>Gets the allocations of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleAllocation> AssociationFivePerMilleAllocations => Set<AssociationFivePerMilleAllocation>();
 
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
@@ -1388,8 +1410,14 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association agenda items.</summary>
     public DbSet<AssociationMeetingAgendaItem> AssociationMeetingAgendaItems => Set<AssociationMeetingAgendaItem>();
 
+    /// <summary>Gets the affiliations to parent bodies.</summary>
+    public DbSet<AssociationNetworkLink> AssociationNetworkLinks => Set<AssociationNetworkLink>();
+
     /// <summary>Gets the association minutes.</summary>
     public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
+
+    /// <summary>Gets the deliveries of notices and minutes of the associations module.</summary>
+    public DbSet<AssociationDelivery> AssociationDeliveries => Set<AssociationDelivery>();
 
     /// <summary>Gets the association protocol entries.</summary>
     public DbSet<AssociationProtocolEntry> AssociationProtocolEntries => Set<AssociationProtocolEntry>();
@@ -1414,6 +1442,9 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association members.</summary>
     public DbSet<AssociationMember> AssociationMembers => Set<AssociationMember>();
+
+    /// <summary>Gets the offices people hold in the association.</summary>
+    public DbSet<AssociationMemberSocialRole> AssociationMemberSocialRoles => Set<AssociationMemberSocialRole>();
 
     /// <summary>Gets the association guardianships.</summary>
     public DbSet<AssociationGuardianship> AssociationGuardianships => Set<AssociationGuardianship>();
@@ -1483,6 +1514,15 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association meetings.</summary>
     public DbSet<AssociationMeeting> AssociationMeetings => Set<AssociationMeeting>();
+
+    /// <summary>Gets the expenses of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleExpense> AssociationFivePerMilleExpenses => Set<AssociationFivePerMilleExpense>();
+
+    /// <summary>Gets the register of Law 398/1991.</summary>
+    public DbSet<AssociationLex398Entry> AssociationLex398Entries => Set<AssociationLex398Entry>();
+
+    /// <summary>Gets the meeting attachments.</summary>
+    public DbSet<AssociationMeetingAttachment> AssociationMeetingAttachments => Set<AssociationMeetingAttachment>();
 
     /// <summary>Gets the association meeting participants.</summary>
     public DbSet<AssociationMeetingParticipant> AssociationMeetingParticipants => Set<AssociationMeetingParticipant>();

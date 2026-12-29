@@ -14,6 +14,7 @@ using FatturaFacile.Application.AiOrchestrator.Orchestration;
 using FatturaFacile.Application.Analytics.Schedules;
 using FatturaFacile.Application.Assistant;
 using FatturaFacile.Application.BillsPortfolio.Attachments;
+using FatturaFacile.Application.BondedWarehouses;
 using FatturaFacile.Application.BulkOperations;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
@@ -100,6 +101,7 @@ using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
 using FatturaFacile.Infrastructure.Catalog;
+using FatturaFacile.Infrastructure.CertifiedMail;
 using FatturaFacile.Infrastructure.Cmms;
 using FatturaFacile.Infrastructure.CollaborationWorkspace;
 using FatturaFacile.Infrastructure.Communication;
@@ -210,6 +212,7 @@ public static class InfrastructureLayerRegistration
 
         _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
         _ = services.AddOptions<InventoryOptions>().Bind(configuration.GetSection(InventoryOptions.SectionName));
+        _ = services.AddOptions<BondedWarehousesOptions>().Bind(configuration.GetSection(BondedWarehousesOptions.SectionName));
         _ = services.AddOptions<CmmsOptions>().Bind(configuration.GetSection(CmmsOptions.SectionName));
 
         services.TryAddSingleton(TimeProvider.System);
@@ -240,6 +243,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<FiscalPrinterOptions>().Bind(configuration.GetSection(FiscalPrinterOptions.SectionName));
         _ = services.AddFiscalPrinterInfrastructure();
         _ = services.AddAssociationsInfrastructure(configuration);
+        _ = services.AddCertifiedMailInfrastructure(configuration);
+        _ = services.AddOptions<Application.Childcare.ChildcareOptions>().Bind(configuration.GetSection("Childcare"));
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();
@@ -419,6 +424,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, CostAllocationDriverSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, CertifiedReplyTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, CustomPrintTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxPaymentReferenceSeeder>();

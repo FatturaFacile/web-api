@@ -22,11 +22,14 @@ using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Beekeeping;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.BillsPortfolio;
+using FatturaFacile.Application.BondedWarehouses;
 using FatturaFacile.Application.Budgeting;
 using FatturaFacile.Application.BulkOperations;
 using FatturaFacile.Application.BusinessIntelligence;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
+using FatturaFacile.Application.CertifiedMail;
+using FatturaFacile.Application.Childcare;
 using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.Cmms;
 using FatturaFacile.Application.Collaboration;
@@ -272,6 +275,9 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.Beekeeping",
+        "FatturaFacile.Application.BondedWarehouses",
+        "FatturaFacile.Application.CertifiedMail",
+        "FatturaFacile.Application.Childcare",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -468,6 +474,9 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
             cfg.AddProfile<BeekeepingMappingProfile>();
+            cfg.AddProfile<BondedWarehousesMappingProfile>();
+            cfg.AddProfile<CertifiedMailMappingProfile>();
+            cfg.AddProfile<ChildcareMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -638,6 +647,9 @@ public static class ApplicationLayerRegistration
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
         _ = services.AddBeekeeping();
+        _ = services.AddBondedWarehouses();
+        _ = services.AddCertifiedMail();
+        _ = services.AddChildcare();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

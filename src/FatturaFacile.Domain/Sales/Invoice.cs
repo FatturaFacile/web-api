@@ -409,6 +409,12 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// </summary>
     public string? VatNature { get; private set; }
 
+    /// <summary>
+    /// Gets a value indicating whether the document is an internal one that never goes to the exchange system
+    /// (Laravel "sdi_excluded"), such as the receipt of an association fee.
+    /// </summary>
+    public bool ExcludedFromSdi { get; private set; }
+
     /// <summary>Gets a value indicating whether the virtual stamp duty applies.</summary>
     public bool StampDutyApplied { get; private set; }
 
@@ -502,6 +508,9 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         EnasarcoEnabled = enasarcoEnabled;
         EnasarcoAgentType = CatalogText.Optional(enasarcoAgentType, ShortTextMaxLength, nameof(enasarcoAgentType));
     }
+
+    /// <summary>Marks the document as one that is never transmitted to the exchange system.</summary>
+    public void ExcludeFromSdi() => ExcludedFromSdi = true;
 
     /// <summary>
     /// Sets the VAT nature stated for the whole document.
@@ -799,10 +808,10 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// issuing it opens no receivable.
     /// </summary>
     /// <param name="documentType">The FatturaPA document type (TD16 to TD29).</param>
-    /// <param name="sourcePassiveInvoiceId">The received invoice the document is issued from.</param>
+    /// <param name="sourcePassiveInvoiceId">The received invoice the document is issued from, or <see langword="null"/> when there is none (TD22, TD23 extractions).</param>
     /// <param name="vatNature">The VAT nature code, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">The document type or the VAT nature is not valid.</exception>
-    public void MarkSelfInvoice(string documentType, Guid sourcePassiveInvoiceId, string? vatNature)
+    public void MarkSelfInvoice(string documentType, Guid? sourcePassiveInvoiceId, string? vatNature)
     {
         ArgumentNullException.ThrowIfNull(documentType);
         if (!FiscalDocumentTypes.IsKnown(documentType))

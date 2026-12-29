@@ -29,6 +29,9 @@ public sealed class AssociationRegistryAssignment : BaseEnterpriseEntity, ITenan
     /// <summary>Gets or sets the last day of validity.</summary>
     public DateOnly? ValidTo { get; set; }
 
+    /// <summary>Gets or sets optional notes.</summary>
+    public string? Notes { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

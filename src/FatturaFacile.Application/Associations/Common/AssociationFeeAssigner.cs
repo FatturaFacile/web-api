@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 
@@ -13,6 +14,7 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="discounts">The family discounts.</param>
 /// <param name="members">The members.</param>
 /// <param name="guardianships">The guardianships.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 public sealed class AssociationFeeAssigner(
     IRepository<AssociationFeeAssignment> assignments,
@@ -20,6 +22,7 @@ public sealed class AssociationFeeAssigner(
     IRepository<AssociationFamilyDiscount> discounts,
     IRepository<AssociationMember> members,
     IRepository<AssociationGuardianship> guardianships,
+    ISecretProtector protector,
     TimeProvider timeProvider)
 {
     /// <summary>Computes the months between two due dates of a frequency.</summary>
@@ -67,7 +70,51 @@ public sealed class AssociationFeeAssigner(
     {
         ArgumentNullException.ThrowIfNull(member);
         ArgumentNullException.ThrowIfNull(plan);
-        return AssignCoreAsync(member, plan, membershipId, startsOn, endsOn, cancellationToken);
+        return AssignCoreAsync(member, plan, membershipId, startsOn, endsOn, new AssociationFeeOverrides(), cancellationToken);
+    }
+
+    /// <summary>Assigns a plan to a member with the choices of the staff. The caller saves the changes.</summary>
+    /// <param name="member">The member.</param>
+    /// <param name="plan">The plan.</param>
+    /// <param name="membershipId">The membership the fee belongs to.</param>
+    /// <param name="startsOn">The first day.</param>
+    /// <param name="endsOn">The last day.</param>
+    /// <param name="overrides">The choices of the staff.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The assignment.</returns>
+    public Task<AssociationFeeAssignment> AssignAsync(
+        AssociationMember member,
+        AssociationFeePlan plan,
+        Guid? membershipId,
+        DateOnly startsOn,
+        DateOnly endsOn,
+        AssociationFeeOverrides overrides,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(member);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(overrides);
+        return AssignCoreAsync(member, plan, membershipId, startsOn, endsOn, overrides, cancellationToken);
+    }
+
+    /// <summary>Charges a single amount without a plan, such as a ticket. The caller saves the changes.</summary>
+    /// <param name="member">The member.</param>
+    /// <param name="description">What is charged.</param>
+    /// <param name="amount">The amount.</param>
+    /// <param name="dueOn">The due date.</param>
+    /// <param name="courseId">The course.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The assignment.</returns>
+    public Task<AssociationFeeAssignment> ChargeAsync(
+        AssociationMember member,
+        string description,
+        decimal amount,
+        DateOnly dueOn,
+        Guid? courseId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(member);
+        return ChargeCoreAsync(member, description, amount, dueOn, courseId, cancellationToken);
     }
 
     private static int PeriodCount(AssociationFeePlan plan, DateOnly startsOn, DateOnly endsOn)
@@ -114,9 +161,10 @@ public sealed class AssociationFeeAssigner(
         Guid? membershipId,
         DateOnly startsOn,
         DateOnly endsOn,
+        AssociationFeeOverrides overrides,
         CancellationToken cancellationToken)
     {
-        var discount = await FamilyDiscountAsync(member, plan, cancellationToken).ConfigureAwait(false);
+        var discount = overrides.ApplyFamilyDiscount ? await FamilyDiscountAsync(member, plan, cancellationToken).ConfigureAwait(false) : null;
         var reduction = discount is null ? 0m : Math.Round(plan.Amount * discount.Percentage / 100m, 2, MidpointRounding.AwayFromZero);
         var unit = plan.Amount - reduction;
         var perAttendance = string.Equals(plan.Frequency, AssociationFeePlan.PerAttendanceFrequency, StringComparison.Ordinal) && plan.LessonsIncluded is null;
@@ -127,7 +175,8 @@ public sealed class AssociationFeeAssigner(
         {
             MemberId = member.Id,
             FeePlanId = plan.Id,
-            PayerContactId = await PayerContactAsync(member, cancellationToken).ConfigureAwait(false),
+            PayerContactId = overrides.PayerContactId ?? await PayerContactAsync(member, cancellationToken).ConfigureAwait(false),
+            CourseId = overrides.CourseId,
             MembershipId = membershipId,
             FamilyDiscountId = discount?.Id,
             Description = plan.Name,
@@ -154,10 +203,35 @@ public sealed class AssociationFeeAssigner(
         return assignment;
     }
 
+    private async Task<AssociationFeeAssignment> ChargeCoreAsync(
+        AssociationMember member,
+        string description,
+        decimal amount,
+        DateOnly dueOn,
+        Guid? courseId,
+        CancellationToken cancellationToken)
+    {
+        var assignment = new AssociationFeeAssignment
+        {
+            MemberId = member.Id,
+            PayerContactId = await PayerContactAsync(member, cancellationToken).ConfigureAwait(false),
+            CourseId = courseId,
+            Description = description,
+            StartsOn = dueOn,
+            GrossAmount = amount,
+            NetAmount = amount,
+        };
+        await assignments.AddAsync(assignment, cancellationToken).ConfigureAwait(false);
+        await instalments.AddAsync(
+            new AssociationFeeInstalment { FeeAssignmentId = assignment.Id, Sequence = 1, DueOn = dueOn, Amount = amount },
+            cancellationToken).ConfigureAwait(false);
+        return assignment;
+    }
+
     private async Task<Guid> PayerContactAsync(AssociationMember member, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        if (!member.IsMinor(today))
+        if (!member.IsMinor(protector, today))
         {
             return member.ContactId;
         }

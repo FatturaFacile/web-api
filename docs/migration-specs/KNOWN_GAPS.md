@@ -1,0 +1,92 @@
+# Known gaps of the migrated modules
+
+The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
+
+## T2-18 associations
+
+- Associations (T2-18, `associations 12/20`, 15 routes: membership card, suspension, renewal and end, minutes up to distribution, affiliation code, requests and consents):
+  - The remaining 108 routes are scheduled for `T2-19..T2-26`.
+  - `assoc_network_links` (new entity) and `assoc_member_social_roles` / `assoc_registry_assignments.notes` have no EF migration yet (final catch-up).
+  - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
+  - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
+  - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
+
+## T2-35 childcare
+
+- Childcare (T2-35, `childcare 1/4`, 14 routes: groups, children, waiting list, admission, reference persons, portal access, weekly plans, fee assignment, fee plans):
+  - The remaining 38 routes are scheduled for `T2-36..T2-38`; part 2 starts at `POST childcare/attendances/check-in`. No route lists or edits the fee assignments or reference persons (none in Laravel either).
+  - The portal link is sent with the generic portal magic-link mail, not a childcare text; the family portal that redeems `childcare_family` tokens arrives with its routes (`Childcare:FamilyPortalUrl`, `Childcare:FamilyTokenDays`).
+  - Personal and health data are protected with the Data Protection key ring (`ISecretProtector`); the childcare tables are not in the privacy personal-data register, and there is no retention or erasure for children yet.
+  - Capacity is guarded by a version on the group, so of two concurrent admissions to the last place one gets 409; tests written, not run.
+  - Only HTTP integration tests were added for this part (no dedicated unit tests).
+  - Schema: the migration `CatchUpThroughChildcarePart1` covers every model change up to here, so the "no EF migration yet" notes of earlier slices below are resolved. PostgreSQL was not applied to a server.
+
+## T2-17 associations
+
+- Associations (T2-17, `associations 11/20`, 15 routes: badges, QR, certificates and documents of a person, fee standing, guardians, registry types, offices and memberships up to activation):
+  - The remaining 123 routes are scheduled for `T2-18..T2-26`.
+  - Personal and health data of members, the signed name of authorizations and the physician and notes of certificates are now stored protected (column names unchanged, no backfill: recreate existing databases). `Consent.proof`, data subject requests, donor tax certificates and import batches are encrypted by Laravel too: their slices must use `ISecretProtector`.
+  - `assoc_registry_assignments.notes` is new and has no EF migration yet (final catch-up).
+  - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
+  - Opening a membership does not refuse a second one of the same person and year (as in Laravel); files are checked by extension and size only; tests written, not run.
+
+## T2-16 associations
+
+- Associations (T2-16, `associations 10/20`, 15 routes: meeting notices, participants, proxies, quorum, member documents, the registry of people and authorizations):
+  - The remaining 138 routes are scheduled for `T2-17..T2-26`.
+  - `assoc_member_social_roles` has no EF migration yet (final catch-up): the schema of a migrated database lacks it until then. No route gives an office yet (`members/{id}/social-roles`, later part), so the `board` source and the office filter find nobody.
+  - Still no route sets `max_proxies_per_holder` (proxies are refused without it), `lex398_enabled` or the other association settings, nor creates ticket-type registrations.
+  - Person data (date and place of birth, tax code, identity document, health notes) is stored in clear, unlike the Laravel model which encrypts it; applies to the earlier enrolment slices too.
+  - The notice is sent within the request, one recipient after the other; proxies and agenda positions share no lock. Each e-mail carries only the letter of its recipient (Laravel attached all letters).
+  - A new contact takes the country of the company; files of deleted documents stay in the store; tests written, not run.
+
+## T2-15 associations
+
+- Associations (T2-15, `associations 9/20`, 15 routes: meetings up to the draft minutes):
+  - The remaining 153 routes are scheduled for `T2-16..T2-26`.
+  - Still no route sets `lex398_enabled` or the other association settings (`GET/PUT settings` belong to a later part), nor creates ticket-type registrations (later part).
+  - Raw XML files uploaded by the user (Aruba upload, OpenAPI invoice without a local reference) are not matched against the internal documents.
+  - Meeting letters and minutes texts use the request locale; the letter PDF is a plain text layout.
+  - Meetings share no lock on agenda positions; attachments are checked by extension and size, and files of deleted meetings stay in the store.
+  - The migration `CatchUpAssociationsAndBondedWarehouses` (both providers) also carries the model changes T2-13, T2-14, T2-31 and T2-32 left without one; tests written, not run.
+
+## T2-14 associations
+
+- Associations (T2-14, `associations 8/20`, 15 routes: 5x1000 use, guardians, instalments and desk payments, Law 398/1991 register, meeting attachments and participants):
+  - The remaining 168 routes are scheduled for `T2-15..T2-26`.
+  - Fee documents are ordinary posted invoices numbered with the receipt, listed with the sales documents; since T2-15 they are flagged `ExcludedFromSdi` and never transmitted. The Law 398/1991 copy leaves them out.
+  - Sales posting has no per-line revenue account: the revenue account of the plan or of the settings (and the cost centre of the course) is reached with a second reclassification entry, which the VAT registers do not see.
+  - No route sets `lex398_enabled` (new setting, off by default), like the other settings below; legal parameters of the ceiling come from the catalogs.
+  - Online payment links keep the local address of the member area; no external payment driver.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+## T2-13 associations
+
+- Associations (T2-13, `associations 7/20`, 15 routes: enrolment forms and their documents, upload download, event registration cancellation, fee assignments, payment reversal, 5x1000):
+  - The remaining 183 routes are scheduled for `T2-14..T2-26`.
+  - No route sets the 5x1000 revenue account (nor the jurisdiction, donation revenue account or receipt prefix): without it an allocation is recorded and not posted. Expenses, report and CSV of an allocation are in the next part.
+  - Uploaded form documents are checked by extension and size, not by content; files of removed documents and deleted forms stay in the store.
+  - The schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
+
+
+## T2-31 bonded-warehouses
+
+- Bonded warehouses (T2-31 and T2-32, 25 of 25 routes):
+  - Declarations sent through the `local` channel get a `LOCAL...` reference that is not a customs MRN, so their proposals cannot be confirmed (same as Laravel: the local gateway is a simulation).
+  - Unlike Laravel, `Internal_Transfer_NoVAT` rows count as loads in the IVA register balance.
+  - The bonded events are published, but nothing subscribes to them (as in Laravel).
+  - The PDF exports are plain tables titled with the dataset name; column titles are the column keys.
+  - Automatic registration is off unless `BondedWarehouses:AutoRegisterFromCustoms` and `BondedWarehouses:AutoRegisterVatRatePercent` are set.
+  - The bonded tables are in no EF migration yet (`./tools/add-migration.ps1` after the parallel slices are merged); tests written, not run.
+
+## T2-33 / T2-34 certified-mail-nlp-gateway
+
+- Certified mail (T2-33, T2-34; all 27 routes):
+  - No ERP task is created for a deadline (`task_id` stays null): CRM activities are not migrated, so there is nothing to follow the assignee either.
+  - There is no legal case register, so `legal_case` links and lookup are empty.
+  - Escalations notify the owners and administrators (holders of `certified_mail.manage` are not added) and the recipients are not stored on the message.
+  - Polling and escalation run every five minutes (`CertifiedMail:Worker:Enabled`); there is no on-demand command.
+  - `preserve` builds a draft preservation batch of class `other` (digital preservation has no `certified_mail` class), sealed and dispatched with its own routes. Mailboxes with `auto_archive` only mark messages `pending`: nothing batches them automatically.
+  - Employees are matched by their work or personal email, not by the user email.
+  - The IMAP/SMTP connector is a minimal own client and was not run against a real provider; signature verification does not check revocation and uses the system trust store.
+  - The certified mail tables are in no EF migration yet; tests written, not run.

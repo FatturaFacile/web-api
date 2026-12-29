@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
@@ -15,6 +17,7 @@ namespace FatturaFacile.Application.Associations.Enrolment;
 /// <param name="registryTypes">The registry types.</param>
 /// <param name="registryAssignments">The registry assignments.</param>
 /// <param name="guardianships">The guardianships.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
 public sealed class EnrolmentCandidateRegistrar(
     IRepository<Contact> contacts,
@@ -22,6 +25,7 @@ public sealed class EnrolmentCandidateRegistrar(
     IRepository<AssociationRegistryType> registryTypes,
     IRepository<AssociationRegistryAssignment> registryAssignments,
     IRepository<AssociationGuardianship> guardianships,
+    ISecretProtector protector,
     TimeProvider timeProvider)
 {
     /// <summary>Registers a validated candidate. The caller saves the changes.</summary>
@@ -45,10 +49,10 @@ public sealed class EnrolmentCandidateRegistrar(
         {
             ContactId = contact.Id,
             Status = "candidate",
-            BirthDate = person.BirthDate,
-            BirthPlace = person.BirthPlace,
-            Gender = person.Gender,
-            TaxCode = person.TaxCode!.Trim().ToUpperInvariant(),
+            BirthDateProtected = protector.Seal(person.BirthDate),
+            BirthPlaceProtected = protector.Seal(person.BirthPlace),
+            GenderProtected = protector.Seal(person.Gender),
+            TaxCodeProtected = protector.Protect(person.TaxCode!.Trim().ToUpperInvariant()),
             TaxCodeHash = taxCodeHash,
         };
         await members.AddAsync(member, cancellationToken).ConfigureAwait(false);
@@ -61,7 +65,7 @@ public sealed class EnrolmentCandidateRegistrar(
                 cancellationToken).ConfigureAwait(false);
         }
 
-        if (member.IsMinor(today))
+        if (member.IsMinor(protector, today))
         {
             await LinkGuardianAsync(member, person, tenant, cancellationToken).ConfigureAwait(false);
         }

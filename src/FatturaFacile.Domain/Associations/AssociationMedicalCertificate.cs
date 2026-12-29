@@ -35,11 +35,11 @@ public sealed class AssociationMedicalCertificate : BaseEnterpriseEntity, ITenan
     /// <summary>Gets or sets the expiration date.</summary>
     public DateOnly ExpiresOn { get; set; }
 
-    /// <summary>Gets or sets the optional physician name.</summary>
-    public string? Physician { get; set; }
+    /// <summary>Gets or sets the protected physician.</summary>
+    public string? PhysicianProtected { get; set; }
 
-    /// <summary>Gets or sets optional notes.</summary>
-    public string? Notes { get; set; }
+    /// <summary>Gets or sets the protected notes.</summary>
+    public string? NotesProtected { get; set; }
 
     /// <summary>Gets or sets the storage disk name.</summary>
     public string? Disk { get; set; }

@@ -65857,6 +65857,7 @@
   "sdiPreflight.issue.SEND_FAILED": "Die letzte Übermittlung ist fehlgeschlagen",
   "sdiPreflight.issue.SPLIT_PAYMENT_EXPECTED": "Rechnungen an Behörden verwenden üblicherweise Split Payment (S)",
   "sdiPreflight.issue.XML_NOT_WELL_FORMED": "Das XML ist nicht wohlgeformt",
+  "sdiPreflight.issue.INTERNAL": "Internes Dokument, wird nicht an das SdI gesendet",
   "sdiPreflight.issue.XSD": "Schemaverletzung",
   "sdiPreflight.menu": "Vorabprüfung",
   "sdiPreflight.running": "Prüfungen laufen…",

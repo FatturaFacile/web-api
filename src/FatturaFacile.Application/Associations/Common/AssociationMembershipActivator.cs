@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Globalization;
-using System.Security.Cryptography;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
@@ -13,7 +12,7 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <summary>Admits a member on a pending membership: card number, QR credential, registry type and fee.</summary>
 /// <param name="settings">The association settings.</param>
 /// <param name="sequence">The document sequence that numbers the cards.</param>
-/// <param name="credentials">The credentials.</param>
+/// <param name="credentials">The credential service.</param>
 /// <param name="registryAssignments">The registry assignments.</param>
 /// <param name="feePlans">The fee plans.</param>
 /// <param name="fees">The fee assigner.</param>
@@ -21,15 +20,13 @@ namespace FatturaFacile.Application.Associations.Common;
 public sealed class AssociationMembershipActivator(
     IRepository<AssociationSetting> settings,
     IDocumentSequence sequence,
-    IRepository<AssociationCredential> credentials,
+    AssociationCredentialService credentials,
     IRepository<AssociationRegistryAssignment> registryAssignments,
     IRepository<AssociationFeePlan> feePlans,
     AssociationFeeAssigner fees,
     TimeProvider timeProvider)
 {
     private const string CardSequence = "association_card";
-
-    private const string PublicIdAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
 
     /// <summary>Activates a pending membership. The caller runs it in a transaction and saves the changes.</summary>
     /// <param name="membership">The tracked membership.</param>
@@ -58,33 +55,18 @@ public sealed class AssociationMembershipActivator(
             membership.CardNumber = setting.CardPrefix + number.SequentialNumber.ToString(CultureInfo.InvariantCulture).PadLeft(setting.CardPadding, '0');
         }
 
+        // Registry type and fee belong to the admission: reactivating a suspended membership does not repeat them.
+        var isAdmission = string.Equals(membership.Status, "pending", StringComparison.Ordinal);
         membership.Status = AssociationMembership.ActiveStatus;
         membership.IssuedOn ??= today;
         membership.StatusReason = null;
         member.Status = "active";
 
-        var previous = await credentials.ListAsync(
-            c => c.MemberId == member.Id && c.Kind == AssociationCredential.QrKind && c.RevokedAt == null,
-            cancellationToken).ConfigureAwait(false);
-        foreach (var row in previous)
+        _ = await credentials.IssueQrAsync(member.Id, membership.ValidTo.ToDateTime(new TimeOnly(23, 59, 59), DateTimeKind.Utc), cancellationToken).ConfigureAwait(false);
+        if (!isAdmission)
         {
-            var tracked = await credentials.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
-            if (tracked is not null)
-            {
-                tracked.RevokedAt = now;
-                tracked.RevokedReason = "replaced";
-            }
+            return;
         }
-
-        await credentials.AddAsync(
-            new AssociationCredential
-            {
-                MemberId = member.Id,
-                Kind = AssociationCredential.QrKind,
-                PublicId = RandomNumberGenerator.GetString(PublicIdAlphabet, 32),
-                ExpiresAt = membership.ValidTo.ToDateTime(new TimeOnly(23, 59, 59), DateTimeKind.Utc),
-            },
-            cancellationToken).ConfigureAwait(false);
 
         if (type.RegistryTypeId is { } registryTypeId)
         {
