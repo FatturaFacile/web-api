@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Childcare;
 using FatturaFacile.Domain.Collaboration;
 using FatturaFacile.Domain.CollaborationWorkspace;
 using FatturaFacile.Domain.Communication;
@@ -1288,6 +1289,24 @@ public sealed class ApplicationDbContext(
     /// Gets the deduplication ledger of the eBill webhooks.
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
+
+    /// <summary>Gets the childcare groups.</summary>
+    public DbSet<ChildcareGroup> ChildcareGroups => Set<ChildcareGroup>();
+
+    /// <summary>Gets the children of the childcare module.</summary>
+    public DbSet<ChildcareChild> ChildcareChildren => Set<ChildcareChild>();
+
+    /// <summary>Gets the reference persons of the children.</summary>
+    public DbSet<ChildcareReferencePerson> ChildcareReferencePersons => Set<ChildcareReferencePerson>();
+
+    /// <summary>Gets the weekly plans of the children.</summary>
+    public DbSet<ChildcareWeeklyPlan> ChildcareWeeklyPlans => Set<ChildcareWeeklyPlan>();
+
+    /// <summary>Gets the childcare fee plans.</summary>
+    public DbSet<ChildcareFeePlan> ChildcareFeePlans => Set<ChildcareFeePlan>();
+
+    /// <summary>Gets the fee assignments of the children.</summary>
+    public DbSet<ChildcareChildFee> ChildcareChildFees => Set<ChildcareChildFee>();
 
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();

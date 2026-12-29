@@ -244,6 +244,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddFiscalPrinterInfrastructure();
         _ = services.AddAssociationsInfrastructure(configuration);
         _ = services.AddCertifiedMailInfrastructure(configuration);
+        _ = services.AddOptions<Application.Childcare.ChildcareOptions>().Bind(configuration.GetSection("Childcare"));
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();
