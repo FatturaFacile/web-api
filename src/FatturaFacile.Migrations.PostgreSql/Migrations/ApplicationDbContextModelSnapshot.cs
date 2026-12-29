@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229064641_CatchUpThroughChildcarePart1";
+    public override string LastMigrationId => "20261229100143_CatchUpThroughChildcarePart2";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -12691,6 +12691,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("campaign_id");
 
+                b.Property<Guid?>("CertificateId")
+                    .IsConcurrencyToken()
+                    .HasColumnType("uuid")
+                    .HasColumnName("certificate_id");
+
                 b.Property<Guid?>("CostCenterId")
                     .HasColumnType("uuid")
                     .HasColumnName("cost_center_id");
@@ -12714,6 +12719,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("DonorId")
                     .HasColumnType("uuid")
                     .HasColumnName("donor_id");
+
+                b.Property<Guid?>("FundProjectId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fund_project_id");
 
                 b.Property<string>("InKindDescriptionProtected")
                     .HasColumnType("text")
@@ -12780,6 +12789,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("updated_by");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CertificateId");
 
                 b.HasIndex("TenantId");
 
@@ -12950,6 +12961,107 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId");
 
                 b.ToTable("assoc_donors");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDonorTaxCertificate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("CancellationReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("cancellation_reason");
+
+                b.Property<DateTime?>("CancelledAt")
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("cancelled_at");
+
+                b.Property<string>("CertificateNumber")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("certificate_number");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<int>("DonationsCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("donations_count");
+
+                b.Property<Guid>("DonorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("donor_id");
+
+                b.Property<int>("FiscalYear")
+                    .HasColumnType("integer")
+                    .HasColumnName("fiscal_year");
+
+                b.Property<string>("HolderProtected")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("holder_protected");
+
+                b.Property<DateOnly>("IssuedOn")
+                    .HasColumnType("date")
+                    .HasColumnName("issued_on");
+
+                b.Property<string>("Jurisdiction")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("jurisdiction");
+
+                b.Property<int>("SequentialNumber")
+                    .HasColumnType("integer")
+                    .HasColumnName("sequential_number");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalDeductibleAmount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("total_deductible_amount");
+
+                b.Property<decimal>("TotalNonDeductibleAmount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("total_non_deductible_amount");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DonorId");
+
+                b.HasIndex("TenantId", "FiscalYear", "SequentialNumber")
+                    .IsUnique();
+
+                b.ToTable("assoc_donor_tax_certificates");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationEnrolmentApplication", b =>
@@ -13681,6 +13793,122 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("assoc_fee_assignments");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFeeCampaign", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly>("BillingDate")
+                    .HasColumnType("date")
+                    .HasColumnName("billing_date");
+
+                b.Property<string>("CampaignName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("campaign_name");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateOnly>("DueDate")
+                    .HasColumnType("date")
+                    .HasColumnName("due_date");
+
+                b.Property<DateTime?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("finished_at");
+
+                b.Property<int>("FiscalYear")
+                    .HasColumnType("integer")
+                    .HasColumnName("fiscal_year");
+
+                b.Property<int>("GeneratedInvoicesCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("generated_invoices_count");
+
+                b.Property<bool>("IncludeOpenAmountDonationSlip")
+                    .HasColumnType("boolean")
+                    .HasColumnName("include_open_amount_donation_slip");
+
+                b.Property<string>("Jurisdiction")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("jurisdiction");
+
+                b.Property<int>("MembersCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("members_count");
+
+                b.Property<string>("MembershipTypeIdsJson")
+                    .HasColumnType("text")
+                    .HasColumnName("membership_type_ids_json");
+
+                b.Property<string>("PaymentChannel")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("payment_channel");
+
+                b.Property<int>("ProcessedCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("processed_count");
+
+                b.Property<DateTime?>("StartedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("started_at");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalBilledAmount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("total_billed_amount");
+
+                b.Property<decimal>("TotalCollectedAmount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("total_collected_amount");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "FiscalYear");
+
+                b.ToTable("assoc_fee_campaigns");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFeeInstalment", b =>
             {
                 b.Property<Guid>("Id")
@@ -14084,6 +14312,162 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "AllocationId");
 
                 b.ToTable("assoc_five_per_mille_expenses");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFundMovement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("amount");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("description");
+
+                b.Property<string>("Direction")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("direction");
+
+                b.Property<Guid>("FundProjectId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fund_project_id");
+
+                b.Property<DateOnly>("MovedOn")
+                    .HasColumnType("date")
+                    .HasColumnName("moved_on");
+
+                b.Property<Guid?>("SourceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("source_id");
+
+                b.Property<string>("SourceType")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("source_type");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "FundProjectId");
+
+                b.ToTable("assoc_fund_movements");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFundProject", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("description");
+
+                b.Property<DateOnly?>("EndsOn")
+                    .HasColumnType("date")
+                    .HasColumnName("ends_on");
+
+                b.Property<string>("FundType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("fund_type");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("name");
+
+                b.Property<DateOnly?>("StartsOn")
+                    .HasColumnType("date")
+                    .HasColumnName("starts_on");
+
+                b.Property<decimal?>("TargetAmount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("target_amount");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code");
+
+                b.ToTable("assoc_fund_projects");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationGeneralInterestActivity", b =>
@@ -14925,6 +15309,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("updated_by");
 
+                b.Property<bool?>("VotingRights")
+                    .HasColumnType("boolean")
+                    .HasColumnName("voting_rights");
+
                 b.HasKey("Id");
 
                 b.HasIndex("ContactId");
@@ -15293,6 +15681,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("approved_by");
 
                 b.Property<string>("BodyProtected")
+                    .IsConcurrencyToken()
                     .IsRequired()
                     .HasColumnType("text")
                     .HasColumnName("body_protected");
@@ -15336,6 +15725,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("sequential_number");
 
                 b.Property<string>("Status")
+                    .IsConcurrencyToken()
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)")
@@ -15346,6 +15736,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("tenant_id");
 
                 b.Property<string>("Title")
+                    .IsConcurrencyToken()
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)")
@@ -15366,6 +15757,80 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Status");
 
                 b.ToTable("assoc_minutes");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationNetworkLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("ConsentGrantedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("consent_granted_at");
+
+                b.Property<Guid?>("ConsentGrantedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consent_granted_by");
+
+                b.Property<DateTime?>("ConsentWithdrawnAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("consent_withdrawn_at");
+
+                b.Property<Guid?>("ConsentWithdrawnBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consent_withdrawn_by");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("ParentTenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("parent_tenant_id");
+
+                b.Property<DateTime>("RequestedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("requested_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ParentTenantId", "Status");
+
+                b.HasIndex("TenantId", "ParentTenantId")
+                    .IsUnique();
+
+                b.ToTable("assoc_network_links");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationPaymentLink", b =>
@@ -16273,6 +16738,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("certificate_alert_days");
 
+                b.Property<string>("CertificatePrefix")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("certificate_prefix");
+
                 b.Property<DateTime?>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
@@ -16308,6 +16779,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("DonationRevenueAccountId")
                     .HasColumnType("uuid")
                     .HasColumnName("donation_revenue_account_id");
+
+                b.Property<string>("EtsStatus")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("ets_status");
 
                 b.Property<string>("FeeReminderDaysJson")
                     .IsRequired()
@@ -16354,6 +16830,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text")
                     .HasColumnName("renewal_reminder_days_json");
+
+                b.Property<string>("TaxExemptReference")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("tax_exempt_reference");
 
                 b.Property<Guid?>("TenantId")
                     .HasColumnType("uuid")
@@ -27224,6 +27705,308 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("extracted_legal_deadlines");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareActivity", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("Capacity")
+                    .HasColumnType("integer")
+                    .HasColumnName("capacity");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<TimeOnly>("EndsAt")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("ends_at");
+
+                b.Property<int>("LockVersion")
+                    .HasColumnType("integer")
+                    .HasColumnName("lock_version");
+
+                b.Property<decimal>("MonthlyFee")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("monthly_fee");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("name");
+
+                b.Property<TimeOnly>("StartsAt")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("starts_at");
+
+                b.Property<decimal>("TaxRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("tax_rate");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<int>("Weekday")
+                    .HasColumnType("integer")
+                    .HasColumnName("weekday");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Weekday");
+
+                b.ToTable("cc_activities");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareActivityEnrolment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ActivityId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("activity_id");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly>("ValidFrom")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidTo")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_to");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActivityId");
+
+                b.HasIndex("ChildId");
+
+                b.HasIndex("TenantId", "ActivityId");
+
+                b.ToTable("cc_activity_enrolments");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareAttendance", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AbsenceReason")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("absence_reason");
+
+                b.Property<DateTime?>("CheckInAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("check_in_at");
+
+                b.Property<DateTime?>("CheckOutAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("check_out_at");
+
+                b.Property<Guid?>("CheckedInBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("checked_in_by");
+
+                b.Property<Guid?>("CheckedOutBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("checked_out_by");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<int>("LockVersion")
+                    .HasColumnType("integer")
+                    .HasColumnName("lock_version");
+
+                b.Property<Guid?>("PickedUpBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("picked_up_by");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("status");
+
+                b.Property<string>("TemperatureProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("temperature_protected");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PickedUpBy");
+
+                b.HasIndex("ChildId", "Date")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "Date");
+
+                b.ToTable("cc_attendances");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareAttendanceCorrection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AttendanceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("attendance_id");
+
+                b.Property<Guid?>("CorrectedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("corrected_by");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Field")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("field");
+
+                b.Property<string>("NewValueProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("new_value_protected");
+
+                b.Property<string>("OldValueProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("old_value_protected");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("reason");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AttendanceId");
+
+                b.HasIndex("TenantId", "AttendanceId");
+
+                b.ToTable("cc_attendance_corrections");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChild", b =>
             {
                 b.Property<Guid>("Id")
@@ -27526,6 +28309,76 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("cc_groups");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareNote", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AuthorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
+                b.Property<string>("BodyProtected")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("body_protected");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("category");
+
+                b.Property<Guid>("ChildId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<bool>("VisibleToFamily")
+                    .HasColumnType("boolean")
+                    .HasColumnName("visible_to_family");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChildId");
+
+                b.HasIndex("TenantId", "ChildId", "Date");
+
+                b.ToTable("cc_notes");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareReferencePerson", b =>
             {
                 b.Property<Guid>("Id")
@@ -27606,6 +28459,73 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "PortalContactId");
 
                 b.ToTable("cc_reference_persons");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareStaffShift", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("BreakMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("break_minutes");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<TimeOnly>("EndsAt")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("ends_at");
+
+                b.Property<Guid?>("GroupId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("group_id");
+
+                b.Property<TimeOnly>("StartsAt")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("starts_at");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("GroupId");
+
+                b.HasIndex("TenantId", "Date");
+
+                b.ToTable("cc_staff_shifts");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareWeeklyPlan", b =>
@@ -153340,6 +154260,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDonorTaxCertificate", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationEnrolmentApplication", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Associations.AssociationEnrolmentForm", null)
@@ -153503,6 +154431,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFeeCampaign", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFeeInstalment", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Associations.AssociationFeeAssignment", null)
@@ -153572,6 +154508,22 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFundMovement", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationFundProject", b =>
+            {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -153781,6 +154733,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationMinutes", b =>
             {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationNetworkLink", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("ParentTenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -154986,6 +155952,67 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareActivity", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareActivityEnrolment", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareActivity", null)
+                    .WithMany()
+                    .HasForeignKey("ActivityId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareAttendance", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareReferencePerson", null)
+                    .WithMany()
+                    .HasForeignKey("PickedUpBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareAttendanceCorrection", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareAttendance", null)
+                    .WithMany()
+                    .HasForeignKey("AttendanceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareChild", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Crm.Contact", null)
@@ -155041,6 +156068,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareNote", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
+                    .WithMany()
+                    .HasForeignKey("ChildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareReferencePerson", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Childcare.ChildcareChild", null)
@@ -155052,6 +156093,19 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("FatturaFacile.Domain.Crm.Contact", null)
                     .WithMany()
                     .HasForeignKey("PortalContactId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Childcare.ChildcareStaffShift", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Childcare.ChildcareGroup", null)
+                    .WithMany()
+                    .HasForeignKey("GroupId")
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)

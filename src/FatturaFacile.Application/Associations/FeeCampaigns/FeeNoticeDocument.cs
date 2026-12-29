@@ -93,6 +93,22 @@ public sealed class FeeNoticeDocument(
         }
     }
 
+    private static byte[] SlipPages(IReadOnlyList<(SwissQrBillRequest Request, QrCodeMatrix Modules)> slips, string language)
+    {
+        var canvas = new PdfCanvas();
+        for (var index = 0; index < slips.Count; index++)
+        {
+            if (index > 0)
+            {
+                canvas.NewPage();
+            }
+
+            QrBillSlipPdf.Draw(canvas, slips[index].Request, billInformation: null, slips[index].Modules, language);
+        }
+
+        return canvas.ToPdf();
+    }
+
     private static string DonationSeed(string seed, Guid itemId)
     {
         var digest = SHA256.HashData(Encoding.ASCII.GetBytes("donation" + itemId.ToString("N")));
@@ -155,7 +171,7 @@ public sealed class FeeNoticeDocument(
             }
         }
 
-        return QrBillSlipPdf.WritePages(slips, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        return SlipPages(slips, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
     }
 
     private (SwissQrBillRequest Request, QrCodeMatrix Modules) Slip(

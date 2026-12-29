@@ -19,6 +19,9 @@ public static class ChildcareRegistration
         _ = services.AddScoped<ChildcareAccessGate>();
         _ = services.AddScoped<ChildcareChildPresenter>();
         _ = services.AddScoped<ChildcareChildWriter>();
+        _ = services.AddScoped<ChildcareDayReader>();
+        _ = services.AddScoped<ChildcareAttendancePresenter>();
+        _ = services.AddScoped<ChildcareNotePresenter>();
         return services;
     }
 }

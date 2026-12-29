@@ -16,7 +16,7 @@ The root README no longer carries this list. Entries written before the README r
 
 - Associations (T2-19, `associations 13/20`, 10 routes: network figures, non-profit dashboard, defaults and donation slip, donor certificates, communication of the donations to the Agenzia delle Entrate):
   - `GET network/statements/{year}` is deferred: it needs the third-sector statements, mission report, processing register and privacy requests, which are not migrated yet.
-  - No EF migration yet (final catch-up) for the new tables `assoc_donor_tax_certificates`, `assoc_fund_projects`, `assoc_fund_movements`, `assoc_fee_campaigns` and the new columns `assoc_donations.fund_project_id` / `certificate_id` (indexed), `assoc_members.voting_rights`, `assoc_settings.certificate_prefix` / `tax_exempt_reference` / `ets_status`: a migrated database lacks them until then.
+  - The migration `CatchUpThroughChildcarePart2` (added with T2-36) covers the new tables `assoc_donor_tax_certificates`, `assoc_fund_projects`, `assoc_fund_movements`, `assoc_fee_campaigns` and the new columns `assoc_donations.fund_project_id` / `certificate_id` (indexed), `assoc_members.voting_rights`, `assoc_settings.certificate_prefix` / `tax_exempt_reference` / `ets_status`.
   - No route writes funds, fund movements, fee campaigns, earmarked donations, voting rights or the certificate settings yet (later parts), so the dashboard shows zero dues.
   - Issuing commits one certificate at a time: a conflict stops the run and keeps the certificates already issued (as in Laravel). The certificate PDF is a plain English text layout; tests written, not run.
 
@@ -24,10 +24,20 @@ The root README no longer carries this list. Entries written before the README r
 
 - Associations (T2-18, `associations 12/20`, 15 routes: membership card, suspension, renewal and end, minutes up to distribution, affiliation code, requests and consents):
   - The remaining 108 routes are scheduled for `T2-19..T2-26`.
-  - `assoc_network_links` (new entity) and `assoc_member_social_roles` / `assoc_registry_assignments.notes` have no EF migration yet (final catch-up).
+  - `assoc_member_social_roles` / `assoc_registry_assignments.notes` are migrated by `CatchUpThroughChildcarePart1`, `assoc_network_links` by `CatchUpThroughChildcarePart2`.
   - Still no route sets `max_proxies_per_holder`, `lex398_enabled` or the other association settings, nor creates ticket-type registrations (later parts).
   - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
   - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
+
+## T2-36 childcare
+
+- Childcare (T2-36, `childcare 2/4`, 15 routes: attendance check-in, check-out, absence, register, correction and history, notes, daily report, meals, staff shifts and hours, activities and enrolment):
+  - The remaining 23 routes are scheduled for `T2-37..T2-38`; part 3 starts at `GET childcare/children/{id}/messages` (messages, documents, billing, subsidies, family portal).
+  - All attendance times are stored and shown in UTC (register and daily report `HH:mm` included); the day of an attendance is the calendar date of the moment as sent, or the UTC date when no moment is sent.
+  - Temperature, note texts and corrected values are encrypted; the absence reason (`sick`, `holiday`, `other`) and the status are stored in clear, as in Laravel. There is still no retention or erasure for children.
+  - As in Laravel, a child may be enrolled twice in an activity, activities and notes cannot be edited or deleted, and the dietary requirements list only children with a planned meal.
+  - Capacity of an activity is guarded by its version, so of two concurrent enrolments in the last place one gets 409; tests written, not run.
+  - Schema: migration `CatchUpThroughChildcarePart2` for SQLite and PostgreSQL, which also covers the model changes of T2-19 and the `assoc_network_links` table of T2-18 (missing from `CatchUpThroughChildcarePart1`). PostgreSQL migrations have not been applied to a live server.
 
 ## T2-35 childcare
 
@@ -37,7 +47,7 @@ The root README no longer carries this list. Entries written before the README r
   - Personal and health data are protected with the Data Protection key ring (`ISecretProtector`); the childcare tables are not in the privacy personal-data register, and there is no retention or erasure for children yet.
   - Capacity is guarded by a version on the group, so of two concurrent admissions to the last place one gets 409; tests written, not run.
   - Only HTTP integration tests were added for this part (no dedicated unit tests).
-  - Schema: the migration `CatchUpThroughChildcarePart1` covers every model change up to here, so the "no EF migration yet" notes of earlier slices below are resolved. PostgreSQL was not applied to a server.
+  - Schema: the migration `CatchUpThroughChildcarePart1` covers every model change up to here (except `assoc_network_links`, added by `CatchUpThroughChildcarePart2`), so the "no EF migration yet" notes of earlier slices below are resolved. PostgreSQL was not applied to a server.
 
 ## T2-17 associations
 
