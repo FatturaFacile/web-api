@@ -40,3 +40,13 @@ The root README no longer carries this list. Entries written before the README r
   - The PDF exports are plain tables titled with the dataset name; column titles are the column keys.
   - Automatic registration is off unless `BondedWarehouses:AutoRegisterFromCustoms` and `BondedWarehouses:AutoRegisterVatRatePercent` are set.
   - The bonded tables are in no EF migration yet (`./tools/add-migration.ps1` after the parallel slices are merged); tests written, not run.
+
+## T2-33 certified-mail-nlp-gateway
+
+- Certified mail (T2-33, 15 of 27 routes; the other 12 are in T2-34):
+  - No ERP task is created for a deadline (`task_id` stays null): CRM activities are not migrated.
+  - There is no legal case register, so `legal_case` links and lookup are empty.
+  - The Laravel scheduled polling and escalation commands, events and notifications are not ported: mailboxes are read with the `sync` route and `escalation_level` stays 0.
+  - Employees are matched by their work or personal email, not by the user email.
+  - The IMAP/SMTP connector is a minimal own client and was not run against a real provider; signature verification does not check revocation and uses the system trust store.
+  - The certified mail tables are in no EF migration yet; tests written, not run.

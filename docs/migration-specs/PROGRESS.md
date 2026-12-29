@@ -494,7 +494,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-30: `beekeeping 4/4` (11 routes: `census*` (5), `documents/*` (6); table `bee_census_declarations`; all 49 spec routes exist; PDFs use the built-in text writers, not the Laravel HTML layout)
 - [x] T2-31: `bonded-warehouses 1/2` (15 routes: `dashboard`, `reference`, `authorizations*` (5), `mrn-lots*` (5), `mrn-proposals*` (3); MRN lot proposals raised by accepted customs imports; tables `customs_warehouse_authorizations`, `customs_bonded_mrn_lots`, `customs_bonded_mrn_lot_proposals`, `customs_discharge_movements`, `customs_cgu_guarantee_ledger`, `aeo_compliance_audits`, column `stock_lots.customs_status`; tests written, not run locally; 2/2 starts at `GET /api/v1/bonded-warehouses/cgu/plafond`: `cgu/*`, `vat-register*`, `aeo/*`, `exports/*`, 10 routes)
 - [x] T2-32: `bonded-warehouses 2/2` (25 of 25 routes; no EF migration, tests not run)
-- [ ] T2-33: `certified-mail-nlp-gateway 1/2`
+- [x] T2-33: `certified-mail-nlp-gateway 1/2` (15 of 27 routes: `presets`, `accounts*` (7, with `test-connection` and `sync`), `dashboard-stats`, `deadlines*` (2), `entity-lookup`, `messages` list/detail/`acknowledge`; tables `certified_mail_accounts`, `certified_messages`, `certified_message_attachments`, `certified_receipts`, `extracted_legal_deadlines`; no EF migration, tests written, not run; 2/2 starts at `POST /api/v1/certified-mail/messages/{id}/assign`: `assign`, `link-entity`, `triage`, `reply`, `preserve`, `download/{kind}`, `attachments/{attachmentId}/download`, `reply-templates*` (5), 12 routes)
 - [ ] T2-34: `certified-mail-nlp-gateway 2/2`
 - [ ] T2-35: `childcare 1/4`
 - [ ] T2-36: `childcare 2/4`

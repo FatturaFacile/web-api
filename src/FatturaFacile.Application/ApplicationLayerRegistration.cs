@@ -28,6 +28,7 @@ using FatturaFacile.Application.BulkOperations;
 using FatturaFacile.Application.BusinessIntelligence;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
+using FatturaFacile.Application.CertifiedMail;
 using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.Cmms;
 using FatturaFacile.Application.Collaboration;
@@ -274,6 +275,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.Beekeeping",
         "FatturaFacile.Application.BondedWarehouses",
+        "FatturaFacile.Application.CertifiedMail",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -471,6 +473,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
             cfg.AddProfile<BeekeepingMappingProfile>();
             cfg.AddProfile<BondedWarehousesMappingProfile>();
+            cfg.AddProfile<CertifiedMailMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
@@ -642,6 +645,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddArtisanalGelato();
         _ = services.AddBeekeeping();
         _ = services.AddBondedWarehouses();
+        _ = services.AddCertifiedMail();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();
