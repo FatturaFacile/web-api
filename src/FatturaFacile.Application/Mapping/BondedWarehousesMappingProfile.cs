@@ -27,6 +27,9 @@ public sealed class BondedWarehousesMappingProfile : Profile
             .ForMember(d => d.Currency, o => o.Ignore())
             .ForMember(d => d.Discharges, o => o.Ignore());
         _ = CreateMap<CustomsDischargeMovement, DischargeMovementDto>();
+        _ = CreateMap<CguLedgerEntry, CguLedgerDto>();
+        _ = CreateMap<VatDepotRegisterEntry, VatRegisterDto>();
+        _ = CreateMap<AeoComplianceAudit, AeoAuditDto>();
         _ = CreateMap<BondedMrnLotProposal, MrnLotProposalDto>()
             .ForMember(d => d.MrnNumber, o => o.MapFrom(s => s.Mrn));
     }

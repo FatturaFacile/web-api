@@ -14,10 +14,12 @@ namespace FatturaFacile.Application.BondedWarehouses;
 /// <param name="proposals">The proposals.</param>
 /// <param name="confirmer">The proposal confirmer.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="publisher">The publisher.</param>
 public sealed class ConfirmMrnProposalCommandHandler(
     IRepository<BondedMrnLotProposal> proposals,
     MrnProposalConfirmer confirmer,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IPublisher publisher)
     : IRequestHandler<ConfirmMrnProposalCommand, ConfirmedMrnLotDto>
 {
     /// <inheritdoc/>
@@ -33,6 +35,7 @@ public sealed class ConfirmMrnProposalCommandHandler(
             ?? throw BondedWarehouseErrors.ProposalNotFound();
         var lot = await confirmer.ConfirmAsync(proposal, request.Choices, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await publisher.Publish(new BondedMrnLotRegisteredNotification(lot.Id, lot.AuthorizationId, lot.MrnNumber, lot.CguEngagedAmount), cancellationToken).ConfigureAwait(false);
         return new ConfirmedMrnLotDto(lot.Id, lot.MrnNumber, lot.MrnItemNumber);
     }
 }

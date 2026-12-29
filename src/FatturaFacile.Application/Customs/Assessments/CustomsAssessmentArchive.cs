@@ -8,6 +8,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Customs.Dossiers;
 using FatturaFacile.Domain.Customs;
 using FatturaFacile.Domain.Repositories;
+using MediatR;
 
 namespace FatturaFacile.Application.Customs.Assessments;
 
@@ -22,6 +23,8 @@ namespace FatturaFacile.Application.Customs.Assessments;
 /// <param name="tenant">The active company.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="publisher">The publisher.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one archive, injected.")]
 public sealed class CustomsAssessmentArchive(
     IRepository<CustomsAssessmentDecision> decisions,
     IRepository<CustomsDeclaration> declarations,
@@ -29,7 +32,8 @@ public sealed class CustomsAssessmentArchive(
     ICustomsSignatureVerifier signatures,
     ITenantProvider tenant,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IPublisher publisher)
 {
     private const int MaxSchemaErrors = 20;
 
@@ -123,6 +127,11 @@ public sealed class CustomsAssessmentArchive(
 
         await decisions.AddAsync(decision, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (decision.DeclarationId is { } declarationId && decision.Mrn.Length > 0)
+        {
+            await publisher.Publish(new CustomsImportDeclarationAcceptedNotification(declarationId, "assessment_decision"), cancellationToken).ConfigureAwait(false);
+        }
+
         return new CustomsArchiveResult(decision, IsNew: true);
     }
 

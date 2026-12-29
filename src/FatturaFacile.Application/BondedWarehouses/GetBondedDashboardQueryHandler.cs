@@ -25,8 +25,6 @@ public sealed class GetBondedDashboardQueryHandler(
 {
     private const int ExpiryWindowDays = 60;
 
-    private const int AuditWindowDays = 90;
-
     /// <inheritdoc/>
     public async Task<BondedDashboardDto> Handle(GetBondedDashboardQuery request, CancellationToken cancellationToken)
     {
@@ -35,7 +33,7 @@ public sealed class GetBondedDashboardQueryHandler(
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var openLots = await lots.CountAsync(l => l.CustomsStatus != BondedWarehouseVocabulary.StatusFullyDischarged, cancellationToken).ConfigureAwait(false);
         var handling = await lots.CountAsync(l => l.CustomsStatus == BondedWarehouseVocabulary.StatusUsualHandling, cancellationToken).ConfigureAwait(false);
-        var since = today.AddDays(-AuditWindowDays);
+        var since = today.AddDays(-AeoScore.WindowDays);
         var recent = await audits.ListAsync(a => a.AuditDate >= since, cancellationToken).ConfigureAwait(false);
         return new BondedDashboardDto(
             new AuthorizationCountsDto(all.Count, all.Count(a => a.IsActive)),
@@ -45,19 +43,9 @@ public sealed class GetBondedDashboardQueryHandler(
                 .ToList(),
             openLots,
             handling,
-            Score(recent),
+            AeoScore.Of(recent),
             customs.OrderBy(a => a.AuthorizationCode, StringComparer.Ordinal)
-                .Select(a => new PlafondDto(
-                    a.Id,
-                    a.AuthorizationCode,
-                    a.RegimeType,
-                    a.Currency,
-                    a.CguGuaranteeReference,
-                    a.CguMaxCeilingAmount,
-                    a.CguUtilizedAmount,
-                    a.AvailablePlafond,
-                    a.UtilizationPercent,
-                    a.IsActive))
+                .Select(PlafondDtoFactory.From)
                 .ToList());
     }
 
@@ -67,24 +55,5 @@ public sealed class GetBondedDashboardQueryHandler(
         var utilized = group.Sum(a => a.CguUtilizedAmount);
         var percent = ceiling > 0m ? Math.Round(utilized / ceiling * 100m, 2, MidpointRounding.AwayFromZero) : 0m;
         return new CguCurrencyDto(group.Key, ceiling, utilized, group.Sum(a => a.AvailablePlafond), percent);
-    }
-
-    /// <summary>Matched audits count 1, minor variances 0.5, critical ones 0; 100 when nothing was audited.</summary>
-    /// <param name="audits">The recent audits.</param>
-    /// <returns>The score in percent.</returns>
-    private static decimal Score(IReadOnlyList<AeoComplianceAudit> audits)
-    {
-        if (audits.Count == 0)
-        {
-            return 100m;
-        }
-
-        var points = audits.Sum(a => a.DiscrepancyStatus switch
-        {
-            BondedWarehouseVocabulary.DiscrepancyMatched => 1m,
-            BondedWarehouseVocabulary.DiscrepancyMinor => 0.5m,
-            _ => 0m,
-        });
-        return Math.Round(points / audits.Count * 100m, 1, MidpointRounding.AwayFromZero);
     }
 }
