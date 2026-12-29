@@ -1289,6 +1289,24 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the childcare groups.</summary>
+    public DbSet<ChildcareGroup> ChildcareGroups => Set<ChildcareGroup>();
+
+    /// <summary>Gets the children of the childcare module.</summary>
+    public DbSet<ChildcareChild> ChildcareChildren => Set<ChildcareChild>();
+
+    /// <summary>Gets the reference persons of the children.</summary>
+    public DbSet<ChildcareReferencePerson> ChildcareReferencePersons => Set<ChildcareReferencePerson>();
+
+    /// <summary>Gets the weekly plans of the children.</summary>
+    public DbSet<ChildcareWeeklyPlan> ChildcareWeeklyPlans => Set<ChildcareWeeklyPlan>();
+
+    /// <summary>Gets the childcare fee plans.</summary>
+    public DbSet<ChildcareFeePlan> ChildcareFeePlans => Set<ChildcareFeePlan>();
+
+    /// <summary>Gets the fee assignments of the children.</summary>
+    public DbSet<ChildcareChildFee> ChildcareChildFees => Set<ChildcareChildFee>();
+
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
 

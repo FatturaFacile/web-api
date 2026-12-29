@@ -2,6 +2,14 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-35 childcare
+
+- Childcare (T2-35, `childcare 1/4`, 14 routes: groups, children, waiting list, admission, reference persons, portal access, weekly plans, fee assignment, fee plans):
+  - The remaining 38 routes are scheduled for `T2-36..T2-38`; part 2 starts at `POST childcare/attendances/check-in`. No route lists or edits the fee assignments or reference persons (none in Laravel either).
+  - The portal link is sent with the generic portal magic-link mail, not a childcare text; the family portal that redeems `childcare_family` tokens arrives with its routes (`Childcare:FamilyPortalUrl`, `Childcare:FamilyTokenDays`).
+  - Personal and health data are protected with the Data Protection key ring (`ISecretProtector`); the childcare tables are not in the privacy personal-data register, and there is no retention or erasure for children yet.
+  - Capacity is guarded by a version on the group, so of two concurrent admissions to the last place one gets 409; tests written, not run.
+
 ## T2-16 associations
 
 - Associations (T2-16, `associations 10/20`, 15 routes: meeting notices, participants, proxies, quorum, member documents, the registry of people and authorizations):
