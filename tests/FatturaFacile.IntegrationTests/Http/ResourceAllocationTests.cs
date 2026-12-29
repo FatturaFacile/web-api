@@ -285,11 +285,12 @@ public sealed class ResourceAllocationTests(ApiFactory factory) : IClassFixture<
 
     internal static async Task<string?> CodeAsync(HttpResponseMessage response) => (await response.ReadJsonAsync()).GetProperty("code").GetString();
 
+    // Hiring already opens a contract on the hire date: this one supersedes it from a later day
     internal static object Contract() => new
     {
         contract_type = "permanent",
         job_title = "Developer",
-        start_date = "2026-01-01",
+        start_date = "2026-02-01",
         weekly_hours = 40,
         fte_percentage = 100,
         base_annual_salary = 52000,
