@@ -8,7 +8,7 @@ using System.Text;
 namespace FatturaFacile.Application.SwissFiscal;
 
 /// <summary>
-/// A minimal dependency-free drawing surface for one page. Coordinates are millimetres from the top left corner of the
+/// A minimal dependency-free drawing surface of one or more pages of the same size. Coordinates are millimetres from the top left corner of the
 /// drawing area: the bottom 105 mm of an A4 page for a payment slip, or the whole page otherwise. Text is Helvetica,
 /// characters outside Latin-1 become question marks.
 /// </summary>
@@ -24,6 +24,7 @@ internal sealed class PdfCanvas
     private readonly double _width;
     private readonly double _height;
     private readonly double _origin;
+    private readonly List<string> _finishedPages = [];
     private string? _image;
 
     /// <summary>
@@ -49,6 +50,15 @@ internal sealed class PdfCanvas
         _width = width;
         _height = height;
         _origin = origin;
+    }
+
+    /// <summary>
+    /// Ends the page and starts an empty one.
+    /// </summary>
+    public void NewPage()
+    {
+        _finishedPages.Add(_content.ToString());
+        _ = _content.Clear();
     }
 
     /// <summary>
@@ -133,7 +143,8 @@ internal sealed class PdfCanvas
     /// <returns>The bytes of the file.</returns>
     public byte[] ToPdf()
     {
-        var content = _content.ToString();
+        List<string> pages = [.. _finishedPages, _content.ToString()];
+        var content = pages[0];
         var pictures = _image is null ? string.Empty : " /XObject << /I1 7 0 R >>";
         List<string> objects =
         [
@@ -148,6 +159,19 @@ internal sealed class PdfCanvas
         {
             objects.Add(_image);
         }
+
+        // The further pages follow the objects of the first one, which keep their numbers.
+        List<int> pageObjects = [3];
+        foreach (var page in pages.Skip(1))
+        {
+            var number = objects.Count + 1;
+            pageObjects.Add(number);
+            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageSize(_width)} {PageSize(_height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{pictures} >> /Contents {number + 1} 0 R >>"));
+            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Length {page.Length} >>\nstream\n{page}\nendstream"));
+        }
+
+        var kids = string.Join(' ', pageObjects.Select(n => string.Create(CultureInfo.InvariantCulture, $"{n} 0 R")));
+        objects[1] = string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{kids}] /Count {pages.Count} >>");
 
         // Every character is Latin-1, so the length of the text is its length in bytes.
         var pdf = new StringBuilder("%PDF-1.4\n");

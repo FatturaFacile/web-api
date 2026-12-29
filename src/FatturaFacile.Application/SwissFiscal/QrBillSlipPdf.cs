@@ -30,15 +30,49 @@ public static class QrBillSlipPdf
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(modules);
+        var canvas = new PdfCanvas();
+        Draw(canvas, request, billInformation, modules, QrBillSlipLabels.For(language));
+        return canvas.ToPdf();
+    }
+
+    /// <summary>
+    /// Writes several slips into one file, one page each.
+    /// </summary>
+    /// <param name="slips">The slips with the modules of their QR codes; at least one.</param>
+    /// <param name="language">The language.</param>
+    /// <returns>The bytes of the PDF file.</returns>
+    /// <exception cref="ArgumentException">There is no slip.</exception>
+    public static byte[] WritePages(IReadOnlyList<(SwissQrBillRequest Request, QrCodeMatrix Modules)> slips, string? language)
+    {
+        ArgumentNullException.ThrowIfNull(slips);
+        if (slips.Count == 0)
+        {
+            throw new ArgumentException("At least one slip is required.", nameof(slips));
+        }
+
         var labels = QrBillSlipLabels.For(language);
         var canvas = new PdfCanvas();
+        for (var index = 0; index < slips.Count; index++)
+        {
+            if (index > 0)
+            {
+                canvas.NewPage();
+            }
+
+            Draw(canvas, slips[index].Request, billInformation: null, slips[index].Modules, labels);
+        }
+
+        return canvas.ToPdf();
+    }
+
+    private static void Draw(PdfCanvas canvas, SwissQrBillRequest request, string? billInformation, QrCodeMatrix modules, QrBillSlipLabels labels)
+    {
         canvas.Line(0, 0.2, 210, 0.2, dashed: true);
         canvas.Line(62, 0, 62, 105, dashed: true);
         canvas.Text(88, -1.5, 7, bold: false, labels.Separate);
         Receipt(canvas, request, labels);
         PaymentPart(canvas, request, billInformation, labels);
         Code(canvas, modules);
-        return canvas.ToPdf();
     }
 
     private static void Receipt(PdfCanvas canvas, SwissQrBillRequest request, QrBillSlipLabels labels)

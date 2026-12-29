@@ -1350,6 +1350,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_fee_campaigns rows.</summary>
     public DbSet<AssociationFeeCampaign> AssociationFeeCampaigns => Set<AssociationFeeCampaign>();
 
+    /// <summary>Gets the assoc_fee_campaign_items rows.</summary>
+    public DbSet<AssociationFeeCampaignItem> AssociationFeeCampaignItems => Set<AssociationFeeCampaignItem>();
+
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
 

@@ -18,6 +18,9 @@ public sealed class AssociationFundProjectConfiguration : IEntityTypeConfigurati
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("assoc_fund_projects");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
+
+        // Every movement touches the fund, so of two concurrent releases one is refused and the balance cannot go below zero.
+        _ = builder.Property(e => e.UpdatedAt).IsConcurrencyToken();
         _ = builder.Property(e => e.Code).HasMaxLength(40).IsRequired();
         _ = builder.Property(e => e.Name).HasMaxLength(255).IsRequired();
         _ = builder.Property(e => e.FundType).HasMaxLength(30).IsRequired();

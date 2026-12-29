@@ -97,6 +97,27 @@ public sealed class AssociationFeeAssigner(
         return AssignCoreAsync(member, plan, membershipId, startsOn, endsOn, overrides, cancellationToken);
     }
 
+    /// <summary>What a plan would cost a member for a period, without creating anything.</summary>
+    /// <param name="member">The member.</param>
+    /// <param name="plan">The plan.</param>
+    /// <param name="startsOn">The first day.</param>
+    /// <param name="endsOn">The last day.</param>
+    /// <param name="extraPaying">The people of the same family charged before and not assigned yet.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The totals of the period.</returns>
+    public Task<AssociationFeeQuote> QuoteAsync(
+        AssociationMember member,
+        AssociationFeePlan plan,
+        DateOnly startsOn,
+        DateOnly endsOn,
+        int extraPaying,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(member);
+        ArgumentNullException.ThrowIfNull(plan);
+        return QuoteCoreAsync(member, plan, startsOn, endsOn, extraPaying, cancellationToken);
+    }
+
     /// <summary>Charges a single amount without a plan, such as a ticket. The caller saves the changes.</summary>
     /// <param name="member">The member.</param>
     /// <param name="description">What is charged.</param>
@@ -164,7 +185,7 @@ public sealed class AssociationFeeAssigner(
         AssociationFeeOverrides overrides,
         CancellationToken cancellationToken)
     {
-        var discount = overrides.ApplyFamilyDiscount ? await FamilyDiscountAsync(member, plan, cancellationToken).ConfigureAwait(false) : null;
+        var discount = overrides.ApplyFamilyDiscount ? await FamilyDiscountAsync(member, plan, 0, cancellationToken).ConfigureAwait(false) : null;
         var reduction = discount is null ? 0m : Math.Round(plan.Amount * discount.Percentage / 100m, 2, MidpointRounding.AwayFromZero);
         var unit = plan.Amount - reduction;
         var perAttendance = string.Equals(plan.Frequency, AssociationFeePlan.PerAttendanceFrequency, StringComparison.Ordinal) && plan.LessonsIncluded is null;
@@ -201,6 +222,20 @@ public sealed class AssociationFeeAssigner(
         }
 
         return assignment;
+    }
+
+    private async Task<AssociationFeeQuote> QuoteCoreAsync(
+        AssociationMember member,
+        AssociationFeePlan plan,
+        DateOnly startsOn,
+        DateOnly endsOn,
+        int extraPaying,
+        CancellationToken cancellationToken)
+    {
+        var discount = await FamilyDiscountAsync(member, plan, extraPaying, cancellationToken).ConfigureAwait(false);
+        var reduction = discount is null ? 0m : Math.Round(plan.Amount * discount.Percentage / 100m, 2, MidpointRounding.AwayFromZero);
+        var periods = Math.Max(1, PeriodCount(plan, startsOn, endsOn));
+        return new AssociationFeeQuote(plan.Amount * periods, reduction * periods, (plan.Amount - reduction) * periods);
     }
 
     private async Task<AssociationFeeAssignment> ChargeCoreAsync(
@@ -241,7 +276,7 @@ public sealed class AssociationFeeAssigner(
         return primary?.GuardianContactId ?? member.ContactId;
     }
 
-    private async Task<AssociationFamilyDiscount?> FamilyDiscountAsync(AssociationMember member, AssociationFeePlan plan, CancellationToken cancellationToken)
+    private async Task<AssociationFamilyDiscount?> FamilyDiscountAsync(AssociationMember member, AssociationFeePlan plan, int extraPaying, CancellationToken cancellationToken)
     {
         if (member.FamilyId is not { } familyId)
         {
@@ -253,7 +288,7 @@ public sealed class AssociationFeeAssigner(
         var paying = await assignments.ListAsync(
             a => a.FeePlanId == plan.Id && a.Status == AssociationFeeAssignment.ActiveStatus && relativeIds.Contains(a.MemberId),
             cancellationToken).ConfigureAwait(false);
-        var position = paying.Select(a => a.MemberId).Distinct().Count() + 1;
+        var position = paying.Select(a => a.MemberId).Distinct().Count() + extraPaying + 1;
         var active = await discounts.ListAsync(d => d.IsActive && d.FromPosition <= position, cancellationToken).ConfigureAwait(false);
         return active.OrderByDescending(d => d.FromPosition).FirstOrDefault();
     }
