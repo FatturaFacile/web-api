@@ -19,7 +19,7 @@ public sealed class EfUnitOfWorkUniqueViolationTests
     public async Task SaveChanges_ADuplicateUniqueKeyIsReportedAsAUniqueConstraintViolation()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var tenant = await AddTenantAsync(db);
         _ = await SaveRunAsync(db, tenant);
 
         var (translated, inner, tracked) = await db.InTenantAsync(tenant, async (ctx, sp) =>
@@ -41,7 +41,7 @@ public sealed class EfUnitOfWorkUniqueViolationTests
     public async Task SaveChanges_AfterTheViolationTheWinnerCanBeReadAndTheUnitOfWorkIsUsable()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var tenant = await AddTenantAsync(db);
         var winner = await SaveRunAsync(db, tenant);
 
         var rows = await db.InTenantAsync(tenant, async (ctx, sp) =>
@@ -63,9 +63,9 @@ public sealed class EfUnitOfWorkUniqueViolationTests
     public async Task SaveChanges_ATenantMayStoreItsOwnClosingOfTheSamePeriod()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        _ = await SaveRunAsync(db, Guid.CreateVersion7());
+        _ = await SaveRunAsync(db, await AddTenantAsync(db));
 
-        var other = await SaveRunAsync(db, Guid.CreateVersion7());
+        var other = await SaveRunAsync(db, await AddTenantAsync(db));
 
         Assert.NotEqual(Guid.Empty, other);
     }
@@ -76,6 +76,13 @@ public sealed class EfUnitOfWorkUniqueViolationTests
         run.AssignTenant(tenant);
         run.Close(("oic", "clearing", "accrued"), 0m, 0, DateTime.UtcNow, null);
         return run;
+    }
+
+    private static async Task<Guid> AddTenantAsync(SqliteTestDatabase db)
+    {
+        var id = Guid.Empty;
+        await db.InGlobalScopeAsync(async ctx => id = (await TestData.AddTenantAsync(ctx)).Id);
+        return id;
     }
 
     private static async Task<Guid> SaveRunAsync(SqliteTestDatabase db, Guid tenant)

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
@@ -34,8 +35,7 @@ public sealed class ProcurementAgreementsPersistenceTests
     public async Task Catalogs_AndPrices_RoundTripWithTheirDefaults()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
-        var supplier = Guid.CreateVersion7();
+        var (tenant, supplier) = await SeedSupplierAsync(db);
         var catalogId = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
@@ -63,11 +63,11 @@ public sealed class ProcurementAgreementsPersistenceTests
     public async Task Contracts_AndLines_RoundTripAndComputeTheRemainingQuantity()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var (tenant, supplier) = await SeedSupplierAsync(db);
         var contractId = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var contract = new SupplierContract(Guid.CreateVersion7(), "C-1", "Master", SupplierContractTypes.Framework, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31));
+            var contract = new SupplierContract(supplier, "C-1", "Master", SupplierContractTypes.Framework, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31));
             contract.AssignTenant(tenant);
             contract.SetAmounts(1000m, 10.5m, 100m);
             ctx.Set<SupplierContract>().Add(contract);
@@ -94,7 +94,7 @@ public sealed class ProcurementAgreementsPersistenceTests
     public async Task Matrices_KeepTheirRulesAndTiersAndAreSoftDeleted()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var (tenant, _) = await SeedSupplierAsync(db);
         var costCenter = Guid.CreateVersion7();
         var matrixId = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
@@ -131,5 +131,25 @@ public sealed class ProcurementAgreementsPersistenceTests
             Assert.False(await ctx.Set<ApprovalMatrix>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AnyAsync(m => m.Id == matrixId));
             Assert.True(await ctx.Set<ApprovalMatrix>().IgnoreQueryFilters().AnyAsync(m => m.Id == matrixId && m.DeletedAt != null));
         });
+    }
+
+    private static async Task<(Guid Tenant, Guid Supplier)> SeedSupplierAsync(SqliteTestDatabase db)
+    {
+        var tenant = Guid.Empty;
+        var supplier = Guid.Empty;
+        await db.InGlobalScopeAsync(async ctx =>
+        {
+            tenant = (await TestData.AddTenantAsync(ctx)).Id;
+            var contact = new Contact(ContactTypes.Supplier, "CH");
+            contact.SetLegalProfile(LegalTypes.Company, "Acme", null, null);
+            contact.AssignTenant(tenant);
+            ctx.Contacts.Add(contact);
+            var row = new Supplier(contact.Id, "S-1", "Acme");
+            row.AssignTenant(tenant);
+            ctx.Set<Supplier>().Add(row);
+            await ctx.SaveChangesAsync();
+            supplier = row.Id;
+        });
+        return (tenant, supplier);
     }
 }

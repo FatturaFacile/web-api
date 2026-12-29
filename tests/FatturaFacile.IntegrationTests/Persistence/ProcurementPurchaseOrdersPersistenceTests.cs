@@ -262,6 +262,9 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
             supplier.SetLegalProfile(LegalTypes.Company, "Acme", null, null);
             supplier.AssignTenant(tenant);
             ctx.Contacts.Add(supplier);
+            var profile = new Supplier(supplier.Id, "S-1", "Acme");
+            profile.AssignTenant(tenant);
+            ctx.Set<Supplier>().Add(profile);
             await ctx.SaveChangesAsync();
             contact = supplier.Id;
         });
