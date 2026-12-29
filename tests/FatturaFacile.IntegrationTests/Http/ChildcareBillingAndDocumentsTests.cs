@@ -4,7 +4,7 @@
 
 using System.Net;
 using System.Text;
-using FatturaFacile.Domain.Childcare;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
