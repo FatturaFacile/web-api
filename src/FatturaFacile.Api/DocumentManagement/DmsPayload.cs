@@ -64,9 +64,17 @@ public static class DmsPayload
     public static Task<UpdateApprovalTemplateCommand> UpdateTemplateAsync(Guid id, JsonElement body, IValidator<UpdateApprovalTemplateCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
+        var name = reader.ReadString(body, "name");
+
+        // The reader turns a blank text into null, which would keep the stored name: a blank one is refused instead
+        if (name is { HasValue: true, Value: null } && body.GetProperty("name").ValueKind == JsonValueKind.String)
+        {
+            name = new Optional<string?>(string.Empty);
+        }
+
         var command = new UpdateApprovalTemplateCommand(
             id,
-            reader.ReadString(body, "name"),
+            name,
             reader.ReadString(body, "document_type"),
             reader.ReadBoolean(body, "is_active").Value,
             ReadSteps(reader, body));
