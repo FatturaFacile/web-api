@@ -16,7 +16,7 @@ public sealed class DiscountPoliciesTests(ApiFactory factory) : IClassFixture<Ap
     {
         var world = await factory.SeedCatalogWorldAsync("DiscountCrud");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var store = await client.PostAsJsonAsync(Root, new
