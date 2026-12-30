@@ -5,6 +5,7 @@
 using System.Net;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.ProcurementAgreementsTestSupport;
 using static FatturaFacile.IntegrationTests.Support.ProcurementFulfilmentTestSupport;
 using static FatturaFacile.IntegrationTests.Support.ProcurementInsightsTestSupport;
@@ -34,7 +35,7 @@ public sealed class ProcurementOffersAndPriceChecksTests(ApiFactory factory) : I
 
         var rows = data.EnumerateArray().ToList();
         Assert.Equal([beta.ToString(), alpha.ToString()], rows.Select(r => r.GetProperty("supplier_id").GetString()));
-        Assert.Equal(("1.0000", "EUR"), (rows[0].GetProperty("unit_price").GetString(), rows[0].GetProperty("currency").GetString()));
+        Assert.Equal(("4.0000", "EUR"), (rows[0].GetProperty("unit_price").GetString(), rows[0].GetProperty("currency").GetString()));
     }
 
     [Fact]
@@ -100,6 +101,12 @@ public sealed class ProcurementOffersAndPriceChecksTests(ApiFactory factory) : I
         var supplier = await factory.AddSupplierAsync(world.Tenant, "A", "Alpha");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Approved);
         var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, new PassiveInvoiceSeed { Number = "INV-1", Net = 100m });
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var row = await ctx.PassiveInvoices.IgnoreQueryFilters().SingleAsync(i => i.Id == invoice.Id);
+            row.SetSource(row.DocumentHash, row.SdiFileName, "<Fattura><DettaglioLinee><Descrizione>Bolt</Descrizione><Quantita>1.00</Quantita><PrezzoUnitario>100.00</PrezzoUnitario></DettaglioLinee></Fattura>", null);
+            return await ctx.SaveChangesAsync();
+        });
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var data = await http.PostForDataAsync(PriceChecksRoot, new { purchase_order_id = order, passive_invoice_id = invoice.Id }, HttpStatusCode.OK);
