@@ -27,7 +27,7 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var data = (await response.ReadJsonAsync()).GetProperty("data");
         Assert.Empty(data.GetProperty("providers").EnumerateArray());
-        Assert.True(data.GetProperty("rules").GetArrayLength() >= 10);
+        Assert.Equal(Domain.AiCognitive.SuggestionKinds.Workflows.Count, data.GetProperty("rules").GetArrayLength());
         Assert.True(data.GetProperty("supported_providers").GetArrayLength() >= 4);
         Assert.False(data.GetProperty("external_providers_allowed").GetBoolean());
         Assert.Contains("confidential_pii", data.GetProperty("data_classifications").EnumerateArray().Select(e => e.GetString()));
