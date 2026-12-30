@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
@@ -26,7 +27,7 @@ public sealed class MasterDataTests(ApiFactory factory) : IClassFixture<ApiFacto
         var world = await factory.SeedCatalogWorldAsync("MdmMerge");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var survivor = await factory.AddContactAsync(world.Tenant, "Alpha Trading SA");
-        var absorbed = await factory.AddContactAsync(world.Tenant, "Alpha Trading AG");
+        var absorbed = await factory.AddContactAsync(world.Tenant, "Alpha Trading AG", configure: c => c.ChangeType(ContactTypes.Supplier));
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
             var invoice = new Invoice(absorbed, "MDM-1", InvoiceTypes.Standard, new DateOnly(2026, 1, 20), "CHF");
@@ -91,8 +92,9 @@ public sealed class MasterDataTests(ApiFactory factory) : IClassFixture<ApiFacto
     public async Task Lookup_Batch_AndRefusals()
     {
         var world = await factory.SeedCatalogWorldAsync("MdmAccess");
+        var (_, deniedEmail) = await factory.AddMemberAsync(world.Tenant, "mdm-denied", TenantRoles.Member, "deny:mdm");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
+        using var denied = await factory.CreateBearerClientAsync(deniedEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
         var lookup = await client.GetAtAsync($"{Root}/registry-lookup?q=CHE-123.456.789");
