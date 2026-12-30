@@ -153,7 +153,7 @@ public sealed class AttendanceOfficeTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.OK, kiosk.StatusCode);
 
         using var presence = await owner.GetAtAsync($"{Base}/presence");
-        using var presenceFiltered = await owner.GetAtAsync($"{Base}/presence?state=present");
+        using var presenceFiltered = await owner.GetAtAsync($"{Base}/presence?state=working");
         using var presenceBad = await owner.GetAtAsync($"{Base}/presence?state=nope");
         using var presenceByMember = await member.GetAtAsync($"{Base}/presence");
         Assert.Equal(HttpStatusCode.OK, presence.StatusCode);
