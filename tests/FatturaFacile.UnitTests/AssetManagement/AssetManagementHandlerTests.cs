@@ -252,10 +252,12 @@ public sealed class AssetManagementHandlerTests
         var many = await new GetAssetTagsQueryHandler(assets.Object, builder).Handle(new GetAssetTagsQuery { AssetIds = new Optional<IReadOnlyList<string>?>([plain.Id.ToString(), full.Id.ToString()]) }, CancellationToken.None);
         var missing = await Assert.ThrowsAsync<EntityNotFoundException>(() => new GetAssetTagQueryHandler(assets.Object, builder).Handle(new GetAssetTagQuery(Guid.NewGuid()), CancellationToken.None));
 
-        Assert.Equal(("TAG-AST-1", "code128", ["Press", "AST-1", "S/N SN-9", "Hall A"]), (one.BarcodeValue, one.BarcodeSymbology, one.LabelLines.ToArray()));
+        Assert.Equal(("TAG-AST-1", "code128"), (one.BarcodeValue, one.BarcodeSymbology));
+        Assert.Equal(["Press", "AST-1", "S/N SN-9", "Hall A"], one.LabelLines);
         Assert.Equal($$"""{"type":"eam_asset","tenant":"{{tenant}}","id":"{{full.Id}}","number":"AST-1"}""", one.QrPayload);
         Assert.Equal(["AST-1", "AST-2"], many.Select(t => t.AssetNumber));
-        Assert.Equal(("AST-2", ["Lathe", "AST-2"]), (many[1].BarcodeValue, many[1].LabelLines.ToArray()));
+        Assert.Equal("AST-2", many[1].BarcodeValue);
+        Assert.Equal(["Lathe", "AST-2"], many[1].LabelLines);
         Assert.Equal("asset_management_asset_not_found", missing.Code);
         await Assert.ThrowsAsync<ArgumentNullException>(() => builder.BuildAsync(null!, CancellationToken.None));
     }
@@ -329,6 +331,7 @@ public sealed class AssetManagementHandlerTests
     public async Task Acquire_RefusesAnUnknownLine_AndALineAlreadyRegistered()
     {
         var rig = new AcquireRig();
+        var category = rig.Category(statutory: 20m, salvagePercent: 10m, years: 5).Id;
         var line = rig.AddInvoiceLine(1000m);
         var item = rig.AddOrderItem(500m);
         var ghostLine = new PassiveInvoiceLine(Guid.NewGuid(), 1, "Ghost", 1m, 1m, 22m);
@@ -336,13 +339,13 @@ public sealed class AssetManagementHandlerTests
         var ghostItem = new PurchaseOrderItem(Guid.NewGuid(), "Ghost", 1m, 1m, 22m);
         _ = rig.Items.Setup(r => r.GetByIdAsync(ghostItem.Id, It.IsAny<CancellationToken>())).ReturnsAsync(ghostItem);
 
-        var noLine = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: Guid.NewGuid()), CancellationToken.None));
-        var noInvoice = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: ghostLine.Id), CancellationToken.None));
-        var noItem = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", Guid.NewGuid()), CancellationToken.None));
-        var noOrder = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", ghostItem.Id), CancellationToken.None));
+        var noLine = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: Guid.NewGuid(), category: category), CancellationToken.None));
+        var noInvoice = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: ghostLine.Id, category: category), CancellationToken.None));
+        var noItem = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", Guid.NewGuid(), category: category), CancellationToken.None));
+        var noOrder = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", ghostItem.Id, category: category), CancellationToken.None));
         rig.Existing = [new ManagedAsset { AssetNumber = "AST-2027-00004" }];
-        var lineTaken = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: line.Id), CancellationToken.None));
-        var itemTaken = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", item.Id), CancellationToken.None));
+        var lineTaken = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command(sourceId: line.Id, category: category), CancellationToken.None));
+        var itemTaken = await Assert.ThrowsAsync<FieldRuleViolationException>(() => rig.Handler.Handle(AcquireRig.Command("purchase_order_item", item.Id, category: category), CancellationToken.None));
 
         Assert.All(new[] { noLine, noInvoice, noItem, noOrder }, e => Assert.Equal(("asset_management_source_not_found", "source_id"), (e.Code, e.Field)));
         Assert.Equal(("asset_management_source_already_registered", "AST-2027-00004"), (lineTaken.Code, lineTaken.Parameters["number"]));

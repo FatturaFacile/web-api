@@ -25,16 +25,17 @@ public sealed class PlatformNotificationsApiTests(ApiFactory factory) : IClassFi
         var (_, foreignEmail) = await factory.AddMemberAsync(world.Foreign, "notif-foreign", TenantRoles.Owner);
         var ids = await SeedAsync(world.Tenant, world.Owner, 4);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "notif-inbox", TenantRoles.Member);
+        using var member = await factory.CreateBearerClientAsync(memberEmail);
         using var foreign = await factory.CreateBearerClientAsync(foreignEmail);
         using var anonymous = factory.CreateClient();
 
         using var listed = await owner.GetAtAsync($"{Root}?per_page=2");
         using var invalidPage = await owner.GetAtAsync($"{Root}?per_page=101");
         using var unauthenticated = await anonymous.GetAsync(new Uri(Root, UriKind.Relative));
-        using var others = await reader.GetAtAsync(Root);
+        using var others = await member.GetAtAsync(Root);
         using var elsewhere = await foreign.PostJsonAsync($"{Root}/{ids[0]}/read", new { });
-        using var colleague = await reader.DeleteAtAsync($"{Root}/{ids[0]}");
+        using var colleague = await member.DeleteAtAsync($"{Root}/{ids[0]}");
         using var read = await owner.PostJsonAsync($"{Root}/{ids[0]}/read", new { });
         using var bulk = await owner.PostJsonAsync($"{Root}/read-bulk", new { ids = new[] { ids[0], ids[1] } });
         using var emptyBulk = await owner.PostJsonAsync($"{Root}/read-bulk", new { ids = Array.Empty<Guid>() });
@@ -68,7 +69,8 @@ public sealed class PlatformNotificationsApiTests(ApiFactory factory) : IClassFi
     public async Task PreferencesAndSettings_AreSavedPartially()
     {
         var world = await factory.SeedCatalogWorldAsync("NotifPrefs");
-        using var member = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "notif-settings", TenantRoles.Member);
+        using var member = await factory.CreateBearerClientAsync(memberEmail);
 
         using var saved = await member.PutJsonAsync($"{Root}/preferences", new { preferences = new[] { new { channel = "mail", category = "billing", enabled = false } } });
         using var invalid = await member.PutJsonAsync($"{Root}/preferences", new { preferences = new[] { new { channel = "fax", category = "billing", enabled = false } } });

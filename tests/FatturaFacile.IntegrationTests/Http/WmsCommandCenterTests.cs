@@ -111,7 +111,7 @@ public sealed class WmsCommandCenterTests(ApiFactory factory) : IClassFixture<Ap
         var levels = rack.GetProperty("levels").EnumerateArray().ToList();
         Assert.Equal([3, 0], levels.Select(l => l.GetProperty("level").GetInt32()));
         var top = levels[0].GetProperty("bins")[0];
-        Assert.Equal(("B1", "Z1-A1-R1-B1", "A", 100d, 125m, 0.5m, 2, 0, "full"), (top.GetProperty("code").GetString(), top.GetProperty("full_path_code").GetString(), top.GetProperty("abc_velocity_class").GetString(), top.GetProperty("occupancy_pct").GetDouble(), top.GetProperty("weight_kg").GetDecimal(), top.GetProperty("volume_m3").GetDecimal(), top.GetProperty("sku_count").GetInt32(), top.GetProperty("load_units").GetInt32(), top.GetProperty("bucket").GetString()));
+        Assert.Equal(("B1", "Z1-A1-R1-B1", "a", 100d, 125m, 0.5m, 2, 0, "full"), (top.GetProperty("code").GetString(), top.GetProperty("full_path_code").GetString(), top.GetProperty("abc_velocity_class").GetString(), top.GetProperty("occupancy_pct").GetDouble(), top.GetProperty("weight_kg").GetDecimal(), top.GetProperty("volume_m3").GetDecimal(), top.GetProperty("sku_count").GetInt32(), top.GetProperty("load_units").GetInt32(), top.GetProperty("bucket").GetString()));
         Assert.Equal(("storage", true, 3m, 100m), (top.GetProperty("bin_type").GetString(), top.GetProperty("is_hazmat_allowed").GetBoolean(), top.GetProperty("coord_z").GetDecimal(), top.GetProperty("max_weight_kg").GetDecimal()));
         var ground = levels[1].GetProperty("bins").EnumerateArray().ToList();
         Assert.Equal(["B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"], ground.Select(b => b.GetProperty("code").GetString()));

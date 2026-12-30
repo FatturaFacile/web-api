@@ -34,7 +34,7 @@ public static class TimeReportJson
                 JsonValueKind.String => property.Value.GetString(),
                 JsonValueKind.True => true,
                 JsonValueKind.False => false,
-                JsonValueKind.Number => property.Value.TryGetInt64(out var whole) ? whole : property.Value.GetDecimal(),
+                JsonValueKind.Number => property.Value.TryGetInt64(out var whole) ? (object)whole : property.Value.GetDecimal(),
                 JsonValueKind.Null => null,
                 JsonValueKind.Undefined or JsonValueKind.Object or JsonValueKind.Array => property.Value.GetRawText(),
                 _ => property.Value.GetRawText(),

@@ -9,6 +9,7 @@ using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.AuditLedger.History;
 using FatturaFacile.Application.Responses;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Api.Controllers;
 [ApiVersion("1.0")]
 [Route(AuditLedgerModule.HistoryRoute + "/{resourceType}/{resourceId}")]
 [Produces("application/json")]
+[Authorize]
 [RequireTenantContext]
 public sealed class AuditHistoryController(ISender mediator, ResourceMessages messages) : ControllerBase
 {

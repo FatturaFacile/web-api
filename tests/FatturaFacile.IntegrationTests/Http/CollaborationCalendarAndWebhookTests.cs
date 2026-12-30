@@ -39,7 +39,8 @@ public sealed class CollaborationCalendarAndWebhookTests(ApiFactory factory) : I
         await using var host = Host(providers, calendars, new FakeChatMessenger());
         var world = await factory.SeedCatalogWorldAsync("CollabWsCalendar");
         using var owner = await SignInAsync(host.CreateClient(), world.OwnerEmail);
-        using var reader = await SignInAsync(host.CreateClient(), world.ReaderEmail);
+        var (_, colleagueEmail) = await factory.AddMemberAsync(world.Tenant, "calendar-colleague", TenantRoles.Member);
+        using var colleague = await SignInAsync(host.CreateClient(), colleagueEmail);
         using var anonymous = host.CreateClient();
         anonymous.BaseAddress = new Uri("https://localhost");
         var body = new { provider = CalendarProviders.GoogleCalendar, external_calendar_id = "cal-1", sync_tax_deadlines = true };
@@ -58,8 +59,8 @@ public sealed class CollaborationCalendarAndWebhookTests(ApiFactory factory) : I
         using var duplicate = await owner.PostJsonAsync(Root + "/calendar-bindings", body);
         var id = (await created.DataAsync()).GetProperty("id").GetGuid();
         using var index = await owner.GetAtAsync(Root + "/calendar-bindings");
-        using var others = await reader.GetAtAsync(Root + "/calendar-bindings");
-        using var hidden = await reader.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
+        using var others = await colleague.GetAtAsync(Root + "/calendar-bindings");
+        using var hidden = await colleague.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
         using var updated = await owner.PatchJsonAsync($"{Root}/calendar-bindings/{id}", new { sync_direction = CalendarSyncDirections.ErpToCalendarOnly });
         using var synced = await owner.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
         calendars.Fail = true;

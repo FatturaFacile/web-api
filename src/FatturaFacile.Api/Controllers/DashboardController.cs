@@ -27,6 +27,7 @@ namespace FatturaFacile.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/dashboard")]
 [Produces("application/json")]
+[Authorize]
 [RequireTenantContext]
 public sealed class DashboardController(ISender mediator, ResourceMessages messages) : ControllerBase
 {

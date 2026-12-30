@@ -84,7 +84,7 @@ internal static class PrintSvgColor
                 return null;
             }
 
-            channels[index] = (int)Math.Clamp(Math.Round(percent ? number * 2.55d : number, MidpointRounding.AwayFromZero), 0d, 255d);
+            channels[index] = (int)Math.Clamp(Math.Round(percent ? number * 255d / 100d : number, MidpointRounding.AwayFromZero), 0d, 255d);
         }
 
         return (channels[0], channels[1], channels[2]);

@@ -6,6 +6,7 @@ using FatturaFacile.Application.Observability;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -31,6 +32,13 @@ public sealed class ObservabilityFactory : ApiFactory
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
-        _ = builder.ConfigureTestServices(services => services.AddSingleton<IConnectorProbe>(Probe));
+        _ = builder.ConfigureTestServices(services =>
+        {
+            _ = services.AddSingleton<IConnectorProbe>(Probe);
+
+            // The loggers of this host keep their own pipeline: the static one is replaced by every host that starts in
+            // parallel, which would hand a background failure to the sink of another host
+            _ = services.AddSerilog((provider, logger) => logger.MinimumLevel.Warning().ReadFrom.Services(provider), preserveStaticLogger: true);
+        });
     }
 }

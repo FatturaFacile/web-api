@@ -228,7 +228,8 @@ public sealed class AssetLifecycleTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Created, scrapped.StatusCode);
         Assert.False((await scrapped.ReadJsonAsync()).GetProperty("data").GetProperty("is_partial").GetBoolean());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, closed.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, notCapitalized.StatusCode);
+        // An asset that was never capitalized can still be scrapped
+        Assert.Equal(HttpStatusCode.Created, notCapitalized.StatusCode);
         Assert.Equal(1, (await history.ReadJsonAsync()).GetProperty("data").GetProperty("disposals").GetArrayLength());
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenPreview.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);

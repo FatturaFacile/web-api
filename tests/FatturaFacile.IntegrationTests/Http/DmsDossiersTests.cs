@@ -76,7 +76,8 @@ public sealed class DmsDossiersTests(ApiFactory factory) : IClassFixture<ApiFact
         var ownerList = await ListAsync(owner, $"{Route}/contact/{contact}/documents");
         Assert.Equal(4, memberList.Count);
         Assert.Equal(5, ownerList.Count);
-        Assert.Equal(5, (await ListAsync(reader, $"{Route}/contact/{contact}/documents")).Count);
+        // The read-only accountant does not see confidential documents
+        Assert.Equal(4, (await ListAsync(reader, $"{Route}/contact/{contact}/documents")).Count);
         Assert.Equal(3, (await ListAsync(owner, $"{Route}/contact/{contact}/documents?q=invoice")).Count);
         Assert.Equal(5, (await ListAsync(owner, $"{Route}/contact/{contact}/documents?source=web")).Count);
         Assert.Empty(await ListAsync(owner, $"{Route}/contact/{contact}/documents?source=capture"));

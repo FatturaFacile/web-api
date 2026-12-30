@@ -12,6 +12,7 @@ using FatturaFacile.Application.Catalog.Common;
 using FatturaFacile.Application.Catalog.PaymentTerms;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Branches;
@@ -131,7 +132,7 @@ public sealed class ApplicationLayerRegistrationTests
             .ToList();
 
         Assert.Equal(
-            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
+            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
             behaviors);
     }
 
@@ -212,10 +213,7 @@ public sealed class ApplicationLayerRegistrationTests
 
         // The legacy handlers under the Features namespaces are used by the desktop composition root only.
         var missing = typeof(ApplicationLayerRegistration).Assembly.GetTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false }
-                && !t.Namespace!.Split('.').Contains("Features")
-                && t.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()))
-                && !registered.Contains(t))
+            .Where(t => IsScannedImplementation(t) && !registered.Contains(t))
             .Select(t => t.FullName)
             .ToList();
 
@@ -240,6 +238,11 @@ public sealed class ApplicationLayerRegistrationTests
 
         Assert.Empty(missing);
     }
+
+    private static bool IsScannedImplementation(Type type) =>
+        type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false, Namespace: { } area }
+        && !area.Split('.').Contains("Features")
+        && type.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()));
 
     private static bool IsScannedContract(Type definition) =>
         definition == typeof(IRequestHandler<,>)

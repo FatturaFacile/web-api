@@ -25,17 +25,18 @@ public sealed class PlatformNotificationCenterApiTests(ApiFactory factory) : ICl
     {
         var world = await factory.SeedCatalogWorldAsync("NotifDevices");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "notif-device", TenantRoles.Member);
+        using var member = await factory.CreateBearerClientAsync(memberEmail);
         using var anonymous = factory.CreateClient();
 
         using var first = await owner.PostJsonAsync($"{Root}/devices", new { platform = "ios", token = "token-devices", name = "Phone" });
         using var invalid = await owner.PostJsonAsync($"{Root}/devices", new { platform = "fax", token = string.Empty });
         using var unauthenticated = await anonymous.GetAsync(new Uri($"{Root}/devices", UriKind.Relative));
         var id = (await first.DataAsync()).GetProperty("id").GetGuid();
-        using var moved = await reader.PostJsonAsync($"{Root}/devices", new { platform = "android", token = "token-devices" });
+        using var moved = await member.PostJsonAsync($"{Root}/devices", new { platform = "android", token = "token-devices" });
         using var ownerList = await owner.GetAtAsync($"{Root}/devices");
         using var foreignDelete = await owner.DeleteAtAsync($"{Root}/devices/{id}");
-        using var removed = await reader.DeleteAtAsync($"{Root}/devices/{id}");
+        using var removed = await member.DeleteAtAsync($"{Root}/devices/{id}");
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
@@ -62,13 +63,14 @@ public sealed class PlatformNotificationCenterApiTests(ApiFactory factory) : ICl
             return await context.SaveChangesAsync();
         });
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "notif-delivery", TenantRoles.Member);
+        using var member = await factory.CreateBearerClientAsync(memberEmail);
 
         await factory.Services.GetRequiredService<NotificationWorker>().FlushAsync(CancellationToken.None);
         using var sent = await owner.GetAtAsync($"{Root}/deliveries?status=sent");
         using var invalid = await owner.GetAtAsync($"{Root}/deliveries?status=lost");
-        using var others = await reader.GetAtAsync($"{Root}/deliveries");
-        using var colleague = await reader.PostJsonAsync($"{Root}/deliveries/{failed.Id}/retry", new { });
+        using var others = await member.GetAtAsync($"{Root}/deliveries");
+        using var colleague = await member.PostJsonAsync($"{Root}/deliveries/{failed.Id}/retry", new { });
         using var notFailed = await owner.PostJsonAsync($"{Root}/deliveries/{held.Id}/retry", new { });
         using var retried = await owner.PostJsonAsync($"{Root}/deliveries/{failed.Id}/retry", new { });
         using var read = await owner.PostJsonAsync($"{Root}/{entry.Id}/read", new { });

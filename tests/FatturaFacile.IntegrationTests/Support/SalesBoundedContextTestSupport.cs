@@ -23,9 +23,9 @@ public static class SalesBoundedContextTestSupport
     /// </summary>
     public static IReadOnlyDictionary<string, object> Resources { get; } = new Dictionary<string, object>(StringComparer.Ordinal)
     {
-        ["dossiers"] = new { company_name = "Acme AG", country = "CH", uid_number = "CHE-123.456.789", credit_limit = 10000, current_exposure = 2000, overdue_balance = 100 },
+        ["dossiers"] = new { company_name = "Acme AG", country = "CH", uid_number = "CHE-123.456.788", credit_limit = 10000, current_exposure = 2000, overdue_balance = 100 },
         ["leads"] = new { full_name = "Lead One", email = "lead@example.test", source_channel = "web" },
-        ["opportunities"] = new { title = "Big deal", weighted_value = 1000, win_probability_pct = 40 },
+        ["opportunities"] = new { title = "Big deal", kanban_stage = "qualification", weighted_value = 1000, win_probability_pct = 40 },
         ["cpq-configurations"] = new { product_family = "Pumps" },
         ["quotes"] = new { title = "Quote one", lines = new object[] { new { description = "Item", quantity = 2, unit_price = 100, discount_pct = 10, tax_rate = 8.1 } } },
         ["orders"] = new { order_kind = "sales_order" },

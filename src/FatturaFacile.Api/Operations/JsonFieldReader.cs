@@ -241,6 +241,34 @@ public sealed class JsonFieldReader
     }
 
     /// <summary>
+    /// Reads a JSON array of UUIDs; an item that is not a UUID is reported instead of stopping the reading of the other fields.
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="name">The field name.</param>
+    /// <returns>The optional identifiers.</returns>
+    public Optional<IReadOnlyList<Guid>?> ReadGuidList(JsonElement body, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var sent = ReadNullableGuidList(body, name);
+        if (!sent.HasValue)
+        {
+            return default;
+        }
+
+        if (sent.Value is null)
+        {
+            return new Optional<IReadOnlyList<Guid>?>(value: null);
+        }
+
+        if (sent.Value.Contains(null))
+        {
+            AddError(name, $"The {Label(name)} field must only contain valid UUIDs.");
+        }
+
+        return new Optional<IReadOnlyList<Guid>?>([.. sent.Value.OfType<Guid>()]);
+    }
+
+    /// <summary>
     /// Reads a JSON array of numbers (numbers or numeric strings); an item of another type is reported as "name.index".
     /// </summary>
     /// <param name="body">The JSON body.</param>

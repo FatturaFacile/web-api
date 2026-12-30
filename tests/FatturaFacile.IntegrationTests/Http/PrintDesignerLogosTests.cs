@@ -92,7 +92,8 @@ public sealed class PrintDesignerLogosTests(ApiFactory factory) : IClassFixture<
         var world = await factory.SeedPrintWorldAsync("PrintLogoBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var none = await client.PostAsync(new Uri(Logos, UriKind.Relative), new MultipartFormDataContent());
+        // A form without a single part is not a readable multipart body, so another field stands in for the missing file
+        using var none = await client.PostAsync(new Uri(Logos, UriKind.Relative), new MultipartFormDataContent { { new StringContent("x"), "note" } });
         using var garbage = await client.PostAsync(new Uri(Logos, UriKind.Relative), Upload("not a picture"u8.ToArray(), "logo.png"));
         using var extension = await client.PostAsync(new Uri(Logos, UriKind.Relative), Upload(Png(), "logo.exe"));
         using var oversized = await client.PostAsync(new Uri(Logos, UriKind.Relative), Upload(new byte[(2048 * 1024) + 1], "logo.png"));

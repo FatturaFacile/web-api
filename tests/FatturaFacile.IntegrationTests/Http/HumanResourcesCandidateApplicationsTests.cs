@@ -27,7 +27,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesEnter");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var closed = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.ClosedFilled);
@@ -112,7 +112,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesList");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var first = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var second = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
@@ -178,7 +178,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesCv");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         using var created = await owner.PostAsync(new Uri(Applications, UriKind.Relative), Form(opening, "Ada", "Lovelace", "ada@cv.test", cv: PdfBytes()));
@@ -240,7 +240,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesMove");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@move.test", ApplicationStages.Applied));
@@ -315,7 +315,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesConsent");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var live = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@consent.test", ApplicationStages.Applied) { ConsentExpiresInDays = 3 });
@@ -383,7 +383,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesScorecards");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@score.test", ApplicationStages.HrScreening));
@@ -488,7 +488,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesOffers");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@offer.test", ApplicationStages.HrScreening));
@@ -591,7 +591,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesHire");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var soloOpening = await SeedOpeningAsync(world.Tenant, refs.Solo, JobOpeningStatuses.Published);

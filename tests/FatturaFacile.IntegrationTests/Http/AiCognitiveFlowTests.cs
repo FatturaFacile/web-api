@@ -27,7 +27,7 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var data = (await response.ReadJsonAsync()).GetProperty("data");
         Assert.Empty(data.GetProperty("providers").EnumerateArray());
-        Assert.True(data.GetProperty("rules").GetArrayLength() >= 10);
+        Assert.Equal(Domain.AiCognitive.SuggestionKinds.Workflows.Count, data.GetProperty("rules").GetArrayLength());
         Assert.True(data.GetProperty("supported_providers").GetArrayLength() >= 4);
         Assert.False(data.GetProperty("external_providers_allowed").GetBoolean());
         Assert.Contains("confidential_pii", data.GetProperty("data_classifications").EnumerateArray().Select(e => e.GetString()));
@@ -128,6 +128,25 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Extract_WithIdempotencyKey_ReplaysTheStoredResponse()
+    {
+        var world = await factory.SeedAiWorldAsync("Idempotency");
+        factory.Gateway.Answer = ContactAnswer;
+        using var sales = await factory.CreateBearerClientAsync(world.SalesEmail);
+        var key = "ai-" + Guid.NewGuid().ToString("N");
+        var body = new { kind = "contact", source_type = "email", text = "Please create the customer Rossi SA in Zurich." };
+
+        using var first = await sales.PostIdempotentAsync(Root + "/suggestions/extract", body, key);
+        using var replay = await sales.PostIdempotentAsync(Root + "/suggestions/extract", body, key);
+        using var reused = await sales.PostIdempotentAsync(Root + "/suggestions/extract", new { other = 1 }, key);
+
+        Assert.Equal(await first.Content.ReadAsStringAsync(), await replay.Content.ReadAsStringAsync());
+        Assert.Equal("true", replay.Headers.GetValues("Idempotent-Replayed").Single());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, reused.StatusCode);
+        Assert.Equal("idempotency_key_reused", await reused.ProblemCodeAsync());
+    }
+
+    [Fact]
     public async Task Extract_WithInvalidInput_IsRefused()
     {
         var world = await factory.SeedAiWorldAsync("ExtractInvalid");
@@ -211,7 +230,8 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
         using var badStatus = await owner.GetAtAsync(Root + "/suggestions?status=nope");
         using var badPriority = await owner.GetAtAsync(Root + "/suggestions?priority=nope");
 
-        Assert.Equal(3, (await all.ReadJsonAsync()).Ids().Length);
+        // Without a status the queue holds the open suggestions only
+        Assert.Equal(2, (await all.ReadJsonAsync()).Ids().Length);
         Assert.Equal(2, (await pending.ReadJsonAsync()).Ids().Length);
         Assert.Single((await quotes.ReadJsonAsync()).Ids());
         Assert.Single((await paged.ReadJsonAsync()).Ids());

@@ -32,11 +32,11 @@ public sealed class SwissVatAdjustmentsTests(ApiFactory factory) : IClassFixture
     {
         using var world = await factory.SeedSwissVatWorldAsync("SvaExplicit");
 
-        using var response = await world.Client.PostAsJsonAsync(AdjustmentsRoot, new { adjustment_type = "subsidy", effective_date = "2025-06-30", description = "Grant", adjustment_amount_chf = 250.5, asset_category = "equipment", reference_document = "R-1", notes = "n", years_elapsed = 2, private_or_exempt_ratio = 50 });
+        using var response = await world.Client.PostAsJsonAsync(AdjustmentsRoot, new { adjustment_type = "subsidy_reduction", effective_date = "2025-06-30", description = "Grant", adjustment_amount_chf = 250.5, asset_category = "movable", reference_document = "R-1", notes = "n", years_elapsed = 2, private_or_exempt_ratio = 50 });
 
         var data = (await response.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(("250.50", "420", 2025, "equipment", "R-1", "n", 2, "50.00"), (data.GetProperty("adjustment_amount_chf").GetString(), data.GetProperty("afc_box").GetString(), data.GetProperty("fiscal_year").GetInt32(), data.GetProperty("asset_category").GetString(), data.GetProperty("reference_document").GetString(), data.GetProperty("notes").GetString(), data.GetProperty("years_elapsed").GetInt32(), data.GetProperty("private_or_exempt_ratio").GetString()));
+        Assert.Equal(("250.50", "420", 2025, "movable", "R-1", "n", 2, "50.00"), (data.GetProperty("adjustment_amount_chf").GetString(), data.GetProperty("afc_box").GetString(), data.GetProperty("fiscal_year").GetInt32(), data.GetProperty("asset_category").GetString(), data.GetProperty("reference_document").GetString(), data.GetProperty("notes").GetString(), data.GetProperty("years_elapsed").GetInt32(), data.GetProperty("private_or_exempt_ratio").GetString()));
     }
 
     [Fact]

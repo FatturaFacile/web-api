@@ -535,7 +535,7 @@ public sealed class HumanResourcesTimeReportsTests(ApiFactory factory) : IClassF
     {
         var world = await factory.SeedPurchasesWorldAsync("HrTimesheets");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var hired = await owner.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = "ada-timesheet@example.test", base_annual_salary = 52000, weekly_hours = 40, hire_date = "2026-01-01" });
         var rate = hired.GetProperty("hourly_cost_rate").AsDecimal();
         var project = Guid.NewGuid();

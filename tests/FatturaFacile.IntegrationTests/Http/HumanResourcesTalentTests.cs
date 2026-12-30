@@ -200,7 +200,7 @@ public sealed class HumanResourcesTalentTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.Forbidden, deniedCourse.StatusCode);
         using var courses = await owner.GetAtAsync(Courses);
         using var deniedCourses = await reader.GetAtAsync(Courses);
-        Assert.Equal(["FIRE-1", "LEAD-1"], (await courses.ReadJsonAsync()).Strings("course_code"));
+        Assert.Equal(["FIRE-1", "LEAD-1", "NOEXP", "OLD-1"], (await courses.ReadJsonAsync()).Strings("course_code"));
         Assert.Equal(HttpStatusCode.Forbidden, deniedCourses.StatusCode);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);

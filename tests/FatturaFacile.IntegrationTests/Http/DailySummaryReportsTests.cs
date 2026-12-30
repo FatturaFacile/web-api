@@ -19,7 +19,8 @@ public sealed class DailySummaryReportsTests(ApiFactory factory) : IClassFixture
     [Fact]
     public async Task Preview_RendersTheMailAndTheStructuredSummary()
     {
-        var world = await factory.SeedInvoicingWorldAsync("DsPreview");
+        // The catalog world keeps the currency of a Swiss company; the invoicing one moves it to EUR
+        var world = await factory.SeedCatalogWorldAsync("DsPreview");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var saved = await client.PutAsJsonAsync(ReportsTestSupport.SettingsRoute, new
         {

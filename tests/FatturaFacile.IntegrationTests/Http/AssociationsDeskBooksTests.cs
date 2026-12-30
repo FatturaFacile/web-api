@@ -138,16 +138,16 @@ public sealed class AssociationsDeskBooksTests(AssociationsFactory factory) : IC
         using var closed = await owner.PostAsync($"{instalment}/payment-link", content: null);
         Assert.Equal(HttpStatusCode.Conflict, closed.StatusCode);
 
-        var document = await DocumentAsync(number);
+        var document = await DocumentAsync(seed, number);
         Assert.Equal(120m, document.TotalGross);
         Assert.Equal(120m, document.TotalPaid);
         Assert.NotNull(document.JournalEntryId);
 
         using var reversed = await owner.PostAsJsonAsync($"{Admin}/fee-payments/{payment.GetProperty("id").GetString()}/reverse", new { reason = "Bounced" });
         Assert.Equal(HttpStatusCode.OK, reversed.StatusCode);
-        var creditNote = await DocumentAsync("NC-" + number);
+        var creditNote = await DocumentAsync(seed, "NC-" + number);
         Assert.Equal(document.Id, creditNote.RelatedInvoiceId);
-        Assert.Equal(120m, (await DocumentAsync(number)).TotalPaid);
+        Assert.Equal(120m, (await DocumentAsync(seed, number)).TotalPaid);
     }
 
     /// <summary>The register takes manual entries only when enabled and never the fee documents.</summary>
@@ -230,11 +230,14 @@ public sealed class AssociationsDeskBooksTests(AssociationsFactory factory) : IC
         return entity.Id;
     }
 
-    private async Task<Invoice> DocumentAsync(string number)
+    private async Task<Invoice> DocumentAsync(AssociationsDeskSeed seed, string number)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        return await db.Set<Invoice>().IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.InvoiceNumber == number);
+        var tenant = seed.Base.Base.World.Tenant;
+
+        // The numbers restart in every company of the shared database
+        return await db.Set<Invoice>().IgnoreQueryFilters().AsNoTracking().SingleAsync(i => i.TenantId == tenant && i.InvoiceNumber == number);
     }
 
     private async Task EnableLex398Async(AssociationsDeskSeed seed)

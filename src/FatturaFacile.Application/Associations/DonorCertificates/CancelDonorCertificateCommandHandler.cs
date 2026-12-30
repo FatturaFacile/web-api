@@ -46,10 +46,11 @@ public sealed class CancelDonorCertificateCommandHandler(
         certificate.CancelledAt = timeProvider.GetUtcNow().UtcDateTime;
         certificate.CancellationReason = request.Reason;
         certificates.Update(certificate);
-        foreach (var donation in await donations.ListAsync(d => d.CertificateId == certificate.Id, cancellationToken).ConfigureAwait(false))
+        foreach (var listed in await donations.ListAsync(d => d.CertificateId == certificate.Id, cancellationToken).ConfigureAwait(false))
         {
+            // Loaded tracked: the certificate guards against concurrent changes, so its stored value must be known on save
+            var donation = await donations.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false) ?? listed;
             donation.CertificateId = null;
-            donations.Update(donation);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

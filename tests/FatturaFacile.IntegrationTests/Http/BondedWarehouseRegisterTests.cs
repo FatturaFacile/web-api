@@ -37,7 +37,7 @@ public sealed class BondedWarehouseRegisterTests(ApiFactory factory) : IClassFix
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
         using var anonymous = factory.CreateClient();
         var self = await factory.AddPartyContactAsync(world.Tenant, ContactTypes.Customer, "Own company");
-        var depot = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-VAT-1", "VAT_Depot_50bis"))).Id();
+        var depot = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-VAT-1", "VatDepot_Art50Bis"))).Id();
         var customs = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-CUS-1"))).Id();
 
         var load = await CreatedAsync(client, Register + "/inbound", Load(depot, product));
@@ -92,7 +92,7 @@ public sealed class BondedWarehouseRegisterTests(ApiFactory factory) : IClassFix
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
         var customs = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-AEO-1", ceiling: 400m))).Id();
-        var depot = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-AEO-2", "VAT_Depot_50bis"))).Id();
+        var depot = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-AEO-2", "VatDepot_Art50Bis"))).Id();
         var lot = (await CreatedAsync(client, $"{Root}/mrn-lots", LotBody(Guid.Parse(customs), product, "30IT00000000000101"))).Id();
         _ = await CreatedAsync(client, $"{Root}/mrn-lots/discharge", new
         {

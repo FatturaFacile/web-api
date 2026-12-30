@@ -37,7 +37,9 @@ public sealed class AiGovernancePolicyTests(ApiFactory factory) : IClassFixture<
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only accountant cannot write at all: that rule answers before the module rule
+            var readOnly = string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.Ordinal);
+            Assert.Equal(readOnly ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 
@@ -96,7 +98,8 @@ public sealed class AiGovernancePolicyTests(ApiFactory factory) : IClassFixture<
             require_hitl_for_hr = false,
             zero_data_retention_enforced = true,
             allowed_regions = new[] { "CH" },
-            pii_entity_rules = new { IBAN = new { enabled = false, patterns = new[] { "/AB\\d{6}/i" } }, EMAIL = new { enabled = true } },
+            // A dictionary keeps the kinds of personal data as written; an anonymous object would be sent in camel case
+            pii_entity_rules = new Dictionary<string, object>(StringComparer.Ordinal) { ["IBAN"] = new { enabled = false, patterns = new[] { "/AB\\d{6}/i" } }, ["EMAIL"] = new { enabled = true } },
         });
         using var again = await owner.PutAsJsonAsync(Root, new { vault_ttl_seconds = 60 });
         using var read = await owner.GetAtAsync(Root);
@@ -146,7 +149,7 @@ public sealed class AiGovernancePolicyTests(ApiFactory factory) : IClassFixture<
             default_redaction_mode = "loose",
             vault_ttl_seconds = 5,
             allowed_regions = new[] { "MARS" },
-            pii_entity_rules = new { NOPE = new { enabled = true }, CF = new { patterns = new[] { "/(/" } }, EMAIL = "x" },
+            pii_entity_rules = new Dictionary<string, object>(StringComparer.Ordinal) { ["NOPE"] = new { enabled = true }, ["CF"] = new { patterns = new[] { "/(/" } }, ["EMAIL"] = "x" },
         });
         using var types = await owner.PutAsJsonAsync(Root, new { is_ai_enabled = "maybe", vault_ttl_seconds = "long", allowed_regions = "CH" });
         using var empty = await owner.PutAsJsonAsync(Root, new { allowed_regions = Array.Empty<string>() });

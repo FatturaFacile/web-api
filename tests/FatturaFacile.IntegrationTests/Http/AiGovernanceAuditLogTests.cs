@@ -98,6 +98,7 @@ public sealed class AiGovernanceAuditLogTests(ApiFactory factory) : IClassFixtur
         _ = await factory.AddAuditLogAsync(world.Tenant, e => e with { Status = AuditStatuses.BlockedBudget, FeatureCode = FeatureCodes.Ocr, UserId = user, RequiresHitl = true, HitlStatus = HitlStatuses.Pending, DataSensitivityClass = DataSensitivityClasses.Confidential, ProviderUsed = "openai", CorrelationId = "needle-42" }, at: new DateTime(2026, 1, 10, 12, 0, 0, DateTimeKind.Utc));
         _ = await factory.AddAuditLogAsync(world.Tenant, at: new DateTime(2026, 3, 10, 12, 0, 0, DateTimeKind.Utc));
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        await factory.DeclareUserAsync(owner, world.OwnerEmail);
 
         foreach (var query in new[] { "status=blocked_budget", "feature_code=ocr", $"user_id={user}", "requires_hitl=true", "hitl_status=pending", "data_sensitivity_class=confidential", "provider_used=openai", "q=needle", "from=2026-01-01&to=2026-01-31" })
         {
@@ -116,6 +117,7 @@ public sealed class AiGovernanceAuditLogTests(ApiFactory factory) : IClassFixtur
     {
         var world = await factory.SeedAiWorldAsync("GovLogBadFilter");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        await factory.DeclareUserAsync(owner, world.OwnerEmail);
 
         using var response = await owner.GetAtAsync(Root + "/audit-logs?user_id=junk&requires_hitl=maybe&from=nope");
 
@@ -215,6 +217,7 @@ public sealed class AiGovernanceAuditLogTests(ApiFactory factory) : IClassFixtur
         _ = await factory.AddAuditLogAsync(world.Tenant);
         _ = await factory.AddAuditLogAsync(world.Tenant, e => e with { Status = AuditStatuses.Error });
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        await factory.DeclareUserAsync(owner, world.OwnerEmail);
 
         using var all = await owner.GetAtAsync(Root + "/audit-logs/export?format=json");
         using var errors = await owner.GetAtAsync(Root + "/audit-logs/export?format=json&status=error");
