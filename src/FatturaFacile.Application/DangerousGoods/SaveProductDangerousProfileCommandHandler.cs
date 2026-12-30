@@ -79,6 +79,10 @@ public sealed class SaveProductDangerousProfileCommandHandler(
         {
             await profiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            profiles.Update(profile);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await products.ViewAsync(profile, cancellationToken).ConfigureAwait(false);

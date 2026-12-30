@@ -30,7 +30,8 @@ public sealed class ListSdsRevisionsQueryHandler(
     {
         var product = await products.FindAsync(request.ProductId, cancellationToken).ConfigureAwait(false);
         var id = product.Id;
-        var found = await revisions.ListAsync(r => r.ProductId == id, cancellationToken).ConfigureAwait(false);
+        var language = request.Language;
+        var found = await revisions.ListAsync(r => r.ProductId == id && (language == null || r.Language == language), cancellationToken).ConfigureAwait(false);
         return mapper.Map<IReadOnlyList<SdsRevisionDto>>(found.OrderByDescending(r => r.RevisionDate).ThenByDescending(r => r.CreatedAt).ToList());
     }
 }

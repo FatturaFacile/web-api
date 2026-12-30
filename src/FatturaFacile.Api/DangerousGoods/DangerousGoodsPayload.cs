@@ -190,15 +190,16 @@ public static class DangerousGoodsPayload
     /// <param name="noteId">The delivery note.</param>
     /// <param name="body">The body.</param>
     /// <returns>The command.</returns>
-    public static AssignAdrTransportCommand Assignment(Guid noteId, JsonElement body)
+    public static Task<AssignAdrTransportCommand> AssignmentAsync(Guid noteId, JsonElement body, IValidator<AssignAdrTransportCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
-        return new AssignAdrTransportCommand
+        var command = new AssignAdrTransportCommand
         {
             DeliveryNoteId = noteId,
             DriverCertificateId = reader.ReadGuid(body, "driver_certificate_id").Value,
             VehicleProfileId = reader.ReadGuid(body, "vehicle_profile_id").Value,
         };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
     /// <summary>Reads the multipart upload of a revision.</summary>

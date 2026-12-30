@@ -30,7 +30,7 @@ public sealed class DeleteAdrUnCatalogEntryCommandHandler(
         var entry = await catalog.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw DangerousGoodsErrors.NotFound("dg_catalog_entry_not_found");
         if (entry.TenantId is null)
         {
-            throw DangerousGoodsErrors.Rule("dg_catalog_entry_read_only", ("un_number", entry.UnNumber));
+            throw DangerousGoodsErrors.ReadOnlyEntry(entry.UnNumber);
         }
 
         var id = entry.Id;

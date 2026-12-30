@@ -71,7 +71,7 @@ public sealed class ProductDangerousGoodsController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Revisions(Guid id, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListSdsRevisionsQuery(id), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListSdsRevisionsQuery(id, DangerousGoodsPayload.Language(Request.Query)), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.listed", "Records retrieved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }

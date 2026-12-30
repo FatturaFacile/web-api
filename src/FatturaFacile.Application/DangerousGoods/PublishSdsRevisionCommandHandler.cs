@@ -4,27 +4,26 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Domain.Crm;
+using FatturaFacile.Application.Inventory.SafetySheets;
 using FatturaFacile.Domain.DangerousGoods;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.DangerousGoods;
 
-/// <summary>Publishes a revision.</summary>
-/// <param name="revisions">The revisions dependency.</param>
-/// <param name="contacts">The contacts dependency.</param>
-/// <param name="audience">The audience dependency.</param>
-/// <param name="dispatcher">The dispatcher dependency.</param>
-/// <param name="unitOfWork">The unitOfWork dependency.</param>
-/// <param name="currentUser">The currentUser dependency.</param>
-/// <param name="clock">The clock dependency.</param>
-/// <param name="mapper">The mapper dependency.</param>
+/// <summary>Handles <see cref="PublishSdsRevisionCommand"/>: supersedes the active sheet of the language and queues the sheet to its audience.</summary>
+/// <param name="revisions">The revisions.</param>
+/// <param name="dispatcher">The dispatcher.</param>
+/// <param name="storage">The files.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="currentUser">The signed-in user.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class PublishSdsRevisionCommandHandler(
     IRepository<SdsDocumentRevision> revisions,
-    IRepository<Contact> contacts,
-    SdsAudienceResolver audience,
     SdsDispatcher dispatcher,
+    SafetySheetFileStorage storage,
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
@@ -46,6 +45,15 @@ public sealed class PublishSdsRevisionCommandHandler(
             throw DangerousGoodsErrors.Rule("dg_sds_revision_not_draft", ("version", revision.VersionNumber));
         }
 
+        try
+        {
+            _ = await storage.LoadAsync(revision.FilePath, revision.FileName, "application/pdf", cancellationToken).ConfigureAwait(false);
+        }
+        catch (EntityNotFoundException)
+        {
+            throw DangerousGoodsErrors.Rule("dg_sds_file_missing");
+        }
+
         var (productId, language) = (revision.ProductId, revision.Language);
         foreach (var previous in await revisions.ListAsync(r => r.ProductId == productId && r.Language == language && r.Status == SdsDocumentRevision.Active, cancellationToken).ConfigureAwait(false))
         {
@@ -59,14 +67,10 @@ public sealed class PublishSdsRevisionCommandHandler(
         revisions.Update(revision);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        foreach (var customerId in await audience.CustomersWhoBoughtAsync(productId, cancellationToken).ConfigureAwait(false))
+        var audience = await dispatcher.AudienceOfAsync(revision, cancellationToken).ConfigureAwait(false);
+        foreach (var customer in audience.Reached)
         {
-            if (await contacts.GetByIdAsync(customerId, cancellationToken).ConfigureAwait(false) is { } customer
-                && (await dispatcher.ResolveAsync(customer, productId, language: null, cancellationToken).ConfigureAwait(false))?.Id == revision.Id
-                && !await dispatcher.AlreadyDeliveredAsync(customerId, revision.Id, cancellationToken).ConfigureAwait(false))
-            {
-                _ = await dispatcher.DeliverAsync(customer, revision, "revision_update_12m", cancellationToken).ConfigureAwait(false);
-            }
+            _ = await dispatcher.QueueAsync(customer, revision, "revision_update_12m", source: null, cancellationToken).ConfigureAwait(false);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

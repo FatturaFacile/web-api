@@ -67,9 +67,9 @@ public sealed class AdrDeliveryNotesController(ISender mediator, ResourceMessage
     [HttpPut("ddt/{id:guid}/adr-assignment", Name = "adr.ddt.assignment")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Assign(Guid id, [FromBody] JsonElement body, CancellationToken cancellationToken)
+    public async Task<IActionResult> Assign(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<AssignAdrTransportCommand> validator, CancellationToken cancellationToken)
     {
-        var command = DangerousGoodsPayload.Assignment(id, body);
+        var command = await DangerousGoodsPayload.AssignmentAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.assigned", "Transport assigned.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));

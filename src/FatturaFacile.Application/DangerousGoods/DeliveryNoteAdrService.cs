@@ -34,33 +34,64 @@ public sealed class DeliveryNoteAdrService(
     public async Task<DeliveryNote> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await notes.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw DangerousGoodsErrors.NotFound("dg_delivery_note_not_found");
 
-    /// <summary>Gets the snapshot of a note, a new unsaved one when there is none.</summary>
-    /// <param name="noteId">The note.</param>
+    /// <summary>Gets the ADR data recorded for a delivery note.</summary>
+    /// <param name="noteId">The delivery note.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The snapshot.</returns>
-    public async Task<DeliveryNoteAdrSummary> SummaryAsync(Guid noteId, CancellationToken cancellationToken)
+    /// <returns>The record, or null when none was written.</returns>
+    public async Task<DeliveryNoteAdrSummary?> FindSummaryAsync(Guid noteId, CancellationToken cancellationToken)
     {
-        var found = (await summaries.ListAsync(s => s.DeliveryNoteId == noteId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        if (found is not null)
-        {
-            return found;
-        }
-
-        var summary = new DeliveryNoteAdrSummary { DeliveryNoteId = noteId, CalculatedAt = clock.UtcNow };
-        await summaries.AddAsync(summary, cancellationToken).ConfigureAwait(false);
-        return summary;
+        var found = await summaries.ListAsync(s => s.DeliveryNoteId == noteId, cancellationToken).ConfigureAwait(false);
+        return found.Count == 0 ? null : found[0];
     }
 
-    /// <summary>Evaluates a note, optionally recording the outcome on its snapshot (saved by the caller).</summary>
-    /// <param name="note">The note.</param>
-    /// <param name="summary">The snapshot, when there is one.</param>
-    /// <param name="language">The requested language.</param>
+    /// <summary>Stages the ADR data of a delivery note with the outcome of its evaluation; the caller saves it.</summary>
+    /// <param name="noteId">The delivery note.</param>
+    /// <param name="summary">The record already stored, or one that carries a new driver and vehicle; null to open one.</param>
+    /// <param name="result">The evaluation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RecordAsync(Guid noteId, DeliveryNoteAdrSummary? summary, AdrEvaluationDto result, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return RecordCoreAsync(noteId, summary, result, cancellationToken);
+    }
+
+    /// <summary>Evaluates the load of a delivery note with the driver and vehicle of its record.</summary>
+    /// <param name="note">The delivery note.</param>
+    /// <param name="summary">The record that names the driver and the vehicle, if any.</param>
+    /// <param name="language">The wanted language, if any.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The evaluation.</returns>
     public Task<AdrEvaluationDto> EvaluateAsync(DeliveryNote note, DeliveryNoteAdrSummary? summary, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(note);
         return EvaluateCoreAsync(note, summary, language, cancellationToken);
+    }
+
+    private async Task RecordCoreAsync(Guid noteId, DeliveryNoteAdrSummary? summary, AdrEvaluationDto result, CancellationToken cancellationToken)
+    {
+        var stored = summary is not null && await summaries.AnyAsync(s => s.DeliveryNoteId == noteId, cancellationToken).ConfigureAwait(false);
+        summary ??= new DeliveryNoteAdrSummary { DeliveryNoteId = noteId };
+        summary.CalculatedAt = clock.UtcNow;
+        if (result.HasDangerousGoods)
+        {
+            summary.TotalAdrPoints = result.Points.TotalPoints;
+            summary.Is1000PointsExempt = result.Points.Is1000PointsExempt;
+            summary.HasMixedLoadingViolation = result.MixedLoading.Violations.Count > 0;
+            summary.RestrictiveTunnelCode = result.Points.RestrictiveTunnelCode;
+            summary.CategoryBreakdownJson = JsonSerializer.Serialize(result.Points.CategoryBreakdown);
+            summary.DriverAdrValid = result.Driver.Valid;
+            summary.AdrValidationWarningsJson = JsonSerializer.Serialize(result.Warnings);
+        }
+
+        if (stored)
+        {
+            summaries.Update(summary);
+        }
+        else
+        {
+            await summaries.AddAsync(summary, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task<AdrEvaluationDto> EvaluateCoreAsync(DeliveryNote note, DeliveryNoteAdrSummary? summary, string? language, CancellationToken cancellationToken)
@@ -80,19 +111,6 @@ public sealed class DeliveryNoteAdrService(
         }
 
         var date = note.DepartureTime is { } departure ? DateOnly.FromDateTime(departure) : note.Date;
-        var result = await evaluator.EvaluateAsync(rows, driver, vehicle, date, language, cancellationToken).ConfigureAwait(false);
-        if (summary is not null && result.HasDangerousGoods)
-        {
-            summary.TotalAdrPoints = result.Points.TotalPoints;
-            summary.Is1000PointsExempt = result.Points.Is1000PointsExempt;
-            summary.HasMixedLoadingViolation = result.Blocked;
-            summary.RestrictiveTunnelCode = result.Points.RestrictiveTunnelCode;
-            summary.CategoryBreakdownJson = JsonSerializer.Serialize(result.Points.CategoryBreakdown);
-            summary.DriverAdrValid = result.Driver.Valid;
-            summary.AdrValidationWarningsJson = JsonSerializer.Serialize(result.Warnings);
-            summary.CalculatedAt = clock.UtcNow;
-        }
-
-        return result;
+        return await evaluator.EvaluateAsync(rows, driver, vehicle, date, language, cancellationToken).ConfigureAwait(false);
     }
 }

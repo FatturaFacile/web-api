@@ -24,9 +24,11 @@ public static class DangerousGoodsRegistration
         _ = services.AddScoped<DeliveryNoteAdrService>();
         _ = services.AddScoped<SdsAudienceResolver>();
         _ = services.AddScoped<SdsDispatcher>();
+        _ = services.AddScoped<SdsDocumentDispatch>();
         _ = services.AddScoped<SdsLedger>();
         _ = services.AddScoped<IAdrLoadAssessor, AdrLoadAssessor>();
         _ = services.AddScoped<IDeliveryNoteDispatchGuard, DangerousGoodsDispatchGuard>();
+        _ = services.AddScoped<IDeliveryNoteDispatchObserver, SdsDeliveryNoteDispatchObserver>();
         return services;
     }
 }

@@ -8,4 +8,5 @@ namespace FatturaFacile.Application.DangerousGoods;
 
 /// <summary>Lists the revisions of the sheet of a product.</summary>
 /// <param name="ProductId">The ProductId.</param>
-public sealed record ListSdsRevisionsQuery(Guid ProductId) : IQuery<IReadOnlyList<SdsRevisionDto>>;
+/// <param name="Language">The language of the sheets, or null for all.</param>
+public sealed record ListSdsRevisionsQuery(Guid ProductId, string? Language) : IQuery<IReadOnlyList<SdsRevisionDto>>;

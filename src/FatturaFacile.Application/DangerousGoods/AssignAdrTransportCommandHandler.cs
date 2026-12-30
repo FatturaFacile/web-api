@@ -41,10 +41,11 @@ public sealed class AssignAdrTransportCommandHandler(
             throw RequestValidationException.ForField("vehicle_profile_id", "The selected vehicle profile id is invalid.");
         }
 
-        var summary = await service.SummaryAsync(note.Id, cancellationToken).ConfigureAwait(false);
+        var summary = await service.FindSummaryAsync(note.Id, cancellationToken).ConfigureAwait(false) ?? new DeliveryNoteAdrSummary { DeliveryNoteId = note.Id };
         summary.DriverCertificateId = request.DriverCertificateId;
         summary.VehicleProfileId = request.VehicleProfileId;
         var result = await service.EvaluateAsync(note, summary, language: null, cancellationToken).ConfigureAwait(false);
+        await service.RecordAsync(note.Id, summary, result, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return result;
     }
