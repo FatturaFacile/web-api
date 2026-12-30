@@ -5,7 +5,9 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.PayablesTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -158,10 +160,17 @@ public sealed class PayablesItemsTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task Block_OfASettledItem_IsRefused()
     {
         var world = await factory.SeedPayablesWorldAsync("ApiSettled", invoices: 0);
-        _ = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "PAID-1", Net = 100m, Paid = 122m });
+        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "PAID-1", Net = 100m });
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        // The default list holds what is still to be paid
-        var id = (await http.ListPayablesAsync("?status=paid")).EnumerateArray().First().Id();
+        var id = await http.FirstPayableIdAsync();
+
+        // Only what was still to be paid gets an item, so the invoice is settled after the item exists
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var stored = await ctx.PassiveInvoices.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(p => p.Id == invoice.Id);
+            stored.ApplyPaid(122m);
+            return await ctx.SaveChangesAsync();
+        });
 
         using var response = await http.PostAsJsonAsync($"{Root}/items/{id}/block", new { kind = "block", reason = "Too late" });
 
