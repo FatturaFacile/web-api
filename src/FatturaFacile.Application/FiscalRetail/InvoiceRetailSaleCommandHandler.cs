@@ -78,10 +78,16 @@ public sealed class InvoiceRetailSaleCommandHandler(
 
         // The takings of a documented sale are already in the corrispettivi: an invoice would declare them twice.
         var issuedFor = await documents.ListAsync(
-            d => d.PosSaleId == order.Id,
+            d => d.PosSaleId == order.Id && d.DocumentType == CommercialDocument.SaleType,
             cancellationToken).ConfigureAwait(false);
-        var voided = issuedFor.Where(d => string.Equals(d.DocumentType, CommercialDocument.VoidType, StringComparison.Ordinal)).Select(d => d.RelatedDocumentId).ToHashSet();
-        if (issuedFor.Any(d => string.Equals(d.DocumentType, CommercialDocument.SaleType, StringComparison.Ordinal) && !voided.Contains(d.Id)))
+
+        // A void names the document it cancels, not the sale behind it.
+        var issuedIds = issuedFor.Select(d => (Guid?)d.Id).ToList();
+        var voids = await documents.ListAsync(
+            d => d.DocumentType == CommercialDocument.VoidType && issuedIds.Contains(d.RelatedDocumentId),
+            cancellationToken).ConfigureAwait(false);
+        var voided = voids.Select(d => d.RelatedDocumentId).ToHashSet();
+        if (issuedFor.Any(d => !voided.Contains(d.Id)))
         {
             throw new BusinessRuleViolationException("pos_invoice_sale_documented", "This sale has a commercial document: void it before invoicing the sale.");
         }
