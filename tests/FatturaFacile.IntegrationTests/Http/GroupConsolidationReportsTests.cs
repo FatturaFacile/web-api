@@ -97,6 +97,7 @@ public sealed class GroupConsolidationReportsTests(ApiFactory factory) : IClassF
             HttpStatusCode.Created);
         var calculated = await DataAsync(() => client.PostJsonAsync(lots + "/calculate", new { }));
         var changed = await DataAsync(() => client.PutJsonAsync(lot, new { remaining_quantity = 4 }));
+        _ = await client.AddConsolidationMemberAsync(world.Group, world.Parent);
         _ = await client.AddTransactionAsync(world.Group, world.Parent, world.Member);
         var imported = await DataAsync(() => client.PostJsonAsync(lots + "/import-sources", new { }), HttpStatusCode.Created);
         var again = await DataAsync(() => client.PostJsonAsync(lots + "/import-sources", new { }), HttpStatusCode.Created);
