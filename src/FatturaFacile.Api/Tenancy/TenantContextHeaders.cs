@@ -97,11 +97,7 @@ public static class TenantContextHeaders
     {
         ArgumentNullException.ThrowIfNull(request);
         string? fromHeader = request.Headers[CompanyId];
-        if (!string.IsNullOrWhiteSpace(fromHeader))
-        {
-            return fromHeader;
-        }
-
-        return Guid.TryParse(request.Query[CompanyIdQuery], out var company) ? company.ToString("D") : null;
+        var fromQuery = Guid.TryParse(request.Query[CompanyIdQuery], out var company) ? company.ToString("D") : null;
+        return string.IsNullOrWhiteSpace(fromHeader) ? fromQuery : fromHeader;
     }
 }
