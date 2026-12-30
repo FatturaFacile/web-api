@@ -27,7 +27,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal("draft", data.GetProperty("status").GetString());
         Assert.StartsWith("RFQ-", data.GetProperty("rfq_number").GetString(), StringComparison.Ordinal);
-        Assert.Equal(1, data.GetProperty("lines_count").GetInt32());
+        Assert.Equal(1, data.GetProperty("lines").GetArrayLength());
         Assert.Equal(1, data.GetProperty("invited_count").GetInt32());
         Assert.Equal("EUR", data.GetProperty("currency_code").GetString());
         Assert.Equal(60, data.GetProperty("evaluation_weights").GetProperty("price_weight").GetInt32());
@@ -106,7 +106,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         using var response = await http.PostAsJsonAsync(Rfqs, Draft([foreignSupplier]));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.Contains("supplier_ids", await response.ErrorKeysAsync());
+        Assert.Contains("supplier_ids.0", await response.ErrorKeysAsync());
         Assert.Empty(await factory.RfqsOfTenantAsync(world.Tenant));
     }
 
@@ -118,8 +118,11 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var key = Guid.NewGuid().ToString("N");
 
-        using var first = await http.PostIdempotentAsync(Rfqs, Draft([supplier]), key);
-        using var second = await http.PostIdempotentAsync(Rfqs, Draft([supplier]), key);
+        // The same body twice: a new draft would carry another deadline, and the key would be refused
+        var draft = Draft([supplier]);
+
+        using var first = await http.PostIdempotentAsync(Rfqs, draft, key);
+        using var second = await http.PostIdempotentAsync(Rfqs, draft, key);
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Created, second.StatusCode);
@@ -223,7 +226,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("Renamed", data.GetProperty("title").GetString());
         Assert.Equal("CHF", data.GetProperty("currency_code").GetString());
         Assert.True(data.GetProperty("sealed_bidding").GetBoolean());
-        Assert.Equal(2, data.GetProperty("lines_count").GetInt32());
+        Assert.Equal(2, data.GetProperty("lines").GetArrayLength());
         Assert.Equal(1, data.GetProperty("invited_count").GetInt32());
         Assert.Equal(2, (await factory.RfqLineIdsAsync(id)).Length);
     }
@@ -300,7 +303,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         var data = (await response.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(1, data.GetProperty("lines_count").GetInt32());
+        Assert.Equal(1, data.GetProperty("lines").GetArrayLength());
         var lines = await factory.RequisitionLinesAsync(requisition);
         Assert.Equal(10m, lines[0].Quoted);
     }
