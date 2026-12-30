@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
@@ -34,7 +35,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.OK, lookups.StatusCode);
         Assert.Equal(JsonValueKind.Object, (await lookups.ReportDataAsync()).ValueKind);
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
-        var rows = (await preview.ReportDataAsync()).GetProperty("rows");
+        var rows = (await preview.ReportDataAsync()).GetProperty("installments");
         Assert.Equal(2, rows.GetArrayLength());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, tooMuch.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownTemplate.StatusCode);
@@ -165,13 +166,13 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         var link = (await emit.ReportDataAsync()).GetProperty("link_id").GetGuid();
         using var blocked = await client.PostAsJsonAsync($"{Root}/{chain.Id}/preview-final-settlement", new { });
         using var invalid = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { paid_at = "yesterday" });
-        using var confirmed = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { reference = "WIRE-1", payment_account = "bank" });
+        using var confirmed = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { paid_at = Today(), reference = "WIRE-1", payment_account = "bank" });
         using var again = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { });
         using var unknown = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{Guid.NewGuid()}/confirm-payment", new { });
 
         Assert.Equal(HttpStatusCode.OK, emit.StatusCode);
         Assert.Equal("advance_proforma_request", (await emit.ReportDataAsync()).GetProperty("instrument").GetString());
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, blocked.StatusCode);
+        Assert.Equal("open_proforma", await BlockerAsync(blocked));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
@@ -191,7 +192,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         var deposit = emitted.GetProperty("deposit_id").GetGuid();
         using var resolveEarly = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/resolve", new { resolution = "impute_to_price" });
         using var invalidConfirm = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { paid_at = "never", payment_account = "vault" });
-        using var confirm = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { reference = "WIRE-9", payment_method = "bank_transfer", payment_account = "bank" });
+        using var confirm = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { paid_at = Today(), reference = "WIRE-9", payment_method = "SEPA", payment_account = "bank" });
         using var confirmAgain = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { });
         using var blocked = await client.PostAsJsonAsync($"{Root}/{chain.Id}/preview-final-settlement", new { });
         using var preview = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/preview-resolution", new { resolution = "impute_to_price" });
@@ -206,7 +207,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalidConfirm.StatusCode);
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, confirmAgain.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, blocked.StatusCode);
+        Assert.Equal("held_earnest_money", await BlockerAsync(blocked));
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalidResolution.StatusCode);
         Assert.Equal(HttpStatusCode.OK, resolve.StatusCode);
@@ -257,6 +258,14 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         },
     };
 
+    private static async Task<string?> BlockerAsync(HttpResponseMessage preview)
+    {
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        return Assert.Single((await preview.ReportDataAsync()).GetProperty("blockers").EnumerateArray()).GetProperty("code").GetString();
+    }
+
+    private static string Today() => DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
     private static async Task<ChainRef> CreateChainAsync(HttpClient client, Guid customer, string? template = null, object[]? installments = null)
     {
         using var response = await client.PostAsJsonAsync($"{Root}/from-source", ContractPlan(customer, template, installments: installments));
@@ -270,7 +279,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         var chain = await CreateChainAsync(client, customer, "caparra_balance");
         using var emit = await client.PostAsJsonAsync($"{Root}/{chain.Id}/installments/{chain.Installments[0]}/emit", new { });
         var deposit = (await emit.ReportDataAsync()).GetProperty("deposit_id").GetGuid();
-        using var confirm = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { payment_account = "bank" });
+        using var confirm = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/confirm-payment", new { paid_at = Today(), payment_account = "bank" });
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
         return (chain.Id, deposit);
     }
