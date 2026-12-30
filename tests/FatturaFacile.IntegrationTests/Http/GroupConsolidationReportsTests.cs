@@ -179,7 +179,8 @@ public sealed class GroupConsolidationReportsTests(ApiFactory factory) : IClassF
         var (path, holding, subsidiary) = await CreatePerimeterAsync(client, world.Parent);
         await ImportAsync(client, holding, subsidiary);
         using var writer = await factory.CreateBearerClientAsync(await AddUserAsync(world.Parent, TenantRoles.Member, "group_consolidation.write"));
-        using var approver = await factory.CreateBearerClientAsync(await AddUserAsync(world.Parent, TenantRoles.AccountantReadonly, "group_consolidation.finalize"));
+        // Read-only roles cannot write at all, so the approver is a member who reads and finalizes
+        using var approver = await factory.CreateBearerClientAsync(await AddUserAsync(world.Parent, TenantRoles.Member, "group_consolidation.read", "group_consolidation.finalize"));
 
         using var together = await writer.PostJsonAsync(path + "/execute", new { finalize = true });
         _ = await DataAsync(() => writer.PostJsonAsync(path + "/execute", new { }));
@@ -209,11 +210,11 @@ public sealed class GroupConsolidationReportsTests(ApiFactory factory) : IClassF
         seller_margin_pct = 40,
     };
 
-    private Task<string> AddUserAsync(Guid tenant, string role, string permission) =>
+    private Task<string> AddUserAsync(Guid tenant, string role, params string[] permissions) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
             var user = await TestData.AddUserAsync(ctx, $"gc-{Guid.NewGuid():N}@api.test", activeTenantId: tenant);
-            _ = await TestData.AddMembershipAsync(ctx, tenant, user.Id, role, permission);
+            _ = await TestData.AddMembershipAsync(ctx, tenant, user.Id, role, permissions);
             return user.Email!;
         });
 }
