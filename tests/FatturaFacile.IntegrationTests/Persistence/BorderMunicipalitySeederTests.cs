@@ -22,7 +22,7 @@ public sealed class BorderMunicipalitySeederTests
         await db.InGlobalScopeAsync(async context =>
         {
             await SeedAsync(context);
-            var como = await context.Set<BorderMunicipality>().SingleAsync(m => string.Equals(m.IstatCode, "013075", StringComparison.Ordinal));
+            var como = await context.Set<BorderMunicipality>().SingleAsync(m => m.IstatCode == "013075");
             como.MunicipalityName = "Changed";
             _ = await context.SaveChangesAsync();
             await SeedAsync(context);
