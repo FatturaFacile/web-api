@@ -5,6 +5,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using FatturaFacile.Domain.DocumentManagement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -45,7 +46,7 @@ public static class DmsDocumentTestSupport
             form.Add(new StringContent(value), key);
         }
 
-        return form;
+        return form.Readable();
     }
 
     /// <summary>Uploads a PDF as a new document.</summary>
@@ -107,7 +108,7 @@ public static class DmsDocumentTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyList<DmsDocumentVersion>>(async db =>
-            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
+            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
     }
 
     /// <summary>Reads the vault file rows of a company.</summary>

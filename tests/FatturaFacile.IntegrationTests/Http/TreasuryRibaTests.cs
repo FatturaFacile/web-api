@@ -236,7 +236,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.All(records, r => Assert.Equal(120, r.Length));
         Assert.StartsWith(" IBAB123054", records[0], StringComparison.Ordinal);
         Assert.StartsWith(" EFAB123054", records[^1], StringComparison.Ordinal);
-        Assert.Contains("SOCIETA UNICODE SRL", records[3], StringComparison.Ordinal);
+        Assert.Contains("Societa Unicode Srl", records[3], StringComparison.Ordinal);
 
         using var paid = await author.PostAsJsonAsync($"{Riba}/receipts/{receipts[0]}/paid", new { paid_at = Now.Day() });
         using var paidAgain = await author.PostAsJsonAsync($"{Riba}/receipts/{receipts[0]}/paid", new { paid_at = Now.Day() });

@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -166,7 +167,7 @@ public sealed class PurchaseOrdersTests(ApiFactory factory) : IClassFixture<ApiF
         var orderId = Guid.Parse(order.Id());
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.PurchaseOrders.SingleAsync(o => o.Id == orderId);
+            var row = await ctx.PurchaseOrders.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(o => o.Id == orderId);
             row.ChangeStatus(PurchaseOrderStatus.Confirmed);
             return await ctx.SaveChangesAsync();
         });

@@ -192,6 +192,9 @@ public sealed class ShiftPlanningSelfTests(ApiFactory factory) : IClassFixture<A
         var soonWeek = await factory.AddPublishedWeekAsync(seed, soon);
         var bobsLate = await factory.AddShiftAsync(seed, soonWeek, seed.Late, soon.AddDays(1), seed.Bob);
         _ = await factory.AddShiftAsync(seed, seed.Draft, seed.Early, DraftMonday.AddDays(1), seed.Bob);
+
+        // Bob closes on the Tuesday: an early shift the next morning leaves him the reduced daily rest
+        _ = await factory.AddShiftAsync(seed, seed.Published, seed.Late, PublishedMonday.AddDays(1), seed.Bob);
         _ = await factory.AddShiftAsync(seed, seed.Locked, seed.Early, LockedMonday, seed.Bob);
         await factory.AddLeaveAsync(seed, seed.Bob, PublishedMonday, PublishedMonday, LeaveRequestStatuses.Pending);
         await factory.AddLeaveAsync(seed, seed.Cleo, PublishedMonday.AddDays(2), PublishedMonday.AddDays(2), LeaveRequestStatuses.Approved);

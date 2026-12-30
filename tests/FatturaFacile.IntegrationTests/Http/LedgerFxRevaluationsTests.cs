@@ -3,7 +3,9 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.LedgerTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -126,11 +128,19 @@ public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixtur
         body["status"] = "posted";
         body["lines"] = new object[]
         {
-            new { account_id = accounts.Debit, debit_amount = 100, currency = "USD", exchange_rate = 1, partner_type = "customer", partner_id = customer },
-            new { account_id = accounts.Credit, credit_amount = 100, currency = "USD", exchange_rate = 1 },
+            new { account_id = accounts.Debit, debit_amount = 100, partner_type = "customer", partner_id = customer },
+            new { account_id = accounts.Credit, credit_amount = 100 },
         };
         using var posted = await client.PostAsJsonAsync(JournalsRoot, body);
         Assert.Equal(HttpStatusCode.Created, posted.StatusCode);
+
+        // A manual journal is booked in the accounting currency only: the open item is turned into a dollar one, at parity.
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var item = await ctx.Set<CustomerSubledgerItem>().IgnoreQueryFilters().SingleAsync(i => i.CustomerId == customer);
+            item.UseCurrency("USD");
+            return await ctx.SaveChangesAsync();
+        });
         await factory.ClearExchangeRatesAsync(tenant);
         await factory.SeedExchangeRateAsync(tenant, "CHF", "USD", new DateOnly(2026, 3, 31), 1m);
     }

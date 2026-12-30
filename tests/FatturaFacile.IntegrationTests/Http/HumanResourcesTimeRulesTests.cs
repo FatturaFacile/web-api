@@ -102,6 +102,8 @@ public sealed class HumanResourcesTimeRulesTests(ApiFactory factory) : IClassFix
         var world = await factory.SeedPurchasesWorldAsync("HrOvertime");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
+        await factory.DeclareUserAsync(owner, world.OwnerEmail);
+        await factory.DeclareUserAsync(member, world.MemberEmail);
         var memberId = await UserIdAsync(world.MemberEmail);
         await RecordWorkDayAsync(owner, memberId);
         _ = await owner.CreateAsync(Rules, new { code = "OT-D", name = "Daily", basis = "daily", threshold_minutes = 480, premium_percent = 25, wage_type_code = "1010" });

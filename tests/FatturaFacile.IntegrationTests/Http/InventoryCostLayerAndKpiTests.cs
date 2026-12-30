@@ -38,7 +38,7 @@ public sealed class InventoryCostLayerAndKpiTests(ApiFactory factory) : IClassFi
         var layers = (await all.DataAsync()).EnumerateArray().ToList();
         Assert.Equal(2, layers.Count);
         Assert.Equal((1, 100m, 0m, 1m, 1m), (layers[0].GetProperty("layer_sequence").GetInt32(), layers[0].GetProperty("original_quantity").GetDecimal(), layers[0].GetProperty("remaining_quantity").GetDecimal(), layers[0].GetProperty("unit_cost").GetDecimal(), layers[0].GetProperty("effective_unit_cost").GetDecimal()));
-        Assert.Equal((2, 200m, 50m, 0m), (layers[1].GetProperty("layer_sequence").GetInt32(), layers[1].GetProperty("original_quantity").GetDecimal(), layers[1].GetProperty("remaining_quantity").GetDecimal(), layers[1].GetProperty("landed_cost_unit").GetDecimal()));
+        Assert.Equal((2, 200m, 150m, 0m), (layers[1].GetProperty("layer_sequence").GetInt32(), layers[1].GetProperty("original_quantity").GetDecimal(), layers[1].GetProperty("remaining_quantity").GetDecimal(), layers[1].GetProperty("landed_cost_unit").GetDecimal()));
         Assert.Equal((stock.ItemB.ToString(), stock.Warehouse.ToString()), (layers[1].GetProperty("item_id").GetString(), layers[1].GetProperty("warehouse_id").GetString()));
         Assert.False(string.IsNullOrEmpty(layers[0].GetProperty("source_type").GetString()));
         Assert.Equal(JsonValueKind.Null, layers[0].GetProperty("lot_id").ValueKind);

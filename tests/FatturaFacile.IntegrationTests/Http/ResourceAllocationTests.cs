@@ -257,7 +257,8 @@ public sealed class ResourceAllocationTests(ApiFactory factory) : IClassFixture<
         var department = (await client.CreateAsync($"{Hr}/departments", new { code = "ENG", name = "Engineering" })).Id();
         var ada = await HireAsync(client, "Ada", "Rossi", user: world.Owner);
         var bo = await HireAsync(client, "Bo", "Neri", department: department);
-        var cy = await HireAsync(client, "Cy", "Bianchi");
+        // Hiring opens a contract on the hire date: none covers the days the tests plan
+        var cy = await HireAsync(client, "Cy", "Bianchi", hireDate: "2030-01-01");
         _ = await client.CreateAsync($"{Hr}/employees/{ada}/contracts", Contract());
         _ = await client.CreateAsync($"{Hr}/employees/{bo}/contracts", Contract());
         var project = await ProjectAsync(client, world, "RP-1", start: true);
@@ -268,7 +269,7 @@ public sealed class ResourceAllocationTests(ApiFactory factory) : IClassFixture<
         return new Team(ada, bo, cy, department, project, draft, task, otherTask);
     }
 
-    internal static async Task<string> HireAsync(HttpClient client, string first, string last, string? department = null, Guid? user = null)
+    internal static async Task<string> HireAsync(HttpClient client, string first, string last, string? department = null, Guid? user = null, string hireDate = "2026-01-01")
     {
         var hired = await client.CreateAsync($"{Hr}/employees", new
         {
@@ -276,7 +277,7 @@ public sealed class ResourceAllocationTests(ApiFactory factory) : IClassFixture<
             last_name = last,
             work_email = $"{first}.{last}@example.test".ToLowerInvariant(),
             base_annual_salary = 52000,
-            hire_date = "2026-01-01",
+            hire_date = hireDate,
             department_id = department,
             user_id = user,
         });
@@ -342,7 +343,7 @@ public sealed class ResourceAllocationTests(ApiFactory factory) : IClassFixture<
     /// <summary>The people and projects the tests plan.</summary>
     /// <param name="Ada">An employee with a contract and a user account.</param>
     /// <param name="Bo">An employee with a contract and a department.</param>
-    /// <param name="Cy">An employee without a contract.</param>
+    /// <param name="Cy">An employee whose contract has not started yet.</param>
     /// <param name="Department">The department of Bo.</param>
     /// <param name="Project">An active project.</param>
     /// <param name="Draft">A project that is still a draft.</param>

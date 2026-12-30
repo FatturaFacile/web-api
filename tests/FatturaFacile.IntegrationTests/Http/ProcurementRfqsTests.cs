@@ -28,7 +28,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("draft", data.GetProperty("status").GetString());
         Assert.StartsWith("RFQ-", data.GetProperty("rfq_number").GetString(), StringComparison.Ordinal);
         Assert.Equal(1, data.GetProperty("lines").GetArrayLength());
-        Assert.Equal(1, data.GetProperty("invited_count").GetInt32());
+        Assert.Equal(1, data.GetProperty("invitations").GetArrayLength());
         Assert.Equal("EUR", data.GetProperty("currency_code").GetString());
         Assert.Equal(60, data.GetProperty("evaluation_weights").GetProperty("price_weight").GetInt32());
         Assert.Equal([("draft", 1, 1)], (await factory.RfqsOfTenantAsync(world.Tenant)).Select(r => (r.Status, r.Lines, r.Invitations)));
@@ -227,7 +227,7 @@ public sealed class ProcurementRfqsTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("CHF", data.GetProperty("currency_code").GetString());
         Assert.True(data.GetProperty("sealed_bidding").GetBoolean());
         Assert.Equal(2, data.GetProperty("lines").GetArrayLength());
-        Assert.Equal(1, data.GetProperty("invited_count").GetInt32());
+        Assert.Equal(1, data.GetProperty("invitations").GetArrayLength());
         Assert.Equal(2, (await factory.RfqLineIdsAsync(id)).Length);
     }
 

@@ -338,6 +338,9 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
     public async Task ConvertToInvoice_IssuesTheInvoice_OrADownPaymentInvoice_AndRefusesBadInput()
     {
         var world = await factory.SeedCatalogWorldAsync("CpqInvoice");
+
+        // A quote is in euro unless stated: invoicing it in a franc company would need a rate.
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "EUR");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         var product = await factory.AddProductAsync(world.Tenant, "CPQ-" + Guid.NewGuid().ToString("N")[..6], salePrice: 100m);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);

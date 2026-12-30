@@ -239,10 +239,16 @@ public sealed class ApplicationLayerRegistrationTests
         Assert.Empty(missing);
     }
 
+    /// <summary>
+    /// Tells whether the container has to register a type. A validator that is not visible is a part another validator builds
+    /// itself (it takes arguments the container cannot give).
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>True when the scan has to pick it up.</returns>
     private static bool IsScannedImplementation(Type type) =>
         type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false, Namespace: { } area }
         && !area.Split('.').Contains("Features")
-        && type.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()));
+        && type.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()) && (type.IsVisible || i.GetGenericTypeDefinition() != typeof(IValidator<>)));
 
     private static bool IsScannedContract(Type definition) =>
         definition == typeof(IRequestHandler<,>)

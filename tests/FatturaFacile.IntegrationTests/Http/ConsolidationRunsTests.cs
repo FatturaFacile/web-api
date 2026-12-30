@@ -389,6 +389,7 @@ public sealed class ConsolidationRunsTests(ApiFactory factory) : IClassFixture<A
     public async Task Access_IsLimitedByAuthenticationRoleAndModulePermission()
     {
         var world = await factory.SeedLedgerWorldAsync("CrAccess");
+        await factory.UseEuroAccountingAsync(world);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var seed = await StatementsSeed.SeedAsync(owner);
         var group = await owner.CreateConsolidationGroupAsync("Access");

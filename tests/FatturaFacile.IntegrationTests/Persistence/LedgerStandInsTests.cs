@@ -77,7 +77,8 @@ public sealed class LedgerStandInsTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var world = await factory.SeedCatalogWorldAsync("LedgerPeriod");
         await using var scope = factory.Services.CreateAsyncScope();
-        using var global = scope.ServiceProvider.GetRequiredService<ITenantProvider>().BeginGlobalScope();
+        // Reads are limited to the active tenant, in the global scope too
+        scope.ServiceProvider.GetRequiredService<ITenantProvider>().SetTenant(world.Tenant);
         var years = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IRepository<FiscalYear>>();
         var periods = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IRepository<FiscalPeriod>>();
         var unit = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IUnitOfWork>();

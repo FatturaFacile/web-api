@@ -63,7 +63,7 @@ public sealed class RmaEngineAccessTests(ApiFactory factory) : IClassFixture<Api
         var approved = await approver.DoEngineAsync(requested.Id(), "approve", new { generate_label = false });
         using var approverLabel = await approver.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/label", new { carrier_code = "gls" });
         var other = await writer.RequestEngineRmaAsync(world, await owner.SellAsync(world, 3));
-        var byOwner = await owner.DoEngineAsync(other.Id(), "approve", new { });
+        var byOwner = await owner.DoEngineAsync(other.Id(), "approve", new { carrier_code = "gls" });
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (writerApproves.StatusCode, writerRejects.StatusCode, writerPolicy.StatusCode));
         Assert.Equal("approved", approved.GetProperty("status").GetString());

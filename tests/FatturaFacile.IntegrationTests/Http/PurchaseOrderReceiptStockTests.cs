@@ -6,6 +6,7 @@ using System.Net;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -56,12 +57,12 @@ public sealed class PurchaseOrderReceiptStockTests(ApiFactory factory) : IClassF
         using var received = await client.PostAsJsonAsync($"{Orders}/{id}/receive", new { });
         Assert.True(received.IsSuccessStatusCode, await received.Content.ReadAsStringAsync());
 
-        var items = await factory.ReadAsync(async ctx => await ctx.Set<StockItem>().AsNoTracking().Where(i => i.ProductId == tracked || i.ProductId == untracked).ToListAsync());
+        var items = await factory.ReadAsync(async ctx => await ctx.Set<StockItem>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(i => i.ProductId == tracked || i.ProductId == untracked).ToListAsync());
         var item = Assert.Single(items);
         Assert.Equal((tracked, "PO-GOODS", 4m), (item.ProductId, item.Sku, item.CurrentMovingAverageCost));
-        var movements = await factory.ReadAsync(async ctx => await ctx.Set<StockMovement>().AsNoTracking().Where(m => m.ProductId == tracked).ToListAsync());
+        var movements = await factory.ReadAsync(async ctx => await ctx.Set<StockMovement>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(m => m.ProductId == tracked).ToListAsync());
         var movement = Assert.Single(movements);
         Assert.Equal((10m, 4m, StockMovement.GoodsReceiptIn, "goods_receipt"), (movement.SignedQuantity, movement.UnitCost, movement.MovementType, movement.ReferenceType));
-        Assert.Equal(10m, await factory.ReadAsync(async ctx => (await ctx.Set<StockQuant>().AsNoTracking().Where(q => q.StockItemId == item.Id).ToListAsync()).Sum(q => q.QuantityOnHand)));
+        Assert.Equal(10m, await factory.ReadAsync(async ctx => (await ctx.Set<StockQuant>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(q => q.StockItemId == item.Id).ToListAsync()).Sum(q => q.QuantityOnHand)));
     }
 }

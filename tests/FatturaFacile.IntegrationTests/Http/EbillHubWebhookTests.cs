@@ -82,7 +82,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         var data = await shown.HubDataAsync();
         Assert.Equal("viewed", data.GetProperty("status").GetString());
         var viewed = Assert.Single(data.GetProperty("events").EnumerateArray(), e => string.Equals(e.GetProperty("event_type").GetString(), "viewed", StringComparison.Ordinal));
-        Assert.NotEqual(JsonValueKind.Null, viewed.GetProperty("created_at").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, viewed.GetProperty("occurred_at").ValueKind);
         var row = await factory.ReadRowAsync<EbillTransmission>(Guid.Parse(setup.Transmission));
         Assert.Equal(new DateTime(2026, 5, 4, 10, 0, 0, DateTimeKind.Utc), row.ViewedAt);
     }

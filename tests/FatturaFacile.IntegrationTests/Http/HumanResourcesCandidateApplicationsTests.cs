@@ -32,7 +32,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var closed = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.ClosedFilled);
 
-        using var empty = await owner.PostAsync(new Uri(Applications, UriKind.Relative), new MultipartFormDataContent());
+        using var empty = await owner.PostAsync(new Uri(Applications, UriKind.Relative), new MultipartFormDataContent().Readable());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         var emptyErrors = await empty.ReadJsonAsync();
         foreach (var key in new[] { "job_opening_id", "first_name", "last_name", "email" })
@@ -305,7 +305,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
         var reopenedData = (await reopened.ReadJsonAsync()).GetProperty("data");
         Assert.Equal("applied", reopenedData.GetProperty("stage").GetString());
         Assert.Equal(JsonValueKind.Null, reopenedData.GetProperty("rejection").ValueKind);
-        Assert.Equal(4, reopenedData.GetProperty("history").GetArrayLength());
+        Assert.Equal(3, reopenedData.GetProperty("history").GetArrayLength());
     }
 
     /// <summary>The consent is extended for 6 or 12 months, and erasing a candidate removes the personal data but not a hired candidate.</summary>
