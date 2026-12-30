@@ -54,7 +54,9 @@ public static class PayloadSamples
 
     private static IEnumerable<Dictionary<string, StringValues>> Fields(IReadOnlyList<string> names)
     {
+        // Query strings and forms ignore the case of a key: "q" and "Q" are one field.
+        var keys = names.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var values = Texts.Select(text => new StringValues(text)).Append(new StringValues([Id, "x"]));
-        return values.Select(value => names.ToDictionary(name => name, _ => value, StringComparer.OrdinalIgnoreCase));
+        return values.Select(value => keys.ToDictionary(name => name, _ => value, StringComparer.OrdinalIgnoreCase));
     }
 }
