@@ -28,8 +28,18 @@ services:
       - .env
     environment:
       ASPNETCORE_HTTP_PORTS: "8080"
+      # Defaults that .env can override: they describe this stack and hold no secrets
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
+      Persistence__Initialization: ${Persistence__Initialization:-Migrate}
+      Cors__AllowedOrigins__0: ${Cors__AllowedOrigins__0:-https://dev.fatturafacile.eu}
+      Cors__AllowedOrigins__1: ${Cors__AllowedOrigins__1:-https://inglorious.fatturafacile.eu}
+      ForwardedHeaders__KnownProxies__0: ${ForwardedHeaders__KnownProxies__0:-172.29.250.10}
       Persistence__Provider: PostgreSql
       Persistence__ConnectionString: Host=postgres;Port=5432;Database=${DB_DATABASE:?};Username=${DB_USERNAME:?};Password=${DB_PASSWORD:?}
+    volumes:
+      # Uploaded and generated files, and the keys that protect sessions and stored secrets: they survive a redeploy
+      - app_data:/app/App_Data
+      - app_keys:/home/app/.aspnet
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,7 +56,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME:?}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?}
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - pg_data_dotnet:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -66,4 +76,7 @@ networks:
     name: apifatturafacileeu_erp_network
 
 volumes:
-  pg_data:
+  # The volume pg_data of the former PHP stack is left untouched: its schema cannot be used by this API
+  pg_data_dotnet:
+  app_data:
+  app_keys:

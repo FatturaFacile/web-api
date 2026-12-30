@@ -31,8 +31,12 @@ ARG BUILD_CONFIGURATION=Release
 # image build past 40 minutes. Compiler warnings still fail the build.
 RUN dotnet publish "src/FatturaFacile.Api/FatturaFacile.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish \
     /p:UseAppHost=false /p:RunAnalyzers=false /p:EnforceCodeStyleInBuild=false
+RUN mkdir -p /app/empty
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# The app runs as a non-root user: it needs to own the folders it writes to, which deployments keep in volumes.
+COPY --from=publish --chown=$APP_UID /app/empty ./App_Data
+COPY --from=publish --chown=$APP_UID /app/empty /home/app/.aspnet
 ENTRYPOINT ["dotnet", "FatturaFacile.Api.dll"]
