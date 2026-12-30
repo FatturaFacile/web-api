@@ -88,24 +88,21 @@ public sealed class LoginChallengeEndpointFilter : IEndpointFilter
         var challenge = await sender
             .Send(new BeginLoginChallengeCommand(login.Email, login.Password, useCookies, string.IsNullOrWhiteSpace(trustedDevice) ? null : trustedDevice), http.RequestAborted)
             .ConfigureAwait(false);
-        if (challenge is null)
-        {
-            return await TrustedSignInAsync(http, login, trustedDevice, useCookies).ConfigureAwait(false)
-                ?? await next(context).ConfigureAwait(false);
-        }
-
-        return Results.Json(new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["success"] = true,
-            ["message"] = "Two-factor authentication required.",
-            ["data"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+        return challenge is null
+            ? await TrustedSignInAsync(http, login, trustedDevice, useCookies).ConfigureAwait(false)
+                ?? await next(context).ConfigureAwait(false)
+            : Results.Json(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["two_factor_required"] = true,
-                ["challenge_token"] = challenge.ChallengeToken,
-                ["methods"] = challenge.Methods,
-                ["expires_in"] = challenge.ExpiresIn,
-                ["token_mode"] = challenge.TokenMode,
-            },
-        });
+                ["success"] = true,
+                ["message"] = "Two-factor authentication required.",
+                ["data"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["two_factor_required"] = true,
+                    ["challenge_token"] = challenge.ChallengeToken,
+                    ["methods"] = challenge.Methods,
+                    ["expires_in"] = challenge.ExpiresIn,
+                    ["token_mode"] = challenge.TokenMode,
+                },
+            });
     }
 }
