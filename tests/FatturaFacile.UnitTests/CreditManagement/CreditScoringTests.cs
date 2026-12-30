@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using AutoMapper;
 using FatturaFacile.Application.CreditManagement.Common;
 using FatturaFacile.Application.CreditManagement.Scorecard;
@@ -155,10 +156,11 @@ public sealed class CreditScoringTests
     }
 
     [Theory]
-    [InlineData(1.005, 1.01)]
-    [InlineData(2.5, 2.5)]
-    [InlineData(-1.005, -1.01)]
-    public void Round2_RoundsHalfAwayFromZero(double value, double expected) => Assert.Equal((decimal)expected, ScoreCalculator.Round2((decimal)value));
+    [InlineData("1.005", "1.01")]
+    [InlineData("2.5", "2.5")]
+    [InlineData("-1.005", "-1.01")]
+    public void Round2_RoundsHalfAwayFromZero(string value, string expected) =>
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), ScoreCalculator.Round2(decimal.Parse(value, CultureInfo.InvariantCulture)));
 
     [Fact]
     public void Text_WritesTwoDecimals() => Assert.Equal("5.00", ScoreCalculator.Text(5m));
