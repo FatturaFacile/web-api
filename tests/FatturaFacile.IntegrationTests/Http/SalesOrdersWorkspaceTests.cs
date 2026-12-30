@@ -104,7 +104,7 @@ public sealed class SalesOrdersWorkspaceTests(ApiFactory factory) : IClassFixtur
 
         using var all = await client.GetAtAsync($"{Root}/backorders");
         using var byContact = await client.GetAtAsync($"{Root}/backorders?contact_id={acme}");
-        using var byProduct = await client.GetAtAsync($"{Root}/backorders?product_id={Guid.CreateVersion7()}");
+        using var byProduct = await client.GetAtAsync($"{Root}/backorders?product_id={await factory.AddReferencedProductAsync()}");
         using var invalid = await client.GetAtAsync($"{Root}/backorders?per_page=1");
         var allBody = await all.ReadJsonAsync();
 

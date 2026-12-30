@@ -127,7 +127,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         using var creditTooBig = await client.PostAsJsonAsync($"{Root}/{chain.Id}/links/{link}/credit-note/preview", new { mode = "amount", amount = 100_000m });
         using var creditInvalid = await client.PostAsJsonAsync($"{Root}/{chain.Id}/links/{link}/credit-note", new { mode = "sideways" });
         using var credit = await client.PostAsJsonAsync($"{Root}/{chain.Id}/links/{link}/credit-note", new { mode = "amount", amount = 10m, reason = "Customer discount" });
-        using var unknownLink = await client.PostAsJsonAsync($"{Root}/{chain.Id}/links/{Guid.NewGuid()}/credit-note", new { mode = "full" });
+        using var unknownLink = await client.PostAsJsonAsync($"{Root}/{chain.Id}/links/{Guid.NewGuid()}/credit-note", new { mode = "total" });
 
         using var second = await client.PostAsJsonAsync($"{Root}/{chain.Id}/installments/{chain.Installments[1]}/emit", new { });
         using var settlementPreview = await client.PostAsJsonAsync($"{Root}/{chain.Id}/preview-final-settlement", new { });
@@ -168,7 +168,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         using var invalid = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { paid_at = "yesterday" });
         using var confirmed = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { paid_at = Today(), reference = "WIRE-1", payment_account = "bank" });
         using var again = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{link}/confirm-payment", new { });
-        using var unknown = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{Guid.NewGuid()}/confirm-payment", new { });
+        using var unknown = await client.PostAsJsonAsync($"{Root}/{chain.Id}/proforma/{Guid.NewGuid()}/confirm-payment", new { paid_at = Today() });
 
         Assert.Equal(HttpStatusCode.OK, emit.StatusCode);
         Assert.Equal("advance_proforma_request", (await emit.ReportDataAsync()).GetProperty("instrument").GetString());
@@ -199,7 +199,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         using var invalidResolution = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/resolve", new { resolution = "keep" });
         using var resolve = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/resolve", new { resolution = "impute_to_price" });
         using var resolveAgain = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{deposit}/resolve", new { resolution = "impute_to_price" });
-        using var unknown = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{Guid.NewGuid()}/confirm-payment", new { });
+        using var unknown = await client.PostAsJsonAsync($"{Root}/{chain.Id}/deposits/{Guid.NewGuid()}/confirm-payment", new { paid_at = Today() });
 
         Assert.Equal(HttpStatusCode.OK, emit.StatusCode);
         Assert.Equal("earnest_money_deposit", emitted.GetProperty("instrument").GetString());

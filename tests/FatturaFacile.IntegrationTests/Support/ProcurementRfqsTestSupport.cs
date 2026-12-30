@@ -57,7 +57,7 @@ public static class ProcurementRfqsTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var ids = await ctx.Set<RfqLine>().IgnoreQueryFilters().Where(l => l.RfqId == rfqId).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
+            var ids = await ctx.Set<RfqLine>().IgnoreQueryFilters().Where(l => l.RfqId == rfqId && l.DeletedAt == null).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
             return ids.ToArray();
         });
     }

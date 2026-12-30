@@ -475413,6 +475413,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "reference": {
+            "type": "string"
+          },
           "job_opening_id": {
             "type": "string",
             "format": "uuid"
@@ -475516,6 +475519,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "reference": {
+            "type": "string"
           },
           "job_opening_id": {
             "type": "string",
