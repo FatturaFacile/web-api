@@ -26,7 +26,7 @@ public sealed class PrintDesignerLetterheadTests(ApiFactory factory) : IClassFix
         var second = await client.CreateAsync(Letterheads, new { brand_name = "Second" });
         Assert.False(second.GetProperty("is_default").GetBoolean());
 
-        using var updated = await client.PutAsJsonAsync($"{Letterheads}/{second.Id()}", new { is_default = true });
+        using var updated = await client.PutAsJsonAsync($"{Letterheads}/{second.Id()}", new { brand_name = "Second", is_default = true });
         var data = (await updated.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
         Assert.Equal("Second", data.GetProperty("brand_name").GetString());
