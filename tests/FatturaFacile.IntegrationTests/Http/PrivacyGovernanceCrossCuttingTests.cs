@@ -94,10 +94,10 @@ public sealed class PrivacyGovernanceCrossCuttingTests(PrivacyFactory factory) :
         Assert.Equal("read_only_access", (await response.ReadJsonAsync()).GetProperty("code").GetString());
     }
 
-    // The registers belong to the system module: owners and administrators only
     [Fact]
     public async Task ReadingTheRegisters_NeedsASystemRole()
     {
+        // The registers belong to the system module: owners and administrators only
         var world = await factory.SeedPrivacyWorldAsync("xcut-read");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);

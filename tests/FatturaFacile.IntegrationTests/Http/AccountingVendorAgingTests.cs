@@ -121,9 +121,9 @@ public sealed class AccountingVendorAgingTests(ApiFactory factory) : IClassFixtu
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (one.StatusCode, two.StatusCode));
     }
 
-    // The report is in the accounting currency and the seeded supplier invoices are in euro
     private async Task<PayablesWorld> SeedEuroWorldAsync(string label)
     {
+        // The report is in the accounting currency and the seeded supplier invoices are in euro
         var world = await factory.SeedPayablesWorldAsync(label);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {

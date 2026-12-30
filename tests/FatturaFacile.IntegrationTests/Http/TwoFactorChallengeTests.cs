@@ -361,9 +361,9 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         return body.GetProperty("data").GetProperty("challenge_token").GetString()!;
     }
 
-    // The owner has a second factor, so signing in answers the challenge
     private async Task<HttpClient> SignInAsync(EnrolledOwner enrolment)
     {
+        // The owner has a second factor, so signing in answers the challenge
         var client = factory.CreateHttpsClient(handleCookies: false);
         var token = await StartAsync(client, enrolment.Email);
         using var response = await client.PostAsJsonAsync("/api/v1/auth/two-factor-challenge", new { challenge_token = token, code = TotpCodes.Current(enrolment.Secret) });

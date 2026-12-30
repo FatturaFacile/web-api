@@ -83,10 +83,10 @@ public sealed class TenantRegistrationTests(IamAccessFactory factory) : IClassFi
         Assert.True((await weak.ReadJsonAsync()).HasError("password"));
     }
 
-    // Idempotency keys belong to a signed-in user: a repeated registration is answered alike and does nothing
     [Fact]
     public async Task Register_Repeated_AnswersAlikeAndSendsOneMail()
     {
+        // Idempotency keys belong to a signed-in user: a repeated registration is answered alike and does nothing
         var email = $"idem-{Guid.NewGuid():N}@api.test";
         using var client = factory.CreateHttpsClient(handleCookies: false);
         var key = Guid.NewGuid().ToString("N");
