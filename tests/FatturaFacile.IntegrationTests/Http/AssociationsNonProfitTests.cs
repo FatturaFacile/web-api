@@ -152,9 +152,13 @@ public sealed class AssociationsNonProfitTests(AssociationsFactory factory) : IC
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var company = await db.Set<Tenant>().IgnoreQueryFilters().SingleAsync(t => t.Id == tenant);
             company.ChangeIban("CH9300762011623852957");
-            company.MergeSettings(new Dictionary<string, JsonElement>
+            _ = company.UpdatePreferences("company", new Dictionary<string, JsonElement>(StringComparer.Ordinal)
             {
-                ["company"] = JsonSerializer.SerializeToElement(new { street = "Via Esempio", house_number = "1", postal_code = "6900", city = "Lugano", country = "CH" }),
+                ["street"] = JsonSerializer.SerializeToElement("Via Esempio"),
+                ["house_number"] = JsonSerializer.SerializeToElement("1"),
+                ["postal_code"] = JsonSerializer.SerializeToElement("6900"),
+                ["city"] = JsonSerializer.SerializeToElement("Lugano"),
+                ["country"] = JsonSerializer.SerializeToElement("CH"),
             });
             _ = await db.SaveChangesAsync();
         }
