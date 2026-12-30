@@ -15,7 +15,8 @@ using MediatR;
 namespace FatturaFacile.Application.CollaborationWorkspace;
 
 /// <summary>Handles <see cref="DecideByCardCommand"/>: the card is addressed to one person and is executed once.</summary>
-/// <param name="deliveries">The sent cards.</param>
+/// <param name="deliveries">The sent cards of the active company.</param>
+/// <param name="deliveriesOfAllTenants">The sent cards of every company.</param>
 /// <param name="actors">The people behind the chat accounts.</param>
 /// <param name="tenant">The active company.</param>
 /// <param name="acting">The acting member.</param>
@@ -26,6 +27,7 @@ namespace FatturaFacile.Application.CollaborationWorkspace;
 /// <param name="clock">The clock.</param>
 public sealed class DecideByCardCommandHandler(
     IRepository<ApprovalCardDelivery> deliveries,
+    ICrossTenantReader<ApprovalCardDelivery> deliveriesOfAllTenants,
     ChatActors actors,
     ITenantProvider tenant,
     IActingUser acting,
@@ -86,10 +88,9 @@ public sealed class DecideByCardCommandHandler(
     private async Task<ApprovalCardDelivery?> FindAsync(CardActionRequest click, CancellationToken cancellationToken)
     {
         // The callback names no company: the card tells which one.
-        using var global = tenant.BeginGlobalScope();
         var id = click.DeliveryId;
         var platform = click.Platform;
-        var rows = await deliveries.ListAsync(d => d.Id == id && d.PlatformType == platform, cancellationToken).ConfigureAwait(false);
+        var rows = await deliveriesOfAllTenants.ListAsync(d => d.Id == id && d.PlatformType == platform, cancellationToken).ConfigureAwait(false);
         return rows.Count > 0 ? rows[0] : null;
     }
 
