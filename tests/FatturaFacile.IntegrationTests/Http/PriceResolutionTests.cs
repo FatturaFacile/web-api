@@ -303,9 +303,12 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
             first.AssignTenant(world.Tenant);
             second.AssignTenant(world.Tenant);
             first.SetDefault(isDefault: true);
+            ctx.PriceLists.AddRange(first, second);
+            await ctx.SaveChangesAsync();
+
+            // The lists point at each other only once both rows exist: one save cannot insert a cycle
             first.SetParent(second.Id, adjustmentPercent: null);
             second.SetParent(first.Id, adjustmentPercent: null);
-            ctx.PriceLists.AddRange(first, second);
             await ctx.SaveChangesAsync();
             return first.Id;
         });
