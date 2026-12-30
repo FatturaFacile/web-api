@@ -105,7 +105,7 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
 
         var company = await RequestAsync(await client.SellAsync(world, 3), null);
         var entityRma = await RequestAsync(await client.SellAsync(world, 3), legal);
-        static string FeesOf(JsonElement rma) => string.Join("/", rma.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("restocking_fee_percent").AsDecimal().ToString("0.##", CultureInfo.InvariantCulture)));
+        static string FeesOf(JsonElement rma) => string.Join('/', rma.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("restocking_fee_percent").AsDecimal().ToString("0.##", CultureInfo.InvariantCulture)));
 
         Assert.Equal(("15/0", "dhl"), (FeesOf(company), company.GetProperty("carrier_code").GetString()));
         Assert.Equal(("5/0", JsonValueKind.Null, legal.ToString()), (FeesOf(entityRma), entityRma.GetProperty("carrier_code").ValueKind, entityRma.GetProperty("legal_entity_id").GetString()));
@@ -138,7 +138,7 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
         using var readByWriter = await writer.GetAtAsync(Policies);
         using var byApprover = await approver.PutAsJsonAsync(Policies, body);
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "fiscal_country,restocking_fee_percent,return_window_days,warranty_months"), (empty.StatusCode, string.Join(",", await empty.ErrorKeysAsync())));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "fiscal_country,restocking_fee_percent,return_window_days,warranty_months"), (empty.StatusCode, string.Join(',', await empty.ErrorKeysAsync())));
         Assert.Equal(["default_carrier_code", "fiscal_country", "restocking_fee_percent", "return_window_days", "warranty_months"], await outOfRange.ErrorKeysAsync());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrongTypes.StatusCode);
         Assert.Contains("return_window_days", await wrongTypes.ErrorKeysAsync());
@@ -221,12 +221,12 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
         using var badChannel = await PostAsync(new { customer_id = world.Customer, return_channel = "fax", source_type = "invoice", source_id = sale.Invoice, lines = new[] { line } });
         using var noLines = await PostAsync(new { customer_id = world.Customer, return_channel = "portal", source_type = "invoice", source_id = sale.Invoice, lines = Array.Empty<object>() });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "customer_id", "rma_engine_customer_unknown"), (unknownCustomer.StatusCode, string.Join(",", await unknownCustomer.ErrorKeysAsync()), await unknownCustomer.ProblemCodeAsync()));
-        Assert.Equal(("customer_id", "rma_engine_customer_mismatch"), (string.Join(",", await mismatch.ErrorKeysAsync()), await mismatch.ProblemCodeAsync()));
-        Assert.Equal(("source_id", "rma_engine_source_not_found"), (string.Join(",", await unknownSource.ErrorKeysAsync()), await unknownSource.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "customer_id", "rma_engine_customer_unknown"), (unknownCustomer.StatusCode, string.Join(',', await unknownCustomer.ErrorKeysAsync()), await unknownCustomer.ProblemCodeAsync()));
+        Assert.Equal(("customer_id", "rma_engine_customer_mismatch"), (string.Join(',', await mismatch.ErrorKeysAsync()), await mismatch.ProblemCodeAsync()));
+        Assert.Equal(("source_id", "rma_engine_source_not_found"), (string.Join(',', await unknownSource.ErrorKeysAsync()), await unknownSource.ProblemCodeAsync()));
         Assert.Equal(["source_id"], await unknownOrder.ErrorKeysAsync());
-        Assert.Equal(("lines.0.source_line_id", "rma_engine_line_not_of_source"), (string.Join(",", await foreignLine.ErrorKeysAsync()), await foreignLine.ProblemCodeAsync()));
-        Assert.Equal(("lines.0.requested_qty", "rma_engine_quantity_exceeds"), (string.Join(",", await tooMuch.ErrorKeysAsync()), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.source_line_id", "rma_engine_line_not_of_source"), (string.Join(',', await foreignLine.ErrorKeysAsync()), await foreignLine.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.requested_qty", "rma_engine_quantity_exceeds"), (string.Join(',', await tooMuch.ErrorKeysAsync()), await tooMuch.ProblemCodeAsync()));
         Assert.Equal(["lines.1.requested_qty"], await twice.ErrorKeysAsync());
         Assert.Equal(["customer_id", "lines", "return_channel", "source_id", "source_type"], await empty.ErrorKeysAsync());
         Assert.Equal(["source_type"], await posSource.ErrorKeysAsync());
@@ -264,13 +264,13 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
         using var outOfWarranty = await owner.PostAsJsonAsync(EngineRmas, Body(ancient, "defective"));
         using var ancientRemorse = await owner.PostAsJsonAsync(EngineRmas, Body(ancient, "customer_remorse", overrideWindow: true));
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "override_window", "rma_engine_window_expired"), (expired.StatusCode, string.Join(",", await expired.ErrorKeysAsync()), await expired.ProblemCodeAsync()));
-        Assert.Equal(("override_window", "rma_engine_override_not_allowed"), (string.Join(",", await refused.ErrorKeysAsync()), await refused.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "override_window", "rma_engine_window_expired"), (expired.StatusCode, string.Join(',', await expired.ErrorKeysAsync()), await expired.ProblemCodeAsync()));
+        Assert.Equal(("override_window", "rma_engine_override_not_allowed"), (string.Join(',', await refused.ErrorKeysAsync()), await refused.ProblemCodeAsync()));
         Assert.Equal((HttpStatusCode.Created, true), (overridden.StatusCode, (await overridden.ReadJsonAsync()).GetProperty("data").GetProperty("window_overridden").GetBoolean()));
         Assert.Equal((HttpStatusCode.Created, false), (defect.StatusCode, (await defect.ReadJsonAsync()).GetProperty("data").GetProperty("window_overridden").GetBoolean()));
         Assert.Equal(HttpStatusCode.Created, claim.StatusCode);
-        Assert.Equal(("override_window", "rma_engine_window_expired"), (string.Join(",", await wrongItem.ErrorKeysAsync()), await wrongItem.ProblemCodeAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.return_reason_code", "rma_engine_warranty_expired"), (outOfWarranty.StatusCode, string.Join(",", await outOfWarranty.ErrorKeysAsync()), await outOfWarranty.ProblemCodeAsync()));
+        Assert.Equal(("override_window", "rma_engine_window_expired"), (string.Join(',', await wrongItem.ErrorKeysAsync()), await wrongItem.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.return_reason_code", "rma_engine_warranty_expired"), (outOfWarranty.StatusCode, string.Join(',', await outOfWarranty.ErrorKeysAsync()), await outOfWarranty.ProblemCodeAsync()));
         Assert.Equal(HttpStatusCode.Created, ancientRemorse.StatusCode);
     }
 
@@ -289,8 +289,8 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
         var again = await client.RequestEngineRmaAsync(world, sale, 1m);
 
         Assert.NotEqual(JsonValueKind.Null, legacy.GetProperty("created_at").ValueKind);
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.requested_qty"), (tooMuch.StatusCode, string.Join(",", await tooMuch.ErrorKeysAsync())));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.quantity"), (legacyTooMuch.StatusCode, string.Join(",", await legacyTooMuch.ErrorKeysAsync())));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.requested_qty"), (tooMuch.StatusCode, string.Join(',', await tooMuch.ErrorKeysAsync())));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.quantity"), (legacyTooMuch.StatusCode, string.Join(',', await legacyTooMuch.ErrorKeysAsync())));
         Assert.Equal("requested", again.GetProperty("status").GetString());
     }
 
@@ -349,14 +349,14 @@ public sealed class RmaEngineRequestTests(ApiFactory factory) : IClassFixture<Ap
 
         var lotLine = (await knownLot.ReadJsonAsync()).GetProperty("data").GetProperty("lines")[0];
         var serialLine = (await okSerial.ReadJsonAsync()).GetProperty("data").GetProperty("lines")[0];
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines", "rma_engine_lot_unknown"), (unknownLot.StatusCode, string.Join(",", await unknownLot.ErrorKeysAsync()), await unknownLot.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines", "rma_engine_lot_unknown"), (unknownLot.StatusCode, string.Join(',', await unknownLot.ErrorKeysAsync()), await unknownLot.ProblemCodeAsync()));
         Assert.Equal((lot.ToString(), "LOT-1"), (lotLine.GetProperty("lot_or_serial_id").GetString(), lotLine.GetProperty("lot_number").GetString()));
-        Assert.Equal(("lines", "rma_engine_serial_unknown"), (string.Join(",", await unknownSerial.ErrorKeysAsync()), await unknownSerial.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_serial_unknown"), (string.Join(',', await unknownSerial.ErrorKeysAsync()), await unknownSerial.ProblemCodeAsync()));
         Assert.Equal("rma_engine_serial_not_sold", await foreignSerial.ProblemCodeAsync());
         Assert.Equal("rma_engine_serial_not_sold", await foreignInvoice.ProblemCodeAsync());
         Assert.Equal((HttpStatusCode.Created, "SN-OK"), (okSerial.StatusCode, serialLine.GetProperty("serial_number").GetString()));
-        Assert.Equal(("lines.0.serial_number", "rma_engine_serial_already_returned"), (string.Join(",", await openSerial.ErrorKeysAsync()), await openSerial.ProblemCodeAsync()));
-        Assert.Equal(("lines.0.return_reason_code", "rma_engine_warranty_expired"), (string.Join(",", await expiredSerial.ErrorKeysAsync()), await expiredSerial.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.serial_number", "rma_engine_serial_already_returned"), (string.Join(',', await openSerial.ErrorKeysAsync()), await openSerial.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.return_reason_code", "rma_engine_warranty_expired"), (string.Join(',', await expiredSerial.ErrorKeysAsync()), await expiredSerial.ProblemCodeAsync()));
         Assert.Equal(HttpStatusCode.Created, expiredRemorse.StatusCode);
 
         using var relaxed = await client.PutAsJsonAsync(Policies, new { fiscal_country = "IT", return_window_days = 30, warranty_months = 24, restocking_fee_percent = 0, require_lot_match = false });

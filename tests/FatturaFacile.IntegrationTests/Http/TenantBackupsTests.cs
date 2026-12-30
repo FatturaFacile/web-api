@@ -6,7 +6,6 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Domain.Platform;
@@ -409,9 +408,12 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
 
         // The rules about passwords are data; the passwords and their protected forms never leave the database
         using var data = JsonDocument.Parse(BackupArchiveForge.Read(bytes, "data.json"));
-        var columns = data.RootElement.GetProperty("tables").EnumerateObject().SelectMany(t => t.Value.GetProperty("columns").EnumerateArray()).Select(c => c.GetString()!).ToList();
-        Assert.DoesNotContain(columns, c => c is "password" or "password_hash" or "password_protected" || c.EndsWith("_password", StringComparison.Ordinal));
+        var columns = data.RootElement.GetProperty("tables").EnumerateObject().SelectMany(t => t.Value.GetProperty("columns").EnumerateArray().Select(c => c.GetString()!)).ToList();
+        Assert.DoesNotContain(columns, IsPasswordColumn);
     }
+
+    private static bool IsPasswordColumn(string column) =>
+        column.EndsWith("_password", StringComparison.Ordinal) || new[] { "password", "password_hash", "password_protected" }.Contains(column, StringComparer.Ordinal);
 
     private static async Task<string> CreateBackupAsync(HttpClient client)
     {

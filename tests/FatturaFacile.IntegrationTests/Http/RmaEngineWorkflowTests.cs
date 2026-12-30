@@ -34,7 +34,7 @@ public sealed class RmaEngineWorkflowTests(ApiFactory factory) : IClassFixture<A
         using var printed = await client.GetAtAsync($"{EngineRmas}/{id}/label");
         var html = await printed.Content.ReadAsStringAsync();
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_label_not_approved"), (earlyLabel.StatusCode, string.Join(",", await earlyLabel.ErrorKeysAsync()), await earlyLabel.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_label_not_approved"), (earlyLabel.StatusCode, string.Join(',', await earlyLabel.ErrorKeysAsync()), await earlyLabel.ProblemCodeAsync()));
         Assert.Equal(("approved", JsonValueKind.Null, 2m), (approved.GetProperty("status").GetString(), approved.GetProperty("tracking_number").ValueKind, approved.GetProperty("lines")[0].GetProperty("approved_qty").AsDecimal()));
         Assert.NotEqual(JsonValueKind.Null, approved.GetProperty("approved_at").ValueKind);
         Assert.Equal(["in_transit", "received"], [.. approved.GetProperty("allowed_transitions").EnumerateArray().Select(t => t.GetString()!)]);
@@ -55,7 +55,7 @@ public sealed class RmaEngineWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Contains(tracking, document.GetProperty("meta").GetProperty("tracking_url").GetString(), StringComparison.Ordinal);
 
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "rma_engine_label_not_approved"), (labelAgain.StatusCode, await labelAgain.ProblemCodeAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_transition"), (approveAgain.StatusCode, string.Join(",", await approveAgain.ErrorKeysAsync()), await approveAgain.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_transition"), (approveAgain.StatusCode, string.Join(',', await approveAgain.ErrorKeysAsync()), await approveAgain.ProblemCodeAsync()));
         Assert.Equal((HttpStatusCode.OK, "text/html"), (printed.StatusCode, printed.Content.Headers.ContentType?.MediaType));
         Assert.Contains(EngineNumber(1), html, StringComparison.Ordinal);
         Assert.Contains(tracking, html, StringComparison.Ordinal);
@@ -79,7 +79,7 @@ public sealed class RmaEngineWorkflowTests(ApiFactory factory) : IClassFixture<A
         using var policy = await client.PutAsJsonAsync(EngineRoot + "/policies", new { fiscal_country = "IT", return_window_days = 30, warranty_months = 24, restocking_fee_percent = 0, default_carrier_code = "brt" });
         var byPolicy = await client.DoEngineAsync(await NewRmaAsync(), "approve", new { });
 
-        Assert.Equal(("warehouse_id", "rma_engine_warehouse_unknown"), (string.Join(",", await unknownWarehouse.ErrorKeysAsync()), await unknownWarehouse.ProblemCodeAsync()));
+        Assert.Equal(("warehouse_id", "rma_engine_warehouse_unknown"), (string.Join(',', await unknownWarehouse.ErrorKeysAsync()), await unknownWarehouse.ProblemCodeAsync()));
         Assert.Equal(("in_transit", "gls", 11, warehouse.ToString()), (shipped.GetProperty("status").GetString(), shipped.GetProperty("carrier_code").GetString(), shipped.GetProperty("tracking_number").GetString()!.Length, shipped.GetProperty("warehouse_id").GetString()));
         Assert.Equal(("approved", JsonValueKind.Null), (withoutLabel.GetProperty("status").GetString(), withoutLabel.GetProperty("tracking_number").ValueKind));
         Assert.Equal(HttpStatusCode.OK, policy.StatusCode);
@@ -122,9 +122,9 @@ public sealed class RmaEngineWorkflowTests(ApiFactory factory) : IClassFixture<A
         using var invalid = await client.PostAsJsonAsync($"{EngineRmas}/{id}/approve", new { lines = new[] { new { line_id = lines[0] } }, carrier_code = "ups", generate_label = "yes" });
         var partial = await client.DoEngineAsync(id, "approve", new { lines = new[] { new { line_id = lines[0], approved_qty = 1 } } });
 
-        Assert.Equal(("lines", "rma_engine_approve_line_not_of_rma"), (string.Join(",", await foreign.ErrorKeysAsync()), await foreign.ProblemCodeAsync()));
-        Assert.Equal(("lines", "rma_engine_approve_quantity_exceeds"), (string.Join(",", await tooMuch.ErrorKeysAsync()), await tooMuch.ProblemCodeAsync()));
-        Assert.Equal(("lines", "rma_engine_nothing_approved"), (string.Join(",", await nothing.ErrorKeysAsync()), await nothing.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_approve_line_not_of_rma"), (string.Join(',', await foreign.ErrorKeysAsync()), await foreign.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_approve_quantity_exceeds"), (string.Join(',', await tooMuch.ErrorKeysAsync()), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_nothing_approved"), (string.Join(',', await nothing.ErrorKeysAsync()), await nothing.ProblemCodeAsync()));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         Assert.Equal("approved", partial.GetProperty("status").GetString());
         Assert.Equal([1m, 0m], [.. partial.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("approved_qty").AsDecimal())]);
@@ -140,7 +140,7 @@ public sealed class RmaEngineWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(("rejected", "Out of policy", JsonValueKind.Null, 0), (rejected.GetProperty("status").GetString(), rejected.GetProperty("rejection_reason").GetString(), rejected.GetProperty("approved_at").ValueKind, rejected.GetProperty("allowed_transitions").GetArrayLength()));
         Assert.NotEqual(JsonValueKind.Null, rejected.GetProperty("rejected_at").ValueKind);
         Assert.Equal(("rejected", "Out of policy"), (rejected.GetProperty("history")[1].GetProperty("to_status").GetString(), rejected.GetProperty("history")[1].GetProperty("note").GetString()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_transition"), (rejectAgain.StatusCode, string.Join(",", await rejectAgain.ErrorKeysAsync()), await rejectAgain.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_transition"), (rejectAgain.StatusCode, string.Join(',', await rejectAgain.ErrorKeysAsync()), await rejectAgain.ProblemCodeAsync()));
         Assert.Equal("rma_engine_transition", await approveRejected.ProblemCodeAsync());
         Assert.Equal("rma_engine_label_not_approved", await labelRejected.ProblemCodeAsync());
         Assert.Equal(["rejection_reason"], await longReason.ErrorKeysAsync());

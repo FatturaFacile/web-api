@@ -42,8 +42,8 @@ public sealed class RmaEngineSettlementTests(ApiFactory factory) : IClassFixture
         using var response = await client.PostAsJsonAsync($"{EngineRmas}/{id}/settlement/preview", new { resolutions = new[] { new { line_id = line, financial_resolution = "credit_note_refund", restocking_fee_percent = 10 } } });
         var plan = (await response.ReadJsonAsync()).GetProperty("data");
 
-        Assert.Equal(("status", "rma_engine_settle_not_inspected"), (string.Join(",", await early.ErrorKeysAsync()), await early.ProblemCodeAsync()));
-        Assert.Equal(("resolutions", "rma_engine_settle_resolution_required"), (string.Join(",", await noResolution.ErrorKeysAsync()), await noResolution.ProblemCodeAsync()));
+        Assert.Equal(("status", "rma_engine_settle_not_inspected"), (string.Join(',', await early.ErrorKeysAsync()), await early.ProblemCodeAsync()));
+        Assert.Equal(("resolutions", "rma_engine_settle_resolution_required"), (string.Join(',', await noResolution.ErrorKeysAsync()), await noResolution.ProblemCodeAsync()));
         Assert.Equal("rma_engine_settle_line_not_of_rma", await foreign.ProblemCodeAsync());
         Assert.Equal(["resolutions.0.financial_resolution", "resolutions.0.restocking_fee_percent"], await invalid.ErrorKeysAsync());
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -70,7 +70,7 @@ public sealed class RmaEngineSettlementTests(ApiFactory factory) : IClassFixture
         using var again = await client.PostAsJsonAsync($"{EngineRmas}/{id}/settle", body);
 
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
-        Assert.Equal(("refund_iban", "rma_engine_settle_iban_required"), (string.Join(",", await bankWithoutIban.ErrorKeysAsync()), await bankWithoutIban.ProblemCodeAsync()));
+        Assert.Equal(("refund_iban", "rma_engine_settle_iban_required"), (string.Join(',', await bankWithoutIban.ErrorKeysAsync()), await bankWithoutIban.ProblemCodeAsync()));
         Assert.Equal(["refund_method"], await badMethod.ErrorKeysAsync());
         Assert.Equal(("settled", 98.82m), (settled.GetProperty("status").GetString(), settled.GetProperty("total_refund_amount").AsDecimal()));
         Assert.NotEqual(JsonValueKind.Null, settled.GetProperty("settled_at").ValueKind);
@@ -84,7 +84,7 @@ public sealed class RmaEngineSettlementTests(ApiFactory factory) : IClassFixture
         Assert.Equal(("IT60X0542811101000000123456", "sepa_pain_001_it", 98.82m), (refund.GetProperty("meta").GetProperty("iban").GetString(), refund.GetProperty("meta").GetProperty("format").GetString(), refund.GetProperty("amount").AsDecimal()));
         Assert.Equal(0.3m, settled.GetProperty("settlement_summary").GetProperty("clawbacks").GetProperty("ratio").AsDecimal());
         Assert.Equal(["inspected", "settled"], [.. settled.GetProperty("history").EnumerateArray().Skip(3).Select(h => h.GetProperty("to_status").GetString()!)]);
-        Assert.Equal(("status", "rma_engine_settle_not_inspected"), (string.Join(",", await again.ErrorKeysAsync()), await again.ProblemCodeAsync()));
+        Assert.Equal(("status", "rma_engine_settle_not_inspected"), (string.Join(',', await again.ErrorKeysAsync()), await again.ProblemCodeAsync()));
         using var credit = await client.GetAtAsync($"/api/v1/sales/invoices/{note.GetProperty("document_id").GetString()}");
         Assert.Equal(HttpStatusCode.OK, credit.StatusCode);
     }
