@@ -128,6 +128,25 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Extract_WithIdempotencyKey_ReplaysTheStoredResponse()
+    {
+        var world = await factory.SeedAiWorldAsync("Idempotency");
+        factory.Gateway.Answer = ContactAnswer;
+        using var sales = await factory.CreateBearerClientAsync(world.SalesEmail);
+        var key = "ai-" + Guid.NewGuid().ToString("N");
+        var body = new { kind = "contact", source_type = "email", text = "Please create the customer Rossi SA in Zurich." };
+
+        using var first = await sales.PostIdempotentAsync(Root + "/suggestions/extract", body, key);
+        using var replay = await sales.PostIdempotentAsync(Root + "/suggestions/extract", body, key);
+        using var reused = await sales.PostIdempotentAsync(Root + "/suggestions/extract", new { other = 1 }, key);
+
+        Assert.Equal(await first.Content.ReadAsStringAsync(), await replay.Content.ReadAsStringAsync());
+        Assert.Equal("true", replay.Headers.GetValues("Idempotent-Replayed").Single());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, reused.StatusCode);
+        Assert.Equal("idempotency_key_reused", await reused.ProblemCodeAsync());
+    }
+
+    [Fact]
     public async Task Extract_WithInvalidInput_IsRefused()
     {
         var world = await factory.SeedAiWorldAsync("ExtractInvalid");
