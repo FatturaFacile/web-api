@@ -73,6 +73,8 @@ public sealed class EcommerceOrdersPuller(
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
+                // What the failed order left behind must not be stored with the next one
+                unitOfWork.DiscardChanges();
                 failed++;
                 logger.LogWarning(exception, "E-commerce order {RemoteId} of channel {Channel} could not be imported.", remote.RemoteId, channel.Id);
             }
