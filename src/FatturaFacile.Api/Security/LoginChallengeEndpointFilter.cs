@@ -90,17 +90,17 @@ public sealed class LoginChallengeEndpointFilter : IEndpointFilter
         }
 
         return Results.Json(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["success"] = true,
+            ["message"] = "Two-factor authentication required.",
+            ["data"] = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["success"] = true,
-                ["message"] = "Two-factor authentication required.",
-                ["data"] = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["two_factor_required"] = true,
-                    ["challenge_token"] = challenge.ChallengeToken,
-                    ["methods"] = challenge.Methods,
-                    ["expires_in"] = challenge.ExpiresIn,
-                    ["token_mode"] = challenge.TokenMode,
-                },
-            });
+                ["two_factor_required"] = true,
+                ["challenge_token"] = challenge.ChallengeToken,
+                ["methods"] = challenge.Methods,
+                ["expires_in"] = challenge.ExpiresIn,
+                ["token_mode"] = challenge.TokenMode,
+            },
+        });
     }
 }
