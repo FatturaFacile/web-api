@@ -68,7 +68,7 @@ public sealed class PrivacyComplianceTests(ApiFactory factory) : IClassFixture<A
         using var stranger = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(world.ForeignEmail);
 
         using var invalid = await client.PostAsJsonAsync($"{Base}/breaches", new { title = string.Empty, severity = "nope" });
-        using var created = await client.PostAsJsonAsync($"{Base}/breaches", new { title = "Mine", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1) });
+        using var created = await client.PostAsJsonAsync($"{Base}/breaches", new { title = "Mine", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
         var id = (await created.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
         using var foreign = await stranger.GetAsync(new Uri($"{Base}/breaches/{id}", UriKind.Relative));
         using var foreignClose = await stranger.PostAsJsonAsync($"{Base}/breaches/{id}/close", new { });
@@ -85,7 +85,7 @@ public sealed class PrivacyComplianceTests(ApiFactory factory) : IClassFixture<A
     {
         var world = await SeedAsync();
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(world.OwnerEmail);
-        using var created = await client.PostAsJsonAsync($"{Base}/breaches", new { title = "Mail", severity = "medium", discovered_at = DateTime.UtcNow.AddHours(-1) });
+        using var created = await client.PostAsJsonAsync($"{Base}/breaches", new { title = "Mail", severity = "medium", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
         var id = (await created.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
 
         using var invalid = await client.PostAsJsonAsync($"{Base}/breaches/{id}/notification-not-required", new { });
@@ -102,8 +102,8 @@ public sealed class PrivacyComplianceTests(ApiFactory factory) : IClassFixture<A
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(world.OwnerEmail);
         var key = Guid.NewGuid().ToString("N");
 
-        using var first = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1) });
-        using var second = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1) });
+        using var first = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
+        using var second = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
         using var list = await client.GetAsync(new Uri($"{Base}/breaches", UriKind.Relative));
         var firstId = (await first.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
         var secondId = (await second.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
@@ -251,11 +251,11 @@ public sealed class PrivacyComplianceTests(ApiFactory factory) : IClassFixture<A
         if (first.ValueKind == JsonValueKind.Array && first.GetArrayLength() > 0)
         {
             var key = first[0].GetProperty("entry_key").GetString();
-            using var adopted = await client.PostAsJsonAsync($"{Base}/retention-suggestions/{key}/adopt", new { });
+            using var adopted = await client.PostAsJsonAsync($"{Base}/retention-suggestions/{key}/adopt", new { confirm = true });
             using var run = await client.PostAsJsonAsync($"{Base}/retention-runs", new { dry_run = true });
             using var deleted = await client.DeleteAsync(new Uri($"{Base}/retention-policies/{key}", UriKind.Relative));
 
-            Assert.Equal(HttpStatusCode.OK, adopted.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, adopted.StatusCode);
             Assert.Equal(HttpStatusCode.OK, run.StatusCode);
             Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         }
