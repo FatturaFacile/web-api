@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>A level of a collective labour agreement with its monthly minimum wage.</summary>
-public sealed class PayrollCollectiveAgreementLevel : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollCollectiveAgreementLevel : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

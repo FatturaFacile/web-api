@@ -115,6 +115,8 @@ public sealed class SaveEmployeeProfileCommandHandler(PayrollEmployees employees
         ApplyFrontier(profile, request);
         if (stored is null)
         {
+            // The answer is built before the row is saved, and it says whether the row belongs to the company
+            profile.AssignTenant(employee.TenantId);
             await profiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
         }
         else

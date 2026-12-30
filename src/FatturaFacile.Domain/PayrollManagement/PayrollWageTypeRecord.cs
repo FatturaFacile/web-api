@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>A wage type of the payroll: the code of a payslip line with the insurances and taxes it is subject to.</summary>
-public sealed class PayrollWageTypeRecord : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollWageTypeRecord : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
