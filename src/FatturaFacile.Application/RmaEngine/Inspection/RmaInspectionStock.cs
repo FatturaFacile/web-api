@@ -23,7 +23,7 @@ namespace FatturaFacile.Application.RmaEngine.Inspection;
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="lots">The stock lots.</param>
 /// <param name="clock">The clock.</param>
-/// <param name="unitOfWork">The unit of work; the caller holds the transaction.</param>
+/// <param name="unitOfWork">The unit of work; the calling command is transactional.</param>
 public sealed class RmaInspectionStock(
     RmaStockBooker booker,
     SupplierReturnWriter supplierReturns,

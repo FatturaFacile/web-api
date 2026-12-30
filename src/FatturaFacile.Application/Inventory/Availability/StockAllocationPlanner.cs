@@ -42,6 +42,8 @@ public sealed class StockAllocationPlanner(IRepository<StockQuant> quants, IRepo
     /// </summary>
     public const string BestBeforeBasis = "best_before_date";
 
+    private const string QuarantineBinType = "quarantine";
+
     private static readonly string[] BlockedWarehouseTypes = ["quarantine", "transit"];
     private static readonly string[] Strategies = [Fifo, Lifo, Fefo];
 
@@ -126,7 +128,11 @@ public sealed class StockAllocationPlanner(IRepository<StockQuant> quants, IRepo
 
         var binIds = candidates.Select(q => q.WarehouseBinId).Distinct().ToArray();
         var located = await locator.LocateAsync(binIds, cancellationToken).ConfigureAwait(false);
-        var lockedBins = (await bins.ListAsync(b => binIds.Contains(b.Id), cancellationToken).ConfigureAwait(false)).Where(b => b.IsLocked).Select(b => b.Id).ToHashSet();
+        // A locked bin and a quarantine bin hold goods that must not leave, whatever the type of their zone
+        var blockedBins = (await bins.ListAsync(b => binIds.Contains(b.Id), cancellationToken).ConfigureAwait(false))
+            .Where(b => b.IsLocked || string.Equals(b.BinType, QuarantineBinType, StringComparison.Ordinal))
+            .Select(b => b.Id)
+            .ToHashSet();
         var lotIds = candidates.Where(q => q.LotId is not null).Select(q => q.LotId!.Value).Distinct().ToArray();
         var lotRows = (await lots.ListAsync(l => lotIds.Contains(l.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(l => l.Id);
         var byBestBefore = string.Equals(item.ExpiryBasis, BestBeforeBasis, StringComparison.Ordinal);
@@ -137,7 +143,7 @@ public sealed class StockAllocationPlanner(IRepository<StockQuant> quants, IRepo
             var usableBin = located.TryGetValue(quant.WarehouseBinId, out var location)
                 && location.WarehouseId == warehouse.Id
                 && !WarehouseZone.BlockedTypes.Contains(location.ZoneType, StringComparer.Ordinal)
-                && !lockedBins.Contains(quant.WarehouseBinId);
+                && !blockedBins.Contains(quant.WarehouseBinId);
             if (!usableBin)
             {
                 continue;

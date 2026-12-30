@@ -37,6 +37,10 @@ public sealed class BondedWarehouseRegisterTests(ApiFactory factory) : IClassFix
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
         using var anonymous = factory.CreateClient();
         var self = await factory.AddPartyContactAsync(world.Tenant, ContactTypes.Customer, "Own company");
+
+        // The self-invoice of an extraction is dated on the movement, and needs an open fiscal period there.
+        var year = await client.CreateFiscalYearAsync(2030);
+        _ = await client.CreateFiscalPeriodAsync(year.Id(), 2030, 3);
         var depot = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-VAT-1", "VatDepot_Art50Bis"))).Id();
         var customs = (await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "IT-CUS-1"))).Id();
 

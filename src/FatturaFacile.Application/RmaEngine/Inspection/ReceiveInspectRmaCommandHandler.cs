@@ -91,14 +91,9 @@ public sealed class ReceiveInspectRmaCommandHandler(
             rma.SetWarehouse(warehouseId);
         }
 
-        // Booking the stock saves as it goes: the transaction keeps a refused line from leaving a part behind.
-        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        await using (transaction.ConfigureAwait(false))
-        {
-            await ProcessAsync(rma, lines, inputs, command, source, cancellationToken).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        }
+        // Booking the stock saves as it goes: the command is transactional, so a refused line leaves nothing behind.
+        await ProcessAsync(rma, lines, inputs, command, source, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await reader.ShowAsync(rma, cancellationToken).ConfigureAwait(false);
     }

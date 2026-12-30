@@ -297,7 +297,9 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         var (world, _, contract) = await SeedAsync("RcNotice", c =>
         {
             c.ChangeStatus("active");
-            c.SetRenewalTerms(autoRenew: true, noticePeriodDays: 250, renewalTermMonths: null, alertDaysBefore: 30);
+
+            // The contract ends in 300 days, so the last day to give notice was yesterday
+            c.SetRenewalTerms(autoRenew: true, noticePeriodDays: 301, renewalTermMonths: null, alertDaysBefore: 30);
         });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 

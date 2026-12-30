@@ -50,7 +50,7 @@ public sealed class ElectronicSignatureVerificationTests(SignatureFactory factor
         Assert.Equal(code, hashBody.GetProperty("code").GetString());
         Assert.True(hashBody.GetProperty("audit_chain_valid").GetBoolean());
         Assert.Equal(1, hashBody.GetProperty("signers").GetArrayLength());
-        Assert.Equal("Verified Signer", hashBody.GetProperty("signers")[0].GetProperty("full_name").GetString());
+        Assert.Equal("Verified Signer", hashBody.GetProperty("signers")[0].GetProperty("name").GetString());
 
         using var byCode = await anonymous.PostAsJsonAsync(Verify, new { code = code.ToLowerInvariant().Replace('-', ' ') });
         var codeBody = (await byCode.ReadJsonAsync()).GetProperty("data");

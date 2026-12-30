@@ -93,6 +93,9 @@ public sealed class AssociationsNonProfitTests(AssociationsFactory factory) : IC
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var company = await db.Set<Tenant>().IgnoreQueryFilters().SingleAsync(t => t.Id == tenant);
             company.SetFiscalIdentifiers("01234567890", vatNumber: null, uidNumber: null);
+
+            // The tax code of the donor and the file for the revenue agency belong to the Italian jurisdiction
+            company.ChangeCountry("IT");
             _ = await db.SaveChangesAsync();
         }
 

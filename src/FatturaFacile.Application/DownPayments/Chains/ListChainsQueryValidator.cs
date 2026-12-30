@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.DownPayments;
 using FluentValidation;
@@ -34,11 +36,21 @@ public sealed class ListChainsQueryValidator : AbstractValidator<ListChainsQuery
                 ContractRules.Add(failures, "search", "The search field must not be greater than 100 characters.");
             }
 
+            PageSize(failures, query.PerPage);
+
             foreach (var failure in failures)
             {
                 context.AddFailure(failure);
             }
         });
+    }
+
+    private static void PageSize(List<ValidationFailure> failures, string? value)
+    {
+        if (!string.IsNullOrEmpty(value) && !(int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var size) && size is >= 1 and <= GridRequest.MaxPerPage))
+        {
+            ContractRules.Add(failures, "per_page", $"The per page field must be a number between 1 and {GridRequest.MaxPerPage}.");
+        }
     }
 
     private static void Uuid(List<ValidationFailure> failures, string field, string? value)

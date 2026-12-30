@@ -65,7 +65,7 @@ public sealed class DepositImputation(
         }
 
         var installment = deposit.InstallmentId is { } installmentId
-            ? (await installments.ListAsync(i => i.Id == installmentId, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
+            ? await installments.GetByIdAsync(installmentId, cancellationToken).ConfigureAwait(false)
             : null;
         var label = $"Deposit {deposit.ReceiptNumber} imputed to the price";
         var advance = await advances.IssueAdvanceAsync(chain, installment: null, row.VatBreakdown, new AdvanceOptions(date, date, label), proforma: null, cancellationToken).ConfigureAwait(false);

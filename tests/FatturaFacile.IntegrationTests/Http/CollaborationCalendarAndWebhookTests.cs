@@ -63,6 +63,9 @@ public sealed class CollaborationCalendarAndWebhookTests(ApiFactory factory) : I
         using var hidden = await colleague.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
         using var updated = await owner.PatchJsonAsync($"{Root}/calendar-bindings/{id}", new { sync_direction = CalendarSyncDirections.ErpToCalendarOnly });
         using var synced = await owner.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
+
+        // Only a binding that reads the calendar calls the provider when nothing changed in the ERP
+        using var restored = await owner.PatchJsonAsync($"{Root}/calendar-bindings/{id}", new { sync_direction = CalendarSyncDirections.BiDirectional });
         calendars.Fail = true;
         using var failed = await owner.PostJsonAsync($"{Root}/calendar-bindings/{id}/sync-now", new { });
         using var unreachable = await owner.GetAtAsync(Root + "/calendar-providers/google_calendar/calendars");

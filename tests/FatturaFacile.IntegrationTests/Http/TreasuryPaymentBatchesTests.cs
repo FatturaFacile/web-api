@@ -232,7 +232,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
         using var unknown = await client.PostAsJsonAsync($"{Batches}/{Guid.NewGuid()}/cancel", new { });
         var ribaAgain = await CreateBatchAsync(client, bank, method: "riba");
         _ = await client.PostAsync($"{Batches}/{ribaAgain}/submit-approval", content: null);
-        using var ribaConfirm = await client.PostAsJsonAsync($"{Batches}/{ribaAgain}/confirm", new { });
+        using var ribaConfirm = await client.PostAsJsonAsync($"{Batches}/{ribaAgain}/confirm", new { bank_reference = "BANK-1" });
         using var ribaExport = await client.PostAsJsonAsync($"{Batches}/{ribaAgain}/export", new { });
 
         var data = (await cancelled.ReadJsonAsync()).GetProperty("data");
@@ -317,7 +317,7 @@ public sealed partial class TreasuryPaymentBatchesTests(ApiFactory factory) : IC
         var forecastId = (await forecast.ReadJsonAsync()).GetProperty("data").Id();
         using var forecastShown = await author.GetAtAsync($"{Forecasts}/{forecastId}");
         using var exported = await author.PostAsJsonAsync($"{Batches}/{batch}/export", new { });
-        using var confirmed = await author.PostAsJsonAsync($"{Batches}/{batch}/confirm", new { });
+        using var confirmed = await author.PostAsJsonAsync($"{Batches}/{batch}/confirm", new { bank_reference = "BANK-CH-1" });
         var paid = await InvoiceAsync(invoice);
         var data = (await shown.ReadJsonAsync()).GetProperty("data");
         var forecastLines = (await forecastShown.ReadJsonAsync()).GetProperty("data").GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("source_reference").GetString()).ToList();

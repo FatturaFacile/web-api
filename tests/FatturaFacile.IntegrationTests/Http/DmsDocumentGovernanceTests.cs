@@ -5,7 +5,9 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.DocumentManagement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -195,7 +197,7 @@ public sealed class DmsDocumentGovernanceTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(before + 1, linked);
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Equal(before, after);
-        Assert.Equal(0, await factory.CountRowsAsync<DmsOcrJob>());
-        Assert.Equal(0, await factory.CountRowsAsync<DmsExtraction>());
+        Assert.Equal(0, await factory.InGlobalScopeAsync(db => db.Set<DmsOcrJob>().IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync(j => j.DocumentId == id)));
+        Assert.Equal(0, await factory.InGlobalScopeAsync(db => db.Set<DmsExtraction>().IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync(e => e.DocumentId == id)));
     }
 }

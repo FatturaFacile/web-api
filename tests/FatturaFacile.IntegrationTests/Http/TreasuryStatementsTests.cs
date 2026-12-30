@@ -32,7 +32,8 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         var xml = BankingTestSupport.BuildCamt(Iban, CamtEntry.Credit(50m, "Customer payment"), CamtEntry.Debit(10m, "Bank charges"));
 
         using var first = await Upload(client, xml, "statement.xml", ("format", "camt053"), ("auto_reconcile", "false"));
-        using var second = await Upload(client, xml, "statement.xml", ("format", "auto"));
+        // The same file is refused as it is: the second upload is another file that carries the same movements
+        using var second = await Upload(client, xml + "<!-- sent again -->", "statement.xml", ("format", "auto"));
         var data = (await first.ReadJsonAsync()).GetProperty("data");
         var repeated = (await second.ReadJsonAsync()).GetProperty("data");
 
@@ -107,7 +108,8 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.UnprocessableEntity, missingColumn.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badRow.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noRows.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownAccount.StatusCode);
+        // A statement of an IBAN with no registered bank account is stored all the same, as in the Banking module
+        Assert.Equal(HttpStatusCode.Created, unknownAccount.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, deniedImport.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, readerImport.StatusCode);
     }

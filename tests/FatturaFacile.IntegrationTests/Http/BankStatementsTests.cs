@@ -129,7 +129,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
 
     [Theory]
     [InlineData("?status=bogus", "status")]
-    [InlineData("?source_format=cbi", "source_format")]
+    [InlineData("?source_format=mt940", "source_format")]
     public async Task Index_WithAnUnknownFilter_IsRejectedWith422(string query, string field)
     {
         var world = await factory.SeedItalianPurchasesWorldAsync("BankIndexBad" + field);

@@ -102,8 +102,10 @@ public sealed class PrivacyComplianceTests(ApiFactory factory) : IClassFixture<A
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(world.OwnerEmail);
         var key = Guid.NewGuid().ToString("N");
 
-        using var first = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
-        using var second = await PostWithKeyAsync(client, key, new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } });
+        // A replay repeats the payload byte for byte: another instant would be another request under the same key
+        var breach = new { title = "Replay", severity = "low", discovered_at = DateTime.UtcNow.AddHours(-1), data_categories = new[] { "email" } };
+        using var first = await PostWithKeyAsync(client, key, breach);
+        using var second = await PostWithKeyAsync(client, key, breach);
         using var list = await client.GetAsync(new Uri($"{Base}/breaches", UriKind.Relative));
         var firstId = (await first.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
         var secondId = (await second.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();

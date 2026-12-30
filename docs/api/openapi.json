@@ -357235,7 +357235,7 @@
       "AeoDashboardDto": {
         "required": [
           "score",
-          "audits_last90_days",
+          "audits_last_90_days",
           "matched",
           "minor",
           "critical",
@@ -357251,7 +357251,7 @@
             ],
             "format": "double"
           },
-          "audits_last90_days": {
+          "audits_last_90_days": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",

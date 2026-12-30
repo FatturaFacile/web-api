@@ -141,6 +141,6 @@ public sealed class InventoryLotCoaTests(ApiFactory factory) : IClassFixture<Api
             content.Add(new ByteArrayContent(file), "file", fileName);
         }
 
-        return await client.PostAsync(new Uri($"{Root}/{lot}/coa", UriKind.Relative), content);
+        return await client.PostAsync(new Uri($"{Root}/{lot}/coa", UriKind.Relative), content.Readable());
     }
 }

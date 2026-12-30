@@ -61,7 +61,7 @@ public sealed class SalesOrdersWorkspaceCrossCuttingTests(ApiFactory factory) : 
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var id = Guid.CreateVersion7();
 
-        using var atp = await reader.PostAsJsonAsync($"{Root}/atp-check", new { lines = new[] { new { product_id = Guid.CreateVersion7(), quantity = 1 } } });
+        using var atp = await reader.PostAsJsonAsync($"{Root}/atp-check", new { lines = new[] { new { product_id = await factory.AddReferencedProductAsync(), quantity = 1 } } });
         using var backorders = await reader.GetAtAsync($"{Root}/backorders");
         using var ddt = await reader.PostAsJsonAsync($"{Root}/{id}/create-ddt", new { });
         using var release = await reader.PostAsJsonAsync($"{Root}/{id}/credit-release", new { });

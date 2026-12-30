@@ -18,8 +18,8 @@ public sealed class SalesOrdersWorkspaceTests(ApiFactory factory) : IClassFixtur
         var world = await factory.SeedCatalogWorldAsync("WsAtp");
         var warehouse = await factory.AddWarehouseAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
-        var other = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
+        var other = await factory.AddReferencedProductAsync();
         var body = new
         {
             lines = new object[]
@@ -50,7 +50,7 @@ public sealed class SalesOrdersWorkspaceTests(ApiFactory factory) : IClassFixtur
         var second = await factory.AddWarehouseAsync(world.Tenant, "Second");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var response = await client.PostAsJsonAsync($"{Root}/atp-check", new { lines = new[] { new { product_id = Guid.CreateVersion7(), quantity = 1, warehouse_id = second } }, warehouse_id = first });
+        using var response = await client.PostAsJsonAsync($"{Root}/atp-check", new { lines = new[] { new { product_id = await factory.AddReferencedProductAsync(), quantity = 1, warehouse_id = second } }, warehouse_id = first });
         var row = (await response.ReadJsonAsync()).GetProperty("data")[0];
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

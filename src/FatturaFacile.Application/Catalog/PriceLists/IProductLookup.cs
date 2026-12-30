@@ -5,8 +5,7 @@
 namespace FatturaFacile.Application.Catalog.PriceLists;
 
 /// <summary>
-/// Checks that a product exists for the active tenant (Laravel "Rule::exists('products', 'id')"). Products are not
-/// ported yet, so the default implementation only accepts well-formed identifiers.
+/// Checks that a product exists for the active tenant (Laravel "Rule::exists('products', 'id')").
 /// </summary>
 public interface IProductLookup
 {
