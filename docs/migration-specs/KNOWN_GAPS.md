@@ -46,7 +46,7 @@ The root README no longer carries this list. Entries written before the README r
   - The guardian is identified by the personal link token in the `X-Family-Token` header (added to the CORS allowed headers); a missing, unknown, expired or replaced token is 401. A family reaches only the children it is a guardian of; any other child or document is 404. The routes are limited to 60 requests per minute and client address (`RateLimiting:ChildcareFamilyPermitsPerMinute`).
   - `Idempotency-Key` is ignored on these routes, as on every route without a signed-in user: a repeated message is stored twice; a repeated signature is refused (422, or 409 when concurrent).
   - Stricter than Laravel: invoices are listed only when they are addressed to the guardian and bill one of its own children. Unlike the staff routes, a request body is validated before the token is checked.
-  - No new tables or columns. The status of `cc_child_documents` is now a concurrency token (model only); the table is still one of those without an EF migration (see T2-37).
+  - No new tables or columns, so no migration. The status of `cc_child_documents` is now a concurrency token (recorded in both model snapshots; the database schema does not change).
   - As in Laravel, the family portal does not check the module of the company or its maintenance mode, and there is no route to remove a guardian or revoke a link without issuing a new one.
   - Reasons of the children skipped by the billing run are translated in the five locales; a reason without a translation keeps its English text. Tests written, not run.
 

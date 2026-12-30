@@ -138,6 +138,14 @@ public sealed class ChildcareFamilyPortalTests(CustomerPortalTests.PortalApiFact
 
         using var download = await client.GetAtAsync($"{Portal}/documents/{own}/download");
         Assert.Equal("%PDF-1.4 own", await download.Content.ReadAsStringAsync());
+
+        // A document that is only requested from the family has no file to download.
+        using var form = new MultipartFormDataContent { { new StringContent("Health form"), "title" } };
+        using var requested = await staff.PostAsync(new Uri($"{Root}/children/{mine.Child}/documents", UriKind.Relative), form);
+        var empty = (await requested.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Id();
+        using var nothing = await client.GetAtAsync($"{Portal}/documents/{empty}/download");
+        Assert.Equal(HttpStatusCode.NotFound, nothing.StatusCode);
+
         foreach (var id in new[] { theirs, abroad, Guid.NewGuid().ToString() })
         {
             using var denied = await client.GetAtAsync($"{Portal}/documents/{id}/download");
