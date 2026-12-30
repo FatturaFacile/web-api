@@ -203,6 +203,9 @@ public sealed class ExpenseCardReconciliation(
             line.CorporateCardTransactionId = null;
             line.IsReimbursable = true;
             await assessor.ReassessAsync(report, line, cancellationToken).ConfigureAwait(false);
+
+            // The list was read untracked: without the update the statement line would stay linked
+            lines.Update(line);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await totals.RecalculateAsync(report, cancellationToken).ConfigureAwait(false);
             await audit.WriteAsync(

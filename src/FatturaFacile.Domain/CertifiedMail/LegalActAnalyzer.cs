@@ -142,8 +142,9 @@ public static class LegalActAnalyzer
 
     private static string DetectLanguage(string text)
     {
+        // A Swiss company number is no word: its "CHE" would count as the Italian "che"
 #pragma warning disable CA1308 // The stop words are lower case.
-        var tokens = Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+", RegexOptions.ExplicitCapture, Timeout);
+        var tokens = Regex.Split(CheUid.Replace(text, " ").ToLowerInvariant(), @"[^\p{L}]+", RegexOptions.ExplicitCapture, Timeout);
 #pragma warning restore CA1308
         var (language, count) = StopWords
             .Select(s => (s.Language, Count: tokens.Count(s.Words.Contains)))

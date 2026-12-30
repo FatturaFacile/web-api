@@ -42,5 +42,7 @@ public static class CustomFieldJson
     /// <summary>Tells whether a value can be stored as an object: null, an object or an empty array.</summary>
     /// <param name="value">The value.</param>
     /// <returns><see langword="true"/> when it can.</returns>
-    public static bool IsObjectOrEmpty(JsonElement? value) => value is not { ValueKind: JsonValueKind.Array } array || array.GetArrayLength() == 0;
+    public static bool IsObjectOrEmpty(JsonElement? value) =>
+        value is null or { ValueKind: JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.Object }
+        || (value is { ValueKind: JsonValueKind.Array } array && array.GetArrayLength() == 0);
 }
