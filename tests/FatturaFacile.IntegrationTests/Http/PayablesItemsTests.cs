@@ -160,7 +160,8 @@ public sealed class PayablesItemsTests(ApiFactory factory) : IClassFixture<ApiFa
         var world = await factory.SeedPayablesWorldAsync("ApiSettled", invoices: 0);
         _ = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "PAID-1", Net = 100m, Paid = 122m });
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var id = await http.FirstPayableIdAsync();
+        // The default list holds what is still to be paid
+        var id = (await http.ListPayablesAsync("?status=paid")).EnumerateArray().First().Id();
 
         using var response = await http.PostAsJsonAsync($"{Root}/items/{id}/block", new { kind = "block", reason = "Too late" });
 
