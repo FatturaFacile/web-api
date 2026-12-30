@@ -81,7 +81,8 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
 
         Assert.Equal(HttpStatusCode.OK, executed.StatusCode);
         var run = await executed.ReportDataAsync();
-        Assert.Equal(("completed", 1, 1, 0, 50m), (run.GetProperty("status").GetString(), run.GetProperty("total_subscriptions_evaluated").GetInt32(), run.GetProperty("successful_invoices_count").GetInt32(), run.GetProperty("failed_invoices_count").GetInt32(), run.GetProperty("total_invoiced_amount").GetDecimal()));
+        // The run totals the issued documents, VAT included: 50 plus the Swiss 8.1%
+        Assert.Equal(("completed", 1, 1, 0, 54.05m), (run.GetProperty("status").GetString(), run.GetProperty("total_subscriptions_evaluated").GetInt32(), run.GetProperty("successful_invoices_count").GetInt32(), run.GetProperty("failed_invoices_count").GetInt32(), run.GetProperty("total_invoiced_amount").GetDecimal()));
         Assert.StartsWith("RUN-", run.GetProperty("run_number").GetString(), StringComparison.Ordinal);
         var second = await repeated.ReportDataAsync();
         Assert.Equal(0, second.GetProperty("successful_invoices_count").GetInt32());
