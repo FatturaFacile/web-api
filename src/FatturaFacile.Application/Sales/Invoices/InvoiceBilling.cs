@@ -189,8 +189,9 @@ public sealed class InvoiceBilling(
                 continue;
             }
 
-            var lines = await orderItems.ListAsync(i => i.SalesOrderId == orderId, cancellationToken).ConfigureAwait(false);
-            order.RecordBilling(lines.ToList());
+            // The query reads the stored rows, so the lines billed now are taken as changed here
+            var stored = await orderItems.ListAsync(i => i.SalesOrderId == orderId, cancellationToken).ConfigureAwait(false);
+            order.RecordBilling(stored.Select(line => touched.FirstOrDefault(t => t.Id == line.Id) ?? line).ToList());
             orders.Update(order);
         }
     }
