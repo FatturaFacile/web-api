@@ -25,7 +25,7 @@ public sealed class HumanResourcesDossierTests(ApiFactory factory) : IClassFixtu
     {
         var world = await factory.SeedPurchasesWorldAsync("HcmDossier");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
 
         var created = await client.CreateAsync(Dossiers, new
         {
