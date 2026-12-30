@@ -42,11 +42,17 @@ public sealed class AllocateReceivablesCommandHandler(
             .. request.Allocations.Value!.Select(l => new AllocationInput(l.ReceivableItemId!.Value, l.Type!.Trim(), l.Amount!.Value, l.ValueDate!.Value, l.SourceId, l.Reference, l.Notes)),
         ];
         var allocations = await reconciler.AllocateManyAsync(inputs, currentUser.UserId, cancellationToken).ConfigureAwait(false);
-        var ids = inputs.Select(i => i.ReceivableItemId).Distinct().ToList();
-        var touched = await items.ListAsync(i => ids.Contains(i.Id), cancellationToken).ConfigureAwait(false);
+
+        // The tracked instances carry the balances just recomputed, which are not in the database yet
+        List<ReceivableOpenItem> touched = [];
+        foreach (var id in inputs.Select(i => i.ReceivableItemId).Distinct())
+        {
+            touched.Add((await items.GetByIdAsync(id, cancellationToken).ConfigureAwait(false))!);
+        }
+
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         return new AllocationResultDto(
             [.. allocations.Select(ReceivableProjection.ToDto)],
-            [.. touched.Select(i => ReceivableProjection.ToDto(i, today, allocations: null))]);
+            [.. touched.ConvertAll(i => ReceivableProjection.ToDto(i, today, allocations: null))]);
     }
 }
