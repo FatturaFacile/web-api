@@ -37,6 +37,8 @@ public sealed class CloseGoalCycleCommandHandler(GoalCycleGuard guard, IReposito
             {
                 goal.Status = GoalStatuses.Completed;
             }
+
+            goals.Update(goal);
         }
 
         cycle.Status = GoalCycleStatuses.Closed;
