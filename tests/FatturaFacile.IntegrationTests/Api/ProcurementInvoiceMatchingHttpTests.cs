@@ -40,7 +40,8 @@ public sealed class ProcurementInvoiceMatchingHttpTests
 
         Assert.Null(result.Status);
         Assert.Null(result.Queue);
-        Assert.Equal(GridSortDirection.Descending, result.Grid.SortDirection);
+        Assert.Null(result.Grid.SortBy);
+        Assert.Equal(GridSortDirection.Ascending, result.Grid.SortDirection);
     }
 
     [Fact]
