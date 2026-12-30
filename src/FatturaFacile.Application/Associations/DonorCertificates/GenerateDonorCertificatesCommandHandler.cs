@@ -126,10 +126,11 @@ public sealed class GenerateDonorCertificatesCommandHandler(
             certificate.SequentialNumber = number.SequentialNumber;
             certificate.CertificateNumber = string.Create(CultureInfo.InvariantCulture, $"{prefix}{certificate.FiscalYear}-{number.SequentialNumber:0000}");
             await certificates.AddAsync(certificate, cancellationToken).ConfigureAwait(false);
-            foreach (var donation in open)
+            foreach (var listed in open)
             {
+                // Loaded tracked: the certificate guards against concurrent changes, so its stored value must be known on save
+                var donation = await donations.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false) ?? listed;
                 donation.CertificateId = certificate.Id;
-                donations.Update(donation);
             }
 
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -39,10 +39,11 @@ public sealed class FinalizeProcessingActivityCommandHandler(
         var replaced = await activities
             .ListAsync(a => a.FamilyId == activity.FamilyId && a.Status == AssociationProcessingActivity.FinalStatus, cancellationToken)
             .ConfigureAwait(false);
-        foreach (var previous in replaced)
+        foreach (var listed in replaced)
         {
+            // Loaded tracked: the status guards against concurrent changes, so its stored value must be known on save
+            var previous = await activities.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false) ?? listed;
             previous.Status = AssociationProcessingActivity.SupersededStatus;
-            activities.Update(previous);
         }
 
         activity.Status = AssociationProcessingActivity.FinalStatus;
