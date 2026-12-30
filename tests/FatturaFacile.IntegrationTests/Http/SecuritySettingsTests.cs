@@ -171,9 +171,10 @@ public sealed class SecuritySettingsTests(ApiFactory factory) : IClassFixture<Ap
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
 
+        // The reset ends the sessions of the member, so the member tries first
+        using var denied = await member.PostAsJsonAsync($"/api/v1/settings/users/{world.OwnerId}/two-factor/reset", new { });
         using var ok = await owner.PostAsJsonAsync($"/api/v1/settings/users/{world.MemberId}/two-factor/reset", new { });
         using var foreign = await owner.PostAsJsonAsync($"/api/v1/settings/users/{world.StrangerId}/two-factor/reset", new { });
-        using var denied = await member.PostAsJsonAsync($"/api/v1/settings/users/{world.OwnerId}/two-factor/reset", new { });
 
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
