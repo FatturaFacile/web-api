@@ -406,7 +406,11 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         Assert.Equal(tenant.ToString("D"), manifest.GetProperty("tenant_id").GetString());
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(BackupArchiveForge.Read(bytes, "data.json"))), manifest.GetProperty("data_sha256").GetString());
         Assert.True(manifest.GetProperty("tables").EnumerateObject().Any());
-        Assert.DoesNotContain("password", Encoding.UTF8.GetString(BackupArchiveForge.Read(bytes, "data.json")), StringComparison.OrdinalIgnoreCase);
+
+        // The rules about passwords are data; the passwords and their protected forms never leave the database
+        using var data = JsonDocument.Parse(BackupArchiveForge.Read(bytes, "data.json"));
+        var columns = data.RootElement.GetProperty("tables").EnumerateObject().SelectMany(t => t.Value.GetProperty("columns").EnumerateArray()).Select(c => c.GetString()!).ToList();
+        Assert.DoesNotContain(columns, c => c is "password" or "password_hash" or "password_protected" || c.EndsWith("_password", StringComparison.Ordinal));
     }
 
     private static async Task<string> CreateBackupAsync(HttpClient client)
