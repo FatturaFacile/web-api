@@ -79,11 +79,12 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache, Time
     private static Dictionary<string, string> Transaction(string transactionId) =>
         new(StringComparer.Ordinal) { ["transaction_id"] = transactionId };
 
+    // A single event stays where it is: a collection expression would become a JsonArray and try to adopt the node
     private static IEnumerable<JsonNode?> Events(JsonObject data) => data["events"] switch
     {
         JsonArray list => list,
         JsonObject wrapper when wrapper["event"] is JsonArray list => list,
-        JsonObject wrapper when wrapper["event"] is { } single => [single],
+        JsonObject wrapper when wrapper["event"] is { } single => Enumerable.Repeat(single, 1),
         _ => [],
     };
 
