@@ -168,6 +168,9 @@ public sealed class CorporateGroupOperationsTests(ApiFactory factory) : IClassFi
     private async Task<(Guid Seller, Guid Buyer)> TwoCompaniesAsync(HttpClient client, Guid tenant)
     {
         _ = await factory.SeedPostingLedgerAsync(tenant);
+
+        // The companies of the tests are in euro: so are the books, which then need no exchange rate
+        await factory.UseEuroBooksAsync(tenant);
         var receivable = await AccountAsync(tenant, "1400", "asset", "debit");
         var payable = await AccountAsync(tenant, "2400", "liability", "credit");
         var revenue = await AccountAsync(tenant, "4200", "revenue", "credit");

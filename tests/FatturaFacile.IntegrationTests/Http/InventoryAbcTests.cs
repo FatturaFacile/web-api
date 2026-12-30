@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Inventory;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,11 +23,11 @@ public sealed class InventoryAbcTests(ApiFactory factory) : IClassFixture<ApiFac
         await factory.AddConsumptionAsync(world.Tenant, stock.ItemB, stock.Bin, 10m);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var empty = await client.PostAsJsonAsync($"{Root}/abc-classification/run", new { });
+        using var yearly = await client.PostAsJsonAsync($"{Root}/abc-classification/run", new { period_days = 365 });
         using var custom = await client.PostAsJsonAsync($"{Root}/abc-classification/run", new { period_days = 30, a_share = 50, b_share = 90 });
 
-        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
-        var rows = (await empty.ReadJsonAsync()).GetProperty("data").EnumerateArray().ToArray();
+        Assert.Equal(HttpStatusCode.OK, yearly.StatusCode);
+        var rows = (await yearly.ReadJsonAsync()).GetProperty("data").EnumerateArray().ToArray();
         Assert.Equal(2, rows.Length);
         Assert.Equal(stock.ItemA.ToString(), rows[0].GetProperty("stock_item_id").GetString());
         Assert.Equal("A", rows[0].GetProperty("abc_class").GetString());
@@ -59,6 +60,16 @@ public sealed class InventoryAbcTests(ApiFactory factory) : IClassFixture<ApiFac
         var stock = await factory.SeedStockAsync(world.Tenant);
         await factory.AddConsumptionAsync(world.Tenant, stock.ItemA, stock.Bin, 100m);
         await factory.AddConsumptionAsync(world.Tenant, stock.ItemB, stock.Bin, 10m);
+
+        // A run of one warehouse ranks the items it holds: put the second one on a shelf too
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var quant = new StockQuant(stock.Bin, stock.ItemB, lotId: null);
+            quant.AssignTenant(world.Tenant);
+            quant.Add(5m);
+            _ = ctx.StockQuants.Add(quant);
+            return await ctx.SaveChangesAsync();
+        });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var created = await client.PostAsJsonAsync($"{Root}/abc-runs", new { warehouse_id = stock.Warehouse, apply = true });
@@ -97,7 +108,7 @@ public sealed class InventoryAbcTests(ApiFactory factory) : IClassFixture<ApiFac
         await factory.AddConsumptionAsync(world.Tenant, stock.ItemA, stock.Bin, 100m);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var created = await client.PostAsJsonAsync($"{Root}/abc-runs", new { });
+        using var created = await client.PostAsJsonAsync($"{Root}/abc-runs", new { apply = false });
         using var invalid = await client.PostAsJsonAsync($"{Root}/abc-runs", new { a_share = 99, b_share = 10, apply = "yes" });
         using var missing = await client.GetAtAsync($"{Root}/abc-runs/{Guid.CreateVersion7()}");
 

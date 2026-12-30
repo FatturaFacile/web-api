@@ -22,6 +22,9 @@ public sealed class CustomsOriginCertificateTests(ApiFactory factory) : IClassFi
     public async Task Certificate_FollowsItsLifeCycle()
     {
         var world = await factory.SeedSdiWorldAsync("CustomsCertificate");
+
+        // The goods leave Italy for Switzerland: a preference needs two countries
+        await factory.SetCountryAsync(world.Tenant, "IT", "EUR");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var (invoice, item) = await SeedInvoiceAsync(world, "84714100", InvoiceItem.OriginPreferential);
         var body = new { invoice_id = invoice, certificate_type = "eur1", issuing_authority = "Customs Office", issuing_place = "Roma", issued_on = "2026-03-01", lines = new[] { new { invoice_item_id = item, gross_weight_kg = 12.5 } } };

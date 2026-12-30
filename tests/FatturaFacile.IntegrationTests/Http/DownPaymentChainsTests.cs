@@ -50,8 +50,8 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var source = Guid.NewGuid();
 
-        using var created = await client.PostAsJsonAsync(Root, ContractPlan(customer, "30_40_30", source));
-        using var duplicate = await client.PostAsJsonAsync(Root, ContractPlan(customer, "30_40_30", source));
+        using var created = await client.PostAsJsonAsync($"{Root}/from-source", ContractPlan(customer, "30_40_30", source));
+        using var duplicate = await client.PostAsJsonAsync($"{Root}/from-source", ContractPlan(customer, "30_40_30", source));
         using var list = await client.GetAtAsync(Root);
         using var search = await client.GetAtAsync($"{Root}?search=CHAIN&status=draft&source_type=contract");
         var chain = await created.ReportDataAsync();
@@ -75,9 +75,9 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
         var world = await factory.SeedInvoicingWorldAsync("DpInvalid");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var missing = await client.PostAsJsonAsync(Root, new { });
-        using var noCustomer = await client.PostAsJsonAsync(Root, ContractPlan(Guid.NewGuid(), "50_50"));
-        using var noLines = await client.PostAsJsonAsync(Root, new { source_type = "contract", source_id = Guid.NewGuid(), template = "50_50", contract = new { customer_id = Guid.NewGuid(), number = "C-1", currency = "EUR", lines = Array.Empty<object>() } });
+        using var missing = await client.PostAsJsonAsync($"{Root}/from-source", new { });
+        using var noCustomer = await client.PostAsJsonAsync($"{Root}/from-source", ContractPlan(Guid.NewGuid(), "50_50"));
+        using var noLines = await client.PostAsJsonAsync($"{Root}/from-source", new { source_type = "contract", source_id = Guid.NewGuid(), template = "50_50", contract = new { customer_id = Guid.NewGuid(), number = "C-1", currency = "EUR", lines = Array.Empty<object>() } });
         using var badList = await client.GetAtAsync($"{Root}?per_page=0");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, missing.StatusCode);
@@ -259,7 +259,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
 
     private static async Task<ChainRef> CreateChainAsync(HttpClient client, Guid customer, string? template = null, object[]? installments = null)
     {
-        using var response = await client.PostAsJsonAsync(Root, ContractPlan(customer, template, installments: installments));
+        using var response = await client.PostAsJsonAsync($"{Root}/from-source", ContractPlan(customer, template, installments: installments));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var data = await response.ReportDataAsync();
         return new ChainRef(data.GetProperty("id").GetGuid(), [.. data.GetProperty("installments").EnumerateArray().Select(i => i.GetProperty("id").GetGuid())]);

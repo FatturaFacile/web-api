@@ -71,6 +71,9 @@ public sealed class GovernanceSodAndDashboardTests(ApiFactory factory) : IClassF
         var world = await factory.SeedCatalogWorldAsync("GovSodScan");
         var (memberId, _) = await factory.AddMemberAsync(world.Tenant, "sod-conflicted", TenantRoles.Member, "test.pay", "test.buy");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+
+        // The header declares the caller, which leaves the "user_id" query parameter free for the list filters
+        owner.DefaultRequestHeaders.Add("X-User-Id", world.Owner.ToString());
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         using var created = await owner.PostJsonAsync(Rules, new { code = "T-1", title = "Pay and buy", severity = "block", duties_a = new[] { "test.pay" }, duties_b = new[] { "test.buy" } });
         var ruleId = (await created.DataAsync(HttpStatusCode.Created)).Id();

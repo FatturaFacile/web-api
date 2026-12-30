@@ -47,7 +47,8 @@ public sealed class InventoryScanAndBinsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.UnprocessableEntity, missing.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         Assert.True((await invalid.ReadJsonAsync()).HasError("stock_item_id"));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.StatusCode);
+        // Well formed identifiers of records that do not exist
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
     [Fact]

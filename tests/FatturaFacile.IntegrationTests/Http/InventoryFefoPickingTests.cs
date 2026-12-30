@@ -18,6 +18,7 @@ public sealed class InventoryFefoPickingTests(ApiFactory factory) : IClassFixtur
     {
         var world = await factory.SeedInventoryWorldAsync("FefoWarn");
         var stock = await factory.SeedStockAsync(world.Tenant);
+        await factory.MakeFefoAsync(stock.ItemA);
         _ = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "EARLY", 10m, Today.AddDays(30));
         var late = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "LATE", 10m, Today.AddDays(200));
         var pick = await factory.AddPendingPickAsync(world.Tenant, stock.Warehouse, stock.Bin, stock.ItemA, late.Lot, 4m);
@@ -63,6 +64,7 @@ public sealed class InventoryFefoPickingTests(ApiFactory factory) : IClassFixtur
     {
         var world = await factory.SeedInventoryWorldAsync("FefoAlloc");
         var stock = await factory.SeedStockAsync(world.Tenant);
+        await factory.MakeFefoAsync(stock.ItemA);
         _ = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "EARLY", 5m, Today.AddDays(30));
         _ = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "LATE", 5m, Today.AddDays(200));
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);

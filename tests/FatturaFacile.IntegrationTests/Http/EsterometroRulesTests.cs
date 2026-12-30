@@ -80,7 +80,8 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
             name = "X",
             document_type = "TD99",
             supplier_region = "MARS",
-            transaction_nature = "NOPE",
+            // As in the original rules, the nature is a free text of at most 30 characters
+            transaction_nature = new string('N', 31),
             default_vat_rate = 500,
             default_deductibility_percent = 500,
         });

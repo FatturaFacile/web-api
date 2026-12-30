@@ -35,7 +35,7 @@ public sealed class CertifiedMailMessageTests(CertifiedMailFactory factory) : IC
         Assert.Equal(1, (await first.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("new_messages").GetInt32());
         Assert.Equal(0, (await second.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("new_messages").GetInt32());
 
-        using var listed = await client.GetAtAsync($"{Root}/messages?q=zafferano&sort=amount&act_category=debt_enforcement");
+        using var listed = await client.GetAtAsync($"{Root}/messages?q=zafferano&sort=amount&act_category=debt_enforcement_precetto");
         var rows = (await listed.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data");
         Assert.Equal(1, rows.GetArrayLength());
         var id = rows[0].Id();

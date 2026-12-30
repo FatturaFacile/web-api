@@ -153,6 +153,7 @@ public sealed class PayrollExportsTests(ApiFactory factory) : IClassFixture<ApiF
         await factory.SeedProfileAsync(world.Tenant, anna, p =>
         {
             p.ResidenceCountry = "IT";
+            p.WorkCanton = "TI";
             p.SwissPermitType = "G";
             p.FrontierMunicipalityIstat = "013075";
             p.FrontierContinuousSince = new DateOnly(2019, 1, 1);

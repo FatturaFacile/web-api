@@ -295,7 +295,8 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
             valid_from = "2026-01-01",
             annual_hours = 1800,
             accounting_year_start_month = 10,
-            minimum_wages = new { A = new { Qualified = new { monthly = 5000, hourly = 28.5 } } },
+            // Dictionaries, so the keys travel as written: the serializer camel-cases the names of anonymous objects
+            minimum_wages = new Dictionary<string, object> { ["A"] = new Dictionary<string, object> { ["Qualified"] = new { monthly = 5000, hourly = 28.5 } } },
             source = "CCL 2026 table",
         };
 

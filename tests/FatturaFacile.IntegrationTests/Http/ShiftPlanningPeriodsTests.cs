@@ -260,6 +260,8 @@ public sealed class ShiftPlanningPeriodsTests(ApiFactory factory) : IClassFixtur
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await factory.AddShiftAsync(seed, seed.Draft, seed.Early, DraftMonday.AddDays(2), seed.Ada, seed.Cook);
         _ = await factory.AddShiftAsync(seed, seed.Draft, seed.Late, DraftMonday.AddDays(4), employee: null);
+        // A stray shift past the week of the source falls outside every weekly copy
+        _ = await factory.AddShiftAsync(seed, seed.Draft, seed.Early, DraftMonday.AddDays(9), seed.Ada);
 
         using var copy = await owner.PostAsJsonAsync($"{Periods}/generate", new
         {
@@ -284,7 +286,8 @@ public sealed class ShiftPlanningPeriodsTests(ApiFactory factory) : IClassFixtur
         using var far = await owner.PostAsJsonAsync($"{Periods}/generate", new { period_type = "weekly", start_date = "2098-09-07", source_period_id = seed.Draft });
         var farData = (await far.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.Created, far.StatusCode);
-        Assert.Equal(0, farData.GetProperty("created").GetInt32());
+        // Only the two shifts of the source week move with it; the stray one is dropped again
+        Assert.Equal(2, farData.GetProperty("created").GetInt32());
     }
 
     /// <summary>The body and the references of a generation are validated; only planners may generate.</summary>
