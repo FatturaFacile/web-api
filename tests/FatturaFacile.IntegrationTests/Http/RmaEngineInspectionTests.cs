@@ -48,15 +48,15 @@ public sealed class RmaEngineInspectionTests(ApiFactory factory) : IClassFixture
         });
         var again = await client.DoEngineAsync(id, "receive-inspect", new { });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "rma_engine_inspect_not_receivable"), (early.StatusCode, await early.ErrorKeysAsync(), await early.ProblemCodeAsync()));
-        Assert.Equal((["lines"], "rma_engine_inspect_line_not_of_rma"), (await foreign.ErrorKeysAsync(), await foreign.ProblemCodeAsync()));
-        Assert.Equal((["lines"], "rma_engine_inspect_received_exceeds"), (await tooMuch.ErrorKeysAsync(), await tooMuch.ProblemCodeAsync()));
-        Assert.Equal((["lines"], "rma_engine_inspect_nothing_received"), (await nothing.ErrorKeysAsync(), await nothing.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "rma_engine_inspect_not_receivable"), (early.StatusCode, string.Join(",", await early.ErrorKeysAsync()), await early.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_inspect_line_not_of_rma"), (string.Join(",", await foreign.ErrorKeysAsync()), await foreign.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_inspect_received_exceeds"), (string.Join(",", await tooMuch.ErrorKeysAsync()), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_inspect_nothing_received"), (string.Join(",", await nothing.ErrorKeysAsync()), await nothing.ProblemCodeAsync()));
         Assert.Equal(["lines.0.disposition", "source"], await invalid.ErrorKeysAsync());
-        Assert.Equal((["warehouse_id"], "rma_engine_warehouse_unknown"), (await unknownWarehouse.ErrorKeysAsync(), await unknownWarehouse.ProblemCodeAsync()));
+        Assert.Equal(("warehouse_id", "rma_engine_warehouse_unknown"), (string.Join(",", await unknownWarehouse.ErrorKeysAsync()), await unknownWarehouse.ProblemCodeAsync()));
         Assert.Equal("received", received.GetProperty("status").GetString());
         Assert.Equal([1m, 1m, 1m], [.. received.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("received_qty").AsDecimal())]);
-        Assert.Equal((["lines"], "rma_engine_inspect_disposition_required"), (await noDisposition.ErrorKeysAsync(), await noDisposition.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_inspect_disposition_required"), (string.Join(",", await noDisposition.ErrorKeysAsync()), await noDisposition.ProblemCodeAsync()));
         Assert.Equal("inspected", inspected.GetProperty("status").GetString());
         Assert.Equal(["restock_sellable", "quarantine_repair", "scrap_write_off"], [.. inspected.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("inspection_disposition").GetString()!)]);
         Assert.Equal("Box ok", inspected.GetProperty("lines")[0].GetProperty("inspection_notes").GetString());
@@ -95,7 +95,7 @@ public sealed class RmaEngineInspectionTests(ApiFactory factory) : IClassFixture
             },
         });
 
-        Assert.Equal((["lines"], "rma_engine_inspect_supplier_required"), (await noSupplier.ErrorKeysAsync(), await noSupplier.ProblemCodeAsync()));
+        Assert.Equal(("lines", "rma_engine_inspect_supplier_required"), (string.Join(",", await noSupplier.ErrorKeysAsync()), await noSupplier.ProblemCodeAsync()));
         Assert.Equal("rma_engine_inspect_supplier_required", await unknownSupplier.ProblemCodeAsync());
         Assert.Equal("inspected", inspected.GetProperty("status").GetString());
         var line = inspected.GetProperty("lines")[0];

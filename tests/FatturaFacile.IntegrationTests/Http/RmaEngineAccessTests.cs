@@ -93,7 +93,7 @@ public sealed class RmaEngineAccessTests(ApiFactory factory) : IClassFixture<Api
 
         Assert.Equal((HttpStatusCode.NotFound, 0, HttpStatusCode.NotFound), (show.StatusCode, (await list.ReadJsonAsync()).GetProperty("data").GetArrayLength(), scan.StatusCode));
         Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.NotFound), (approve.StatusCode, label.StatusCode, printed.StatusCode));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["source_id"]), (steal.StatusCode, await steal.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "source_id"), (steal.StatusCode, string.Join(",", await steal.ErrorKeysAsync())));
     }
 
     [Fact]
