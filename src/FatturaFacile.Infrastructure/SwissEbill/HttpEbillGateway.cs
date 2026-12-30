@@ -80,6 +80,8 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache, Time
         new(StringComparer.Ordinal) { ["transaction_id"] = transactionId };
 
     /// <summary>Lists the events of an answer. A single one stays where it is: a collection expression would become a JsonArray and try to adopt the node.</summary>
+    /// <param name="data">The answer.</param>
+    /// <returns>The events.</returns>
     private static IEnumerable<JsonNode?> Events(JsonObject data) => data["events"] switch
     {
         JsonArray list => list,
