@@ -18,7 +18,7 @@ public sealed class PreviewRenewalQueryValidator : AbstractValidator<PreviewRene
     public PreviewRenewalQueryValidator(IValidator<RenewEffectCommand> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        RuleFor(query => query.Terms).CustomAsync(async (terms, context, cancellationToken) =>
+        _ = RuleFor(query => query.Terms).CustomAsync(async (terms, context, cancellationToken) =>
         {
             var result = await operation.ValidateAsync(terms, cancellationToken).ConfigureAwait(false);
             foreach (var failure in result.Errors)

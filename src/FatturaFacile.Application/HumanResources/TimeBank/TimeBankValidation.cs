@@ -45,7 +45,7 @@ public static class TimeBankValidation
         ContractRules.Period(failures, "month", value, Presence.Required);
 
         // The shared rule only checks the shape: a month beyond December is refused here
-        if (value.Or(fallback: null) is { } text && !failures.Any(x => x.PropertyName == "month") && !DateOnly.TryParseExact(text, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        if (value.Or(fallback: null) is { } text && !failures.Any(x => string.Equals(x.PropertyName, "month", StringComparison.Ordinal)) && !DateOnly.TryParseExact(text, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
         {
             ContractRules.Add(failures, "month", "The month field format is invalid.");
         }

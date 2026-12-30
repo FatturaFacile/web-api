@@ -18,7 +18,7 @@ public sealed class PreviewReturnQueryValidator : AbstractValidator<PreviewRetur
     public PreviewReturnQueryValidator(IValidator<RegisterReturnCommand> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        RuleFor(query => query.Return).CustomAsync(async (terms, context, cancellationToken) =>
+        _ = RuleFor(query => query.Return).CustomAsync(async (terms, context, cancellationToken) =>
         {
             var result = await operation.ValidateAsync(terms, cancellationToken).ConfigureAwait(false);
             foreach (var failure in result.Errors)
