@@ -133,12 +133,14 @@ public static class GelatoTestSupport
     /// <param name="tenant">The tenant identifier.</param>
     /// <param name="sku">The stock item SKU.</param>
     /// <param name="quantityOnHand">The initial quantity on hand.</param>
+    /// <param name="lotNumber">The lot the stock belongs to; none when omitted.</param>
     /// <returns>The created stock item identifier.</returns>
     public static Task<Guid> AddGelatoStockItemAsync(
         this ApiFactory factory,
         Guid tenant,
         string sku,
-        decimal quantityOnHand)
+        decimal quantityOnHand,
+        string? lotNumber = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
@@ -171,7 +173,15 @@ public static class GelatoTestSupport
             item.AssignTenant(tenant);
             _ = ctx.Set<StockItem>().Add(item);
 
-            var quant = new StockQuant(bin.Id, item.Id, lotId: null);
+            StockLot? lot = null;
+            if (lotNumber is not null)
+            {
+                lot = new StockLot(item.Id, lotNumber);
+                lot.AssignTenant(tenant);
+                _ = ctx.Set<StockLot>().Add(lot);
+            }
+
+            var quant = new StockQuant(bin.Id, item.Id, lot?.Id);
             quant.Add(quantityOnHand);
             quant.AssignTenant(tenant);
             _ = ctx.Set<StockQuant>().Add(quant);
