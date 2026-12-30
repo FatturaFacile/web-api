@@ -131,7 +131,7 @@ public sealed class ApplicationLayerRegistrationTests
             .ToList();
 
         Assert.Equal(
-            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
+            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(Application.Intercompany.IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
             behaviors);
     }
 
@@ -213,7 +213,7 @@ public sealed class ApplicationLayerRegistrationTests
         // The legacy handlers under the Features namespaces are used by the desktop composition root only.
         var missing = typeof(ApplicationLayerRegistration).Assembly.GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false }
-                && !t.Namespace!.Split('.').Contains("Features")
+                && t.Namespace is { } area && !area.Split('.').Contains("Features")
                 && t.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()))
                 && !registered.Contains(t))
             .Select(t => t.FullName)
