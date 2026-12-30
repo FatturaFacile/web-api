@@ -43,6 +43,7 @@ public sealed class ScanExpiringCertificationsCommandHandler(IRepository<Certifi
 
             certification.Status = status;
             certification.RenewalAlertSentAt = now;
+            certifications.Update(certification);
             alerted++;
         }
 
