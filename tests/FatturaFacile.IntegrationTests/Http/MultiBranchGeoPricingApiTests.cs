@@ -152,7 +152,9 @@ public sealed class MultiBranchGeoPricingApiTests(ApiFactory factory) : IClassFi
     {
         var (client, world) = await StartAsync("GeoPnl", "IT");
         using var http = client;
-        var accounts = await client.SeedPostingLedgerAsync();
+        // The invoicing world already has its ledger open
+        var accounts = (await factory.PostingAccountsAsync(world.Tenant))
+            .ToDictionary(a => a.Key, a => a.Value.ToString("D"), StringComparer.Ordinal);
         var cogs = (await client.CreateAccountAsync("5000", type: "cogs")).GetProperty("id").GetString()!;
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         var branch = await BranchAsync(client, new { branch_code = "mi", name = "Milano", branch_type = "RetailStore" });
