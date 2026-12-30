@@ -192,7 +192,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
     public async Task TenantPolicy_RestrictsTheMethodsOfTheChallenge()
     {
         var enrolment = await EnrolOwnerAsync("ch-policy");
-        using var owner = await factory.CreateBearerClientAsync(enrolment.Email);
+        using var owner = await SignInAsync(enrolment);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
         using var update = await owner.PutAsJsonAsync(IamTestSupport.Policy, new { two_factor = new { allowed_methods = new[] { "email" } } });
@@ -206,7 +206,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
     public async Task EmailFactor_IsEnrolledConfirmedAndAnswersTheChallenge()
     {
         var enrolment = await EnrolOwnerAsync("ch-email");
-        using var owner = await factory.CreateBearerClientAsync(enrolment.Email);
+        using var owner = await SignInAsync(enrolment);
         const string Base = AuthFlowSupport.TwoFactorBase + "/email";
 
         using var enable = await owner.PostAsJsonAsync(Base + "/enable", new { current_password = TestData.Password });
@@ -236,7 +236,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
     public async Task EmailFactor_CanBeRemovedWithAnotherFactor()
     {
         var enrolment = await EnrolOwnerAsync("ch-email-off");
-        using var owner = await factory.CreateBearerClientAsync(enrolment.Email);
+        using var owner = await SignInAsync(enrolment);
         const string Base = AuthFlowSupport.TwoFactorBase + "/email";
         using var enable = await owner.PostAsJsonAsync(Base + "/enable", new { current_password = TestData.Password });
         using var confirm = await owner.PostAsJsonAsync(Base + "/confirm", new { code = factory.Mailer.LastToken(enrolment.Email, Application.Iam.Common.AuthMailKind.TwoFactorCode) });
@@ -255,7 +255,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
     public async Task SmsFactor_ValidatesThePhoneAndAnswersTheChallenge()
     {
         var enrolment = await EnrolOwnerAsync("ch-sms");
-        using var owner = await factory.CreateBearerClientAsync(enrolment.Email);
+        using var owner = await SignInAsync(enrolment);
         const string Base = AuthFlowSupport.TwoFactorBase + "/sms";
         var phone = "+4179" + System.Security.Cryptography.RandomNumberGenerator.GetInt32(1_000_000, 9_999_999).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -359,6 +359,17 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         response.EnsureSuccessStatusCode();
         var body = await response.ReadJsonAsync();
         return body.GetProperty("data").GetProperty("challenge_token").GetString()!;
+    }
+
+    // The owner has a second factor, so signing in answers the challenge
+    private async Task<HttpClient> SignInAsync(EnrolledOwner enrolment)
+    {
+        var client = factory.CreateHttpsClient(handleCookies: false);
+        var token = await StartAsync(client, enrolment.Email);
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/two-factor-challenge", new { challenge_token = token, code = TotpCodes.Current(enrolment.Secret) });
+        var body = await response.ReadJsonAsync();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body.GetProperty("accessToken").GetString());
+        return client;
     }
 
     private async Task<EnrolledOwner> EnrolOwnerAsync(string label)
