@@ -195,8 +195,10 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         var world = await factory.SeedInvoicingWorldAsync("SbRevenue");
         var customer = await factory.AddContactAsync(world.Tenant, "Revenue SA");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var plan = await CreatePlanAsync(client, "REV", "Revenue plan", 100m);
-        var id = await CreateSubscriptionAsync(client, customer, plan, Today.AddDays(-10));
+        var plan = await CreatePlanAsync(client, "REV", "Revenue plan", 100m, interval: "quarterly");
+
+        // One period, begun long enough ago that its first month has ended whatever the day is
+        var id = await CreateSubscriptionAsync(client, customer, plan, Today.AddMonths(-2));
         using var billed = await client.PostAsJsonAsync($"{Contracts}/{id}/bill", new { });
 
         using var list = await client.GetAtAsync($"{Base}/revenue-contracts");
@@ -291,10 +293,10 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         Assert.NotEqual(Guid.Empty, id);
     }
 
-    private static async Task<Guid> CreatePlanAsync(HttpClient client, string code, string name, decimal basePrice, bool withFeature = false)
+    private static async Task<Guid> CreatePlanAsync(HttpClient client, string code, string name, decimal basePrice, bool withFeature = false, string interval = "monthly")
     {
         object[] features = withFeature ? [new { feature_code = "api_calls", name = "API calls", metric_type = "usage", included_quantity = 100, overage_unit_price = 0.5 }] : [];
-        using var response = await client.PostAsJsonAsync(Plans, new { plan_code = code, name, billing_interval = "monthly", pricing_model = "flat_fee", base_price = basePrice, setup_fee = 0, features });
+        using var response = await client.PostAsJsonAsync(Plans, new { plan_code = code, name, billing_interval = interval, pricing_model = "flat_fee", base_price = basePrice, setup_fee = 0, features });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReportDataAsync()).GetProperty("id").GetGuid();
     }
