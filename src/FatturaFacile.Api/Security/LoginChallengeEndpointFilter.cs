@@ -38,7 +38,12 @@ public sealed class LoginChallengeEndpointFilter : IEndpointFilter
     private static bool HasSecondFactorCode(LoginRequest login) =>
         !string.IsNullOrEmpty(login.TwoFactorCode) || !string.IsNullOrEmpty(login.TwoFactorRecoveryCode);
 
-    // Identity's own login asks for the second factor whatever the device, so a trusted device is signed in here
+    /// <summary>Signs a trusted device in here: Identity's own login asks for the second factor whatever the device.</summary>
+    /// <param name="http">The request.</param>
+    /// <param name="login">The credentials.</param>
+    /// <param name="trustedDevice">The trusted device token.</param>
+    /// <param name="useCookies">Whether to issue the session cookie instead of bearer tokens.</param>
+    /// <returns>The sign-in result, or <see langword="null"/> when the device does not sign the account in.</returns>
     private static async Task<IResult?> TrustedSignInAsync(HttpContext http, LoginRequest login, string trustedDevice, bool useCookies)
     {
         if (string.IsNullOrWhiteSpace(trustedDevice))

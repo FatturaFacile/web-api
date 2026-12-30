@@ -114,7 +114,9 @@ public sealed class RmaInspectionStock(
         return new RmaStockOutcome(movement, warehouse, created.Id, created.ReturnNumber, id);
     }
 
-    // The stock reads go to the database: what one booking wrote has to be there before the next one.
+    /// <summary>The stock reads go to the database: what one booking wrote has to be there before the next one.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the booking is saved.</returns>
     private async Task SaveAsync(CancellationToken cancellationToken) =>
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 

@@ -61,7 +61,10 @@ public static class SnapshotComparer
         return index;
     }
 
-    // A member found on one side only has no row on the other: not an empty element, which would throw and hide the other row
+    /// <summary>A member found on one side only has no row on the other: not an empty element, which would throw and hide the other row.</summary>
+    /// <param name="index">The rows by member.</param>
+    /// <param name="member">The member.</param>
+    /// <returns>The row, or <see langword="null"/> when the side has none.</returns>
     private static JsonElement? Find(OrderedDictionary<string, JsonElement> index, string member) =>
         index.TryGetValue(member, out var row) ? row : null;
 

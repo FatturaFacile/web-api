@@ -53,7 +53,7 @@ public sealed class TwoFactorRequirement(ISecurityPolicyProvider policies, IRepo
         }
         finally
         {
-            tenantProvider.SetTenant(null);
+            tenantProvider.SetTenant(tenantId: null);
         }
     }
 
