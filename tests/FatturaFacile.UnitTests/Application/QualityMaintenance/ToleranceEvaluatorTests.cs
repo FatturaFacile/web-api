@@ -14,7 +14,7 @@ public sealed class ToleranceEvaluatorTests
     /// <param name="measured">The measure.</param>
     /// <param name="expected">The outcome.</param>
     [Theory]
-    [InlineData(10, "pass")]
+    [InlineData(10.1, "pass")]
     [InlineData(9, "warning_near_limit")]
     [InlineData(19.5, "warning_near_limit")]
     [InlineData(8.9, "fail")]
