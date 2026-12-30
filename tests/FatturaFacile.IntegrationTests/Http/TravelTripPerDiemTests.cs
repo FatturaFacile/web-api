@@ -148,9 +148,10 @@ public sealed class TravelTripPerDiemTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(8.33m, one.GetProperty("hours_away").AsDecimal());
         Assert.Equal(0.5m, one.GetProperty("day_factor").AsDecimal());
 
-        var backwards = await member.CreateAsync(Trips, Body("Backwards", "2027-10-05", "2027-10-05", "18:00", "09:00"));
-        using var zero = await member.PutAsync($"{Trips}/{backwards.Id()}/per-diem", content: null);
-        Assert.Equal(0m, (await zero.ReadJsonAsync()).GetProperty("data")[0].GetProperty("hours_away").AsDecimal());
+        // A day trip cannot end before it starts
+        using var backwards = await member.PostAsJsonAsync(Trips, Body("Backwards", "2027-10-05", "2027-10-05", "18:00", "09:00"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, backwards.StatusCode);
+        Assert.True((await backwards.ReadJsonAsync()).HasError("return_time"));
 
         var wholeDays = await member.CreateAsync(Trips, new { purpose = "No times", destination_city = "Rome", destination_country = "IT", start_date = "2027-10-10", end_date = "2027-10-11", rate_jurisdiction = "IT" });
         using var full = await member.PutAsJsonAsync($"{Trips}/{wholeDays.Id()}/per-diem", new { days = new[] { new { day = "2027-10-10", breakfast_provided = true, lunch_provided = true, dinner_provided = true, lodging_provided = true } } });

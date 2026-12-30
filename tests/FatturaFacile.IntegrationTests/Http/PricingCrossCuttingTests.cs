@@ -53,25 +53,30 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var list = await PricingItemsTests.CreateListAsync(owner);
-        var item = (await owner.CreateAsync(PricingItemsTests.Root(list), new { product_id = Guid.CreateVersion7(), price = 1 })).Id();
-        var special = (await owner.CreateAsync(SpecialPrices(), SpecialPricesTests.Valid(customer))).Id();
+        var product = await factory.AddReferencedProductAsync();
+        var item = (await owner.CreateAsync(PricingItemsTests.Root(list), new { product_id = product, price = 1 })).Id();
+        var special = (await owner.CreateAsync(SpecialPrices(), SpecialPricesTests.Valid(customer, await factory.AddReferencedProductAsync()))).Id();
         var policy = (await owner.CreateAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 })).Id();
         var promotion = (await owner.CreateAsync(Promotions(), PromotionsTests.Valid("RO-" + Guid.NewGuid().ToString("N")[..6]))).Id();
         using var client = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
-        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}", Promotions(), $"{Promotions()}/{promotion}", MarginOverrides(), $"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}" })
+        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}", Promotions(), $"{Promotions()}/{promotion}", MarginOverrides() })
         {
             using var response = await client.GetAtAsync(path);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
+        // Readers reach the check; a document that does not exist is not found
+        using var unknown = await client.GetAtAsync($"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+
         var writes = new List<HttpResponseMessage>
         {
-            await client.PostAsJsonAsync(PricingItemsTests.Root(list), new { product_id = Guid.CreateVersion7(), price = 1 }),
-            await client.PostAsJsonAsync($"{PricingItemsTests.Root(list)}/bulk", new { items = new[] { new { product_id = Guid.CreateVersion7(), price = 1 } } }),
+            await client.PostAsJsonAsync(PricingItemsTests.Root(list), new { product_id = product, price = 1 }),
+            await client.PostAsJsonAsync($"{PricingItemsTests.Root(list)}/bulk", new { items = new[] { new { product_id = product, price = 1 } } }),
             await client.PutAsJsonAsync($"{PricingItemsTests.Root(list)}/{item}", new { price = 2 }),
             await client.DeleteAtAsync($"{PricingItemsTests.Root(list)}/{item}"),
-            await client.PostAsJsonAsync(SpecialPrices(), SpecialPricesTests.Valid(customer)),
+            await client.PostAsJsonAsync(SpecialPrices(), SpecialPricesTests.Valid(customer, await factory.AddReferencedProductAsync())),
             await client.PatchAsJsonAsync($"{SpecialPrices()}/{special}", new { fixed_price = 2 }),
             await client.DeleteAtAsync($"{SpecialPrices()}/{special}"),
             await client.PostAsJsonAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 }),
@@ -97,7 +102,7 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(await factory.AddAccountantAsync(world.Tenant, "PricingAccountant"));
 
-        using var store = await client.PostAsJsonAsync(SpecialPrices(), SpecialPricesTests.Valid(customer));
+        using var store = await client.PostAsJsonAsync(SpecialPrices(), SpecialPricesTests.Valid(customer, await factory.AddReferencedProductAsync()));
         using var policy = await client.PostAsJsonAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 });
         using var promotion = await client.PostAsJsonAsync(Promotions(), PromotionsTests.Valid("ACC-" + Guid.NewGuid().ToString("N")[..6]));
 
@@ -135,11 +140,11 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var key = "special-" + Guid.NewGuid().ToString("N");
-        var body = SpecialPricesTests.Valid(customer);
+        var body = SpecialPricesTests.Valid(customer, await factory.AddReferencedProductAsync());
 
         using var first = await client.PostIdempotentAsync(SpecialPrices(), body, key);
         using var replay = await client.PostIdempotentAsync(SpecialPrices(), body, key);
-        using var different = await client.PostIdempotentAsync(SpecialPrices(), SpecialPricesTests.Valid(customer), key);
+        using var different = await client.PostIdempotentAsync(SpecialPrices(), SpecialPricesTests.Valid(customer, await factory.AddReferencedProductAsync()), key);
         using var list = await client.GetAtAsync(SpecialPrices());
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);

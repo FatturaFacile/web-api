@@ -75,11 +75,18 @@ public sealed class LedgerStandInsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task LedgerReferenceLookup_KnowsAFiscalPeriodOfTheTenant()
     {
+        var world = await factory.SeedCatalogWorldAsync("LedgerPeriod");
         await using var scope = factory.Services.CreateAsyncScope();
-        using var global = scope.ServiceProvider.GetRequiredService<ITenantProvider>().BeginGlobalScope();
+        // Reads are limited to the active tenant, in the global scope too
+        scope.ServiceProvider.GetRequiredService<ITenantProvider>().SetTenant(world.Tenant);
+        var years = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IRepository<FiscalYear>>();
         var periods = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IRepository<FiscalPeriod>>();
         var unit = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IUnitOfWork>();
-        var period = new FiscalPeriod(Guid.NewGuid(), 1, "January", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31));
+        var year = new FiscalYear("FY2026", new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31));
+        year.AssignTenant(world.Tenant);
+        await years.AddAsync(year, CancellationToken.None);
+        var period = new FiscalPeriod(year.Id, 1, "January", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31));
+        period.AssignTenant(world.Tenant);
         await periods.AddAsync(period, CancellationToken.None);
         _ = await unit.SaveChangesAsync(CancellationToken.None);
         var lookup = scope.ServiceProvider.GetRequiredService<ILedgerReferenceLookup>();

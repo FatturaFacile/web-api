@@ -13,6 +13,6 @@ public sealed class KioskClockCommandValidator : AbstractValidator<KioskClockCom
     /// <summary>Initializes a new instance of the <see cref="KioskClockCommandValidator"/> class.</summary>
     public KioskClockCommandValidator()
     {
-        this.Check<KioskClockCommand>((command, failures) => TerminalSwipeRules.Check(failures, string.Empty, command.Swipe, allowInstant: false));
+        this.Check((command, failures) => TerminalSwipeRules.Check(failures, string.Empty, command.Swipe, allowInstant: false));
     }
 }

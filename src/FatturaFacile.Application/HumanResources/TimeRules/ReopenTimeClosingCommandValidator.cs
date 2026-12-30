@@ -13,6 +13,6 @@ public sealed class ReopenTimeClosingCommandValidator : AbstractValidator<Reopen
     /// <summary>Initializes a new instance of the <see cref="ReopenTimeClosingCommandValidator"/> class.</summary>
     public ReopenTimeClosingCommandValidator()
     {
-        this.Check<ReopenTimeClosingCommand>((command, failures) => TimeRulesValidation.Reason(failures, command.Reason));
+        this.Check((command, failures) => TimeRulesValidation.Reason(failures, command.Reason));
     }
 }

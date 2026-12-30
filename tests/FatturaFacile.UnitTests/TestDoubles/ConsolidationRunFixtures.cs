@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Ledger.Consolidation;
 using FatturaFacile.Application.Ledger.Statements;
 using FatturaFacile.Application.Sales.Invoices;
+using FatturaFacile.Domain.Intercompany;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Settings;
@@ -45,7 +46,8 @@ public sealed class ConsolidationRunFixtures
             Harness.Adjustments,
             Harness.Impairments,
             Harness.Dividends,
-            Harness.Transactions);
+            Harness.Transactions,
+            PeriodRates);
     }
 
     /// <summary>
@@ -77,6 +79,11 @@ public sealed class ConsolidationRunFixtures
     /// Gets the exchange rates of the group owner.
     /// </summary>
     public InMemoryRepository<ExchangeRate> ExchangeRates { get; } = new();
+
+    /// <summary>
+    /// Gets the rates the group fixed for period ends.
+    /// </summary>
+    public InMemoryRepository<IntercompanyPeriodRate> PeriodRates { get; } = new();
 
     /// <summary>
     /// Gets the member ledger reader double.

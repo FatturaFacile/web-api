@@ -100,7 +100,7 @@ public sealed class ExpenseRulesTests
     [Fact]
     public void MerchantNames_AreNormalized()
     {
-        Assert.Equal("cafe zurich 24", ExpenseDuplicateDetector.NormalizeMerchant("  CafÃ©   ZÃ¼rich!! 24 "));
+        Assert.Equal("cafe zurich 24", ExpenseDuplicateDetector.NormalizeMerchant("  Café   Zürich!! 24 "));
         Assert.Equal(string.Empty, ExpenseDuplicateDetector.NormalizeMerchant("***"));
         Assert.Equal("ristorante da mario", ExpenseDuplicateDetector.NormalizeMerchant("Ristorante \"Da Mario\""));
     }

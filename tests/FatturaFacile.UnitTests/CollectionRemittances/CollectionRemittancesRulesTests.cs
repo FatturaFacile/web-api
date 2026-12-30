@@ -40,7 +40,7 @@ public sealed class CollectionRemittancesRulesTests
     [InlineData(90, "RED")]
     public void TrafficLight_FollowsTheUtilisation(double percentage, string light)
     {
-        Assert.Equal(light, TrafficLights.ForPercentage((decimal)percentage));
+        Assert.Equal(light, TrafficLights.ForPercentage(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven)));
         Assert.Equal(light, TrafficLights.Worst([TrafficLights.Green, light]));
     }
 

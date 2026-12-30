@@ -103,7 +103,7 @@ public sealed class PagoPaSplitsTests
             new Optional<decimal?>(1200m));
 
         var rule = PagoPaSplits.Normalize(input);
-        var json = PagoPaSplitJson.Write<PagoPaSplitRule>([rule]);
+        var json = PagoPaSplitJson.Write([rule]);
         var again = Assert.Single(PagoPaSplitJson.Rules(json));
 
         Assert.Equal(1200, rule.AmountCents);

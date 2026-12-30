@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.GoodsReceiving;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.GoodsReceivingTestSupport;
@@ -41,7 +42,7 @@ public sealed class GoodsReceivingQualityTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(("in_quality_inspection", true), (posted.GetProperty("status").GetString(), posted.GetProperty("has_quality_control").GetBoolean()));
         Assert.Equal((0m, 6m, "pending_inspection", true), (plain.GetProperty("accepted_quantity").GetDecimal(), plain.GetProperty("quarantined_quantity").GetDecimal(), plain.GetProperty("quality_status").GetString(), posted.GetProperty("abilities").GetProperty("resolve_quality").GetBoolean()));
         Assert.Equal([6m, 0m, 3m, 0m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
-        var inspectionRequired = await factory.ReadAsync(async ctx => await ctx.Set<PurchaseReceipt>().AsNoTracking().Where(r => r.PurchaseOrderId == order).Select(r => r.InspectionRequired).SingleAsync());
+        var inspectionRequired = await factory.ReadAsync(async ctx => await ctx.Set<PurchaseReceipt>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().Where(r => r.PurchaseOrderId == order).Select(r => r.InspectionRequired).SingleAsync());
         Assert.True(inspectionRequired);
 
         var partial = await ResolveAsync(client, id, plain.Id(), new { outcome = "approve", quantity = 4m, notes = "  Good enough " });
@@ -148,10 +149,10 @@ public sealed class GoodsReceivingQualityTests(ApiFactory factory) : IClassFixtu
         var ncrLine = raised.Body.GetProperty("lines")[0];
         Assert.StartsWith("NCR-", ncrLine.GetProperty("ncr_number").GetString(), StringComparison.Ordinal);
         Assert.Equal(("major", JsonValueKind.String), (ncrLine.GetProperty("ncr_severity").GetString(), ncrLine.GetProperty("ncr_raised_at").ValueKind));
-        var stored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().AsNoTracking().SingleAsync(l => l.Id == Guid.Parse(first)));
+        var stored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().SingleAsync(l => l.Id == Guid.Parse(first)));
         Assert.Equal(("Cracked cases", "Three cases cracked", 3m), (stored.NcrTitle, stored.NcrDescription, stored.NcrQuantity));
         Assert.Equal(HttpStatusCode.Created, defaults.Status);
-        var defaultStored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().AsNoTracking().SingleAsync(l => l.Id == Guid.Parse(second)));
+        var defaultStored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().SingleAsync(l => l.Id == Guid.Parse(second)));
         Assert.Equal((2m, true), (defaultStored.NcrQuantity, defaultStored.NcrTitle!.EndsWith(" / 2", StringComparison.Ordinal)));
         Assert.Equal((HttpStatusCode.Conflict, "ncr_already_raised"), (again.Status, again.Code));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badSeverity.Status);

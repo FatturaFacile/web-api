@@ -219,7 +219,7 @@ public sealed class AttendanceTerminals(
     /// <param name="at">The instant of the swipe.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The punch.</returns>
-    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A later punch exists or the punch does not fit the shift.</exception>
+    /// <exception cref="FieldRuleViolationException">A later punch exists or the punch does not fit the shift.</exception>
     private async Task<string> NextKindAsync(Guid userId, string? requested, DateTime at, CancellationToken cancellationToken)
     {
         var since = at.AddDays(-LookBackDays);

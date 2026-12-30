@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -50,6 +52,34 @@ public static class ApiClientExtensions
     {
         ArgumentNullException.ThrowIfNull(response);
         return ReadJsonCoreAsync(response);
+    }
+
+    /// <summary>Reads the JSON body of a response, failing with the status and the body when the status is not the expected one.</summary>
+    /// <param name="response">The response.</param>
+    /// <param name="expected">The expected status.</param>
+    /// <returns>The body.</returns>
+    public static Task<JsonElement> ReadJsonExpectingAsync(this HttpResponseMessage response, HttpStatusCode expected)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return ReadJsonExpectingCoreAsync(response, expected);
+    }
+
+    /// <summary>Reads the JSON body of a response, failing with the status and the body when the status is not a success.</summary>
+    /// <param name="response">The response.</param>
+    /// <returns>The body.</returns>
+    public static Task<JsonElement> ReadJsonSucceedingAsync(this HttpResponseMessage response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return ReadJsonExpectingCoreAsync(response, expected: null);
+    }
+
+    private static async Task<JsonElement> ReadJsonExpectingCoreAsync(HttpResponseMessage response, HttpStatusCode? expected)
+    {
+        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+        var ok = expected is null ? response.IsSuccessStatusCode : response.StatusCode == expected;
+        Assert.True(ok, $"Unexpected status {((int)response.StatusCode).ToString(CultureInfo.InvariantCulture)} {response.StatusCode} (expected {(expected is null ? "a success" : expected.ToString())}): {json}");
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
     }
 
     private static async Task<JsonElement> ReadJsonCoreAsync(HttpResponseMessage response)

@@ -74,6 +74,37 @@ public sealed class InvoiceIssuer(
     }
 
     /// <summary>
+    /// Builds, posts and stages a document with a number given by the caller, outside every series. Nothing is saved.
+    /// </summary>
+    /// <param name="number">The document number.</param>
+    /// <param name="contactId">The customer.</param>
+    /// <param name="invoiceType">The document type.</param>
+    /// <param name="date">The document date.</param>
+    /// <param name="currency">The document currency.</param>
+    /// <param name="configure">The header of the document, set before the fiscal charges are computed.</param>
+    /// <param name="drafts">The lines.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The document, tracked for insertion.</returns>
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The number completes the header, the configuration and the lines of the document.")]
+    public Task<Invoice> IssueNumberedAsync(
+        string number,
+        Guid contactId,
+        string invoiceType,
+        DateOnly date,
+        string currency,
+        Action<Invoice> configure,
+        IReadOnlyList<InvoiceLineDraft> drafts,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(number);
+        ArgumentNullException.ThrowIfNull(invoiceType);
+        ArgumentNullException.ThrowIfNull(currency);
+        ArgumentNullException.ThrowIfNull(configure);
+        ArgumentNullException.ThrowIfNull(drafts);
+        return ComposeAsync(new Invoice(contactId, number, invoiceType, date, currency), configure, drafts, cancellationToken);
+    }
+
+    /// <summary>
     /// Gets the date a document created now carries and the day its payment falls due by default: today on the calendar
     /// of the company, and thirty days later.
     /// </summary>
@@ -128,6 +159,11 @@ public sealed class InvoiceIssuer(
         var number = await sequence.NextAsync(series, date.Year, cancellationToken).ConfigureAwait(false);
         var invoice = new Invoice(contactId, number.Number, invoiceType, date, currency);
         invoice.SetNumbering(number.FiscalYear, number.SequentialNumber);
+        return await ComposeAsync(invoice, configure, drafts, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Invoice> ComposeAsync(Invoice invoice, Action<Invoice> configure, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    {
         configure(invoice);
         var priced = InvoiceLineStore.Price(invoice, drafts);
         await fiscal.ApplyAsync(invoice, priced, cancellationToken).ConfigureAwait(false);

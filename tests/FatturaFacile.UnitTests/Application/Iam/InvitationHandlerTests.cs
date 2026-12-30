@@ -230,5 +230,5 @@ public sealed class InvitationHandlerTests
         new(new InMemoryCrossTenantReader<TenantInvitation>(_invitations), _tenants, _accounts.Object, _tenantProvider.Object, _clock.Object);
 
     private AcceptInvitationCommandHandler Accept() =>
-        new(Lookup(), _currentUser.Object, _policies.Object, _provisioner.Object, _invitations, _memberships, _audit.Object, _clock.Object, _unitOfWork.Object);
+        new(Lookup(), _currentUser.Object, _policies.Object, _provisioner.Object, _invitations, _memberships, _audit.Object, _clock.Object, _unitOfWork.Object, GovernanceSodFixtures.Create());
 }

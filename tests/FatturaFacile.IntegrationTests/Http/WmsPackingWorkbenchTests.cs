@@ -65,7 +65,7 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
         using var listed = await client.GetAsync(new Uri(Sessions, UriKind.Relative));
         using var open = await client.GetAsync(new Uri($"{Sessions}?status=open", UriKind.Relative));
         using var closed = await client.GetAsync(new Uri($"{Sessions}?status=closed", UriKind.Relative));
-        using var badStatus = await client.GetAsync(new Uri($"{Sessions}?status=nope", UriKind.Relative));
+        using var badStatus = await client.GetAsync(new Uri($"{Sessions}?status={new string('n', 31)}", UriKind.Relative));
         using var badWave = await client.GetAsync(new Uri($"{Sessions}?wave_id=nope", UriKind.Relative));
         using var shown = await client.GetAsync(new Uri($"{Sessions}/{id}", UriKind.Relative));
         using var missing = await client.GetAsync(new Uri($"{Sessions}/{Guid.NewGuid()}", UriKind.Relative));
@@ -107,8 +107,11 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
         using var zpl = await client.GetAsync(new Uri($"{Parcels}/{parcel}/label?format=zpl", UriKind.Relative));
         using var pdf = await client.GetAsync(new Uri($"{Parcels}/{parcel}/label?format=pdf", UriKind.Relative));
         using var badFormat = await client.GetAsync(new Uri($"{Parcels}/{parcel}/label?format=gif", UriKind.Relative));
-        using var deleted = await client.DeleteAsync(new Uri($"{Parcels}/{parcel}", UriKind.Relative));
-        using var gone = await client.GetAsync(new Uri($"{Parcels}/{parcel}/label", UriKind.Relative));
+        using var closedDelete = await client.DeleteAsync(new Uri($"{Parcels}/{parcel}", UriKind.Relative));
+        using var spare = await client.PostAsJsonAsync($"{Sessions}/{id}/parcels", new { packaging_type_code = "BOX-M" });
+        var spareId = (await spare.ReportDataAsync()).GetProperty("id").GetString();
+        using var deleted = await client.DeleteAsync(new Uri($"{Parcels}/{spareId}", UriKind.Relative));
+        using var gone = await client.GetAsync(new Uri($"{Parcels}/{spareId}/label", UriKind.Relative));
         using var missingParcel = await client.PutAsJsonAsync($"{Parcels}/{Guid.NewGuid()}", new { length_cm = 10 });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownCarton.StatusCode);
@@ -130,6 +133,7 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
         Assert.StartsWith("^XA", await zpl.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
         (await badFormat.ReadJsonAsync()).AssertErrors("format");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, closedDelete.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missingParcel.StatusCode);
@@ -155,7 +159,7 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         var previewed = await preview.ReportDataAsync();
         Assert.False(previewed.GetProperty("applied").GetBoolean());
-        Assert.NotEmpty(previewed.GetProperty("plan").GetProperty("cartons").EnumerateArray());
+        Assert.NotEmpty(previewed.GetProperty("plan").GetProperty("parcels").EnumerateArray());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badCodes.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noCartons.StatusCode);
         Assert.Equal(HttpStatusCode.OK, applied.StatusCode);
@@ -296,5 +300,5 @@ public sealed class WmsPackingWorkbenchTests(ApiFactory factory) : IClassFixture
     }
 
     private Task<string> OrderNumberAsync(Guid orderId) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<SalesOrder>().Where(o => o.Id == orderId).Select(o => o.OrderNumber).SingleAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<SalesOrder>().IgnoreQueryFilters().Where(o => o.Id == orderId).Select(o => o.OrderNumber).SingleAsync());
 }

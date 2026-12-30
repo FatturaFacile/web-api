@@ -95,15 +95,19 @@ public sealed class PrivacyGovernanceCrossCuttingTests(PrivacyFactory factory) :
     }
 
     [Fact]
-    public async Task AReadOnlyMember_CanReadTheRegisters()
+    public async Task ReadingTheRegisters_NeedsASystemRole()
     {
+        // The registers belong to the system module: owners and administrators only
         var world = await factory.SeedPrivacyWorldAsync("xcut-read");
-        using var client = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
         foreach (var path in new[] { PrivacyTestSupport.Breaches, PrivacyTestSupport.Consents, PrivacyTestSupport.Dsar, PrivacyTestSupport.Retention, PrivacyTestSupport.Ropa })
         {
-            using var response = await client.GetAtAsync(path);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var allowed = await owner.GetAtAsync(path);
+            using var refused = await reader.GetAtAsync(path);
+            Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         }
     }
 

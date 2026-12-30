@@ -32,7 +32,7 @@ public sealed class GetPaymentScheduleQueryValidatorTests
     [InlineData(-5)]
     public void Amount_MustBeGreaterThanZero(double amount)
     {
-        var result = _validator.Validate(new GetPaymentScheduleQuery(Guid.NewGuid()) { Amount = new Optional<decimal?>((decimal)amount) });
+        var result = _validator.Validate(new GetPaymentScheduleQuery(Guid.NewGuid()) { Amount = new Optional<decimal?>(Math.Round((decimal)amount, 8, MidpointRounding.ToEven)) });
 
         var error = Assert.Single(result.Errors);
         Assert.Equal("amount", error.PropertyName);

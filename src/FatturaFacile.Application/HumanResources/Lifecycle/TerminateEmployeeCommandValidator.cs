@@ -14,7 +14,7 @@ public sealed class TerminateEmployeeCommandValidator : AbstractValidator<Termin
     /// <summary>Initializes a new instance of the <see cref="TerminateEmployeeCommandValidator"/> class.</summary>
     public TerminateEmployeeCommandValidator()
     {
-        this.Check<TerminateEmployeeCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "termination_date", command.TerminationDate, Presence.Required);
             ContractRules.Text(failures, "reason", command.Reason, Presence.Required, 1000);

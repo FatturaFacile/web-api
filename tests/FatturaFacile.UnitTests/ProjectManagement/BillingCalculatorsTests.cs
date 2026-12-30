@@ -63,7 +63,7 @@ public sealed class BillingCalculatorsTests
     [InlineData(1000, 40, 40)]
     [InlineData(1000, 30, 40)]
     public void Sal_InvalidProgress_ReturnsNothing(double value, double cumulative, double previous) =>
-        Assert.Null(SalCalculator.Compute((decimal)value, (decimal)cumulative, (decimal)previous, 0m, 0m, 0m, 0m));
+        Assert.Null(SalCalculator.Compute(Math.Round((decimal)value, 8, MidpointRounding.ToEven), Math.Round((decimal)cumulative, 8, MidpointRounding.ToEven), Math.Round((decimal)previous, 8, MidpointRounding.ToEven), 0m, 0m, 0m, 0m));
 
     /// <summary>The markup applies to the cost and rounds to cents.</summary>
     [Fact]

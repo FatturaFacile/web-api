@@ -16,7 +16,7 @@ public sealed class CheckInGoalCommandValidator : AbstractValidator<CheckInGoalC
     public CheckInGoalCommandValidator(GoalReferences references)
     {
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CheckInGoalCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             var onKeyResult = command.KeyResultId.Or(fallback: null) is not null;
             var value = onKeyResult ? Presence.Required : Presence.Optional;
@@ -25,6 +25,6 @@ public sealed class CheckInGoalCommandValidator : AbstractValidator<CheckInGoalC
             ContractRules.Amount(failures, "progress", command.Progress, progress, 0m, GoalRules.FullProgress);
             ContractRules.Text(failures, "comment", command.Comment, Presence.Optional, 2000);
         });
-        this.CheckLookups<CheckInGoalCommand>((command, failures, cancellationToken) => references.KeyResultAsync(failures, "key_result_id", command.KeyResultId, cancellationToken));
+        this.CheckLookups((command, failures, cancellationToken) => references.KeyResultAsync(failures, "key_result_id", command.KeyResultId, cancellationToken));
     }
 }

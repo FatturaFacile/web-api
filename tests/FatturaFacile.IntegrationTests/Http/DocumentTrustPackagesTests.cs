@@ -38,7 +38,7 @@ public sealed class DocumentTrustPackagesTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(0, package.GetProperty("items_count").GetInt32());
         Assert.Equal(0, package.GetProperty("total_bytes").GetInt64());
         Assert.Equal(JsonValueKind.Null, package.GetProperty("package_hash").ValueKind);
-        Assert.Equal(JsonValueKind.Null, package.GetProperty("closedNamesat").ValueKind);
+        Assert.Equal(JsonValueKind.Null, package.GetProperty("closed_at").ValueKind);
         Assert.Equal(JsonValueKind.Null, package.GetProperty("last_verification").ValueKind);
         Assert.Equal(JsonValueKind.String, package.GetProperty("created_at").ValueKind);
         Assert.False(package.GetProperty("on_legal_hold").GetBoolean());

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.SwissEbill;
 using FatturaFacile.Api.Tenancy;
@@ -179,6 +180,7 @@ public sealed class EbillIssuersController(ISender mediator, ResourceMessages me
     /// <returns>200 with the issuer and the new secret.</returns>
     [HttpPost("{id:guid}/rotate-webhook-secret", Name = "swiss-ebill.issuers.rotate-webhook-secret")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [RedactStoredResponse("webhook_secret")]
     [ProducesResponseType<ApiResponse<EbillSettingDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -128,7 +128,7 @@ public sealed class CmmsPlanTests(ApiFactory factory) : IClassFixture<ApiFactory
         var missing = await factory.AddProductAsync(world.Tenant, "CMMS-BELT", "Belt");
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var linked = await ctx.StockItems.FirstAsync(x => x.Id == stock.ItemA);
+            var linked = await ctx.StockItems.IgnoreQueryFilters().FirstAsync(x => x.Id == stock.ItemA);
             linked.Link(companyId: null, stocked);
             return await ctx.SaveChangesAsync();
         });

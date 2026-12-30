@@ -58,7 +58,8 @@ public sealed class GetLoadUnitLabelQueryHandler(IRepository<LoadUnit> units, Lo
             await CaptionAsync("gross_weight", "Gross weight", cancellationToken).ConfigureAwait(false),
             await CaptionAsync("seal", "Seal", cancellationToken).ConfigureAwait(false));
         var format = string.IsNullOrEmpty(request.Format) ? LoadUnitLabelFormats.Zpl : request.Format;
-        ReadOnlyMemory<byte>? pdf = string.Equals(format, LoadUnitLabelFormats.Pdf, StringComparison.Ordinal) ? LoadUnitLabelPdfWriter.Write(payload, texts) : null;
+        // Without the cast the branches are typed as byte[], and its null converts to an empty memory: every label would go out as an empty PDF
+        var pdf = string.Equals(format, LoadUnitLabelFormats.Pdf, StringComparison.Ordinal) ? (ReadOnlyMemory<byte>?)LoadUnitLabelPdfWriter.Write(payload, texts) : null;
         return new LoadUnitLabelDto(format, payload, LoadUnitLabelRenderer.Zpl(payload, texts), LoadUnitLabelRenderer.Html(payload, texts), pdf);
     }
 }

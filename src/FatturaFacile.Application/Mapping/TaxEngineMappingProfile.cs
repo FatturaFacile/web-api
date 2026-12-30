@@ -18,5 +18,13 @@ public sealed class TaxEngineMappingProfile : Profile
             .ForMember(d => d.LipeExcluded, o => o.Ignore())
             .ForMember(d => d.Lines, o => o.Ignore());
         _ = CreateMap<TaxEngineOssReturnLine, OssReturnLineDto>();
+        _ = CreateMap<TaxEngineSettings, TaxSettingsDto>();
+        _ = CreateMap<TaxEngineVatRateInterval, TaxVatRateIntervalRowDto>()
+            .ForMember(d => d.ValidFromDate, o => o.MapFrom(s => s.ValidFrom))
+            .ForMember(d => d.ValidToDate, o => o.MapFrom(s => s.ValidTo))
+            .ForMember(d => d.PercentageRate, o => o.MapFrom(s => s.Rate))
+            .ForMember(d => d.EstvFormCodeCh, o => o.MapFrom(s => s.EstvFormCode))
+            .ForMember(d => d.SdiNaturaCodeIt, o => o.MapFrom(s => s.SdiNaturaCode))
+            .ForMember(d => d.IsGlobal, o => o.MapFrom(s => s.TenantId == null));
     }
 }

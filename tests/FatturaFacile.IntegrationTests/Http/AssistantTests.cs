@@ -112,7 +112,7 @@ public sealed class AssistantTests(ApiFactory factory) : IClassFixture<ApiFactor
         var world = await factory.SeedInvoicingWorldAsync("AssistantReadOnlyRunner");
         await using var scope = factory.Services.CreateAsyncScope();
         var runner = scope.ServiceProvider.GetRequiredService<IAssistantReadOnlyRunner>();
-        var db = scope.ServiceProvider.GetRequiredService<FatturaFacile.Infrastructure.Persistence.ApplicationDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
 
         _ = await Assert.ThrowsAnyAsync<Exception>(() =>
             runner.RunAsync(
@@ -339,6 +339,11 @@ public sealed class AssistantTests(ApiFactory factory) : IClassFixture<ApiFactor
             supplier.SetLegalProfile(null, "Contract Supplier " + Guid.NewGuid().ToString("N")[..6], null, null);
             supplier.AssignTenant(tenantId);
             _ = ctx.Contacts.Add(supplier);
+
+            // The contract points at the supplier record, which shares the identifier of its contact
+            var record = new Supplier(supplier.Id, "SUP-" + Guid.NewGuid().ToString("N")[..6], "Contract Supplier");
+            record.AssignTenant(tenantId);
+            _ = ctx.Set<Supplier>().Add(record);
 
             var contract = new SupplierContract(
                 supplier.Id,

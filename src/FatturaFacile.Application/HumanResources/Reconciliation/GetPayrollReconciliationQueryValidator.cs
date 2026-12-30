@@ -19,7 +19,7 @@ public sealed class GetPayrollReconciliationQueryValidator : AbstractValidator<G
     /// <summary>Initializes a new instance of the <see cref="GetPayrollReconciliationQueryValidator"/> class.</summary>
     public GetPayrollReconciliationQueryValidator()
     {
-        this.Check<GetPayrollReconciliationQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             TimeRulesValidation.Period(failures, query.Year, query.Month);
             ContractRules.OneOf(failures, "severity", new Optional<string?>(query.Severity), Presence.Optional, ReconciliationAnomalyCodes.Severities);

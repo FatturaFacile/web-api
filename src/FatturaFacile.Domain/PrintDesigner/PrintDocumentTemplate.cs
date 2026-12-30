@@ -40,7 +40,7 @@ public sealed class PrintDocumentTemplate : BaseEnterpriseEntity, IGlobalRecordE
     public string Orientation { get; set; } = PrintOrientations.Portrait;
 
     /// <summary>Gets or sets the JSON layout schema.</summary>
-    public string LayoutSchemaJson { get; set; } = "{\"elements\":[]}";
+    public string LayoutSchemaJson { get; set; } = /*lang=json,strict*/ "{\"elements\":[]}";
 
     /// <summary>Gets or sets the print stylesheet.</summary>
     public string? CssPrintStyles { get; set; }

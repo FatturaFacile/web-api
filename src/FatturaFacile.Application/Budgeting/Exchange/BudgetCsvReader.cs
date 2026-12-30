@@ -18,7 +18,17 @@ public static class BudgetCsvReader
         var text = Encoding.UTF8.GetString(content).TrimStart((char)0xFEFF);
         var end = text.IndexOf('\n', StringComparison.Ordinal);
         var first = end < 0 ? text : text[..end];
-        var delimiter = first.AsSpan().Count(';') >= first.AsSpan().Count(',') ? ';' : ',';
+        return ReadText(text, first.AsSpan().Count(';') >= first.AsSpan().Count(',') ? ';' : ',', limit);
+    }
+
+    /// <summary>Reads delimited text that is already decoded.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="delimiter">The cell delimiter.</param>
+    /// <param name="limit">The largest number of rows returned.</param>
+    /// <returns>The rows that are not blank.</returns>
+    public static IReadOnlyList<BudgetSheetRow> ReadText(string text, char delimiter, int limit)
+    {
+        ArgumentNullException.ThrowIfNull(text);
         var rows = new List<BudgetSheetRow>();
         var cells = new List<string>();
         var cell = new StringBuilder();

@@ -28,7 +28,9 @@ public sealed class EcommerceWebhookTests(EcommerceFactory factory) : IClassFixt
 
         using var first = await PostAsync(shop, id, ScriptedShop.ValidSignature, delivery);
         using var replay = await PostAsync(shop, id, ScriptedShop.ValidSignature, delivery);
-        using var fresh = await PostAsync(shop, id, ScriptedShop.ValidSignature, "d-" + Guid.NewGuid().ToString("N"));
+
+        // A delivery is known by its body too: a later one about the same order says something else
+        using var fresh = await PostAsync(shop, id, ScriptedShop.ValidSignature, "d-" + Guid.NewGuid().ToString("N"), "order.updated");
         factory.Shop.Orders.Clear();
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
@@ -94,11 +96,11 @@ public sealed class EcommerceWebhookTests(EcommerceFactory factory) : IClassFixt
         Assert.Equal(1, (await EcommerceChannelsTests.DataAsync(retried)).GetProperty("imported").GetInt32());
     }
 
-    private static Task<HttpResponseMessage> PostAsync(HttpClient client, string id, string? signature, string delivery)
+    private static Task<HttpResponseMessage> PostAsync(HttpClient client, string id, string? signature, string delivery, string topic = "order.created")
     {
         var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Hook + id, UriKind.Relative))
         {
-            Content = new StringContent(/*lang=json,strict*/ """{"event":"order.created"}""", Encoding.UTF8, "application/json"),
+            Content = new StringContent($$"""{"event":"{{topic}}"}""", Encoding.UTF8, "application/json"),
         };
         if (signature is not null)
         {

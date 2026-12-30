@@ -53,7 +53,7 @@ public sealed class PortalDocumentsAndCheckoutTests
         var dataResolver = new PrintDataResolver(
             [new DeliveryNotePrintDocumentData(harness.DeliveryNotes, harness.DeliveryNoteItems, harness.Contacts, harness.ContactAddresses)],
             new Mock<ITranslator>().Object,
-            new Mock<IPrintCompanyReader>().Object);
+            PortalTestHarness.EmptyCompanyReader());
         var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<FatturaFacile.Application.Common.Interfaces.IQrCodeEncoder>().Object))]);
         var pdfRenderer = new PortalDeliveryNotePdfRenderer(harness.PrintTemplates, loader, dataResolver, renderEngine);
         var pdfHandler = new DownloadPortalDeliveryNotePdfQueryHandler(harness.TokenService, harness.DeliveryNotes, pdfRenderer);

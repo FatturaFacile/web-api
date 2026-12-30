@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.FxHedging.Common;
 using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Exceptions;
@@ -87,6 +88,14 @@ public sealed class HoldingWriter(
             throw FxHedgingErrors.BankAccountNotFound();
         }
 
+        // The request may send only one of the two dates: the order is checked against what is stored
+        var purchased = body.PurchaseDate.HasValue ? body.PurchaseDate.Value : holding.PurchaseDate;
+        var maturing = body.MaturityDate.HasValue ? body.MaturityDate.Value : holding.MaturityDate;
+        if (maturing < purchased)
+        {
+            throw RequestValidationException.ForField("maturity_date", "The maturity date field must be a date after or equal to purchase date.");
+        }
+
         holding.AssignCompany(companyId);
         holding.CustodyBankAccountId = accountId;
         holding.IsinCode = isin;
@@ -96,7 +105,7 @@ public sealed class HoldingWriter(
         holding.AssetClass = body.AssetClass.Or(holding.AssetClass)!;
         holding.CouponRate = body.CouponRate.HasValue ? Rounded(body.CouponRate.Value) : holding.CouponRate;
         holding.CouponFrequency = (body.CouponFrequency.HasValue ? body.CouponFrequency.Value : holding.CouponFrequency) ?? FxCouponFrequencies.None;
-        holding.PurchaseDate = body.PurchaseDate.HasValue ? body.PurchaseDate.Value : holding.PurchaseDate;
-        holding.MaturityDate = body.MaturityDate.HasValue ? body.MaturityDate.Value : holding.MaturityDate;
+        holding.PurchaseDate = purchased;
+        holding.MaturityDate = maturing;
     }
 }

@@ -19,7 +19,7 @@ public sealed class RebalanceRpAllocationCommandValidator : AbstractValidator<Re
     /// <param name="employees">The employees.</param>
     public RebalanceRpAllocationCommandValidator(IRepository<Employee> employees)
     {
-        this.Check<RebalanceRpAllocationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "strategy", command.Strategy, Presence.Required, RpRebalanceStrategies.All);
             var strategy = command.Strategy.Or(fallback: null);
@@ -41,7 +41,7 @@ public sealed class RebalanceRpAllocationCommandValidator : AbstractValidator<Re
 
             ContractRules.Amount(failures, "allocated_hours_per_day", command.AllocatedHoursPerDay, Presence.Optional, 0m, 24m, minExclusive: true);
         });
-        this.CheckLookups<RebalanceRpAllocationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.EmployeeId.Or(fallback: null) is { } employeeId && !await employees.AnyAsync(e => e.Id == employeeId, cancellationToken).ConfigureAwait(false))
             {

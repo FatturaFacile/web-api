@@ -7,8 +7,8 @@ using FatturaFacile.Application.AiCognitive.Insights;
 namespace FatturaFacile.Infrastructure.AiCognitive;
 
 /// <summary>
-/// The default <see cref="IPredictiveSignals"/>: the forecasting and stock modules are not migrated yet, so there is no projection, no
-/// payment behaviour model and no reorder rule. The churn check and the anomaly guard, which read the invoices, still run.
+/// The default <see cref="IPredictiveSignals"/>, without projection, payment behaviour model or reorder rule; the forecasting module
+/// replaces it. The churn check and the anomaly guard, which read the invoices, run either way.
 /// </summary>
 public sealed class NoPredictiveSignals : IPredictiveSignals
 {

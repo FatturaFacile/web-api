@@ -126,7 +126,7 @@ public sealed class WmsPackingStationsTests(ApiFactory factory) : IClassFixture<
         var manual = await CreateAsync(client, warehouse, "MAN", "Manual");
         var bridge = await CreateAsync(client, warehouse, "BRG", "Bridge", scaleMode: "serial_bridge");
         var network = await CreateAsync(client, warehouse, "NET", "Network", scaleMode: "network_tcp");
-        var blocked = await CreateAsync(client, warehouse, "LOC", "Loopback", scaleMode: "network_tcp", endpoint: "127.0.0.1:9");
+        var blocked = await CreateAsync(client, warehouse, "LOC", "Loopback", scaleMode: "network_tcp", endpoint: "127.0.0.1:99");
 
         using var manualRead = await client.GetAtAsync($"{Stations}/{manual}/scale");
         using var emptyBridge = await client.GetAtAsync($"{Stations}/{bridge}/scale");

@@ -65,14 +65,15 @@ public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepositor
             {
                 quant = new StockQuant(posting.BinId, item.Id, posting.LotId);
                 quant.AssignCompany(item.CompanyId);
+                quant.Add(quantity);
                 await quants.AddAsync(quant, cancellationToken).ConfigureAwait(false);
             }
             else
             {
+                // Changed before it is marked: an instance that is already tracked takes the values of this moment.
+                quant.Add(quantity);
                 quants.Update(quant);
             }
-
-            quant.Add(quantity);
         }
         else
         {

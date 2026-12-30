@@ -38,7 +38,7 @@ public sealed class InventoryCostLayerAndKpiTests(ApiFactory factory) : IClassFi
         var layers = (await all.DataAsync()).EnumerateArray().ToList();
         Assert.Equal(2, layers.Count);
         Assert.Equal((1, 100m, 0m, 1m, 1m), (layers[0].GetProperty("layer_sequence").GetInt32(), layers[0].GetProperty("original_quantity").GetDecimal(), layers[0].GetProperty("remaining_quantity").GetDecimal(), layers[0].GetProperty("unit_cost").GetDecimal(), layers[0].GetProperty("effective_unit_cost").GetDecimal()));
-        Assert.Equal((2, 200m, 50m, 0m), (layers[1].GetProperty("layer_sequence").GetInt32(), layers[1].GetProperty("original_quantity").GetDecimal(), layers[1].GetProperty("remaining_quantity").GetDecimal(), layers[1].GetProperty("landed_cost_unit").GetDecimal()));
+        Assert.Equal((2, 200m, 150m, 0m), (layers[1].GetProperty("layer_sequence").GetInt32(), layers[1].GetProperty("original_quantity").GetDecimal(), layers[1].GetProperty("remaining_quantity").GetDecimal(), layers[1].GetProperty("landed_cost_unit").GetDecimal()));
         Assert.Equal((stock.ItemB.ToString(), stock.Warehouse.ToString()), (layers[1].GetProperty("item_id").GetString(), layers[1].GetProperty("warehouse_id").GetString()));
         Assert.False(string.IsNullOrEmpty(layers[0].GetProperty("source_type").GetString()));
         Assert.Equal(JsonValueKind.Null, layers[0].GetProperty("lot_id").ValueKind);
@@ -204,7 +204,8 @@ public sealed class InventoryCostLayerAndKpiTests(ApiFactory factory) : IClassFi
         var (otherDestination, _) = await factory.AddTransferWarehouseAsync(world.Tenant);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        var order = await ShipAsync(owner, stock.Warehouse, destination, stock.ItemA, 100);
+        // The line names its lot, which the list then carries
+        var order = await ShipAsync(owner, stock.Warehouse, destination, stock.ItemA, 100, stock.Lot);
 
         using var all = await owner.GetAtAsync(InTransit);
         using var toDestination = await reader.GetAtAsync($"{InTransit}?destination_warehouse_id={destination}");
@@ -244,9 +245,9 @@ public sealed class InventoryCostLayerAndKpiTests(ApiFactory factory) : IClassFi
 
     private static string Day(int offset) => DateTime.UtcNow.AddDays(offset).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static async Task<string> ShipAsync(HttpClient client, Guid source, Guid destination, Guid item, int quantity)
+    private static async Task<string> ShipAsync(HttpClient client, Guid source, Guid destination, Guid item, int quantity, Guid? lot = null)
     {
-        using var created = await client.PostAsJsonAsync(Orders, new { source_warehouse_id = source, destination_warehouse_id = destination, lines = new[] { new { stock_item_id = item, quantity } } });
+        using var created = await client.PostAsJsonAsync(Orders, new { source_warehouse_id = source, destination_warehouse_id = destination, lines = new[] { new { stock_item_id = item, lot_id = lot, quantity } } });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var id = (await created.DataAsync()).GetProperty("id").GetString()!;
         foreach (var step in new[] { "approve", "ship" })

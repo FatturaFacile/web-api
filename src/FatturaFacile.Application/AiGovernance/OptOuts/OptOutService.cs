@@ -88,6 +88,7 @@ public sealed class OptOutService(
     {
         ArgumentNullException.ThrowIfNull(optOut);
         _ = optOut.Revoke(clock.UtcNow, user.UserId);
+        optOuts.Update(optOut);
     }
 
     private async Task RequireSubjectAsync(string subjectType, Guid subjectId, CancellationToken cancellationToken)

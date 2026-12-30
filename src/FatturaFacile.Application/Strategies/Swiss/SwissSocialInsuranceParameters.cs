@@ -5,9 +5,9 @@
 namespace FatturaFacile.Application.Strategies.Swiss;
 
 /// <summary>
-/// Swiss federal social insurance parameters valid for 2026 (source: UFAS/BSV, "Rendite e contributi 2026" and
-/// "Importi limite LPP 2026"). Insurer- and canton-specific rates (LAINF, IGM, CAF, pension fund rules,
-/// withholding tax tariffs) are configured per employee.
+/// Swiss federal social insurance parameters valid for 2026 (source: UFAS/BSV, "Rendite e contributi 2026"). The LPP/BVG
+/// limit amounts are effective-dated in <see cref="Payroll.Swiss.BvgThresholds"/>. Insurer- and canton-specific rates (LAINF,
+/// IGM, CAF, pension fund rules, withholding tax tariffs) are configured per employee.
 /// </summary>
 public static class SwissSocialInsuranceParameters
 {
@@ -40,26 +40,6 @@ public static class SwissSocialInsuranceParameters
     /// AHV reference age (65; the transition for women born 1961-1963 under AVS 21 is not modelled).
     /// </summary>
     public const int ReferenceAge = 65;
-
-    /// <summary>
-    /// LPP/BVG entry threshold (minimum annual salary).
-    /// </summary>
-    public const decimal BvgEntryThreshold = 22_680m;
-
-    /// <summary>
-    /// LPP/BVG coordination deduction.
-    /// </summary>
-    public const decimal BvgCoordinationDeduction = 26_460m;
-
-    /// <summary>
-    /// LPP/BVG upper salary limit.
-    /// </summary>
-    public const decimal BvgMaxAnnualSalary = 90_720m;
-
-    /// <summary>
-    /// LPP/BVG minimum coordinated salary.
-    /// </summary>
-    public const decimal BvgMinCoordinatedSalary = 3_780m;
 
     /// <summary>
     /// Gets the statutory BVG/LPP age credit (total, employee + employer) for the BVG age (calendar year minus birth year).

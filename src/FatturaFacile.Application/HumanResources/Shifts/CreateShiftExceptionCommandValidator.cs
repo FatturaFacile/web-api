@@ -19,12 +19,12 @@ public sealed class CreateShiftExceptionCommandValidator : AbstractValidator<Cre
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateShiftExceptionCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "exception_date", command.ExceptionDate, Presence.Required);
             ContractRules.Text(failures, "reason", command.Reason, Presence.Optional, 255);
         });
-        this.CheckLookups<CreateShiftExceptionCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             await hr.DepartmentAsync(failures, "department_id", command.DepartmentId, cancellationToken).ConfigureAwait(false);

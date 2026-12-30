@@ -6,6 +6,7 @@ using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.Wms;
@@ -142,6 +143,7 @@ public sealed class WmsVlmDevicesController(ISender mediator, ResourceMessages m
     /// <returns>The new secret and the callback path.</returns>
     [HttpPost("{id:guid}/rotate-secret", Name = "wms.vlm.devices.rotate-secret")]
     [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [RedactStoredResponse("callback_secret")]
     [ProducesResponseType<ApiResponse<VlmDeviceSecretDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

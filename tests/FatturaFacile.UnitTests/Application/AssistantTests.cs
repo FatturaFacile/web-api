@@ -144,7 +144,7 @@ public sealed class AssistantTests
 
         var validGateway = new Mock<IAiProviderGateway>();
         validGateway.Setup(g => g.CompleteAsync(It.IsAny<AiCompletionRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AiCompletionResult("{\"query\":\"revenue_by_month\",\"parameters\":{\"year\":2026}}", "test", "test-model"));
+            .ReturnsAsync(new AiCompletionResult(/*lang=json,strict*/ "{\"query\":\"revenue_by_month\",\"parameters\":{\"year\":2026}}", "test", "test-model"));
 
         var validResolver = new ModelIntentResolver(
             consent.Object,

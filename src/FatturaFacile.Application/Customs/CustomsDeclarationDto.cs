@@ -20,7 +20,7 @@ public sealed class CustomsDeclarationDto
     public string Status { get; init; } = string.Empty;
 
     /// <summary>Gets the stage of the customs file, or <see langword="null"/> when cancelled.</summary>
-    public string? WorkflowStage { get; init; }
+    public string? WorkflowStage { get; private set; }
 
     /// <summary>Gets the number of the declaration at the trader.</summary>
     public string TraderDeclarationNumber { get; init; } = string.Empty;
@@ -150,6 +150,29 @@ public sealed class CustomsDeclarationDto
 
     /// <summary>Gets the lines; <see langword="null"/> in lists.</summary>
     public IReadOnlyList<CustomsDeclarationItemDto>? Items { get; private set; }
+
+    /// <summary>Gets the linked invoices; only after they were linked.</summary>
+    public IReadOnlyList<CustomsLinkedInvoiceDto>? Invoices { get; private set; }
+
+    /// <summary>Copies the declaration with another stage.</summary>
+    /// <param name="stage">The stage.</param>
+    /// <returns>The copy.</returns>
+    public CustomsDeclarationDto WithWorkflowStage(string? stage)
+    {
+        var copy = (CustomsDeclarationDto)MemberwiseClone();
+        copy.WorkflowStage = stage;
+        return copy;
+    }
+
+    /// <summary>Copies the declaration with its linked invoices.</summary>
+    /// <param name="invoices">The invoices.</param>
+    /// <returns>The copy.</returns>
+    public CustomsDeclarationDto WithInvoices(IReadOnlyList<CustomsLinkedInvoiceDto> invoices)
+    {
+        var copy = (CustomsDeclarationDto)MemberwiseClone();
+        copy.Invoices = invoices;
+        return copy;
+    }
 
     /// <summary>Copies the declaration with its lines.</summary>
     /// <param name="items">The lines.</param>

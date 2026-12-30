@@ -28,7 +28,7 @@ public sealed class LeaveManagementApprovalRulesTests
         var calendar = mapper.Map<LmHolidayCalendarDto>(new LmHolidayCalendar
         {
             Code = "TI-2027",
-            HolidaysJson = """[{"date":"2027-01-01","name":"New Year","scope":"federal","is_sunday":false}]""",
+            HolidaysJson = /*lang=json,strict*/ """[{"date":"2027-01-01","name":"New Year","scope":"federal","is_sunday":false}]""",
         });
         var step = mapper.Map<LmApprovalStepDto>(new LmRequestApprovalStep { StepOrder = 2, ApproverKind = LmApproverKinds.Role, ApproverRole = "hr" });
         var delegation = mapper.Map<LmDelegationDto>(new LmApprovalDelegation { ValidFrom = Today, ValidTo = Today });
@@ -187,7 +187,7 @@ public sealed class LeaveManagementApprovalRulesTests
         var comporto = LmAbsenceRules.Comporto([(Today, Today, days)], Today.AddMonths(-12), 12, 180, applicable: true);
 
         Assert.Equal(status, comporto.Status);
-        Assert.Equal((decimal)percent, comporto.UtilizationPercent);
+        Assert.Equal(Math.Round((decimal)percent, 8, MidpointRounding.ToEven), comporto.UtilizationPercent);
         Assert.Equal(Math.Max(0, 180 - days), comporto.RemainingDays);
         Assert.True(comporto.Applicable);
     }
@@ -235,11 +235,11 @@ public sealed class LeaveManagementApprovalRulesTests
     [Fact]
     public void CountryOf_FollowsTheLaravelPrecedence()
     {
-        Assert.Equal("IT", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = """{"country":"it"}""" }));
+        Assert.Equal("IT", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = /*lang=json,strict*/ """{"country":"it"}""" }));
         Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF" }));
         Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "EUR", Nationality = "ch" }));
         Assert.Equal("IT", LmAbsenceRules.CountryOf(new Employee { Currency = "EUR", Nationality = "IT" }));
-        Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = """{"country":"FR"}""" }));
+        Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = /*lang=json,strict*/ """{"country":"FR"}""" }));
         Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = "{broken" }));
         Assert.Equal("CH", LmAbsenceRules.CountryOf(new Employee { Currency = "CHF", Metadata = "[1]" }));
     }
@@ -251,7 +251,7 @@ public sealed class LeaveManagementApprovalRulesTests
         Assert.Empty(LmHolidayJson.Holidays(null));
         Assert.Empty(LmHolidayJson.Holidays("{}"));
         Assert.Empty(LmHolidayJson.Holidays("[broken"));
-        var entries = LmHolidayJson.Holidays("""[{"date":"2027-08-01","name":"Swiss National Day","is_half_day":true,"paid_compensation_applicable":true},{"name":"no date"},5]""");
+        var entries = LmHolidayJson.Holidays(/*lang=json,strict*/ """[{"date":"2027-08-01","name":"Swiss National Day","is_half_day":true,"paid_compensation_applicable":true},{"name":"no date"},5]""");
         var entry = Assert.Single(entries);
         Assert.Equal("custom", entry.Scope);
         Assert.True(entry.IsHalfDay);

@@ -61,6 +61,9 @@ public sealed class ProjectEvmCapacityTests(ApiFactory factory) : IClassFixture<
     {
         var world = await factory.SeedPurchasesWorldAsync("PrjCapacity");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+
+        // The header declares the caller, which leaves the "user_id" query parameter free for the capacity filter
+        client.DefaultRequestHeaders.Add("X-User-Id", world.Owner.ToString());
         var project = await ProjectAsync(client, world, "V-2");
         var task = (await client.CreateAsync($"{Projects}/{project}/tasks", new { task_number = "T-1", name = "Work", title = "Work", planned_start_date = "2026-01-05", planned_end_date = "2026-01-09" })).Id();
         var assigned = await client.CreateAsync($"{Projects}/tasks/{task}/assignments", new { user_id = world.Owner, allocated_hours = 50 });

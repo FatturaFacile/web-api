@@ -32,7 +32,7 @@ public sealed class PayrollConstructionTests(ApiFactory factory) : IClassFixture
 
         using var saved = await owner.PutAsJsonAsync($"{Root}/calendar", new { agreement_code = "LMV", months = new object[] { new { year = 2026, month = 3, planned_hours = 168 }, new { year = 2026, month = 4, planned_hours = 160.5 } } });
         using var replaced = await owner.PutAsJsonAsync($"{Root}/calendar", new { agreement_code = "LMV", months = new object[] { new { year = 2026, month = 4, planned_hours = 100 }, new { year = 2027, month = 1, planned_hours = 50 } } });
-        using var otherAgreement = await owner.PutAsJsonAsync($"{Root}/calendar", new { agreement_code = "OTHER", months = new object[] { new { year = 2026, month = 3, planned_hours = 999 } } });
+        using var otherAgreement = await owner.PutAsJsonAsync($"{Root}/calendar", new { agreement_code = "OTHER", months = new object[] { new { year = 2026, month = 3, planned_hours = 399 } } });
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal(2, (await saved.ReadJsonAsync()).GetProperty("data").GetProperty("saved").GetInt32());
         Assert.Equal(2, (await replaced.ReadJsonAsync()).GetProperty("data").GetProperty("saved").GetInt32());

@@ -162,7 +162,7 @@ public sealed class OcrExtractionRulesTests
         Assert.Null(read["aws_textract"].Endpoint);
         Assert.Empty(OcrProviderSettingsStore.Read(null));
         Assert.Empty(OcrProviderSettingsStore.Read("[]"));
-        Assert.Empty(OcrProviderSettingsStore.Read("{\"x\":1}"));
+        Assert.Empty(OcrProviderSettingsStore.Read(/*lang=json,strict*/ "{\"x\":1}"));
         Assert.Throws<ArgumentNullException>(() => OcrProviderSettingsStore.Write(null!));
     }
 
@@ -175,7 +175,7 @@ public sealed class OcrExtractionRulesTests
         var clock = new Mock<IDateTimeProvider>();
         _ = clock.SetupGet(c => c.UtcNow).Returns(now);
         var verifier = new OcrInboundSignatureVerifier(Options.Create(new OcrExtractionOptions { InboundWebhookSecret = "s3cret" }), clock.Object);
-        var body = "{\"a\":1}"u8.ToArray();
+        var body = /*lang=json,strict*/ "{\"a\":1}"u8.ToArray();
         var plain = Hex("s3cret", body);
         var stamped = Hex("s3cret", [.. Encoding.UTF8.GetBytes(seconds + "."), .. body]);
 

@@ -72,7 +72,8 @@ public sealed class ShiftPlanningRosterTests(ApiFactory factory) : IClassFixture
         Assert.Equal("warning", swissData.GetProperty("warnings")[0].GetProperty("severity").GetString());
         Assert.Equal("sunday", swissData.GetProperty("assignment").GetProperty("surcharge_breakdown").GetProperty("tags")[0].GetString());
 
-        using var italian = await owner.PostAsJsonAsync(Assignments, Body(seed.Italy, "2098-03-09", seed.Early, seed.Ada));
+        // Ada is already working that day: a colleague on the same wage takes the Italian shift
+        using var italian = await owner.PostAsJsonAsync(Assignments, Body(seed.Italy, "2098-03-09", seed.Early, seed.Bob));
         var italianData = (await italian.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.Created, italian.StatusCode);
         Assert.Equal(195m, italianData.GetProperty("estimated_labor_cost").GetDecimal());

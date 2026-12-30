@@ -20,7 +20,7 @@ public sealed class PricingCalculatorTests
     {
         var plan = Plan(model);
 
-        Assert.Equal((decimal)expected, PricingCalculator.RecurringAmount(plan, [], (decimal)quantity));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), PricingCalculator.RecurringAmount(plan, [], Math.Round((decimal)quantity, 8, MidpointRounding.ToEven)));
     }
 
     [Theory]
@@ -33,7 +33,7 @@ public sealed class PricingCalculatorTests
     {
         var plan = Plan("tiered");
 
-        Assert.Equal((decimal)expected, PricingCalculator.RecurringAmount(plan, Ladder(plan.Id), (decimal)quantity));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), PricingCalculator.RecurringAmount(plan, Ladder(plan.Id), Math.Round((decimal)quantity, 8, MidpointRounding.ToEven)));
     }
 
     [Theory]
@@ -45,7 +45,7 @@ public sealed class PricingCalculatorTests
     {
         var plan = Plan("volume");
 
-        Assert.Equal((decimal)expected, PricingCalculator.RecurringAmount(plan, Ladder(plan.Id), (decimal)quantity));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), PricingCalculator.RecurringAmount(plan, Ladder(plan.Id), Math.Round((decimal)quantity, 8, MidpointRounding.ToEven)));
     }
 
     [Fact]

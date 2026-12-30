@@ -76,7 +76,7 @@ public sealed class ArubaWebhookTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal("processed", (await accepted.DataAsync()).GetProperty("state").GetString());
         var row = Assert.Single((await listed.DataAsync()).EnumerateArray());
         Assert.Equal("invalid_invoice_file", row.GetProperty("sync_error_code").GetString());
-        Assert.True(row.GetProperty("is_signed").GetBoolean());
+        Assert.True(row.GetProperty("signed").GetBoolean());
         Assert.Equal("01234567890", row.GetProperty("receiver").GetProperty("vat_code").GetString());
     }
 

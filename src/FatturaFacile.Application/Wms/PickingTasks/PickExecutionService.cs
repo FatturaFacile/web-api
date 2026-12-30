@@ -44,7 +44,7 @@ public sealed class PickExecutionService(
     /// <param name="taskId">The identifier of the task to load.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The loaded task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the task does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the task does not exist.</exception>
     public async Task<PickingTask> TaskAsync(Guid taskId, CancellationToken cancellationToken) =>
         await tasks.GetByIdAsync(taskId, cancellationToken).ConfigureAwait(false) ?? throw WmsErrors.PickingTaskNotFound();
 
@@ -52,7 +52,7 @@ public sealed class PickExecutionService(
     /// <param name="lineId">The identifier of the stop to load.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The loaded stop.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">When the stop does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">When the stop does not exist.</exception>
     public async Task<PickingTaskLine> LineAsync(Guid lineId, CancellationToken cancellationToken) =>
         await lines.GetByIdAsync(lineId, cancellationToken).ConfigureAwait(false) ?? throw WmsErrors.PickingTaskLineNotFound();
 
@@ -71,7 +71,7 @@ public sealed class PickExecutionService(
     /// <param name="quantity">The quantity taken; the requested one when absent.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the stop is closed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">When the quantity differs from the requested one.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">When the quantity differs from the requested one.</exception>
     public async Task ConfirmAsync(PickingTaskLine line, decimal? quantity, CancellationToken cancellationToken)
     {
         var wave = await OpenAsync(line, cancellationToken).ConfigureAwait(false);
@@ -95,7 +95,7 @@ public sealed class PickExecutionService(
     /// <param name="lineIds">The stops.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the stops are closed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">When a stop is not part of the task.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">When a stop is not part of the task.</exception>
     public async Task ConfirmBatchAsync(PickingTask task, IReadOnlyList<Guid> lineIds, CancellationToken cancellationToken)
     {
         var taskId = task.Id;

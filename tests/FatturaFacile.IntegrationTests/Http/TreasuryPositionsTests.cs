@@ -32,7 +32,9 @@ public sealed class TreasuryPositionsTests(ApiFactory factory) : IClassFixture<A
         using var register = await client.PostAsJsonAsync("/api/v1/treasury/cash-registers", new { code = "POS-1", name = "Till", currency = "EUR", gl_account_id = ledgerCash, opening_balance = 30m });
         using var fee = await client.PostAsJsonAsync($"{Accounts}/{overdrawn}/charges", new { movement_type = "bank_fee", amount = 25m, movement_date = DateOnly.FromDateTime(DateTime.UtcNow).Day(), idempotency_key = "pos-fee" });
 
-        using var intraday = await client.GetAtAsync(Root + "/intraday?company_id=ignored");
+        // The company is echoed as sent; the tenant context only accepts an identifier
+        var company = Guid.CreateVersion7().ToString();
+        using var intraday = await client.GetAtAsync(Root + "/intraday?company_id=" + company);
         using var swiss = await client.GetAtAsync(Root + "/intraday?currency=chf");
         using var buffer = await client.GetAtAsync(Root + "/buffer");
         using var cash = await client.GetAtAsync(Root + "/cash");
@@ -43,7 +45,7 @@ public sealed class TreasuryPositionsTests(ApiFactory factory) : IClassFixture<A
         var euro = day.GetProperty("positions_by_currency").EnumerateArray().Single(p => string.Equals(p.GetProperty("currency").GetString(), "EUR", StringComparison.Ordinal));
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Created, HttpStatusCode.Created), (closed.StatusCode, register.StatusCode, fee.StatusCode));
-        Assert.Equal(("EUR", "ignored", 85m, 85m), (day.GetProperty("base_currency").GetString(), day.GetProperty("company_id").GetString(), day.GetProperty("total_ledger_balance_base").AsDecimal(), day.GetProperty("total_available_balance_base").AsDecimal()));
+        Assert.Equal(("EUR", company, 85m, 85m), (day.GetProperty("base_currency").GetString(), day.GetProperty("company_id").GetString(), day.GetProperty("total_ledger_balance_base").AsDecimal(), day.GetProperty("total_available_balance_base").AsDecimal()));
         Assert.Equal((2, 85m), (euro.GetProperty("account_count").GetInt32(), euro.GetProperty("ledger_balance").AsDecimal()));
         Assert.Equal(["Alpha", "Beta"], [.. euro.GetProperty("accounts").EnumerateArray().Select(a => a.GetProperty("bank_name").GetString()!)]);
         Assert.Equal(2, day.GetProperty("positions_by_currency").GetArrayLength());
@@ -59,7 +61,7 @@ public sealed class TreasuryPositionsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Positions_AreEmptyWithoutAccounts_AndTheModuleGuardsThem()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrPositionsEmpty");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrPositionsEmpty");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
 

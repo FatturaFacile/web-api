@@ -32,7 +32,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
     [Fact]
     public void Translations_AreReadByLocale()
     {
-        var read = JobOpeningTexts.Translations("""{"en":{"title":"T","description":5,"requirements":"R","benefits":null},"de-CH":"x"}""");
+        var read = JobOpeningTexts.Translations(/*lang=json,strict*/ """{"en":{"title":"T","description":5,"requirements":"R","benefits":null},"de-CH":"x"}""");
         Assert.Equal(["en"], read.Keys);
         Assert.Equal("T", read["en"].Title);
         Assert.Null(read["en"].Description);
@@ -63,7 +63,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
     [Fact]
     public void IsWritten_NeedsTheText()
     {
-        var texts = JobOpeningTexts.Translations("""{"en":{"title":"T","description":" "}}""");
+        var texts = JobOpeningTexts.Translations(/*lang=json,strict*/ """{"en":{"title":"T","description":" "}}""");
         Assert.True(JobOpeningTexts.IsWritten(texts, "en", "title"));
         Assert.False(JobOpeningTexts.IsWritten(texts, "en", "description"));
         Assert.False(JobOpeningTexts.IsWritten(texts, "de-CH", "title"));
@@ -77,12 +77,12 @@ public sealed class HumanResourcesJobOpeningRulesTests
         {
             Reference = "JOB-1",
             PublishedLanguages = """["de-CH","en"]""",
-            Translations = """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"en":{"title":"Engineer","description":"Build"},"fr-CH":{"title":"Ingénieur","description":"Construire"}}""",
+            Translations = /*lang=json,strict*/ """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"en":{"title":"Engineer","description":"Build"},"fr-CH":{"title":"Ingénieur","description":"Construire"}}""",
         };
         Assert.Equal(("de-CH", "Ingenieur"), Pick(opening, "de-CH"));
         Assert.Equal(("en", "Engineer"), Pick(opening, "fr-CH"));
         Assert.Equal(("en", "Engineer"), Pick(opening, null));
-        opening.Translations = """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"en":{"title":" "}}""";
+        opening.Translations = /*lang=json,strict*/ """{"de-CH":{"title":"Ingenieur","description":"Bauen"},"en":{"title":" "}}""";
         Assert.Equal(("de-CH", "Ingenieur"), Pick(opening, "it-CH"));
         opening.PublishedLanguages = "[]";
         Assert.Equal(("de-CH", "Ingenieur"), Pick(opening, null));
@@ -122,13 +122,13 @@ public sealed class HumanResourcesJobOpeningRulesTests
     public void ApplySalary_RoundsDefaultsAndClears()
     {
         var opening = new JobOpening { SalaryMin = 1, SalaryMax = 2, SalaryCurrency = "CHF" };
-        JobOpeningChanges.ApplySalary(opening, Json("""{"min":"10.005","max":20,"currency":"CHF"}"""));
+        JobOpeningChanges.ApplySalary(opening, Json(/*lang=json,strict*/ """{"min":"10.005","max":20,"currency":"CHF"}"""));
         AssertSalary(opening, 10.01m, 20m, "CHF");
-        JobOpeningChanges.ApplySalary(opening, Json("""{"min":5}"""));
+        JobOpeningChanges.ApplySalary(opening, Json(/*lang=json,strict*/ """{"min":5}"""));
         AssertSalary(opening, 5m, null, "EUR");
-        JobOpeningChanges.ApplySalary(opening, Json("""{"min":null,"max":"x"}"""));
+        JobOpeningChanges.ApplySalary(opening, Json(/*lang=json,strict*/ """{"min":null,"max":"x"}"""));
         AssertSalary(opening, null, null, null);
-        JobOpeningChanges.ApplySalary(opening, Json("""{"min":3,"currency":5}"""));
+        JobOpeningChanges.ApplySalary(opening, Json(/*lang=json,strict*/ """{"min":3,"currency":5}"""));
         Assert.Equal("EUR", opening.SalaryCurrency);
         JobOpeningChanges.ApplySalary(opening, null);
         Assert.Null(opening.SalaryMin);
@@ -140,9 +140,9 @@ public sealed class HumanResourcesJobOpeningRulesTests
     [Fact]
     public void Completeness_ReportsTheMissingTexts()
     {
-        var complete = new JobOpening { PublishedLanguages = """["en"]""", Translations = """{"en":{"title":"T","description":"D"}}""" };
+        var complete = new JobOpening { PublishedLanguages = """["en"]""", Translations = /*lang=json,strict*/ """{"en":{"title":"T","description":"D"}}""" };
         Assert.Empty(JobOpeningCompleteness.Failures(complete));
-        var gaps = JobOpeningCompleteness.Failures(new JobOpening { PublishedLanguages = """["en","fr-CH"]""", Translations = """{"en":{"title":"T"}}""" });
+        var gaps = JobOpeningCompleteness.Failures(new JobOpening { PublishedLanguages = """["en","fr-CH"]""", Translations = /*lang=json,strict*/ """{"en":{"title":"T"}}""" });
         Assert.Equal(["translations.en.description", "translations.fr-CH.title", "translations.fr-CH.description"], gaps.Select(x => x.PropertyName));
         Assert.Equal(["published_languages"], JobOpeningCompleteness.Failures(new JobOpening()).Select(x => x.PropertyName));
     }
@@ -173,7 +173,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
                 LocationSite = new Optional<string?>("Lugano"),
                 EmploymentType = new Optional<string?>("seasonal"),
                 OpeningsCount = new Optional<int?>(1000),
-                SalaryRangePublic = new Optional<JsonElement?>(Json("""{"min":1,"max":"2","currency":"CHF"}""")),
+                SalaryRangePublic = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"min":1,"max":"2","currency":"CHF"}""")),
                 PublishedLanguages = new Optional<IReadOnlyList<string>?>(["en", "it-IT"]),
                 Translations = new Optional<JsonElement?>(Json("[]")),
             },
@@ -186,7 +186,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
             {
                 OpeningsCount = new Optional<int?>(1001),
                 SalaryRangePublic = new Optional<JsonElement?>(Json("5")),
-                Translations = new Optional<JsonElement?>(Json("""{"en":{"title":5,"benefits":null,"description":"ok"}}""")),
+                Translations = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"en":{"title":5,"benefits":null,"description":"ok"}}""")),
             },
             Presence.Optional);
         Assert.Equal(["openings_count", "salary_range_public", "translations.en.title"], failures.Select(x => x.PropertyName));
@@ -194,7 +194,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
         failures.Clear();
         JobOpeningInputRules.Check(
             failures,
-            new JobOpeningInput { SalaryRangePublic = new Optional<JsonElement?>(Json("""{"min":"x","max":-1}""")), Translations = new Optional<JsonElement?>(Json("[1]")) },
+            new JobOpeningInput { SalaryRangePublic = new Optional<JsonElement?>(Json(/*lang=json,strict*/ """{"min":"x","max":-1}""")), Translations = new Optional<JsonElement?>(Json("[1]")) },
             Presence.Optional);
         Assert.Equal(["salary_range_public.min", "salary_range_public.max", "translations"], failures.Select(x => x.PropertyName));
     }
@@ -224,9 +224,9 @@ public sealed class HumanResourcesJobOpeningRulesTests
         var again = RecruitingPipelineConfig.Stages(RecruitingPipelineConfig.Apply(stored, [StageOf(ApplicationStages.OfferExtended, enabled: true)]));
         Assert.True(again[4].Enabled);
         Assert.Equal("Offer out", again[4].Labels["en"]);
-        Assert.Equal(7, RecruitingPipelineConfig.Stages("""{"hr_screening":5,"applied":{"auto_email":"x","labels":{"en":" "}}}""").Count);
+        Assert.Equal(7, RecruitingPipelineConfig.Stages(/*lang=json,strict*/ """{"hr_screening":5,"applied":{"auto_email":"x","labels":{"en":" "}}}""").Count);
         Assert.Equal(7, RecruitingPipelineConfig.Stages("[1]").Count);
-        Assert.Equal("Applied", RecruitingPipelineConfig.Stages("""{"applied":{"labels":{"en":" "}}}""")[0].Labels["en"]);
+        Assert.Equal("Applied", RecruitingPipelineConfig.Stages(/*lang=json,strict*/ """{"applied":{"labels":{"en":" "}}}""")[0].Labels["en"]);
     }
 
     /// <summary>The built-in texts and the locale of a request are chosen by language.</summary>
@@ -290,7 +290,7 @@ public sealed class HumanResourcesJobOpeningRulesTests
         {
             Reference = "JOB-9",
             PublishedLanguages = """["en"]""",
-            Translations = """{"en":{"title":"Engineer","description":"Build","requirements":"C#"}}""",
+            Translations = /*lang=json,strict*/ """{"en":{"title":"Engineer","description":"Build","requirements":"C#"}}""",
             LocationSite = "Lugano",
             EmploymentType = "full_time",
             SalaryMin = 1,

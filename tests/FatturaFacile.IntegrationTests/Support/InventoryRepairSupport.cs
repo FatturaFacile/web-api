@@ -35,6 +35,9 @@ public static class InventoryRepairSupport
             };
             var movement = new StockMovement(null, type, quantity);
             movement.AssignTenant(tenantId);
+
+            // Valued at one a unit, as the postings of the stock ledger record both the unit cost and the total
+            movement.Document(1m, referenceType: null, referenceId: null, notes: null);
             movement.RecordDoubleEntry(itemId, endpoints.Source, endpoints.Destination, null, "PCE", quantity, "TEST");
             movement.Execute(null, null, null, executedAt);
             _ = ctx.StockMovements.Add(movement);

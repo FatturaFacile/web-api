@@ -71,7 +71,7 @@ public sealed class LedgerVatCode : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the description.
     /// </summary>
-    public string? Description { get; }
+    public string? Description { get; private set; }
 
     /// <summary>
     /// Gets the ISO country.
@@ -81,7 +81,7 @@ public sealed class LedgerVatCode : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the rate in percent.
     /// </summary>
-    public decimal Rate { get; }
+    public decimal Rate { get; private set; }
 
     /// <summary>
     /// Gets the tax rate in percent.
@@ -106,7 +106,7 @@ public sealed class LedgerVatCode : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets a value indicating whether the code can be used.
     /// </summary>
-    public bool IsActive { get; } = true;
+    public bool IsActive { get; private set; } = true;
 
     /// <summary>
     /// Gets the flat rate of the Swiss net tax rate method.
@@ -130,6 +130,26 @@ public sealed class LedgerVatCode : BaseEnterpriseEntity, ITenantEntity
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Changes the description and the rate.</summary>
+    /// <param name="description">The description.</param>
+    /// <param name="rate">The rate, between 0 and 100.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The rate is outside 0 to 100.</exception>
+    public void Revise(string? description, decimal rate)
+    {
+        if (rate is < 0 or > MaxRate)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rate), rate, "A rate is between 0 and 100.");
+        }
+
+        Description = CatalogText.Optional(description, DescriptionMaxLength, nameof(description));
+        Rate = Math.Round(rate, 2, MidpointRounding.AwayFromZero);
+        TaxRatePercent = Rate;
+    }
+
+    /// <summary>Turns the code on or off.</summary>
+    /// <param name="active">Whether the code is usable.</param>
+    public void SetActive(bool active) => IsActive = active;
 
     /// <summary>
     /// Sets the tax accounts of the code.

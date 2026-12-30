@@ -21,7 +21,7 @@ namespace FatturaFacile.Infrastructure.Persistence.Interceptors;
 /// tenant; an <see cref="ITenantlessRecordEntity"/> may be created without tenant by anyone, and stays hidden from every
 /// tenant; a record of another tenant cannot be created. On update and delete, global records are read-only for
 /// tenant users and the tenant of a record cannot change. The active company is stamped on company entities without
-/// one.
+/// one, and the default branch of the request on new branch documents without one.
 /// </remarks>
 /// <param name="tenantProvider">The active tenant.</param>
 /// <param name="companyBranchProvider">The company scope.</param>
@@ -78,6 +78,15 @@ public sealed class TenantStampingInterceptor(
             foreach (var entry in context.ChangeTracker.Entries<ICompanyEntity>().Where(e => e.State == EntityState.Added && e.Entity.CompanyId is null))
             {
                 entry.Entity.AssignCompany(activeCompany);
+            }
+        }
+
+        // A new document without branch is filed under the branch the user works in.
+        if (companyBranchProvider.Branches.DefaultBranchId is { } branch)
+        {
+            foreach (var entry in context.ChangeTracker.Entries<IBranchDocument>().Where(e => e.State == EntityState.Added && e.Entity.BranchId is null))
+            {
+                entry.Entity.AssignBranch(branch);
             }
         }
     }

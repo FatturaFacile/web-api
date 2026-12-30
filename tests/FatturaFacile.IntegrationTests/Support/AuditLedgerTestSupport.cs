@@ -54,7 +54,7 @@ public static class AuditLedgerTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async context =>
         {
-            var entry = await context.Set<AuditLedgerEntry>().SingleAsync(e => e.TenantId == tenantId && e.Sequence == sequence);
+            var entry = await context.Set<AuditLedgerEntry>().IgnoreQueryFilters().SingleAsync(e => e.TenantId == tenantId && e.Sequence == sequence);
             typeof(AuditLedgerEntry).GetProperty(nameof(AuditLedgerEntry.Action))!.SetValue(entry, "FORGED");
             _ = await context.SaveChangesAsync();
             return true;
@@ -71,7 +71,7 @@ public static class AuditLedgerTestSupport
         return factory.InGlobalScopeAsync(async context =>
         {
             var restore = Guid.CreateVersion7();
-            var entries = await context.Set<AuditLedgerEntry>().Where(e => e.TenantId == tenantId).OrderBy(e => e.Sequence).ToListAsync();
+            var entries = await context.Set<AuditLedgerEntry>().IgnoreQueryFilters().Where(e => e.TenantId == tenantId).OrderBy(e => e.Sequence).ToListAsync();
             foreach (var entry in entries)
             {
                 _ = context.Add(AuditLedgerArchiveEntry.From(entry, restore, null, DateTime.UtcNow));

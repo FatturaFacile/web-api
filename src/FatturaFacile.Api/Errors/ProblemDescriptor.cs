@@ -14,6 +14,11 @@ namespace FatturaFacile.Api.Errors;
 public sealed record ProblemDescriptor(int Status, string Code, string Message)
 {
     /// <summary>
+    /// Gets the translation key of the detail when it is not "problems.{code}".
+    /// </summary>
+    public string? DetailKey { get; init; }
+
+    /// <summary>
     /// Gets the placeholder values of the localized detail.
     /// </summary>
     public IReadOnlyDictionary<string, object?>? Parameters { get; init; }

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -111,7 +112,7 @@ public static class ProcurementInsightsTestSupport
     public static Task<bool> SupplierDocumentExistsAsync(this ApiFactory factory, Guid documentId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(ctx => ctx.Set<SupplierDocument>().IgnoreQueryFilters().AnyAsync(d => d.Id == documentId));
+        return factory.InGlobalScopeAsync(ctx => ctx.Set<SupplierDocument>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AnyAsync(d => d.Id == documentId));
     }
 
     /// <summary>

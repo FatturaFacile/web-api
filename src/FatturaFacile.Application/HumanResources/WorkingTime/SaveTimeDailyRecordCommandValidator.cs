@@ -18,7 +18,7 @@ public sealed class SaveTimeDailyRecordCommandValidator : AbstractValidator<Save
     /// <param name="clock">The clock.</param>
     public SaveTimeDailyRecordCommandValidator(TimeProvider clock)
     {
-        this.Check<SaveTimeDailyRecordCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (ContractRules.Filled(failures, "date", command.Date, Presence.Required) && command.Date.Value!.Value > DateOnly.FromDateTime(TimeClock.ToLocal(clock.GetUtcNow().UtcDateTime).DateTime))
             {

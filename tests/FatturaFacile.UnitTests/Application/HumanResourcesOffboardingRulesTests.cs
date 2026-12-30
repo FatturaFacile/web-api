@@ -44,10 +44,10 @@ public sealed class HumanResourcesOffboardingRulesTests
         Assert.Empty(OffboardingAssets.NamesOf("  "));
         Assert.Empty(OffboardingAssets.NamesOf("{not json"));
         Assert.Empty(OffboardingAssets.NamesOf("[1,2]"));
-        Assert.Empty(OffboardingAssets.NamesOf("{\"other\":1}"));
-        Assert.Empty(OffboardingAssets.NamesOf("{\"equipment_assigned\":\"laptop\"}"));
+        Assert.Empty(OffboardingAssets.NamesOf(/*lang=json,strict*/ "{\"other\":1}"));
+        Assert.Empty(OffboardingAssets.NamesOf(/*lang=json,strict*/ "{\"equipment_assigned\":\"laptop\"}"));
         var names = OffboardingAssets.NamesOf(
-            "{\"equipment_assigned\":[\" Laptop \",\"\",7,{\"name\":\"Phone\"},{\"description\":\"Badge\"},{\"type\":\"Key\"},{\"name\":\" \",\"asset_tag\":\"TAG-1\"},{\"name\":5},{}]}");
+            /*lang=json,strict*/ "{\"equipment_assigned\":[\" Laptop \",\"\",7,{\"name\":\"Phone\"},{\"description\":\"Badge\"},{\"type\":\"Key\"},{\"name\":\" \",\"asset_tag\":\"TAG-1\"},{\"name\":5},{}]}");
         Assert.Equal(["Laptop", "Phone", "Badge", "Key", "TAG-1"], names);
     }
 
@@ -164,7 +164,7 @@ public sealed class HumanResourcesOffboardingRulesTests
         _ = translator
             .Setup(x => x.TranslateAsync(It.IsAny<string>(), It.IsAny<LocaleCode?>(), It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()))
             .Returns<string, LocaleCode?, IReadOnlyDictionary<string, object?>?, CancellationToken>((key, _, parameters, _) =>
-                Task.FromResult<string?>(translate ? key + "|" + AssetOf(parameters) : null));
+                Task.FromResult(translate ? key + "|" + AssetOf(parameters) : null));
         return translator.Object;
     }
 

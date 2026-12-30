@@ -39,7 +39,7 @@ public sealed class PaymentTermInstallmentTests
     [InlineData(-5)]
     [InlineData(100.5)]
     public void Constructor_InvalidPercent_Throws(double percent) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new PaymentTermInstallment(Guid.NewGuid(), null, 1, (decimal)percent, 10));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PaymentTermInstallment(Guid.NewGuid(), null, 1, Math.Round((decimal)percent, 8, MidpointRounding.ToEven), 10));
 
     [Theory]
     [InlineData(-1)]

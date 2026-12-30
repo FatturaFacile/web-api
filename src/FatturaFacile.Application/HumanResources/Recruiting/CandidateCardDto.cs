@@ -10,6 +10,9 @@ public record CandidateCardDto
     /// <summary>Gets the identifier.</summary>
     public Guid Id { get; init; }
 
+    /// <summary>Gets the reference of the application.</summary>
+    public string Reference { get; init; } = string.Empty;
+
     /// <summary>Gets the job opening.</summary>
     public Guid JobOpeningId { get; init; }
 

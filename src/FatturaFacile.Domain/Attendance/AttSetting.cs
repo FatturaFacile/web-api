@@ -34,7 +34,7 @@ public sealed class AttSetting : BaseEnterpriseEntity, ITenantEntity
     public string GpsPrivacyDisclosureKey { get; set; } = "TIMBRATURE.PRIVACY.GPS_DISCLOSURE";
 
     /// <summary>Gets or sets the retention lock of the time records in years.</summary>
-    public int RetentionLockYears { get; set; } = AttSetting.MinimumRetentionYears;
+    public int RetentionLockYears { get; set; } = MinimumRetentionYears;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

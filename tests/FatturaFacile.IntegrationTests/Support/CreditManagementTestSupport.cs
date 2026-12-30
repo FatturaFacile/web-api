@@ -130,7 +130,7 @@ public static class CreditManagementTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var invoice = await ctx.Invoices.FirstAsync(i => i.Id == invoiceId);
+            var invoice = await ctx.Invoices.IgnoreQueryFilters().FirstAsync(i => i.Id == invoiceId);
             invoice.ApplyCollected(amount);
             _ = await ctx.SaveChangesAsync();
             return true;

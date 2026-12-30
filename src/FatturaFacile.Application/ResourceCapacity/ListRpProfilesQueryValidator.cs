@@ -17,12 +17,12 @@ public sealed class ListRpProfilesQueryValidator : AbstractValidator<ListRpProfi
     /// <param name="employees">The employees.</param>
     public ListRpProfilesQueryValidator(IRepository<Employee> employees)
     {
-        this.Check<ListRpProfilesQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             RpFilters.Uuid(failures, "employee_id", query.EmployeeId);
             RpFilters.Uuid(failures, "skill_id", query.SkillId);
         });
-        this.CheckLookups<ListRpProfilesQuery>(async (query, failures, cancellationToken) =>
+        this.CheckLookups(async (query, failures, cancellationToken) =>
         {
             if (RpFilters.Id(query.EmployeeId) is { } id && !await employees.AnyAsync(e => e.Id == id, cancellationToken).ConfigureAwait(false))
             {

@@ -58,9 +58,9 @@ public sealed class AuditLedgerSeedingTests(ApiFactory factory) : IClassFixture<
         await factory.SeedAuditEntriesAsync(world.Foreign, 2);
 
         var sequences = await factory.InGlobalScopeAsync(async context =>
-            await context.Set<AuditLedgerEntry>().Where(e => e.TenantId == world.Tenant).OrderBy(e => e.Sequence).Select(e => e.Sequence).ToListAsync());
+            await context.Set<AuditLedgerEntry>().IgnoreQueryFilters().Where(e => e.TenantId == world.Tenant).OrderBy(e => e.Sequence).Select(e => e.Sequence).ToListAsync());
         var foreign = await factory.InGlobalScopeAsync(async context =>
-            await context.Set<AuditLedgerEntry>().Where(e => e.TenantId == world.Foreign).OrderBy(e => e.Sequence).Select(e => e.Sequence).ToListAsync());
+            await context.Set<AuditLedgerEntry>().IgnoreQueryFilters().Where(e => e.TenantId == world.Foreign).OrderBy(e => e.Sequence).Select(e => e.Sequence).ToListAsync());
 
         Assert.Equal([1L, 2L], sequences);
         Assert.Equal([1L, 2L], foreign);

@@ -15,7 +15,7 @@ public sealed class MoveCandidateApplicationCommandValidator : AbstractValidator
     /// <summary>Initializes a new instance of the <see cref="MoveCandidateApplicationCommandValidator"/> class.</summary>
     public MoveCandidateApplicationCommandValidator()
     {
-        this.Check<MoveCandidateApplicationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "stage", command.Stage, Presence.Required, ApplicationStages.All);
             ContractRules.WholeNumber(failures, "board_position", command.BoardPosition, Presence.Optional, 0);

@@ -21,7 +21,7 @@ public sealed class LiquidityAlertsTests(ApiFactory factory) : IClassFixture<Api
         var world = await factory.SeedPurchasesWorldAsync("LpAlertList");
         var oldest = await SeedAlertAsync(world.Tenant, LiquidityAlertStatuses.Resolved, daysAgo: 5);
         var middle = await SeedAlertAsync(world.Tenant, LiquidityAlertStatuses.Acknowledged, daysAgo: 3);
-        var newest = await SeedAlertAsync(world.Tenant, LiquidityAlertStatuses.Open, daysAgo: 1, paramsJson: """{"amount":"-120.00","currency":"EUR","days":4}""");
+        var newest = await SeedAlertAsync(world.Tenant, LiquidityAlertStatuses.Open, daysAgo: 1, paramsJson: /*lang=json,strict*/ """{"amount":"-120.00","currency":"EUR","days":4}""");
         _ = await SeedAlertAsync(world.Foreign, LiquidityAlertStatuses.Open, daysAgo: 0);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);

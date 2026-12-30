@@ -14,6 +14,6 @@ public sealed class UpdateGoalKeyResultCommandValidator : AbstractValidator<Upda
     /// <summary>Initializes a new instance of the <see cref="UpdateGoalKeyResultCommandValidator"/> class.</summary>
     public UpdateGoalKeyResultCommandValidator()
     {
-        this.Check<UpdateGoalKeyResultCommand>((command, failures) => GoalValidation.CheckKeyResult(failures, string.Empty, command, Presence.RequiredWhenSent));
+        this.Check((command, failures) => GoalValidation.CheckKeyResult(failures, string.Empty, command, Presence.RequiredWhenSent));
     }
 }

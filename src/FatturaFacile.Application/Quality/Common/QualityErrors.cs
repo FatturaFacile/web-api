@@ -142,7 +142,7 @@ public static class QualityErrors
     /// <param name="count">The number of items.</param>
     /// <returns>The exception.</returns>
     public static FieldRuleViolationException AuditChecklistPending(int count) =>
-        new("quality_audit_checklist_pending", "status", $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} checklist items still have no result.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+        new("quality_audit_checklist_pending", "status", $"{count.ToString(CultureInfo.InvariantCulture)} checklist items still have no result.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
 
     /// <summary>Results are recorded only while the audit runs.</summary>
     /// <returns>The exception.</returns>

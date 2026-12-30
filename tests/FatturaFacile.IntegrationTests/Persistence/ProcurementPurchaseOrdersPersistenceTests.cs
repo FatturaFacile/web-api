@@ -61,7 +61,9 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
         var orderId = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var agreement = new SupplierContract(contact, "C-1", "Master", SupplierContractTypes.Framework, Day, Day.AddDays(300));
+            // An agreement names the supplier profile, an order the contact
+            var profile = await ctx.Set<Supplier>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(s => s.ContactId == contact);
+            var agreement = new SupplierContract(profile.Id, "C-1", "Master", SupplierContractTypes.Framework, Day, Day.AddDays(300));
             agreement.AssignTenant(tenant);
             ctx.Set<SupplierContract>().Add(agreement);
             var order = new PurchaseOrder(contact, "PO-2026-0001", Day, "CHF");
@@ -177,7 +179,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
         var hidden = await db.InTenantAsync(tenantB, async (ctx, _) => await ctx.Set<PurchaseOrder>().CountAsync() + await ctx.Set<PurchaseOrderLine>().CountAsync());
         var deleted = await db.InTenantAsync(tenantA, async (ctx, _) =>
         {
-            ctx.Set<PurchaseOrderLine>().Remove(await ctx.Set<PurchaseOrderLine>().SingleAsync());
+            ctx.Set<PurchaseOrderLine>().Remove(await ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters().SingleAsync());
             ctx.Set<PurchaseOrder>().Remove(await ctx.Set<PurchaseOrder>().SingleAsync());
             await ctx.SaveChangesAsync();
             return (await ctx.Set<PurchaseOrder>().CountAsync(), await ctx.Set<PurchaseOrderLine>().CountAsync());
@@ -262,6 +264,9 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
             supplier.SetLegalProfile(LegalTypes.Company, "Acme", null, null);
             supplier.AssignTenant(tenant);
             ctx.Contacts.Add(supplier);
+            var profile = new Supplier(supplier.Id, "S-1", "Acme");
+            profile.AssignTenant(tenant);
+            ctx.Set<Supplier>().Add(profile);
             await ctx.SaveChangesAsync();
             contact = supplier.Id;
         });

@@ -101,6 +101,9 @@ public sealed class MobileWorkforceHttpTests(ApiFactory factory) : IClassFixture
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var stranger = await factory.CreateBearerClientAsync(world.StrangerEmail);
+        // Callers declare who they are in the header, so the "user_id" of the query string only filters the list
+        owner.DefaultRequestHeaders.Add("X-User-Id", world.OwnerId.ToString());
+        member.DefaultRequestHeaders.Add("X-User-Id", world.MemberId.ToString());
         var site = await CreateSiteAsync(owner, "Plant");
         var start = DateTime.UtcNow.AddDays(1);
 

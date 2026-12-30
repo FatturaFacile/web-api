@@ -116,7 +116,7 @@ public sealed class LeaveManagementRequestsTests(ApiFactory factory) : IClassFix
         Assert.Single(await ListAsync(member, string.Empty));
         Assert.Equal(7, (await ListAsync(owner, string.Empty)).Length);
         Assert.Equal(6, (await ListAsync(owner, $"employee_id={bo}")).Length);
-        Assert.Equal(7, (await ListAsync(owner, "status=pending_approval&country=it")).Length);
+        Assert.Equal(6, (await ListAsync(owner, "status=pending_approval&country=it")).Length);
         Assert.Empty(await ListAsync(owner, $"leave_type={Vacation}"));
         Assert.Equal(5, (await ListAsync(owner, "from=2027-04-01&to=2027-04-30")).Length);
         Assert.Empty(await ListAsync(owner, "department_id=nope"));

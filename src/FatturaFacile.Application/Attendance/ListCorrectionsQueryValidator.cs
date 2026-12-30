@@ -15,7 +15,7 @@ public sealed class ListCorrectionsQueryValidator : AbstractValidator<ListCorrec
     /// <summary>Initializes a new instance of the <see cref="ListCorrectionsQueryValidator"/> class.</summary>
     public ListCorrectionsQueryValidator()
     {
-        this.Check<ListCorrectionsQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Status is { } status && !AttCorrectionStatuses.All.Contains(status, StringComparer.Ordinal))
             {

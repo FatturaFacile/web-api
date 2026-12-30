@@ -35,9 +35,9 @@ public sealed class TaxDeterminationService(
     /// <param name="input">The line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The treatment.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">No rule, code or rate fits the line.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The decision matrix is empty.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">A VAT code is missing.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No rule, code or rate fits the line.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The decision matrix is empty.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">A VAT code is missing.</exception>
     public Task<TaxDeterminationDto> DetermineAsync(TaxDeterminationInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);

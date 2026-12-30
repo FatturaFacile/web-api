@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Api.Siem;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace FatturaFacile.Api.Errors;
@@ -40,6 +41,11 @@ public sealed partial class ProblemDetailsExceptionHandler(ILogger<ProblemDetail
         }
 
         var writer = httpContext.RequestServices.GetRequiredService<ProblemResponseWriter>();
+        if (httpContext.RequestServices.GetService<ServerErrorRecorder>() is { } recorder)
+        {
+            await recorder.RecordAsync(httpContext, exception, problem.Status).ConfigureAwait(false);
+        }
+
         await writer.WriteAsync(httpContext, problem, exception).ConfigureAwait(false);
         return true;
     }

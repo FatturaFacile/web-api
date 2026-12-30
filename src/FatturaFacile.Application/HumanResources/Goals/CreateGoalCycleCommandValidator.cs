@@ -14,6 +14,6 @@ public sealed class CreateGoalCycleCommandValidator : AbstractValidator<CreateGo
     /// <summary>Initializes a new instance of the <see cref="CreateGoalCycleCommandValidator"/> class.</summary>
     public CreateGoalCycleCommandValidator()
     {
-        this.Check<CreateGoalCycleCommand>((command, failures) => GoalValidation.CheckCycle(failures, command, Presence.Required));
+        this.Check((command, failures) => GoalValidation.CheckCycle(failures, command, Presence.Required));
     }
 }

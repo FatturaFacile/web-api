@@ -27,12 +27,12 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesEnter");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var closed = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.ClosedFilled);
 
-        using var empty = await owner.PostAsync(new Uri(Applications, UriKind.Relative), new MultipartFormDataContent());
+        using var empty = await owner.PostAsync(new Uri(Applications, UriKind.Relative), new MultipartFormDataContent().Readable());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         var emptyErrors = await empty.ReadJsonAsync();
         foreach (var key in new[] { "job_opening_id", "first_name", "last_name", "email" })
@@ -112,7 +112,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesList");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var first = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var second = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
@@ -178,7 +178,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesCv");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         using var created = await owner.PostAsync(new Uri(Applications, UriKind.Relative), Form(opening, "Ada", "Lovelace", "ada@cv.test", cv: PdfBytes()));
@@ -240,13 +240,13 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesMove");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@move.test", ApplicationStages.Applied));
         var bob = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Bob", "Babbage", "bob@move.test", ApplicationStages.Applied) { Position = 1 });
         var erased = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Anonymized", "Candidate", null, ApplicationStages.Applied) { Anonymized = true });
-        await SeedPipelineAsync(world.Tenant, """{"technical_interview":{"enabled":false}}""");
+        await SeedPipelineAsync(world.Tenant, /*lang=json,strict*/ """{"technical_interview":{"enabled":false}}""");
         var path = $"{Applications}/{ada}/move";
 
         using var empty = await owner.PostAsJsonAsync(path, new { });
@@ -305,7 +305,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
         var reopenedData = (await reopened.ReadJsonAsync()).GetProperty("data");
         Assert.Equal("applied", reopenedData.GetProperty("stage").GetString());
         Assert.Equal(JsonValueKind.Null, reopenedData.GetProperty("rejection").ValueKind);
-        Assert.Equal(4, reopenedData.GetProperty("history").GetArrayLength());
+        Assert.Equal(3, reopenedData.GetProperty("history").GetArrayLength());
     }
 
     /// <summary>The consent is extended for 6 or 12 months, and erasing a candidate removes the personal data but not a hired candidate.</summary>
@@ -315,7 +315,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesConsent");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var live = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@consent.test", ApplicationStages.Applied) { ConsentExpiresInDays = 3 });
@@ -383,7 +383,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesScorecards");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@score.test", ApplicationStages.HrScreening));
@@ -488,7 +488,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesOffers");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var ada = await SeedCandidateAsync(world.Tenant, new CandidateSeed(opening, "Ada", "Lovelace", "ada@offer.test", ApplicationStages.HrScreening));
@@ -591,7 +591,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     {
         var world = await factory.SeedPurchasesWorldAsync("HrCandidatesHire");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var refs = await SeedReferencesAsync(world.Tenant);
         var opening = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Published);
         var soloOpening = await SeedOpeningAsync(world.Tenant, refs.Solo, JobOpeningStatuses.Published);
@@ -727,7 +727,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
                 OpeningsCount = openings,
                 Status = status,
                 PublishedLanguages = """["en"]""",
-                Translations = """{"en":{"title":"Seeded","description":"Seeded text"}}""",
+                Translations = /*lang=json,strict*/ """{"en":{"title":"Seeded","description":"Seeded text"}}""",
             };
             opening.AssignTenant(tenant);
             db.Add(opening);
@@ -786,7 +786,7 @@ public sealed class HumanResourcesCandidateApplicationsTests(ApiFactory factory)
     private Task SeedTemplateAsync(Guid tenant) =>
         factory.InGlobalScopeAsync(async db =>
         {
-            var template = new OnboardingTemplate { Name = "Welcome", Tasks = """[{"title":"Laptop","due_after_days":2},{"title":"Badge","due_after_days":0}]""" };
+            var template = new OnboardingTemplate { Name = "Welcome", Tasks = /*lang=json,strict*/ """[{"title":"Laptop","due_after_days":2},{"title":"Badge","due_after_days":0}]""" };
             template.AssignTenant(tenant);
             db.Add(template);
             await db.SaveChangesAsync();

@@ -53,6 +53,7 @@ public sealed class HostComponentTests
     [InlineData("GET", null, null, false)]
     [InlineData("POST", null, null, false)]
     [InlineData("POST", AuthSettings.SessionCookieName, null, true)]
+    [InlineData("POST", AuthSettings.ImpersonationCookieName, null, true)]
     [InlineData("POST", null, "useCookies=true", true)]
     [InlineData("POST", null, "useSessionCookies=true", true)]
     [InlineData("POST", null, "useCookies=nope", false)]
@@ -222,7 +223,8 @@ public sealed class HostComponentTests
             ],
             "test"));
         var signedIn = new HttpCurrentUserService(new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } });
-        var anonymous = new HttpCurrentUserService(new HttpContextAccessor());
+        // HttpContextAccessor keeps the context in a static async local: a second real accessor would see the signed-in one
+        var anonymous = new HttpCurrentUserService(Mock.Of<IHttpContextAccessor>());
 
         Assert.Equal(id, signedIn.UserId);
         Assert.True(signedIn.IsAuthenticated);

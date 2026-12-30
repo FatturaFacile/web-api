@@ -342,7 +342,9 @@ public sealed class CommissionsTests(ApiFactory factory) : IClassFixture<ApiFact
             Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         }
 
-        using var settings = await agent.PutAsJsonAsync(SettingsRoot, new { expense_account_id = Guid.NewGuid(), payable_account_id = Guid.NewGuid() });
+        // The body is validated before the role is checked, so it names real accounts
+        var ledger = await factory.PostingAccountsAsync(world.Tenant);
+        using var settings = await agent.PutAsJsonAsync(SettingsRoot, new { expense_account_id = ledger[PostingAccountRoles.PurchaseExpense], payable_account_id = ledger[PostingAccountRoles.Payables] });
         Assert.Equal(HttpStatusCode.Forbidden, settings.StatusCode);
     }
 

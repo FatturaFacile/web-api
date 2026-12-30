@@ -38,7 +38,8 @@ public sealed class InventoryCarriersTests(CarrierFactory factory) : IClassFixtu
         using var missing = await client.PutAsJsonAsync($"{Root}/{Guid.NewGuid()}", new { name = "Nope" });
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        Assert.DoesNotContain("api_secret", await created.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        // The names of the configured credentials are listed, their values never
+        Assert.DoesNotContain("\"secret\"", await created.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
         Assert.Equal("DHL Express", (await updated.ReadJsonAsync()).GetProperty("data").GetProperty("name").GetString());
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);

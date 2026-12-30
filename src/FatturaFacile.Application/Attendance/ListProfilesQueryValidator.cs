@@ -15,7 +15,7 @@ public sealed class ListProfilesQueryValidator : AbstractValidator<ListProfilesQ
     /// <summary>Initializes a new instance of the <see cref="ListProfilesQueryValidator"/> class.</summary>
     public ListProfilesQueryValidator()
     {
-        this.Check<ListProfilesQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Jurisdiction is { } jurisdiction && !AttJurisdictions.All.Contains(jurisdiction.Trim().ToUpperInvariant(), StringComparer.Ordinal))
             {

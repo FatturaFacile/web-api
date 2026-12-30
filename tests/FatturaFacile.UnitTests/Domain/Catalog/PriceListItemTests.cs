@@ -83,7 +83,7 @@ public sealed class PriceListItemTests
     {
         var item = NewItem();
 
-        var exception = Assert.Throws<BusinessRuleViolationException>(() => item.SetQuantityRange((decimal)min, (decimal?)max));
+        var exception = Assert.Throws<BusinessRuleViolationException>(() => item.SetQuantityRange(Math.Round((decimal)min, 8, MidpointRounding.ToEven), (decimal?)max));
 
         Assert.Equal(PriceListItem.InvalidRangeCode, exception.Code);
     }
@@ -164,7 +164,7 @@ public sealed class PriceListItemTests
         var item = NewItem();
         item.SetQuantityRange(1m, 10m);
 
-        Assert.Equal(expected, item.Matches((decimal)quantity, Day));
+        Assert.Equal(expected, item.Matches(Math.Round((decimal)quantity, 8, MidpointRounding.ToEven), Day));
     }
 
     [Fact]

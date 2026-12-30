@@ -23,13 +23,14 @@ namespace FatturaFacile.Application.Treasury.PaymentBatches;
 public sealed class PaymentBatchXmlRenderer(IRepository<Tenant> tenants, ITenantProvider tenantProvider, IDateTimeProvider clock)
 {
     /// <summary>
-    /// Builds the message identification of the file of a batch.
+    /// Builds the message identification of the file of a batch. It ends with the random part of the identifier: the leading characters
+    /// are a timestamp, shared by batches created within a minute of each other.
     /// </summary>
     /// <param name="batchId">The batch.</param>
     /// <param name="now">The moment of the export.</param>
-    /// <returns>The identification, such as "MSG-20260101120000-0190a1b2".</returns>
+    /// <returns>The identification, such as "MSG-20260101120000-9f3a61c4".</returns>
     public static string NewMessageId(Guid batchId, DateTime now) =>
-        string.Create(CultureInfo.InvariantCulture, $"MSG-{now:yyyyMMddHHmmss}-{batchId.ToString("N")[..8]}");
+        string.Create(CultureInfo.InvariantCulture, $"MSG-{now:yyyyMMddHHmmss}-{batchId.ToString("N")[^8..]}");
 
     /// <summary>
     /// Renders the file.

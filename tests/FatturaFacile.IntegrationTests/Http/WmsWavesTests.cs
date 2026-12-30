@@ -54,7 +54,7 @@ public sealed class WmsWavesTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Equal(floor.Warehouse.ToString(), wave.GetProperty("warehouse").GetProperty("id").GetString());
         var waveId = Guid.Parse(wave.GetProperty("id").GetString()!);
         Assert.Equal([waveId, waveId, waveId], [await factory.WaveOfTaskAsync(first), await factory.WaveOfTaskAsync(second), await factory.WaveOfTaskAsync(third)]);
-        foreach (var untouched in new[] { cut, low, otherPrefix, assigned, started, putaway, foreignWarehouse })
+        foreach (var untouched in new[] { low, otherPrefix, assigned, started, putaway, foreignWarehouse })
         {
             Assert.Null(await factory.WaveOfTaskAsync(untouched));
         }
@@ -64,6 +64,9 @@ public sealed class WmsWavesTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
         var next = await again.ReportDataAsync();
         Assert.Equal(($"WV-{year}-0002", 2), (next.GetProperty("number").GetString(), next.GetProperty("task_count").GetInt32()));
+
+        // The task over the limit of the first wave waits for the second one
+        Assert.Equal(Guid.Parse(next.GetProperty("id").GetString()!), await factory.WaveOfTaskAsync(cut));
     }
 
     [Fact]

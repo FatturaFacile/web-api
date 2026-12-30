@@ -16,4 +16,8 @@ namespace FatturaFacile.Application.ContractAuthoring.Versions;
 /// <param name="Source">Where the text comes from: edit (when not sent) or counterparty.</param>
 /// <param name="Notes">The notes, or null.</param>
 public sealed record CreateContractVersionCommand(string Kind, Guid ContractId, string? Body, string? Source, string? Notes)
-    : ICommand<ContractDocumentVersionDto>, ITransactionalRequest;
+    : ICommand<ContractDocumentVersionDto>, ITransactionalRequest
+{
+    /// <summary>Gets the kind of contract of the route: empty while only the body is bound, which carries none.</summary>
+    public string Kind { get; init; } = Kind ?? string.Empty;
+}

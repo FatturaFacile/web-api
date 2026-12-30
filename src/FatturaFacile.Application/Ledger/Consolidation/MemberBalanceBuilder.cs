@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.Ledger.Consolidation;
 
 /// <summary>
 /// The first step of the consolidation: translates the balances of every member into the group currency (balance sheet accounts at the
-/// closing rate, income statement accounts at the average rate) and puts them in the group chart through the group account mappings. A
+/// closing rate, income statement accounts at the average rate, equity at the historical rate when the group fixed one) and puts them in the group chart through the group account mappings. A
 /// member that is fully consolidated counts for 100 percent, a proportional one for its ownership, one carried at equity for nothing: its
 /// share of the result is booked as an equity method adjustment instead. The difference that the translation leaves in the balances of a
 /// member is booked as a translation difference adjustment on the translation reserve account.
@@ -56,22 +56,28 @@ public static class MemberBalanceBuilder
         _ => 0m,
     };
 
-    private static (string Basis, decimal Rate) RateOf(ConsolidationMemberInput input, bool sameCurrency, bool income)
+    private static (string Basis, decimal Rate) RateOf(ConsolidationMemberInput input, bool sameCurrency, string accountType)
     {
         if (sameCurrency)
         {
             return (ConsolidationVocabulary.RateNone, 1m);
         }
 
-        return income ? (ConsolidationVocabulary.RateAverage, input.AverageRate) : (ConsolidationVocabulary.RateClosing, input.ClosingRate);
+        if (LedgerBalanceReader.IncomeTypes.Contains(accountType, StringComparer.Ordinal))
+        {
+            return (ConsolidationVocabulary.RateAverage, input.AverageRate);
+        }
+
+        return input.HistoricalRate is { } historical && string.Equals(accountType, LedgerAccountTypes.Equity, StringComparison.Ordinal)
+            ? (ConsolidationVocabulary.RateHistorical, historical)
+            : (ConsolidationVocabulary.RateClosing, input.ClosingRate);
     }
 
     private static ConsolidationRunBalance BalanceOf(ConsolidationWorkspace workspace, ConsolidationMemberInput input, MemberAccountBalance account, ConsolidationAccountMapping? mapping, decimal share)
     {
         var groupCurrency = workspace.Inputs.Group.GroupCurrency;
         var sameCurrency = string.Equals(input.Ledger.Currency, groupCurrency, StringComparison.OrdinalIgnoreCase);
-        var income = LedgerBalanceReader.IncomeTypes.Contains(account.AccountType, StringComparer.Ordinal);
-        var (basis, rate) = RateOf(input, sameCurrency, income);
+        var (basis, rate) = RateOf(input, sameCurrency, account.AccountType);
         return new ConsolidationRunBalance(
             workspace.RunId,
             input.Member.MemberTenantId,

@@ -40,6 +40,11 @@ public sealed class RateLimitingSettings
     public const string EbillWebhookPolicy = "ebill-webhook";
 
     /// <summary>
+    /// The policy of the anonymous payment terminal callback.
+    /// </summary>
+    public const string FiscalTerminalCallbackPolicy = "fiscal-terminal-callback";
+
+    /// <summary>
     /// The policy of the anonymous eBill hub network webhook.
     /// </summary>
     public const string EbillHubWebhookPolicy = "ebill-hub-webhook";
@@ -50,9 +55,28 @@ public sealed class RateLimitingSettings
     public const string PagoPaWebhookPolicy = "pagopa-webhook";
 
     /// <summary>
+    /// The policy of the anonymous payment provider webhook.
+    /// </summary>
+    public const string PaymentLinkWebhookPolicy = "payment-link-webhook";
+
+    /// <summary>The policy of the anonymous messaging provider webhooks.</summary>
+    public const string OmnichannelWebhookPolicy = "omnichannel-webhook";
+
+    /// <summary>The policy of the anonymous Teams and Slack callbacks.</summary>
+    public const string CollaborationWebhookPolicy = "collaboration-webhook";
+
+    /// <summary>The policy of the anonymous messaging document download.</summary>
+    public const string OmnichannelMediaPolicy = "omnichannel-media";
+
+    /// <summary>
     /// The policy of the anonymous e-commerce shop webhook.
     /// </summary>
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
+
+    /// <summary>
+    /// The policy of the anonymous OpenAPI.com Invoice webhook.
+    /// </summary>
+    public const string OpenApiInvoiceWebhookPolicy = "openapi-invoice-webhook";
 
     /// <summary>
     /// The policy of the signed calls of edge gateways and the MES Core.
@@ -80,9 +104,29 @@ public sealed class RateLimitingSettings
     public const string ParkWaiverPolicy = "park-waiver";
 
     /// <summary>
+    /// The policy of the anonymous enrolment form of the associations.
+    /// </summary>
+    public const string AssociationPublicPolicy = "association-public";
+
+    /// <summary>
+    /// The policy of the enrolment submissions of the associations.
+    /// </summary>
+    public const string AssociationEnrolmentPolicy = "association-enrolment";
+
+    /// <summary>
+    /// The policy of the payment callback of the associations.
+    /// </summary>
+    public const string AssociationPaymentPolicy = "association-payment";
+
+    /// <summary>
     /// The policy of the anonymous careers page of the companies.
     /// </summary>
     public const string CareersPolicy = "careers";
+
+    /// <summary>
+    /// The policy of the family portal of childcare.
+    /// </summary>
+    public const string ChildcareFamilyPolicy = "childcare-family";
 
     /// <summary>
     /// The policy of the anonymous quote signature routes of the customers.
@@ -95,6 +139,16 @@ public sealed class RateLimitingSettings
     public const string PayslipPortalPolicy = "payslip-portal";
 
     /// <summary>
+    /// The policy of the anonymous shipment routes of the customs portal (Laravel "throttle:60,1").
+    /// </summary>
+    public const string CustomsPortalPolicy = "customs-portal";
+
+    /// <summary>
+    /// The policy of the anonymous single-use approval links (Laravel "throttle:30,1").
+    /// </summary>
+    public const string WorkflowRemoteApprovalPolicy = "workflow-remote-approval";
+
+    /// <summary>
     /// The policy of the anonymous electronic signature portal (Laravel "electronic-signature-portal").
     /// </summary>
     public const string ElectronicSignaturePortalPolicy = "electronic-signature-portal";
@@ -103,6 +157,9 @@ public sealed class RateLimitingSettings
     /// The policy of the identity check and the signature of the portal (Laravel "electronic-signature-challenge"), which guess-proofs the one-time code.
     /// </summary>
     public const string ElectronicSignatureChallengePolicy = "electronic-signature-challenge";
+
+    /// <summary>The policy of the anonymous inbound e-mail webhook of communication (Laravel "throttle:120,1").</summary>
+    public const string CommunicationInboundWebhookPolicy = "communication-inbound-webhook";
 
     /// <summary>
     /// The policy of the anonymous callbacks of the signature providers (Laravel "throttle:120,1").
@@ -129,15 +186,58 @@ public sealed class RateLimitingSettings
     /// </summary>
     public const string OcrInboundEmailPolicy = "ocr-inbound-email";
 
+    /// <summary>The policy of the public dictionaries, per client address.</summary>
+    public const string DictionaryPolicy = "i18n-dictionary";
+
     /// <summary>
     /// The policy of the sensitive system routes (backups and restores; Laravel "sensitive-system").
     /// </summary>
     public const string SensitiveSystemPolicy = "sensitive-system";
 
     /// <summary>
+    /// The policy of the executive board pack export (Laravel "throttle:20,1").
+    /// </summary>
+    public const string DssExportPolicy = "dss-export";
+
+    /// <summary>
+    /// The policy of the signed report downloads (Laravel "throttle:30,1").
+    /// </summary>
+    public const string ReportDownloadPolicy = "report-download";
+
+    /// <summary>
     /// The policy of the support account bootstrap (Laravel "throttle:5,1").
     /// </summary>
     public const string SupportBootstrapPolicy = "support-bootstrap";
+
+    /// <summary>The policy of the error reports of signed-in clients (Laravel "throttle:240,1").</summary>
+    public const string SiemTelemetryPolicy = "siem-telemetry";
+
+    /// <summary>The policy of the anonymous error reports (Laravel "throttle:30,1").</summary>
+    public const string SiemPublicTelemetryPolicy = "siem-telemetry-public";
+
+    /// <summary>The policy of the anonymous load balancer probes (Laravel "throttle:health").</summary>
+    public const string HealthPolicy = "health";
+
+    /// <summary>The policy of the public status page (Laravel "throttle:60,1").</summary>
+    public const string PublicStatusPolicy = "public-status";
+
+    /// <summary>The policy of the Prometheus scrape (Laravel "throttle:120,1").</summary>
+    public const string MetricsScrapePolicy = "metrics-scrape";
+
+    /// <summary>Gets or sets the probes per minute and client address.</summary>
+    public int HealthPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the public status page requests per minute and client address.</summary>
+    public int PublicStatusPermitsPerMinute { get; set; } = 60;
+
+    /// <summary>Gets or sets the scrapes per minute and client address.</summary>
+    public int MetricsScrapePermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the error reports per minute of a signed-in user.</summary>
+    public int SiemTelemetryPermitsPerMinute { get; set; } = 240;
+
+    /// <summary>Gets or sets the anonymous error reports per minute and client address.</summary>
+    public int SiemPublicTelemetryPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
@@ -165,6 +265,11 @@ public sealed class RateLimitingSettings
     public int ArubaWebhookPermitsPerMinute { get; set; } = 240;
 
     /// <summary>
+    /// Gets or sets the payment terminal callbacks a client may send per minute.
+    /// </summary>
+    public int FiscalTerminalCallbackPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>
     /// Gets or sets the Swiss eBill webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EbillWebhookPermitsPerMinute { get; set; } = 300;
@@ -179,10 +284,30 @@ public sealed class RateLimitingSettings
     /// </summary>
     public int PagoPaWebhookPermitsPerMinute { get; set; } = 300;
 
+    /// <summary>Gets or sets the permits per minute and client of the payment provider webhook.</summary>
+    public int PaymentLinkWebhookPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the permits per minute and client of the inbound e-mail webhook of communication.</summary>
+    public int CommunicationInboundWebhookPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>Gets or sets the permits per minute and client of the messaging provider webhooks.</summary>
+    public int OmnichannelWebhookPermitsPerMinute { get; set; } = 600;
+
+    /// <summary>Gets or sets the permits per minute and client of the Teams and Slack callbacks.</summary>
+    public int CollaborationWebhookPermitsPerMinute { get; set; } = 600;
+
+    /// <summary>Gets or sets the permits per minute and client of the messaging document download.</summary>
+    public int OmnichannelMediaPermitsPerMinute { get; set; } = 120;
+
     /// <summary>
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EcommerceWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the OpenAPI.com Invoice webhook calls per minute and client address (Laravel "throttle:300,1").
+    /// </summary>
+    public int OpenApiInvoiceWebhookPermitsPerMinute { get; set; } = 300;
 
     /// <summary>
     /// Gets or sets the kiosk and badge terminal calls per minute and client address (Laravel "throttle:240,1").
@@ -205,6 +330,21 @@ public sealed class RateLimitingSettings
     public int ParkWaiverPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
+    /// Gets or sets the public enrolment form requests of the associations per minute and client address.
+    /// </summary>
+    public int AssociationPublicPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the enrolment submissions per minute and client address.
+    /// </summary>
+    public int AssociationEnrolmentPermitsPerMinute { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets the association payment callbacks per minute and client address.
+    /// </summary>
+    public int AssociationPaymentPermitsPerMinute { get; set; } = 60;
+
+    /// <summary>
     /// Gets or sets the public careers page requests per minute and client address (Laravel "throttle:60,1").
     /// </summary>
     public int CareersPermitsPerMinute { get; set; } = 60;
@@ -218,6 +358,21 @@ public sealed class RateLimitingSettings
     /// Gets or sets the payslip link requests per minute and client address (Laravel "throttle:20,1").
     /// </summary>
     public int PayslipPortalPermitsPerMinute { get; set; } = 20;
+
+    /// <summary>
+    /// Gets or sets the customs portal requests per minute and client address (Laravel "throttle:60,1").
+    /// </summary>
+    public int CustomsPortalPermitsPerMinute { get; set; } = 60;
+
+    /// <summary>
+    /// Gets or sets the childcare family portal requests per minute and client address (Laravel "throttle:60,1").
+    /// </summary>
+    public int ChildcareFamilyPermitsPerMinute { get; set; } = 60;
+
+    /// <summary>
+    /// Gets or sets the approval link requests per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int WorkflowRemoteApprovalPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the electronic signature portal requests per minute and client address (Laravel "throttle:electronic-signature-portal").
@@ -254,10 +409,23 @@ public sealed class RateLimitingSettings
     /// </summary>
     public int OcrInboundEmailPermitsPerMinute { get; set; } = 120;
 
+    /// <summary>Gets or sets the dictionary requests a client address may make per minute.</summary>
+    public int DictionaryPermitsPerMinute { get; set; } = 240;
+
     /// <summary>
     /// Gets or sets the sensitive system requests per minute and user (Laravel "sensitive-system").
     /// </summary>
     public int SensitiveSystemPermitsPerMinute { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the board pack exports per minute and user (Laravel "throttle:20,1").
+    /// </summary>
+    public int DssExportPermitsPerMinute { get; set; } = 20;
+
+    /// <summary>
+    /// Gets or sets the signed report downloads per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int ReportDownloadPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the support account bootstrap requests per minute and client address (Laravel "throttle:5,1").

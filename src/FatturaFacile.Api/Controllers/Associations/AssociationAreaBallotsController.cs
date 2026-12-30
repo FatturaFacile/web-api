@@ -3,6 +3,7 @@
 // </copyright>
 
 using Asp.Versioning;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Associations.Ballots;
 using FatturaFacile.Application.Responses;
@@ -51,6 +52,7 @@ public sealed class AssociationAreaBallotsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Confirmation that the vote was recorded.</returns>
     [HttpPost("{id:guid}/vote", Name = "associations.area.ballots.vote")]
+    [NeverStoreRequest]
     [ProducesResponseType<ApiResponse<CastAreaVoteResultDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

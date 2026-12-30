@@ -16,6 +16,19 @@ namespace FatturaFacile.Api.ContractAuthoring;
 /// </summary>
 internal static class ContractAuthoringBinding
 {
+    /// <summary>
+    /// Gets the body-bound commands whose kind comes from the route. The model binder must not validate their members, or
+    /// it would require the kind of the body before the route value is put on the command; the request validators check
+    /// the body.
+    /// </summary>
+    public static IReadOnlyList<Type> CommandsCompletedByTheRoute { get; } =
+    [
+        typeof(OpenContractRoundCommand),
+        typeof(CreateContractVersionCommand),
+        typeof(CreateContractVersionFromTemplateCommand),
+        typeof(CreateContractSignatureRequestCommand),
+    ];
+
     /// <summary>Puts the clause of the route on a version command.</summary>
     /// <param name="body">The bound body.</param>
     /// <param name="id">The clause of the route.</param>

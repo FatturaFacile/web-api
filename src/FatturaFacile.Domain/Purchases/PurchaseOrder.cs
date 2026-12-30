@@ -67,6 +67,9 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
+    /// <summary>Gets the print language of the document.</summary>
+    public string? Locale { get; private set; }
+
     /// <inheritdoc/>
     public Guid? CompanyId { get; private set; }
 
@@ -317,6 +320,10 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the print language of the document.</summary>
+    /// <param name="locale">The locale code.</param>
+    public void SetLocale(string? locale) => Locale = CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
@@ -641,7 +648,7 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
         ArgumentException.ThrowIfNullOrWhiteSpace(currency);
         var trimmed = currency.Trim();
         return trimmed.Length == 3
-            ? trimmed
+            ? trimmed.ToUpperInvariant()
             : throw new ArgumentOutOfRangeException(nameof(currency), currency, "The currency must have exactly three characters.");
     }
 }

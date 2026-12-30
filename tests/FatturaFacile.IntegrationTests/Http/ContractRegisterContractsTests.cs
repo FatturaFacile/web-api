@@ -235,7 +235,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         Assert.Equal(JsonValueKind.Null, first.GetProperty("notice_given_at").ValueKind);
         Assert.Equal(HttpStatusCode.OK, noBody.StatusCode);
         Assert.Equal(end.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), (await toDate.ReportDataAsync()).GetProperty("end_date").GetString());
-        var renewals = await factory.InGlobalScopeAsync(async ctx => await ctx.Set<ContractRenewal>().AsNoTracking().Where(r => r.ContractId == contract).OrderBy(r => r.NewEndDate).ToListAsync());
+        var renewals = await factory.InGlobalScopeAsync(async ctx => await ctx.Set<ContractRenewal>().IgnoreQueryFilters().AsNoTracking().Where(r => r.ContractId == contract).OrderBy(r => r.NewEndDate).ToListAsync());
         Assert.Equal(3, renewals.Count);
         Assert.All(renewals, r => Assert.Equal(("supplier", ContractRenewal.ManualMode), (r.ContractKind, r.Mode)));
         Assert.Equal(end, renewals[0].PreviousEndDate);
@@ -249,7 +249,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<SupplierContract>().SingleAsync(c => c.Id == renewal);
+            var row = await ctx.Set<SupplierContract>().IgnoreQueryFilters().SingleAsync(c => c.Id == renewal);
             row.SetRenewalTerms(autoRenew: false, noticePeriodDays: null, renewalTermMonths: 6, alertDaysBefore: 30);
             return await ctx.SaveChangesAsync();
         });
@@ -297,7 +297,9 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         var (world, _, contract) = await SeedAsync("RcNotice", c =>
         {
             c.ChangeStatus("active");
-            c.SetRenewalTerms(autoRenew: true, noticePeriodDays: 250, renewalTermMonths: null, alertDaysBefore: 30);
+
+            // The contract ends in 300 days, so the last day to give notice was yesterday
+            c.SetRenewalTerms(autoRenew: true, noticePeriodDays: 301, renewalTermMonths: null, alertDaysBefore: 30);
         });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
@@ -435,7 +437,10 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
         var (world, supplier, contract) = await SeedAsync("RcAccess");
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "RcMember", TenantRoles.Member);
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "RcReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var form = new { kind = "supplier", counterparty_id = supplier, contract_number = "RcAccess-X", title = "t", start_date = Day(0), end_date = Day(5) };
 
@@ -497,7 +502,7 @@ public sealed class ContractRegisterContractsTests(ApiFactory factory) : IClassF
     }
 
     private async Task<DateOnly> EndOfAsync(Guid contract) =>
-        await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<SupplierContract>().AsNoTracking().SingleAsync(c => c.Id == contract)).EndsAt);
+        await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<SupplierContract>().IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Id == contract)).EndsAt);
 
     private async Task<(CatalogWorld World, Guid Supplier, Guid Contract)> SeedAsync(string name, Action<SupplierContract>? configure = null, CatalogWorld? world = null)
     {

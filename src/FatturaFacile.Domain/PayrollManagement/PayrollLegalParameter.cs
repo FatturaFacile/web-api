@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>The legal figures of a topic (a contribution, a tax) in a calendar year, with the source they come from; a row without a company is shared and read only.</summary>
-public sealed class PayrollLegalParameter : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollLegalParameter : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

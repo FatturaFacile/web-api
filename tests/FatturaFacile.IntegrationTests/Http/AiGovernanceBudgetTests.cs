@@ -46,7 +46,8 @@ public sealed class AiGovernanceBudgetTests(ApiFactory factory) : IClassFixture<
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root + path) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only role is refused by the tenant context before the module check on every write.
+            Assert.Equal(string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase) ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 
@@ -96,7 +97,8 @@ public sealed class AiGovernanceBudgetTests(ApiFactory factory) : IClassFixture<
         var usage = budget.GetProperty("usage");
         Assert.Equal(1000, usage.GetProperty("tokens").GetInt64());
         Assert.Equal(50m, usage.GetProperty("token_percent").GetDecimal());
-        Assert.Equal(20m, usage.GetProperty("cost_percent").GetDecimal());
+        // 1000 tokens at 1 CHF per thousand against a limit of 10 CHF
+        Assert.Equal(10m, usage.GetProperty("cost_percent").GetDecimal());
         Assert.Equal("warning", usage.GetProperty("state").GetString());
         Assert.Equal(50, (await january.ReadJsonAsync()).GetProperty("data")[0].GetProperty("usage").GetProperty("tokens").GetInt64());
         Assert.Equal(1000, (await junk.ReadJsonAsync()).GetProperty("data")[0].GetProperty("usage").GetProperty("tokens").GetInt64());

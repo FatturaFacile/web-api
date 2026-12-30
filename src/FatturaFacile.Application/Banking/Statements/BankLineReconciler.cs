@@ -186,7 +186,15 @@ public sealed class BankLineReconciler(
     private async Task RefreshCoreAsync(BankStatement statement, CancellationToken cancellationToken)
     {
         var stored = await repositories.Lines.ListAsync(l => l.BankStatementId == statement.Id, cancellationToken).ConfigureAwait(false);
-        statement.ApplyReconciliation(stored.Count(static l => l.Reconciled));
+        var reconciled = 0;
+        foreach (var listed in stored)
+        {
+            // The list is read from the database, where the changes of this run are not saved yet: count the tracked instance.
+            var line = await repositories.Lines.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false) ?? listed;
+            reconciled += line.Reconciled ? 1 : 0;
+        }
+
+        statement.ApplyReconciliation(reconciled);
         repositories.Statements.Update(statement);
     }
 

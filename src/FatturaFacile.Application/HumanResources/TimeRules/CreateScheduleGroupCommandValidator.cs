@@ -14,7 +14,7 @@ public sealed class CreateScheduleGroupCommandValidator : AbstractValidator<Crea
     /// <summary>Initializes a new instance of the <see cref="CreateScheduleGroupCommandValidator"/> class.</summary>
     public CreateScheduleGroupCommandValidator()
     {
-        this.Check<CreateScheduleGroupCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "name", command.Name, Presence.Required, 120);
             _ = ContractRules.Filled(failures, "is_active", command.IsActive, Presence.RequiredWhenSent);

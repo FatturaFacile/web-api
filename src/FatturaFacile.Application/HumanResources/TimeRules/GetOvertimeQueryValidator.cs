@@ -14,6 +14,6 @@ public sealed class GetOvertimeQueryValidator : AbstractValidator<GetOvertimeQue
     /// <summary>Initializes a new instance of the <see cref="GetOvertimeQueryValidator"/> class.</summary>
     public GetOvertimeQueryValidator()
     {
-        this.Check<GetOvertimeQuery>((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
+        this.Check((query, failures) => TimePeriodRules.Check(failures, query.From, query.To, limitToYear: true));
     }
 }

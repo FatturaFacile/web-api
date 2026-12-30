@@ -105,7 +105,7 @@ public sealed class SaveCustomsTaricCodeCommandValidatorTests
     [InlineData(1001, false)]
     public async Task DutyRatePercent_MustBeInRange(double percent, bool valid)
     {
-        var result = await Validate(Valid() with { DutyRatePercent = Set<decimal?>((decimal)percent) });
+        var result = await Validate(Valid() with { DutyRatePercent = Set<decimal?>(Math.Round((decimal)percent, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(valid, result.IsValid);
     }

@@ -14,7 +14,7 @@ public sealed class RunLeaveAccrualsCommandValidator : AbstractValidator<RunLeav
     /// <summary>Initializes a new instance of the <see cref="RunLeaveAccrualsCommandValidator"/> class.</summary>
     public RunLeaveAccrualsCommandValidator()
     {
-        this.Check<RunLeaveAccrualsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             if (command.FiscalYear.Or(fallback: null) is < 2000 or > 2100)
             {

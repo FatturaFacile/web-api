@@ -19,8 +19,8 @@ public sealed class TravelTripAccess(IRepository<TravelTrip> trips, TravelActors
     /// <param name="tripId">The identifier of the trip.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The trip.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The trip does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user may not reach the trip.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The trip does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user may not reach the trip.</exception>
     public async Task<TravelTrip> RequireAsync(Guid tripId, CancellationToken cancellationToken)
     {
         await actors.EnsureMemberAsync(cancellationToken).ConfigureAwait(false);
@@ -33,7 +33,7 @@ public sealed class TravelTripAccess(IRepository<TravelTrip> trips, TravelActors
     /// <param name="tripId">The identifier of the trip.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The trip.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The trip is submitted, rejected or reconciled.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The trip is submitted, rejected or reconciled.</exception>
     public async Task<TravelTrip> RequireWorkingAsync(Guid tripId, CancellationToken cancellationToken)
     {
         var trip = await RequireAsync(tripId, cancellationToken).ConfigureAwait(false);

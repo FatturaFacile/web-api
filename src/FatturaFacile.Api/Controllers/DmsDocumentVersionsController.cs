@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.DocumentManagement;
+using FatturaFacile.Api.Middleware;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.DocumentManagement;
@@ -115,7 +116,7 @@ public sealed class DmsDocumentVersionsController(ISender mediator, ResourceMess
     {
         var file = await mediator.Send(new GetDocumentVersionFileQuery(id, versionId, Inline: true), cancellationToken).ConfigureAwait(false);
         Response.Headers.XContentTypeOptions = "nosniff";
-        Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        HttpContext.Items[SecurityHeadersMiddleware.ContentSecurityPolicyItem] = "default-src 'none'; sandbox";
         Response.Headers.ContentDisposition = $"inline; filename*=UTF-8''{Uri.EscapeDataString(file.FileName)}";
         return File(file.Content.ToArray(), file.ContentType);
     }

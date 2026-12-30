@@ -275,6 +275,8 @@ public sealed class LedgerReportsTests(ApiFactory factory) : IClassFixture<ApiFa
     private async Task<(HttpClient Client, LedgerActivity Activity)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        // The scenarios below read the books in euro
+        await factory.UseEuroBooksAsync(world.Tenant);
         var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         return (http, await LedgerActivity.SeedAsync(http));
     }

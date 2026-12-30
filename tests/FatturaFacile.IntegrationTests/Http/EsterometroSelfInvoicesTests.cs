@@ -33,7 +33,7 @@ public sealed class EsterometroSelfInvoicesTests(ApiFactory factory) : IClassFix
         var searchBody = await searched.ReadJsonAsync();
         var noneBody = await none.ReadJsonAsync();
         Assert.Equal("TD17", invoice.GetProperty("document_type").GetString());
-        Assert.Equal("draft", invoice.GetProperty("status").GetString());
+        Assert.Equal("DRAFT", invoice.GetProperty("status").GetString());
         Assert.Equal(1000m, invoice.GetProperty("taxable_amount_eur").AsDecimal());
         Assert.Equal(220m, invoice.GetProperty("vat_amount_eur").AsDecimal());
         Assert.Contains("<FatturaElettronica", invoice.GetProperty("xml_content").GetString(), StringComparison.Ordinal);
@@ -127,7 +127,7 @@ public sealed class EsterometroSelfInvoicesTests(ApiFactory factory) : IClassFix
     public async Task SelfInvoice_IsGeneratedFromASupplierInvoice()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroPassive");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-10");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var path = $"{SelfInvoices}/from-passive/{passive}";
@@ -245,6 +245,9 @@ public sealed class EsterometroSelfInvoicesTests(ApiFactory factory) : IClassFix
         supplier_country_code = "DE",
         supplier_name = supplier,
         supplier_vat_number = "DE123456789",
+
+        // The file to SDI needs the seat of the supplier
+        supplier_address = new { street = "Alexanderplatz 1", postal_code = "10178", city = "Berlin" },
         original_invoice_number = "INV-" + supplier,
         original_invoice_date = "2026-03-01",
         original_currency = "EUR",

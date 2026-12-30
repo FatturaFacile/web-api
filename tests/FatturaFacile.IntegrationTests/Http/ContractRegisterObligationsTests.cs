@@ -93,7 +93,7 @@ public sealed class ContractRegisterObligationsTests(ApiFactory factory) : IClas
         using var badKind = await client.GetAtAsync($"{Register}/prospect/{contract}/obligations");
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<SupplierContract>().SingleAsync(c => c.Id == contract);
+            var row = await ctx.Set<SupplierContract>().IgnoreQueryFilters().SingleAsync(c => c.Id == contract);
             row.ChangeStatus(SupplierContractStatuses.Terminated);
             return await ctx.SaveChangesAsync();
         });
@@ -119,7 +119,7 @@ public sealed class ContractRegisterObligationsTests(ApiFactory factory) : IClas
         var raisedAt = DateTime.UtcNow.AddDays(-1);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<ContractObligation>().SingleAsync(o => o.Id == Guid.Parse(item.Id()));
+            var row = await ctx.Set<ContractObligation>().IgnoreQueryFilters().SingleAsync(o => o.Id == Guid.Parse(item.Id()));
             ctx.Entry(row).Property(o => o.RemindedAt).CurrentValue = raisedAt;
             return await ctx.SaveChangesAsync();
         });
@@ -311,7 +311,10 @@ public sealed class ContractRegisterObligationsTests(ApiFactory factory) : IClas
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "RgMember", TenantRoles.Member);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "RgReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var item = await CreateAsync(owner, contract, new { type = "obligation", title = "Guarded", due_date = Day(5) });
         var form = new { type = "obligation", title = "x", due_date = Day(1) };
@@ -377,7 +380,7 @@ public sealed class ContractRegisterObligationsTests(ApiFactory factory) : IClas
 
     private async Task<DateTime?> ReminderAsync(string id) =>
         await factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.Set<ContractObligation>().AsNoTracking().SingleAsync(o => o.Id == Guid.Parse(id))).RemindedAt);
+            (await ctx.Set<ContractObligation>().IgnoreQueryFilters().AsNoTracking().SingleAsync(o => o.Id == Guid.Parse(id))).RemindedAt);
 
     private async Task<(CatalogWorld World, Guid Contract)> SeedContractAsync(string name)
     {

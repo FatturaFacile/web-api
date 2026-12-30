@@ -27,6 +27,7 @@ namespace FatturaFacile.Api.Controllers;
 [Route("api/v{version:apiVersion}/hr/employees")]
 [Produces("application/json")]
 [RequireTenantContext]
+[MaskFields("hr.employee")]
 public sealed class HumanResourcesEmployeesController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = "hr";
@@ -34,6 +35,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <summary>Lists the employees, newest first.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.view")]
     [HttpGet(Name = "hr.employees.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<EmployeeDto>>>(StatusCodes.Status200OK)]
@@ -63,6 +65,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.update")]
     [HttpPost(Name = "hr.employees.store")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<EmployeeDto>>(StatusCodes.Status201Created)]
@@ -80,6 +83,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <param name="id">The record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.view")]
     [HttpGet("{id:guid}", Name = "hr.employees.show")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<EmployeeDto>>(StatusCodes.Status200OK)]
@@ -98,6 +102,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.update")]
     [HttpPut("{id:guid}", Name = "hr.employees.update")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<EmployeeDto>>(StatusCodes.Status200OK)]
@@ -116,6 +121,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <param name="id">The record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.update")]
     [HttpDelete("{id:guid}", Name = "hr.employees.destroy")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
@@ -134,6 +140,7 @@ public sealed class HumanResourcesEmployeesController(ISender mediator, Resource
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
+    [RoleRule("hr.employees.update")]
     [HttpPost("{id:guid}/complete-probation", Name = "hr.employees.complete-probation")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<EmployeeDto>>(StatusCodes.Status200OK)]

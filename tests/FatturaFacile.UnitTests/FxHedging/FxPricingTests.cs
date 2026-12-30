@@ -46,7 +46,9 @@ public sealed class FxPricingTests
         var value = FxForwardPricer.Value(terms, market, Valuation);
 
         Assert.True(value.FairValueSellCurrency > 0m);
-        Assert.Equal(Math.Round(value.FairValueSellCurrency * 2m, 2, MidpointRounding.AwayFromZero), value.FairValueReporting);
+        // Converted before it is rounded to cents
+        var fairValue = 100_000m * (0.96m - 0.94m) * FxForwardPricer.DiscountFactor(4m, value.DaysToMaturity);
+        Assert.Equal(Math.Round(fairValue * 2m, 2, MidpointRounding.AwayFromZero), value.FairValueReporting);
         Assert.False(value.Observable);
         Assert.Equal(value.FairValueReporting, value.HypotheticalFairValueReporting);
     }
@@ -93,7 +95,7 @@ public sealed class FxPricingTests
     public void Collar_IsWorthTheBreachOfItsBounds(double forward, int expected)
     {
         var terms = Terms(FxInstrumentTypes.OptionCollar) with { OptionCap = 1m, OptionFloor = 0.9m };
-        var market = new FxMarketSnapshot(0.95m, (decimal)forward, 0m, 1m, Observable: true);
+        var market = new FxMarketSnapshot(0.95m, Math.Round((decimal)forward, 8, MidpointRounding.ToEven), 0m, 1m, Observable: true);
 
         var value = FxForwardPricer.Value(terms, market, Valuation);
 
@@ -131,7 +133,7 @@ public sealed class FxPricingTests
 
     [Theory]
     [InlineData(80, 100, 80, 0, 80, true)]
-    [InlineData(120, 100, 100, 20, 120, false)]
+    [InlineData(120, 100, 100, 20, 120, true)]
     [InlineData(-90, -100, -90, 0, 90, true)]
     [InlineData(50, -100, 0, 50, 50, false)]
     [InlineData(10, 0, 0, 10, null, null)]

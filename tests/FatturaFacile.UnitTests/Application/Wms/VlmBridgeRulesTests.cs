@@ -20,13 +20,13 @@ public sealed class VlmBridgeRulesTests
     [Fact]
     public void Sign_WritesTheShaPrefixAndTheHexHmacOfTheBody()
     {
-        var signature = VlmSignature.Sign("{\"a\":1}", "secret");
+        var signature = VlmSignature.Sign(/*lang=json,strict*/ "{\"a\":1}", "secret");
 
         Assert.StartsWith("sha256=", signature, StringComparison.Ordinal);
         Assert.Equal(7 + 64, signature.Length);
-        Assert.Equal(signature, VlmSignature.Sign("{\"a\":1}", "secret"));
-        Assert.NotEqual(signature, VlmSignature.Sign("{\"a\":2}", "secret"));
-        Assert.NotEqual(signature, VlmSignature.Sign("{\"a\":1}", "other"));
+        Assert.Equal(signature, VlmSignature.Sign(/*lang=json,strict*/ "{\"a\":1}", "secret"));
+        Assert.NotEqual(signature, VlmSignature.Sign(/*lang=json,strict*/ "{\"a\":2}", "secret"));
+        Assert.NotEqual(signature, VlmSignature.Sign(/*lang=json,strict*/ "{\"a\":1}", "other"));
     }
 
     [Theory]
@@ -81,9 +81,9 @@ public sealed class VlmBridgeRulesTests
     {
         var failures = new List<ValidationFailure>();
 
-        var minimal = VlmCallbackPayload.Read("{\"correlation_id\":\"abc\",\"status\":\"in_progress\"}", failures);
-        var full = VlmCallbackPayload.Read("{\"correlation_id\":\"abc\",\"status\":\"completed\",\"quantity\":2.5,\"error\":null}", failures);
-        var failed = VlmCallbackPayload.Read("{\"correlation_id\":\"abc\",\"status\":\"failed\",\"quantity\":null,\"error\":\"jam\"}", failures);
+        var minimal = VlmCallbackPayload.Read(/*lang=json,strict*/ "{\"correlation_id\":\"abc\",\"status\":\"in_progress\"}", failures);
+        var full = VlmCallbackPayload.Read(/*lang=json,strict*/ "{\"correlation_id\":\"abc\",\"status\":\"completed\",\"quantity\":2.5,\"error\":null}", failures);
+        var failed = VlmCallbackPayload.Read(/*lang=json,strict*/ "{\"correlation_id\":\"abc\",\"status\":\"failed\",\"quantity\":null,\"error\":\"jam\"}", failures);
 
         Assert.Empty(failures);
         Assert.Equal(("abc", "in_progress", null, null), (minimal!.CorrelationId, minimal.Status, minimal.Quantity, minimal.Error));
@@ -96,15 +96,15 @@ public sealed class VlmBridgeRulesTests
     [InlineData("not json", "correlation_id")]
     [InlineData("[1]", "correlation_id")]
     [InlineData("{}", "correlation_id")]
-    [InlineData("{\"correlation_id\":5,\"status\":\"completed\"}", "correlation_id")]
-    [InlineData("{\"correlation_id\":\"\",\"status\":\"completed\"}", "correlation_id")]
-    [InlineData("{\"correlation_id\":\"0123456789012345678901234567890123456\",\"status\":\"completed\"}", "correlation_id")]
-    [InlineData("{\"correlation_id\":\"a\"}", "status")]
-    [InlineData("{\"correlation_id\":\"a\",\"status\":\"queued\"}", "status")]
-    [InlineData("{\"correlation_id\":\"a\",\"status\":\"completed completed completed\"}", "status")]
-    [InlineData("{\"correlation_id\":\"a\",\"status\":\"completed\",\"error\":5}", "error")]
-    [InlineData("{\"correlation_id\":\"a\",\"status\":\"completed\",\"quantity\":\"x\"}", "quantity")]
-    [InlineData("{\"correlation_id\":\"a\",\"status\":\"completed\",\"quantity\":-1}", "quantity")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":5,\"status\":\"completed\"}", "correlation_id")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"\",\"status\":\"completed\"}", "correlation_id")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"0123456789012345678901234567890123456\",\"status\":\"completed\"}", "correlation_id")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\"}", "status")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\",\"status\":\"queued\"}", "status")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\",\"status\":\"completed completed completed\"}", "status")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\",\"status\":\"completed\",\"error\":5}", "error")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\",\"status\":\"completed\",\"quantity\":\"x\"}", "quantity")]
+    [InlineData(/*lang=json,strict*/ "{\"correlation_id\":\"a\",\"status\":\"completed\",\"quantity\":-1}", "quantity")]
     public void Callback_ReportsEveryInvalidField(string body, string field)
     {
         var failures = new List<ValidationFailure>();
@@ -144,12 +144,12 @@ public sealed class VlmBridgeRulesTests
         var request = NewRequest();
         request.Describe(new VlmRequestDetails { Quantity = 5m, PositionCode = "P1" });
 
-        Assert.True(request.Apply("in_progress", null, null, "fallback", "{\"x\":1}", at));
+        Assert.True(request.Apply("in_progress", null, null, "fallback", /*lang=json,strict*/ "{\"x\":1}", at));
         Assert.Null(request.CompletedAt);
         Assert.True(request.Apply("completed", null, null, "fallback", null, at));
         Assert.False(request.Apply("failed", 1m, "late", "fallback", null, at.AddHours(1)));
 
-        Assert.Equal(("completed", 5m, null, "{\"x\":1}", (DateTime?)at), (request.Status, request.QuantityConfirmed, request.ErrorMessage, request.ResponseJson, request.CompletedAt));
+        Assert.Equal(("completed", 5m, null, /*lang=json,strict*/ "{\"x\":1}", (DateTime?)at), (request.Status, request.QuantityConfirmed, request.ErrorMessage, request.ResponseJson, request.CompletedAt));
     }
 
     [Fact]
@@ -175,10 +175,10 @@ public sealed class VlmBridgeRulesTests
         var request = NewRequest();
 
         request.CountAttempt();
-        request.KeepResponse("{\"refused\":true}");
-        request.Dispatch(new string('r', 130), "{\"ok\":true}", DateTime.UtcNow);
+        request.KeepResponse(/*lang=json,strict*/ "{\"refused\":true}");
+        request.Dispatch(new string('r', 130), /*lang=json,strict*/ "{\"ok\":true}", DateTime.UtcNow);
 
-        Assert.Equal((1, "dispatched", 120, "{\"ok\":true}"), (request.Attempts, request.Status, request.ExternalReference!.Length, request.ResponseJson));
+        Assert.Equal((1, "dispatched", 120, /*lang=json,strict*/ "{\"ok\":true}"), (request.Attempts, request.Status, request.ExternalReference!.Length, request.ResponseJson));
     }
 
     [Fact]
@@ -236,9 +236,9 @@ public sealed class VlmBridgeRulesTests
     {
         var failures = new List<ValidationFailure>();
 
-        VlmDeviceRules.CheckSettings(failures, Settings("{\"dispatch_path\":\"/a\",\"operations\":{\"pick\":\"PICK\"},\"statuses\":{\"DONE\":\"completed\"}}"));
+        VlmDeviceRules.CheckSettings(failures, Settings(/*lang=json,strict*/ "{\"dispatch_path\":\"/a\",\"operations\":{\"pick\":\"PICK\"},\"statuses\":{\"DONE\":\"completed\"}}"));
         VlmDeviceRules.CheckSettings(failures, Settings("[]"));
-        VlmDeviceRules.CheckSettings(failures, Settings("{\"operations\":[],\"statuses\":[]}"));
+        VlmDeviceRules.CheckSettings(failures, Settings(/*lang=json,strict*/ "{\"operations\":[],\"statuses\":[]}"));
         VlmDeviceRules.CheckSettings(failures, default);
         VlmDeviceRules.CheckSettings(failures, new Optional<JsonElement?>(value: null));
 
@@ -247,13 +247,13 @@ public sealed class VlmBridgeRulesTests
 
     [Theory]
     [InlineData("\"text\"", "settings")]
-    [InlineData("{\"dispatch_path\":5}", "settings.dispatch_path")]
-    [InlineData("{\"ping_path\":\"%PATH%\"}", "settings.ping_path")]
-    [InlineData("{\"operations\":\"x\"}", "settings.operations")]
-    [InlineData("{\"operations\":{\"pick\":5}}", "settings.operations.pick")]
-    [InlineData("{\"operations\":{\"pick\":\"%OPERATION%\"}}", "settings.operations.pick")]
-    [InlineData("{\"statuses\":[1]}", "settings.statuses")]
-    [InlineData("{\"statuses\":{\"DONE\":\"queued\"}}", "settings.statuses.DONE")]
+    [InlineData(/*lang=json,strict*/ "{\"dispatch_path\":5}", "settings.dispatch_path")]
+    [InlineData(/*lang=json,strict*/ "{\"ping_path\":\"%PATH%\"}", "settings.ping_path")]
+    [InlineData(/*lang=json,strict*/ "{\"operations\":\"x\"}", "settings.operations")]
+    [InlineData(/*lang=json,strict*/ "{\"operations\":{\"pick\":5}}", "settings.operations.pick")]
+    [InlineData(/*lang=json,strict*/ "{\"operations\":{\"pick\":\"%OPERATION%\"}}", "settings.operations.pick")]
+    [InlineData(/*lang=json,strict*/ "{\"statuses\":[1]}", "settings.statuses")]
+    [InlineData(/*lang=json,strict*/ "{\"statuses\":{\"DONE\":\"queued\"}}", "settings.statuses.DONE")]
     public void Settings_RefuseWrongValues(string json, string field)
     {
         var failures = new List<ValidationFailure>();

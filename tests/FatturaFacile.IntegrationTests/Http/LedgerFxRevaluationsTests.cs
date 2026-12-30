@@ -3,7 +3,9 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.LedgerTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -11,7 +13,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
-    public async Task Store_WithoutOpenItems_RecordsNothingAndAnswers201()
+    public async Task Store_WithoutOpenItems_IsRefused()
     {
         var (client, _) = await SetUpAsync("FxStore");
         using var http = client;
@@ -19,9 +21,8 @@ public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixtur
         using var response = await http.PostAsJsonAsync(FxRevaluationsRoot, new { revaluation_date = "2026-03-31", currency = "USD" });
         var json = await response.ReadJsonAsync();
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal("Open items revalued", json.GetProperty("message").GetString());
-        Assert.Equal(0, json.GetProperty("data").GetArrayLength());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains("No open receivable or payable in a foreign currency", json.GetRawText(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -43,8 +44,10 @@ public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixtur
     [Fact]
     public async Task Store_WithAnIdempotencyKey_AnswersTheReplay()
     {
-        var (client, _) = await SetUpAsync("FxIdem");
-        using var http = client;
+        var world = await factory.SeedLedgerWorldAsync("FxIdem");
+        using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var accounts = await LedgerJournalsTests.SeedAsync(http);
+        await OpenUsdReceivableAsync(http, world.Tenant, accounts);
         var key = "fx-" + Guid.NewGuid().ToString("N");
 
         using var first = await http.PostIdempotentAsync(FxRevaluationsRoot, new { revaluation_date = "2026-03-31" }, key);
@@ -52,6 +55,7 @@ public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixtur
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal("true", Assert.Single(replay.Headers.GetValues("Idempotent-Replayed")));
+        Assert.Equal(1, (await first.ReadJsonAsync()).GetProperty("data").GetArrayLength());
     }
 
     [Fact]
@@ -109,6 +113,37 @@ public sealed class LedgerFxRevaluationsTests(ApiFactory factory) : IClassFixtur
 
     private static async Task<string[]> ErrorKeysAsync(HttpResponseMessage response) =>
         [.. (await response.ReadJsonAsync()).GetProperty("errors").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)];
+
+    /// <summary>
+    /// Posts a sale in dollars at parity with a closing rate that leaves its value unchanged: nothing to book, one row to record.
+    /// </summary>
+    /// <param name="client">The signed-in client.</param>
+    /// <param name="tenant">The tenant.</param>
+    /// <param name="accounts">The accounts of the journal.</param>
+    /// <returns>A task that ends when the journal is posted and the rate seeded.</returns>
+    private async Task OpenUsdReceivableAsync(HttpClient client, Guid tenant, LedgerJournalsTests.JournalAccounts accounts)
+    {
+        var customer = await factory.AddContactAsync(tenant, "Dollar customer");
+        var body = LedgerJournalsTests.Body(accounts, "2026-03-10");
+        body["status"] = "posted";
+        body["lines"] = new object[]
+        {
+            new { account_id = accounts.Debit, debit_amount = 100, partner_type = "customer", partner_id = customer },
+            new { account_id = accounts.Credit, credit_amount = 100 },
+        };
+        using var posted = await client.PostAsJsonAsync(JournalsRoot, body);
+        Assert.Equal(HttpStatusCode.Created, posted.StatusCode);
+
+        // A manual journal is booked in the accounting currency only: the open item is turned into a dollar one, at parity.
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var item = await ctx.Set<CustomerSubledgerItem>().IgnoreQueryFilters().SingleAsync(i => i.CustomerId == customer);
+            item.UseCurrency("USD");
+            return await ctx.SaveChangesAsync();
+        });
+        await factory.ClearExchangeRatesAsync(tenant);
+        await factory.SeedExchangeRateAsync(tenant, "CHF", "USD", new DateOnly(2026, 3, 31), 1m);
+    }
 
     private async Task<(HttpClient Client, LedgerJournalsTests.JournalAccounts Accounts)> SetUpAsync(string label)
     {

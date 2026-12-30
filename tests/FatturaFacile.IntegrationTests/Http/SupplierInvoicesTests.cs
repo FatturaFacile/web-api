@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -191,6 +192,15 @@ public sealed class SupplierInvoicesTests(ApiFactory factory) : IClassFixture<Ap
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var unpaid = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "P-1" });
         var partial = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "P-2", Paid = 50m });
+
+        // The paid total of a document is the sum of its payments
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var earlier = new SupplierPayment(partial.Id, 50m, new DateOnly(2026, 3, 10), SupplierPayment.PaymentType);
+            earlier.AssignTenant(world.Tenant);
+            _ = ctx.Set<SupplierPayment>().Add(earlier);
+            return await ctx.SaveChangesAsync();
+        });
 
         using var full = await client.PostAtAsync($"{Root}/{unpaid.Id}/mark-paid");
         using var rest = await client.PostAtAsync($"{Root}/{partial.Id}/mark-paid");

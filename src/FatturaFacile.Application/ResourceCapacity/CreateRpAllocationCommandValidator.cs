@@ -22,7 +22,7 @@ public sealed class CreateRpAllocationCommandValidator : AbstractValidator<Creat
     /// <param name="projects">The projects.</param>
     public CreateRpAllocationCommandValidator(IRepository<Employee> employees, IRepository<PrjProject> projects)
     {
-        this.Check<CreateRpAllocationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             ContractRules.OneOf(failures, "booking_type", command.BookingType, Presence.Required, RpBookingTypes.All);
@@ -45,7 +45,7 @@ public sealed class CreateRpAllocationCommandValidator : AbstractValidator<Creat
                 ContractRules.Add(failures, "required_skill_ids", $"The required skill ids field must not have more than {MaxSkills} items.");
             }
         });
-        this.CheckLookups<CreateRpAllocationCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.EmployeeId.Or(fallback: null) is { } employeeId && !await employees.AnyAsync(e => e.Id == employeeId, cancellationToken).ConfigureAwait(false))
             {

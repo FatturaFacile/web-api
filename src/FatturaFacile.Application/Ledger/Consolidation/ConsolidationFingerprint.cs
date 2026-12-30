@@ -36,6 +36,11 @@ public static class ConsolidationFingerprint
         {
             var member = input.Member;
             Add(text, "member", member.MemberTenantId, member.OwnershipPercentage, member.ConsolidationMethod, member.IsParent, member.HolderTenantId, member.FiscalYearOffsetMonths, member.TaxRate, member.ConsolidationBasis, input.Ledger.Currency, input.ClosingRate, input.AverageRate);
+            if (input.HistoricalRate is { } historical)
+            {
+                Add(text, "historical-rate", member.MemberTenantId, historical);
+            }
+
             foreach (var account in input.Ledger.Accounts)
             {
                 Add(text, "account", account.AccountId, account.AccountType, account.Net);

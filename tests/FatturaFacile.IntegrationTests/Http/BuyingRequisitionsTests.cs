@@ -76,6 +76,7 @@ public sealed class BuyingRequisitionsTests(ApiFactory factory) : IClassFixture<
         using var created = await client.PostAsJsonAsync(Legacy, new
         {
             title = "Legacy",
+            urgency = "medium",
             required_by_date = "2030-01-31",
             lines = new[] { new { description = "Chairs", quantity_requested = 4, uom = "PCS", estimated_unit_price = 25 } },
         });
@@ -103,7 +104,7 @@ public sealed class BuyingRequisitionsTests(ApiFactory factory) : IClassFixture<
         var world = await SeedAsync();
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(world.OwnerEmail);
 
-        using var response = await client.PostAsJsonAsync($"{V1}/budget-preview", new { currency = "CHF", lines = new[] { new { description = "x", quantity = 1, estimated_unit_price = 10 } } });
+        using var response = await client.PostAsJsonAsync($"{V1}/budget-preview", new { currency = "CHF", cost_center_id = Guid.NewGuid(), lines = new[] { new { description = "x", quantity = 1, estimated_unit_price = 10 } } });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

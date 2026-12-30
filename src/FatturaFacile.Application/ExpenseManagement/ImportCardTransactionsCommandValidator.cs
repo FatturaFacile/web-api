@@ -40,7 +40,7 @@ public sealed class ImportCardTransactionsCommandValidator : AbstractValidator<I
         });
     }
 
-    private static void ValidateRow(ExpenseCardTransactionInput row, string path, FluentValidation.ValidationContext<ImportCardTransactionsCommand> context)
+    private static void ValidateRow(ExpenseCardTransactionInput row, string path, ValidationContext<ImportCardTransactionsCommand> context)
     {
         if (row.ExternalId is { Length: > 80 })
         {

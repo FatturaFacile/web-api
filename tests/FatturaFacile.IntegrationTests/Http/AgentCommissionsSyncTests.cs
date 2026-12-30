@@ -35,7 +35,8 @@ public sealed class AgentCommissionsSyncTests(ApiFactory factory) : IClassFixtur
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         var result = (await first.ReadJsonAsync()).GetProperty("data");
-        Assert.Equal(4, result.GetProperty("period_invoices").GetInt32());
+        // Every counted invoice of the period is looked at, the draft included
+        Assert.Equal(5, result.GetProperty("period_invoices").GetInt32());
         Assert.Equal([18.33m, 55.00m], afterFirst.Select(e => e.CommissionAmount).Order());
         Assert.All(afterFirst, e =>
         {
@@ -61,6 +62,8 @@ public sealed class AgentCommissionsSyncTests(ApiFactory factory) : IClassFixtur
         var customer = Guid.Parse(await sales.CreateCustomerAsync());
         _ = await sales.CreateAgentAsync(world.Anna, ("default_rate", 5.5));
         var invoice = await factory.SeedAgentInvoiceAsync(world.Tenant, customer, world.Anna, new DateOnly(2026, 3, 10), [1000m, 333.33m], new AgentInvoiceOptions { Gross = 1626.66m });
+        // The commission is accrued before the credit note corrects the invoice
+        using var accrued = await sales.PostAsJsonAsync(Root + "/sync", new { from = "2026-03-01", to = "2026-03-31" });
         _ = await factory.SeedAgentInvoiceAsync(
             world.Tenant,
             customer,
@@ -73,6 +76,7 @@ public sealed class AgentCommissionsSyncTests(ApiFactory factory) : IClassFixtur
         var entries = (await factory.LedgerOfAsync(world.Tenant)).OrderByDescending(e => e.BaseAmount).ToList();
         var movements = await factory.MovementsOfAsync(world.Tenant);
 
+        Assert.Equal(HttpStatusCode.OK, accrued.StatusCode);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal([27.50m, 9.17m], entries.Select(e => e.CreditedAmount));
         Assert.Equal([27.50m, 9.16m], entries.Select(e => e.EligibleAmount));
@@ -103,7 +107,7 @@ public sealed class AgentCommissionsSyncTests(ApiFactory factory) : IClassFixtur
         _ = await factory.SeedAgentInvoiceAsync(world.Tenant, customer, world.Bruno, new DateOnly(2026, 4, 5), [800m, 700m], new AgentInvoiceOptions { Gross = 1830m });
 
         using var response = await sales.PostAsJsonAsync(Root + "/sync", new { from = "2026-04-01", to = "2026-04-30" });
-        var entries = (await factory.LedgerOfAsync(world.Tenant)).OrderBy(e => e.BaseAmount).ToList();
+        var entries = (await factory.LedgerOfAsync(world.Tenant)).OrderByDescending(e => e.BaseAmount).ToList();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal([24.00m, 31.00m], entries.Select(e => e.CommissionAmount));

@@ -38,7 +38,7 @@ public sealed class ArubaUploadTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal("UP-1", data.GetProperty("invoice_number").GetString());
         Assert.Equal("TD01", data.GetProperty("invoice_type").GetString());
         Assert.Equal("IT09876543210", data.GetProperty("sender").GetProperty("vat_code").GetString());
-        Assert.False(data.GetProperty("is_signed").GetBoolean());
+        Assert.False(data.GetProperty("signed").GetBoolean());
         Assert.True(data.GetProperty("has_xml").GetBoolean());
         Assert.Equal(data.GetProperty("id").GetGuid(), Assert.Single((await listed.DataAsync()).EnumerateArray()).GetProperty("id").GetGuid());
         Assert.Contains("UP-1", await file.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -57,7 +57,7 @@ public sealed class ArubaUploadTests(ApiFactory factory) : IClassFixture<ApiFact
         using var dryRun = await PostFileAsync(client, Uploads + "/unsigned?dry_run=true", FileName, Invoice("UP-3"));
         using var listed = await client.GetAtAsync(ArubaTestSupport.Root + "/invoices-out");
 
-        Assert.True((await signed.DataAsync(HttpStatusCode.Created)).GetProperty("is_signed").GetBoolean());
+        Assert.True((await signed.DataAsync(HttpStatusCode.Created)).GetProperty("signed").GetBoolean());
         Assert.Single((await listed.DataAsync()).EnumerateArray());
         Assert.True((await dryRun.DataAsync()).GetProperty("valid").GetBoolean());
     }

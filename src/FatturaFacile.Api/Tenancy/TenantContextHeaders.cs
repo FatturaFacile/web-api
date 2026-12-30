@@ -30,6 +30,11 @@ public static class TenantContextHeaders
     public const string BranchId = "X-Branch-Id";
 
     /// <summary>
+    /// The header the branch selector of the frontend sends; it wins over <see cref="BranchId"/>.
+    /// </summary>
+    public const string ActiveBranchId = "X-Active-Branch-Id";
+
+    /// <summary>
     /// The query parameter naming the active tenant.
     /// </summary>
     public const string TenantIdQuery = "tenant_id";
@@ -67,5 +72,32 @@ public static class TenantContextHeaders
 
         string? fromQuery = request.Query[query];
         return string.IsNullOrWhiteSpace(fromQuery) ? null : fromQuery;
+    }
+
+    /// <summary>
+    /// Reads the requested branch: the "X-Active-Branch-Id" header, then "X-Branch-Id", then the "branch_id" query
+    /// parameter, which lists also use as a filter and therefore comes last.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The raw branch identifier, or <see langword="null"/>.</returns>
+    public static string? ReadBranch(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string? active = request.Headers[ActiveBranchId];
+        return string.IsNullOrWhiteSpace(active) ? Read(request, BranchId, BranchIdQuery) : active;
+    }
+
+    /// <summary>
+    /// Reads the requested company: the "X-Company-Id" header, then the "company_id" query parameter, which lists also
+    /// use as a filter: a query value that is no identifier is left to the endpoint to report.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The raw company identifier, or <see langword="null"/>.</returns>
+    public static string? ReadCompany(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string? fromHeader = request.Headers[CompanyId];
+        var fromQuery = Guid.TryParse(request.Query[CompanyIdQuery], out var company) ? company.ToString("D") : null;
+        return string.IsNullOrWhiteSpace(fromHeader) ? fromQuery : fromHeader;
     }
 }

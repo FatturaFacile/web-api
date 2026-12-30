@@ -22,6 +22,7 @@ namespace FatturaFacile.Application.Customs;
 /// <param name="contacts">The contacts.</param>
 /// <param name="notes">The delivery notes.</param>
 /// <param name="products">The products.</param>
+/// <param name="dossiers">The forwarding dossiers.</param>
 /// <param name="numbering">The numbering of the declarations.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCustomsDeclarationCommandHandler(
@@ -30,6 +31,7 @@ public sealed class SaveCustomsDeclarationCommandHandler(
     IRepository<Contact> contacts,
     IRepository<DeliveryNote> notes,
     IRepository<CatalogProduct> products,
+    IRepository<CustomsDossier> dossiers,
     CustomsDeclarationNumbering numbering,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCustomsDeclarationCommand, CustomsDeclarationDto>
@@ -154,8 +156,7 @@ public sealed class SaveCustomsDeclarationCommandHandler(
 
     private async Task RequireReferencesAsync(SaveCustomsDeclarationCommand request, CancellationToken cancellationToken)
     {
-        // Dossiers are not ported yet (T1-234): none can be named.
-        if (request.DossierId.Value is not null)
+        if (request.DossierId.Value is { } dossier && !await dossiers.AnyAsync(d => d.Id == dossier, cancellationToken).ConfigureAwait(false))
         {
             throw CustomsErrors.InvalidReference("dossier_id");
         }

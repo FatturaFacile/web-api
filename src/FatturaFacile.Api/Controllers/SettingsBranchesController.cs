@@ -8,6 +8,7 @@ using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Warehouses;
 using FatturaFacile.Application.Responses;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
@@ -18,6 +19,7 @@ namespace FatturaFacile.Api.Controllers;
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 [ApiController]
+[Authorize]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/settings/branches")]
 [Produces("application/json")]

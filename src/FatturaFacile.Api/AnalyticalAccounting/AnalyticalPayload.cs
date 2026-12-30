@@ -184,7 +184,8 @@ public static class AnalyticalPayload
 
     private static async Task<JsonElement> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
     {
-        if (request.ContentLength is not > 0 || !request.HasJsonContentType())
+        // A chunked body has no declared length; only a declared empty one is known to be absent
+        if (request.ContentLength is 0 || !request.HasJsonContentType())
         {
             return default;
         }
@@ -202,7 +203,8 @@ public static class AnalyticalPayload
 
     private static async Task<bool> BodyFlagAsync(HttpRequest request, string name, CancellationToken cancellationToken)
     {
-        if (request.ContentLength is not > 0 || !request.HasJsonContentType())
+        // A chunked body has no declared length; only a declared empty one is known to be absent
+        if (request.ContentLength is 0 || !request.HasJsonContentType())
         {
             return false;
         }

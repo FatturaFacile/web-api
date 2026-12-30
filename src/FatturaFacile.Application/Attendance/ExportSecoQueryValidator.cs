@@ -13,6 +13,6 @@ public sealed class ExportSecoQueryValidator : AbstractValidator<ExportSecoQuery
     /// <summary>Initializes a new instance of the <see cref="ExportSecoQueryValidator"/> class.</summary>
     public ExportSecoQueryValidator()
     {
-        this.Check<ExportSecoQuery>((query, failures) => AttExportRules.CheckPeriod(failures, query.From, query.To, query.Format));
+        this.Check((query, failures) => AttExportRules.CheckPeriod(failures, query.From, query.To, query.Format));
     }
 }

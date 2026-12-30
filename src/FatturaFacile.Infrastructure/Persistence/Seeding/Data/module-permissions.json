@@ -3,6 +3,7 @@
     "accountant_readonly"
   ],
   "readOnlySafeRoutes": [
+    "bonded-warehouses.mrn-lots.discharge.simulate",
     "olive-mill.settlements.preview",
     "crisis-monitoring.stress-test",
     "mobile.devices.register",
@@ -11,9 +12,23 @@
     "mobile.devices.push-token",
     "mobile.devices.wipe-ack",
     "mobile.devices.revoke",
-    "mobile.approvals.decide"
+    "mobile.approvals.decide",
+    "beekeeping.tax.quote"
   ],
   "modules": [
+    {
+      "module": "platform",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
     {
       "module": "platform_scale",
       "read": [
@@ -901,6 +916,27 @@
       ]
     },
     {
+      "module": "beekeeping_tax",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "beekeeping.tax",
+        "beekeeping.*"
+      ],
+      "writeGrants": [
+        "beekeeping.tax",
+        "beekeeping.*"
+      ]
+    },
+    {
       "module": "withholding_recipients",
       "read": [
         "owner",
@@ -1624,6 +1660,17 @@
         "sovereignty.attestation.export",
         "sovereignty.*"
       ]
+    },
+    {
+      "module": "tools",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
     },
     {
       "module": "swiss_fiscal",
@@ -2581,19 +2628,6 @@
         "service_manager",
         "project_manager",
         "member"
-      ],
-      "readGrants": [],
-      "writeGrants": []
-    },
-    {
-      "module": "platform",
-      "read": [
-        "owner",
-        "admin"
-      ],
-      "write": [
-        "owner",
-        "admin"
       ],
       "readGrants": [],
       "writeGrants": []
@@ -3824,6 +3858,44 @@
       ]
     },
     {
+      "module": "transfer_pricing_approval",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "tp_runs.approve",
+        "tp_runs.*",
+        "transfer_pricing.*"
+      ]
+    },
+    {
+      "module": "transfer_pricing_export",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "tp_country_file.export",
+        "tp_country_file.*",
+        "transfer_pricing.*"
+      ],
+      "writeGrants": []
+    },
+    {
       "module": "collection_remittances",
       "read": [
         "owner",
@@ -4029,6 +4101,26 @@
       ],
       "writeGrants": [
         "group_consolidation.write",
+        "group_consolidation.*"
+      ]
+    },
+    {
+      "module": "group_consolidation_approval",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "group_consolidation.finalize",
         "group_consolidation.*"
       ]
     },
@@ -5395,41 +5487,6 @@
         "esterometro.send",
         "esterometro.*"
       ]
-    },
-    {
-      "module": "mrp_planning",
-      "read": [
-        "*"
-      ],
-      "write": [
-        "owner",
-        "admin",
-        "production",
-        "technician",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "readGrants": [],
-      "writeGrants": []
-    },
-    {
-      "module": "mrp_release",
-      "read": [
-        "owner",
-        "admin",
-        "production",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "write": [
-        "owner",
-        "admin",
-        "production",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "readGrants": [],
-      "writeGrants": []
     }
   ]
 }

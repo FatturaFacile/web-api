@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Domain.ArubaEInvoicing;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -143,7 +144,7 @@ public sealed class ArubaNotificationsTests(ApiFactory factory) : IClassFixture<
     private Task<bool> ClearXmlAsync(Guid notification) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Set<ArubaNotification>().FindAsync(notification);
+            var row = await ctx.Set<ArubaNotification>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == notification);
             row!.XmlContent = null;
             _ = await ctx.SaveChangesAsync();
             return true;

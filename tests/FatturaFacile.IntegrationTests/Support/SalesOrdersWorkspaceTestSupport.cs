@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -35,7 +36,7 @@ public static class SalesOrdersWorkspaceTestSupport
         var orderId = Guid.Parse(order.Id());
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var entity = await ctx.SalesOrders.FindAsync(orderId);
+            var entity = await ctx.SalesOrders.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == orderId);
             entity!.PlaceOnCreditHold("Over the credit limit");
             for (var index = 0; index < activeHolds; index++)
             {

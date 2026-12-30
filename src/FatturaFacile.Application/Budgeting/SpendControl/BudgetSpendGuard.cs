@@ -53,7 +53,7 @@ public sealed class BudgetSpendGuard(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The decision.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The operation is refused.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The operation is refused.</exception>
     public async Task<SpendDecision> EnforceAsync(SpendRequest request, CancellationToken cancellationToken)
     {
         var decision = await EvaluateAsync(request, record: true, cancellationToken).ConfigureAwait(false);

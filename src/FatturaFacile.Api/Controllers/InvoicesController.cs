@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.CustomFields;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Sales;
@@ -42,6 +43,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="search">The text searched in the invoice number and in the name of the customer.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("invoicing.invoices.view")]
     [HttpGet("", Name = "sales.invoices.index")]
     [ModuleAccess(SalesOrdersController.Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<InvoiceDto>>>(StatusCodes.Status200OK)]
@@ -51,7 +53,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
         [FromQuery] string? search,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListInvoicesQuery(GridRequestReader.Read(Request.Query), paymentStatus, jurisdiction, search), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListInvoicesQuery(GridRequestReader.Read(Request.Query), paymentStatus, jurisdiction, search, CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         if (result.IsValues)
         {
             return Ok(ApiResponse.Values(result.Values!));
@@ -68,6 +70,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created invoice.</returns>
+    [RoleRule("invoicing.invoices.create")]
     [HttpPost("", Name = "sales.invoices.store")]
     [ModuleAccess(SalesOrdersController.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<InvoiceDto>>(StatusCodes.Status201Created)]
@@ -86,6 +89,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="id">The invoice identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The invoice.</returns>
+    [RoleRule("invoicing.invoices.view")]
     [HttpGet("{id:guid}", Name = "sales.invoices.show")]
     [ModuleAccess(SalesOrdersController.Module)]
     [ProducesResponseType<ApiResponse<InvoiceDto>>(StatusCodes.Status200OK)]
@@ -106,6 +110,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The updated invoice.</returns>
+    [RoleRule("invoicing.invoices.update")]
     [HttpPut("{id:guid}", Name = "sales.invoices.update")]
     [HttpPatch("{id:guid}")]
     [ModuleAccess(SalesOrdersController.Module, ModuleAccessLevel.Write)]
@@ -127,6 +132,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="id">The invoice identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>An envelope without data.</returns>
+    [RoleRule("invoicing.invoices.update")]
     [HttpDelete("{id:guid}", Name = "sales.invoices.destroy")]
     [ModuleAccess(SalesOrdersController.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
@@ -145,6 +151,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="id">The proforma identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created invoice.</returns>
+    [RoleRule("invoicing.invoices.create")]
     [HttpPost("{id:guid}/convert-proforma", Name = "sales.invoices.convert-proforma")]
     [ModuleAccess(SalesOrdersController.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<InvoiceDto>>(StatusCodes.Status201Created)]
@@ -163,6 +170,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="id">The invoice identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The payments.</returns>
+    [RoleRule("invoicing.invoices.view")]
     [HttpGet("{id:guid}/payments", Name = "sales.invoices.payments.index")]
     [ModuleAccess(SalesOrdersController.Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<InvoicePaymentDto>>>(StatusCodes.Status200OK)]
@@ -183,6 +191,7 @@ public sealed class InvoicesController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The recorded payment.</returns>
+    [RoleRule("invoicing.invoices.update")]
     [HttpPost("{id:guid}/payments", Name = "sales.invoices.payments.store")]
     [ModuleAccess(SalesOrdersController.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<InvoicePaymentDto>>(StatusCodes.Status201Created)]

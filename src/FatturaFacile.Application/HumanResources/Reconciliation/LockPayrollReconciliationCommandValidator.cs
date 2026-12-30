@@ -15,7 +15,7 @@ public sealed class LockPayrollReconciliationCommandValidator : AbstractValidato
     /// <summary>Initializes a new instance of the <see cref="LockPayrollReconciliationCommandValidator"/> class.</summary>
     public LockPayrollReconciliationCommandValidator()
     {
-        this.Check<LockPayrollReconciliationCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeRulesValidation.Period(failures, command.Year, command.Month);
             _ = ContractRules.Filled(failures, "acknowledge_blocking_anomalies", command.AcknowledgeBlockingAnomalies, Presence.RequiredWhenSent);

@@ -14,7 +14,7 @@ public sealed class UpdateDepartmentCommandValidator : AbstractValidator<UpdateD
     /// <param name="rules">The organisation rules.</param>
     public UpdateDepartmentCommandValidator(OrganizationRules rules)
     {
-        this.Check<UpdateDepartmentCommand>((command, failures) => OrganizationRules.Check(failures, command, creating: false));
-        this.CheckLookups<UpdateDepartmentCommand>((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
+        this.Check((command, failures) => OrganizationRules.Check(failures, command, creating: false));
+        this.CheckLookups((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
     }
 }

@@ -29,14 +29,14 @@ public sealed class Art165CalculatorTests
         Assert.Equal("5000.00", result.SwissTax.Theoretical100Chf);
         Assert.Equal("80", result.SwissTax.SharePercent);
         Assert.Equal("4200.00", result.SwissTax.PaidEur);
-        Assert.Equal("10412.50", result.Irpef.GrossDueEur);
-        Assert.Equal("10412.50", result.Irpef.AttributableEur);
+        Assert.Equal("10185.50", result.Irpef.GrossDueEur);
+        Assert.Equal("10185.50", result.Irpef.AttributableEur);
         Assert.Equal(3, result.Irpef.Brackets.Count);
         Assert.Equal(("0.00", "28000.00", "23", "6440.00"), (result.Irpef.Brackets[0].From, result.Irpef.Brackets[0].To, result.Irpef.Brackets[0].RatePercent, result.Irpef.Brackets[0].AmountEur));
-        Assert.Equal(("28000.00", "50000.00", "35", "3972.50"), (result.Irpef.Brackets[1].From, result.Irpef.Brackets[1].To, result.Irpef.Brackets[1].RatePercent, result.Irpef.Brackets[1].AmountEur));
+        Assert.Equal(("28000.00", "50000.00", "33", "3745.50"), (result.Irpef.Brackets[1].From, result.Irpef.Brackets[1].To, result.Irpef.Brackets[1].RatePercent, result.Irpef.Brackets[1].AmountEur));
         Assert.Equal(("50000.00", null, "43", "0.00"), (result.Irpef.Brackets[2].From, result.Irpef.Brackets[2].To, result.Irpef.Brackets[2].RatePercent, result.Irpef.Brackets[2].AmountEur));
         Assert.Equal("4200.00", result.CreditArt165Eur);
-        Assert.Equal("6212.50", result.ResidualIrpefEur);
+        Assert.Equal("5985.50", result.ResidualIrpefEur);
         Assert.Equal("0.00", result.ExcessCreditEur);
         Assert.Empty(result.Warnings);
     }
@@ -50,7 +50,7 @@ public sealed class Art165CalculatorTests
         var result = Art165Calculator.Calculate(input, Rules);
 
         Assert.Equal("39350.00", result.TaxableBaseEur);
-        Assert.Equal("10762.50", result.Irpef.GrossDueEur);
+        Assert.Equal("10515.50", result.Irpef.GrossDueEur);
     }
 
     /// <summary>The Italian tax credits reduce the IRPEF and never below zero.</summary>
@@ -60,7 +60,7 @@ public sealed class Art165CalculatorTests
         var input = new Art165Input(PayrollFrontierRegimes.New, 50000m, 3000m, 4000m, 1.05m) { ItalianTaxCreditsEur = 1000m };
         var huge = input with { ItalianTaxCreditsEur = 1_000_000m };
 
-        Assert.Equal("9412.50", Art165Calculator.Calculate(input, Rules).Irpef.GrossDueEur);
+        Assert.Equal("9185.50", Art165Calculator.Calculate(input, Rules).Irpef.GrossDueEur);
         Assert.Equal("0.00", Art165Calculator.Calculate(huge, Rules).Irpef.GrossDueEur);
     }
 
@@ -73,10 +73,10 @@ public sealed class Art165CalculatorTests
         var result = Art165Calculator.Calculate(input, Rules);
 
         Assert.Equal("190000.00", result.TaxableBaseEur);
-        Assert.Equal("74340.00", result.Irpef.GrossDueEur);
-        Assert.Equal("74340.00", result.CreditArt165Eur);
+        Assert.Equal("73900.00", result.Irpef.GrossDueEur);
+        Assert.Equal("73900.00", result.CreditArt165Eur);
         Assert.Equal("0.00", result.ResidualIrpefEur);
-        Assert.Equal("25660.00", result.ExcessCreditEur);
+        Assert.Equal("26100.00", result.ExcessCreditEur);
         Assert.Equal("43", result.Irpef.Brackets[2].RatePercent);
         Assert.Equal("60200.00", result.Irpef.Brackets[2].AmountEur);
     }

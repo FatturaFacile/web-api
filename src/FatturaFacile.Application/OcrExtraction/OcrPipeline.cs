@@ -62,7 +62,7 @@ public sealed class OcrPipeline(
             var version = await versionFinder.RequireCurrentAsync(document, cancellationToken).ConfigureAwait(false);
             file = await reader.ReadAsync(version, cancellationToken).ConfigureAwait(false);
         }
-        catch (EntityNotFoundException)
+        catch (Exception unread) when (unread is EntityNotFoundException or FieldRuleViolationException)
         {
             Fail(job, FileMissingReason);
             return;

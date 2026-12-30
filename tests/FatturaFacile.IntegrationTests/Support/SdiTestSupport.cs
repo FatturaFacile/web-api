@@ -78,7 +78,8 @@ public static class SdiTestSupport
     private static async Task<SdiWorld> SeedSdiWorldCoreAsync(ApiFactory factory, string label, string? channel)
     {
         var world = await factory.SeedInvoicingWorldAsync(label);
-        var vat = RandomNumberGenerator.GetInt32(1_000_000, 9_999_999).ToString(CultureInfo.InvariantCulture) + "0000";
+        // SDI refuses a Partita IVA with a wrong check digit, in the file of a self-invoice too
+        var vat = WithCheckDigit(RandomNumberGenerator.GetInt32(1_000_000, 9_999_999).ToString(CultureInfo.InvariantCulture) + "000");
         var customer = await factory.InGlobalScopeAsync(async ctx =>
         {
             var tenant = await ctx.Tenants.SingleAsync(t => t.Id == world.Tenant);
@@ -107,6 +108,15 @@ public static class SdiTestSupport
         });
         return new SdiWorld(world.Tenant, world.Foreign, world.OwnerEmail, world.DeniedEmail, world.ReaderEmail, customer);
     }
+
+    private static string WithCheckDigit(string digits)
+    {
+        // Every second digit is doubled, and the figures of the double are added together
+        var sum = digits.Select((digit, index) => index % 2 == 0 ? digit - '0' : SumOfFigures(2 * (digit - '0'))).Sum();
+        return digits + ((10 - (sum % 10)) % 10).ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static int SumOfFigures(int number) => number > 9 ? number - 9 : number;
 
     private static async Task<Guid> AddEnvelopeCoreAsync(ApiFactory factory, Guid tenant, Guid? invoiceId, string status, string? xml)
     {

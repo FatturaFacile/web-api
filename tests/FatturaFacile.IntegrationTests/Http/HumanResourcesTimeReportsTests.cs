@@ -232,7 +232,7 @@ public sealed class HumanResourcesTimeReportsTests(ApiFactory factory) : IClassF
 
         var chain = await factory.InGlobalScopeAsync(db => db.Set<TimeAuditRecord>().IgnoreQueryFilters().Where(x => x.TenantId == world.Tenant).OrderBy(x => x.OccurredAt).ThenBy(x => x.Id).ToListAsync());
         var tampered = chain[2].Id;
-        _ = await factory.InGlobalScopeAsync(db => db.Set<TimeAuditRecord>().IgnoreQueryFilters().Where(x => x.Id == tampered).ExecuteUpdateAsync(s => s.SetProperty(x => x.AfterValues, "{\"event_type\":\"Out\"}")));
+        _ = await factory.InGlobalScopeAsync(db => db.Set<TimeAuditRecord>().IgnoreQueryFilters().Where(x => x.Id == tampered).ExecuteUpdateAsync(s => s.SetProperty(x => x.AfterValues, /*lang=json,strict*/ "{\"event_type\":\"Out\"}")));
         using var broken = await owner.GetAtAsync($"{Time}/verify-integrity");
         var failure = (await broken.ReadJsonAsync()).GetProperty("data");
         Assert.False(failure.GetProperty("verified").GetBoolean());
@@ -535,7 +535,7 @@ public sealed class HumanResourcesTimeReportsTests(ApiFactory factory) : IClassF
     {
         var world = await factory.SeedPurchasesWorldAsync("HrTimesheets");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var reader = await factory.CreateHrViewerClientAsync(world.Tenant);
         var hired = await owner.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = "ada-timesheet@example.test", base_annual_salary = 52000, weekly_hours = 40, hire_date = "2026-01-01" });
         var rate = hired.GetProperty("hourly_cost_rate").AsDecimal();
         var project = Guid.NewGuid();

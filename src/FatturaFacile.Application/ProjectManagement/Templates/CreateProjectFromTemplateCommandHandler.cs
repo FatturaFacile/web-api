@@ -54,7 +54,7 @@ public sealed class CreateProjectFromTemplateCommandHandler(
         return result.IsValid
             ? command
             : throw new RequestValidationException(result.Errors
-                .GroupBy(e => e.PropertyName, StringComparer.Ordinal)
+                .GroupBy(e => Behaviors.FieldNames.ToSnakeCase(e.PropertyName), StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(e => e.ErrorMessage)], StringComparer.Ordinal));
     }
 

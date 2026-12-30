@@ -98,7 +98,8 @@ public sealed class PayrollComplianceValidatorTests
         var validator = new OpenPayslipLinkQueryValidator();
 
         Assert.True(validator.Validate(new OpenPayslipLinkQuery("token", new DateOnly(1990, 1, 2))).IsValid);
-        Assert.Equal("birth_date", Assert.Single(validator.Validate(new OpenPayslipLinkQuery("token", null)).Errors).PropertyName);
+        // The pipeline turns the member name into birth_date
+        Assert.Equal("BirthDate", Assert.Single(validator.Validate(new OpenPayslipLinkQuery("token", null)).Errors).PropertyName);
     }
 
     /// <summary>The hash of a token is the stable lower case SHA-256.</summary>

@@ -52,7 +52,7 @@ public sealed class ReturnsAdvanceReplacementsTests(ApiFactory factory) : IClass
         Assert.NotEqual(JsonValueKind.Null, first.GetProperty("outbound_stock_movement_id").ValueKind);
         Assert.Equal((Number(2), 1m, 0m, 5, Day(Today.AddDays(4)), "EUR"), (second.GetProperty("replacement_number").GetString(), second.GetProperty("quantity").AsDecimal(), second.GetProperty("penalty_amount").AsDecimal(), second.GetProperty("sla_days").GetInt32(), second.GetProperty("return_due_on").GetString(), second.GetProperty("currency").GetString()));
         Assert.Equal(0m, await OnHandAsync(item));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["lines"], "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeysAsync(), await noStock.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines", "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeyListAsync(), await noStock.ProblemCodeAsync()));
 
         async Task<JsonElement> ListAsync(string query)
         {
@@ -99,11 +99,11 @@ public sealed class ReturnsAdvanceReplacementsTests(ApiFactory factory) : IClass
         Assert.Equal(["contact_id", "customer_return_id", "faulty_product_id", "quantity", "shipped_on", "sla_days"], await badTypes.ErrorKeysAsync());
         Assert.Equal(["currency", "notes", "penalty_amount", "quantity", "replacement_unit_type", "sla_days"], await badValues.ErrorKeysAsync());
         Assert.Equal(["sla_days"], await longSla.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["contact_id"], "return_customer_unknown"), (unknownCustomer.StatusCode, await unknownCustomer.ErrorKeysAsync(), await unknownCustomer.ProblemCodeAsync()));
-        Assert.Equal((["faulty_product_id"], "warranty_product_unknown"), (await foreignFaulty.ErrorKeysAsync(), await foreignFaulty.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "contact_id", "return_customer_unknown"), (unknownCustomer.StatusCode, await unknownCustomer.ErrorKeyListAsync(), await unknownCustomer.ProblemCodeAsync()));
+        Assert.Equal(("faulty_product_id", "warranty_product_unknown"), (await foreignFaulty.ErrorKeyListAsync(), await foreignFaulty.ProblemCodeAsync()));
         Assert.Equal(["replacement_product_id"], await foreignReplacement.ErrorKeysAsync());
-        Assert.Equal((["refurbished_item_id"], "return_refurbished_not_found"), (await unknownItem.ErrorKeysAsync(), await unknownItem.ProblemCodeAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warehouse_id"], "return_warehouse_required"), (noWarehouse.StatusCode, await noWarehouse.ErrorKeysAsync(), await noWarehouse.ProblemCodeAsync()));
+        Assert.Equal(("refurbished_item_id", "return_refurbished_not_found"), (await unknownItem.ErrorKeyListAsync(), await unknownItem.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warehouse_id", "return_warehouse_required"), (noWarehouse.StatusCode, await noWarehouse.ErrorKeyListAsync(), await noWarehouse.ProblemCodeAsync()));
         Assert.Equal(["force"], await badBill.ErrorKeysAsync());
         Assert.Equal(["notes"], await badReceive.ErrorKeysAsync());
         Assert.Equal((HttpStatusCode.NotFound, "advance_replacement_not_found", HttpStatusCode.NotFound), (missingReceive.StatusCode, await missingReceive.ProblemCodeAsync(), missingBill.StatusCode));
@@ -153,7 +153,7 @@ public sealed class ReturnsAdvanceReplacementsTests(ApiFactory factory) : IClass
         Assert.Equal(("defective_received", "Original", false), (received.GetProperty("status").GetString(), received.GetProperty("notes").GetString(), received.GetProperty("is_overdue").GetBoolean()));
         Assert.NotEqual(JsonValueKind.Null, received.GetProperty("defective_received_at").ValueKind);
         Assert.Equal(("defective_received", "Back in the box"), (withNotes.GetProperty("status").GetString(), withNotes.GetProperty("notes").GetString()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "return_status_transition"), (again.StatusCode, await again.ErrorKeysAsync(), await again.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "return_status_transition"), (again.StatusCode, await again.ErrorKeyListAsync(), await again.ProblemCodeAsync()));
         Assert.Equal(["status"], await billReceived.ErrorKeysAsync());
         Assert.Equal("received", (await shown.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
     }
@@ -179,12 +179,12 @@ public sealed class ReturnsAdvanceReplacementsTests(ApiFactory factory) : IClass
         Assert.True(late.GetProperty("is_overdue").GetBoolean());
         Assert.False(onTime.GetProperty("is_overdue").GetBoolean());
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["return_due_on"], "return_advance_not_overdue"), (notYet.StatusCode, await notYet.ErrorKeysAsync(), await notYet.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "return_due_on", "return_advance_not_overdue"), (notYet.StatusCode, await notYet.ErrorKeyListAsync(), await notYet.ProblemCodeAsync()));
         Assert.Equal(("overdue_billed", false), (billed.GetProperty("status").GetString(), billed.GetProperty("is_overdue").GetBoolean()));
         Assert.NotEqual(JsonValueKind.Null, billed.GetProperty("billed_at").ValueKind);
         Assert.Equal((billed.GetProperty("penalty_invoice_number").GetString(), world.Customer, "CHF", 100m), (invoice.InvoiceNumber, invoice.ContactId, invoice.Currency, invoice.TotalNet));
         Assert.Contains(late.GetProperty("replacement_number").GetString()!, invoice.Notes, StringComparison.Ordinal);
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"]), (billedAgain.StatusCode, await billedAgain.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status"), (billedAgain.StatusCode, await billedAgain.ErrorKeyListAsync()));
         Assert.Equal("overdue_billed", forced.GetProperty("status").GetString());
     }
 

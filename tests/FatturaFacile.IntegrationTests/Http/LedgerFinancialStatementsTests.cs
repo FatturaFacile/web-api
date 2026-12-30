@@ -291,6 +291,8 @@ public sealed class LedgerFinancialStatementsTests(ApiFactory factory) : IClassF
     private async Task<(HttpClient Client, StatementsSeed Seed)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        // The scenarios below read the books in euro
+        await factory.UseEuroBooksAsync(world.Tenant);
         var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         return (http, await StatementsSeed.SeedAsync(http));
     }

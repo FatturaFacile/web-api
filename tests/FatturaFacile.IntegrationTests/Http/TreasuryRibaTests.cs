@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Treasury;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -166,10 +167,11 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var noBankRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, bankless));
         using var foreignRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, foreign));
         using var postalRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, postal));
-        using var first = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1"));
-        using var taken = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1"));
+        using var first = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1", 60m));
+        // Part of the balance is still free, so that only the reference is refused
+        using var taken = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1", 10m));
         using var generated = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, proforma, null, 1m));
-        using var overOpen = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, null, 5m));
+        using var overOpen = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, null, 50m));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         (await empty.ReadJsonAsync()).AssertErrors("bank_account_id", "sia_code", "receipts");
@@ -234,7 +236,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.All(records, r => Assert.Equal(120, r.Length));
         Assert.StartsWith(" IBAB123054", records[0], StringComparison.Ordinal);
         Assert.StartsWith(" EFAB123054", records[^1], StringComparison.Ordinal);
-        Assert.Contains("SOCIETA UNICODE SRL", records[3], StringComparison.Ordinal);
+        Assert.Contains("Societa Unicode Srl", records[3], StringComparison.Ordinal);
 
         using var paid = await author.PostAsJsonAsync($"{Riba}/receipts/{receipts[0]}/paid", new { paid_at = Now.Day() });
         using var paidAgain = await author.PostAsJsonAsync($"{Riba}/receipts/{receipts[0]}/paid", new { paid_at = Now.Day() });
@@ -332,7 +334,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var exported = await author.PostAsync($"{Riba}/batches/{batch}/export", content: null);
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var stored = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(ctx.Set<Invoice>(), i => i.Id == invoice);
+            var stored = await ctx.Set<Invoice>().IgnoreQueryFilters().SingleAsync(i => i.Id == invoice);
             stored.ApplyCollected(90m);
             return await ctx.SaveChangesAsync();
         });
@@ -405,9 +407,7 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var reconciled = await author.PostAsJsonAsync("/api/v1/treasury/reconciliations/auto-reconcile", new { bank_statement_id = statementId });
         var reconciliation = (await reconciled.ReadJsonAsync()).GetProperty("data");
         var open = await factory.InGlobalScopeAsync(async ctx =>
-            await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
-                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters(ctx.Set<BankStatementLine>()),
-                l => l.BankStatementId == statementId && !l.Reconciled));
+            await ctx.Set<BankStatementLine>().IgnoreQueryFilters().SingleAsync(l => l.BankStatementId == statementId && !l.Reconciled));
         var manual = new
         {
             bank_reconciliation_id = reconciliation.Id(),

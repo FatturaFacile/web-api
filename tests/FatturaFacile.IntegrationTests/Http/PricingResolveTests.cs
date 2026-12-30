@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -120,7 +121,16 @@ public sealed class PricingResolveTests(ApiFactory factory) : IClassFixture<ApiF
         var product = await factory.AddProductAsync(world.Tenant, "TEN-" + Guid.NewGuid().ToString("N")[..6], salePrice: 30m);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
-        _ = await otherClient.CreateAsync(Lists, new { name = "Foreign", currency = "EUR", is_default = true, items = new[] { new { product_id = product, price = 1 } } });
+        // The API refuses a list that names another company's product: the row is written directly
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var foreign = new PriceList("Foreign", "EUR");
+            foreign.AssignTenant(other.Tenant);
+            foreign.SetDefault(isDefault: true);
+            ctx.PriceLists.Add(foreign);
+            ctx.PriceListItems.Add(new PriceListItem(foreign.Id, other.Tenant, product, 1m));
+            return await ctx.SaveChangesAsync();
+        });
 
         using var response = await client.PostAsJsonAsync(Resolve, new { currency = "EUR", lines = new[] { new { product_id = product, quantity = 1 } } });
         using var asOther = await otherClient.PostAsJsonAsync(Resolve, new { currency = "EUR", lines = new[] { new { product_id = product, quantity = 1 } } });

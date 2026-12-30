@@ -143,7 +143,7 @@ public sealed class InterceptorTests
 
         var error = await Assert.ThrowsAsync<ForbiddenAccessException>(() => db.InTenantAsync(tenant, async (ctx, _) =>
         {
-            var global = await ctx.Translations.FirstAsync(t => t.TenantId == null);
+            var global = await ctx.Translations.IgnoreQueryFilters().FirstAsync(t => t.TenantId == null);
             global.ChangeValue("changed");
             return await ctx.SaveChangesAsync();
         }));
@@ -167,7 +167,7 @@ public sealed class InterceptorTests
 
         var error = await Assert.ThrowsAsync<ForbiddenAccessException>(() => db.InTenantAsync(tenantA, async (ctx, _) =>
         {
-            var row = await ctx.Companies.SingleAsync(c => c.Id == company);
+            var row = await ctx.Companies.IgnoreQueryFilters().SingleAsync(c => c.Id == company);
             row.AssignTenant(tenantB);
             return await ctx.SaveChangesAsync();
         }));
@@ -195,8 +195,10 @@ public sealed class InterceptorTests
 
         var remaining = await db.InTenantAsync(tenant, async (ctx, _) =>
         {
-            ctx.Companies.Remove(await ctx.Companies.SingleAsync(c => c.Id == company));
+            ctx.Companies.Remove(await ctx.Companies.IgnoreQueryFilters().SingleAsync(c => c.Id == company));
             await ctx.SaveChangesAsync();
+
+            // Companies are soft-deleted: the filtered query no longer sees the row
             return await ctx.Companies.CountAsync();
         });
 

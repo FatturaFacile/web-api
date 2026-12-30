@@ -17,7 +17,7 @@ public sealed class UpdateJobOpeningCommandValidator : AbstractValidator<UpdateJ
     public UpdateJobOpeningCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<UpdateJobOpeningCommand>((command, failures) => JobOpeningInputRules.Check(failures, command.Input, Presence.RequiredWhenSent));
-        this.CheckLookups<UpdateJobOpeningCommand>((command, failures, cancellationToken) => hr.PositionAsync(failures, "position_id", command.Input.PositionId, cancellationToken));
+        this.Check((command, failures) => JobOpeningInputRules.Check(failures, command.Input, Presence.RequiredWhenSent));
+        this.CheckLookups((command, failures, cancellationToken) => hr.PositionAsync(failures, "position_id", command.Input.PositionId, cancellationToken));
     }
 }

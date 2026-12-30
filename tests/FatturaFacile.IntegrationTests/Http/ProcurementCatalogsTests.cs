@@ -111,7 +111,7 @@ public sealed class ProcurementCatalogsTests(ApiFactory factory) : IClassFixture
         var all = await http.ReadDataAsync(CatalogsRoot);
         var bySupplier = await http.ReadDataAsync($"{CatalogsRoot}?supplier_id={two}");
         var bySku = await http.ReadDataAsync($"{CatalogsRoot}?internal_sku=SKU-A");
-        var sorted = await http.ReadDataAsync(CatalogsRoot + "?sort=-supplier_part_number");
+        var sorted = await http.ReadDataAsync(CatalogsRoot + "?sort_by=supplier_part_number&sort_dir=desc");
         var paged = await http.ReadDataAsync(CatalogsRoot + "?per_page=1&page=2");
 
         Assert.Equal(3, all.GetArrayLength());
@@ -209,7 +209,7 @@ public sealed class ProcurementCatalogsTests(ApiFactory factory) : IClassFixture
         var path = $"{CatalogsRoot}/{catalog}/prices";
 
         using var created = await http.PostAsJsonAsync(path, new { unit_price = 12.5, valid_from = DateText(-10), valid_to = DateText(10), currency = "chf" });
-        using var overlap = await http.PostAsJsonAsync(path, new { unit_price = 11, valid_from = DateText(0) });
+        using var overlap = await http.PostAsJsonAsync(path, new { unit_price = 11, valid_from = DateText(0), currency = "CHF" });
         using var otherTier = await http.PostAsJsonAsync(path, new { unit_price = 9, valid_from = DateText(0), min_quantity = 50 });
         using var invalid = await http.PostAsJsonAsync(path, new { unit_price = -1, valid_from = "nope" });
         using var wrongOrder = await http.PostAsJsonAsync(path, new { unit_price = 1, valid_from = DateText(5), valid_to = DateText(1) });

@@ -94,9 +94,9 @@ public sealed class OcrExtractionWebhookTests(OcrExtractionFactory factory) : IC
             "{}",
             "[]",
             "not json",
-            "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":\"x\"}",
-            "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":[]}",
-            "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":[{\"filename\":5}]}",
+            /*lang=json,strict*/ "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":\"x\"}",
+            /*lang=json,strict*/ "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":[]}",
+            /*lang=json,strict*/ "{\"to\":\"ocr-a@b.test\",\"message_id\":\"m\",\"attachments\":[{\"filename\":5}]}",
             string.Empty,
         };
         foreach (var body in bodies)

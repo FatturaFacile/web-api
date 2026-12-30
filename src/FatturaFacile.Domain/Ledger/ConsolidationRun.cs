@@ -165,6 +165,22 @@ public sealed class ConsolidationRun(Guid groupId, Guid fiscalPeriodId, DateOnly
         LockedBy = by;
     }
 
+    /// <summary>
+    /// Unlocks a locked run, so that it can be changed again.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The run is not locked.</exception>
+    public void Reopen()
+    {
+        if (!IsLocked)
+        {
+            throw new InvalidOperationException("The run is not locked.");
+        }
+
+        Status = ConsolidationVocabulary.StatusCompleted;
+        LockedAt = null;
+        LockedBy = null;
+    }
+
     private static string Json(string value, string parameterName) =>
         !string.IsNullOrWhiteSpace(value) ? value : throw new ArgumentException("The JSON is required.", parameterName);
 }

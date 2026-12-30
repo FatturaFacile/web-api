@@ -18,5 +18,6 @@ namespace FatturaFacile.Application.DownPayments.Chains;
 /// <param name="SourceId">The source document, as sent.</param>
 /// <param name="Country">The jurisdiction, IT or CH.</param>
 /// <param name="Search">Part of the chain number, source number or customer name.</param>
-public sealed record ListChainsQuery(GridRequest Grid, string? CustomerId, string? Status, string? SourceType, string? SourceId, string? Country, string? Search)
+/// <param name="PerPage">The page size, as sent.</param>
+public sealed record ListChainsQuery(GridRequest Grid, string? CustomerId, string? Status, string? SourceType, string? SourceId, string? Country, string? Search, string? PerPage = null)
     : IQuery<GridResult<ChainDto>>;

@@ -13,6 +13,6 @@ public sealed class AddDocumentVersionCommandValidator : AbstractValidator<AddDo
     /// <summary>Initializes a new instance of the <see cref="AddDocumentVersionCommandValidator"/> class.</summary>
     public AddDocumentVersionCommandValidator()
     {
-        this.Check<AddDocumentVersionCommand>((command, failures) => DocumentUploadValidation.Check(failures, command));
+        this.Check((command, failures) => DocumentUploadValidation.Check(failures, command));
     }
 }

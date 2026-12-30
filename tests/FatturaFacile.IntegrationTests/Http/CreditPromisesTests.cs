@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.CreditManagement;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.CreditCollectionTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -133,7 +134,7 @@ public sealed class CreditPromisesTests(ApiFactory factory) : IClassFixture<ApiF
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var id = Guid.Parse(overdue.Str("id"));
-            var row = ctx.Set<CreditPromiseToPay>().First(p => p.Id == id);
+            var row = await ctx.Set<CreditPromiseToPay>().IgnoreQueryFilters().FirstAsync(p => p.Id == id);
             row.PromisedOn = Today.AddDays(-3);
             _ = await ctx.SaveChangesAsync();
             return true;

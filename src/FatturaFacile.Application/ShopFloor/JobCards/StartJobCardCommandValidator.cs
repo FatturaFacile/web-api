@@ -20,8 +20,8 @@ public sealed class StartJobCardCommandValidator : AbstractValidator<StartJobCar
     /// <param name="members">The tenant members.</param>
     public StartJobCardCommandValidator(IRepository<ProductionOrderOperation> operations, IRepository<ManufacturingMachine> machines, TenantMemberLookup members)
     {
-        this.Check<StartJobCardCommand>((command, failures) => _ = ContractRules.Filled(failures, "production_order_operation_id", command.ProductionOrderOperationId, Presence.Required));
-        this.CheckLookups<StartJobCardCommand>(async (command, failures, cancellationToken) =>
+        this.Check((command, failures) => _ = ContractRules.Filled(failures, "production_order_operation_id", command.ProductionOrderOperationId, Presence.Required));
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.ProductionOrderOperationId.Value is { } operationId && !await operations.AnyAsync(o => o.Id == operationId, cancellationToken).ConfigureAwait(false))
             {

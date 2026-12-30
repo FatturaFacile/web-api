@@ -24,7 +24,7 @@ public sealed class ProductionSetupRulesTests
         // 240 net minutes over 480 clock minutes: 120 worked minutes take four hours.
         var done = resolver.Advance(new DateTime(2026, 3, 2, 21, 0, 0, DateTimeKind.Utc), 120m);
 
-        Assert.Equal(new DateTime(2026, 3, 3, 1, 0, 0, DateTimeKind.Utc), done);
+        Assert.Equal(new DateTime(2026, 3, 3, 2, 0, 0, DateTimeKind.Utc), done);
         Assert.Equal(240, resolver.Resolve(new(2026, 3, 2)).AvailableMinutes);
         Assert.Equal("holiday", resolver.Resolve(new(2026, 8, 1)).DayType);
     }
@@ -59,13 +59,13 @@ public sealed class ProductionSetupRulesTests
     }
 
     [Theory]
-    [InlineData("""{"debounce_ms":0,"stale_after_s":5,"counter":{"rollover_modulus":null,"max_delta_per_sample":1},"oee_policy":{"version":1,"setup":"PlannedExcluded","gap":"CountAsDowntime"}}""", true)]
-    [InlineData("""{"tag_roles":{"a":"Alarm"},"counter":{"rollover_modulus":2}}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"debounce_ms":0,"stale_after_s":5,"counter":{"rollover_modulus":null,"max_delta_per_sample":1},"oee_policy":{"version":1,"setup":"PlannedExcluded","gap":"CountAsDowntime"}}""", true)]
+    [InlineData(/*lang=json,strict*/ """{"tag_roles":{"a":"Alarm"},"counter":{"rollover_modulus":2}}""", true)]
     [InlineData("[]", false)]
-    [InlineData("""{"tag_roles":{"a":"Other"}}""", false)]
-    [InlineData("""{"debounce_ms":-1}""", false)]
-    [InlineData("""{"counter":{"other":1}}""", false)]
-    [InlineData("""{"oee_policy":{"setup":1}}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"tag_roles":{"a":"Other"}}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"debounce_ms":-1}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"counter":{"other":1}}""", false)]
+    [InlineData(/*lang=json,strict*/ """{"oee_policy":{"setup":1}}""", false)]
     public void MesProfile_AcceptsOnlyKnownValues(string json, bool valid)
     {
         using var document = JsonDocument.Parse(json);

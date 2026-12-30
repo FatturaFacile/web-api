@@ -27,7 +27,7 @@ public sealed class CreateCandidateOfferCommandValidator : AbstractValidator<Cre
     /// <summary>Initializes a new instance of the <see cref="CreateCandidateOfferCommandValidator"/> class.</summary>
     public CreateCandidateOfferCommandValidator()
     {
-        this.Check<CreateCandidateOfferCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Amount(failures, "proposed_salary", command.ProposedSalary, Presence.Required, 0m, max: null);
             ContractRules.OneOf(failures, "currency", command.Currency, Presence.Optional, Currencies);

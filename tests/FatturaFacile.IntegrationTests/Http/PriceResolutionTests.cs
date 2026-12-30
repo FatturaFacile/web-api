@@ -19,7 +19,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         _ = await client.CreateAsync(Path, new { name = "Not default", currency = "CHF", items = new[] { new { product_id = product, price = 10 } } });
         _ = await client.CreateAsync(Path, new { name = "Inactive", currency = "CHF", is_default = true, is_active = false, items = new[] { new { product_id = product, price = 11 } } });
 
@@ -39,13 +39,13 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var low = await CreateListAsync(client, "Low", priority: 1, price: 5, product);
         var high = await CreateListAsync(client, "High", priority: 5, price: 7, product);
         _ = await client.CreateAsync(Path, new { name = "Disabled", currency = "CHF", is_default = true, is_active = false, priority = 99, items = new[] { new { product_id = product, price = 9 } } });
         var tieWorld = await factory.SeedCatalogWorldAsync("Resolve");
         using var tieClient = await factory.CreateBearerClientAsync(tieWorld.OwnerEmail);
-        var tieProduct = Guid.CreateVersion7();
+        var tieProduct = await factory.AddReferencedProductAsync();
         _ = await CreateListAsync(tieClient, "B tie", priority: 5, price: 1, tieProduct);
         _ = await CreateListAsync(tieClient, "A tie", priority: 5, price: 2, tieProduct);
 
@@ -64,10 +64,10 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var chained = Guid.CreateVersion7();
-        var summed = Guid.CreateVersion7();
-        var plain = Guid.CreateVersion7();
-        var overDiscounted = Guid.CreateVersion7();
+        var chained = await factory.AddReferencedProductAsync();
+        var summed = await factory.AddReferencedProductAsync();
+        var plain = await factory.AddReferencedProductAsync();
+        var overDiscounted = await factory.AddReferencedProductAsync();
         _ = await client.CreateAsync(Path, new
         {
             name = "Discounts",
@@ -103,10 +103,10 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var up = Guid.CreateVersion7();
-        var down = Guid.CreateVersion7();
-        var half = Guid.CreateVersion7();
-        var discounted = Guid.CreateVersion7();
+        var up = await factory.AddReferencedProductAsync();
+        var down = await factory.AddReferencedProductAsync();
+        var half = await factory.AddReferencedProductAsync();
+        var discounted = await factory.AddReferencedProductAsync();
         var list = await client.CreateAsync(Path, new
         {
             name = "Rounding",
@@ -147,7 +147,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         _ = await client.CreateAsync(Path, new
         {
             name = "Tiers",
@@ -183,8 +183,8 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var seasonal = Guid.CreateVersion7();
-        var expired = Guid.CreateVersion7();
+        var seasonal = await factory.AddReferencedProductAsync();
+        var expired = await factory.AddReferencedProductAsync();
         _ = await client.CreateAsync(Path, new
         {
             name = "Seasonal",
@@ -222,7 +222,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var list = await client.CreateAsync(Path, new
         {
             name = "Spring",
@@ -252,9 +252,9 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var inherited = Guid.CreateVersion7();
-        var own = Guid.CreateVersion7();
-        var discounted = Guid.CreateVersion7();
+        var inherited = await factory.AddReferencedProductAsync();
+        var own = await factory.AddReferencedProductAsync();
+        var discounted = await factory.AddReferencedProductAsync();
         var grandparent = await client.CreateAsync(Path, new
         {
             name = "Grandparent",
@@ -303,15 +303,18 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
             first.AssignTenant(world.Tenant);
             second.AssignTenant(world.Tenant);
             first.SetDefault(isDefault: true);
+            ctx.PriceLists.AddRange(first, second);
+            await ctx.SaveChangesAsync();
+
+            // The lists point at each other only once both rows exist: one save cannot insert a cycle
             first.SetParent(second.Id, adjustmentPercent: null);
             second.SetParent(first.Id, adjustmentPercent: null);
-            ctx.PriceLists.AddRange(first, second);
             await ctx.SaveChangesAsync();
             return first.Id;
         });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        var data = await ResolveAsync(client, Guid.CreateVersion7(), "date=2026-05-01");
+        var data = await ResolveAsync(client, await factory.AddReferencedProductAsync(), "date=2026-05-01");
 
         Assert.Equal(cyclic.ToString(), data.GetProperty("price_list_id").GetString());
         Assert.Equal(JsonValueKind.Null, data.GetProperty("price").ValueKind);
@@ -322,7 +325,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var parent = await CreateListAsync(client, "Parent", priority: 0, price: 100, product, isDefault: false);
         var child = await client.CreateAsync(Path, new { name = "Child", currency = "CHF", is_default = true, parent_price_list_id = parent });
         var before = await ResolveAsync(client, product, "date=2026-05-01");
@@ -341,7 +344,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         _ = await CreateListAsync(client, "Default", priority: 0, price: 12, product);
         var contact = await factory.AddContactAsync(world.Tenant, "Plain customer");
         var foreign = await factory.AddContactAsync(world.Foreign, "Foreign customer");
@@ -361,7 +364,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         _ = await CreateListAsync(client, "Default", priority: 0, price: 12, product);
         var special = await CreateListAsync(client, "Special", priority: 0, price: 9, product, isDefault: false);
         var contact = await factory.AddContactAsync(world.Tenant, "Special customer", configure: c => c.SetCommercialTerms(Guid.Parse(special), null));
@@ -406,7 +409,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
     public async Task OtherTenantsLists_NeverSupplyPrices_AndTheEndpointIsGuarded()
     {
         var world = await factory.SeedCatalogWorldAsync("Resolve");
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var foreign = new PriceList("Foreign default", "CHF");

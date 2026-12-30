@@ -112,6 +112,11 @@ jobs:
         continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release --logger "trx;LogFileName=test-results.trx"
 
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.UnitTests/TestResults
+
       - name: Upload Test & Coverage Results
         if: always()
         uses: actions/upload-artifact@v7
@@ -121,14 +126,16 @@ jobs:
           retention-days: 30
 
   integration-tests:
-    name: Integration tests (shard ${{ matrix.shard }}/6)
+    name: Integration tests (shard ${{ matrix.shard }}/12)
     runs-on: ubuntu-24.04
+    # A hung or memory-starved shard is cut instead of holding the pipeline until the 6-hour default
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [ 1, 2, 3, 4, 5, 6 ]
+        shard: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
     env:
-      SHARD_COUNT: 6
+      SHARD_COUNT: 12
 
     steps:
       - name: Checkout Codebase
@@ -176,8 +183,26 @@ jobs:
       - name: Run Tests of this shard
         continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: |
+          # A runner that exhausts its memory is shut down and the log is lost: the notices show how far it got
+          (
+            next=70
+            while sleep 30; do
+              used=$(free | awk '/^Mem:/ { printf "%d", ($2 - $7) * 100 / $2 }')
+              if [ "$used" -ge "$next" ]; then
+                echo "::notice title=Shard memory::${used}% of the runner memory in use, $(df -h --output=avail / | tail -1) free on disk"
+                next=$((used + 5))
+              fi
+            done
+          ) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           dotnet test tests/FatturaFacile.IntegrationTests --no-build -c Release -p:Threshold=0 \
             --filter "$(cat shard/filter.txt)" --logger "trx;LogFileName=test-results.trx"
+
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.IntegrationTests/TestResults
 
       - name: Upload Test & Coverage Results
         if: always()
@@ -190,6 +215,52 @@ jobs:
             shard/classes.txt
             shard/all-classes.txt
           retention-days: 30
+
+  # The PostgreSQL migrations are applied to a real server; the tests only check the generated script.
+  postgres-migrations:
+    name: PostgreSQL migrations
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The initial migration creates every table in one transaction, which needs more locks than the default.
+      - name: Start PostgreSQL
+        run: |
+          docker run --detach --name postgres -p 5432:5432 \
+            -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=fatturafacile \
+            postgres:16-alpine postgres -c max_locks_per_transaction=256
+          for _ in $(seq 1 30); do
+            docker exec postgres pg_isready -h localhost && exit 0
+            sleep 2
+          done
+          docker logs postgres
+          exit 1
+
+      # `dotnet ef` reads the migrations project before building, so its assets file must already exist.
+      - name: Restore Dependencies
+        run: dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
+
+      - name: Apply the migrations
+        run: |
+          dotnet tool restore
+          dotnet ef database update --project src/FatturaFacile.Migrations.PostgreSql --startup-project src/FatturaFacile.Api \
+            -- --Persistence:Provider=PostgreSql \
+            "--Persistence:ConnectionString=Host=localhost;Database=fatturafacile;Username=postgres;Password=ci"
+
+      # Migrations alone never run the seeders: start the API the way a server does, on the migrated database and on an
+      # empty one it creates itself, so a value that PostgreSQL rejects fails here and not during a deploy.
+      - name: Start the API on PostgreSQL
+        run: |
+          docker exec postgres createdb --username postgres ensured
+          bash .github/scripts/boot-api.sh fatturafacile Migrate
+          bash .github/scripts/boot-api.sh ensured EnsureCreated
 
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
   # gate and checks that the shards together ran every test exactly once.
@@ -233,8 +304,8 @@ jobs:
           python3 - <<'PY'
           import glob, re, sys
           shards = sorted(glob.glob("shards/*/shard/classes.txt"))
-          if len(shards) != 6:
-              sys.exit(f"::error::Expected 6 shard results, found {len(shards)}")
+          if len(shards) != 12:
+              sys.exit(f"::error::Expected 12 shard results, found {len(shards)}")
           everything = set(open(shards[0].replace("classes.txt", "all-classes.txt")).read().split())
           seen, executed_total = set(), 0
           for path in shards:
@@ -302,8 +373,9 @@ jobs:
           reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
             "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
           cat coverage-merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-          line=$(sed -n 's/.*"linecoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
-          branch=$(sed -n 's/.*"branchcoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
+          # The totals only: the file repeats the same keys for every class, and a `sed | head` pipeline broke on them
+          line=$(jq -r '.summary.linecoverage' coverage-merged/Summary.json)
+          branch=$(jq -r '.summary.branchcoverage' coverage-merged/Summary.json)
           echo "merged integration coverage: line ${line}%, branch ${branch}% (threshold ${COVERAGE_THRESHOLD}%)"
           # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
           awk -v l="$line" -v b="$branch" -v t="$COVERAGE_THRESHOLD" 'BEGIN { exit !(l >= t && b >= t) }' || {

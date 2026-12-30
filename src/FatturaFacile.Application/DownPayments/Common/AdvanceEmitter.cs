@@ -205,7 +205,7 @@ public sealed class AdvanceEmitter(
         var lines = await vatLines.ListAsync(v => v.LinkId == link.Id, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<VatSlice> slices = [.. lines.OrderBy(l => l.VatPercentage).Select(l => new VatSlice(l.VatPercentage, l.NetAmount, l.VatAmount, l.GrossAmount))];
         var installment = link.InstallmentId is { } installmentId
-            ? (await installments.ListAsync(i => i.Id == installmentId, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
+            ? await installments.GetByIdAsync(installmentId, cancellationToken).ConfigureAwait(false)
             : null;
 
         // The request stops reserving the amount in the same moment the invoice takes it over.
@@ -223,6 +223,7 @@ public sealed class AdvanceEmitter(
             },
             cancellationToken).ConfigureAwait(false);
         installment?.ChangeStatus(InstallmentStatuses.Converted);
+        await ledger.FlushAsync(cancellationToken).ConfigureAwait(false);
         return advance;
     }
 }

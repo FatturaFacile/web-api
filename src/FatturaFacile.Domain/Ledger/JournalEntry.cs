@@ -26,7 +26,7 @@ public sealed class JournalEntry(
     DateOnly documentDate,
     string description,
     string ledgerType,
-    string journalType) : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+    string journalType) : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IBranchDocument
 {
     /// <summary>
     /// Gets the tenant.
@@ -42,6 +42,9 @@ public sealed class JournalEntry(
     /// Gets the batch the journal belongs to, if any.
     /// </summary>
     public Guid? BatchId { get; private set; }
+
+    /// <inheritdoc/>
+    public Guid? BranchId { get; private set; }
 
     /// <summary>
     /// Gets the fiscal period of the journal.
@@ -233,6 +236,9 @@ public sealed class JournalEntry(
 
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <inheritdoc/>
+    public void AssignBranch(Guid? branchId) => BranchId = branchId;
 
     /// <summary>
     /// Sets the references to the document that originated the journal and to its batch.

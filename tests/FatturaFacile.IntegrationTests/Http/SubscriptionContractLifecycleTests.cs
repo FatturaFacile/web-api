@@ -412,7 +412,8 @@ public sealed class SubscriptionContractLifecycleTests(ApiFactory factory) : ICl
 
         using var preview = await client.GetAtAsync($"{Contracts}/{id}/indexation/preview");
         using var applied = await client.PostAsJsonAsync($"{Contracts}/{id}/indexation/apply", new { });
-        using var repeated = await client.PostAsJsonAsync($"{Contracts}/{id}/indexation/apply", new { });
+        // The applied day is named: without it the request is about the next cycle, which has no newer index yet
+        using var repeated = await client.PostAsJsonAsync($"{Contracts}/{id}/indexation/apply", new { effective_date = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
         using var shown = await client.GetAtAsync($"{Contracts}/{id}");
         using var removed = await client.PutAsJsonAsync($"{Contracts}/{id}/indexation", new { indexation_type = (string?)null });
 

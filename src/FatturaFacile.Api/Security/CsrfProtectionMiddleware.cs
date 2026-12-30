@@ -36,7 +36,7 @@ public sealed class CsrfProtectionMiddleware(RequestDelegate next, IAntiforgery 
     {
         ArgumentNullException.ThrowIfNull(request);
         return !RequestMethods.IsSafe(request.Method)
-            && (request.Cookies.ContainsKey(AuthSettings.SessionCookieName)
+            && (CarriesSession(request.Cookies)
                 || IsTrue(request.Query["useCookies"])
                 || IsTrue(request.Query["useSessionCookies"]));
     }
@@ -54,16 +54,36 @@ public sealed class CsrfProtectionMiddleware(RequestDelegate next, IAntiforgery 
         return InvokeCoreAsync(context, writer);
     }
 
+    private static bool CarriesSession(IRequestCookieCollection cookies) =>
+        cookies.ContainsKey(AuthSettings.SessionCookieName) || cookies.ContainsKey(AuthSettings.ImpersonationCookieName);
+
     private static bool IsTrue(string? value) => bool.TryParse(value, out var flag) && flag;
 
     private async Task InvokeCoreAsync(HttpContext context, ProblemResponseWriter writer)
     {
-        if (RequiresValidation(context.Request) && !await antiforgery.IsRequestValidAsync(context).ConfigureAwait(false))
+        if (RequiresValidation(context.Request) && !await IsValidAsync(context).ConfigureAwait(false))
         {
             await writer.WriteAsync(context, new ProblemDescriptor(Status, CsrfTokenMismatch, "The CSRF token is invalid or expired.")).ConfigureAwait(false);
             return;
         }
 
         await next(context).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Checks the token. It may be a form field, so the check reads the form: an unreadable body carries no valid token.
+    /// </summary>
+    /// <param name="context">The request.</param>
+    /// <returns>True when the request carries a valid token.</returns>
+    private async Task<bool> IsValidAsync(HttpContext context)
+    {
+        try
+        {
+            return await antiforgery.IsRequestValidAsync(context).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is AntiforgeryValidationException or InvalidDataException or IOException)
+        {
+            return false;
+        }
     }
 }

@@ -18,12 +18,14 @@ namespace FatturaFacile.Application.Inventory.Reservations;
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="allocator">The reservation allocator.</param>
 /// <param name="builder">The DTO builder.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 /// <param name="clock">The clock.</param>
 public sealed class AllocateStockReservationCommandHandler(
     IRepository<StockItem> items,
     IRepository<Warehouse> warehouses,
     StockReservationAllocator allocator,
     StockReservationDtoBuilder builder,
+    IUnitOfWork unitOfWork,
     IDateTimeProvider clock)
     : IRequestHandler<AllocateStockReservationCommand, StockReservationDto>
 {
@@ -53,6 +55,9 @@ public sealed class AllocateStockReservationCommandHandler(
             ExpiresAt = expiresAt,
         };
         var reservation = await allocator.AllocateAsync(item, warehouse, request, cancellationToken).ConfigureAwait(false);
+
+        // Saved before the answer is built: the allocations are read back from the database
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return (await builder.BuildAsync([reservation], cancellationToken).ConfigureAwait(false))[0];
     }
 }

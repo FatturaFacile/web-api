@@ -199,12 +199,12 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// <summary>
     /// Gets the locale the document is frozen in.
     /// </summary>
-    public string? Locale { get; }
+    public string? Locale { get; private set; }
 
     /// <summary>
     /// Gets the print template of the document.
     /// </summary>
-    public Guid? PrintTemplateId { get; }
+    public Guid? PrintTemplateId { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether the quote can still be revised or expired.
@@ -216,8 +216,18 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// </summary>
     public bool IsSigned => SignedAt is not null;
 
+    /// <summary>
+    /// Chooses or clears the print template of the document.
+    /// </summary>
+    /// <param name="printTemplateId">The template.</param>
+    public void AssignPrintTemplate(Guid? printTemplateId) => PrintTemplateId = printTemplateId;
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the print language of the document.</summary>
+    /// <param name="locale">The locale code.</param>
+    public void SetLocale(string? locale) => Locale = CatalogText.Optional(locale, 10, nameof(locale));
 
     /// <summary>
     /// Changes the customer.

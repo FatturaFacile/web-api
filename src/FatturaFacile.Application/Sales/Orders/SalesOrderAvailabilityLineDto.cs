@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Responses;
+
 namespace FatturaFacile.Application.Sales.Orders;
 
 /// <summary>
@@ -24,11 +26,11 @@ public sealed record SalesOrderAvailabilityLineDto(
     Guid? ProductId,
     string Description,
     bool StockRelevant,
-    decimal QuantityOrdered,
-    decimal QuantityDelivered,
-    decimal QuantityOpen,
-    decimal QuantityReserved,
-    decimal QuantityAvailable,
-    decimal QuantityPromisable,
-    decimal Shortage,
+    [property: FixedScaleDecimal(4)] decimal QuantityOrdered,
+    [property: FixedScaleDecimal(4)] decimal QuantityDelivered,
+    [property: FixedScaleDecimal(4)] decimal QuantityOpen,
+    [property: FixedScaleDecimal(4)] decimal QuantityReserved,
+    [property: FixedScaleDecimal(4)] decimal QuantityAvailable,
+    [property: FixedScaleDecimal(4)] decimal QuantityPromisable,
+    [property: FixedScaleDecimal(4)] decimal Shortage,
     bool FullyAvailable);

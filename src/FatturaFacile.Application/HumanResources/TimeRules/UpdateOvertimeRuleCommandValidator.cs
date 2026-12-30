@@ -13,6 +13,6 @@ public sealed class UpdateOvertimeRuleCommandValidator : AbstractValidator<Updat
     /// <summary>Initializes a new instance of the <see cref="UpdateOvertimeRuleCommandValidator"/> class.</summary>
     public UpdateOvertimeRuleCommandValidator()
     {
-        this.Check<UpdateOvertimeRuleCommand>((command, failures) => TimeRulesValidation.Check(failures, command, creating: false));
+        this.Check((command, failures) => TimeRulesValidation.Check(failures, command, creating: false));
     }
 }

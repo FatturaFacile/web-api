@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.AiGovernance;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -54,7 +55,8 @@ public sealed class AiGovernanceOptOutTests(ApiFactory factory) : IClassFixture<
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root + path) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only role is refused by the tenant context before the module check on every write.
+            Assert.Equal(string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase) ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 
@@ -297,10 +299,12 @@ public sealed class AiGovernanceOptOutTests(ApiFactory factory) : IClassFixture<
     {
         var world = await factory.SeedAiWorldAsync("GovOptOutStatus");
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
+        var memberId = await factory.InGlobalScopeAsync(async context => (await context.Users.SingleAsync(u => u.Email == world.MemberEmail)).Id);
+        var path = $"{Root}/opt-outs/status?subject_type=user&subject_id={memberId}";
 
-        using var before = await member.GetAtAsync(Root + "/opt-outs/status");
+        using var before = await member.GetAtAsync(path);
         using var saved = await member.PutAsJsonAsync(Root + "/me/opt-out", new { opted_out = true });
-        using var after = await member.GetAtAsync(Root + "/opt-outs/status");
+        using var after = await member.GetAtAsync(path);
 
         var beforeData = (await before.ReadJsonAsync()).GetProperty("data");
         Assert.False(beforeData.GetProperty("opted_out").GetBoolean());

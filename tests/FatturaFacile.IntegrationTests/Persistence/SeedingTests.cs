@@ -119,8 +119,9 @@ public sealed class SeedingTests
     {
         await using var db = await SqliteTestDatabase.CreateAsync(new Dictionary<string, string?>(StringComparer.Ordinal) { ["Persistence:Initialization"] = "Migrate" }, initialize: false);
 
-        // No migration is shipped yet: EF Core reports the pending model changes instead of creating the schema.
-        await Assert.ThrowsAnyAsync<Exception>(() => db.Services.InitializeDatabaseAsync());
+        await db.Services.InitializeDatabaseAsync();
+
+        await db.InGlobalScopeAsync(async context => Assert.NotEmpty(await context.Database.GetAppliedMigrationsAsync()));
     }
 
     [Fact]

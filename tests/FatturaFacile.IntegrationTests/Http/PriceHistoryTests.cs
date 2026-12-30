@@ -23,9 +23,9 @@ public sealed class PriceHistoryTests(ApiFactory factory) : IClassFixture<ApiFac
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var first = await PricingItemsTests.CreateListAsync(client);
         var second = await PricingItemsTests.CreateListAsync(client);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var item = (await client.CreateAsync(PricingItemsTests.Root(first), new { product_id = product, price = 1 })).Id();
-        _ = await client.CreateAsync(PricingItemsTests.Root(second), new { product_id = Guid.CreateVersion7(), price = 2 });
+        _ = await client.CreateAsync(PricingItemsTests.Root(second), new { product_id = await factory.AddReferencedProductAsync(), price = 2 });
         using var change = await client.PutAsJsonAsync($"{PricingItemsTests.Root(first)}/{item}", new { price = 3 });
 
         using var all = await client.GetAtAsync(Root);
@@ -52,7 +52,7 @@ public sealed class PriceHistoryTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         var world = await factory.SeedCatalogWorldAsync("HistoryCatalog");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
 
         var list = await client.CreateAsync("/api/v1/catalog/price-lists", new { name = "Catalog list", currency = "CHF", items = new[] { new { product_id = product, price = 4.5 } } });
         using var history = await client.GetAtAsync($"{Root}?price_list_id={list.Id()}");
@@ -71,7 +71,7 @@ public sealed class PriceHistoryTests(ApiFactory factory) : IClassFixture<ApiFac
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
         var foreign = await PricingItemsTests.CreateListAsync(otherClient);
-        _ = await otherClient.CreateAsync(PricingItemsTests.Root(foreign), new { product_id = Guid.CreateVersion7(), price = 1 });
+        _ = await otherClient.CreateAsync(PricingItemsTests.Root(foreign), new { product_id = await factory.AddReferencedProductAsync(), price = 1 });
 
         using var own = await client.GetAtAsync(Root);
         using var byForeignList = await client.GetAtAsync($"{Root}?price_list_id={foreign}");

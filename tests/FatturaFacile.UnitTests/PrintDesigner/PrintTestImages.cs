@@ -38,7 +38,9 @@ internal static class PrintTestImages
             var row = new byte[stride];
             for (var x = 0; x < width; x++)
             {
-                sample(x, y).CopyTo(row, x * channels);
+                // An unsupported colour type has fewer channels than the sample: what does not fit is left out
+                var pixel = sample(x, y);
+                pixel.AsSpan(0, Math.Min(pixel.Length, channels)).CopyTo(row.AsSpan(x * channels));
             }
 
             scanLines.WriteByte(filter);

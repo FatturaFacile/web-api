@@ -14,7 +14,7 @@ public sealed class ConvertOvertimeToTimeBankCommandValidator : AbstractValidato
     /// <summary>Initializes a new instance of the <see cref="ConvertOvertimeToTimeBankCommandValidator"/> class.</summary>
     public ConvertOvertimeToTimeBankCommandValidator()
     {
-        this.Check<ConvertOvertimeToTimeBankCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             TimeBankValidation.MonthText(failures, command.Month);

@@ -35,7 +35,7 @@ public sealed class SalesPhase2StrictTenancyTests(TenantContextTests.StrictFacto
         using var policy = await client.PostAsJsonAsync("/api/v1/sales/discount-policies", new { });
         using var salesReturn = await client.PostAsJsonAsync(SalesReturnsTestSupport.Root, new { });
         using var approve = await client.PostAsJsonAsync($"{SalesReturnsTestSupport.Root}/{id}/approve", new { });
-        using var upload = await client.UploadAsync("<x/>");
+        using var upload = await client.UploadImportAsync("<x/>");
         using var availability = await client.GetAtAsync($"{SalesOrdersTestSupport.Root}/{id}/availability");
         using var reserve = await client.PostAsJsonAsync($"{SalesOrdersTestSupport.Root}/{id}/reserve", new { });
 

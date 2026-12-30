@@ -212,7 +212,7 @@ public sealed class UserTenantAccessHandlerTests
         new(entries.ToDictionary(l => l.Module, l => l.Level, StringComparer.Ordinal));
 
     private SaveUserTenantAccessCommandHandler Save() =>
-        new(_harness.Directory.Object, _harness.Tenants, _harness.Memberships, _harness.Modules, _harness.Reader(), _harness.UnitOfWork.Object);
+        new(_harness.Directory.Object, _harness.Tenants, _harness.Memberships, _harness.Modules, _harness.Reader(), _harness.UnitOfWork.Object, GovernanceSodFixtures.Create());
 
     private RemoveUserTenantAccessCommandHandler Remove() =>
         new(_harness.Directory.Object, _harness.Tenants, _harness.Memberships, _harness.Reader(), _harness.UnitOfWork.Object);

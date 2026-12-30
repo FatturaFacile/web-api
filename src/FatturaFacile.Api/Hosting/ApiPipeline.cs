@@ -6,8 +6,10 @@ using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Middleware;
 using FatturaFacile.Api.Mobile;
+using FatturaFacile.Api.Observability;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Infrastructure.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -40,6 +42,8 @@ public static class ApiPipeline
         _ = app.UseMiddleware<CorrelationIdMiddleware>();
         // Outside the exception handler, so the request log records the status the client actually receives.
         _ = app.UseSerilogRequestLogging();
+        _ = app.UseMiddleware<RequestMetricsMiddleware>();
+        _ = app.UseMiddleware<RequestProfilingMiddleware>();
         _ = app.UseExceptionHandler();
         _ = app.UseStatusCodePages();
         _ = app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -58,8 +62,10 @@ public static class ApiPipeline
         _ = app.UseRateLimiter();
         _ = app.UseMiddleware<CsrfProtectionMiddleware>();
         _ = app.UseMiddleware<TenantContextMiddleware>();
+        _ = app.UseMiddleware<ImpersonationGuardMiddleware>();
         _ = app.UseMiddleware<MobileDeviceMiddleware>();
         _ = app.UseAuthorization();
+        _ = app.UseMiddleware<PersonalDataJournalMiddleware>();
         _ = app.UseMiddleware<IdempotencyMiddleware>();
 
         MapEndpoints(app);
@@ -80,6 +86,7 @@ public static class ApiPipeline
         _ = app.MapGroup(AuthPrefix)
             .WithTags("Auth")
             .RequireRateLimiting(RateLimitingSettings.AuthPolicy)
+            .AddEndpointFilter<AuthenticationAuditFilter>()
             .AddEndpointFilter<LoginChallengeEndpointFilter>()
             .AddEndpointFilter(async (context, next) =>
                 !allowRegistration && IsRegistration(context.HttpContext.Request.Path)

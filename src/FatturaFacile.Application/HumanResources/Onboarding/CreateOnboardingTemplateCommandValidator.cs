@@ -25,7 +25,7 @@ public sealed class CreateOnboardingTemplateCommandValidator : AbstractValidator
     /// <summary>Initializes a new instance of the <see cref="CreateOnboardingTemplateCommandValidator"/> class.</summary>
     public CreateOnboardingTemplateCommandValidator()
     {
-        this.Check<CreateOnboardingTemplateCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.Text(failures, "name", command.Name, Presence.Required, 120);
             var tasks = command.Tasks.Or(fallback: null);

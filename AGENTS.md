@@ -44,9 +44,8 @@ Single source of truth for AI coding agents working on the **FatturaFacile** bac
 
 ## 6. Database Strategy, Multi-Tenancy & Security
 - **Database Providers**: **SQLite** for local offline development and automated tests (`fattura-facile.sqlite`, WAL, FK on); **PostgreSQL** for CI, Docker, and production. Keep all EF Core queries, schemas, seeders, and migrations 100% provider-agnostic.
-- **EF Core Migrations**:
-  - `dotnet tool restore`
-  - `dotnet ef migrations add <Name> --project src/FatturaFacile.Infrastructure --startup-project src/FatturaFacile.Api --output-dir Persistence/Migrations`
+- **EF Core Migrations**: one set per provider, because column types are written into a migration. SQLite migrations live in `src/FatturaFacile.Infrastructure/Persistence/Migrations`, PostgreSQL migrations in `src/FatturaFacile.Migrations.PostgreSql/Migrations`. Every model change needs both:
+  - `./tools/add-migration.ps1 <Name>`
 - **Multi-Tenancy**: Tenant-private entities implement `ITenantScopedEntity` (`Guid TenantId`); shared defaults implement `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps implement `IBaseEntity`. Never bypass `TenantSaveChangesInterceptor`.
 - **Security**: Cookie-based SPA auth (`HttpOnly`, `Secure`, `SameSite`) + Bearer support, AES-256-GCM (`AesGcmFieldEncryptor`) for PII, PBKDF2 password hashing, zero weak crypto/randomness (`CA5350`–`CA5403`).
 

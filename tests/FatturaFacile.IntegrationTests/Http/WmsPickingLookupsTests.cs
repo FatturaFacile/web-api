@@ -6,6 +6,7 @@ using System.Net;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -32,7 +33,7 @@ public sealed class WmsPickingLookupsTests(ApiFactory factory) : IClassFixture<A
         _ = await factory.AddStockItemAsync(other.Tenant, "SKU-X");
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var carrier = await ctx.Set<ShippingCarrier>().FindAsync(retired);
+            var carrier = await ctx.Set<ShippingCarrier>().IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == retired);
             carrier!.Describe("Retired", null, null, isActive: false);
             return await ctx.SaveChangesAsync();
         });

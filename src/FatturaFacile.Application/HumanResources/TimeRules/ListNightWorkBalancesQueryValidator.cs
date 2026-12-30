@@ -14,7 +14,7 @@ public sealed class ListNightWorkBalancesQueryValidator : AbstractValidator<List
     /// <summary>Initializes a new instance of the <see cref="ListNightWorkBalancesQueryValidator"/> class.</summary>
     public ListNightWorkBalancesQueryValidator()
     {
-        this.Check<ListNightWorkBalancesQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Year is { } year && year is < TimeRulesValidation.MinimumYear or > TimeRulesValidation.MaximumYear)
             {

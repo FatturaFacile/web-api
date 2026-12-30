@@ -125,7 +125,7 @@ public sealed class ConsolidationGroupTests
     [InlineData(-0.01)]
     [InlineData(100.01)]
     public void SetUnrealisedProfitTax_RejectsRatesOutOfRange(double rate) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ConsolidationGroup("G", "EUR").SetUnrealisedProfitTax(deferredTax: false, (decimal)rate));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ConsolidationGroup("G", "EUR").SetUnrealisedProfitTax(deferredTax: false, Math.Round((decimal)rate, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Flags_AreSetAndNotesAnnotated()

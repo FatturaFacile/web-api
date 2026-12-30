@@ -55,7 +55,8 @@ public sealed class CreditLimitRequestsTests(ApiFactory factory) : IClassFixture
 
         Assert.Equal(HttpStatusCode.Created, scored.StatusCode);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        Assert.Equal(("pending", 3_600m, 3_600m, 1_000m, "EUR"), (Text(request, "status"), Number(request, "requested_limit"), Number(request, "proposed_limit"), Number(request, "current_limit"), Text(request, "currency")));
+        // A request without a stated currency is in the accounting currency of the company
+        Assert.Equal(("pending", 3_600m, 3_600m, 1_000m, "CHF"), (Text(request, "status"), Number(request, "requested_limit"), Number(request, "proposed_limit"), Number(request, "current_limit"), Text(request, "currency")));
         Assert.Equal(("Cliente Fido", "Bigger orders"), (Text(request, "customer_name"), Text(request, "reason")));
         Assert.NotEqual(JsonValueKind.Null, request.GetProperty("score_id").ValueKind);
         Assert.NotEqual(JsonValueKind.Null, request.GetProperty("requested_by").ValueKind);
