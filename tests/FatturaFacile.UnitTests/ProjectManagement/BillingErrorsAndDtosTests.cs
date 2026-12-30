@@ -26,7 +26,7 @@ public sealed class BillingErrorsAndDtosTests
             var error = Assert.IsType<DomainException>(factory.Invoke(null, arguments), exactMatch: false);
 
             // The guard of the project deletion is the one refusal that speaks of the project, not of the billing
-            Assert.StartsWith(factory.Name == nameof(BillingErrors.ProjectHasBilling) ? "prj_project_" : "prj_billing_", error.Code, StringComparison.Ordinal);
+            Assert.StartsWith(string.Equals(factory.Name, nameof(BillingErrors.ProjectHasBilling), StringComparison.Ordinal) ? "prj_project_" : "prj_billing_", error.Code, StringComparison.Ordinal);
             Assert.False(string.IsNullOrWhiteSpace(error.Message));
         }
     }
