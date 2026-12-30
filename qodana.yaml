@@ -50,4 +50,4 @@ failureConditions:
 
   testCoverageThresholds:
     fresh: 90
-    total: 55
+    total: 90
