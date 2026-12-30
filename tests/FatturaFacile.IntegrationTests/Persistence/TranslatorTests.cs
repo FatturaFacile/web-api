@@ -9,6 +9,7 @@ using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Translations;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.IntegrationTests.Persistence;
