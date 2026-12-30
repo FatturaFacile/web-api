@@ -131,7 +131,7 @@ public sealed class DownPaymentChainsTests(ApiFactory factory) : IClassFixture<A
 
         using var second = await client.PostAsJsonAsync($"{Root}/{chain.Id}/installments/{chain.Installments[1]}/emit", new { });
         using var settlementPreview = await client.PostAsJsonAsync($"{Root}/{chain.Id}/preview-final-settlement", new { });
-        using var settled = await client.PostAsJsonAsync($"{Root}/{chain.Id}/generate-final-settlement", new { document_type = "invoice" });
+        using var settled = await client.PostAsJsonAsync($"{Root}/{chain.Id}/generate-final-settlement", new { document_type = "TD01" });
         using var settledAgain = await client.PostAsJsonAsync($"{Root}/{chain.Id}/generate-final-settlement", new { });
         using var invalidSettlement = await client.PostAsJsonAsync($"{Root}/{chain.Id}/generate-final-settlement", new { document_type = "x", impute_deposit_ids = new[] { "not-a-uuid" } });
 
