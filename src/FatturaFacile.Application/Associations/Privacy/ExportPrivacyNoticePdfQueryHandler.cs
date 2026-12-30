@@ -3,8 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
-using FatturaFacile.Application.Associations.Meetings;
-using FatturaFacile.Application.Ledger.Export;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -33,14 +31,6 @@ public sealed class ExportPrivacyNoticePdfQueryHandler(
         await gate.RequirePrivacyAsync(cancellationToken).ConfigureAwait(false);
         var activity = await ProcessingActivityLookup.RequireAsync(activities, request.ActivityId, cancellationToken).ConfigureAwait(false);
         var notice = await documents.NoticeAsync(activity, cancellationToken).ConfigureAwait(false);
-        List<string> lines = [.. MeetingLetters.Wrap(notice.Warning)];
-        foreach (var section in notice.Sections)
-        {
-            lines.Add(string.Empty);
-            lines.AddRange(MeetingLetters.Wrap(section.Heading));
-            lines.AddRange(section.Text.Split('\n').SelectMany(MeetingLetters.Wrap));
-        }
-
-        return new AssociationFileDto(SimplePdfWriter.Write(notice.Title, lines), "application/pdf", "privacy-notice.pdf");
+        return PrivacyDocumentPdf.Render(notice, "privacy-notice.pdf");
     }
 }

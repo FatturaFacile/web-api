@@ -18,6 +18,12 @@ public sealed class AssociationMember : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets a value indicating whether the person heads the household.</summary>
     public bool IsHouseholdHead { get; set; }
 
+    /// <summary>Gets or sets since when the processing of the person is restricted (UTC).</summary>
+    public DateTime? ProcessingRestrictedAt { get; set; }
+
+    /// <summary>Gets or sets when the identity of the person was anonymized (UTC).</summary>
+    public DateTime? ErasedAt { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
