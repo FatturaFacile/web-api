@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Application.CollaborationWorkspace;
 using FatturaFacile.Domain.CollaborationWorkspace;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;

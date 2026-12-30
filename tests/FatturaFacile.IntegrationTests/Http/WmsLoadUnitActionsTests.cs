@@ -5,7 +5,6 @@
 using System.Net;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Wms;
-using FatturaFacile.Infrastructure.Persistence;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;

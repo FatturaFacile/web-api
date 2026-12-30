@@ -358275,7 +358275,7 @@
           "days_1_30",
           "days_31_60",
           "days_61_90",
-          "over90",
+          "over_90",
           "total_open",
           "documents"
         ],
@@ -358306,7 +358306,7 @@
           "days_61_90": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "total_open": {
@@ -358377,7 +358377,7 @@
           "days_1_30",
           "days_31_60",
           "days_61_90",
-          "over90",
+          "over_90",
           "total_open"
         ],
         "type": "object",
@@ -358397,7 +358397,7 @@
           "days_61_90": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "total_open": {
@@ -482575,7 +482575,7 @@
           "title_translations",
           "body",
           "body_translations",
-          "is_onerous_art1341",
+          "is_onerous_art_1341",
           "governing_law",
           "version",
           "is_active",
@@ -482627,7 +482627,7 @@
               "type": "string"
             }
           },
-          "is_onerous_art1341": {
+          "is_onerous_art_1341": {
             "type": "boolean"
           },
           "governing_law": {
@@ -482663,12 +482663,12 @@
           "category",
           "title",
           "body",
-          "is_onerous_art1341",
+          "is_onerous_art_1341",
           "is_custom_override",
           "clause_version",
           "sort_order",
-          "art1341_acknowledged_at",
-          "art1341_acknowledged_by"
+          "art_1341_acknowledged_at",
+          "art_1341_acknowledged_by"
         ],
         "type": "object",
         "properties": {
@@ -482699,7 +482699,7 @@
           "body": {
             "type": "string"
           },
-          "is_onerous_art1341": {
+          "is_onerous_art_1341": {
             "type": "boolean"
           },
           "is_custom_override": {
@@ -482721,14 +482721,14 @@
             ],
             "format": "int32"
           },
-          "art1341_acknowledged_at": {
+          "art_1341_acknowledged_at": {
             "type": [
               "null",
               "string"
             ],
             "format": "date-time"
           },
-          "art1341_acknowledged_by": {
+          "art_1341_acknowledged_by": {
             "type": [
               "null",
               "string"
@@ -482798,13 +482798,13 @@
           "last_indexed_at",
           "next_indexation_date",
           "status",
-          "requires_double_signature_art1341",
+          "requires_double_signature_art_1341",
           "governing_law",
           "owner_user_id",
           "dms_document_id",
           "signature_envelope_id",
           "primary_signed_at",
-          "double_signature_art1341_signed_at",
+          "double_signature_art_1341_signed_at",
           "notice_sent_date",
           "notice_method",
           "notice_protocol_reference",
@@ -482964,7 +482964,7 @@
           "status": {
             "type": "string"
           },
-          "requires_double_signature_art1341": {
+          "requires_double_signature_art_1341": {
             "type": "boolean"
           },
           "governing_law": {
@@ -482998,7 +482998,7 @@
             ],
             "format": "date-time"
           },
-          "double_signature_art1341_signed_at": {
+          "double_signature_art_1341_signed_at": {
             "type": [
               "null",
               "string"
@@ -483687,7 +483687,7 @@
           "envelope_id",
           "governing_law",
           "jurisdiction",
-          "requires_double_signature_art1341",
+          "requires_double_signature_art_1341",
           "onerous_clause_ids",
           "onerous_clause_summary",
           "status",
@@ -483731,7 +483731,7 @@
           "jurisdiction": {
             "type": "string"
           },
-          "requires_double_signature_art1341": {
+          "requires_double_signature_art_1341": {
             "type": "boolean"
           },
           "onerous_clause_ids": {
@@ -499631,19 +499631,16 @@
       },
       "CreateContractSignatureRequestCommand": {
         "required": [
-          "kind",
           "contract_id",
           "document_version_id",
           "provider",
           "order_mode",
           "expires_on",
-          "signers"
+          "signers",
+          "kind"
         ],
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string"
-          },
           "contract_id": {
             "type": "string",
             "format": "uuid"
@@ -499682,22 +499679,22 @@
             "items": {
               "$ref": "#/components/schemas/ContractSignerInput"
             }
+          },
+          "kind": {
+            "type": "string"
           }
         }
       },
       "CreateContractVersionCommand": {
         "required": [
-          "kind",
           "contract_id",
           "body",
           "source",
-          "notes"
+          "notes",
+          "kind"
         ],
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string"
-          },
           "contract_id": {
             "type": "string",
             "format": "uuid"
@@ -499719,23 +499716,23 @@
               "null",
               "string"
             ]
+          },
+          "kind": {
+            "type": "string"
           }
         }
       },
       "CreateContractVersionFromTemplateCommand": {
         "required": [
-          "kind",
           "contract_id",
           "template_id",
           "variables",
           "include_optional",
-          "fallback_ranks"
+          "fallback_ranks",
+          "kind"
         ],
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string"
-          },
           "contract_id": {
             "type": "string",
             "format": "uuid"
@@ -499776,6 +499773,9 @@
               ],
               "format": "int32"
             }
+          },
+          "kind": {
+            "type": "string"
           }
         }
       },
@@ -591589,15 +591589,12 @@
       },
       "OpenContractRoundCommand": {
         "required": [
-          "kind",
           "contract_id",
-          "summary"
+          "summary",
+          "kind"
         ],
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string"
-          },
           "contract_id": {
             "type": "string",
             "format": "uuid"
@@ -591607,6 +591604,9 @@
               "null",
               "string"
             ]
+          },
+          "kind": {
+            "type": "string"
           }
         }
       },
@@ -634816,7 +634816,7 @@
           "totals",
           "total_open",
           "total_overdue",
-          "over90",
+          "over_90",
           "customers"
         ],
         "type": "object",
@@ -634852,7 +634852,7 @@
           "total_overdue": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "customers": {
@@ -634925,7 +634925,7 @@
           "total_exposure",
           "total_open",
           "overdue_amount",
-          "over90",
+          "over_90",
           "dso",
           "bad_debt_provision",
           "net_realizable_value",
@@ -634943,7 +634943,7 @@
           "overdue_amount": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "dso": {
@@ -655648,59 +655648,24 @@
             "type": "boolean"
           },
           "quantity_ordered": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "quantity_delivered": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "quantity_open": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "quantity_reserved": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "quantity_available": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "quantity_promisable": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "shortage": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
             "format": "double"
           },
           "fully_available": {

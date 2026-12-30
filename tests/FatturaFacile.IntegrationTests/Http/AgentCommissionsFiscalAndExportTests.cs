@@ -364,7 +364,7 @@ public sealed class AgentCommissionsFiscalAndExportTests(ApiFactory factory) : I
     private static string[] Lines(byte[] content) =>
         System.Text.Encoding.UTF8.GetString(content).TrimStart('\uFEFF').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    private static string?[] Values(JsonElement data, string name) => [.. data.GetProperty(name).EnumerateArray().Select(value => value.GetString())];
+    private static string[] Values(JsonElement data, string name) => [.. data.GetProperty(name).EnumerateArray().Select(value => value.GetString()!)];
 
     private async Task<(AgentCommissionsWorld World, HttpClient Owner)> SeedStatementsAsync(string label)
     {

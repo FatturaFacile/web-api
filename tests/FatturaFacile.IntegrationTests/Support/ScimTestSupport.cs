@@ -34,7 +34,9 @@ public static class ScimTestSupport
         return client;
     }
 
-    // SCIM attribute names keep their case ("Operations"): the camel case default of the web serializer would rename them
+    /// <summary>Builds a SCIM body. Attribute names keep their case ("Operations"): the camel case default of the web serializer would rename them.</summary>
+    /// <param name="body">The body.</param>
+    /// <returns>The content.</returns>
     public static JsonContent ScimBody(object body) => JsonContent.Create(body, new MediaTypeHeaderValue("application/scim+json"), JsonSerializerOptions.Default);
 
     public static object UserBody(string email, bool active = true) => new
