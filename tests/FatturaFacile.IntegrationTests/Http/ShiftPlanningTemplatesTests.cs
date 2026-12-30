@@ -26,9 +26,10 @@ public sealed class ShiftPlanningTemplatesTests(ApiFactory factory) : IClassFixt
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
         using var response = await owner.GetAtAsync(Templates);
-        var rows = (await response.ReadJsonAsync()).GetProperty("data");
+        var body = await response.ReadJsonAsync();
+        var rows = body.GetProperty("data");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(["EARLY", "OLD", "LATE", "NIGHT"], rows.Strings("code"));
+        Assert.Equal(["EARLY", "OLD", "LATE", "NIGHT"], body.Strings("code"));
         Assert.Equal(seed.Early.ToString(), rows[0].Id());
         Assert.Equal("06:00", rows[0].GetProperty("start_time").GetString());
         Assert.Equal("14:00", rows[0].GetProperty("end_time").GetString());

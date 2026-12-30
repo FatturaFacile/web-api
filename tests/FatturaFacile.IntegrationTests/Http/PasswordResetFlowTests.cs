@@ -37,9 +37,10 @@ public sealed class PasswordResetFlowTests(AuthFlowFactory factory) : IClassFixt
     {
         var world = await factory.SeedIamWorldAsync("pw-validate");
         using var client = factory.CreateHttpsClient(handleCookies: false);
-        var expired = await factory.SeedResetTokenAsync(world.MemberId, DateTime.UtcNow.AddHours(-1));
         using var forgot = await client.PostAsJsonAsync(Forgot, new { email = world.MemberEmail });
         var live = factory.Mailer.LastToken(world.MemberEmail, AuthMailKind.PasswordReset);
+        // Seeded after the request: asking for a link closes the earlier ones, expired or not
+        var expired = await factory.SeedResetTokenAsync(world.MemberId, DateTime.UtcNow.AddHours(-1));
 
         using var unknown = await client.GetAtAsync(Validate + "?token=does-not-exist");
         using var missing = await client.GetAtAsync(Validate);

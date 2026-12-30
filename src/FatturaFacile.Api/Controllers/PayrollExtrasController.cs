@@ -36,6 +36,8 @@ public sealed class PayrollExtrasController(ResourceMessages messages) : Payroll
     public async Task<IActionResult> SimulateHiring([FromBody] JsonElement body, [FromServices] IValidator<SimulateHiringQuery> validator, CancellationToken cancellationToken)
     {
         var query = await PayrollWorkforcePayload.HiringAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        // Simulated here without a request through the pipeline, so the values are validated here as well
+        await validator.ValidateAndThrowAsync(query, cancellationToken).ConfigureAwait(false);
         return await LoadedAsync(HiringSimulator.Simulate(query), cancellationToken).ConfigureAwait(false);
     }
 }

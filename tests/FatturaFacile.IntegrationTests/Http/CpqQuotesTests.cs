@@ -256,7 +256,8 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
         var world = await factory.SeedCatalogWorldAsync("CpqGuardrail");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.CreateAsync("/api/v1/pricing/margin-policies", new { scope = "GLOBAL", min_margin_percent = 50 });
-        var created = await client.CreateAsync(Root, Draft());
+        var product = await factory.AddProductAsync(world.Tenant, "GRD-" + Guid.NewGuid().ToString("N")[..6], salePrice: 100m);
+        var created = await client.CreateAsync(Root, Draft(product: product));
 
         using var blocked = await client.PostAsJsonAsync($"{Root}/{created.Id()}/issue", new { });
         using var approval = await client.PostAsJsonAsync("/api/v1/pricing/margin-overrides/approve", new { document_type = "cpq_quote", document_id = created.Id(), notes = "Strategic account" });
@@ -394,7 +395,8 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         var product = await factory.AddProductAsync(world.Tenant, "WIR-" + Guid.NewGuid().ToString("N")[..6], salePrice: 100m);
         var quote = await factory.AddQuoteAsync(world.Tenant, customer, product, unitPrice: 100m, cost: 90m);
-        var order = await factory.AddOrderAsync(world.Tenant, customer, product, unitPrice: 100m);
+        // The order line has no cost of its own: its price is close to the product cost of 8
+        var order = await factory.AddOrderAsync(world.Tenant, customer, product, unitPrice: 9m);
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var row = await ctx.Quotes.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == quote);

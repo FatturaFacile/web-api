@@ -92,7 +92,10 @@ public sealed class ContractRegisterAlertsTests(ApiFactory factory) : IClassFixt
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "AlMember", TenantRoles.Member);
         var alert = await SeedAlertAsync(world.Tenant, "supplier", Guid.NewGuid(), new DateOnly(2027, 7, 1));
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "AlReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
         using var memberList = await member.GetAtAsync(Alerts);

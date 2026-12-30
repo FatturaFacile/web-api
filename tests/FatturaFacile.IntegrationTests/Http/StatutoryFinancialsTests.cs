@@ -129,7 +129,7 @@ public sealed class StatutoryFinancialsTests(ApiFactory factory) : IClassFixture
         Assert.Equal("FER 4", generated.GetProperty("cash_flow_statement").GetProperty("standard_label").GetString());
         Assert.Equal("de", lookups.GetProperty("locale").GetString());
         Assert.Equal(5, lookups.GetProperty("standards").GetArrayLength());
-        Assert.Equal(2, lookups.GetProperty("fiscal_years").GetArrayLength());
+        Assert.Equal(years.Count, lookups.GetProperty("fiscal_years").GetArrayLength());
         Assert.NotEmpty(lookups.GetProperty("ratios")[0].GetProperty("description").GetString()!);
     }
 

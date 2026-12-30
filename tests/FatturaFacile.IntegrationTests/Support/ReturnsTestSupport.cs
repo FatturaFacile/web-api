@@ -33,6 +33,14 @@ public static class ReturnsTestSupport
     }
 
     /// <summary>
+    /// Reads the fields of a refusal as one text: inside a tuple, arrays would be compared by reference.
+    /// </summary>
+    /// <param name="response">The response.</param>
+    /// <returns>The field names, sorted and separated by commas.</returns>
+    public static async Task<string> ErrorKeyListAsync(this HttpResponseMessage response) =>
+        string.Join(',', await response.ErrorKeysAsync());
+
+    /// <summary>
     /// Seeds a customer with a person name and no company name.
     /// </summary>
     /// <param name="factory">The API factory.</param>

@@ -67,7 +67,8 @@ public static class DmsDocumentTestSupport
     /// <returns>The document.</returns>
     public static async Task<Guid> UploadedAsync(this HttpClient client, string title, string seed)
     {
-        using var response = await client.UploadAsync(title, seed);
+        // The argument name picks this overload: with two strings alone the payment import upload would win
+        using var response = await client.UploadAsync(title, seed, fields: []);
         return (await response.ReadJsonSucceedingAsync()).GetProperty("data").GetProperty("id").GetGuid();
     }
 

@@ -24,6 +24,9 @@ public sealed class GetSelfInvoiceSettingsQueryHandler(SelfInvoiceSettingsReader
     private async Task<SelfInvoiceSettingDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
         var stored = await settingsReader.FindAsync(cancellationToken).ConfigureAwait(false);
-        return mapper.Map<SelfInvoiceSettingDto>(stored ?? new SelfInvoiceSetting());
+        // The defaults are not a stored record: they have no identifier
+        return stored is null
+            ? mapper.Map<SelfInvoiceSettingDto>(new SelfInvoiceSetting()) with { Id = null }
+            : mapper.Map<SelfInvoiceSettingDto>(stored);
     }
 }

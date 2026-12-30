@@ -18,6 +18,7 @@ public sealed class AdventureParksWorkshopTests(ApiFactory factory) : IClassFixt
     {
         var world = await factory.SeedAdventureParksWorldAsync("WorkshopCatalogue");
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        reader.DefaultRequestHeaders.Add("X-Language-Code", "it");
         using var foreign = await factory.CreateBearerClientAsync(world.ForeignOwnerEmail);
         using var german = await factory.CreateBearerClientAsync(world.OwnerEmail);
         german.DefaultRequestHeaders.Add("X-Language-Code", "de");
@@ -86,6 +87,7 @@ public sealed class AdventureParksWorkshopTests(ApiFactory factory) : IClassFixt
     {
         var world = await factory.SeedAdventureParksWorldAsync("WorkshopOwn");
         using var manager = await factory.CreateBearerClientAsync(world.ManagerEmail);
+        manager.DefaultRequestHeaders.Add("X-Language-Code", "it");
         using var foreign = await factory.CreateBearerClientAsync(world.ForeignOwnerEmail);
 
         using var created = await manager.PostAsJsonAsync(Workshops, new

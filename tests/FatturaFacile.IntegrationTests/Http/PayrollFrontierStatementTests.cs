@@ -87,6 +87,7 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
             p.SwissPermitType = "G";
             p.FrontierMunicipalityIstat = "012133";
             p.FrontierStatusValidFrom = new DateOnly(2024, 2, 1);
+            p.WorkCanton = "TI";
         });
         var payslip = await factory.SeedPayslipAsync(world.Tenant, bruno, (2026, 1), "Final", 40_000m, ("9000", -2_000m), ("9050", -3_000m));
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -122,11 +123,13 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
             p.SwissPermitType = "G";
             p.FrontierMunicipalityIstat = "013075";
             p.FrontierContinuousSince = new DateOnly(2019, 1, 1);
+            p.WorkCanton = "TI";
         });
         var lia = await factory.SeedEmployeeAsync(world.Tenant, "Lia", "Senza");
         await factory.SeedProfileAsync(world.Tenant, lia, p =>
         {
             p.ResidenceCountry = "IT";
+            p.WorkCanton = "TI";
             p.SwissPermitType = "G";
             p.FrontierContinuousSince = new DateOnly(2019, 1, 1);
         });

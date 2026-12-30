@@ -340,6 +340,11 @@ public sealed class AssistantTests(ApiFactory factory) : IClassFixture<ApiFactor
             supplier.AssignTenant(tenantId);
             _ = ctx.Contacts.Add(supplier);
 
+            // The contract points at the supplier record, which shares the identifier of its contact
+            var record = new Supplier(supplier.Id, "SUP-" + Guid.NewGuid().ToString("N")[..6], "Contract Supplier");
+            record.AssignTenant(tenantId);
+            _ = ctx.Set<Supplier>().Add(record);
+
             var contract = new SupplierContract(
                 supplier.Id,
                 "SC-" + Guid.NewGuid().ToString("N")[..6],

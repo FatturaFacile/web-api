@@ -189,7 +189,8 @@ public sealed class DocumentTemplatesTests(ApiFactory factory) : IClassFixture<A
             var reader = await TestData.AddUserAsync(ctx, $"templates-reader-{suffix}@api.test", activeTenantId: tenant.Id);
             await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
             await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:integrations");
-            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
+            // The settings are for the managers: the grant lets this user read them without changing them
+            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.Member, "integrations.read");
             return new World(tenant.Id, foreign.Id, owner.Email!, denied.Email!, reader.Email!);
         });
     }

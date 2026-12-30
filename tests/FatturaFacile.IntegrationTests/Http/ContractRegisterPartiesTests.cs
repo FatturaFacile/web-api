@@ -157,7 +157,10 @@ public sealed class ContractRegisterPartiesTests(ApiFactory factory) : IClassFix
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "PtMember", TenantRoles.Member);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "PtReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         var url = $"{Register}/supplier/{contract}/parties";
         using var created = await owner.PostAsJsonAsync(url, new { party_type = "external", name = "x", role = "other" });
         var party = (await created.ReportDataAsync()).Id();

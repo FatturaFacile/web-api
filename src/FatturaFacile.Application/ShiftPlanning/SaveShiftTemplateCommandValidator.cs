@@ -51,8 +51,17 @@ public sealed class SaveShiftTemplateCommandValidator : AbstractValidator<SaveSh
     /// <param name="value">The text.</param>
     /// <param name="time">The time.</param>
     /// <returns>True when the text is a valid time.</returns>
-    public static bool TryParseTime(string? value, out TimeOnly time) =>
-        TimeOnly.TryParseExact(value, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
+    public static bool TryParseTime(string? value, out TimeOnly time)
+    {
+        // The parser may read "24:00" as the midnight that follows; a shift time ends at 23:59
+        if (value is ['2', '4', ..])
+        {
+            time = default;
+            return false;
+        }
+
+        return TimeOnly.TryParseExact(value, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
+    }
 
     private static bool IsColor(string value) =>
         value.Length == HexLength && value[0] == '#' && value.AsSpan(1).IndexOfAnyExcept(HexDigits) < 0;

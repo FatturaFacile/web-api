@@ -30,8 +30,8 @@ namespace FatturaFacile.Application.Ledger.TaxSettings;
 public sealed record VatTaxSettingDto(
     string? Periodicity,
     string Regime,
-    string? SssRate1,
-    string? SssRate2,
+    [property: JsonPropertyName("sss_rate_1")] string? SssRate1,
+    [property: JsonPropertyName("sss_rate_2")] string? SssRate2,
     [property: JsonConverter(typeof(RawJsonStringConverter))] string FlatTaxRates,
     Guid? FlatRateAdjustmentAccountId,
     Guid? AcquisitionTaxAccountId,

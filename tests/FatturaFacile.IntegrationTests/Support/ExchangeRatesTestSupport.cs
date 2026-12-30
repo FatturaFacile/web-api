@@ -34,6 +34,18 @@ public static class ExchangeRatesTestSupport
     }
 
     /// <summary>
+    /// Removes the exchange rates of a tenant, such as the parity rates a purchases world comes with for its ledger.
+    /// </summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>A task that completes when the rates are gone.</returns>
+    public static Task ClearExchangeRatesAsync(this ApiFactory factory, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(ctx => ctx.ExchangeRates.IgnoreQueryFilters().Where(r => r.TenantId == tenantId).ExecuteDeleteAsync());
+    }
+
+    /// <summary>
     /// Stores an exchange rate of a tenant.
     /// </summary>
     /// <param name="factory">The API factory.</param>

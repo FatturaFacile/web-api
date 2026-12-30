@@ -44,9 +44,10 @@ public sealed class HostVariantTests
         await using var factory = new RegistrationFactory();
         using var client = factory.CreateHttpsClient(handleCookies: false);
 
-        using var response = await client.PostAsJsonAsync("/api/v1/auth/register", new { email = "new@api.test", password = TestData.Password });
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/register", IamAccessSupport.RegistrationBody("new@api.test"));
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // The registration is taken in charge: the address is verified by e-mail
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
 
     private sealed class RateLimitedFactory : ApiFactory

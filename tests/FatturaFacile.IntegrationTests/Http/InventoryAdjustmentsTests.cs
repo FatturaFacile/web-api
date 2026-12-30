@@ -92,12 +92,12 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
         var created = await owner.PostAsJsonAsync(Root, Body(stock, delta: 400m, unitCost: 2m));
         var id = (await created.ReadJsonAsync()).GetProperty("data").Id();
 
-        using var ownReject = await owner.PostAsJsonAsync($"{Root}/{id}/reject", new { });
+        using var ownApproval = await owner.PostAsJsonAsync($"{Root}/{id}/approve", new { });
         using var rejected = await admin.PostAsJsonAsync($"{Root}/{id}/reject", new { reason = "Miscount", notes = "Recount first" });
         using var approveRejected = await admin.PostAsJsonAsync($"{Root}/{id}/approve", new { });
         using var missing = await admin.PostAsync($"{Root}/{Guid.CreateVersion7()}/reject", content: null);
 
-        Assert.Equal(HttpStatusCode.Forbidden, ownReject.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, ownApproval.StatusCode);
         Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
         Assert.Equal("rejected", (await rejected.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, approveRejected.StatusCode);

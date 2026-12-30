@@ -5,15 +5,34 @@
 using FatturaFacile.Application.Academy.Certificates;
 using FatturaFacile.Application.Academy.Classroom;
 using FatturaFacile.Application.AdventureParks.Waivers;
+using FatturaFacile.Application.ArtisanalGelato.Showcase;
+using FatturaFacile.Application.ArubaEInvoicing;
+using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Application.Associations.Network;
+using FatturaFacile.Application.Associations.Payments;
+using FatturaFacile.Application.Attendance;
+using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.ContractAuthoring.PublicSigning;
 using FatturaFacile.Application.Ecommerce.Webhooks;
+using FatturaFacile.Application.ElectronicSignature;
+using FatturaFacile.Application.FiscalPrinters;
 using FatturaFacile.Application.Governance;
+using FatturaFacile.Application.HumanResources.Recruiting;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Invitations;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Integrations;
+using FatturaFacile.Application.Intercompany;
+using FatturaFacile.Application.ManufacturingEdge.Telemetry;
 using FatturaFacile.Application.Mobile.Devices;
+using FatturaFacile.Application.OcrExtraction;
+using FatturaFacile.Application.OmnichannelMessaging;
+using FatturaFacile.Application.OpenApiInvoice;
+using FatturaFacile.Application.PagoPa;
+using FatturaFacile.Application.PagoPaEbillHub;
+using FatturaFacile.Application.PayrollManagement;
+using FatturaFacile.Application.Platform.Notifications;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Quoting.Portal;
@@ -22,7 +41,9 @@ using FatturaFacile.Application.Reports.Tracking;
 using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Application.SubscriptionBilling.Common;
 using FatturaFacile.Application.SwissEbill.Webhooks;
+using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Wms.VlmRequests;
+using FatturaFacile.Application.Workflows.Remote;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.UnitTests.Architecture;
@@ -42,30 +63,67 @@ public sealed class CrossTenantReaderUsageTests
         // ApiKeyAuthenticator finds an API key by the SHA-256 hash of its random token and then pins the request to the tenant of the key.
         // GovernanceSodStore serves segregation of duties: every predicate names the active company or the company of the membership
         // being assigned (which the caller is entitled to, having just authorized the assignment).
+        // Public links, webhooks, devices and kiosks (association, attendance, careers, e-signature, gateway, payslip, workflow approval and
+        // the webhook handlers) find one record by a secret, a signature or a hash of it, and then pin the request to the tenant of that record.
+        // GetOcrSourceQueryHandler and GetOmniMediaQueryHandler are reached only through a signed or tokened address; the public gelato book
+        // and the public signature verification show only what is published under the given company, code or file hash.
+        // The background finders (campaigns, omnichannel fallbacks, notifications) return identifiers to process inside their own tenant.
+        // Affiliation, network figures, inter-company and transfer pricing reads name the active company or the group in their predicates.
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
+            nameof(AssociationAccessDeviceAuthenticator),
+            nameof(AttendanceTerminals),
             nameof(AuthenticateScimTokenCommandHandler),
+            nameof(CareersTenantResolver),
             nameof(ContractSigningGate),
             nameof(CreateClassroomCohortCommandHandler),
+            nameof(EnrolmentFormResolver),
+            nameof(GatewayAuthenticator),
+            nameof(GetNetworkFiguresQueryHandler),
+            nameof(GetOcrSourceQueryHandler),
+            nameof(GetOmniMediaQueryHandler),
+            nameof(GetPublicGelatoShowcaseBookQueryHandler),
             nameof(GovernanceSodStore),
+            nameof(HandlePaymentCallbackCommandHandler),
+            nameof(IntercompanyHookReaders),
             nameof(InvitationLookup),
+            nameof(ListDueCampaignsQueryHandler),
+            nameof(ListDueOmniFallbacksQueryHandler),
             nameof(MobileDeviceGate),
+            nameof(NotificationWorkFinder),
+            nameof(OpenPayslipLinkQueryHandler),
             nameof(PortalBrandingResolver),
             nameof(PortalTokenService),
-            nameof(ProcessEcommerceWebhookCommandHandler),
+            nameof(ProcessArubaWebhookCommandHandler),
+            nameof(ProcessEbillHubWebhookCommandHandler),
             nameof(ProcessEbillWebhookCommandHandler),
+            nameof(ProcessEcommerceWebhookCommandHandler),
+            nameof(ProcessPagoPaWebhookCommandHandler),
             nameof(PublicQuoteGate),
             nameof(QuoteSignatureLinks),
-            nameof(ReceiveVlmCallbackCommandHandler),
+            nameof(FatturaFacile.Application.Communication.ReceiveInboundEmailCommandHandler),
+            nameof(FatturaFacile.Application.OcrExtraction.ReceiveInboundEmailCommandHandler),
+            nameof(ReceiveOaiWebhookCommandHandler),
+            nameof(ReceiveOmniWebhookCommandHandler),
             nameof(ReceiveQuoteSignatureWebhookCommandHandler),
+            nameof(ReceiveSignatureWebhookCommandHandler),
+            nameof(ReceiveTerminalCallbackCommandHandler),
+            nameof(ReceiveVlmCallbackCommandHandler),
             nameof(ReportTrackingScope),
+            nameof(RequestAffiliationCommandHandler),
             nameof(RfqPortalAccess),
+            nameof(RunParties),
             nameof(SecurityAuditWriter),
             nameof(SecurityPolicyProvider),
+            nameof(SignatureVerifier),
+            nameof(SigningGate),
             nameof(SubscriptionPortalGate),
+            nameof(UpdateRecruitingConfigurationCommandValidator),
             nameof(VerifyAcademyCertificateQueryHandler),
+            nameof(VerifyOmniWebhookQueryHandler),
             nameof(WaiverAccess),
+            nameof(WorkflowRemoteApprovalGate),
         ];
 
         var users = typeof(SecurityPolicyProvider).Assembly.GetTypes()

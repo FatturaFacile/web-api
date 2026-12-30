@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.OpenApiInvoice;
@@ -36,6 +37,18 @@ public static class ProblemMapper
     public static ProblemDescriptor FromException(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
+
+        // Endpoints that run a validator themselves answer as the validation of the pipeline does
+        if (exception is FluentValidation.ValidationException fluent)
+        {
+            exception = new RequestValidationException(fluent.Errors
+                .GroupBy(failure => FieldNames.ToSnakeCase(failure.PropertyName), StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => (IReadOnlyList<string>)[.. group.Select(failure => failure.ErrorMessage).Distinct(StringComparer.Ordinal)],
+                    StringComparer.Ordinal));
+        }
+
         return exception switch
         {
             RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },

@@ -17,13 +17,21 @@ public static class InventoryFefoSupport
     /// <param name="factory">The factory.</param>
     /// <param name="itemId">The item.</param>
     /// <returns>A task that completes when the item is stored.</returns>
-    public static Task MakeFefoStrictAsync(this ApiFactory factory, Guid itemId)
+    public static Task MakeFefoStrictAsync(this ApiFactory factory, Guid itemId) => TrackShelfLifeAsync(factory, itemId, "fefo_strict");
+
+    /// <summary>Picks an item by expiry, a later lot being accepted with a confirmation.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="itemId">The item.</param>
+    /// <returns>A task that completes when the item is saved.</returns>
+    public static Task MakeFefoAsync(this ApiFactory factory, Guid itemId) => TrackShelfLifeAsync(factory, itemId, "fefo");
+
+    private static Task TrackShelfLifeAsync(ApiFactory factory, Guid itemId, string mode)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
             var item = await ctx.StockItems.IgnoreQueryFilters().FirstAsync(i => i.Id == itemId);
-            item.SetPickingRules(pickingStrategy: null, shelfLifeTrackingMode: "fefo_strict", 0, expiryBasis: null);
+            item.SetPickingRules(pickingStrategy: null, shelfLifeTrackingMode: mode, 0, expiryBasis: null);
             return await ctx.SaveChangesAsync();
         });
     }

@@ -138,6 +138,7 @@ public sealed class LedgerWithholdingSettlementsTests(ApiFactory factory) : ICla
     public async Task F24_ReturnsOneRowPerTaxCode()
     {
         using var world = await factory.SeedVatWorldAsync("WsF24");
+        await factory.SetCountryAsync(world.World.Tenant, "IT", "EUR");
         var supplier = await factory.AddWithholdingSupplierAsync(world.World.Tenant, "F24 supplier");
         await factory.AddWithholdingPaymentAsync(world.World.Tenant, supplier, TenthOfMarch, 1020m);
         await factory.AddWithholdingPaymentAsync(world.World.Tenant, supplier, TenthOfMarch, 1020m, "FT-3", "RT04");

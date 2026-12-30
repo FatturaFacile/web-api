@@ -267,7 +267,9 @@ public sealed class LedgerFiscalPeriodsTests(ApiFactory factory) : IClassFixture
         using var unknownTask = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close-tasks/{Guid.NewGuid()}/status", new { status = "done" });
         using var foreignPeriodTask = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{other}/close-tasks/{task}/status", new { status = "done" });
         using var closing = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close", new { });
-        using var closing2 = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close-tasks/{task}/status", new { status = "done" });
+        using var settled = await http.PostAsJsonAsync(path, new { status = "done" });
+        using var closed = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close", new { });
+        using var afterClose = await http.PostAsJsonAsync(path, new { status = "open" });
 
         Assert.All(new[] { missing, invalid, waivedNoNote, longNote }, r => Assert.Equal(HttpStatusCode.UnprocessableEntity, r.StatusCode));
         Assert.True((await missing.ReadJsonAsync()).GetProperty("errors").TryGetProperty("status", out _));
@@ -275,7 +277,9 @@ public sealed class LedgerFiscalPeriodsTests(ApiFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.NotFound, unknownTask.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, foreignPeriodTask.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, closing.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, closing2.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, settled.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, closed.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, afterClose.StatusCode);
     }
 
     [Fact]

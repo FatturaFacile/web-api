@@ -26,6 +26,12 @@ public static class FieldNames
 
     private static string ConvertSegment(string segment)
     {
+        // A segment without a lower case letter is a map key the caller sent ("TFR"), not a property name
+        if (!segment.Any(char.IsLower))
+        {
+            return segment;
+        }
+
         var bracket = segment.IndexOf('[', StringComparison.Ordinal);
         return bracket < 0
             ? JsonNamingPolicy.SnakeCaseLower.ConvertName(segment)

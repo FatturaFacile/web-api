@@ -24,7 +24,7 @@ public sealed class ErrorHandlingTests
     {
         { RequestValidationException.ForField("name", "Required."), 422, "validation_failed" },
         { new BadRequestException("bad", "Bad."), 400, "bad" },
-        { new UnauthenticatedException(), 401, "domain_error" },
+        { new UnauthenticatedException(), 401, "unauthenticated" },
         { new ForbiddenAccessException("denied", "Denied."), 403, "denied" },
         { EntityNotFoundException.For("Company", Guid.Empty), 404, EntityNotFoundException.For("Company", Guid.Empty).Code },
         { new ConflictException("taken", "Taken."), 409, "taken" },

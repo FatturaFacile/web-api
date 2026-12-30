@@ -44,8 +44,8 @@ public sealed class PurchaseOrderReceiptStockTests(ApiFactory factory) : IClassF
             currency = "EUR",
             items = new object[]
             {
-                new { product_id = tracked, description = "Goods", quantity = 10m, unit_price = 4m },
-                new { product_id = untracked, description = "Service", quantity = 1m, unit_price = 100m },
+                new { product_id = tracked, description = "Goods", quantity = 10m, unit_price = 4m, tax_rate = 22m },
+                new { product_id = untracked, description = "Service", quantity = 1m, unit_price = 100m, tax_rate = 22m },
             },
         });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);

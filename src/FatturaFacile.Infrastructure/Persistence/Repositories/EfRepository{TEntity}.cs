@@ -69,7 +69,9 @@ public sealed class EfRepository<TEntity>(ApplicationDbContext context) : IRepos
         context.ChangeTracker.AutoDetectChangesEnabled = false;
         var tracked = Set.Local.FindEntry(entity.Id);
         context.ChangeTracker.AutoDetectChangesEnabled = detect;
-        if (tracked is null || ReferenceEquals(tracked.Entity, entity))
+
+        // A row still waiting to be inserted stays an insert: marked as modified it would update a row that does not exist.
+        if (tracked is null || (ReferenceEquals(tracked.Entity, entity) && tracked.State != EntityState.Added))
         {
             _ = Set.Update(entity);
             return;

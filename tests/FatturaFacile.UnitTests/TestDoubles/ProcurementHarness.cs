@@ -105,6 +105,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddBuying();
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);
+        _ = services.AddSingleton(Mock.Of<FatturaFacile.Application.AuditLedger.Common.IAuditLedger>());
         _ = services.AddScoped<FatturaFacile.Application.Procurement.InvoiceMatching.InvoiceMatchSupplierSummarySource>();
         _ = services.AddScoped<BinLocator>();
         _ = services.AddScoped<InventoryCostLayerKeeper>();

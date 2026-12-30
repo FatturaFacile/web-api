@@ -216,6 +216,24 @@ public static class ShiftPlanningTestSupport
         return factory.InGlobalScopeAsync(db => db.Set<RosterShiftAssignment>().IgnoreQueryFilters().CountAsync(x => x.RosterSchedulePeriodId == period));
     }
 
+    /// <summary>Adds a published Swiss week starting on a day close to today, for what only looks at the weeks ahead.</summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="seed">The seeded roster.</param>
+    /// <param name="start">The first day of the week.</param>
+    /// <returns>The identifier of the period.</returns>
+    public static Task<Guid> AddPublishedWeekAsync(this ApiFactory factory, RosterSeed seed, DateOnly start)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(seed);
+        return factory.InGlobalScopeAsync(async db =>
+        {
+            var period = Period(seed.Tenant, start, RosterStatuses.Published, RosterJurisdictions.Switzerland);
+            db.Add(period);
+            await db.SaveChangesAsync();
+            return period.Id;
+        });
+    }
+
     private static Employee Person(Guid tenant, string number, string first, string last, Guid? user, Guid? position)
     {
         var person = new Employee

@@ -155,7 +155,7 @@ public sealed class ReturnsGradingTests(ApiFactory factory) : IClassFixture<ApiF
         var supplierReturn = (await returns.ReadJsonAsync()).GetProperty("data");
         var line = supplierReturn.GetProperty("lines")[0];
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["supplier_id"], "supplier_return_supplier_unknown"), (noSupplier.StatusCode, await noSupplier.ErrorKeysAsync(), await noSupplier.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "supplier_id", "supplier_return_supplier_unknown"), (noSupplier.StatusCode, await noSupplier.ErrorKeyListAsync(), await noSupplier.ProblemCodeAsync()));
         Assert.Equal(["supplier_id"], await unknownSupplier.ErrorKeysAsync());
         Assert.Equal((supplier.ToString(), warehouse.ToString()), (graded.GetProperty("supplier_id").GetString(), graded.GetProperty("target_warehouse_id").GetString()));
         Assert.Equal(3m, await OnHandOfAsync(world.Product));
@@ -199,8 +199,8 @@ public sealed class ReturnsGradingTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(["photo_urls.0"], await blankPhoto.ErrorKeysAsync());
         Assert.Equal(["devaluation_percent", "disposition", "grade", "inspector_notes", "original_unit_cost", "quantity_inspected", "work_order_status"], await badValues.ErrorKeysAsync());
         Assert.Equal(["checklist", "photo_urls", "product_id", "quantity_inspected", "work_order_steps"], await badTypes.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["product_id"], "warranty_product_unknown"), (foreignProduct.StatusCode, await foreignProduct.ErrorKeysAsync(), await foreignProduct.ProblemCodeAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["target_warehouse_id"], "return_warehouse_required"), (noWarehouse.StatusCode, await noWarehouse.ErrorKeysAsync(), await noWarehouse.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "product_id", "warranty_product_unknown"), (foreignProduct.StatusCode, await foreignProduct.ErrorKeyListAsync(), await foreignProduct.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "target_warehouse_id", "return_warehouse_required"), (noWarehouse.StatusCode, await noWarehouse.ErrorKeyListAsync(), await noWarehouse.ProblemCodeAsync()));
         Assert.Equal(["target_warehouse_id"], await badWarehouse.ErrorKeysAsync());
         Assert.Equal(0, (await badFilter.ReadJsonAsync()).GetProperty("data").GetArrayLength());
     }

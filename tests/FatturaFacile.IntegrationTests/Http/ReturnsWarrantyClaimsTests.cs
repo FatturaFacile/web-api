@@ -89,7 +89,7 @@ public sealed class ReturnsWarrantyClaimsTests(ApiFactory factory) : IClassFixtu
         using var missing = await client.GetAtAsync($"{Claims}/{Guid.NewGuid()}");
         using var missingAccept = await client.PostAsJsonAsync($"{Claims}/{Guid.NewGuid()}/accept", new { });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "claim_status_expected"), (resolveEarly.StatusCode, await resolveEarly.ErrorKeysAsync(), await resolveEarly.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "claim_status_expected"), (resolveEarly.StatusCode, await resolveEarly.ErrorKeyListAsync(), await resolveEarly.ProblemCodeAsync()));
         Assert.Equal(["reason"], await noReason.ErrorKeysAsync());
         Assert.Equal(["notes"], await longNotes.ErrorKeysAsync());
         Assert.Equal(["override_validity"], await badOverride.ErrorKeysAsync());
@@ -116,8 +116,8 @@ public sealed class ReturnsWarrantyClaimsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(["description", "warranty_id"], await empty.ErrorKeysAsync());
         Assert.Equal(["claim_date", "description", "rma_id", "warranty_id"], await badTypes.ErrorKeysAsync());
         Assert.Equal(["description"], await longDescription.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warranty_id"], "claim_warranty_unknown"), (unknownWarranty.StatusCode, await unknownWarranty.ErrorKeysAsync(), await unknownWarranty.ProblemCodeAsync()));
-        Assert.Equal((["rma_id"], "claim_rma_mismatch"), (await unknownRma.ErrorKeysAsync(), await unknownRma.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warranty_id", "claim_warranty_unknown"), (unknownWarranty.StatusCode, await unknownWarranty.ErrorKeyListAsync(), await unknownWarranty.ProblemCodeAsync()));
+        Assert.Equal(("rma_id", "claim_rma_mismatch"), (await unknownRma.ErrorKeyListAsync(), await unknownRma.ProblemCodeAsync()));
         Assert.Equal(["rma_id", "status", "warranty_id"], await badFilter.ErrorKeysAsync());
     }
 
@@ -135,7 +135,7 @@ public sealed class ReturnsWarrantyClaimsTests(ApiFactory factory) : IClassFixtu
         var accepted = await client.DoClaimAsync(id, "accept", new { override_validity = true, notes = "Goodwill" });
 
         Assert.Equal((false, "expired"), (data.GetProperty("is_valid").GetBoolean(), data.GetProperty("validity_note").GetString()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "claim_not_valid"), (refused.StatusCode, await refused.ErrorKeysAsync(), await refused.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "claim_not_valid"), (refused.StatusCode, await refused.ErrorKeyListAsync(), await refused.ProblemCodeAsync()));
         Assert.Equal(["status"], await explicitNo.ErrorKeysAsync());
         Assert.Equal(("accepted", false, "Goodwill"), (accepted.GetProperty("status").GetString(), accepted.GetProperty("is_valid").GetBoolean(), accepted.GetProperty("decision_notes").GetString()));
     }
@@ -181,7 +181,7 @@ public sealed class ReturnsWarrantyClaimsTests(ApiFactory factory) : IClassFixtu
 
         using var refused = await client.PostAsJsonAsync(Claims, new { warranty_id = warranty, rma_id = rmaId, description = "Mismatch" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["rma_id"]), (refused.StatusCode, await refused.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "rma_id"), (refused.StatusCode, await refused.ErrorKeyListAsync()));
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class ReturnsWarrantyClaimsTests(ApiFactory factory) : IClassFixtu
         using var store = await foreign.PostAsJsonAsync(Claims, new { warranty_id = warranty, description = "Theirs" });
 
         Assert.Equal((HttpStatusCode.NotFound, 0, HttpStatusCode.NotFound), (show.StatusCode, (await list.ReadJsonAsync()).GetProperty("data").GetArrayLength(), accept.StatusCode));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warranty_id"]), (store.StatusCode, await store.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warranty_id"), (store.StatusCode, await store.ErrorKeyListAsync()));
     }
 
     private static string Claim(int sequence) => string.Create(CultureInfo.InvariantCulture, $"CLM-{Today.Year}-{sequence:0000}");

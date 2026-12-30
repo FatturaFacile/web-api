@@ -93,7 +93,9 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         await member.RegisterDeviceAsync("dev-bio");
 
-        using var missing = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true });
+        // Another session of the same user: its token is bound to no device
+        using var unbound = await factory.CreateBearerClientAsync(world.MemberEmail);
+        using var missing = await unbound.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true });
         using var ok = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true }, "dev-bio");
         using var invalid = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { }, "dev-bio");
 
@@ -124,8 +126,10 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         await member.RegisterDeviceAsync("dev-man");
 
-        using var empty = await member.GetAtAsync(Devices + "/current/manifest");
-        using var noDevice = await member.SendJsonAsync(HttpMethod.Get, Devices + "/current/manifest", null);
+        // Another session of the same user: its token is bound to no device, so it has to name one
+        using var unbound = await factory.CreateBearerClientAsync(world.MemberEmail);
+        using var empty = await unbound.GetAtAsync(Devices + "/current/manifest");
+        using var noDevice = await unbound.SendJsonAsync(HttpMethod.Get, Devices + "/current/manifest", null);
         using var saved = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { entity_name = "customers", record_count = 3, last_synced_at = DateTime.UtcNow } } }, "dev-man");
         using var invalid = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { record_count = 1 } } }, "dev-man");
 
@@ -183,6 +187,8 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var stranger = await factory.CreateBearerClientAsync(world.StrangerEmail);
         await member.RegisterDeviceAsync("dev-adm-1");
         await owner.RegisterDeviceAsync("dev-adm-2");
+        // The caller declares who he is in the header, so the "user_id" of the query string only filters the list
+        owner.DefaultRequestHeaders.Add("X-User-Id", world.OwnerId.ToString());
 
         using var all = await owner.GetAtAsync(MobileTestSupport.Root + "/admin/devices?per_page=1");
         using var filtered = await owner.GetAtAsync($"{MobileTestSupport.Root}/admin/devices?user_id={world.MemberId}");

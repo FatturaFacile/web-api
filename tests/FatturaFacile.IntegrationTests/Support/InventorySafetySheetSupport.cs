@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Net.Http.Headers;
 using FatturaFacile.Domain.Inventory;
 using Microsoft.EntityFrameworkCore;
 
@@ -81,6 +82,7 @@ public static class InventorySafetySheetSupport
 
     private static async Task<HttpResponseMessage> SendVersionAsync(HttpClient client, Guid sheetId, IEnumerable<(string Name, string Value)> fields, byte[]? file, string fileName)
     {
+        var path = new Uri($"{InventoryTestSupport.Root}/safety-sheets/{sheetId}/versions", UriKind.Relative);
         using var content = new MultipartFormDataContent();
         foreach (var (name, value) in fields)
         {
@@ -92,7 +94,15 @@ public static class InventorySafetySheetSupport
             content.Add(new ByteArrayContent(file), "file", fileName);
         }
 
-        return await client.PostAsync(new Uri($"{InventoryTestSupport.Root}/safety-sheets/{sheetId}/versions", UriKind.Relative), content);
+        if (content.Any())
+        {
+            return await client.PostAsync(path, content);
+        }
+
+        // MultipartFormDataContent without parts is not a readable form: a browser sends the closing boundary alone
+        using var empty = new ByteArrayContent("--empty--\r\n"u8.ToArray());
+        empty.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data; boundary=empty");
+        return await client.PostAsync(path, empty);
     }
 
     private static async Task<Guid> PostSheetAsync(HttpClient client, Guid productId, string language, string title)

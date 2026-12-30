@@ -49,6 +49,25 @@ public static class InventoryShelfLifeSupport
     }
 
     /// <summary>
+    /// Moves the expiry day of a lot, as time passing after stock of it was reserved would.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="lotId">The lot.</param>
+    /// <param name="expiration">The new expiry day.</param>
+    /// <returns>A task that completes when the lot is stored.</returns>
+    public static Task ExpireLotAsync(this ApiFactory factory, Guid lotId, DateOnly expiration)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var lot = await ctx.StockLots.IgnoreQueryFilters().FirstAsync(l => l.Id == lotId);
+            lot.SetDates(supplierLotNumber: null, manufacturingDate: null, expiration, bestBeforeDate: null, receivedAt: null);
+            lot.SetProductionDates(manufacturingDate: null, productionDate: null, removalAlertDate: expiration);
+            return await ctx.SaveChangesAsync();
+        });
+    }
+
+    /// <summary>
     /// Sets the expiry basis, the shelf life and the costs of an item.
     /// </summary>
     /// <param name="factory">The factory.</param>

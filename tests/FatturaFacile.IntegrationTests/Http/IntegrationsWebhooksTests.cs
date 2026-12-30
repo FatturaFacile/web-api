@@ -207,7 +207,7 @@ public sealed class IntegrationsWebhooksTests(WebhooksFactory factory) : IClassF
         using var tooSoon = await owner.PostJsonAsync($"{Deliveries}/{first.Id}/redeliver", new { });
         _ = await runner.RunAsync(CancellationToken.None);
         var done = await StoredAsync(id);
-        var total = await factory.InGlobalScopeAsync(ctx => ctx.WebhookDeliveries.IgnoreQueryFilters().CountAsync(d => d.EventName == AcademyErpEvents.InvoicePosted));
+        var total = await factory.InGlobalScopeAsync(ctx => ctx.WebhookDeliveries.IgnoreQueryFilters().CountAsync(d => d.TenantId == world.Tenant && d.EventName == AcademyErpEvents.InvoicePosted));
         using var filtered = await owner.GetAtAsync($"{Deliveries}?endpoint_id={id}&status=succeeded&event_name={AcademyErpEvents.InvoicePosted}");
 
         Assert.Equal(WebhookDeliveryStatuses.Retrying, first.Status);
