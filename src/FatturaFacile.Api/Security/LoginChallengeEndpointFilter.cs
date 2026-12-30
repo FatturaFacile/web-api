@@ -4,7 +4,9 @@
 
 using FatturaFacile.Api.Controllers;
 using FatturaFacile.Application.Iam.Challenge;
+using FatturaFacile.Infrastructure.Identity;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 
 namespace FatturaFacile.Api.Security;
@@ -36,6 +38,34 @@ public sealed class LoginChallengeEndpointFilter : IEndpointFilter
     private static bool HasSecondFactorCode(LoginRequest login) =>
         !string.IsNullOrEmpty(login.TwoFactorCode) || !string.IsNullOrEmpty(login.TwoFactorRecoveryCode);
 
+    // Identity's own login asks for the second factor whatever the device, so a trusted device is signed in here
+    private static async Task<IResult?> TrustedSignInAsync(HttpContext http, LoginRequest login, string trustedDevice, bool useCookies)
+    {
+        if (string.IsNullOrWhiteSpace(trustedDevice))
+        {
+            return null;
+        }
+
+        var sender = http.RequestServices.GetRequiredService<ISender>();
+        var userId = await sender.Send(new FindTrustedSignInQuery(login.Email, login.Password, trustedDevice), http.RequestAborted).ConfigureAwait(false);
+        if (userId is not { } id)
+        {
+            return null;
+        }
+
+        var signInManager = http.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+        var user = await signInManager.UserManager.FindByIdAsync(id.ToString("D")).ConfigureAwait(false);
+        if (user is null)
+        {
+            return null;
+        }
+
+        signInManager.AuthenticationScheme = useCookies ? IdentityConstants.ApplicationScheme : IdentityConstants.BearerScheme;
+        var persistent = IsTrue(http.Request.Query["useCookies"]) && !IsTrue(http.Request.Query["useSessionCookies"]);
+        await signInManager.SignInAsync(user, persistent, "mfa").ConfigureAwait(false);
+        return Results.Empty;
+    }
+
     private static async ValueTask<object?> InvokeCoreAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
@@ -53,9 +83,13 @@ public sealed class LoginChallengeEndpointFilter : IEndpointFilter
         var challenge = await sender
             .Send(new BeginLoginChallengeCommand(login.Email, login.Password, useCookies, string.IsNullOrWhiteSpace(trustedDevice) ? null : trustedDevice), http.RequestAborted)
             .ConfigureAwait(false);
-        return challenge is null
-            ? await next(context).ConfigureAwait(false)
-            : Results.Json(new Dictionary<string, object?>(StringComparer.Ordinal)
+        if (challenge is null)
+        {
+            return await TrustedSignInAsync(http, login, trustedDevice, useCookies).ConfigureAwait(false)
+                ?? await next(context).ConfigureAwait(false);
+        }
+
+        return Results.Json(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["success"] = true,
                 ["message"] = "Two-factor authentication required.",
