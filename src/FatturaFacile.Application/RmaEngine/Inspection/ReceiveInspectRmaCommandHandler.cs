@@ -91,6 +91,20 @@ public sealed class ReceiveInspectRmaCommandHandler(
             rma.SetWarehouse(warehouseId);
         }
 
+        // Booking the stock saves as it goes: the transaction keeps a refused line from leaving a part behind.
+        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
+        {
+            await ProcessAsync(rma, lines, inputs, command, source, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return await reader.ShowAsync(rma, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task ProcessAsync(RmaAuthorization rma, IReadOnlyList<RmaAuthorizationLine> lines, Dictionary<Guid, RmaInspectionLineInput> inputs, ReceiveInspectRmaCommand command, string source, CancellationToken cancellationToken)
+    {
         if (string.Equals(rma.Status, RmaEngineStatuses.Approved, StringComparison.Ordinal) || string.Equals(rma.Status, RmaEngineStatuses.InTransit, StringComparison.Ordinal))
         {
             await ReceiveAsync(rma, lines, inputs, source, cancellationToken).ConfigureAwait(false);
@@ -105,9 +119,6 @@ public sealed class ReceiveInspectRmaCommandHandler(
         {
             throw RmaEngineErrors.CannotReceive(rma.Status);
         }
-
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return await reader.ShowAsync(rma, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ReceiveAsync(RmaAuthorization rma, IReadOnlyList<RmaAuthorizationLine> lines, Dictionary<Guid, RmaInspectionLineInput> inputs, string source, CancellationToken cancellationToken)

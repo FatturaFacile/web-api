@@ -23,12 +23,14 @@ namespace FatturaFacile.Application.RmaEngine.Inspection;
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="lots">The stock lots.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work; the caller holds the transaction.</param>
 public sealed class RmaInspectionStock(
     RmaStockBooker booker,
     SupplierReturnWriter supplierReturns,
     IRepository<Supplier> suppliers,
     IRepository<StockLot> lots,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    IUnitOfWork unitOfWork)
 {
     /// <summary>The type of document the movements are booked for.</summary>
     public const string OriginType = "rma_engine";
@@ -69,15 +71,19 @@ public sealed class RmaInspectionStock(
             case RmaEngineDispositions.QuarantineRepair:
                 var quarantined = await booker.ReceiveForAsync(line.ProductId, quantity, warehouse, origin, Note("quarantine", rma), QuarantineZone, cancellationToken).ConfigureAwait(false);
                 await BlockLotAsync(rma, line, cancellationToken).ConfigureAwait(false);
+                await SaveAsync(cancellationToken).ConfigureAwait(false);
                 return new RmaStockOutcome(quarantined, warehouse, SupplierReturnId: null, SupplierReturnNumber: null, SupplierId: null);
             case RmaEngineDispositions.ScrapWriteOff:
                 _ = await booker.ReceiveForAsync(line.ProductId, quantity, warehouse, origin, Note("scrap in", rma), ScrapZone, cancellationToken).ConfigureAwait(false);
+                await SaveAsync(cancellationToken).ConfigureAwait(false);
                 var scrapped = await booker.IssueFromAsync(line.ProductId, quantity, warehouse, origin, Note("scrap out", rma), ScrapZone, cancellationToken).ConfigureAwait(false);
+                await SaveAsync(cancellationToken).ConfigureAwait(false);
                 return new RmaStockOutcome(scrapped, warehouse, SupplierReturnId: null, SupplierReturnNumber: null, SupplierId: null);
             case RmaEngineDispositions.ReturnToSupplier:
                 return await ReturnToSupplierAsync(rma, line, supplierId, warehouse, cancellationToken).ConfigureAwait(false);
             default:
                 var restocked = await booker.ReceiveForAsync(line.ProductId, quantity, warehouse, origin, Note("restock", rma), zone: null, cancellationToken).ConfigureAwait(false);
+                await SaveAsync(cancellationToken).ConfigureAwait(false);
                 return new RmaStockOutcome(restocked, warehouse, SupplierReturnId: null, SupplierReturnNumber: null, SupplierId: null);
         }
     }
@@ -104,8 +110,13 @@ public sealed class RmaInspectionStock(
             rma.RmaNumber,
             [new SupplierReturnDraftLine(line.ProductId, line.Description, line.ReceivedQty, UnitCost: null, GoodsReceiptItemId: null, line.Id, line.SerialNumber, line.LotNumber)]);
         var created = await supplierReturns.CreateAsync(draft, cancellationToken).ConfigureAwait(false);
+        await SaveAsync(cancellationToken).ConfigureAwait(false);
         return new RmaStockOutcome(movement, warehouse, created.Id, created.ReturnNumber, id);
     }
+
+    // The stock reads go to the database: what one booking wrote has to be there before the next one.
+    private async Task SaveAsync(CancellationToken cancellationToken) =>
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
     private async Task BlockLotAsync(RmaAuthorization rma, RmaAuthorizationLine line, CancellationToken cancellationToken)
     {
