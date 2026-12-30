@@ -172,7 +172,10 @@ public sealed class ChildcareMonthlyBiller(
             .ListAsync(r => r.Canton == canton && r.ValidFrom <= start && (r.ValidTo == null || r.ValidTo >= start), cancellationToken)
             .ConfigureAwait(false);
         var rule = rules.OrderByDescending(r => r.ValidFrom).ThenByDescending(r => r.CreatedAt).FirstOrDefault()
-            ?? throw ChildcareErrors.RuleViolation("childcare.no_subsidy_rule", $"No subsidy rule of canton {canton} for the month.");
+            ?? throw ChildcareErrors.RuleViolation(
+                "childcare.no_subsidy_rule",
+                $"No subsidy rule of canton {canton} for the month.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["canton"] = canton });
         var inputs = child.SubsidyInputsProtected is { } stored
             ? JsonSerializer.Deserialize<Dictionary<string, decimal>>(protector.Unprotect(stored))
             : null;

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Childcare;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -16,10 +17,12 @@ namespace FatturaFacile.Application.Childcare;
 /// <param name="gate">The access gate.</param>
 /// <param name="children">The children.</param>
 /// <param name="biller">The biller of one child.</param>
+/// <param name="translator">The translations of the reasons a child is skipped.</param>
 public sealed class RunChildcareBillingCommandHandler(
     ChildcareAccessGate gate,
     IRepository<ChildcareChild> children,
-    ChildcareMonthlyBiller biller)
+    ChildcareMonthlyBiller biller,
+    ITranslator translator)
     : IRequestHandler<RunChildcareBillingCommand, ChildcareBillingRunDto>
 {
     /// <inheritdoc/>
@@ -51,7 +54,10 @@ public sealed class RunChildcareBillingCommandHandler(
             }
             catch (BusinessRuleViolationException exception)
             {
-                skipped.Add(new ChildcareSkippedChildDto(child.Id, child.ReferenceCode, exception.Message));
+                var reason = await translator
+                    .TranslateAsync("problems." + exception.Code, locale: null, exception.Parameters, cancellationToken)
+                    .ConfigureAwait(false);
+                skipped.Add(new ChildcareSkippedChildDto(child.Id, child.ReferenceCode, reason ?? exception.Message));
             }
         }
 

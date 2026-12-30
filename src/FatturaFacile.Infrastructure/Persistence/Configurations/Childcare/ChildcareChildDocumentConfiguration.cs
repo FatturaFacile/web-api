@@ -21,7 +21,7 @@ public sealed class ChildcareChildDocumentConfiguration : IEntityTypeConfigurati
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.Property(e => e.Title).HasMaxLength(200).IsRequired();
-        _ = builder.Property(e => e.Status).HasMaxLength(15).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(15).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.FilePath).HasMaxLength(500);
         _ = builder.Property(e => e.MimeType).HasMaxLength(100);
         _ = builder.Property(e => e.FileHash).HasMaxLength(64);

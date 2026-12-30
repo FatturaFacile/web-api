@@ -40,10 +40,19 @@ The root README no longer carries this list. Entries written before the README r
   - Nothing expires memberships or sends renewal reminders yet. Minutes have no concurrency guard: an edit racing with the approval is not refused (Laravel used a database trigger); the content hash records the approved text.
   - The card and the minutes PDF are plain text layouts (the card prints the QR payload, not the image); tests written, not run.
 
+## T2-38 childcare
+
+- Childcare (T2-38, `childcare 4/4`, 9 family portal routes under `childcare-family`: children, attendance, daily report, invoices, documents, download, signature, messages):
+  - The guardian is identified by the personal link token in the `X-Family-Token` header (added to the CORS allowed headers); a missing, unknown, expired or replaced token is 401. A family reaches only the children it is a guardian of; any other child or document is 404. The routes are limited to 60 requests per minute and client address (`RateLimiting:ChildcareFamilyPermitsPerMinute`).
+  - `Idempotency-Key` is ignored on these routes, as on every route without a signed-in user: a repeated message is stored twice; a repeated signature is refused (422, or 409 when concurrent).
+  - Stricter than Laravel: invoices are listed only when they are addressed to the guardian and bill one of its own children. Unlike the staff routes, a request body is validated before the token is checked.
+  - No new tables or columns, so no migration. The status of `cc_child_documents` is now a concurrency token (recorded in both model snapshots; the database schema does not change).
+  - As in Laravel, the family portal does not check the module of the company or its maintenance mode, and there is no route to remove a guardian or revoke a link without issuing a new one.
+  - Reasons of the children skipped by the billing run are translated in the five locales; a reason without a translation keeps its English text. Tests written, not run.
+
 ## T2-37 childcare
 
 - Childcare (T2-37, `childcare 3/4`, 14 routes: messages, required forms, child documents and download, outstanding forms, monthly billing and bills, subsidy export, subsidy rules and verification):
-  - The remaining 9 routes (family portal) are scheduled for `T2-38`; part 4 starts at `GET childcare-family/children`.
   - New tables without an EF migration (both providers, final catch-up): `cc_messages`, `cc_document_requirements`, `cc_child_documents`, `cc_subsidy_rules`, `cc_monthly_bills`. No seeder writes to them. A migrated database lacks them until then.
   - Message texts, signer names and file contents are encrypted; document titles, form names and rules are in clear. Files are under `App_Data/childcare` (`ChildcareStorage:Directory`); deleting is not possible and there is no retention or erasure for children yet.
   - Fee invoices are ordinary posted invoices dated as the run states, due after 30 days, carrying the reference code and never the name; as in Laravel they follow the normal e-invoicing rules (they are not excluded from SDI), so an Italian 0 % line needs a VAT nature before transmission. Line descriptions are English, as in Laravel.

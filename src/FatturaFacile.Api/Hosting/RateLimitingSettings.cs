@@ -124,6 +124,11 @@ public sealed class RateLimitingSettings
     public const string CareersPolicy = "careers";
 
     /// <summary>
+    /// The policy of the family portal of childcare.
+    /// </summary>
+    public const string ChildcareFamilyPolicy = "childcare-family";
+
+    /// <summary>
     /// The policy of the anonymous quote signature routes of the customers.
     /// </summary>
     public const string QuoteSignaturePolicy = "quote-signature";
@@ -358,6 +363,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the customs portal requests per minute and client address (Laravel "throttle:60,1").
     /// </summary>
     public int CustomsPortalPermitsPerMinute { get; set; } = 60;
+
+    /// <summary>
+    /// Gets or sets the childcare family portal requests per minute and client address (Laravel "throttle:60,1").
+    /// </summary>
+    public int ChildcareFamilyPermitsPerMinute { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets the approval link requests per minute and client address (Laravel "throttle:30,1").
