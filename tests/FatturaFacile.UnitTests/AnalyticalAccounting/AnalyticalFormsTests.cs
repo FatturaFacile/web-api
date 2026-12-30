@@ -139,7 +139,8 @@ public sealed class AnalyticalFormsTests
         RuleRules.Check(failures, new CreateRuleCommand());
         RuleRules.Check(failures, new CreateRuleCommand { Name = Some("N"), Priority = new Optional<int?>(1), JournalType = Some(string.Empty), CostElementType = Some(string.Empty) });
 
-        Assert.Equal(["name", "priority", "criteria", "targets", "criteria", "targets"], failures.Select(f => f.PropertyName));
+        // The HTTP reader turns empty strings into null; given directly, an empty element type is not one of the known ones
+        Assert.Equal(["name", "priority", "criteria", "targets", "cost_element_type", "criteria", "targets"], failures.Select(f => f.PropertyName));
     }
 
     [Fact]
