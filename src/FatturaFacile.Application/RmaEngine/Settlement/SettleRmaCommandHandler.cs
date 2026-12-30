@@ -186,6 +186,7 @@ public sealed class SettleRmaCommandHandler(
             new SaveSalesOrderCommand
             {
                 ContactId = new Optional<Guid?>(rma.CustomerId),
+                Date = new Optional<DateOnly?>(DateOnly.FromDateTime(clock.UtcNow)),
                 Currency = new Optional<string?>(rma.Currency),
                 Notes = new Optional<string?>("Replacement for return " + rma.RmaNumber),
                 Items = new Optional<IReadOnlyList<SalesOrderLineInput>?>(items),
