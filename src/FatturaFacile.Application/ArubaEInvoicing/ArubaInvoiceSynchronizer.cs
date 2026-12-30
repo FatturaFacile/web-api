@@ -51,6 +51,7 @@ public sealed class ArubaInvoiceSynchronizer(
             var now = clock.UtcNow;
             configuration.LastSyncOutAt = now;
             configuration.LastSyncInAt = now;
+            configurations.Update(configuration);
         }
 
         return new ArubaSyncResultDto(created, updated, notifications);
