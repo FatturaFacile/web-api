@@ -8,6 +8,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Buying.Rfqs;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -69,7 +70,7 @@ public static class ProcurementRfqsTestSupport
             var rfq = await ctx.Set<Rfq>().IgnoreQueryFilters().SingleAsync(r => r.Id == rfqId);
             var bids = await ctx.Set<RfqBid>().IgnoreQueryFilters().CountAsync(b => b.RfqId == rfqId);
             var invitations = await ctx.Set<RfqInvitation>().IgnoreQueryFilters().CountAsync(i => i.RfqId == rfqId);
-            var attachments = await ctx.Set<RfqAttachment>().IgnoreQueryFilters().CountAsync(a => a.RfqId == rfqId);
+            var attachments = await ctx.Set<RfqAttachment>().IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync(a => a.RfqId == rfqId);
             return (rfq.Status, bids, invitations, attachments, rfq.AwardedAt is not null);
         });
     }
