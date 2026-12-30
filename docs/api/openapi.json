@@ -358275,7 +358275,7 @@
           "days_1_30",
           "days_31_60",
           "days_61_90",
-          "over90",
+          "over_90",
           "total_open",
           "documents"
         ],
@@ -358306,7 +358306,7 @@
           "days_61_90": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "total_open": {
@@ -358377,7 +358377,7 @@
           "days_1_30",
           "days_31_60",
           "days_61_90",
-          "over90",
+          "over_90",
           "total_open"
         ],
         "type": "object",
@@ -358397,7 +358397,7 @@
           "days_61_90": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "total_open": {
@@ -565788,7 +565788,7 @@
           "held_total",
           "items_count",
           "net_total",
-          "over90",
+          "over_90",
           "suppliers_count"
         ],
         "type": "object",
@@ -565822,7 +565822,7 @@
           "net_total": {
             "type": "string"
           },
-          "over90": {
+          "over_90": {
             "type": "string"
           },
           "suppliers_count": {
@@ -565848,7 +565848,7 @@
           "items_count",
           "items",
           "net_total",
-          "over90"
+          "over_90"
         ],
         "type": "object",
         "properties": {
@@ -565903,7 +565903,7 @@
           "net_total": {
             "type": "string"
           },
-          "over90": {
+          "over_90": {
             "type": "string"
           }
         }
@@ -634816,7 +634816,7 @@
           "totals",
           "total_open",
           "total_overdue",
-          "over90",
+          "over_90",
           "customers"
         ],
         "type": "object",
@@ -634852,7 +634852,7 @@
           "total_overdue": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "customers": {
@@ -634925,7 +634925,7 @@
           "total_exposure",
           "total_open",
           "overdue_amount",
-          "over90",
+          "over_90",
           "dso",
           "bad_debt_provision",
           "net_realizable_value",
@@ -634943,7 +634943,7 @@
           "overdue_amount": {
             "format": "double"
           },
-          "over90": {
+          "over_90": {
             "format": "double"
           },
           "dso": {
@@ -699645,8 +699645,8 @@
         "required": [
           "periodicity",
           "regime",
-          "sss_rate1",
-          "sss_rate2",
+          "sss_rate_1",
+          "sss_rate_2",
           "flat_tax_rates",
           "flat_rate_adjustment_account_id",
           "acquisition_tax_account_id",
@@ -699672,13 +699672,13 @@
           "regime": {
             "type": "string"
           },
-          "sss_rate1": {
+          "sss_rate_1": {
             "type": [
               "null",
               "string"
             ]
           },
-          "sss_rate2": {
+          "sss_rate_2": {
             "type": [
               "null",
               "string"

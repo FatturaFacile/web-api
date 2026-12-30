@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
 using FatturaFacile.Application.Responses;
 
 namespace FatturaFacile.Application.Sales.Receivables;
@@ -22,7 +23,7 @@ public sealed record ReceivablesKpisDto(
     [property: FixedScaleDecimal(2)] decimal TotalExposure,
     [property: FixedScaleDecimal(2)] decimal TotalOpen,
     [property: FixedScaleDecimal(2)] decimal OverdueAmount,
-    [property: FixedScaleDecimal(2)] decimal Over90,
+    [property: FixedScaleDecimal(2), JsonPropertyName("over_90")] decimal Over90,
     string? Dso,
     [property: FixedScaleDecimal(2)] decimal BadDebtProvision,
     [property: FixedScaleDecimal(2)] decimal NetRealizableValue,

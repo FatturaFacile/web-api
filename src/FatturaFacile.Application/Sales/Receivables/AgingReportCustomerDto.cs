@@ -28,6 +28,6 @@ public sealed record AgingReportCustomerDto(
     [property: FixedScaleDecimal(2), JsonPropertyName("days_1_30")] decimal Days1To30,
     [property: FixedScaleDecimal(2), JsonPropertyName("days_31_60")] decimal Days31To60,
     [property: FixedScaleDecimal(2), JsonPropertyName("days_61_90")] decimal Days61To90,
-    [property: FixedScaleDecimal(2)] decimal Over90,
+    [property: FixedScaleDecimal(2), JsonPropertyName("over_90")] decimal Over90,
     [property: FixedScaleDecimal(2)] decimal TotalOpen,
     IReadOnlyList<AgingReportDocumentDto> Documents);
