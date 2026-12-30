@@ -26,8 +26,12 @@ public sealed class OcrExtractionConfigurationTests(OcrExtractionFactory factory
         using var first = await owner.GetAtAsync(Route);
         var data = (await first.ReadJsonAsync()).GetProperty("data");
         var address = data.GetProperty("inbound_email_address").GetString()!;
-        using var second = await reader.GetAtAsync(Route);
+        using var second = await owner.GetAtAsync(Route);
 
+        // The settings belong to owners and administrators
+        using var refused = await reader.GetAtAsync(Route);
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         Assert.Equal("native", data.GetProperty("primary_provider").GetString());
         Assert.Equal(JsonValueKind.Null, data.GetProperty("fallback_provider").ValueKind);
         Assert.Equal(95m, data.GetProperty("auto_confirm_confidence_threshold").GetDecimal());
