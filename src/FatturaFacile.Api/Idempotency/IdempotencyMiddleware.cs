@@ -111,7 +111,24 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         using var reader = new StreamReader(request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
         var body = await reader.ReadToEndAsync(request.HttpContext.RequestAborted).ConfigureAwait(false);
         request.Body.Position = 0;
-        return body;
+        return WithoutBoundary(request.ContentType, body);
+    }
+
+    /// <summary>
+    /// Removes the multipart boundary from a body: it is drawn anew for every send, so it is not part of what is asked.
+    /// </summary>
+    /// <param name="contentType">The content type of the request.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The body to hash.</returns>
+    private static string WithoutBoundary(string? contentType, string body)
+    {
+        if (!MediaTypeHeaderValue.TryParse(contentType, out var media))
+        {
+            return body;
+        }
+
+        var boundary = HeaderUtilities.RemoveQuotes(media.Boundary).Value;
+        return string.IsNullOrEmpty(boundary) ? body : body.Replace(boundary, "boundary", StringComparison.Ordinal);
     }
 
     private static async Task ReplayAsync(HttpContext context, IdempotencyRecord existing, string method, string path, string hash)
