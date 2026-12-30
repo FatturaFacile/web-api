@@ -95,7 +95,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
         _ = await client.PostAtAsync(Root, new { name = "Early", category = "other", priority = 1 });
 
         using var response = await client.GetAtAsync(Root);
-        using var filtered = await client.GetAtAsync(Root + "?category=other");
+        using var filtered = await client.GetAtAsync(Root + "?filter[category]=other");
         var names = (await response.ReadJsonAsync()).Strings("name");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
