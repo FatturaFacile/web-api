@@ -39,13 +39,13 @@ public sealed class AlertContactTargetTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task NonContactAlias_IsAcceptedWithoutALookup()
+    public async Task UnknownTargetOfAnyOtherAlias_IsNotFound()
     {
         var world = await factory.SeedCatalogWorldAsync("AlertAlias");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync(Path, new { title = "Invoice note", alertable_type = "invoice", alertable_id = Guid.CreateVersion7() });
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }
