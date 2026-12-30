@@ -215774,6 +215774,292 @@
         }
       }
     },
+    "/api/v1/platform/outbox/dead-letters": {
+      "get": {
+        "tags": [
+          "PlatformOutbox"
+        ],
+        "summary": "Lists the events of the company that could not be delivered, newest first, with a localized status label. Supports\nthe grid query parameters.",
+        "operationId": "api.v1.platform.outbox.dead-letters.index",
+        "parameters": [
+          {
+            "name": "event_type",
+            "in": "query",
+            "description": "Only this event type (\"event_type\").",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "query",
+            "description": "Only this aggregate (\"aggregate_id\").",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfDeadLetterDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/outbox/dead-letters/replay": {
+      "post": {
+        "tags": [
+          "PlatformOutbox"
+        ],
+        "summary": "Queues dead letters of the company again: the selected \"message_ids\", those of an \"event_type\" or \"aggregate_id\",\nor all of them with \"all\". Consumers that already processed an event ignore it.",
+        "operationId": "api.v1.platform.outbox.dead-letters.replay",
+        "requestBody": {
+          "description": "The selection.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayDeadLettersCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayDeadLettersCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayDeadLettersCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfReplayResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/events/catalog": {
+      "get": {
+        "tags": [
+          "PlatformOutbox"
+        ],
+        "summary": "Lists the published versions of the domain events.",
+        "operationId": "api.v1.platform.events.catalog.index",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfEventSchemaSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/events/catalog/{eventType}/versions/{eventVersion}": {
+      "get": {
+        "tags": [
+          "PlatformOutbox"
+        ],
+        "summary": "Gets one published version with its JSON Schema.",
+        "operationId": "api.v1.platform.events.catalog.show",
+        "parameters": [
+          {
+            "name": "eventType",
+            "in": "path",
+            "description": "The event type.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventVersion",
+            "in": "path",
+            "description": "The version of the event contract.",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfEventSchemaDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/readiness": {
       "get": {
         "tags": [
@@ -380158,6 +380444,38 @@
           }
         }
       },
+      "ApiResponseOfEventSchemaDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EventSchemaDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfEvidenceDto": {
         "required": [
           "success",
@@ -395169,6 +395487,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfDeadLetterDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DeadLetterDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfDeadlineDto": {
         "required": [
           "success",
@@ -397608,6 +397957,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/EventRegistrationDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfEventSchemaSummaryDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EventSchemaSummaryDto"
             }
           },
           "meta": {
@@ -437582,6 +437962,38 @@
               },
               {
                 "$ref": "#/components/schemas/RepairOrderLineDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfReplayResultDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReplayResultDto"
               }
             ]
           },
@@ -509225,6 +509637,75 @@
           }
         }
       },
+      "DeadLetterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "aggregate_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "event_version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "attempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "last_error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correlation_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dead_lettered_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "replay_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "DeadlineDto": {
         "type": "object",
         "properties": {
@@ -525837,6 +526318,64 @@
               {
                 "$ref": "#/components/schemas/TicketTypeDto"
               }
+            ]
+          }
+        }
+      },
+      "EventSchemaDto": {
+        "required": [
+          "event_type",
+          "version",
+          "schema"
+        ],
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "EventSchemaSummaryDto": {
+        "required": [
+          "event_type",
+          "version",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -639916,6 +640455,66 @@
           }
         }
       },
+      "ReplayDeadLettersCommand": {
+        "type": "object",
+        "properties": {
+          "message_ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "event_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aggregate_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ReplayResultDto": {
+        "required": [
+          "replayed",
+          "message_ids",
+          "remaining"
+        ],
+        "type": "object",
+        "properties": {
+          "replayed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "message_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "remaining": {
+            "type": "boolean"
+          }
+        }
+      },
       "ReplenishmentHandOffDto": {
         "required": [
           "created",
@@ -711116,6 +711715,9 @@
     },
     {
       "name": "PlatformNotifications"
+    },
+    {
+      "name": "PlatformOutbox"
     },
     {
       "name": "PlatformReadiness"

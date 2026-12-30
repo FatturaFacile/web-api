@@ -5,6 +5,7 @@
 using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Hosting;
 using FatturaFacile.Infrastructure;
+using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 
 // Build-time export of the seeded UI dictionaries (docs/i18n/{it,en,de,fr}.json, read by the Angular specs): nothing is hosted.
@@ -19,6 +20,18 @@ if (args is ["--normalize-openapi", var documentPath])
 {
     OpenApiDocumentNewlines.NormalizeFile(documentPath);
     return 0;
+}
+
+// CI gate of the event catalog: compares the schemas with those of the base branch, nothing is hosted.
+if (args is ["--check-event-schemas", var baseDirectory, var currentDirectory])
+{
+    var violations = EventSchemaGate.Check(baseDirectory, currentDirectory);
+    foreach (var violation in violations)
+    {
+        await Console.Error.WriteLineAsync("event.schema.breaking: " + violation).ConfigureAwait(false);
+    }
+
+    return violations.Count == 0 ? 0 : 1;
 }
 
 var builder = WebApplication.CreateBuilder(args);

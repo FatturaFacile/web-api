@@ -34,6 +34,11 @@ env:
   COVERAGE_THRESHOLD: 90
 
 jobs:
+  # A published event contract never changes (schemas/events/README.md).
+  event-schema-gate:
+    name: Event schema gate
+    uses: ./.github/workflows/event-schema-gate.yml
+
   build:
     name: Format & Build
     runs-on: ubuntu-24.04
@@ -271,7 +276,7 @@ jobs:
   tests-gate:
     name: Build, Format & Test (Coverlet >= 90%)
     runs-on: ubuntu-24.04
-    needs: [ build, unit-tests, integration-tests ]
+    needs: [ build, unit-tests, integration-tests, event-schema-gate ]
     if: always()
 
     steps:
@@ -281,9 +286,9 @@ jobs:
 
       - name: Require the previous jobs to succeed
         env:
-          RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }}
+          RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }} ${{ needs.event-schema-gate.result }}
         run: |
-          echo "build / unit-tests / integration-tests: $RESULTS"
+          echo "build / unit-tests / integration-tests / event-schema-gate: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then echo "::error::A previous job did not succeed"; exit 1; fi
           done

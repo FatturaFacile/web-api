@@ -24,6 +24,7 @@ using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.Observability;
 using FatturaFacile.Api.OpenApiInvoice;
+using FatturaFacile.Api.Outbox;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
@@ -38,6 +39,7 @@ using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Realtime;
@@ -46,6 +48,7 @@ using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure;
 using FatturaFacile.Infrastructure.Iam;
 using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
@@ -113,8 +116,22 @@ public static class ApiHostRegistration
 
         _ = services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [HealthCheckResponseWriter.LiveTag])
-            .AddInfrastructureHealthChecks();
+            .AddInfrastructureHealthChecks()
+            .AddCheck<OutboxRelayHealthCheck>(OutboxRelayHealthCheck.Name, tags: [HealthCheckResponseWriter.ReadyTag]);
+        AddOutboxRelay(services, configuration);
         return builder;
+    }
+
+    private static void AddOutboxRelay(IServiceCollection services, IConfiguration configuration)
+    {
+        _ = services.AddOptions<OutboxOptions>()
+            .Bind(configuration.GetSection(OutboxOptions.SectionName))
+            .Validate(o => o.BatchSize > 0 && o.MaxPassesPerRun > 0 && o.MaxRetries >= 0, "The Outbox settings need positive sizes and no negative retries.")
+            .Validate(o => o.PollingInterval > TimeSpan.Zero && o.LeaseDuration > TimeSpan.Zero, "The Outbox settings need a positive polling interval and lease.")
+            .Validate(o => o.BaseRetryDelay > TimeSpan.Zero && o.MaxRetryDelay >= o.BaseRetryDelay, "The Outbox retry delays need to be positive and ordered.")
+            .ValidateOnStart();
+        _ = services.AddScoped<ICorrelationIdProvider, HttpCorrelationIdProvider>();
+        _ = services.AddHostedService<OutboxRelayHostedService>();
     }
 
     private static void AddIdentity(IServiceCollection services, IConfiguration configuration)
