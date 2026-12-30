@@ -45,7 +45,7 @@ public sealed class ClmClauseWriter(IRepository<ClmClauseTemplate> templates, IR
     }
 
     /// <summary>Clones the templates into clauses, in library order, in the language of the request.</summary>
-    /// <param name="templateIds">The templates; unknown identifiers are ignored.</param>
+    /// <param name="templateIds">The templates.</param>
     /// <param name="firstPosition">The position of the first clause.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The clause contents.</returns>
