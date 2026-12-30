@@ -11,8 +11,10 @@ namespace FatturaFacile.Application.Communication;
 /// <summary>Handles <see cref="DeleteCampaignCommand"/>.</summary>
 /// <param name="campaigns">The campaigns.</param>
 /// <param name="rules">The campaign rules.</param>
+/// <param name="lists">The recipient lists.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteCampaignCommandHandler(IRepository<CommunicationCampaign> campaigns, CommunicationCampaigns rules, IUnitOfWork unitOfWork)
+public sealed class DeleteCampaignCommandHandler(
+    IRepository<CommunicationCampaign> campaigns, CommunicationCampaigns rules, CampaignLists lists, IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteCampaignCommand, bool>
 {
     /// <inheritdoc/>
@@ -30,6 +32,8 @@ public sealed class DeleteCampaignCommandHandler(IRepository<CommunicationCampai
             throw CommunicationErrors.CampaignLocked();
         }
 
+        // A removed campaign is only marked as deleted: its recipient list must not stay behind.
+        await lists.ClearAsync(campaign.Id, cancellationToken).ConfigureAwait(false);
         campaigns.Remove(campaign);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;

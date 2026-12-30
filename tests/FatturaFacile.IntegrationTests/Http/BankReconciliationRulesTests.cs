@@ -14,7 +14,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Store_CreatesARuleWithItsDefaults()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleStore");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleStore");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.PostAtAsync(Root, new { name = "Fees", category = "bank_fee" });
@@ -27,7 +27,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Store_AcceptsEveryField()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleFull");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleFull");
         _ = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
@@ -57,7 +57,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Store_RejectsInvalidInputAndADuplicateName()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.PostAtAsync(Root, new { name = "Fees", category = "tax" });
 
@@ -89,13 +89,13 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Index_ListsTheRulesByPriority()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleIndex");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleIndex");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.PostAtAsync(Root, new { name = "Late", category = "tax", priority = 50 });
         _ = await client.PostAtAsync(Root, new { name = "Early", category = "other", priority = 1 });
 
         using var response = await client.GetAtAsync(Root);
-        using var filtered = await client.GetAtAsync(Root + "?category=other");
+        using var filtered = await client.GetAtAsync(Root + "?filter[category]=other");
         var names = (await response.ReadJsonAsync()).Strings("name");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -106,7 +106,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Update_ChangesOnlyTheSentFields_WithPutAndPatch()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleUpdate");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleUpdate");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var rule = (await (await client.PostAtAsync(Root, new { name = "Fees", category = "bank_fee", direction = "debit" })).ReadJsonAsync()).GetProperty("data");
 
@@ -123,7 +123,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Update_RejectsInvalidInputKeepsItsOwnNameAndReportsUnknownRules()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleUpdateBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleUpdateBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var rule = (await (await client.PostAtAsync(Root, new { name = "Fees", category = "tax" })).ReadJsonAsync()).GetProperty("data");
         _ = await client.PostAtAsync(Root, new { name = "Rent", category = "other" });
@@ -143,7 +143,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Destroy_DeletesTheRule_OrNotFound()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleDestroy");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleDestroy");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var rule = (await (await client.PostAtAsync(Root, new { name = "Fees", category = "tax" })).ReadJsonAsync()).GetProperty("data");
 
@@ -159,7 +159,7 @@ public sealed class BankReconciliationRulesTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task ARule_FilesTheMatchingLineWhenAStatementIsImported()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankRuleApplied");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankRuleApplied");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.PostAtAsync(Root, new { name = "Fees", category = "bank_fee", direction = "debit", description_contains = "charges", ledger_account_code = "6100" });

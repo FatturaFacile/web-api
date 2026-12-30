@@ -75,7 +75,7 @@ public sealed class ActivityAndInventoryMathTests
         var row = WipValuationMath.Value(standard, line);
 
         Assert.Equal(total, row.TotalValuation);
-        Assert.Equal((decimal)unit, row.UnitValuation);
+        Assert.Equal(Math.Round((decimal)unit, 8, MidpointRounding.ToEven), row.UnitValuation);
         Assert.Equal(idle, row.ExcludedSubActivityCost);
         Assert.Equal(overhead, row.IndirectIndustrialOverheadComponent);
         Assert.Equal(100m, row.DirectCostComponent);

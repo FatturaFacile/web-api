@@ -29,7 +29,7 @@ public sealed class FxQueryValuesTests
     [InlineData("-12.5", -12.5)]
     [InlineData("1e2", 100.0)]
     public void Number_ReadsADecimal_WithADotAsSeparator(string raw, double expected) =>
-        Assert.Equal((decimal)expected, FxQueryValues.Number(raw));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), FxQueryValues.Number(raw));
 
     [Theory]
     [InlineData(null)]

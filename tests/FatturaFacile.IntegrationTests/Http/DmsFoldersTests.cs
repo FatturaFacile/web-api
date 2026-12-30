@@ -44,7 +44,8 @@ public sealed class DmsFoldersTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(HttpStatusCode.Created, sameNameElsewhere.StatusCode);
         Assert.Equal(["Contracts", "Signed", "Signed"], asOwner.Select(f => f.GetProperty("name").GetString()));
         Assert.Equal(["Contracts", "Signed"], asMember.Select(f => f.GetProperty("name").GetString()));
-        Assert.Equal(["Contracts", "Signed", "Signed"], asReader.Select(f => f.GetProperty("name").GetString()));
+        // The read-only accountant is not the "accountant" the folder is restricted to
+        Assert.Equal(["Contracts", "Signed"], asReader.Select(f => f.GetProperty("name").GetString()));
     }
 
     /// <summary>A folder needs a name, a real parent and a name no sibling has; only owners and administrators change folders.</summary>

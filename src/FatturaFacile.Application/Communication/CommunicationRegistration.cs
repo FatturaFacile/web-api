@@ -22,7 +22,9 @@ public static class CommunicationRegistration
             .AddScoped<CommunicationPreviews>()
             .AddScoped<CommunicationDispatcher>()
             .AddScoped<ContactPreferences>()
+            .AddScoped<CampaignLists>()
             .AddScoped<CampaignAudience>()
+            .AddScoped<CampaignListMessages>()
             .AddScoped<CommunicationCampaigns>()
             .AddScoped<CampaignRunner>()
             .AddScoped<CommunicationConversations>();

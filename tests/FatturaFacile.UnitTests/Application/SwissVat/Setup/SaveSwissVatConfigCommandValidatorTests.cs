@@ -48,7 +48,7 @@ public sealed class SaveSwissVatConfigCommandValidatorTests
     [InlineData(10.01, "The sss rate primary field must not be greater than 10.")]
     public async Task Validate_RejectsAFlatRateOutsideTheRange(double rate, string message)
     {
-        var result = await _validator.ValidateAsync(Valid() with { SssRatePrimary = Some<decimal?>((decimal)rate) });
+        var result = await _validator.ValidateAsync(Valid() with { SssRatePrimary = Some<decimal?>(Math.Round((decimal)rate, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(message, Assert.Single(result.Errors).ErrorMessage);
     }

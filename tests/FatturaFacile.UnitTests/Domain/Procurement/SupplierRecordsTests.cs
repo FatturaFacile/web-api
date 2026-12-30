@@ -68,7 +68,7 @@ public sealed class SupplierRecordsTests
     [InlineData(94.99, "medium")]
     [InlineData(95, "low")]
     public void Scorecard_RiskFollowsTheOtifBands(double otif, string expected) =>
-        Assert.Equal(expected, SupplierScorecard.RiskFor((decimal)otif));
+        Assert.Equal(expected, SupplierScorecard.RiskFor(Math.Round((decimal)otif, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Scorecard_RecordRoundsTheOtifAndReadsTheRiskBeforeRounding()

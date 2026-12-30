@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>The annual hours model of a construction agreement, valid from a date.</summary>
-public sealed class PayrollConstructionParameter : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollConstructionParameter : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <summary>The annual hours used when no parameters are stored.</summary>
     public const decimal DefaultAnnualHours = 2112m;

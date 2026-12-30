@@ -17,6 +17,7 @@ public sealed class CurrencyRatesTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task ManualRates_AreVersionedListedAndExported()
     {
         var world = await factory.SeedPurchasesWorldAsync("FxRates");
+        await factory.ClearExchangeRatesAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var body = new { @base = "eur", quote = "CHF", rate = 0.95m, valid_on = "2026-03-10" };
 
@@ -42,6 +43,7 @@ public sealed class CurrencyRatesTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task Resolve_UsesDirectInverseCrossAndContractRates()
     {
         var world = await factory.SeedPurchasesWorldAsync("FxResolve");
+        await factory.ClearExchangeRatesAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         await StoreAsync(client, "EUR", "CHF", 0.95m, "mid");
         await StoreAsync(client, "EUR", "USD", 1.10m, "mid");

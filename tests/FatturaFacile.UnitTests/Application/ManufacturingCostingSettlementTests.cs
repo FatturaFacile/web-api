@@ -56,8 +56,8 @@ public sealed class ManufacturingCostingSettlementTests
 
         var amounts = WipValuer.Value(ledger);
 
-        Assert.Equal(cost * (decimal)share, amounts.Valuation);
-        Assert.Equal(cost * (decimal)share * 0.08m, amounts.ExcludedNonProductionCost);
+        Assert.Equal(cost * Math.Round((decimal)share, 8, MidpointRounding.ToEven), amounts.Valuation);
+        Assert.Equal(cost * Math.Round((decimal)share, 8, MidpointRounding.ToEven) * 0.08m, amounts.ExcludedNonProductionCost);
     }
 
     [Fact]

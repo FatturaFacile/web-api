@@ -42,8 +42,9 @@ public sealed class ProjectDirectBillingTests(ApiFactory factory) : IClassFixtur
         var milestone = await client.CreateAsync($"{Projects}/{project}/milestones", new { name = "Design", milestone_date = "2026-04-01", billing_amount = 400 });
         _ = await client.ActivateContractAsync(project, new { billing_model = "time_and_materials" });
 
-        using var tm = await client.PostAsJsonAsync($"{Projects}/{project}/billing/time-and-materials", new { });
-        using var ms = await client.PostAsJsonAsync($"{Projects}/{project}/billing/milestones/{milestone.Id()}", new { });
+        // The tax rate is required: without it the request is refused before the contract is looked at
+        using var tm = await client.PostAsJsonAsync($"{Projects}/{project}/billing/time-and-materials", new { tax_rate = 22 });
+        using var ms = await client.PostAsJsonAsync($"{Projects}/{project}/billing/milestones/{milestone.Id()}", new { tax_rate = 22 });
 
         Assert.Equal(HttpStatusCode.Conflict, tm.StatusCode);
         Assert.Equal("prj_billing_contract_exists", await tm.CodeAsync());

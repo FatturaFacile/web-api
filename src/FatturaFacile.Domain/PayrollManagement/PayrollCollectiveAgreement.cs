@@ -7,7 +7,7 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.PayrollManagement;
 
 /// <summary>A collective labour agreement of a company, or a shared one (no company) every company can use.</summary>
-public sealed class PayrollCollectiveAgreement : BaseEnterpriseEntity, ITenantEntity
+public sealed class PayrollCollectiveAgreement : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

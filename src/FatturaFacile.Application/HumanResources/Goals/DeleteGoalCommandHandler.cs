@@ -36,6 +36,7 @@ public sealed class DeleteGoalCommandHandler(
         foreach (var child in await goals.ListAsync(x => x.ParentGoalId == id, cancellationToken).ConfigureAwait(false))
         {
             child.ParentGoalId = null;
+            goals.Update(child);
         }
 
         foreach (var keyResult in await keyResults.ListAsync(x => x.GoalId == id, cancellationToken).ConfigureAwait(false))

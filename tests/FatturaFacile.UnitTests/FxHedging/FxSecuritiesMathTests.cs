@@ -66,7 +66,7 @@ public sealed class FxSecuritiesMathTests
     public void AccruedInterest_OfABond_WalksTheCouponScheduleBackFromTheMaturity()
     {
         var maturity = new DateOnly(2032, 1, 1);
-        Assert.Equal(2_991.78m, FxSecuritiesMath.AccruedInterest(FxAssetClasses.GovernmentBond, 100_000m, 4m, FxCouponFrequencies.Annual, new DateOnly(2030, 1, 1), maturity, new DateOnly(2030, 7, 2)));
+        Assert.Equal(1_994.52m, FxSecuritiesMath.AccruedInterest(FxAssetClasses.GovernmentBond, 100_000m, 4m, FxCouponFrequencies.Annual, new DateOnly(2030, 1, 1), maturity, new DateOnly(2030, 7, 2)));
         Assert.Equal(0m, FxSecuritiesMath.AccruedInterest(FxAssetClasses.GovernmentBond, 100_000m, 4m, FxCouponFrequencies.Annual, new DateOnly(2030, 1, 1), maturity, maturity));
         Assert.Equal(0m, FxSecuritiesMath.AccruedInterest(FxAssetClasses.GovernmentBond, 100_000m, 4m, FxCouponFrequencies.Annual, new DateOnly(2030, 1, 1), maturity, new DateOnly(2030, 1, 1)));
     }

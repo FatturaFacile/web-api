@@ -162,7 +162,7 @@ public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassF
         var salary = item.Element(jobsNs + "salary")!;
         Assert.Equal("50000.00", salary.Attribute("min")?.Value);
         Assert.Equal("70000.50", salary.Attribute("max")?.Value);
-        Assert.Contains("<h3>Benefits</h3>", item.Element("description")!.Value, StringComparison.Ordinal);
+        Assert.Contains("<h3>What we offer</h3>", item.Element("description")!.Value, StringComparison.Ordinal);
         var onlyMax = items.Single(x => x.Element("guid")!.Value.StartsWith(bare.ToString(), StringComparison.Ordinal)).Element(jobsNs + "salary")!;
         Assert.Null(onlyMax.Attribute("min"));
         Assert.Equal("60000.00", onlyMax.Attribute("max")?.Value);
@@ -244,7 +244,8 @@ public sealed class HumanResourcesCareersJobsTests(ApiFactory factory) : IClassF
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var url = new Uri($"{Careers}/{slug}/jobs/{opening}/apply", UriKind.Relative);
 
-        using var empty = await anonymous.PostAsync(url, new MultipartFormDataContent());
+        // A form without any part cannot be read at all, so only the empty honeypot field is sent
+        using var empty = await anonymous.PostAsync(url, new MultipartFormDataContent { { new StringContent(string.Empty), "website" } });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         var emptyErrors = await empty.ReadJsonAsync();
         foreach (var key in new[] { "first_name", "last_name", "email", "locale", "consent_accepted", "consent_text_version", "cv" })

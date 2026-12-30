@@ -6,8 +6,6 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Attendance;
-using FatturaFacile.Application.Exceptions;
-using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Attendance;
@@ -56,16 +54,10 @@ public static class AttendanceTimesheetPayload
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The command.</returns>
-    /// <exception cref="RequestValidationException">An employee id is not a UUID.</exception>
     public static Task<CloseMonthCommand> CloseAsync(JsonElement body, IValidator<CloseMonthCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
-        var sent = reader.ReadStringList(body, "employee_ids");
-        Optional<IReadOnlyList<Guid>?> ids = default;
-        if (sent.HasValue)
-        {
-            ids = new Optional<IReadOnlyList<Guid>?>(sent.Value is null ? null : [.. sent.Value.Select((text, index) => ParseGuid(text, string.Create(CultureInfo.InvariantCulture, $"employee_ids.{index}")))]);
-        }
+        var ids = reader.ReadGuidList(body, "employee_ids");
 
         var array = reader.ReadArray(body, "allocations");
         var allocations = new List<AttAllocation>();
@@ -153,9 +145,4 @@ public static class AttendanceTimesheetPayload
 
     private static JsonElement Object(JsonElement? body) =>
         body is { ValueKind: JsonValueKind.Object } sent ? sent : JsonSerializer.SerializeToElement(new { });
-
-    private static Guid ParseGuid(string raw, string key) =>
-        Guid.TryParseExact(raw, "D", out var parsed)
-            ? parsed
-            : throw new RequestValidationException(new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [key] = [$"The {key.Replace('_', ' ').Replace('.', ' ')} field must be a valid UUID."] });
 }

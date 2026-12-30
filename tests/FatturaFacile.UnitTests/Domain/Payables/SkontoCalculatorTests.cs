@@ -105,5 +105,5 @@ public sealed class SkontoCalculatorTests
     [InlineData(100, true)]
     [InlineData(100.01, false)]
     public void Terms_AreUsableForAPercentageInRange(double percentage, bool expected) =>
-        Assert.Equal(expected, new SkontoTerms((decimal)percentage, 5, null, SkontoSources.PaymentTerm).IsUsable);
+        Assert.Equal(expected, new SkontoTerms(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven), 5, null, SkontoSources.PaymentTerm).IsUsable);
 }

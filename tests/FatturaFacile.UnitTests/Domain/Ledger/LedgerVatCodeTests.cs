@@ -20,7 +20,7 @@ public sealed class LedgerVatCodeTests
     [InlineData(-0.01)]
     [InlineData(100.01)]
     public void Constructor_RefusesARateOutsideZeroToOneHundred(double rate) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LedgerVatCode("X", null, "IT", (decimal)rate));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LedgerVatCode("X", null, "IT", Math.Round((decimal)rate, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Constructor_RefusesAnEmptyCode() =>

@@ -140,7 +140,8 @@ internal static class PortalQuoteWorkflow
             throw PortalErrors.QuoteAcceptedCannotReject();
         }
 
-        if (!QuoteStatus.Machine.Allows(quote.Status, QuoteStatus.Rejected))
+        // The status machine lets a status move to itself, which would append the reason once more on every replay of the link
+        if (string.Equals(quote.Status, QuoteStatus.Rejected, StringComparison.Ordinal) || !QuoteStatus.Machine.Allows(quote.Status, QuoteStatus.Rejected))
         {
             throw PortalErrors.QuoteNotRejectable();
         }

@@ -82,7 +82,8 @@ public sealed class PayrollAgreementsTests(ApiFactory factory) : IClassFixture<A
         using var listed = await owner.GetAsync(Root);
         var rows = (await listed.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
-        Assert.Equal(2, rows.GetArrayLength());
+        // Every company also sees the shared agreements, which other tests of this class add
+        Assert.Equal(2, rows.EnumerateArray().Count(row => !row.GetProperty("is_generic").GetBoolean()));
         Assert.Equal("CCNL-B", rows[0].GetProperty("code").GetString());
         Assert.Equal(2, rows[1].GetProperty("levels").GetArrayLength());
 

@@ -169,7 +169,7 @@ public sealed class AssociationsGovernanceTests(AssociationsFactory factory) : I
     public async Task BooksAndArchive_ReadTheRecords()
     {
         var seed = await factory.SeedGovernanceAsync();
-        using var client = await factory.CreateBearerClientAsync(seed.Base.World.ReaderEmail);
+        using var client = await factory.CreateBearerClientAsync(seed.Base.World.OwnerEmail);
         var year = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
 
         foreach (var book in new[] { "members", "volunteers", "meetings", "protocol" })

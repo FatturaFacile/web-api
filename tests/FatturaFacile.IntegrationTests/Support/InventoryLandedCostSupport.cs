@@ -104,6 +104,9 @@ public static class InventoryLandedCostSupport
             itemA.SetValuationMethod("weighted_average");
             itemB.SetValuationMethod("standard_cost");
             itemB.SetCostAndSize(1m, 1m, null, null);
+
+            // The scenario holds its own stock only: the average cost is spread over what is on hand
+            _ = await ctx.StockQuants.IgnoreQueryFilters().Where(q => q.StockItemId == itemA.Id).ExecuteDeleteAsync();
             AddMovement(ctx, (world.Tenant, itemA.Id), (null, stock.Bin), (10m, 2m), (a.Id, DateTime.UtcNow.AddDays(-3)));
             AddMovement(ctx, (world.Tenant, itemA.Id), (stock.Bin, null), (4m, 2m), (null, DateTime.UtcNow.AddDays(-2)));
             AddMovement(ctx, (world.Tenant, itemB.Id), (null, stock.Bin), (30m, 1m), (b.Id, DateTime.UtcNow.AddDays(-3)));

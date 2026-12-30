@@ -110,7 +110,7 @@ public sealed class AgentCommissionsSeedingTests(ApiFactory factory) : IClassFix
             custom.AssignTenant(world.Tenant);
             custom.SetValues(8.1m, null);
             _ = ctx.Add(custom);
-            var statutory = await ctx.Set<FiscalParameter>().IgnoreQueryFilters().SingleAsync(p => p.TenantId == null && string.Equals(p.Code, FiscalParameterCodes.VatRate, StringComparison.Ordinal));
+            var statutory = await ctx.Set<FiscalParameter>().IgnoreQueryFilters().SingleAsync(p => p.TenantId == null && p.Code == FiscalParameterCodes.VatRate);
             statutory.SetValues(1m, null);
             _ = await ctx.SaveChangesAsync();
             return custom.Id;

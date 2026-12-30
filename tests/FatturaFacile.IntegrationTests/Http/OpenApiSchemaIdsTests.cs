@@ -22,8 +22,9 @@ public sealed class OpenApiSchemaIdsTests
     [Fact]
     public void Create_QualifiesTheGenericArgumentsOfAWrapper()
     {
-        var hr = Create(typeof(List<Application.HumanResources.Shifts.ShiftDto>[]));
-        var mobile = Create(typeof(List<Application.Mobile.Workforce.ShiftDto>[]));
+        // A bare list is inlined and has no id, so the list is read through an envelope that has one
+        var hr = Create(typeof(Application.Responses.ApiResponse<List<Application.HumanResources.Shifts.ShiftDto>[]>));
+        var mobile = Create(typeof(Application.Responses.ApiResponse<List<Application.Mobile.Workforce.ShiftDto>[]>));
 
         Assert.NotEqual(hr, mobile);
     }

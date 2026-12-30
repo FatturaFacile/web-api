@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Sales.PaymentImports;
+using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Sales.PaymentImports;
@@ -48,19 +49,27 @@ public sealed class PaymentImportValidatorsTests
     [Fact]
     public async Task Match_RequiresAnExistingInvoice()
     {
-        var invoices = new PaymentImportsHarness().Invoices;
-        var existing = invoices.AddInvoice();
-        var validator = new MatchPaymentImportLineCommandValidator(invoices.Invoices);
+        var harness = new PaymentImportsHarness();
+        var existing = harness.Invoices.AddInvoice();
+        var line = PaymentImportsHarness.NewLine();
+        await harness.Lines.AddAsync(line);
+        var validator = new MatchPaymentImportLineCommandValidator(harness.Invoices.Invoices, harness.Lines);
 
-        Assert.True((await validator.ValidateAsync(Command(existing.Id))).IsValid);
-        Assert.Equal("invoice_id", Assert.Single((await validator.ValidateAsync(Command(Guid.NewGuid()))).Errors).PropertyName);
-        Assert.Equal("invoice_id", Assert.Single((await validator.ValidateAsync(new MatchPaymentImportLineCommand(Guid.NewGuid(), Guid.NewGuid()))).Errors).PropertyName);
+        Assert.True((await validator.ValidateAsync(Command(existing.Id, line))).IsValid);
+        Assert.Equal("invoice_id", Assert.Single((await validator.ValidateAsync(Command(Guid.NewGuid(), line))).Errors).PropertyName);
+        Assert.Equal("invoice_id", Assert.Single((await validator.ValidateAsync(new MatchPaymentImportLineCommand(line.PaymentImportId, line.Id))).Errors).PropertyName);
+        Assert.True((await validator.ValidateAsync(new MatchPaymentImportLineCommand(Guid.NewGuid(), line.Id) { InvoiceId = new Optional<Guid?>(Guid.NewGuid()) })).IsValid);
     }
 
     [Fact]
-    public void Match_RequiresTheRepository() =>
-        Assert.Throws<ArgumentNullException>(() => new MatchPaymentImportLineCommandValidator(null!));
+    public void Match_RequiresTheRepositories()
+    {
+        var harness = new PaymentImportsHarness();
 
-    private static MatchPaymentImportLineCommand Command(Guid invoice) =>
-        new(Guid.NewGuid(), Guid.NewGuid()) { InvoiceId = new Optional<Guid?>(invoice) };
+        Assert.Throws<ArgumentNullException>(() => new MatchPaymentImportLineCommandValidator(null!, harness.Lines));
+        Assert.Throws<ArgumentNullException>(() => new MatchPaymentImportLineCommandValidator(harness.Invoices.Invoices, null!));
+    }
+
+    private static MatchPaymentImportLineCommand Command(Guid invoice, PaymentImportLine line) =>
+        new(line.PaymentImportId, line.Id) { InvoiceId = new Optional<Guid?>(invoice) };
 }

@@ -156,7 +156,7 @@ public sealed class QualityEightDTests(ApiFactory factory) : IClassFixture<ApiFa
     [Fact]
     public async Task Shipment_IsRefusedUntilThePreShipmentInspectionIsConceded()
     {
-        const string Waves = "/api/v1/inventory/pick-waves";
+        const string Waves = "/api/v1/inventory/waves";
         const string Lists = "/api/v1/inventory/pick-lists";
         var world = await factory.SeedInventoryWorldAsync("HookShip");
         var stock = await factory.SeedStockAsync(world.Tenant);

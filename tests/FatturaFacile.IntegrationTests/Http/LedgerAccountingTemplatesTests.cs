@@ -22,7 +22,8 @@ public sealed class LedgerAccountingTemplatesTests(ApiFactory factory) : IClassF
         var world = await factory.SeedLedgerWorldAsync("TplIndex");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var request = new HttpRequestMessage(HttpMethod.Get, AccountingTemplatesRoot);
-        request.Headers.Add("Accept-Language", "de-CH");
+        // The language of the user comes before "Accept-Language": the explicit header overrides it
+        request.Headers.Add("X-Language-Code", "de-CH");
 
         using var response = await http.SendAsync(request);
         var json = await response.ReadJsonAsync();

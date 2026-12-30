@@ -41,7 +41,7 @@ public static class ProcurementMatchingTestSupport
     public const string ApprovalDenial = "deny:accounts_payable_approval";
 
     /// <summary>
-    /// Adds an owner of the tenant who may write procurement but not approve payables.
+    /// Adds an administrator of the tenant who may write procurement but not approve payables (a deny does not bind the owner).
     /// </summary>
     /// <param name="factory">The factory.</param>
     /// <param name="tenantId">The tenant.</param>
@@ -53,7 +53,7 @@ public static class ProcurementMatchingTestSupport
         {
             var suffix = Guid.NewGuid().ToString("N")[..8];
             var user = await TestData.AddUserAsync(ctx, $"match-noapproval-{suffix}@api.test", activeTenantId: tenantId);
-            _ = await TestData.AddMembershipAsync(ctx, tenantId, user.Id, TenantRoles.Owner, ApprovalDenial);
+            _ = await TestData.AddMembershipAsync(ctx, tenantId, user.Id, TenantRoles.Admin, ApprovalDenial);
             return user.Email!;
         });
     }

@@ -83,7 +83,7 @@ public sealed class FxHedgingWiringTests
     [InlineData("JPY", 0.00)]
     public void InterestRate_IsTheMoneyMarketRateOfTheCurrency(string currency, double expected)
     {
-        Assert.Equal((decimal)expected, FxHedgingDefaults.InterestRate(currency));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), FxHedgingDefaults.InterestRate(currency));
         Assert.Throws<ArgumentNullException>(() => FxHedgingDefaults.InterestRate(null!));
     }
 

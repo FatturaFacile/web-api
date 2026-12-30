@@ -42,6 +42,7 @@ public sealed class UpdateOffboardingTemplateCommandHandler(IRepository<Onboardi
             template.Tasks = OnboardingTemplateTasks.Write(OffboardingValidation.TasksOf(tasks));
         }
 
+        templates.Update(template);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return OffboardingTemplateViews.TemplateOf(template);
     }

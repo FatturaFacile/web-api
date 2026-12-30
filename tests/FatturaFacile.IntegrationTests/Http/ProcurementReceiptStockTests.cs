@@ -7,6 +7,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.ProcurementAgreementsTestSupport;
@@ -33,7 +34,7 @@ public sealed class ProcurementReceiptStockTests(ApiFactory factory) : IClassFix
         Assert.Equal(10m, await factory.OnHandAsync(world.PlainItem, world.Bin));
         var booked = receipt.GetProperty("lines")[0];
         Assert.Equal(world.Bin.ToString(), booked.GetProperty("warehouse_bin_id").GetString());
-        Assert.Equal(10m, await factory.ReadAsync(async ctx => (await ctx.Set<StockItem>().AsNoTracking().SingleAsync(i => i.Id == world.PlainItem)).CurrentMovingAverageCost));
+        Assert.Equal(10m, await factory.ReadAsync(async ctx => (await ctx.Set<StockItem>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(i => i.Id == world.PlainItem)).CurrentMovingAverageCost));
 
         using var created = await client.PostAsJsonAsync(InventoryLandedCostSupport.Root, new { document_date = DateText(0), cost_type = "freight", allocation_key = "quantity", currency = "EUR", total_amount = 20m, receipt_ids = new[] { receipt.GetProperty("id").GetString() } });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
@@ -107,7 +108,7 @@ public sealed class ProcurementReceiptStockTests(ApiFactory factory) : IClassFix
         _ = await client.PostForDataAsync(OrderPath(order, "goods-receipt"), new { supplier_delivery_note_ref = "DN", received_date = DateText(0), warehouse_id = empty, lines = new[] { new { purchase_order_line_id = lines[0], quantity_received = 4m } } }, HttpStatusCode.Created);
         _ = await client.PostForDataAsync(OrderPath(order, "goods-receipt"), new { supplier_delivery_note_ref = "DN", received_date = DateText(0), warehouse_id = empty, inspection_required = true, lines = new[] { new { purchase_order_line_id = lines[0], quantity_received = 2m } } }, HttpStatusCode.Created);
 
-        var zones = await factory.ReadAsync(async ctx => await ctx.Set<WarehouseZone>().AsNoTracking().Where(z => z.WarehouseId == empty).Select(z => z.ZoneType).ToListAsync());
+        var zones = await factory.ReadAsync(async ctx => await ctx.Set<WarehouseZone>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(z => z.WarehouseId == empty).Select(z => z.ZoneType).ToListAsync());
         Assert.Equal(["quarantine", "receiving"], zones.Order(StringComparer.Ordinal));
     }
 
@@ -116,7 +117,7 @@ public sealed class ProcurementReceiptStockTests(ApiFactory factory) : IClassFix
     private static object Inspected(GoodsReceivingWorld world, params object[] lines) => new { warehouse_id = world.Warehouse, supplier_delivery_note_ref = "DN-QC", received_date = DateText(0), inspection_required = true, lines };
 
     private Task<bool> LotQuarantinedAsync(Guid item) =>
-        factory.ReadAsync(async ctx => (await ctx.Set<StockLot>().AsNoTracking().SingleAsync(l => l.StockItemId == item)).IsQuarantined);
+        factory.ReadAsync(async ctx => (await ctx.Set<StockLot>().AsNoTracking().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(l => l.StockItemId == item)).IsQuarantined);
 
     private async Task<(GoodsReceivingWorld World, HttpClient Client)> StartAsync(string label)
     {

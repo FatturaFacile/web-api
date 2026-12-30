@@ -5,12 +5,12 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Associations.Common;
-using FatturaFacile.Application.Common.Exceptions;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
+using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
 using Microsoft.Extensions.Options;

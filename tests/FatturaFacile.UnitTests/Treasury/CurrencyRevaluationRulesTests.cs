@@ -23,7 +23,7 @@ public sealed class CurrencyRevaluationRulesTests
     {
         var position = new CurrencyPosition(CurrencyRevaluationLineTypes.Bank, "usd", "IBAN", Guid.NewGuid(), decimal.Parse(balance, System.Globalization.CultureInfo.InvariantCulture), decimal.Parse(book, System.Globalization.CultureInfo.InvariantCulture));
 
-        var line = UnrealizedFxCalculator.Revalue(position, (decimal)rate, UnrealisedGainTreatments.Provision);
+        var line = UnrealizedFxCalculator.Revalue(position, Math.Round((decimal)rate, 8, MidpointRounding.ToEven), UnrealisedGainTreatments.Provision);
 
         Assert.Equal(("USD", result, difference), (line.Currency, line.Result, line.Difference.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)));
     }

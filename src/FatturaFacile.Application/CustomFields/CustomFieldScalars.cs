@@ -31,8 +31,13 @@ public static class CustomFieldScalars
     /// <summary>Turns a number without decimals into a whole number.</summary>
     /// <param name="number">The number.</param>
     /// <returns>A <see cref="long"/> or the number itself.</returns>
-    public static object Whole(double number) =>
-        Math.Abs(number - Math.Truncate(number)) <= 0d && Math.Abs(number) < LargestWhole ? (long)number : number;
+    public static object Whole(double number)
+    {
+        // The cast to object keeps the long: otherwise the conditional expression widens it back to a double
+        return Math.Abs(number - Math.Truncate(number)) <= 0d && Math.Abs(number) < LargestWhole
+            ? (object)(long)number
+            : number;
+    }
 
     /// <summary>Tells whether a value counts as not given.</summary>
     /// <param name="value">The value.</param>

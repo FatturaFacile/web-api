@@ -38,6 +38,9 @@ public sealed class VoidOaiReceiptCommandHandler(OaiReceipts receipts, OaiGatewa
             answer["items"] = new JsonArray(item.DeepClone());
         }
 
+        // The void answer does not repeat the flags: a voided document cannot be voided again.
+        answer["is_voidable"] ??= false;
+
         var result = await receipts.SaveChangeAsync(row, answer, cancellationToken).ConfigureAwait(false);
         return new OaiReceiptResultDto(mapper.Map<OaiReceiptDto>(result), OaiReceiptQueueWindow.Describe(clock.UtcNow));
     }

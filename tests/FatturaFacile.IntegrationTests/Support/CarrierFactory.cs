@@ -34,6 +34,9 @@ public sealed class CarrierFactory : ApiFactory
     /// </summary>
     public sealed class ScriptedCarrierGateway : ICarrierGateway
     {
+        /// <summary>Later than any booking of the run, so it is the last event of the history; fixed, so a second refresh knows it.</summary>
+        private static readonly DateTime LeftTheHub = DateTime.UtcNow.Date.AddDays(1).AddHours(10);
+
         /// <inheritdoc/>
         public Task TestConnectionAsync(ShippingCarrier carrier, JsonObject credentials, CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -56,7 +59,7 @@ public sealed class CarrierFactory : ApiFactory
 
         /// <inheritdoc/>
         public Task<IReadOnlyList<CarrierTrackingEvent>> TrackAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CarrierTrackingEvent>>([new CarrierTrackingEvent("in_transit", new DateTime(2026, 6, 15, 10, 0, 0, DateTimeKind.Utc), "Left the hub", "Milano")]);
+            Task.FromResult<IReadOnlyList<CarrierTrackingEvent>>([new CarrierTrackingEvent("in_transit", LeftTheHub, "Left the hub", "Milano")]);
 
         /// <inheritdoc/>
         public Task CancelAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken) => Task.CompletedTask;

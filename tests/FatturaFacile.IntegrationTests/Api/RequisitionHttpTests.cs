@@ -52,7 +52,10 @@ public sealed class RequisitionHttpTests
 
         Assert.Equal(requester, fallback.RequesterId);
         Assert.False(fallback.PendingForCaller);
-        Assert.Equal((null, null, null, null), (blank.Status, blank.CostCenterId, blank.DateFrom, blank.DateTo));
+        Assert.Equal((null, null, null), (blank.Status, blank.DateFrom, blank.DateTo));
+
+        // A malformed identifier matches no row instead of dropping the filter
+        Assert.Equal(Guid.Empty, blank.CostCenterId);
     }
 
     [Fact]

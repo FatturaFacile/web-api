@@ -79,7 +79,7 @@ public sealed class TaxPaymentFlowsTests(ApiFactory factory) : IClassFixture<Api
         var stored = await DataAsync(await client.PostJsonAsync($"{Root}/ravvedimento", input), HttpStatusCode.Created);
         using var unknown = await client.PostJsonAsync($"{Root}/ravvedimento", new { original_tax_code = "0000", original_tax_amount = 1, original_due_date = "2026-01-16", planned_late_payment_date = "2026-01-26" });
         var f24 = await DataAsync(
-            await client.PostJsonAsync($"{Root}/f24", new { payment_due_date = "2026-02-16" }),
+            await client.PostJsonAsync($"{Root}/f24", new { payment_due_date = "2026-02-16", lines = new[] { new { section = "erario", tax_code = "6001", reference_year = "2025", debit_amount = 1000 } } }),
             HttpStatusCode.Created);
         var applied = await DataAsync(await client.PostJsonAsync($"{Root}/f24/{f24.GetProperty("id").GetString()}/ravvedimento", input));
 

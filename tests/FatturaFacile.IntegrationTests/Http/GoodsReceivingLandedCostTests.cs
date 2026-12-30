@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Net;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.GoodsReceivingTestSupport;
@@ -42,7 +43,7 @@ public sealed class GoodsReceivingLandedCostTests(ApiFactory factory) : IClassFi
             Assert.Equal(HttpStatusCode.OK, approved.Status);
         }
 
-        var purchaseReceipt = await factory.ReadAsync(async ctx => (await ctx.Set<PurchaseReceipt>().AsNoTracking().SingleAsync(r => r.PurchaseOrderId == order)).Id);
+        var purchaseReceipt = await factory.ReadAsync(async ctx => (await ctx.Set<PurchaseReceipt>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().SingleAsync(r => r.PurchaseOrderId == order)).Id);
         var today = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         using var created = await client.PostAsJsonAsync(
             InventoryLandedCostSupport.Root,

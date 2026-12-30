@@ -66,7 +66,7 @@ public sealed class UpdateLedgerSettingsCommandValidatorTests
     [InlineData(-1)]
     [InlineData(100_000_000_000)]
     public async Task Validate_KeepsTheThresholdInRange(double threshold) =>
-        Assert.Equal(["manual_journal_approval_threshold"], await ErrorsAsync(new UpdateLedgerSettingsCommand { ManualJournalApprovalThreshold = new Optional<decimal?>((decimal)threshold) }));
+        Assert.Equal(["manual_journal_approval_threshold"], await ErrorsAsync(new UpdateLedgerSettingsCommand { ManualJournalApprovalThreshold = new Optional<decimal?>(Math.Round((decimal)threshold, 8, MidpointRounding.ToEven)) }));
 
     [Fact]
     public async Task Validate_RejectsAProvisionAccountOfAnotherTenant() =>

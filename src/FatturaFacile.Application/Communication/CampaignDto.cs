@@ -19,6 +19,9 @@ public sealed class CampaignDto
     /// <summary>Gets the purpose.</summary>
     public string Purpose { get; init; } = string.Empty;
 
+    /// <summary>Gets where the audience comes from: "segment" or "list".</summary>
+    public string AudienceSource { get; init; } = string.Empty;
+
     /// <summary>Gets the segment.</summary>
     public Guid? SegmentId { get; init; }
 

@@ -23,6 +23,7 @@ public sealed class CommunicationCampaignConfiguration : IEntityTypeConfiguratio
         _ = builder.Property(e => e.Name).HasMaxLength(160).IsRequired();
         _ = builder.Property(e => e.Channel).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.Purpose).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.AudienceSource).HasMaxLength(10).IsRequired().HasDefaultValue(CampaignAudienceSources.Segment);
         _ = builder.Property(e => e.SegmentId);
         _ = builder.Property(e => e.Subject).HasMaxLength(255);
         _ = builder.Property(e => e.Body).IsRequired();

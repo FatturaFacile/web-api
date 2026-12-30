@@ -210,8 +210,9 @@ public sealed class InvoicingDeferredTests(ApiFactory factory) : IClassFixture<A
         var francNote = await client.ShipOkAsync(francOrder.Id());
 
         var run = await client.DeferredRunOkAsync(new { up_to_date = "2030-06-30" });
-        await factory.SeedExchangeRateAsync(world.Tenant, "EUR", "CHF", new DateOnly(2030, 6, 28), 0.95m);
-        var retry = await client.DeferredRunOkAsync(new { up_to_date = "2030-06-30", date = "2030-06-30" });
+        // The ledger of the world is open up to two years ahead, so the later date stays inside it
+        await factory.SeedExchangeRateAsync(world.Tenant, "EUR", "CHF", new DateOnly(2028, 6, 28), 0.95m);
+        var retry = await client.DeferredRunOkAsync(new { up_to_date = "2028-06-30", date = "2028-06-30" });
 
         var issued = Assert.Single(run.GetProperty("invoices").EnumerateArray());
         Assert.Equal((francNote.Id(), "CHF"), (issued.GetProperty("delivery_note_id").GetString(), issued.GetProperty("currency").GetString()));

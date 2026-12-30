@@ -19,7 +19,7 @@ public sealed class CorridorEvaluatorTests
     [InlineData(8, CorridorEvaluator.Warning)]
     [InlineData(8.1, CorridorEvaluator.Above)]
     public void Status_PlacesTheValue(double value, string expected) =>
-        Assert.Equal(expected, CorridorEvaluator.Status((decimal)value, 4m, 8m, 10m));
+        Assert.Equal(expected, CorridorEvaluator.Status(Math.Round((decimal)value, 8, MidpointRounding.ToEven), 4m, 8m, 10m));
 
     /// <summary>The profit for a target gives that indicator back.</summary>
     /// <param name="indicator">The indicator.</param>
@@ -31,11 +31,11 @@ public sealed class CorridorEvaluatorTests
     [InlineData(CorridorEvaluator.Roce, 12)]
     public void MarkupForTarget_ReachesTheTarget(string indicator, double target)
     {
-        var markup = CorridorEvaluator.MarkupForTarget(indicator, (decimal)target, 1000m, 200m, 500m);
+        var markup = CorridorEvaluator.MarkupForTarget(indicator, Math.Round((decimal)target, 8, MidpointRounding.ToEven), 1000m, 200m, 500m);
 
         var value = CorridorEvaluator.Indicator(indicator, markup, 1000m, 200m, 500m);
 
-        Assert.Equal((decimal)target, Math.Round(value!.Value, 2, MidpointRounding.AwayFromZero));
+        Assert.Equal(Math.Round((decimal)target, 8, MidpointRounding.ToEven), Math.Round(value!.Value, 2, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>A zero denominator has no value, and the direction follows the sign.</summary>

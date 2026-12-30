@@ -8,6 +8,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Buying.Rfqs;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -56,7 +57,7 @@ public static class ProcurementRfqsTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var ids = await ctx.Set<RfqLine>().IgnoreQueryFilters().Where(l => l.RfqId == rfqId).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
+            var ids = await ctx.Set<RfqLine>().IgnoreQueryFilters().Where(l => l.RfqId == rfqId && l.DeletedAt == null).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
             return ids.ToArray();
         });
     }
@@ -69,7 +70,7 @@ public static class ProcurementRfqsTestSupport
             var rfq = await ctx.Set<Rfq>().IgnoreQueryFilters().SingleAsync(r => r.Id == rfqId);
             var bids = await ctx.Set<RfqBid>().IgnoreQueryFilters().CountAsync(b => b.RfqId == rfqId);
             var invitations = await ctx.Set<RfqInvitation>().IgnoreQueryFilters().CountAsync(i => i.RfqId == rfqId);
-            var attachments = await ctx.Set<RfqAttachment>().IgnoreQueryFilters().CountAsync(a => a.RfqId == rfqId);
+            var attachments = await ctx.Set<RfqAttachment>().IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync(a => a.RfqId == rfqId);
             return (rfq.Status, bids, invitations, attachments, rfq.AwardedAt is not null);
         });
     }

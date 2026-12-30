@@ -20,6 +20,7 @@ public sealed class InventoryBookTests(ApiFactory factory) : IClassFixture<ApiFa
     {
         var world = await factory.SeedInventoryWorldAsync("Book");
         var stock = await factory.SeedStockAsync(world.Tenant);
+        await OpenFiscalYearAsync(world.Tenant, DateTime.UtcNow.Year);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var year = DateTime.UtcNow.Year;
         var y = year.ToString(CultureInfo.InvariantCulture);
@@ -90,6 +91,7 @@ public sealed class InventoryBookTests(ApiFactory factory) : IClassFixture<ApiFa
     {
         var world = await factory.SeedInventoryWorldAsync("Book");
         var stock = await factory.SeedStockAsync(world.Tenant);
+        await OpenFiscalYearAsync(world.Tenant, DateTime.UtcNow.Year);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var year = DateTime.UtcNow.Year;
@@ -110,4 +112,13 @@ public sealed class InventoryBookTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
     }
+
+    private Task OpenFiscalYearAsync(Guid tenant, int year) =>
+        factory.InGlobalScopeAsync(async ctx =>
+        {
+            var fiscal = new FiscalYear(year.ToString(CultureInfo.InvariantCulture), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+            fiscal.AssignTenant(tenant);
+            _ = ctx.Set<FiscalYear>().Add(fiscal);
+            return await ctx.SaveChangesAsync();
+        });
 }

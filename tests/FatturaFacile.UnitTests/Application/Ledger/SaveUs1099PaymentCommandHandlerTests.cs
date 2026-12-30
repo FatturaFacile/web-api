@@ -114,7 +114,7 @@ public sealed class SaveUs1099PaymentCommandHandlerTests
         var recipient = _harness.AddRecipient();
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            Handler().Handle(NewPayment(recipient.Id) with { Amount = Some<decimal?>((decimal)amount) }, CancellationToken.None));
+            Handler().Handle(NewPayment(recipient.Id) with { Amount = Some<decimal?>(Math.Round((decimal)amount, 8, MidpointRounding.ToEven)) }, CancellationToken.None));
 
         Assert.Equal(["amount"], error.Errors.Keys);
     }

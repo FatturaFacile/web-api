@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -47,7 +48,8 @@ public sealed class CurrencySettingsSyncTests(ApiFactory factory) : IClassFixtur
         var world = await factory.SeedPurchasesWorldAsync("CurSettingsBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
+        var (_, deniedEmail) = await factory.AddMemberAsync(world.Tenant, "CurSettingsDenied", TenantRoles.Accountant, "deny:currencies");
+        using var denied = await factory.CreateBearerClientAsync(deniedEmail);
 
         using var empty = await client.PutAsJsonAsync(Settings, new { });
         using var bad = await client.PutAsJsonAsync(Settings, new { active_currencies = new[] { "EU" }, alert_threshold_percent = 1000, unrealized_gain_treatment = "x", vat_rate_method = "zz" });
@@ -94,7 +96,8 @@ public sealed class CurrencySettingsSyncTests(ApiFactory factory) : IClassFixtur
         var world = await factory.SeedPurchasesWorldAsync("CurSyncBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
+        var (_, deniedEmail) = await factory.AddMemberAsync(world.Tenant, "CurSyncDenied", TenantRoles.Accountant, "deny:currencies");
+        using var denied = await factory.CreateBearerClientAsync(deniedEmail);
 
         using var unknown = await client.PostAsJsonAsync($"{Currencies}/rates/sync", new { providers = new[] { "fed" } });
         using var types = await client.PostAsJsonAsync($"{Currencies}/rates/sync", new { providers = "ecb" });
@@ -111,7 +114,8 @@ public sealed class CurrencySettingsSyncTests(ApiFactory factory) : IClassFixtur
     {
         var world = await factory.SeedPurchasesWorldAsync("CurExposure");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
+        var (_, deniedEmail) = await factory.AddMemberAsync(world.Tenant, "CurExposureDenied", TenantRoles.Accountant, "deny:currencies");
+        using var denied = await factory.CreateBearerClientAsync(deniedEmail);
 
         using var today = await client.GetAtAsync($"{Currencies}/exposure");
         using var dated = await client.GetAtAsync($"{Currencies}/exposure?as_of=2026-03-31");

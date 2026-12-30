@@ -82,7 +82,7 @@ public sealed class SbcBuilderRulesTests
     [InlineData(2.2, RfmSegmentCodes.AtRisk)]
     [InlineData(1.0, RfmSegmentCodes.Hibernating)]
     public void Campaign_SegmentsTheAudienceFromTheRfmAverage(double average, string expected) =>
-        Assert.Equal(expected, ExecuteMarketingCampaignBuilder.SegmentOf((decimal)average));
+        Assert.Equal(expected, ExecuteMarketingCampaignBuilder.SegmentOf(Math.Round((decimal)average, 8, MidpointRounding.ToEven)));
 
     [Theory]
     [InlineData(10, NpsRespondentCategories.Promoter)]

@@ -42,6 +42,11 @@ public static class EsterometroTestSupport
             contact.SetFiscalIdentifiers(country + "123456789", null, null, null);
             contact.AssignTenant(tenant);
             ctx.Contacts.Add(contact);
+
+            // The file of a self-invoice needs the seat of the supplier
+            var seat = new ContactAddress(contact.Id, "Alexanderplatz 1", "10178", "Berlin", country);
+            seat.AssignTenant(tenant);
+            _ = ctx.Set<ContactAddress>().Add(seat);
             _ = await ctx.SaveChangesAsync();
             return contact.Id;
         });

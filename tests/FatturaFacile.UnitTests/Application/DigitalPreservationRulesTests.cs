@@ -32,7 +32,8 @@ public sealed class DigitalPreservationRulesTests
         Assert.Equal("document_category", Assert.Single(validator.Validate(none with { DocumentCategory = "letters" }).Errors).PropertyName);
         Assert.Equal("search", Assert.Single(validator.Validate(none with { Search = new string('s', 101) }).Errors).PropertyName);
         Assert.Equal("per_page", Assert.Single(validator.Validate(none with { Grid = new GridRequest(1, 101) }).Errors).PropertyName);
-        Assert.Equal("per_page", Assert.Single(validator.Validate(none with { Grid = new GridRequest(1, 0) }).Errors).PropertyName);
+        // The constructor turns a non-positive size into the default, so the size is set directly
+        Assert.Equal("per_page", Assert.Single(validator.Validate(none with { Grid = new GridRequest() with { PerPage = 0 } }).Errors).PropertyName);
     }
 
     /// <summary>The audit log knows a batch id that is not empty, a short action and the page size.</summary>

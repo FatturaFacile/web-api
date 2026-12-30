@@ -70,7 +70,7 @@ public sealed class SaveConsolidationMemberCommandValidatorTests
     [InlineData(50.12345, "The ownership percentage field must have 0-4 decimal places.")]
     public async Task Validate_KeepsTheOwnershipInRange(double value, string message)
     {
-        var result = await Validator().ValidateAsync(Valid() with { OwnershipPercentage = (decimal)value });
+        var result = await Validator().ValidateAsync(Valid() with { OwnershipPercentage = Math.Round((decimal)value, 8, MidpointRounding.ToEven) });
 
         Assert.Equal(["ownership_percentage"], Properties(result));
         Assert.Equal(message, result.Errors[0].ErrorMessage);

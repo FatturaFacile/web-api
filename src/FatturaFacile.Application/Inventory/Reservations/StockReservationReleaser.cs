@@ -41,11 +41,10 @@ public sealed class StockReservationReleaser(
 
         var reservationId = reservation.Id;
         var held = await lines.ListAsync(l => l.StockReservationId == reservationId, cancellationToken).ConfigureAwait(false);
-        var quantIds = held.Select(l => l.StockQuantId).Distinct().ToArray();
-        var stock = (await quants.ListAsync(q => quantIds.Contains(q.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(q => q.Id);
         foreach (var line in held)
         {
-            if (stock.TryGetValue(line.StockQuantId, out var quant))
+            // Read tracked: another reservation released in the same request may hold the same record, not saved yet
+            if (await quants.GetByIdAsync(line.StockQuantId, cancellationToken).ConfigureAwait(false) is { } quant)
             {
                 quant.SetReserved(Math.Max(0m, InventoryMath.Quantity(quant.QuantityReserved - line.Quantity)));
                 quants.Update(quant);

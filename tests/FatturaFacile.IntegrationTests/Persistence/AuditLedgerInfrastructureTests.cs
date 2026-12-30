@@ -39,7 +39,7 @@ public sealed class AuditLedgerInfrastructureTests : IDisposable
         var store = Store();
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync("../escape.zip", [1], CancellationToken.None));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadAsync("..\\..\\escape.zip", CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadAsync("../../escape.zip", CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentException>(() => store.ReadAsync(" ", CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => store.SaveAsync("a.zip", null!, CancellationToken.None));
     }

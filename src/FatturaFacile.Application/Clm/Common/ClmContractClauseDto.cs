@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.Clm.Common;
 
 /// <summary>
@@ -28,9 +30,9 @@ public sealed record ClmContractClauseDto(
     string Category,
     string Title,
     string Body,
-    bool IsOnerousArt1341,
+    [property: JsonPropertyName("is_onerous_art_1341")] bool IsOnerousArt1341,
     bool IsCustomOverride,
     int ClauseVersion,
     int SortOrder,
-    DateTime? Art1341AcknowledgedAt,
-    string? Art1341AcknowledgedBy);
+    [property: JsonPropertyName("art_1341_acknowledged_at")] DateTime? Art1341AcknowledgedAt,
+    [property: JsonPropertyName("art_1341_acknowledged_by")] string? Art1341AcknowledgedBy);

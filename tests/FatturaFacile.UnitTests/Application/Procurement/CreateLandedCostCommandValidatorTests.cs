@@ -91,7 +91,7 @@ public sealed class CreateLandedCostCommandValidatorTests : IDisposable
     {
         var (receipt, _, _) = _harness.AddValuedReceipt();
         var input = LandedCostFixtures.ValidLandedCostInput([receipt.Id]);
-        input = new LandedCostInput { CostType = input.CostType, AllocationMethod = input.AllocationMethod, Amount = (decimal)amount, CostDate = input.CostDate, PurchaseReceiptIds = input.PurchaseReceiptIds };
+        input = new LandedCostInput { CostType = input.CostType, AllocationMethod = input.AllocationMethod, Amount = Math.Round((decimal)amount, 8, MidpointRounding.ToEven), CostDate = input.CostDate, PurchaseReceiptIds = input.PurchaseReceiptIds };
 
         var errors = await ValidateAsync(input);
 

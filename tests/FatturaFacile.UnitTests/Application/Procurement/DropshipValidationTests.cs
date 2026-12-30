@@ -57,7 +57,7 @@ public sealed class DropshipValidationTests
     [InlineData(-0.01, 1)]
     [InlineData(100.01, 1)]
     public void Percent_MustBeBetweenZeroAndOneHundred(double value, int failures) =>
-        Assert.Equal(failures, Run(context => DropshipValidation.Percent((decimal)value, "lines.0.discount_cascade.0", context)).Length);
+        Assert.Equal(failures, Run(context => DropshipValidation.Percent(Math.Round((decimal)value, 8, MidpointRounding.ToEven), "lines.0.discount_cascade.0", context)).Length);
 
     [Fact]
     public void Percent_ExplainsBothBounds()

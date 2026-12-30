@@ -38,7 +38,8 @@ public sealed class CreatePaymentBatchCommandHandler(
     private async Task<PaymentBatchDto> HandleCoreAsync(CreatePaymentBatchCommand command, CancellationToken cancellationToken)
     {
         var accountId = command.BankAccountId.Value!.Value;
-        var account = await bankAccounts.GetByIdAsync(accountId, cancellationToken).ConfigureAwait(false)
+        // A closed account pays nothing, as for the payment proposals
+        var account = (await bankAccounts.ListAsync(a => a.Id == accountId && a.IsActive, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
             ?? throw TreasuryErrors.BankAccountNotFound();
         var executionDate = command.ExecutionDate.Value ?? await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var draft = new PaymentBatchDraft(account, command.BatchReference.Value, command.PaymentMethod.Value, Format: null, executionDate, command.Currency.Value?.ToUpperInvariant(), currentUser.UserId);

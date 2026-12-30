@@ -97,9 +97,12 @@ public sealed class LedgerTaxSettingsTests(ApiFactory factory) : IClassFixture<A
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await http.PutAsJsonAsync(TaxSettingsRoot, new { regime = "flat_tax_rate", carry_over_below_minimum = false });
 
-        using var response = await http.PutAsJsonAsync(TaxSettingsRoot, new { regime = (string?)null, mwst_basis = (string?)null, carry_over_below_minimum = (bool?)null, lipe_prorata_percent = (decimal?)null, lipe_advance_amount = (decimal?)null });
+        // The flag is a boolean: it is changed, not cleared
+        using var nullFlag = await http.PutAsJsonAsync(TaxSettingsRoot, new { carry_over_below_minimum = (bool?)null });
+        using var response = await http.PutAsJsonAsync(TaxSettingsRoot, new { regime = (string?)null, mwst_basis = (string?)null, carry_over_below_minimum = true, lipe_prorata_percent = (decimal?)null, lipe_advance_amount = (decimal?)null });
         var data = (await response.ReadJsonAsync()).GetProperty("data");
 
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, nullFlag.StatusCode);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("effective", data.GetProperty("regime").GetString());
         Assert.True(data.GetProperty("carry_over_below_minimum").GetBoolean());
@@ -132,7 +135,8 @@ public sealed class LedgerTaxSettingsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(["flat_tax_rates.bad", "flat_tax_rates.high"], await ErrorKeysAsync(rates));
         Assert.Equal(["flat_tax_rates.1", "flat_tax_rates.2"], await ErrorKeysAsync(listRates));
         Assert.Equal(["acquisition_tax_account_id", "flat_rate_adjustment_account_id", "interest_expense_account_id", "settlement_account_id"], await ErrorKeysAsync(accounts));
-        Assert.Equal(4, (await ErrorKeysAsync(lists)).Count);
+        // Any account of the company may be picked: only the unknown ones are refused
+        Assert.Equal(["input_vat_account_ids.1", "output_vat_account_ids.1"], await ErrorKeysAsync(lists));
         Assert.Contains("carry_over_below_minimum", await ErrorKeysAsync(wrongTypes));
         Assert.Contains("flat_tax_rates", await ErrorKeysAsync(wrongTypes));
         Assert.Equal(["carry_over_below_minimum"], await ErrorKeysAsync(nullBool));

@@ -20,5 +20,5 @@ public sealed class SizeRecommenderTests
     [InlineData(191, 70, "XL")]
     [InlineData(250, 400, "XL")]
     public void Recommend_TakesTheFirstSizeThatCoversBothMeasures(double height, double weight, string size) =>
-        Assert.Equal(size, SizeRecommender.Recommend((decimal)height, (decimal)weight));
+        Assert.Equal(size, SizeRecommender.Recommend(Math.Round((decimal)height, 8, MidpointRounding.ToEven), Math.Round((decimal)weight, 8, MidpointRounding.ToEven)));
 }

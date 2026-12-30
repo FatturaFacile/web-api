@@ -93,7 +93,9 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         await member.RegisterDeviceAsync("dev-bio");
 
-        using var missing = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true });
+        // Another session of the same user: its token is bound to no device
+        using var unbound = await AnotherSessionAsync(world.MemberEmail);
+        using var missing = await unbound.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true });
         using var ok = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { biometric_enrolled = true }, "dev-bio");
         using var invalid = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/biometric", new { }, "dev-bio");
 
@@ -124,12 +126,16 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         await member.RegisterDeviceAsync("dev-man");
 
-        using var empty = await member.GetAtAsync(Devices + "/current/manifest");
-        using var noDevice = await member.SendJsonAsync(HttpMethod.Get, Devices + "/current/manifest", null);
-        using var saved = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { entity_name = "customers", record_count = 3, last_synced_at = DateTime.UtcNow } } }, "dev-man");
+        // Another session of the same user: its token is bound to no device, so it has to name one
+        using var unbound = await AnotherSessionAsync(world.MemberEmail);
+        using var empty = await unbound.GetAtAsync(Devices + "/current/manifest");
+        using var noDevice = await unbound.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { entity_name = "customers", record_count = 3, storage_bytes = 100 } } });
+        using var saved = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { entity_name = "customers", record_count = 3, storage_bytes = 100, last_synced_at = DateTime.UtcNow } } }, "dev-man");
         using var invalid = await member.SendJsonAsync(HttpMethod.Put, Devices + "/current/manifest", new { entities = new[] { new { record_count = 1 } } }, "dev-man");
 
-        Assert.Equal(HttpStatusCode.PreconditionRequired, empty.StatusCode);
+        // An unknown device reads an empty manifest (Laravel "MobileDeviceController::manifest"); only a change needs a device
+        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
+        Assert.Equal(0, (await empty.ReadJsonAsync()).GetProperty("data").GetArrayLength());
         Assert.Equal(HttpStatusCode.PreconditionRequired, noDevice.StatusCode);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
@@ -183,6 +189,8 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var stranger = await factory.CreateBearerClientAsync(world.StrangerEmail);
         await member.RegisterDeviceAsync("dev-adm-1");
         await owner.RegisterDeviceAsync("dev-adm-2");
+        // The caller declares who he is in the header, so the "user_id" of the query string only filters the list
+        owner.DefaultRequestHeaders.Add("X-User-Id", world.OwnerId.ToString());
 
         using var all = await owner.GetAtAsync(MobileTestSupport.Root + "/admin/devices?per_page=1");
         using var filtered = await owner.GetAtAsync($"{MobileTestSupport.Root}/admin/devices?user_id={world.MemberId}");
@@ -208,5 +216,15 @@ public sealed class MobileDevicesTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
         Assert.Equal(await first.Content.ReadAsStringAsync(), await replay.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>Signs in once more: logins with the same kind, address and agent share one session, so another agent gives another one.</summary>
+    /// <param name="email">The user.</param>
+    /// <returns>The client of the other session.</returns>
+    private Task<HttpClient> AnotherSessionAsync(string email)
+    {
+        var client = factory.CreateHttpsClient(handleCookies: false);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("another-phone/1.0");
+        return client.AuthorizeAsync(email);
     }
 }

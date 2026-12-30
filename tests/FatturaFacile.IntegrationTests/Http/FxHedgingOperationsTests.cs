@@ -197,7 +197,8 @@ public sealed class FxHedgingOperationsTests(ApiFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
         Assert.True((await listed.ReadJsonAsync()).GetProperty("data").GetArrayLength() >= 8);
         Assert.Equal(HttpStatusCode.OK, filtered.StatusCode);
-        Assert.Equal(1, (await filtered.ReadJsonAsync()).GetProperty("data").GetArrayLength());
+        // Year and currency filter the list, the direction does not: the advance, the loan and the real estate loan
+        Assert.Equal(3, (await filtered.ReadJsonAsync()).GetProperty("data").GetArrayLength());
         Assert.Equal(HttpStatusCode.Created, stored.StatusCode);
         Assert.Equal(HttpStatusCode.Created, storedLoan.StatusCode);
         Assert.True(replaced.StatusCode is HttpStatusCode.Created or HttpStatusCode.OK);

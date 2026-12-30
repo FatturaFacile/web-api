@@ -13,7 +13,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class AiGovernanceRoutingPolicyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Root = AiGovernanceTestSupport.Root + "/routing-policies";
-    private const string PoliciesRoot = AiGovernanceTestSupport.Root;
+    private const string PoliciesRoot = AiGovernanceTestSupport.Root + "/policy";
     private const string Missing = "/00000000-0000-0000-0000-000000000001";
 
     public static TheoryData<string, string> AllEndpoints { get; } = new()
@@ -265,7 +265,7 @@ public sealed class AiGovernanceRoutingPolicyTests(ApiFactory factory) : IClassF
             region_code = "XX",
             max_tokens_per_request = 5,
         });
-        using var types = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "internal", primary_provider = "ollama", model_name = 7, is_active = "yes", is_sovereign_local = 1 });
+        using var types = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "internal", primary_provider = "ollama", model_name = 7, is_active = "yes", is_sovereign_local = "local" });
         using var cloudHttp = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "public", primary_provider = "openai_zdr", model_name = "gpt", endpoint_url = "http://api.example.org" });
         using var privateAddress = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "public", primary_provider = "openai_zdr", model_name = "gpt", endpoint_url = "https://127.0.0.1" });
 

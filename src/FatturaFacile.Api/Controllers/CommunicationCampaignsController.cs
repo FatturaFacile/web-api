@@ -7,6 +7,7 @@ using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Communication;
 using FatturaFacile.Api.Grid;
+using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.TransferPricing;
@@ -18,7 +19,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
-/// <summary>Campaigns to the audience of a CRM segment, with scheduling and the send log.</summary>
+/// <summary>
+/// Campaigns to the audience of a CRM segment or to their own recipient list (mail merge), with scheduling and the send log.
+/// Nothing is sent without a send, schedule or test call.
+/// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>
 [ApiController]
@@ -28,6 +32,8 @@ namespace FatturaFacile.Api.Controllers;
 [RequireTenantContext]
 public sealed class CommunicationCampaignsController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
+    private const int MaxListRequestBytes = 3 * 1024 * 1024;
+
     /// <summary>Lists the campaigns, latest first.</summary>
     /// <param name="status">Only in this state.</param>
     /// <param name="channel">Only of this channel.</param>
@@ -194,6 +200,107 @@ public sealed class CommunicationCampaignsController(ISender mediator, ResourceM
     {
         var campaign = await mediator.Send(new CancelCampaignCommand(id), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(campaign, "communication.messages.campaign_cancelled", "Campaign cancelled.", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads a recipient list from CSV text or pasted cells; nothing is stored.</summary>
+    /// <param name="input">The list.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The fields, the number of recipients and the refused rows.</returns>
+    [HttpPost("list/parse", Name = "communication.campaigns.list.parse")]
+    [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
+    [NeverStoreRequest]
+    [RequestSizeLimit(MaxListRequestBytes)]
+    [ProducesResponseType<ApiResponse<CampaignListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
+    public async Task<IActionResult> ParseList([FromBody] CampaignListInput input, CancellationToken cancellationToken)
+    {
+        var list = await mediator.Send(new ParseCampaignListQuery(input), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("communication.messages.list_read", "List read.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(list, message));
+    }
+
+    /// <summary>Stores the recipient list of a draft or scheduled e-mail campaign.</summary>
+    /// <param name="id">The campaign.</param>
+    /// <param name="input">The list.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The stored list.</returns>
+    [HttpPut("{id:guid}/list", Name = "communication.campaigns.list.update")]
+    [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
+    [NeverStoreRequest]
+    [RequestSizeLimit(MaxListRequestBytes)]
+    [ProducesResponseType<ApiResponse<CampaignListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
+    public async Task<IActionResult> SaveList(Guid id, [FromBody] CampaignListInput input, CancellationToken cancellationToken)
+    {
+        var list = await mediator.Send(new SaveCampaignListCommand(id, input), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("communication.messages.list_saved", "Recipient list saved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(list, message));
+    }
+
+    /// <summary>Shows the recipient list of a campaign.</summary>
+    /// <param name="id">The campaign.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The list.</returns>
+    [HttpGet("{id:guid}/list", Name = "communication.campaigns.list.show")]
+    [ModuleAccess(CommunicationRoutes.Module)]
+    [ProducesResponseType<ApiResponse<CampaignListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ShowList(Guid id, CancellationToken cancellationToken)
+    {
+        var list = await mediator.Send(new GetCampaignListQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("communication.messages.list_read", "List read.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(list, message));
+    }
+
+    /// <summary>Removes the recipient list; the campaign goes back to a segment audience.</summary>
+    /// <param name="id">The campaign.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The campaign without its list.</returns>
+    [HttpDelete("{id:guid}/list", Name = "communication.campaigns.list.destroy")]
+    [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CampaignDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
+    public async Task<IActionResult> ClearList(Guid id, CancellationToken cancellationToken)
+    {
+        var campaign = await mediator.Send(new ClearCampaignListCommand(id), cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(campaign, "communication.messages.campaign_updated", "Campaign updated.", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Shows the message one recipient of the list would receive; nothing is sent.</summary>
+    /// <param name="id">The campaign.</param>
+    /// <param name="position">The position of the recipient, from zero.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The message.</returns>
+    [HttpGet("{id:guid}/message", Name = "communication.campaigns.message")]
+    [ModuleAccess(CommunicationRoutes.Module)]
+    [ProducesResponseType<ApiResponse<CampaignMessageDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Message(Guid id, [FromQuery(Name = "position")] int? position, CancellationToken cancellationToken)
+    {
+        var written = await mediator.Send(new GetCampaignMessageQuery(id, position ?? 0), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("communication.messages.message_previewed", "Message written.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(written, message));
+    }
+
+    /// <summary>Sends the message of one recipient to the signed-in user, as a test; the recipient receives nothing.</summary>
+    /// <param name="id">The campaign.</param>
+    /// <param name="input">The recipient the message is written for; the first one when omitted.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The delivery attempt.</returns>
+    [HttpPost("{id:guid}/test", Name = "communication.campaigns.test")]
+    [ModuleAccess(CommunicationRoutes.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<DeliveryLogDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage(TransferPricingRoutes.CsrfCategory, TransferPricingRoutes.CsrfRule, Justification = TransferPricingRoutes.CsrfJustification)]
+    public async Task<IActionResult> Test(Guid id, [FromBody] CampaignTestInput? input, CancellationToken cancellationToken)
+    {
+        var delivery = await mediator.Send(new SendCampaignTestCommand(id, input?.Position ?? 0), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("communication.messages.test_sent", "Test message processed.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(delivery, message));
     }
 
     private async Task<IActionResult> AnswerAsync(CampaignDto campaign, string key, string fallback, CancellationToken cancellationToken)

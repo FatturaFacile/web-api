@@ -35,8 +35,11 @@ public sealed class PostGoodsReceiptCommandHandler(
     {
         var receipt = await book.RequireAsync(command.Id, cancellationToken).ConfigureAwait(false);
         await access.EnsureAsync(receipt, a => a.Post, cancellationToken).ConfigureAwait(false);
+
+        // The posting saves as it goes: the command is transactional, so a refused receipt leaves nothing behind.
         await poster.PostAsync(receipt, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
         return (await views.BuildAsync([receipt], withLines: true, cancellationToken).ConfigureAwait(false))[0];
     }
 }

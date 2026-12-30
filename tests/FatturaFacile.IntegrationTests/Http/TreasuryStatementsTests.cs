@@ -32,7 +32,8 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         var xml = BankingTestSupport.BuildCamt(Iban, CamtEntry.Credit(50m, "Customer payment"), CamtEntry.Debit(10m, "Bank charges"));
 
         using var first = await Upload(client, xml, "statement.xml", ("format", "camt053"), ("auto_reconcile", "false"));
-        using var second = await Upload(client, xml, "statement.xml");
+        // The same file is refused as it is: the second upload is another file that carries the same movements
+        using var second = await Upload(client, xml + "<!-- sent again -->", "statement.xml", ("format", "auto"));
         var data = (await first.ReadJsonAsync()).GetProperty("data");
         var repeated = (await second.ReadJsonAsync()).GetProperty("data");
 
@@ -76,7 +77,7 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         var mapping = new List<(string, string)> { ("format", "csv"), ("csv[account_iban]", Iban) };
         mapping.AddRange(Columns);
 
-        using var none = await client.PostAsync(Imports, new MultipartFormDataContent());
+        using var none = await client.PostAsync(Imports, new MultipartFormDataContent().Readable());
         using var extension = await Upload(client, xml, "statement.pdf");
         using var format = await Upload(client, xml, "statement.xml", ("format", "zip"));
         using var cbi = await Upload(client, "CBI FLAT FILE", "statement.cbi", ("format", "cbi"));
@@ -107,7 +108,8 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.UnprocessableEntity, missingColumn.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badRow.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noRows.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownAccount.StatusCode);
+        // A statement of an IBAN with no registered bank account is stored all the same, as in the Banking module
+        Assert.Equal(HttpStatusCode.Created, unknownAccount.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, deniedImport.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, readerImport.StatusCode);
     }
@@ -130,7 +132,7 @@ public sealed class TreasuryStatementsTests(ApiFactory factory) : IClassFixture<
         using var foreignList = await foreign.GetAtAsync(Profiles);
         var data = (await created.ReadJsonAsync()).GetProperty("data");
         using var empty = await client.PostAsJsonAsync(Profiles, new { });
-        using var invalid = await client.PostAsJsonAsync(Profiles, new { name = new string('n', 101), account_iban = new string('A', 35), currency = "EURO", delimiter = ";;", has_header = true, date_format = "d/m/Y", decimal_separator = ",", thousands_separator = "..", columns = new { amount = "1" } });
+        using var invalid = await client.PostAsJsonAsync(Profiles, new { name = new string('n', 121), account_iban = new string('A', 35), currency = "EURO", delimiter = ";;", has_header = true, date_format = "d/m/Y", decimal_separator = ",", thousands_separator = "..", columns = new { amount = "1" } });
         using var wrongType = await client.PostAsJsonAsync(Profiles, new { name = 1, currency = 2, delimiter = 3, has_header = "yes", date_format = 4, decimal_separator = 5, columns = "x" });
         using var crossDelete = await foreign.DeleteAsync($"{Profiles}/{data.Id()}");
         using var deniedList = await denied.GetAtAsync(Profiles);

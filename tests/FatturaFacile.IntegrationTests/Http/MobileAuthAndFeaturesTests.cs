@@ -85,6 +85,8 @@ public sealed class MobileAuthAndFeaturesTests(ApiFactory factory) : IClassFixtu
         var world = await factory.SeedMobileWorldAsync("mob-appr");
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
+        // Deciding needs a registered device
+        _ = await member.RegisterDeviceAsync("dev-appr");
 
         using var inbox = await member.GetAtAsync(MobileTestSupport.Root + "/approvals");
         using var decide = await member.SendJsonAsync(HttpMethod.Post, $"{MobileTestSupport.Root}/approvals/{Guid.NewGuid()}/decision", new { decision = "approved", idempotency_key = Guid.NewGuid().ToString() });

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Messaging;
 using FluentValidation;
@@ -45,7 +46,7 @@ public sealed class JsonFieldReader
         }
 
         var errors = new Dictionary<string, IReadOnlyList<string>>(_errors, StringComparer.Ordinal);
-        foreach (var group in validator.Validate(command).Errors.GroupBy(e => e.PropertyName, StringComparer.Ordinal))
+        foreach (var group in validator.Validate(command).Errors.GroupBy(e => FieldNames.ToSnakeCase(e.PropertyName), StringComparer.Ordinal))
         {
             _ = errors.TryAdd(group.Key, [.. group.Select(e => e.ErrorMessage)]);
         }
@@ -237,6 +238,34 @@ public sealed class JsonFieldReader
         }
 
         return new Optional<IReadOnlyList<Guid?>?>(items);
+    }
+
+    /// <summary>
+    /// Reads a JSON array of UUIDs; an item that is not a UUID is reported instead of stopping the reading of the other fields.
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="name">The field name.</param>
+    /// <returns>The optional identifiers.</returns>
+    public Optional<IReadOnlyList<Guid>?> ReadGuidList(JsonElement body, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var sent = ReadNullableGuidList(body, name);
+        if (!sent.HasValue)
+        {
+            return default;
+        }
+
+        if (sent.Value is null)
+        {
+            return new Optional<IReadOnlyList<Guid>?>(value: null);
+        }
+
+        if (sent.Value.Contains(null))
+        {
+            AddError(name, $"The {Label(name)} field must only contain valid UUIDs.");
+        }
+
+        return new Optional<IReadOnlyList<Guid>?>([.. sent.Value.OfType<Guid>()]);
     }
 
     /// <summary>
@@ -645,7 +674,8 @@ public sealed class JsonFieldReader
     {
         var errors = new Dictionary<string, IReadOnlyList<string>>(_errors, StringComparer.Ordinal);
         var result = await validator.ValidateAsync(command, cancellationToken).ConfigureAwait(false);
-        foreach (var group in result.Errors.GroupBy(e => e.PropertyName, StringComparer.Ordinal))
+        // The rules name their fields as the pipeline does: "NetAmount" is the "net_amount" of the body
+        foreach (var group in result.Errors.GroupBy(e => FieldNames.ToSnakeCase(e.PropertyName), StringComparer.Ordinal))
         {
             _ = errors.TryAdd(group.Key, [.. group.Select(e => e.ErrorMessage)]);
         }

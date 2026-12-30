@@ -107,13 +107,7 @@ public sealed class DepositService(
         var entry = await journal.CollectAsync(chain, deposit, paymentDate, cancellationToken).ConfigureAwait(false);
         deposit.MarkCollected(paymentDate, entry);
         await SetLinkStatusAsync(chain, deposit, LinkStatuses.Issued, cancellationToken).ConfigureAwait(false);
-        if (deposit.InstallmentId is { } installmentId)
-        {
-            foreach (var installment in await installments.ListAsync(i => i.Id == installmentId, cancellationToken).ConfigureAwait(false))
-            {
-                installment.ChangeStatus(InstallmentStatuses.Paid);
-            }
-        }
+        await SetInstallmentAsync(deposit, InstallmentStatuses.Paid, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ForfeitAsync(DownPaymentChain chain, EarnestAndSecurityDeposit deposit, DateOnly date, CancellationToken cancellationToken)
@@ -138,12 +132,8 @@ public sealed class DepositService(
 
     private async Task SetInstallmentAsync(EarnestAndSecurityDeposit deposit, string status, CancellationToken cancellationToken)
     {
-        if (deposit.InstallmentId is not { } installmentId)
-        {
-            return;
-        }
-
-        foreach (var installment in await installments.ListAsync(i => i.Id == installmentId, cancellationToken).ConfigureAwait(false))
+        if (deposit.InstallmentId is { } installmentId
+            && await installments.GetByIdAsync(installmentId, cancellationToken).ConfigureAwait(false) is { } installment)
         {
             installment.ChangeStatus(status);
         }
@@ -154,6 +144,7 @@ public sealed class DepositService(
         foreach (var link in await links.ListAsync(l => l.ChainId == chain.Id && l.DocumentId == deposit.Id, cancellationToken).ConfigureAwait(false))
         {
             link.ChangeStatus(status);
+            links.Update(link);
         }
     }
 

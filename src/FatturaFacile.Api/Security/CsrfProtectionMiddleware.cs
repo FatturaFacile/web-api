@@ -61,12 +61,29 @@ public sealed class CsrfProtectionMiddleware(RequestDelegate next, IAntiforgery 
 
     private async Task InvokeCoreAsync(HttpContext context, ProblemResponseWriter writer)
     {
-        if (RequiresValidation(context.Request) && !await antiforgery.IsRequestValidAsync(context).ConfigureAwait(false))
+        if (RequiresValidation(context.Request) && !await IsValidAsync(context).ConfigureAwait(false))
         {
             await writer.WriteAsync(context, new ProblemDescriptor(Status, CsrfTokenMismatch, "The CSRF token is invalid or expired.")).ConfigureAwait(false);
             return;
         }
 
         await next(context).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Checks the token. It may be a form field, so the check reads the form: an unreadable body carries no valid token.
+    /// </summary>
+    /// <param name="context">The request.</param>
+    /// <returns>True when the request carries a valid token.</returns>
+    private async Task<bool> IsValidAsync(HttpContext context)
+    {
+        try
+        {
+            return await antiforgery.IsRequestValidAsync(context).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is AntiforgeryValidationException or InvalidDataException or IOException)
+        {
+            return false;
+        }
     }
 }

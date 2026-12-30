@@ -76,7 +76,7 @@ public sealed class LedgerFiscalYearsTests(ApiFactory factory) : IClassFixture<A
 
         var all = await http.ReadDataAsync(FiscalYearsRoot);
         using var page = await http.GetAtAsync(FiscalYearsRoot + "?per_page=2&page=2");
-        var closed = await http.ReadDataAsync(FiscalYearsRoot + "?status=closed");
+        var closed = await http.ReadDataAsync(FiscalYearsRoot + "?filter[status]=closed");
         using var values = await http.GetAtAsync(FiscalYearsRoot + "?grid_values=status");
         var meta = (await page.ReadJsonAsync()).GetProperty("meta");
 
@@ -226,7 +226,8 @@ public sealed class LedgerFiscalYearsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.Conflict, notClosed.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.OK, noBody.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        // Approving an approved year again changes nothing
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
     }
 
     [Fact]

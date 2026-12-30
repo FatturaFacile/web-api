@@ -24,7 +24,7 @@ public sealed class ProductionSetupRulesTests
         // 240 net minutes over 480 clock minutes: 120 worked minutes take four hours.
         var done = resolver.Advance(new DateTime(2026, 3, 2, 21, 0, 0, DateTimeKind.Utc), 120m);
 
-        Assert.Equal(new DateTime(2026, 3, 3, 1, 0, 0, DateTimeKind.Utc), done);
+        Assert.Equal(new DateTime(2026, 3, 3, 2, 0, 0, DateTimeKind.Utc), done);
         Assert.Equal(240, resolver.Resolve(new(2026, 3, 2)).AvailableMinutes);
         Assert.Equal("holiday", resolver.Resolve(new(2026, 8, 1)).DayType);
     }

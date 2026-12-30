@@ -13,5 +13,5 @@ public sealed class SubledgerAmountsTests
     [InlineData(12.34567, "12.3457")]
     [InlineData(-0.5, "-0.5000")]
     public void Format_UsesFourDecimals(double amount, string expected) =>
-        Assert.Equal(expected, SubledgerAmounts.Format((decimal)amount));
+        Assert.Equal(expected, SubledgerAmounts.Format(Math.Round((decimal)amount, 8, MidpointRounding.ToEven)));
 }

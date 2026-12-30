@@ -338,6 +338,9 @@ public sealed class EsterometroSelfInvoiceLifecycleTests(ApiFactory factory) : I
         supplier_country_code = "DE",
         supplier_name = supplier,
         supplier_vat_number = "DE123456789",
+
+        // The file to SDI needs the seat of the supplier
+        supplier_address = new { street = "Alexanderplatz 1", postal_code = "10178", city = "Berlin" },
         original_invoice_number = "INV-" + supplier,
         original_invoice_date = "2026-03-01",
         original_currency = "EUR",

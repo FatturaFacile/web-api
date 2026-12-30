@@ -20,6 +20,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="DateTo">The last creation day.</param>
 /// <param name="Search">A text searched in the number, the title, the justification and the line descriptions.</param>
 /// <param name="PendingForCaller">Restricts to the requisitions the caller can decide now.</param>
+/// <param name="Sort">The legacy sort column, descending when prefixed with "-".</param>
 public sealed record ListRequisitionsQuery(
     GridRequest Grid,
     string? Status = null,
@@ -30,4 +31,5 @@ public sealed record ListRequisitionsQuery(
     DateOnly? DateFrom = null,
     DateOnly? DateTo = null,
     string? Search = null,
-    bool PendingForCaller = false) : IQuery<GridResult<RequisitionDto>>;
+    bool PendingForCaller = false,
+    string? Sort = null) : IQuery<GridResult<RequisitionDto>>;

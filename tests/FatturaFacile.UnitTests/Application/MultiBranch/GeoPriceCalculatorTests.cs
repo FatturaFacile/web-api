@@ -58,7 +58,7 @@ public sealed class GeoPriceCalculatorTests
     [InlineData(10.5, 12)]
     [InlineData(500, 40)]
     public void Surcharge_PicksTheWeightTier(double weight, int expected) =>
-        Assert.Equal(expected, GeoPriceCalculator.Surcharge(new GeoSurchargeTerms(GeoSurchargeTypes.PerWeightTier, 0m, Tiers), 100m, (decimal)weight));
+        Assert.Equal(expected, GeoPriceCalculator.Surcharge(new GeoSurchargeTerms(GeoSurchargeTypes.PerWeightTier, 0m, Tiers), 100m, Math.Round((decimal)weight, 8, MidpointRounding.ToEven)));
 
     /// <summary>A closed last tier also takes the heavier lines, and no tier means no surcharge.</summary>
     [Fact]

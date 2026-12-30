@@ -13,6 +13,7 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.CertifiedMail;
 using FatturaFacile.Api.Cmms;
+using FatturaFacile.Api.ContractAuthoring;
 using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Errors;
@@ -51,6 +52,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
@@ -241,7 +243,14 @@ public static class ApiHostRegistration
                 options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
                 options.JsonSerializerOptions.DictionaryKeyPolicy = null;
             })
-            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create);
+            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create)
+            .AddMvcOptions(options =>
+            {
+                foreach (var command in ContractAuthoringBinding.CommandsCompletedByTheRoute)
+                {
+                    options.ModelMetadataDetailsProviders.Add(new SuppressChildValidationMetadataProvider(command));
+                }
+            });
 
         _ = services.AddApiVersioning(options =>
             {

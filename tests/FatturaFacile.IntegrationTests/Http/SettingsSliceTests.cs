@@ -144,7 +144,7 @@ public sealed class SettingsSliceTests(SettingsSliceTests.SyncFactory factory) :
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
         Assert.Equal("RF19", settings.GetProperty("regime_fiscale").GetString());
         Assert.Equal("dark", settings.GetProperty("branding").GetProperty("default_theme").GetString());
-        Assert.False(settings.TryGetProperty("preferences", out _));
+        Assert.Equal("RF19", settings.GetProperty("preferences").GetProperty("fiscal").GetProperty("regime_fiscale").GetString());
     }
 
     [Fact]

@@ -78,7 +78,7 @@ public static class ShiftValidation
     /// <param name="text">The text.</param>
     /// <returns>The time, or null when the text is not a time.</returns>
     public static TimeOnly? ParseClock(string? text) =>
-        text is { Length: 5 } && TimeOnly.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed : null;
+        text is { Length: 5 } && !text.StartsWith("24", StringComparison.Ordinal) && TimeOnly.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed : null;
 
     /// <summary>Checks a whole number that may be left out but is not null when sent.</summary>
     /// <param name="failures">The failures.</param>

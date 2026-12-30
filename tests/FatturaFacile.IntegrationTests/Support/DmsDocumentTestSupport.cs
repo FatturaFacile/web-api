@@ -5,6 +5,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using FatturaFacile.Domain.DocumentManagement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -45,7 +46,7 @@ public static class DmsDocumentTestSupport
             form.Add(new StringContent(value), key);
         }
 
-        return form;
+        return form.Readable();
     }
 
     /// <summary>Uploads a PDF as a new document.</summary>
@@ -54,7 +55,7 @@ public static class DmsDocumentTestSupport
     /// <param name="seed">The text that makes the file unique.</param>
     /// <param name="fields">More form fields.</param>
     /// <returns>The response.</returns>
-    public static Task<HttpResponseMessage> UploadAsync(this HttpClient client, string title, string seed, params (string Key, string Value)[] fields)
+    public static Task<HttpResponseMessage> UploadDocumentAsync(this HttpClient client, string title, string seed, params (string Key, string Value)[] fields)
     {
         ArgumentNullException.ThrowIfNull(client);
         return UploadCoreAsync(client, title, seed, fields);
@@ -67,7 +68,7 @@ public static class DmsDocumentTestSupport
     /// <returns>The document.</returns>
     public static async Task<Guid> UploadedAsync(this HttpClient client, string title, string seed)
     {
-        using var response = await client.UploadAsync(title, seed);
+        using var response = await client.UploadDocumentAsync(title, seed);
         return (await response.ReadJsonSucceedingAsync()).GetProperty("data").GetProperty("id").GetGuid();
     }
 
@@ -107,7 +108,7 @@ public static class DmsDocumentTestSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyList<DmsDocumentVersion>>(async db =>
-            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters().Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
+            await db.Set<DmsDocumentVersion>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(v => v.DocumentId == id).OrderBy(v => v.VersionNumber).ToListAsync());
     }
 
     /// <summary>Reads the vault file rows of a company.</summary>

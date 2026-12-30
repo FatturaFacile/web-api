@@ -33,7 +33,7 @@ public sealed class CustomRoleRestrictionApiTests(ApiFactory factory) : IClassFi
         using var policies = await owner.PutJsonAsync($"{Roles}/{id}/field-policies", new { policies = new[] { new { resource = "hr.employee", field = "base_annual_salary", visibility = "masked" }, new { resource = "hr.employee", field = "work_email", visibility = "hidden" } } });
         using var before = await member.GetAtAsync("/api/v1/crm/contacts");
 
-        using var assigned = await owner.PostJsonAsync($"/api/v1/settings/users/{admin}/roles", new { role_ids = new[] { id } });
+        using var assigned = await owner.PutJsonAsync($"/api/v1/settings/users/{admin}/roles", new { role_ids = new[] { id } });
         using var denied = await member.GetAtAsync("/api/v1/crm/contacts");
         using var unaffected = await owner.GetAtAsync("/api/v1/crm/contacts");
         using var masked = await member.GetAtAsync($"{Employees}/{employee}");
