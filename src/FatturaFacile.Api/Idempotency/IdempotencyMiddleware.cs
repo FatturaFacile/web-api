@@ -114,19 +114,21 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return WithoutBoundary(request.ContentType, body);
     }
 
-    /// <summary>A client draws a new multipart boundary for every attempt, so it is left out of the fingerprint of the body.</summary>
-    /// <param name="contentType">The content type.</param>
+    /// <summary>
+    /// Removes the multipart boundary from a body: it is drawn anew for every send, so it is not part of what is asked.
+    /// </summary>
+    /// <param name="contentType">The content type of the request.</param>
     /// <param name="body">The body.</param>
-    /// <returns>The body without the boundary.</returns>
+    /// <returns>The body to hash.</returns>
     private static string WithoutBoundary(string? contentType, string body)
     {
-        if (!MediaTypeHeaderValue.TryParse(contentType, out var mediaType))
+        if (!MediaTypeHeaderValue.TryParse(contentType, out var media))
         {
             return body;
         }
 
-        var boundary = HeaderUtilities.RemoveQuotes(mediaType.Boundary).Value;
-        return string.IsNullOrEmpty(boundary) ? body : body.Replace(boundary, string.Empty, StringComparison.Ordinal);
+        var boundary = HeaderUtilities.RemoveQuotes(media.Boundary).Value;
+        return string.IsNullOrEmpty(boundary) ? body : body.Replace(boundary, "boundary", StringComparison.Ordinal);
     }
 
     private static async Task ReplayAsync(HttpContext context, IdempotencyRecord existing, string method, string path, string hash)
