@@ -181,6 +181,8 @@ public sealed class InvoiceBilling(
             orderItems.Update(line);
         }
 
+        // Nothing is saved yet: a new read still returns the old quantities, so the updated lines take their place
+        var updated = touched.ToDictionary(line => line.Id);
         foreach (var orderId in touched.Select(line => line.SalesOrderId).Distinct())
         {
             var order = await orders.GetByIdAsync(orderId, cancellationToken).ConfigureAwait(false);
@@ -189,9 +191,8 @@ public sealed class InvoiceBilling(
                 continue;
             }
 
-            // The query reads the stored rows, so the lines billed now are taken as changed here
-            var stored = await orderItems.ListAsync(i => i.SalesOrderId == orderId, cancellationToken).ConfigureAwait(false);
-            order.RecordBilling(stored.Select(line => touched.FirstOrDefault(t => t.Id == line.Id) ?? line).ToList());
+            var lines = await orderItems.ListAsync(i => i.SalesOrderId == orderId, cancellationToken).ConfigureAwait(false);
+            order.RecordBilling(lines.Select(line => updated.GetValueOrDefault(line.Id, line)).ToList());
             orders.Update(order);
         }
     }
