@@ -15,6 +15,7 @@ public sealed class FieldNamesTests
     [InlineData("Lines[0].UnitPrice", "lines[0].unit_price")]
     [InlineData("Parent..ChildName", "parent.child_name")]
     [InlineData("", "")]
+    [InlineData("WageTypeAccounts.TFR", "wage_type_accounts.TFR")]
     public void ToSnakeCase_ConvertsEverySegment(string input, string expected) =>
         Assert.Equal(expected, FieldNames.ToSnakeCase(input));
 

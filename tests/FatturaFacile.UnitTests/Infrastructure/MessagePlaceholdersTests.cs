@@ -18,7 +18,8 @@ public sealed class MessagePlaceholdersTests
     [InlineData("{ not an argument } and {open", "")]
     [InlineData("Ratio 12:30 and https://x and a:b and Note: text", "")]
     [InlineData("{0} then {1}", "0,1")]
-    [InlineData("{who, select, a {x} b {unterminated", "who")]
+    // An unclosed brace is literal text, as in "{open": only the complete block inside it is an argument
+    [InlineData("{who, select, a {x} b {unterminated", "x")]
     public void Extract_FindsTheArguments(string text, string expected) =>
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(','), MessagePlaceholders.Extract(text));
 }

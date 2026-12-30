@@ -28,7 +28,7 @@ public sealed class VatDepotAndComplianceTests
     [Theory]
     [InlineData("Extraction_TD22", "TD22")]
     [InlineData("Extraction_TD23", "TD23")]
-    [InlineData("Extraction_LetterOfIntent_NoVAT", "TD22")]
+    [InlineData("Extraction_LetterOfIntent", "TD22")]
     public void DocumentType_FollowsTheMovement(string movement, string expected) =>
         Assert.Equal(expected, VatDepotCalculator.DocumentTypeOf(movement));
 
