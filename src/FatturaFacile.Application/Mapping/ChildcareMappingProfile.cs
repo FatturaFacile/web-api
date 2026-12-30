@@ -7,6 +7,7 @@ using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Childcare;
 using FatturaFacile.Domain.Childcare;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.Mapping;
 
@@ -46,6 +47,17 @@ public sealed class ChildcareMappingProfile : Profile
         _ = CreateMap<ChildcareSubsidyRule, ChildcareSubsidyRuleDto>()
             .ForCtorParam(nameof(ChildcareSubsidyRuleDto.Parameters), o => o.MapFrom((s, _) => Parameters(s.ParametersJson)))
             .ForMember(d => d.Parameters, o => o.Ignore());
+        _ = CreateMap<ChildcareAttendance, ChildcareFamilyAttendanceDto>()
+            .ForCtorParam(nameof(ChildcareFamilyAttendanceDto.CheckInAt), o => o.MapFrom((s, _) => ChildcareClock.TimeOfDay(s.CheckInAt)))
+            .ForCtorParam(nameof(ChildcareFamilyAttendanceDto.CheckOutAt), o => o.MapFrom((s, _) => ChildcareClock.TimeOfDay(s.CheckOutAt)))
+            .ForMember(d => d.CheckInAt, o => o.Ignore())
+            .ForMember(d => d.CheckOutAt, o => o.Ignore());
+        _ = CreateMap<ChildcareChildDocument, ChildcareFamilyDocumentDto>()
+            .ForCtorParam(nameof(ChildcareFamilyDocumentDto.HasFile), o => o.MapFrom((s, _) => s.FilePath is not null))
+            .ForMember(d => d.HasFile, o => o.Ignore());
+        _ = CreateMap<Invoice, ChildcareFamilyInvoiceDto>()
+            .ForCtorParam(nameof(ChildcareFamilyInvoiceDto.TotalGross), o => o.MapFrom((s, _) => s.TotalGross.ToString("0.00", CultureInfo.InvariantCulture)))
+            .ForMember(d => d.TotalGross, o => o.Ignore());
     }
 
     private static string Time(TimeOnly value) => value.ToString(ChildcareClock.TimeFormat, CultureInfo.InvariantCulture);

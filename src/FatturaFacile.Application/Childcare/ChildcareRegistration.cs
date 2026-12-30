@@ -25,6 +25,8 @@ public static class ChildcareRegistration
         _ = services.AddScoped<ChildcareDocumentFiles>();
         _ = services.AddScoped<ChildcareBillingStores>();
         _ = services.AddScoped<ChildcareMonthlyBiller>();
+        _ = services.AddScoped<ChildcareFamilyAccess>();
+        _ = services.AddScoped<ChildcareDailyReportBuilder>();
         return services;
     }
 }

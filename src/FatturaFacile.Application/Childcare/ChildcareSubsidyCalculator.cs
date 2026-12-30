@@ -52,7 +52,10 @@ public static class ChildcareSubsidyCalculator
         ArgumentNullException.ThrowIfNull(rule);
         if (rule.VerifiedAt is null)
         {
-            throw ChildcareErrors.RuleViolation("childcare.subsidy_unverified", $"The subsidy rule {rule.Name} is not verified.");
+            throw ChildcareErrors.RuleViolation(
+                "childcare.subsidy_unverified",
+                $"The subsidy rule {rule.Name} is not verified.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = rule.Name });
         }
 
         using var document = JsonDocument.Parse(rule.ParametersJson);
@@ -77,7 +80,10 @@ public static class ChildcareSubsidyCalculator
         var name = parameters.GetProperty("input").GetString()!;
         if (inputs is null || !inputs.TryGetValue(name, out var input))
         {
-            throw ChildcareErrors.RuleViolation("childcare.subsidy_input_missing", $"The child {referenceCode} has no value for {name}.");
+            throw ChildcareErrors.RuleViolation(
+                "childcare.subsidy_input_missing",
+                $"The child {referenceCode} has no value for {name}.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = referenceCode, ["input"] = name });
         }
 
         List<(decimal Limit, decimal Value)> brackets = [];
