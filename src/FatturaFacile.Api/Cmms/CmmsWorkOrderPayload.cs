@@ -17,8 +17,9 @@ public static class CmmsWorkOrderPayload
     /// <param name="command">The empty command.</param>
     /// <param name="body">The body.</param>
     /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
     /// <returns>The command.</returns>
-    public static T Fields<T>(T command, JsonElement body, IValidator<T> validator)
+    public static Task<T> FieldsAsync<T>(T command, JsonElement body, IValidator<T> validator, CancellationToken cancellationToken)
         where T : CmmsWorkOrderFields
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -41,7 +42,7 @@ public static class CmmsWorkOrderPayload
             AssignedToUserId = reader.ReadGuid(body, "assigned_to_user_id"),
             TechnicianId = reader.ReadGuid(body, "technician_id"),
         };
-        return reader.EnsureTypes(read, validator);
+        return reader.EnsureTypesAsync(read, validator, cancellationToken);
     }
 
     /// <summary>Reads the body of a status change.</summary>
@@ -69,8 +70,9 @@ public static class CmmsWorkOrderPayload
     /// <param name="id">The work order.</param>
     /// <param name="body">The body.</param>
     /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
     /// <returns>The command.</returns>
-    public static AssignCmmsWorkOrderCommand Assign(Guid id, JsonElement body, IValidator<AssignCmmsWorkOrderCommand> validator)
+    public static Task<AssignCmmsWorkOrderCommand> AssignAsync(Guid id, JsonElement body, IValidator<AssignCmmsWorkOrderCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
         var command = new AssignCmmsWorkOrderCommand
@@ -80,7 +82,7 @@ public static class CmmsWorkOrderPayload
             TechnicianId = reader.ReadGuid(body, "technician_id"),
             ScheduledFor = reader.ReadDate(body, "scheduled_for"),
         };
-        return reader.EnsureTypes(command, validator);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
     /// <summary>Reads the body of a checklist result.</summary>
@@ -126,8 +128,9 @@ public static class CmmsWorkOrderPayload
     /// <param name="id">The work order.</param>
     /// <param name="body">The body.</param>
     /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The token.</param>
     /// <returns>The command.</returns>
-    public static AddCmmsWorkOrderPartCommand Part(Guid id, JsonElement body, IValidator<AddCmmsWorkOrderPartCommand> validator)
+    public static Task<AddCmmsWorkOrderPartCommand> PartAsync(Guid id, JsonElement body, IValidator<AddCmmsWorkOrderPartCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
         var command = new AddCmmsWorkOrderPartCommand
@@ -137,7 +140,7 @@ public static class CmmsWorkOrderPayload
             WarehouseId = reader.ReadGuid(body, "warehouse_id"),
             Quantity = reader.ReadDecimal(body, "quantity"),
         };
-        return reader.EnsureTypes(command, validator);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
     /// <summary>Reads the body of a part consumption, which may be empty.</summary>
