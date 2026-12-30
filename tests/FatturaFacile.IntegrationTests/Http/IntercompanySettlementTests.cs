@@ -109,7 +109,7 @@ public sealed class IntercompanySettlementTests(ApiFactory factory) : IClassFixt
     {
         var (world, client) = await factory.SeedIntercompanyWorldAsync("IcNetOff");
         using var owner = client;
-        using var saved = await owner.PutJsonAsync($"{Root}/groups/{world.Group}/settings", new { netting_enabled = false });
+        using var saved = await owner.PutJsonAsync($"{Root}/groups/{world.Group}/settings", new { mirror_mode = "draft", auto_mirror = false, sync_payments = false, netting_enabled = false, amount_tolerance = "1", date_tolerance_days = 5, default_standard = "ifrs10" });
 
         using var refused = await owner.PostAsJsonAsync($"{Root}/groups/{world.Group}/netting", new { entity_a_tenant_id = world.Parent, entity_b_tenant_id = world.Member, as_of_date = AsOf });
 

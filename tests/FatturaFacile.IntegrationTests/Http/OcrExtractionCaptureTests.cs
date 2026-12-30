@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -65,7 +66,14 @@ public sealed class OcrExtractionCaptureTests(OcrExtractionFactory factory) : IC
         var world = await factory.SeedPurchasesWorldAsync("OcrCaptureRules");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
+        // Every member captures pictures unless the membership says otherwise
+        var excluded = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var user = await TestData.AddUserAsync(ctx, $"ocr-excluded-{Guid.NewGuid():N}@api.test", activeTenantId: world.Tenant);
+            _ = await TestData.AddMembershipAsync(ctx, world.Tenant, user.Id, TenantRoles.Member, "deny:ocr_capture");
+            return user.Email!;
+        });
+        using var member = await factory.CreateBearerClientAsync(excluded);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var picture = new[] { ("file", "a.jpg", OcrTestSupport.Jpeg(5)) };
         using var ok = await owner.PostAsync(new Uri(Route, UriKind.Relative), OcrTestSupport.CaptureForm(picture));

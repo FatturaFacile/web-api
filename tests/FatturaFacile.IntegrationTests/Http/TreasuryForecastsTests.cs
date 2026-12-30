@@ -29,7 +29,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Scenarios_AreCreatedActive_ListedByCode_AndRefuseInvalidForms()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrScenarios");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrScenarios");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var created = await client.PostAsJsonAsync(Scenarios, new { code = "STRESS_1", name = "Stress", description = "Late customers", collection_delay_days = 15, disbursement_acceleration_days = -3, sales_growth_factor = 0.8m });
@@ -68,7 +68,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task RecurringItems_AreCreated_ListedByNextDate_Deleted_AndRefuseInvalidForms()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrRecurring");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrRecurring");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var rent = await CreateItemAsync(client, "Rent", "outflow", 1200m, Today.AddDays(10), "monthly");
@@ -106,7 +106,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Forecast_ProjectsTheCashAndTheOpenInvoicesDayByDay_AndAppliesTheScenarios()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrForecast");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrForecast");
         var customer = await factory.AddContactAsync(world.Tenant, "Forecast Customer");
         var cashAccount = await factory.AddLedgerAccountAsync(world.Tenant, "1301", "asset");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -164,7 +164,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Forecast_RefusesInvalidParameters_AndIsGuardedByTheModule()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrForecastBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrForecastBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
         var many = string.Join('&', Enumerable.Range(0, 6).Select(i => "scenarios[]=S" + i.ToString(CultureInfo.InvariantCulture)));
@@ -197,7 +197,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Kpis_ComputeDsoDpoAndLiquidity_FromTheInvoicesAndTheCash()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrKpis");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrKpis");
         var customer = await factory.AddContactAsync(world.Tenant, "Kpi Customer");
         var cashAccount = await factory.AddLedgerAccountAsync(world.Tenant, "1302", "asset");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -229,7 +229,7 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Kpis_RefuseInvalidParameters_AndAreGuardedByTheModule()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrKpisBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrKpisBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
 
@@ -252,18 +252,26 @@ public sealed class TreasuryForecastsTests(ApiFactory factory) : IClassFixture<A
     }
 
     [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The fields of the recurring item form.")]
-    private static object Item(string name, string direction, decimal amount, string currency, string frequency, DateOnly next, DateOnly? end, string? category = null) =>
-        new
+    private static Dictionary<string, object?> Item(string name, string direction, decimal amount, string currency, string frequency, DateOnly next, DateOnly? end, string? category = null)
+    {
+        var item = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            name,
-            category,
-            direction,
-            amount,
-            currency,
-            frequency,
-            next_date = next.Day(),
-            end_date = end?.Day(),
+            ["name"] = name,
+            ["direction"] = direction,
+            ["amount"] = amount,
+            ["currency"] = currency,
+            ["frequency"] = frequency,
+            ["next_date"] = next.Day(),
+            ["end_date"] = end?.Day(),
         };
+        if (category is not null)
+        {
+            // A category is optional, yet one that is sent must be a text
+            item["category"] = category;
+        }
+
+        return item;
+    }
 
     private static async Task<string> CreateItemAsync(HttpClient client, string name, string direction, decimal amount, DateOnly next, string frequency, DateOnly? end = null)
     {

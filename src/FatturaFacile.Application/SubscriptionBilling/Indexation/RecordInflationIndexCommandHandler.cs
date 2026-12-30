@@ -32,7 +32,8 @@ public sealed class RecordInflationIndexCommandHandler(IRepository<InflationInde
     {
         var type = command.IndexType.Value!;
         var month = DateOnly.ParseExact(command.ReferenceMonth.Value! + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var index = (await indices.ListAsync(i => i.IndexType == type && i.ReferenceMonth == month, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var stored = (await indices.ListAsync(i => i.IndexType == type && i.ReferenceMonth == month, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var index = stored is null ? null : await indices.GetByIdAsync(stored.Id, cancellationToken).ConfigureAwait(false);
         if (index is null)
         {
             index = new InflationIndex(type, month, command.IndexValue.Value!.Value);

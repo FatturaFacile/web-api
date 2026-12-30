@@ -59,11 +59,15 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var promotion = (await owner.CreateAsync(Promotions(), PromotionsTests.Valid("RO-" + Guid.NewGuid().ToString("N")[..6]))).Id();
         using var client = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
-        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}", Promotions(), $"{Promotions()}/{promotion}", MarginOverrides(), $"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}" })
+        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}", Promotions(), $"{Promotions()}/{promotion}", MarginOverrides() })
         {
             using var response = await client.GetAtAsync(path);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
+
+        // Readers reach the check; a document that does not exist is not found
+        using var unknown = await client.GetAtAsync($"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
 
         var writes = new List<HttpResponseMessage>
         {

@@ -466,6 +466,7 @@ public sealed class ConsolidationRunsTests(ApiFactory factory) : IClassFixture<A
     private async Task<(HttpClient Client, LedgerWorld World, StatementsSeed Seed, string Group)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        await factory.UseEuroAccountingAsync(world);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var seed = await StatementsSeed.SeedAsync(client);
         var group = await client.CreateConsolidationGroupAsync("Group " + label);

@@ -35,7 +35,7 @@ public static class SnapshotComparer
         var before = Index(snapshot, keys);
         var after = Index(current, keys);
         var rows = before.Keys.Concat(after.Keys.Where(k => !before.ContainsKey(k)))
-            .Select(member => Row(keys, measures, before.GetValueOrDefault(member), after.GetValueOrDefault(member)))
+            .Select(member => Row(keys, measures, Find(before, member), Find(after, member)))
             .ToList();
         List<BiQueryColumnDto> columns = [.. now.FindAll(c => string.Equals(c.Kind, ReportColumnDto.Dimension, StringComparison.Ordinal)), .. measures];
         return new SnapshotComparisonDto(takenOn, columns, rows);
@@ -60,6 +60,13 @@ public static class SnapshotComparer
 
         return index;
     }
+
+    /// <summary>A member found on one side only has no row on the other: not an empty element, which would throw and hide the other row.</summary>
+    /// <param name="index">The rows by member.</param>
+    /// <param name="member">The member.</param>
+    /// <returns>The row, or <see langword="null"/> when the side has none.</returns>
+    private static JsonElement? Find(OrderedDictionary<string, JsonElement> index, string member) =>
+        index.TryGetValue(member, out var row) ? row : null;
 
     private static object? Cell(JsonElement? row, string key)
     {

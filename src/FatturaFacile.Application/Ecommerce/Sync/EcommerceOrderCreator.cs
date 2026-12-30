@@ -48,35 +48,44 @@ public sealed class EcommerceOrderCreator(
 
     private async Task<EcommerceImportResult> CreateCoreAsync(EcommerceChannel channel, RemoteOrder remote, CancellationToken cancellationToken)
     {
-        var contact = await customers.ResolveAsync(channel.Id, remote.Customer, cancellationToken).ConfigureAwait(false);
-        var (lines, unresolved) = await composer.LinesAsync(channel.Id, remote, cancellationToken).ConfigureAwait(false);
-        var order = await mediator.Send(
-            new SaveSalesOrderCommand
-            {
-                ContactId = new Optional<Guid?>(contact.Id),
-                Date = new Optional<DateOnly?>(remote.Date),
-                Currency = new Optional<string?>(remote.Currency),
-                Status = new Optional<string?>(EcommerceOrderStatusMap.LocalStatus(EcommerceChannelSecrets.ReadSettings(channel), remote)),
-                Notes = new Optional<string?>(await composer.NoteAsync(channel, remote, cancellationToken).ConfigureAwait(false)),
-                Items = new Optional<IReadOnlyList<SalesOrderLineInput>?>(lines),
-            },
-            cancellationToken).ConfigureAwait(false);
-        foreach (var line in await orderItems.ListAsync(i => i.SalesOrderId == order.Id, cancellationToken).ConfigureAwait(false))
+        // A customer without an order must not stay behind when the order is refused
+        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
         {
-            line.SetFulfillment(line.Quantity, line.QuantityReserved, line.QuantityInvoiced);
-            orderItems.Update(line);
-        }
+            var contact = await customers.ResolveAsync(channel.Id, remote.Customer, cancellationToken).ConfigureAwait(false);
 
-        await mappings.AddAsync(
-            new EcommerceMapping(channel.Id, EcommerceEntityTypes.Order, order.Id, remote.RemoteId) { ExtraDataJson = EcommerceOrderExtra.Write(previous: null, remote, unresolved) },
-            cancellationToken).ConfigureAwait(false);
-        await events.RecordAsync(
-            DocumentTypes.SalesOrder,
-            order.Id,
-            "imported_from_ecommerce",
-            new Dictionary<string, object?>(StringComparer.Ordinal) { ["channel_id"] = channel.Id, ["remote_id"] = remote.RemoteId },
-            cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return new EcommerceImportResult(EcommerceImportStatuses.Imported, order.Id);
+            // The sales order command looks the customer up in the database, so a new one is stored first
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var (lines, unresolved) = await composer.LinesAsync(channel.Id, remote, cancellationToken).ConfigureAwait(false);
+            var order = await mediator.Send(
+                new SaveSalesOrderCommand
+                {
+                    ContactId = new Optional<Guid?>(contact.Id),
+                    Date = new Optional<DateOnly?>(remote.Date),
+                    Currency = new Optional<string?>(remote.Currency),
+                    Status = new Optional<string?>(EcommerceOrderStatusMap.LocalStatus(EcommerceChannelSecrets.ReadSettings(channel), remote)),
+                    Notes = new Optional<string?>(await composer.NoteAsync(channel, remote, cancellationToken).ConfigureAwait(false)),
+                    Items = new Optional<IReadOnlyList<SalesOrderLineInput>?>(lines),
+                },
+                cancellationToken).ConfigureAwait(false);
+            foreach (var line in await orderItems.ListAsync(i => i.SalesOrderId == order.Id, cancellationToken).ConfigureAwait(false))
+            {
+                line.SetFulfillment(line.Quantity, line.QuantityReserved, line.QuantityInvoiced);
+                orderItems.Update(line);
+            }
+
+            await mappings.AddAsync(
+                new EcommerceMapping(channel.Id, EcommerceEntityTypes.Order, order.Id, remote.RemoteId) { ExtraDataJson = EcommerceOrderExtra.Write(previous: null, remote, unresolved) },
+                cancellationToken).ConfigureAwait(false);
+            await events.RecordAsync(
+                DocumentTypes.SalesOrder,
+                order.Id,
+                "imported_from_ecommerce",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["channel_id"] = channel.Id, ["remote_id"] = remote.RemoteId },
+                cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return new EcommerceImportResult(EcommerceImportStatuses.Imported, order.Id);
+        }
     }
 }

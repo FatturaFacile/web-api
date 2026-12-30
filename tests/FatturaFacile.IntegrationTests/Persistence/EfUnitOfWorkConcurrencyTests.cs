@@ -19,10 +19,11 @@ public sealed class EfUnitOfWorkConcurrencyTests
     public async Task SaveChanges_TwoStepsOnTheSameAgreement_OnlyTheFirstIsSaved()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var tenant = Guid.Empty;
         var id = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
+            tenant = (await TestData.AddTenantAsync(ctx)).Id;
             var agreement = new RebateAgreement("C-1", "Concurrent", new RebateAgreementTerms { ContactId = Guid.CreateVersion7(), StartsOn = Start, EndsOn = Start.AddDays(30) });
             agreement.AssignTenant(tenant);
             _ = ctx.Set<RebateAgreement>().Add(agreement);
@@ -55,11 +56,15 @@ public sealed class EfUnitOfWorkConcurrencyTests
     public async Task SaveChanges_TwoStepsOnTheSameProposal_OnlyTheFirstIsSaved()
     {
         await using var db = await SqliteTestDatabase.CreateAsync();
-        var tenant = Guid.CreateVersion7();
+        var tenant = Guid.Empty;
         var id = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var proposal = RebateSettlement.Propose(Guid.CreateVersion7(), new RebateProposalTerms(10m, null, 0m, "EUR", RebateExecutionModes.CreditNoteRequest, PassiveInvoiceId: null, Start), notes: null);
+            tenant = (await TestData.AddTenantAsync(ctx)).Id;
+            var agreement = new RebateAgreement("C-2", "Proposed", new RebateAgreementTerms { ContactId = Guid.CreateVersion7(), StartsOn = Start, EndsOn = Start.AddDays(30) });
+            agreement.AssignTenant(tenant);
+            _ = ctx.Set<RebateAgreement>().Add(agreement);
+            var proposal = RebateSettlement.Propose(agreement.Id, new RebateProposalTerms(10m, null, 0m, "EUR", RebateExecutionModes.CreditNoteRequest, PassiveInvoiceId: null, Start), notes: null);
             proposal.AssignTenant(tenant);
             _ = ctx.Set<RebateSettlement>().Add(proposal);
             _ = await ctx.SaveChangesAsync();

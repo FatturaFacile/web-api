@@ -224,7 +224,9 @@ public sealed class ProcurementRequisitionsWorkflowTests(ApiFactory factory) : I
 
         Assert.Equal("pending_approval", (await tierOne.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, again.StatusCode);
-        Assert.Equal(1, await factory.ApprovalLogCountAsync(id, "approved"));
+
+        // One entry per tier: the refused second decision of the first approver adds none
+        Assert.Equal(2, await factory.ApprovalLogCountAsync(id, "approved"));
         Assert.Equal("approved", (await tierTwo.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(["approved", "approved"], steps.EnumerateArray().Select(s => s.GetProperty("status").GetString()!));
     }

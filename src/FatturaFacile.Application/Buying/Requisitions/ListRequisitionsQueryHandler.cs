@@ -35,6 +35,20 @@ public sealed class ListRequisitionsQueryHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static IOrderedQueryable<PurchaseRequisition> Order(IQueryable<PurchaseRequisition> query, string? sort)
+    {
+        var requested = string.IsNullOrWhiteSpace(sort) ? "-created_at" : sort.Trim();
+        var descending = requested.StartsWith('-', StringComparison.Ordinal);
+        return requested.TrimStart('-') switch
+        {
+            "requisition_number" => descending ? query.OrderByDescending(r => r.RequisitionNumber) : query.OrderBy(r => r.RequisitionNumber),
+            "total_estimated_amount" => descending ? query.OrderByDescending(r => (double)r.TotalEstimatedAmount) : query.OrderBy(r => (double)r.TotalEstimatedAmount),
+            "required_by_date" => descending ? query.OrderByDescending(r => r.RequestedDeliveryDate) : query.OrderBy(r => r.RequestedDeliveryDate),
+            "created_at" => descending ? query.OrderByDescending(r => r.CreatedAt) : query.OrderBy(r => r.CreatedAt),
+            _ => query.OrderByDescending(r => r.CreatedAt),
+        };
+    }
+
     private async Task<GridResult<RequisitionDto>> HandleCoreAsync(ListRequisitionsQuery request, CancellationToken cancellationToken)
     {
         var query = requisitions.Query();
@@ -94,7 +108,7 @@ public sealed class ListRequisitionsQueryHandler(
         }
 
         var result = await gridQuery.ExecuteAsync(
-            query.OrderByDescending(r => r.CreatedAt).ThenBy(r => r.Id),
+            Order(query, request.Sort).ThenBy(r => r.Id),
             RequisitionListing.Columns,
             request.Grid,
             rows => rows.Select(r => RequisitionAssembler.Header(r)),

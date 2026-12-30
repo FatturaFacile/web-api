@@ -500382,7 +500382,7 @@
             ],
             "format": "double"
           },
-          "invoiced_last90_days": {
+          "invoiced_last_90_days": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "number",
@@ -500466,7 +500466,7 @@
             ],
             "format": "double"
           },
-          "expiring_within30_days": {
+          "expiring_within_30_days": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -508895,7 +508895,7 @@
           "title",
           "description",
           "detected_at",
-          "notification_deadline72h",
+          "notification_deadline_72h",
           "jurisdiction",
           "severity",
           "risk_to_rights_and_freedoms",
@@ -508941,7 +508941,7 @@
             "type": "string",
             "format": "date-time"
           },
-          "notification_deadline72h": {
+          "notification_deadline_72h": {
             "type": "string",
             "format": "date-time"
           },
@@ -570425,7 +570425,7 @@
             ],
             "format": "double"
           },
-          "annual_entitlement_under20": {
+          "annual_entitlement_under_20": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
@@ -570434,7 +570434,7 @@
             ],
             "format": "double"
           },
-          "annual_entitlement_over50": {
+          "annual_entitlement_over_50": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",

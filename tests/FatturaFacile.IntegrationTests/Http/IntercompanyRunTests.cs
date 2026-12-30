@@ -126,6 +126,7 @@ public sealed class IntercompanyRunTests(ApiFactory factory) : IClassFixture<Api
     private async Task<(HttpClient Client, string Group, string Period, string Run, string ReaderEmail, string Cash, string Revenue)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        await factory.UseEuroAccountingAsync(world);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var seed = await StatementsSeed.SeedAsync(client);
         var group = await client.CreateConsolidationGroupAsync("Group " + label);

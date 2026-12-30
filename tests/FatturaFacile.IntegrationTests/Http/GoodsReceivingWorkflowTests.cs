@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.GoodsReceiving;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.GoodsReceivingTestSupport;
@@ -36,7 +37,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         Assert.Equal((draft.Id(), "draft", "DDT-2", "Corrected", 1), (updated.Body.Id(), updated.Body.GetProperty("status").GetString(), updated.Body.GetProperty("supplier_ddt_number").GetString(), updated.Body.GetProperty("notes").GetString(), updated.Body.GetProperty("lines_count").GetInt32()));
         var shownLine = shown.Body.GetProperty("lines")[0];
         Assert.Equal((1, 6m, "U-1"), (shown.Body.GetProperty("lines").GetArrayLength(), shownLine.GetProperty("received_quantity").GetDecimal(), shownLine.GetProperty("tracking")[0].GetProperty("lot_number").GetString()));
-        var stored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().AsNoTracking().CountAsync(l => l.GoodsReceiptId == Guid.Parse(draft.Id())));
+        var stored = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().CountAsync(l => l.GoodsReceiptId == Guid.Parse(draft.Id())));
         Assert.Equal(1, stored);
     }
 
@@ -85,7 +86,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var again = await client.CallAsync(HttpMethod.Delete, $"{Root}/{draft.Id()}");
         var afterPosting = await client.CallAsync(HttpMethod.Delete, $"{Root}/{posted.Id()}");
         var shown = await client.CallAsync(HttpMethod.Get, $"{Root}/{draft.Id()}");
-        var remaining = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().AsNoTracking().CountAsync(l => l.GoodsReceiptId == Guid.Parse(draft.Id())));
+        var remaining = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().CountAsync(l => l.GoodsReceiptId == Guid.Parse(draft.Id())));
 
         Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [asReader.Status, deleted.Status, again.Status, afterPosting.Status, shown.Status]);
         Assert.Equal(0, remaining);
@@ -153,7 +154,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var draft = await receiver.DraftAsync(world, order, new { purchase_order_line_id = lines[0], received_quantity = 11m, destination_location_id = world.Bin });
 
         var held = await receiver.PostReceiptAsync(draft.Id());
-        var receipts = await factory.ReadAsync(async ctx => await ctx.Set<Domain.Procurement.PurchaseReceipt>().AsNoTracking().CountAsync(r => r.PurchaseOrderId == order));
+        var receipts = await factory.ReadAsync(async ctx => await ctx.Set<Domain.Procurement.PurchaseReceipt>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AsNoTracking().CountAsync(r => r.PurchaseOrderId == order));
 
         Assert.Equal("pending_tolerance_approval", held.GetProperty("status").GetString());
         Assert.Equal((0m, 0), (await factory.OnHandAsync(world.PlainItem, world.Bin), receipts));

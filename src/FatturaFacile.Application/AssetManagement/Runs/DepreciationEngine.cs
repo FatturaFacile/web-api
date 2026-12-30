@@ -126,7 +126,7 @@ public sealed class DepreciationEngine(
         List<string> skippedLocked = [];
         var skippedAlready = 0;
         List<Guid> journals = [];
-        foreach (var asset in await DepreciableAssetsAsync(request.SingleAssetId, cancellationToken).ConfigureAwait(false))
+        foreach (var asset in await DepreciableAssetsAsync(request.SingleAssetId, ledger, cancellationToken).ConfigureAwait(false))
         {
             if (asset.IsLocked)
             {
@@ -232,7 +232,7 @@ public sealed class DepreciationEngine(
         var lastEnds = await LastScheduledEndsAsync(ledger, cancellationToken).ConfigureAwait(false);
         List<DepreciationSimulationLineDto> lines = [];
         var total = 0m;
-        foreach (var asset in await DepreciableAssetsAsync(request.SingleAssetId, cancellationToken).ConfigureAwait(false))
+        foreach (var asset in await DepreciableAssetsAsync(request.SingleAssetId, ledger, cancellationToken).ConfigureAwait(false))
         {
             if (asset.IsLocked || OutsideCategory(asset, request.CategoryId) || (lastEnds.TryGetValue(asset.Id, out var lastEnd) && lastEnd >= period.Start))
             {
@@ -308,10 +308,13 @@ public sealed class DepreciationEngine(
         runs.Update(run);
     }
 
-    private async Task<IReadOnlyList<ManagedAsset>> DepreciableAssetsAsync(Guid? singleAssetId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ManagedAsset>> DepreciableAssetsAsync(Guid? singleAssetId, string ledger, CancellationToken cancellationToken)
     {
         var statuses = DepreciableStatuses.ToArray();
-        var rows = await assets.ListAsync(a => statuses.Contains(a.Status) && a.IsDepreciable && !a.IsFullyDepreciated, cancellationToken).ConfigureAwait(false);
+
+        // The flag of the master speaks of the statutory book; the other books go on until their own values are used up
+        var statutory = string.Equals(ledger, AssetLedgers.Statutory, StringComparison.Ordinal);
+        var rows = await assets.ListAsync(a => statuses.Contains(a.Status) && a.IsDepreciable && (!statutory || !a.IsFullyDepreciated), cancellationToken).ConfigureAwait(false);
         return [.. rows.Where(a => singleAssetId is null || a.Id == singleAssetId).OrderBy(a => a.Id)];
     }
 

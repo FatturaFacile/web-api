@@ -221,6 +221,6 @@ public static class ArubaTestSupport
             form.Add(file, "file", "comunicazione.zip");
         }
 
-        return await client.PostAsync(new Uri(Root + "/financial-communications", UriKind.Relative), form);
+        return await client.PostAsync(new Uri(Root + "/financial-communications", UriKind.Relative), form.Readable());
     }
 }

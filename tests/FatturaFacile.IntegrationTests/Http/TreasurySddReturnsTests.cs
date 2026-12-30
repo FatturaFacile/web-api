@@ -82,7 +82,7 @@ public sealed class TreasurySddReturnsTests(ApiFactory factory) : IClassFixture<
         using var empty = await client.PostAsJsonAsync(Returns, new { });
         using var bad = await client.PostAsJsonAsync(Returns, new { collection_item_id = Guid.NewGuid(), reason_code = "x", bank_fee = -1 });
         using var unknown = await client.PostAsJsonAsync(Returns, new { collection_item_id = Guid.NewGuid(), reason_code = "AM04" });
-        using var noFile = await client.PostAsync(new Uri(Returns + "/import", UriKind.Relative), new MultipartFormDataContent());
+        using var noFile = await client.PostAsync(new Uri(Returns + "/import", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var notXml = await UploadAsync(client, "plain text");
         using var readerWrite = await reader.PostAsJsonAsync(Returns, new { });
         using var readerImport = await UploadAsync(reader, "<Document/>");

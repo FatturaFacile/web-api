@@ -28,7 +28,7 @@ public static class PaymentImportsTestSupport
         return document.Declaration + Environment.NewLine + document.Root;
     }
 
-    public static Task<HttpResponseMessage> UploadAsync(this HttpClient client, string content, string fileName = "statement.xml", string field = "file")
+    public static Task<HttpResponseMessage> UploadImportAsync(this HttpClient client, string content, string fileName = "statement.xml", string field = "file")
     {
         ArgumentNullException.ThrowIfNull(client);
         var form = new MultipartFormDataContent();
@@ -84,7 +84,7 @@ public static class PaymentImportsTestSupport
 
     private static async Task<JsonElement> ImportCoreAsync(HttpClient client, string xml)
     {
-        using var response = await client.UploadAsync(xml);
+        using var response = await client.UploadImportAsync(xml);
         var json = await response.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return json.GetProperty("data").Clone();

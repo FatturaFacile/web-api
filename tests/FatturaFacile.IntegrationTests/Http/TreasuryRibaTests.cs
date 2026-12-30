@@ -167,10 +167,11 @@ public sealed class TreasuryRibaTests(ApiFactory factory) : IClassFixture<ApiFac
         using var noBankRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, bankless));
         using var foreignRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, foreign));
         using var postalRefused = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, postal));
-        using var first = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1"));
-        using var taken = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1"));
+        using var first = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1", 60m));
+        // Part of the balance is still free, so that only the reference is refused
+        using var taken = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, "TAKEN-1", 10m));
         using var generated = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, proforma, null, 1m));
-        using var overOpen = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, null, 5m));
+        using var overOpen = await client.PostAsJsonAsync(Riba + "/batches", Body(bank, invoice, null, 50m));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         (await empty.ReadJsonAsync()).AssertErrors("bank_account_id", "sia_code", "receipts");

@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.Privacy.Governance.Breaches;
 
 /// <summary>
@@ -36,7 +38,7 @@ public sealed record DataBreachIncidentDto(
     string Title,
     string? Description,
     DateTime DetectedAt,
-    DateTime NotificationDeadline72h,
+    [property: JsonPropertyName("notification_deadline_72h")] DateTime NotificationDeadline72h,
     string Jurisdiction,
     string Severity,
     string RiskToRightsAndFreedoms,

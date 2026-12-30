@@ -65,16 +65,20 @@ public sealed class SaveRetailTerminalCommandHandler(
         terminal.TerminalCode = code;
         terminal.Name = request.Name?.Trim() is { Length: > 0 } name ? name : terminal.Name;
         terminal.Channel = request.Channel ?? terminal.Channel;
-        terminal.BranchName = request.BranchName;
-        terminal.WarehouseId = request.WarehouseId;
-        terminal.PriceListId = request.PriceListId;
-        terminal.HardwareSerial = request.HardwareSerial;
-        terminal.RtSerialNumber = request.RtSerialNumber;
-        terminal.FiscalPrinterModel = request.FiscalPrinterModel;
-        terminal.PaymentTerminalProvider = request.PaymentTerminalProvider;
-        terminal.PaymentMethods = request.PaymentMethods is { Count: > 0 } methods ? string.Join(',', methods.Distinct(StringComparer.Ordinal)) : null;
+        terminal.BranchName = request.Sends(nameof(request.BranchName)) ? request.BranchName : terminal.BranchName;
+        terminal.WarehouseId = request.Sends(nameof(request.WarehouseId)) ? request.WarehouseId : terminal.WarehouseId;
+        terminal.PriceListId = request.Sends(nameof(request.PriceListId)) ? request.PriceListId : terminal.PriceListId;
+        terminal.HardwareSerial = request.Sends(nameof(request.HardwareSerial)) ? request.HardwareSerial : terminal.HardwareSerial;
+        terminal.RtSerialNumber = request.Sends(nameof(request.RtSerialNumber)) ? request.RtSerialNumber : terminal.RtSerialNumber;
+        terminal.FiscalPrinterModel = request.Sends(nameof(request.FiscalPrinterModel)) ? request.FiscalPrinterModel : terminal.FiscalPrinterModel;
+        terminal.PaymentTerminalProvider = request.Sends(nameof(request.PaymentTerminalProvider)) ? request.PaymentTerminalProvider : terminal.PaymentTerminalProvider;
+        if (request.Sends(nameof(request.PaymentMethods)))
+        {
+            terminal.PaymentMethods = request.PaymentMethods is { Count: > 0 } methods ? string.Join(',', methods.Distinct(StringComparer.Ordinal)) : null;
+        }
+
         terminal.OfflineEnabled = request.OfflineEnabled ?? terminal.OfflineEnabled;
-        terminal.ReceiptPrefix = request.ReceiptPrefix;
+        terminal.ReceiptPrefix = request.Sends(nameof(request.ReceiptPrefix)) ? request.ReceiptPrefix : terminal.ReceiptPrefix;
         terminal.IsActive = request.IsActive ?? terminal.IsActive;
         if (request.Id is null)
         {

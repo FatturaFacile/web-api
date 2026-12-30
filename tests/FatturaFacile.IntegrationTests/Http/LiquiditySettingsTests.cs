@@ -17,7 +17,7 @@ public sealed class LiquiditySettingsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Settings_StartWithTheDefaults_AreSavedAndReplaced()
     {
-        var world = await factory.SeedPurchasesWorldAsync("LpSettings");
+        var world = await factory.SeedItalianPurchasesWorldAsync("LpSettings");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
@@ -52,7 +52,7 @@ public sealed class LiquiditySettingsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Settings_AreRefused_WhenTheFormIsWrong()
     {
-        var world = await factory.SeedPurchasesWorldAsync("LpSettingsRules");
+        var world = await factory.SeedItalianPurchasesWorldAsync("LpSettingsRules");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
@@ -90,7 +90,7 @@ public sealed class LiquiditySettingsTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public async Task Settings_AreKeptAcrossRetries_WithTheSameIdempotencyKey()
     {
-        var world = await factory.SeedPurchasesWorldAsync("LpSettingsRetry");
+        var world = await factory.SeedItalianPurchasesWorldAsync("LpSettingsRetry");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var first = await Put(client, FullBody(), "lp-settings-1");

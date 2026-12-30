@@ -56,13 +56,13 @@ public sealed class RmaEngineAccessTests(ApiFactory factory) : IClassFixture<Api
         using var writer = await factory.CreateBearerClientAsync(await factory.AddEngineWriterAsync(world));
         using var approver = await factory.CreateBearerClientAsync(await factory.AddEngineApproverAsync(world));
 
-        var requested = await writer.RequestEngineRmaAsync(world, await writer.SellAsync(world, 3));
+        var requested = await writer.RequestEngineRmaAsync(world, await owner.SellAsync(world, 3));
         using var writerApproves = await writer.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/approve", new { });
         using var writerRejects = await writer.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/approve", new { rejection_reason = "No" });
         using var writerPolicy = await writer.PutAsJsonAsync(EngineRoot + "/policies", new { fiscal_country = "CH", return_window_days = 30, warranty_months = 24, restocking_fee_percent = 0 });
         var approved = await approver.DoEngineAsync(requested.Id(), "approve", new { generate_label = false });
         using var approverLabel = await approver.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/label", new { carrier_code = "gls" });
-        var other = await writer.RequestEngineRmaAsync(world, await writer.SellAsync(world, 3));
+        var other = await writer.RequestEngineRmaAsync(world, await owner.SellAsync(world, 3));
         var byOwner = await owner.DoEngineAsync(other.Id(), "approve", new { });
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (writerApproves.StatusCode, writerRejects.StatusCode, writerPolicy.StatusCode));
@@ -93,7 +93,7 @@ public sealed class RmaEngineAccessTests(ApiFactory factory) : IClassFixture<Api
 
         Assert.Equal((HttpStatusCode.NotFound, 0, HttpStatusCode.NotFound), (show.StatusCode, (await list.ReadJsonAsync()).GetProperty("data").GetArrayLength(), scan.StatusCode));
         Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.NotFound), (approve.StatusCode, label.StatusCode, printed.StatusCode));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["source_id"]), (steal.StatusCode, await steal.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "source_id"), (steal.StatusCode, string.Join(',', await steal.ErrorKeysAsync())));
     }
 
     [Fact]

@@ -15,7 +15,7 @@ public static class MigrationSchema
         F("country", required: true, MigrationFieldType.Country, "CH", 2, "paese nazione land pays country_code id_paese"),
         F("vat_number", required: false, MigrationFieldType.ItalianVat, string.Empty, 30, "partita_iva piva p_iva vat mwst_nr id_fiscale_iva tva"),
         F("fiscal_code", required: false, MigrationFieldType.ItalianFiscalCode, string.Empty, 30, "codice_fiscale cf cod_fiscale tax_code"),
-        F("uid_number", required: false, MigrationFieldType.SwissUid, "CHE-105.805.239", 30, "uid idi che_uid uid_nummer ide"),
+        F("uid_number", required: false, MigrationFieldType.SwissUid, "CHE-116.281.710", 30, "uid idi che_uid uid_nummer ide"),
         F("email", required: false, MigrationFieldType.Email, "info@acme.ch", 255, "e_mail mail posta_elettronica email_address"),
         F("phone", required: false, MigrationFieldType.Text, "091 555 01 00", 50, "telefono tel telefon mobile"),
         F("iban", required: false, MigrationFieldType.Iban, "CH9300762011623852957", 34, "conto_bancario bank_iban"),

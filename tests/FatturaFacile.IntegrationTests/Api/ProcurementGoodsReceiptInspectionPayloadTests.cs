@@ -72,22 +72,25 @@ public sealed class ProcurementGoodsReceiptInspectionPayloadTests
     }
 
     [Fact]
-    public async Task EnsureAsync_RunsTheRulesOfTheValidator()
+    public async Task EnsureAsync_AddsTheRulesOfTheValidatorToTheTypeErrors()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => GoodsReceiptInspectionPayload.Parse(Json("{}")).EnsureAsync(Route, new RequiresResults(), CancellationToken.None));
+        // Without a type error the validator runs in the request pipeline instead
+        var payload = GoodsReceiptInspectionPayload.Parse(Json(/*lang=json,strict*/ """{ "results": "x" }"""));
 
-        Assert.Equal(["results"], error.Errors.Keys);
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => payload.EnsureAsync(Guid.Empty, new RequiresId(), CancellationToken.None));
+
+        Assert.Equal(["id", "results"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
 
     private static JsonElement Json(string text) => JsonElement.Parse(text);
 
     private sealed class PassThrough : AbstractValidator<InspectGoodsReceiptCommand>;
 
-    private sealed class RequiresResults : AbstractValidator<InspectGoodsReceiptCommand>
+    private sealed class RequiresId : AbstractValidator<InspectGoodsReceiptCommand>
     {
-        public RequiresResults()
+        public RequiresId()
         {
-            _ = RuleFor(c => c.Input.Results).NotNull().OverridePropertyName("results");
+            _ = RuleFor(c => c.Id).NotEmpty().OverridePropertyName("id");
         }
     }
 }

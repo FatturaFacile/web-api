@@ -66,6 +66,9 @@ public sealed class UsageAggregator(
                 return existing;
             }
 
+            // Lists are not tracked: the stored aggregation is read again to be rated
+            var aggregation = existing is null ? null : await aggregations.GetByIdAsync(existing.Id, cancellationToken).ConfigureAwait(false);
+
             var from = start.ToDateTime(TimeOnly.MinValue);
             var until = end.AddDays(1).ToDateTime(TimeOnly.MinValue);
             var records = await events.ListAsync(e => e.SubscriptionItemId == item.Id && e.EventTimestamp >= from && e.EventTimestamp < until, cancellationToken).ConfigureAwait(false);
@@ -74,7 +77,6 @@ public sealed class UsageAggregator(
             var planFeatures = code is null ? [] : await features.ListAsync(f => f.PlanId == context.Plan.Id, cancellationToken).ConfigureAwait(false);
             var feature = planFeatures.FirstOrDefault(f => string.Equals(f.FeatureCode, code, StringComparison.Ordinal));
             var (included, billable, unitPrice, amount) = PricingCalculator.RateUsage(context.Plan, context.Tiers, feature, consumed, item.UnitPrice);
-            var aggregation = existing;
             if (aggregation is null)
             {
                 aggregation = new UsageAggregation(item.Id, start, end);
@@ -86,6 +88,7 @@ public sealed class UsageAggregator(
             foreach (var record in records)
             {
                 record.MarkProcessed(now);
+                events.Update(record);
             }
 
             return aggregation;
@@ -95,6 +98,13 @@ public sealed class UsageAggregator(
     private async Task<IReadOnlyList<UsageAggregation>> LoadPendingAsync(Guid[] ids, IEnumerable<UsageAggregation> fresh, DateOnly before, CancellationToken cancellationToken)
     {
         var stored = await aggregations.ListAsync(a => ids.Contains(a.SubscriptionItemId) && !a.IsBilled && a.PeriodEnd < before, cancellationToken).ConfigureAwait(false);
-        return [.. stored.Concat(fresh).Where(a => !a.IsBilled && a.PeriodEnd < before).DistinctBy(a => a.Id).OrderBy(a => a.PeriodStart)];
+        var tracked = new List<UsageAggregation>(stored.Count);
+        foreach (var aggregation in stored)
+        {
+            // Billing marks them, so they are tracked
+            tracked.Add((await aggregations.GetByIdAsync(aggregation.Id, cancellationToken).ConfigureAwait(false))!);
+        }
+
+        return [.. tracked.Concat(fresh).Where(a => !a.IsBilled && a.PeriodEnd < before).DistinctBy(a => a.Id).OrderBy(a => a.PeriodStart)];
     }
 }

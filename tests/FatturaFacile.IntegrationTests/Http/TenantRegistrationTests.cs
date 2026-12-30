@@ -84,8 +84,9 @@ public sealed class TenantRegistrationTests(IamAccessFactory factory) : IClassFi
     }
 
     [Fact]
-    public async Task Register_ReplaysTheStoredResponseForTheSameIdempotencyKey()
+    public async Task Register_Repeated_AnswersAlikeAndSendsOneMail()
     {
+        // Idempotency keys belong to a signed-in user: a repeated registration is answered alike and does nothing
         var email = $"idem-{Guid.NewGuid():N}@api.test";
         using var client = factory.CreateHttpsClient(handleCookies: false);
         var key = Guid.NewGuid().ToString("N");
@@ -95,7 +96,7 @@ public sealed class TenantRegistrationTests(IamAccessFactory factory) : IClassFi
 
         Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
         Assert.Equal(HttpStatusCode.Accepted, second.StatusCode);
-        Assert.True(second.Headers.Contains("Idempotent-Replayed"));
+        Assert.False(second.Headers.Contains("Idempotent-Replayed"));
         Assert.Single(factory.Mailer.To(email, AuthMailKind.EmailVerification));
     }
 }

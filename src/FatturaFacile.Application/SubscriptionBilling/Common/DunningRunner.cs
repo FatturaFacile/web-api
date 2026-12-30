@@ -112,6 +112,7 @@ public sealed class DunningRunner(
         foreach (var record in closed)
         {
             record.Resolve(now, DunningLog.Append(record.CommunicationsLog, now, "paid", new Dictionary<string, string?>(StringComparer.Ordinal)));
+            records.Update(record);
             var subscriptionId = record.SubscriptionId;
             if (!open.Any(o => o.SubscriptionId == subscriptionId && !closedIds.Contains(o.Id)))
             {
@@ -128,6 +129,7 @@ public sealed class DunningRunner(
         foreach (var record in due)
         {
             record.AnnounceRetry(now, DunningLog.Append(record.CommunicationsLog, now, "collection_retry_due", new Dictionary<string, string?>(StringComparer.Ordinal)));
+            records.Update(record);
         }
 
         return due.Count;
@@ -142,7 +144,8 @@ public sealed class DunningRunner(
             return false;
         }
 
-        var record = (await records.ListAsync(r => r.InvoiceId == invoice.Id && r.Status == DunningRecordStatuses.Active, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var open = (await records.ListAsync(r => r.InvoiceId == invoice.Id && r.Status == DunningRecordStatuses.Active, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var record = open is null ? null : await records.GetByIdAsync(open.Id, cancellationToken).ConfigureAwait(false);
         if (record is null)
         {
             record = new DunningRecord(subscriptionId, invoice.Id, policyId);

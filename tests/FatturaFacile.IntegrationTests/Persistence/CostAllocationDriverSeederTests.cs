@@ -56,6 +56,6 @@ public sealed class CostAllocationDriverSeederTests
             Assert.Equal(9, drivers.Count);
             Assert.Equal("Edited", drivers.Single(d => string.Equals(d.Code, "sqm", StringComparison.Ordinal)).Name);
         });
-        Assert.Equal(90, new CostAllocationDriverSeeder(null!).Order);
+        Assert.Equal(94, new CostAllocationDriverSeeder(null!).Order);
     }
 }

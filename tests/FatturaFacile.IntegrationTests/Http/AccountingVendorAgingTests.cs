@@ -4,7 +4,9 @@
 
 using System.Globalization;
 using System.Net;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.CountryReturnsTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -14,7 +16,7 @@ public sealed class AccountingVendorAgingTests(ApiFactory factory) : IClassFixtu
     [Fact]
     public async Task Index_ReportsTheAgingOfTheOpenSupplierInvoices()
     {
-        var world = await factory.SeedPayablesWorldAsync("VaAging");
+        var world = await SeedEuroWorldAsync("VaAging");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync(VendorAgingRoot + "?as_of_date=2026-12-01");
@@ -23,27 +25,27 @@ public sealed class AccountingVendorAgingTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Vendor aging retrieved successfully", json.GetProperty("message").GetString());
-        Assert.Equal(("2026-12-01", "366.00"), (data.GetProperty("as_of").GetString(), data.GetProperty("summary").GetProperty("total_open").GetString()));
+        Assert.Equal(("2026-12-01", "366.00"), (data.GetProperty("as_of").GetString(), data.GetProperty("total_open").GetString()));
         Assert.Equal(world.Supplier.ToString(), Assert.Single(data.GetProperty("suppliers").EnumerateArray()).GetProperty("supplier_id").GetString());
     }
 
     [Fact]
     public async Task Index_WithoutADayAgesAsOfToday()
     {
-        var world = await factory.SeedPayablesWorldAsync("VaToday");
+        var world = await SeedEuroWorldAsync("VaToday");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync(VendorAgingRoot);
         var data = (await response.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("366.00", data.GetProperty("summary").GetProperty("total_open").GetString());
+        Assert.Equal("366.00", data.GetProperty("total_open").GetString());
     }
 
     [Fact]
     public async Task Index_CanBeRestrictedToASupplier()
     {
-        var world = await factory.SeedPayablesWorldAsync("VaSupplier");
+        var world = await SeedEuroWorldAsync("VaSupplier");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync($"{VendorAgingRoot}?as_of_date=2026-12-01&supplier_id={world.Supplier}");
@@ -117,5 +119,18 @@ public sealed class AccountingVendorAgingTests(ApiFactory factory) : IClassFixtu
         using var two = await http.SendAsync(second);
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (one.StatusCode, two.StatusCode));
+    }
+
+    private async Task<PayablesWorld> SeedEuroWorldAsync(string label)
+    {
+        // The report is in the accounting currency and the seeded supplier invoices are in euro
+        var world = await factory.SeedPayablesWorldAsync(label);
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var tenant = await ctx.Set<Tenant>().SingleAsync(t => t.Id == world.Tenant);
+            ctx.Entry(tenant).Property(t => t.DefaultCurrency).CurrentValue = "EUR";
+            return await ctx.SaveChangesAsync();
+        });
+        return world;
     }
 }
