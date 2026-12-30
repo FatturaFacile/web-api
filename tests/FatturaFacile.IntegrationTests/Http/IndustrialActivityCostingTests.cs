@@ -109,7 +109,8 @@ public sealed class IndustrialActivityCostingTests(ApiFactory factory) : IClassF
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badDate.StatusCode);
         var graph = (await flows.ReadJsonAsync()).GetProperty("data");
         Assert.Contains(graph.GetProperty("nodes").EnumerateArray(), n => string.Equals(n.GetProperty("kind").GetString(), "margin", StringComparison.Ordinal));
-        Assert.Equal(5, graph.GetProperty("links").GetArrayLength());
+        // Payables to both centres, service to production, production to the pool, the pool to the product, its margin
+        Assert.Equal(6, graph.GetProperty("links").GetArrayLength());
         var report = (await variances.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(1, report.GetProperty("centers").GetArrayLength());
         Assert.Equal(run, report.GetProperty("run_id").GetGuid());
