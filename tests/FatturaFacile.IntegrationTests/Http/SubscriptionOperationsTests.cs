@@ -298,7 +298,7 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
 
     private static async Task<Guid> CreatePlanAsync(HttpClient client, string code, string name, decimal basePrice, bool withFeature = false, string interval = "monthly")
     {
-        object[] features = withFeature ? [new { feature_code = "api_calls", name = "API calls", metric_type = "usage", included_quantity = 100, overage_unit_price = 0.5 }] : [];
+        object[] features = withFeature ? [new { feature_code = "api_calls", name = "API calls", metric_type = "metered_quota", included_quantity = 100, overage_unit_price = 0.5 }] : [];
         using var response = await client.PostAsJsonAsync(Plans, new { plan_code = code, name, billing_interval = interval, pricing_model = "flat_fee", base_price = basePrice, setup_fee = 0, features });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReportDataAsync()).GetProperty("id").GetGuid();
