@@ -230,7 +230,8 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
         using var badStatus = await owner.GetAtAsync(Root + "/suggestions?status=nope");
         using var badPriority = await owner.GetAtAsync(Root + "/suggestions?priority=nope");
 
-        Assert.Equal(3, (await all.ReadJsonAsync()).Ids().Length);
+        // Without a status the queue holds the open suggestions only
+        Assert.Equal(2, (await all.ReadJsonAsync()).Ids().Length);
         Assert.Equal(2, (await pending.ReadJsonAsync()).Ids().Length);
         Assert.Single((await quotes.ReadJsonAsync()).Ids());
         Assert.Single((await paged.ReadJsonAsync()).Ids());
