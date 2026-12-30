@@ -225,7 +225,8 @@ public sealed class ScimProtocolTests(ApiFactory factory) : IClassFixture<ApiFac
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Equal(1, (await replaced.ReadJsonAsync()).GetProperty("members").GetArrayLength());
+        // "Everyone" is not mapped, so it holds the default role: the member of the company and the provisioned one
+        Assert.Equal(2, (await replaced.ReadJsonAsync()).GetProperty("members").GetArrayLength());
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
