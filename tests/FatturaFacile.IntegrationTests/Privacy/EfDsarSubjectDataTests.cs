@@ -63,7 +63,7 @@ public sealed class EfDsarSubjectDataTests
     }
 
     [Theory]
-    [InlineData(true, "Ada Ltd", "CHE-1")]
+    [InlineData(true, "Ada Ltd", "CHE1")]
     [InlineData(false, "Anonymized contact", null)]
     public async Task Erasure_KeepsTheFiscalIdentityOnlyWhileLocked(bool locked, string name, string? vatNumber)
     {
