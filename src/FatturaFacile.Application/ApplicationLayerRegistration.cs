@@ -31,6 +31,7 @@ using FatturaFacile.Application.Controlling;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.DangerousGoods;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
@@ -340,6 +341,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<CustomsMappingProfile>();
+            cfg.AddProfile<DangerousGoodsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<TaxEngineMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
@@ -459,6 +461,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddCustoms();
+        _ = services.AddDangerousGoods();
         _ = services.AddIntrastat();
         _ = services.AddTaxEngine();
         _ = services.AddPagoPa();

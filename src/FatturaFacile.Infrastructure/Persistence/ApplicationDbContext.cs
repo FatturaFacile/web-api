@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
@@ -1096,6 +1097,30 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association ballot votes.</summary>
     public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
+
+    /// <summary>Gets the AdrUnCatalogEntries set.</summary>
+    public DbSet<AdrUnCatalogEntry> AdrUnCatalogEntries => Set<AdrUnCatalogEntry>();
+
+    /// <summary>Gets the AdrMixedLoadingRules set.</summary>
+    public DbSet<AdrMixedLoadingRule> AdrMixedLoadingRules => Set<AdrMixedLoadingRule>();
+
+    /// <summary>Gets the ProductDangerousProfiles set.</summary>
+    public DbSet<ProductDangerousProfile> ProductDangerousProfiles => Set<ProductDangerousProfile>();
+
+    /// <summary>Gets the SdsDocumentRevisions set.</summary>
+    public DbSet<SdsDocumentRevision> SdsDocumentRevisions => Set<SdsDocumentRevision>();
+
+    /// <summary>Gets the CustomerSdsDeliveries set.</summary>
+    public DbSet<CustomerSdsDelivery> CustomerSdsDeliveries => Set<CustomerSdsDelivery>();
+
+    /// <summary>Gets the AdrDriverCertificates set.</summary>
+    public DbSet<AdrDriverCertificate> AdrDriverCertificates => Set<AdrDriverCertificate>();
+
+    /// <summary>Gets the AdrVehicleProfiles set.</summary>
+    public DbSet<AdrVehicleProfile> AdrVehicleProfiles => Set<AdrVehicleProfile>();
+
+    /// <summary>Gets the DeliveryNoteAdrSummaries set.</summary>
+    public DbSet<DeliveryNoteAdrSummary> DeliveryNoteAdrSummaries => Set<DeliveryNoteAdrSummary>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
