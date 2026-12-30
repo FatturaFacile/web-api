@@ -3,7 +3,11 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Domain.Repositories;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -31,13 +35,8 @@ public sealed class AccountingFxRevaluationsTests(ApiFactory factory) : IClassFi
         });
         var functional = (await (await client.GetAtAsync(Settings)).ReadJsonAsync()).GetProperty("data").GetProperty("functional_currency").GetString();
         using var bank = await client.PostAsJsonAsync("/api/v1/treasury/bank-accounts", new { bank_name = "Bank", iban = Iban, currency = "USD", gl_account_id = accounts.Debit });
-        await LedgerActivity.PostAsync(
-            client,
-            "2026-03-10",
-            [
-                new { account_id = accounts.Debit, debit_amount = 100, currency = "USD", exchange_rate = 0.9 },
-                new { account_id = accounts.Credit, credit_amount = 90 },
-            ]);
+        // A manual journal only takes accounting-currency amounts, so the foreign balance is booked as a source posting would
+        await PostDollarsAsync(world.Tenant, accounts);
         using var rate = await client.PostAsJsonAsync("/api/v1/currencies/rates", new { @base = "USD", quote = functional, rate = 0.95m, valid_on = "2026-03-31" });
         var key = "fx-" + Guid.NewGuid().ToString("N");
 
@@ -117,5 +116,24 @@ public sealed class AccountingFxRevaluationsTests(ApiFactory factory) : IClassFi
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (list.StatusCode, readerList.StatusCode));
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (readerWrite.StatusCode, deniedList.StatusCode));
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousList.StatusCode);
+    }
+
+    private async Task PostDollarsAsync(Guid tenant, LedgerJournalsTests.JournalAccounts accounts)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<ITenantProvider>().SetTenant(tenant);
+        var request = new JournalPostingRequest
+        {
+            FiscalPeriodId = Guid.Parse(accounts.MarchPeriod),
+            PostingDate = new DateOnly(2026, 3, 10),
+            Description = "Activity",
+            Lines =
+            [
+                new() { AccountId = Guid.Parse(accounts.Debit), DebitAmount = 100m, Currency = "USD", ExchangeRate = 0.9m },
+                new() { AccountId = Guid.Parse(accounts.Credit), CreditAmount = 90m },
+            ],
+        };
+        _ = await scope.ServiceProvider.GetRequiredService<JournalPostingService>().CreateAndPostAsync(request, null, CancellationToken.None);
+        _ = await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
     }
 }
