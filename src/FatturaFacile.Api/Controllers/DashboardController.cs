@@ -11,6 +11,7 @@ using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.Responses;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
@@ -25,6 +26,7 @@ namespace FatturaFacile.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/dashboard")]
 [Produces("application/json")]
+[Authorize]
 [RequireTenantContext]
 public sealed class DashboardController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
