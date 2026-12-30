@@ -56,13 +56,13 @@ public sealed class RmaEngineAccessTests(ApiFactory factory) : IClassFixture<Api
         using var writer = await factory.CreateBearerClientAsync(await factory.AddEngineWriterAsync(world));
         using var approver = await factory.CreateBearerClientAsync(await factory.AddEngineApproverAsync(world));
 
-        var requested = await writer.RequestEngineRmaAsync(world, await writer.SellAsync(world, 3));
+        var requested = await writer.RequestEngineRmaAsync(world, await owner.SellAsync(world, 3));
         using var writerApproves = await writer.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/approve", new { });
         using var writerRejects = await writer.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/approve", new { rejection_reason = "No" });
         using var writerPolicy = await writer.PutAsJsonAsync(EngineRoot + "/policies", new { fiscal_country = "CH", return_window_days = 30, warranty_months = 24, restocking_fee_percent = 0 });
         var approved = await approver.DoEngineAsync(requested.Id(), "approve", new { generate_label = false });
         using var approverLabel = await approver.PostAsJsonAsync($"{EngineRmas}/{requested.Id()}/label", new { carrier_code = "gls" });
-        var other = await writer.RequestEngineRmaAsync(world, await writer.SellAsync(world, 3));
+        var other = await writer.RequestEngineRmaAsync(world, await owner.SellAsync(world, 3));
         var byOwner = await owner.DoEngineAsync(other.Id(), "approve", new { });
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (writerApproves.StatusCode, writerRejects.StatusCode, writerPolicy.StatusCode));
