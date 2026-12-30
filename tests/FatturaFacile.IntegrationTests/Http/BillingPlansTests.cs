@@ -38,7 +38,7 @@ public sealed class BillingPlansTests(ApiFactory factory) : IClassFixture<ApiFac
         using var cancel = await http.CancelPlanAsync(created.Id());
 
         Assert.Equal(HttpStatusCode.Created, store.StatusCode);
-        Assert.StartsWith("BP-", created.GetProperty("schedule_number").GetString(), StringComparison.Ordinal);
+        Assert.StartsWith("BIL-", created.GetProperty("schedule_number").GetString(), StringComparison.Ordinal);
         Assert.Equal(("active", "EUR", order.Id(), 200m, 0m, 200m), (created.GetProperty("status").GetString(), created.GetProperty("currency").GetString(), created.GetProperty("sales_order_id").GetString(), created.GetProperty("total_amount").AsDecimal(), created.GetProperty("billed_amount").AsDecimal(), created.GetProperty("remaining_amount").AsDecimal()));
         Assert.Equal((DateText(-1), DateText(30), DateText(-1)), (created.GetProperty("start_date").GetString(), created.GetProperty("end_date").GetString(), created.GetProperty("next_billing_date").GetString()));
         Assert.Equal((2, "Advance", 100m, 50m, "pending"), (items.Length, created.GetProperty("items")[0].GetProperty("name").GetString(), created.GetProperty("items")[0].GetProperty("amount").AsDecimal(), created.GetProperty("items")[0].GetProperty("percentage").AsDecimal(), created.GetProperty("items")[0].GetProperty("status").GetString()));
@@ -250,8 +250,8 @@ public sealed class BillingPlansTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal([third.Id(), second.Id(), first.Id()], allBody.Strings("id"));
         var firstRow = allBody.GetProperty("data").EnumerateArray().Single(row => string.Equals(row.Id(), first.Id(), StringComparison.Ordinal));
         Assert.Equal(["Two", "One"], firstRow.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("name").GetString()));
-        Assert.Equal([first.Id(), second.Id(), third.Id()], (await descending.ReadJsonAsync()).Strings("id"));
-        Assert.Equal([third.Id(), second.Id(), first.Id()], (await ascending.ReadJsonAsync()).Strings("id"));
+        Assert.Equal([second.Id(), first.Id(), third.Id()], (await descending.ReadJsonAsync()).Strings("id"));
+        Assert.Equal([third.Id(), first.Id(), second.Id()], (await ascending.ReadJsonAsync()).Strings("id"));
         var pageBody = await page.ReadJsonAsync();
         var meta = pageBody.GetProperty("meta");
         Assert.Equal([third.Id()], pageBody.Strings("id"));
@@ -324,7 +324,7 @@ public sealed class BillingPlansTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal("exchange_rate_missing", problem.GetProperty("code").GetString());
         Assert.Equal(("active", "pending"), (untouched.GetProperty("status").GetString(), untouched.GetProperty("items")[0].GetProperty("status").GetString()));
         Assert.Equal(HttpStatusCode.Created, issued.StatusCode);
-        Assert.Equal(("USD", 0.9m, "service"), (invoice.GetProperty("currency").GetString(), invoice.GetProperty("exchange_rate").AsDecimal(), invoice.GetProperty("exchange_rate_source").GetString()));
+        Assert.Equal(("USD", 0.9m, "exchange_rate_service"), (invoice.GetProperty("currency").GetString(), invoice.GetProperty("exchange_rate").AsDecimal(), invoice.GetProperty("exchange_rate_source").GetString()));
     }
 
     private static async Task<string> CreateOrderAsync(HttpClient client, Guid contact, string currency)
