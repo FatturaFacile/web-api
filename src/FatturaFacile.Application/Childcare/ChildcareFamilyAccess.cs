@@ -31,7 +31,7 @@ public sealed class ChildcareFamilyAccess(
     /// <param name="token">The raw value of the X-Family-Token header.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The contact of the guardian.</returns>
-    /// <exception cref="Exceptions.UnauthenticatedException">The token is missing, unknown, expired or revoked.</exception>
+    /// <exception cref="UnauthenticatedException">The token is missing, unknown, expired or revoked.</exception>
     public async Task<Contact> ResolveAsync(string? token, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token))
