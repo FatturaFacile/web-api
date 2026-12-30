@@ -93,6 +93,8 @@ public sealed class CrossTenantReaderUsageTests
             nameof(MobileDeviceGate),
             nameof(NotificationWorkFinder),
             nameof(OpenPayslipLinkQueryHandler),
+            nameof(FatturaFacile.Application.CollaborationWorkspace.ChatActors),
+            nameof(FatturaFacile.Application.CollaborationWorkspace.DecideByCardCommandHandler),
             nameof(PortalBrandingResolver),
             nameof(PortalTokenService),
             nameof(ProcessArubaWebhookCommandHandler),

@@ -335,7 +335,7 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
             valid_from = "x",
             annual_hours = 3001,
             accounting_year_start_month = 13,
-            minimum_wages = new { A = new { Qualified = new { monthly = -1 } }, B = 5 },
+            minimum_wages = new Dictionary<string, object> { ["A"] = new Dictionary<string, object> { ["Qualified"] = new { monthly = -1 } }, ["B"] = 5 },
             source = "abc",
         });
         using var longSource = await owner.PostAsJsonAsync($"{Root}/construction/parameters", new { agreement_code = "LMV", valid_from = "2026-01-01", annual_hours = 0, accounting_year_start_month = 0, minimum_wages = "x", source = new string('s', 2001) });

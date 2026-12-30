@@ -28,6 +28,7 @@ public static class CandidateViews
         return new CandidateCardDto
         {
             Id = application.Id,
+            Reference = application.Reference,
             JobOpeningId = application.JobOpeningId,
             JobOpeningTitle = openingTitle,
             FirstName = firstName,

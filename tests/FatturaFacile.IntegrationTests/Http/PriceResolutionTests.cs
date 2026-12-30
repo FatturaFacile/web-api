@@ -314,7 +314,7 @@ public sealed class PriceResolutionTests(ApiFactory factory) : IClassFixture<Api
         });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        var data = await ResolveAsync(client, Guid.CreateVersion7(), "date=2026-05-01");
+        var data = await ResolveAsync(client, await factory.AddReferencedProductAsync(), "date=2026-05-01");
 
         Assert.Equal(cyclic.ToString(), data.GetProperty("price_list_id").GetString());
         Assert.Equal(JsonValueKind.Null, data.GetProperty("price").ValueKind);

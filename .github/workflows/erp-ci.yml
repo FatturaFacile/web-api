@@ -373,8 +373,9 @@ jobs:
           reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
             "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
           cat coverage-merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-          line=$(sed -n 's/.*"linecoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
-          branch=$(sed -n 's/.*"branchcoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
+          # The totals only: the file repeats the same keys for every class, and a `sed | head` pipeline broke on them
+          line=$(jq -r '.summary.linecoverage' coverage-merged/Summary.json)
+          branch=$(jq -r '.summary.branchcoverage' coverage-merged/Summary.json)
           echo "merged integration coverage: line ${line}%, branch ${branch}% (threshold ${COVERAGE_THRESHOLD}%)"
           # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
           awk -v l="$line" -v b="$branch" -v t="$COVERAGE_THRESHOLD" 'BEGIN { exit !(l >= t && b >= t) }' || {
