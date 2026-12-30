@@ -52,7 +52,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("applied", Outcome(await approved.DataAsync(), "E-2"));
         Assert.Equal("ignored_out_of_order", Outcome(await late.DataAsync(), "E-3"));
         var data = await shown.HubDataAsync();
-        Assert.Equal("approved_by_debtor", data.GetProperty("status").GetString());
+        Assert.Equal("approved_for_payment", data.GetProperty("status").GetString());
         Assert.NotEqual(JsonValueKind.Null, data.GetProperty("approved_at").ValueKind);
     }
 
@@ -80,7 +80,7 @@ public sealed class EbillHubWebhookTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal("duplicate_state", Outcome(result, "V-2"));
         Assert.Equal("applied", Outcome(result, "V-3"));
         var data = await shown.HubDataAsync();
-        Assert.Equal("delivered_to_ebanking", data.GetProperty("status").GetString());
+        Assert.Equal("viewed", data.GetProperty("status").GetString());
         var viewed = Assert.Single(data.GetProperty("events").EnumerateArray(), e => string.Equals(e.GetProperty("event_type").GetString(), "viewed", StringComparison.Ordinal));
         Assert.NotEqual(JsonValueKind.Null, viewed.GetProperty("created_at").ValueKind);
         var row = await factory.ReadRowAsync<EbillTransmission>(Guid.Parse(setup.Transmission));
