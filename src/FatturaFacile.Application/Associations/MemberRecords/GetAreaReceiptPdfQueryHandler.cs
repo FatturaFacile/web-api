@@ -2,11 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
-using System.Text.Json;
 using FatturaFacile.Application.Associations.Common;
-using FatturaFacile.Application.Iam.Common;
-using FatturaFacile.Application.Ledger.Export;
+using FatturaFacile.Application.Associations.Receipts;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -14,13 +11,13 @@ using MediatR;
 namespace FatturaFacile.Application.Associations.MemberRecords;
 
 /// <summary>Handles <see cref="GetAreaReceiptPdfQuery"/>.</summary>
-/// <param name="areaTokens">The area token service.</param>
+/// <param name="areaTokens">The token resolver.</param>
 /// <param name="receipts">The receipts.</param>
-/// <param name="protector">The secret protector.</param>
+/// <param name="document">The printed form.</param>
 public sealed class GetAreaReceiptPdfQueryHandler(
     AssociationAreaTokenService areaTokens,
     IRepository<AssociationReceipt> receipts,
-    ISecretProtector protector)
+    ReceiptPdfDocument document)
     : IRequestHandler<GetAreaReceiptPdfQuery, AssociationFileDto>
 {
     /// <inheritdoc/>
@@ -36,31 +33,6 @@ public sealed class GetAreaReceiptPdfQueryHandler(
         var receipt = await receipts.GetByIdAsync(request.ReceiptId, cancellationToken).ConfigureAwait(false)
             ?? throw AssociationErrors.NotFound("Receipt not found.");
         _ = access.Subject(receipt.MemberId);
-        var holder = JsonSerializer.Deserialize<ReceiptHolder>(protector.Unprotect(receipt.HolderProtected))!;
-
-        List<string> lines =
-        [
-            $"Number: {receipt.Number}",
-            $"Date: {receipt.IssuedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
-            $"Name: {holder.Name}",
-        ];
-        (string Label, string? Value)[] optional =
-        [
-            ("Paid by", holder.Payer),
-            ("Tax code", holder.TaxCode),
-            ("Birth date", holder.BirthDate),
-            ("Email", holder.Email),
-            ("Address", holder.Address),
-        ];
-        lines.AddRange(optional.Where(o => !string.IsNullOrWhiteSpace(o.Value)).Select(o => $"{o.Label}: {o.Value}"));
-        lines.Add($"Description: {receipt.Description}");
-        lines.Add($"Amount: {receipt.Amount.ToString("0.00", CultureInfo.InvariantCulture)}");
-        if (receipt.CancelledAt is not null)
-        {
-            lines.Add("CANCELLED");
-        }
-
-        var fileName = string.Concat(receipt.Number.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' ? c : '_'));
-        return new AssociationFileDto(SimplePdfWriter.Write("Receipt", lines), "application/pdf", $"receipt-{fileName}.pdf");
+        return await document.RenderAsync(receipt, cancellationToken).ConfigureAwait(false);
     }
 }

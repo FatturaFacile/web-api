@@ -1,3 +1,7 @@
+// <copyright file="AssociationDataSubjectRequestConfiguration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Platform;
 using Microsoft.EntityFrameworkCore;

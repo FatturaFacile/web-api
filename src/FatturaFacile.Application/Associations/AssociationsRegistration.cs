@@ -39,6 +39,7 @@ public static class AssociationsRegistration
         _ = services.AddScoped<Privacy.PrivacyDocuments>();
         _ = services.AddScoped<DataSubjects.DataSubjectRequests>();
         _ = services.AddScoped<DataSubjects.MemberErasureService>();
+        _ = services.AddScoped<Receipts.ReceiptPdfDocument>();
         _ = services.AddScoped<AssociationAttendanceRecorder>();
         _ = services.AddScoped<AssociationCourseRoster>();
         _ = services.AddScoped<AssociationMembershipActivator>();

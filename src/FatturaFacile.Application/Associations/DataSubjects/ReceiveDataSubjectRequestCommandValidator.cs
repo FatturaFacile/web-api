@@ -1,3 +1,7 @@
+// <copyright file="ReceiveDataSubjectRequestCommandValidator.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using FluentValidation;
 
 namespace FatturaFacile.Application.Associations.DataSubjects;

@@ -1,3 +1,7 @@
+// <copyright file="ExportedConsentDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>A consent of the exported person.</summary>

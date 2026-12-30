@@ -1,3 +1,7 @@
+// <copyright file="ExportedFeeDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>A fee of the exported person.</summary>

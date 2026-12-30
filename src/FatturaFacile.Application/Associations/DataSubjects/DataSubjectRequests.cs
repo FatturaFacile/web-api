@@ -1,3 +1,7 @@
+// <copyright file="DataSubjectRequests.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using System.Text.Json;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Iam.Common;
@@ -18,6 +22,7 @@ public sealed class DataSubjectRequests(IRepository<AssociationDataSubjectReques
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stored request.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
     public async Task<AssociationDataSubjectRequest> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await requests.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
             ?? throw AssociationErrors.NotFound("Data subject request not found.");
@@ -26,6 +31,7 @@ public sealed class DataSubjectRequests(IRepository<AssociationDataSubjectReques
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stored request.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The request is closed.</exception>
     public async Task<AssociationDataSubjectRequest> RequireOpenAsync(Guid id, CancellationToken cancellationToken)
     {
         var request = await RequireAsync(id, cancellationToken).ConfigureAwait(false);

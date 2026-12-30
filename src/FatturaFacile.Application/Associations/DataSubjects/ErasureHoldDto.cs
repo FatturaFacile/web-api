@@ -1,3 +1,7 @@
+// <copyright file="ErasureHoldDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>Records that keep the identity of a person, and why.</summary>

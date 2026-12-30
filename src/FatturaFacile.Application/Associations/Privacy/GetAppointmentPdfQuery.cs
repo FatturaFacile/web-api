@@ -1,3 +1,7 @@
+// <copyright file="GetAppointmentPdfQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using FatturaFacile.Application.Associations.Common;
 using MediatR;
 

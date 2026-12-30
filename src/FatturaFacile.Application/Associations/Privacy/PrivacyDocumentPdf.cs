@@ -1,3 +1,7 @@
+// <copyright file="PrivacyDocumentPdf.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Associations.Meetings;
 using FatturaFacile.Application.Ledger.Export;

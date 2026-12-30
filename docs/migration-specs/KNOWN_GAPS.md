@@ -2,6 +2,16 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-22 associations
+
+- Associations (T2-22, `associations 16/20`, 14 routes: data subject requests, letter of appointment, protocol register, staff receipts):
+  - An erasure keeps the identity while a fee receipt, a donation, the members book or a sales document is under retention. Sport compensations are not migrated yet: add their hold with the `sport` part. Consents, data subject requests and protocol entries are kept.
+  - Erased documents, certificates and credentials are blanked and soft deleted (Laravel force deleted them); their files are removed after the database is saved.
+  - The responses of the request routes, with the data of the requester, stay in the idempotency records for their lifetime.
+  - A protocol document is stored before the number is taken: a failed registration can leave an orphan file. The category has no catalog.
+  - The member area receipt PDF now shares the translated layout of the staff one (plain text, Latin-1); the discipline line of the full Laravel receipt is not printed.
+  - Schema: migration `CatchUpThroughAssociationsPart16` for SQLite and PostgreSQL (`assoc_data_subject_requests`, `assoc_members.processing_restricted_at` and `erased_at`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-21 associations
 
 - Associations (T2-21, `associations 15/20`, 15 routes: member directory, household, processing activities in versions with their notice, consents, processing register):

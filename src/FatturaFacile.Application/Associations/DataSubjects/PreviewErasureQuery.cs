@@ -1,3 +1,7 @@
+// <copyright file="PreviewErasureQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using MediatR;
 
 namespace FatturaFacile.Application.Associations.DataSubjects;

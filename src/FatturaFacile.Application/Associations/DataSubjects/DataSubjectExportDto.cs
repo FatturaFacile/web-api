@@ -1,3 +1,7 @@
+// <copyright file="DataSubjectExportDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>The data of a person in a structured, machine-readable form.</summary>

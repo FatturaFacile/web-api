@@ -1,3 +1,7 @@
+// <copyright file="ExportDataSubjectDataCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using System.Text.Json;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Iam.Common;
@@ -71,17 +75,17 @@ public sealed class ExportDataSubjectDataCommandHandler(
             Allergies = health ? protector.Reveal(member.AllergiesProtected) : null,
         };
         var id = member.Id;
+        var joined = await memberships.ListAsync(m => m.MemberId == id, cancellationToken).ConfigureAwait(false);
+        var due = await fees.ListAsync(f => f.MemberId == id, cancellationToken).ConfigureAwait(false);
+        var issued = await receipts.ListAsync(r => r.MemberId == id, cancellationToken).ConfigureAwait(false);
+        var given = await consents.ListAsync(c => c.MemberId == id, cancellationToken).ConfigureAwait(false);
         var export = new DataSubjectExportDto(
             person,
-            [.. (await memberships.ListAsync(m => m.MemberId == id, cancellationToken).ConfigureAwait(false))
-                .OrderBy(m => m.ValidFrom).Select(m => new ExportedMembershipDto(m.CardNumber, m.Status, m.ValidFrom, m.ValidTo))],
-            [.. (await fees.ListAsync(f => f.MemberId == id, cancellationToken).ConfigureAwait(false))
-                .OrderBy(f => f.StartsOn).Select(f => new ExportedFeeDto(f.Description, f.NetAmount, f.StartsOn, f.EndsOn))],
-            [.. (await receipts.ListAsync(r => r.MemberId == id, cancellationToken).ConfigureAwait(false))
-                .OrderBy(r => r.IssuedOn).Select(r => new ExportedReceiptDto(r.Number, r.IssuedOn, r.Amount, r.Description))],
-            [.. (await consents.ListAsync(c => c.MemberId == id, cancellationToken).ConfigureAwait(false))
-                .OrderBy(c => c.GivenAt).Select(c => new ExportedConsentDto(c.Purpose, c.Method, c.TextVersion, c.GivenAt, c.WithdrawnAt))]);
-        var action = entry.Kind == "portability" ? SensitiveAccessLogger.PortabilityExportAction : SensitiveAccessLogger.ExportAction;
+            [.. joined.OrderBy(m => m.ValidFrom).Select(m => new ExportedMembershipDto(m.CardNumber, m.Status, m.ValidFrom, m.ValidTo))],
+            [.. due.OrderBy(f => f.StartsOn).Select(f => new ExportedFeeDto(f.Description, f.NetAmount, f.StartsOn, f.EndsOn))],
+            [.. issued.OrderBy(r => r.IssuedOn).Select(r => new ExportedReceiptDto(r.Number, r.IssuedOn, r.Amount, r.Description))],
+            [.. given.OrderBy(c => c.GivenAt).Select(c => new ExportedConsentDto(c.Purpose, c.Method, c.TextVersion, c.GivenAt, c.WithdrawnAt))]);
+        var action = string.Equals(entry.Kind, "portability", StringComparison.Ordinal) ? SensitiveAccessLogger.PortabilityExportAction : SensitiveAccessLogger.ExportAction;
         await accessLog.RecordAsync(SubjectType, id.ToString(), SensitiveAccessLogger.ExportCategory, action, request.IpAddress, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return export;

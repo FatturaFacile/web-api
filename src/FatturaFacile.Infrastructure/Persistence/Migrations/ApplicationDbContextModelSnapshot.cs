@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229181731_MailMergeRecipientListsAndChildcareCatchUp";
+    public override string LastMigrationId => "20261230151809_CatchUpThroughAssociationsPart16";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -12566,6 +12566,112 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("assoc_data_assets");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDataSubjectRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("completed_at");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DetailsProtected")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("details_protected");
+
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("due_on");
+
+                b.Property<string>("ErasureReport")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("erasure_report");
+
+                b.Property<DateOnly?>("ExtendedDueOn")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("extended_due_on");
+
+                b.Property<string>("ExtensionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("extension_reason");
+
+                b.Property<Guid?>("HandledBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("handled_by");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("kind");
+
+                b.Property<Guid?>("MemberId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("member_id");
+
+                b.Property<string>("OutcomeProtected")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("outcome_protected");
+
+                b.Property<DateTime>("ReceivedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("received_at");
+
+                b.Property<string>("RequesterContactProtected")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("requester_contact_protected");
+
+                b.Property<string>("RequesterNameProtected")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("requester_name_protected");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MemberId");
+
+                b.HasIndex("TenantId", "Status", "DueOn");
+
+                b.ToTable("assoc_data_subject_requests");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDelivery", b =>
             {
                 b.Property<Guid>("Id")
@@ -15444,6 +15550,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("emergency_contact");
 
+                b.Property<DateTime?>("ErasedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("erased_at");
+
                 b.Property<Guid?>("FamilyId")
                     .HasColumnType("TEXT")
                     .HasColumnName("family_id");
@@ -15475,6 +15585,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("LeftOn")
                     .HasColumnType("TEXT")
                     .HasColumnName("left_on");
+
+                b.Property<DateTime?>("ProcessingRestrictedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("processing_restricted_at");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -155007,6 +155121,19 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDataAsset", b =>
             {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Associations.AssociationDataSubjectRequest", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Associations.AssociationMember", null)
+                    .WithMany()
+                    .HasForeignKey("MemberId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")

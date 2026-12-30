@@ -1,3 +1,7 @@
+// <copyright file="ReceiveDataSubjectRequestCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;

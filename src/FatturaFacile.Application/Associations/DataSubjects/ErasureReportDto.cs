@@ -1,3 +1,7 @@
+// <copyright file="ErasureReportDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>What an erasure deleted and what it kept.</summary>

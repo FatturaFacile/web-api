@@ -1,3 +1,7 @@
+// <copyright file="DataSubjectRequestDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 namespace FatturaFacile.Application.Associations.DataSubjects;
 
 /// <summary>A request of a data subject, with the protected fields revealed.</summary>

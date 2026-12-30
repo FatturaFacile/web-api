@@ -1,4 +1,9 @@
+// <copyright file="CompleteDataSubjectRequestCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using System.Text.Json;
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
@@ -48,18 +53,18 @@ public sealed class CompleteDataSubjectRequestCommandHandler(
             : null;
         if (member is null && MemberKinds.Contains(entry.Kind, StringComparer.Ordinal))
         {
-            throw AssociationErrors.RuleViolation("association_privacy.request_needs_member", "This request can only be completed for a person of the registry.");
+            throw AssociationErrors.RuleViolation("association_privacy.request_needs_member", "Link a person of the registry to complete it.");
         }
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         IReadOnlyList<string> erasedFiles = [];
-        if (entry.Kind == AssociationDataSubjectRequest.ErasureKind)
+        if (string.Equals(entry.Kind, AssociationDataSubjectRequest.ErasureKind, StringComparison.Ordinal))
         {
             var result = await erasure.EraseAsync(member!, now, cancellationToken).ConfigureAwait(false);
             entry.ErasureReport = JsonSerializer.Serialize(result.Report);
             erasedFiles = result.Files;
         }
-        else if (entry.Kind == AssociationDataSubjectRequest.RestrictionKind)
+        else if (string.Equals(entry.Kind, AssociationDataSubjectRequest.RestrictionKind, StringComparison.Ordinal))
         {
             member!.ProcessingRestrictedAt = now;
         }

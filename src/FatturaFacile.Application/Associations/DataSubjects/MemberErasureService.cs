@@ -1,3 +1,7 @@
+// <copyright file="MemberErasureService.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using System.Globalization;
 using FatturaFacile.Application.Privacy.Compliance.Subjects;
 using FatturaFacile.Domain.Associations;
@@ -69,7 +73,7 @@ public sealed class MemberErasureService(
         return EraseCoreAsync(member, now, cancellationToken);
     }
 
-    private static DateOnly? Latest(IEnumerable<DateOnly> dates) => dates.Select(d => (DateOnly?)d).Max();
+    private static DateOnly? Latest(IEnumerable<DateOnly> dates) => dates.Cast<DateOnly?>().Max();
 
     private async Task<IReadOnlyList<ErasureHoldDto>> HoldsCoreAsync(AssociationMember member, DateOnly today, CancellationToken cancellationToken)
     {
@@ -92,7 +96,7 @@ public sealed class MemberErasureService(
         var books = await memberships.CountAsync(m => m.MemberId == member.Id, cancellationToken).ConfigureAwait(false);
         if (books > 0)
         {
-            var left = member.LeftOn ?? (member.Status == "active" ? today : null);
+            var left = member.LeftOn ?? (string.Equals(member.Status, "active", StringComparison.Ordinal) ? today : null);
             holds.Add(await HoldAsync("members_book", books, left, MembersBookRetentionYears, today, cancellationToken).ConfigureAwait(false));
         }
 

@@ -1,3 +1,7 @@
+// <copyright file="ExportedPersonDto.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
 using System.Text.Json;
 
 namespace FatturaFacile.Application.Associations.DataSubjects;
