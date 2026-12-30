@@ -115,7 +115,7 @@ public sealed class AttendanceOfficeTests
         Assert.Contains("Day", text, StringComparison.Ordinal);
         Assert.Contains("\"a,b\"", text, StringComparison.Ordinal);
         Assert.Equal(string.Empty, AttCsvWriter.Cell(null));
-        Assert.Equal("true", AttCsvWriter.Cell(true).ToLowerInvariant());
+        Assert.Equal("1", AttCsvWriter.Cell(true));
     }
 
     /// <summary>The workbook is a zip package with a worksheet.</summary>

@@ -132,6 +132,13 @@ public sealed class AttendanceManualPunches(
         var earlier = await events.ListAsync(e => e.UserId == userId && e.VoidedAt == null && e.OccurredAt >= since && e.OccurredAt <= at, cancellationToken).ConfigureAwait(false);
         var last = earlier.OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id).FirstOrDefault();
         var state = StateOf(last);
+
+        // A shift left open longer than any shift can last is over: it does not block the next clock in.
+        if (last is not null && (at - last.OccurredAt).TotalMinutes > AttendanceEvaluation.MaximumShiftMinutes)
+        {
+            state = StateOf(last: null);
+        }
+
         if (!IsAllowed(state, AttPunchKinds.ToEventType(kind)))
         {
             throw HrErrors.TimeInvalidInState(state);

@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.BondedWarehouses;
 
 /// <summary>
@@ -15,7 +17,7 @@ namespace FatturaFacile.Application.BondedWarehouses;
 /// <param name="CertifiedAuthorizations">The authorizations with an AEO status.</param>
 public sealed record AeoDashboardDto(
     decimal Score,
-    int AuditsLast90Days,
+    [property: JsonPropertyName("audits_last_90_days")] int AuditsLast90Days,
     int Matched,
     int Minor,
     int Critical,
