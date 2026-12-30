@@ -83,7 +83,8 @@ public sealed class CorporateIntercompanyLedger(
     /// <param name="date">The date.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The open period.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">No period covers the date, or it is closed or locked.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">No period covers the date.</exception>
+    /// <exception cref="Exceptions.PeriodLockedException">The period is closed or locked.</exception>
     private async Task<FiscalPeriod> PeriodAsync(Guid companyId, DateOnly date, CancellationToken cancellationToken)
     {
         var found = await periods.ListAsync(p => p.StartDate <= date && p.EndDate >= date, cancellationToken).ConfigureAwait(false);

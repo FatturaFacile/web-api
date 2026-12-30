@@ -15,6 +15,11 @@ public static class FiscalPeriodStatuses
     public const string Open = "open";
 
     /// <summary>
+    /// The period is soft closed: only the holders of the period lock permission post to it.
+    /// </summary>
+    public const string SoftClosed = "soft_closed";
+
+    /// <summary>
     /// The period was closed: every subledger is locked.
     /// </summary>
     public const string Closed = "closed";

@@ -111,7 +111,7 @@ public sealed class LedgerFiscalPeriodsTests(ApiFactory factory) : IClassFixture
 
         using var closed = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close", new { });
         using var closedAgain = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/close", new { });
-        using var reopened = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/reopen", new { });
+        using var reopened = await http.PostAsJsonAsync($"{FiscalPeriodsRoot}/{period}/reopen", new { reason = "Late supplier invoice" });
 
         Assert.Equal("closed", (await closed.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.OK, closedAgain.StatusCode);

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 
@@ -12,8 +13,8 @@ namespace FatturaFacile.Application.Ledger.Journals;
 /// fallback to another period, because that would book the document in the wrong month.
 /// </summary>
 /// <param name="periods">The fiscal period repository.</param>
-/// <param name="locks">The period lock checker.</param>
-public sealed class FiscalPeriodResolver(IRepository<FiscalPeriod> periods, PeriodLockChecker locks)
+/// <param name="guard">The posting date guard.</param>
+public sealed class FiscalPeriodResolver(IRepository<FiscalPeriod> periods, IPostingDateGuard guard)
 {
     /// <summary>
     /// Finds the open period of a date.
@@ -21,7 +22,8 @@ public sealed class FiscalPeriodResolver(IRepository<FiscalPeriod> periods, Peri
     /// <param name="date">The date.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The period.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">No period contains the date, or the period is closed.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">No period contains the date.</exception>
+    /// <exception cref="Exceptions.PeriodLockedException">The period is closed.</exception>
     public Task<FiscalPeriod> ForDateAsync(DateOnly date, CancellationToken cancellationToken) =>
         ForDateAsync(date, PeriodLockChecker.GeneralLedger, cancellationToken);
 
@@ -32,12 +34,13 @@ public sealed class FiscalPeriodResolver(IRepository<FiscalPeriod> periods, Peri
     /// <param name="subledger">The subledger module.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The period.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">No period contains the date, or the period is closed.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">No period contains the date.</exception>
+    /// <exception cref="Exceptions.PeriodLockedException">The period is closed.</exception>
     public async Task<FiscalPeriod> ForDateAsync(DateOnly date, string subledger, CancellationToken cancellationToken)
     {
-        var found = (await periods.ListAsync(p => p.StartDate <= date && p.EndDate >= date, cancellationToken).ConfigureAwait(false))
-            .OrderBy(p => p.PeriodNumber)
-            .ToList();
+        var found = PostingDateGuard.ForLedger(
+            await periods.ListAsync(p => p.StartDate <= date && p.EndDate >= date, cancellationToken).ConfigureAwait(false),
+            JournalTypes.StatutoryLedger);
         if (found.Count == 0)
         {
             throw JournalErrors.NoPeriodForDate(date);
@@ -45,8 +48,7 @@ public sealed class FiscalPeriodResolver(IRepository<FiscalPeriod> periods, Peri
 
         foreach (var period in found)
         {
-            if (string.Equals(period.Status, FiscalPeriodStatuses.Open, StringComparison.Ordinal)
-                && !await locks.IsLockedAsync(period, subledger, cancellationToken).ConfigureAwait(false))
+            if (await guard.AcceptsAsync(period, subledger, cancellationToken).ConfigureAwait(false))
             {
                 return period;
             }

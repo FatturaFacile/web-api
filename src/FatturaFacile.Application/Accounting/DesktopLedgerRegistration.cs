@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Ledger.Closing;
 using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Ledger.Settings;
 using FatturaFacile.Application.Sales.Invoices;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,8 @@ public static class DesktopLedgerRegistration
         services.TryAddScoped<ClosingActor>();
         services.TryAddScoped<FiscalYearOpener>();
         services.TryAddScoped<PeriodLockChecker>();
+        services.TryAddScoped<IPeriodPermissions, DeniedPeriodPermissions>();
+        services.TryAddScoped<IPostingDateGuard, PostingDateGuard>();
         services.TryAddScoped<FiscalPeriodResolver>();
         services.TryAddScoped<InvoiceExchangeRateFreezer>();
         services.TryAddScoped<AccountingCurrency>();
