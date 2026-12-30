@@ -10,8 +10,9 @@ using FatturaFacile.IntegrationTests.Support;
 namespace FatturaFacile.IntegrationTests.Sweeps;
 
 /// <summary>
-/// Asks every list route for the distinct values of a column ("grid_values"), the second answer shape of the grid protocol.
+/// Asks every list route for the distinct values of a column ("grid_values") and then for its page: the two answer shapes of the grid protocol.
 /// </summary>
+/// <remarks>Both shapes are asked here because the merged coverage counts, per shard, how many sides of a branch ran.</remarks>
 /// <param name="factory">The API host.</param>
 public sealed class GridValuesSweepTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
@@ -32,8 +33,10 @@ public sealed class GridValuesSweepTests(ApiFactory factory) : IClassFixture<Api
         {
             using var response = await owner.GetAsync(new Uri(route.Path + Query, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
             var values = response.StatusCode == HttpStatusCode.OK && await IsValuesEnvelopeAsync(response);
+            var client = owner;
             if (!values)
             {
+                client = admin;
                 using var retry = await admin.GetAsync(new Uri(route.Path + Query, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
                 values = retry.StatusCode == HttpStatusCode.OK && await IsValuesEnvelopeAsync(retry);
                 if (retry.StatusCode == HttpStatusCode.InternalServerError)
@@ -42,7 +45,15 @@ public sealed class GridValuesSweepTests(ApiFactory factory) : IClassFixture<Api
                 }
             }
 
-            answered += values ? 1 : 0;
+            if (values)
+            {
+                answered++;
+                using var page = await client.GetAsync(new Uri(route.Path, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
+                if (page.StatusCode == HttpStatusCode.InternalServerError)
+                {
+                    failures.Add($"500 {route.Pattern} (page)");
+                }
+            }
         }
 
         Assert.True(failures.Count == 0, string.Join('\n', failures));
