@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Sales.Quotes;
 using FatturaFacile.Domain.Sales;
 using FluentValidation;
@@ -69,10 +70,18 @@ public sealed class SignQuotePublicCommandValidator : AbstractValidator<SignQuot
                 .MaximumLength(SignerMaxLength)
                 .WithMessage("The signature data field must not be greater than 150 characters.")
                 .OverridePropertyName("signature_data"));
-        _ = RuleForEach(c => c.SelectedOptionalItemIds)
-            .Must(id => Guid.TryParse(id, out _))
-            .WithMessage("The selected optional item ids field must be a valid UUID.")
-            .OverridePropertyName("selected_optional_item_ids.*");
+        _ = RuleFor(c => c.SelectedOptionalItemIds).Custom((ids, context) =>
+        {
+            for (var index = 0; index < (ids?.Count ?? 0); index++)
+            {
+                if (!Guid.TryParse(ids![index], out _))
+                {
+                    context.AddFailure(
+                        string.Create(CultureInfo.InvariantCulture, $"selected_optional_item_ids.{index}"),
+                        "The selected optional item ids field must be a valid UUID.");
+                }
+            }
+        });
         _ = RuleFor(c => c.AcceptTerms)
             .Must(accepted => accepted == true)
             .WithMessage("The accept terms field must be accepted.")
