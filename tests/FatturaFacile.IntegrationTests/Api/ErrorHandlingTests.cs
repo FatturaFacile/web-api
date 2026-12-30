@@ -148,6 +148,19 @@ public sealed class ErrorHandlingTests
         Assert.Throws<ArgumentNullException>(() => InvalidModelStateResponseFactory.NormalizeKey(null!));
     }
 
+    [Fact]
+    public void InvalidModelState_MergesKeysThatNameTheSameField()
+    {
+        var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
+        actionContext.ModelState.AddModelError("$", "Not an object.");
+        actionContext.ModelState.AddModelError("body", "The body field is required.");
+
+        var result = Assert.IsType<ObjectResult>(InvalidModelStateResponseFactory.Create(actionContext));
+        var details = Assert.IsType<HttpValidationProblemDetails>(result.Value);
+
+        Assert.Equal(["Not an object.", "The body field is required."], details.Errors["body"].Order(StringComparer.Ordinal));
+    }
+
     private static (ProblemResponseWriter Writer, StrongBox<ProblemDetailsContext> Captured) CreateWriter(ITranslator translator)
     {
         var captured = new StrongBox<ProblemDetailsContext>();

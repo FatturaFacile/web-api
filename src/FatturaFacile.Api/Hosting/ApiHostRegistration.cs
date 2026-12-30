@@ -246,6 +246,8 @@ public static class ApiHostRegistration
             .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create)
             .AddMvcOptions(options =>
             {
+                _ = options.Filters.Add<EmptyFormResourceFilter>();
+
                 foreach (var command in ContractAuthoringBinding.CommandsCompletedByTheRoute)
                 {
                     options.ModelMetadataDetailsProviders.Add(new SuppressChildValidationMetadataProvider(command));
