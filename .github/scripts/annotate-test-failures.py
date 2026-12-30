@@ -56,7 +56,7 @@ def main(directory):
             chunks.append("")
         chunks[-1] += entry
 
-    level = "error" if os.environ.get("TESTS_BLOCKING") == "true" else "warning"
+    level = "error"
     for index, chunk in enumerate(chunks[:MAX_CHUNKS], start=1):
         escaped = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::{level} title=Failed tests {index}/{len(chunks)} ({failed} failures)::{escaped}")
