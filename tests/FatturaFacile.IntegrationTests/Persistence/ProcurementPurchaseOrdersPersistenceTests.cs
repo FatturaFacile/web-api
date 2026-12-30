@@ -61,7 +61,9 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
         var orderId = Guid.Empty;
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var agreement = new SupplierContract(contact, "C-1", "Master", SupplierContractTypes.Framework, Day, Day.AddDays(300));
+            // An agreement names the supplier profile, an order the contact
+            var profile = await ctx.Set<Supplier>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(s => s.ContactId == contact);
+            var agreement = new SupplierContract(profile.Id, "C-1", "Master", SupplierContractTypes.Framework, Day, Day.AddDays(300));
             agreement.AssignTenant(tenant);
             ctx.Set<SupplierContract>().Add(agreement);
             var order = new PurchaseOrder(contact, "PO-2026-0001", Day, "CHF");
