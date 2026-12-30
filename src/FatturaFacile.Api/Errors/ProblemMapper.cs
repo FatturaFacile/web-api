@@ -86,7 +86,9 @@ public static class ProblemMapper
         };
     }
 
-    // Handlers that check references also throw the FluentValidation exception: it is the same invalid input.
+    /// <summary>Turns a FluentValidation exception into the refusal of the request: handlers that check references throw it for the same invalid input.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>The refusal.</returns>
     private static RequestValidationException FromFluentValidation(ValidationException exception) =>
         new(exception.Errors
             .GroupBy(f => FieldNames.ToSnakeCase(f.PropertyName), StringComparer.Ordinal)

@@ -248,6 +248,7 @@ public sealed class JsonFieldReader
     /// <returns>The optional identifiers.</returns>
     public Optional<IReadOnlyList<Guid>?> ReadGuidList(JsonElement body, string name)
     {
+        ArgumentNullException.ThrowIfNull(name);
         var sent = ReadNullableGuidList(body, name);
         if (!sent.HasValue)
         {

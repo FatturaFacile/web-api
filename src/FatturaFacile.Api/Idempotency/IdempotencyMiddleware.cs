@@ -114,7 +114,10 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return WithoutBoundary(request.ContentType, body);
     }
 
-    // A client draws a new multipart boundary for every attempt, so it is left out of the fingerprint of the body
+    /// <summary>Leaves the multipart boundary out of the fingerprint of the body: a client draws a new one for every attempt.</summary>
+    /// <param name="contentType">The content type of the request.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The body without the boundary.</returns>
     private static string WithoutBoundary(string? contentType, string body)
     {
         if (!MediaTypeHeaderValue.TryParse(contentType, out var mediaType))

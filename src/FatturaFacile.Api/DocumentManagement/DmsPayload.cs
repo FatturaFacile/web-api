@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.DocumentManagement;
+using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
 namespace FatturaFacile.Api.DocumentManagement;
