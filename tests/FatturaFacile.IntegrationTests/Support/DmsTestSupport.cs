@@ -134,7 +134,7 @@ public static class DmsTestSupport
     public static Task<int> StepCountAsync(this ApiFactory factory, Guid templateId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(db => db.Set<DmsApprovalTemplateStep>().IgnoreQueryFilters().CountAsync(s => s.TemplateId == templateId));
+        return factory.InGlobalScopeAsync(db => db.Set<DmsApprovalTemplateStep>().IgnoreQueryFilters().CountAsync(s => s.TemplateId == templateId && s.DeletedAt == null));
     }
 
     /// <summary>Reads the stored AI settings of a company.</summary>

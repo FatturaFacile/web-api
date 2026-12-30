@@ -180,7 +180,7 @@ public sealed class ChildcareDailyLifeTests(CustomerPortalTests.PortalApiFactory
 
     private static async Task<string> AddPersonAsync(HttpClient client, string childId, string name, bool canPickUp)
     {
-        using var response = await client.PostJsonAsync($"{Root}/children/{childId}/reference-persons", new { full_name = name, phone = "123", relationship = "other", can_pick_up = canPickUp });
+        using var response = await client.PostJsonAsync($"{Root}/children/{childId}/reference-persons", new { full_name = name, phone = "123", relationship = "other", is_guardian = false, can_pick_up = canPickUp });
         return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Id();
     }
 

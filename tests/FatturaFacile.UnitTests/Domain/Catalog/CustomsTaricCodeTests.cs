@@ -167,7 +167,7 @@ public sealed class CustomsTaricCodeTests
     [InlineData(-0.01)]
     [InlineData(1000.01)]
     public void SetDutyRatePercent_OutOfRange_Throws(double percent) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CustomsTaricCode("123456").SetDutyRatePercent((decimal)percent));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CustomsTaricCode("123456").SetDutyRatePercent(Math.Round((decimal)percent, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void SetSpecificDuty_StoresTheNormalizedValues()

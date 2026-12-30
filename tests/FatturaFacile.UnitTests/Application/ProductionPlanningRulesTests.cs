@@ -17,7 +17,7 @@ public sealed class ProductionPlanningRulesTests
     [InlineData(2.5, 0, 0.0, 0.0, new[] { 2.5 })]
     public void Lots_ApplyMinimumMultipleAndMaximum(double shortfall, double minimum, double? multiple, double? maximum, double[] expected)
     {
-        var lots = MrpLotSizing.Lots((decimal)shortfall, (decimal)minimum, (decimal?)multiple, (decimal?)maximum);
+        var lots = MrpLotSizing.Lots(Math.Round((decimal)shortfall, 8, MidpointRounding.ToEven), Math.Round((decimal)minimum, 8, MidpointRounding.ToEven), (decimal?)multiple, (decimal?)maximum);
 
         Assert.Equal(expected.Select(v => (decimal)v), lots);
     }

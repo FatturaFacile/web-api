@@ -152,7 +152,9 @@ public sealed class MultiBranchGeoPricingApiTests(ApiFactory factory) : IClassFi
     {
         var (client, world) = await StartAsync("GeoPnl", "IT");
         using var http = client;
-        var accounts = await client.SeedPostingLedgerAsync();
+        // The invoicing world already has its ledger open
+        var accounts = (await factory.PostingAccountsAsync(world.Tenant))
+            .ToDictionary(a => a.Key, a => a.Value.ToString("D"), StringComparer.Ordinal);
         var cogs = (await client.CreateAccountAsync("5000", type: "cogs")).GetProperty("id").GetString()!;
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         var branch = await BranchAsync(client, new { branch_code = "mi", name = "Milano", branch_type = "RetailStore" });
@@ -188,7 +190,7 @@ public sealed class MultiBranchGeoPricingApiTests(ApiFactory factory) : IClassFi
 
     private static async Task JournalAsync(HttpClient client, string debit, string credit, decimal amount)
     {
-        using var response = await client.PostJsonAsync("/api/v1/ledger/journals", new
+        using var response = await client.PostJsonAsync("/api/v1/general-ledger/journals", new
         {
             posting_date = "2026-03-31",
             description = string.Create(CultureInfo.InvariantCulture, $"Cost {amount}"),

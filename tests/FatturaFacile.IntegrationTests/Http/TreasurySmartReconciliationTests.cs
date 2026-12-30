@@ -18,7 +18,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
     [Fact]
     public async Task Run_ProposesAndAppliesTheConfidentMatch_ThenUndoesIt()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrSmartRun");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrSmartRun");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var customer = await factory.AddRibaCustomerAsync(world.Tenant, "Rossi SpA", iban: null, fiscalCode: FiscalCode);
         var invoice = await factory.AddCustomerInvoiceAsync(world.Tenant, customer, "INV-9001", new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31), 100m);
@@ -50,7 +50,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
     [Fact]
     public async Task Proposals_AreRejectedForGood_AndAppliedByHand()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrSmartHand");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrSmartHand");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var customer = await factory.AddRibaCustomerAsync(world.Tenant, "Bianchi Srl", iban: null, fiscalCode: null);
         _ = await factory.AddCustomerInvoiceAsync(world.Tenant, customer, "INV-7001", new DateOnly(2026, 3, 1), null, 100m);
@@ -82,7 +82,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
     [Fact]
     public async Task SupplierLine_SettlesThePayableByItsNumber()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrSmartSupplier");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrSmartSupplier");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await factory.AddPayableInvoiceAsync(world.Tenant, "PINV-5001");
         var statement = await ImportAsync(client, "S-3", "EUR", (-10m, "PINV-5001", "Supplier"));
@@ -99,7 +99,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
     [Fact]
     public async Task Refusals_CoverValidationMissingRecordsAndAccess()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrSmartBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrSmartBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);
@@ -131,7 +131,7 @@ public sealed class TreasurySmartReconciliationTests(ApiFactory factory) : IClas
             bank_account_id = bank,
             statement_number = number,
             statement_date = "2026-03-10",
-            format = "camt053",
+            format = "CAMT_053",
             opening_balance = 0m,
             closing_balance = lines.Sum(l => l.Amount),
             lines = lines.Select(l => new { booking_date = "2026-03-10", value_date = "2026-03-10", amount = l.Amount, remittance_information = l.Text, counterparty_name = l.Name }),

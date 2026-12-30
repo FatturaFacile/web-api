@@ -76,7 +76,10 @@ public sealed class ContractRegisterDocumentsTests(ApiFactory factory) : IClassF
         var (world, contract) = await SeedAsync("DcAccess");
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "DcMember", TenantRoles.Member);
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "DcReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         var url = $"{Register}/supplier/{contract}/documents";
 
         using var memberList = await member.GetAtAsync(url);

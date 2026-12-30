@@ -28,7 +28,7 @@ public sealed class WorkflowBusinessTimeTests
         closed.WorkHoursEnd = closed.WorkHoursStart;
         Assert.Equal(Utc(12, 5, 18), WorkflowBusinessHours.Add(Utc(12, 4, 16), 26, calendar: null, NoHolidays));
         Assert.Equal(Utc(12, 5, 18), WorkflowBusinessHours.Add(Utc(12, 4, 16), 26, closed, NoHolidays));
-        Assert.Equal(Utc(12, 5, 18), WorkflowBusinessHours.Add(Utc(12, 4, 16), 26, new WorkflowBusinessCalendar { Timezone = "UTC" }, NoHolidays));
+        Assert.Equal(Utc(12, 5, 18), WorkflowBusinessHours.Add(Utc(12, 4, 16), 26, new WorkflowBusinessCalendar { Timezone = "UTC", WorkMonday = false, WorkTuesday = false, WorkWednesday = false, WorkThursday = false, WorkFriday = false }, NoHolidays));
     }
 
     [Fact]

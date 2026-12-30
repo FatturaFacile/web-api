@@ -55,7 +55,7 @@ public sealed class WmsInventoryCountsTests(ApiFactory factory) : IClassFixture<
             sequence_number = 1,
             scanned_at = DateTime.UtcNow,
             bin_code = "NO-SUCH-BIN",
-            mode = "bin",
+            mode = "add",
             scans = new[] { new { scan = "UNKNOWN", quantity = 1 } },
         };
 

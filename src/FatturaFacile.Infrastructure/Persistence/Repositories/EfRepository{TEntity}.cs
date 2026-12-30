@@ -69,6 +69,13 @@ public sealed class EfRepository<TEntity>(ApplicationDbContext context) : IRepos
         context.ChangeTracker.AutoDetectChangesEnabled = false;
         var tracked = Set.Local.FindEntry(entity.Id);
         context.ChangeTracker.AutoDetectChangesEnabled = detect;
+
+        // A row added and changed in the same unit of work stays an insert: marking it modified would update a missing row
+        if (tracked is { State: EntityState.Added } && ReferenceEquals(tracked.Entity, entity))
+        {
+            return;
+        }
+
         if (tracked is null || ReferenceEquals(tracked.Entity, entity))
         {
             _ = Set.Update(entity);

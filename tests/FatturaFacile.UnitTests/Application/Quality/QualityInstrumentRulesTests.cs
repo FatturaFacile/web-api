@@ -51,7 +51,7 @@ public sealed class QualityInstrumentRulesTests
         var command = new RecordCalibrationCommand(Guid.NewGuid(), "t", "d")
         {
             Result = new Optional<string?>(result),
-            AsFoundError = new Optional<decimal?>((decimal)error),
+            AsFoundError = new Optional<decimal?>(Math.Round((decimal)error, 8, MidpointRounding.ToEven)),
             ExpandedUncertainty = new Optional<decimal?>(0.05m),
             DecisionRule = new Optional<string?>(rule),
         };

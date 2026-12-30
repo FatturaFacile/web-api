@@ -23,8 +23,8 @@ public sealed class PricingItemsTests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedCatalogWorldAsync("PricingItems");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var list = await CreateListAsync(client);
-        var product = Guid.CreateVersion7();
-        var other = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
+        var other = await factory.AddReferencedProductAsync();
 
         using var store = await client.PostAsJsonAsync(Root(list), new { product_id = product, price = 10, min_quantity = 5, max_quantity = 50, discount_cascade = "10,5+5", discount_mode = "ADDITIVE", valid_from = "2026-01-01", valid_to = "2026-12-31", reason = "launch" });
         var created = (await store.ReadJsonAsync()).GetProperty("data");
@@ -68,8 +68,8 @@ public sealed class PricingItemsTests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedCatalogWorldAsync("PricingBulk");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var list = await CreateListAsync(client);
-        var product = Guid.CreateVersion7();
-        var other = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
+        var other = await factory.AddReferencedProductAsync();
         _ = await client.PostAsJsonAsync($"{Root(list)}", new { product_id = product, price = 5 });
 
         using var bulk = await client.PostAsJsonAsync($"{Root(list)}/bulk", new
@@ -103,7 +103,7 @@ public sealed class PricingItemsTests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedCatalogWorldAsync("PricingItemsInvalid");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var list = await CreateListAsync(client);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var valid = new { product_id = product, price = 1 };
         var id = (await client.CreateAsync(Root(list), valid)).Id();
 
@@ -146,7 +146,7 @@ public sealed class PricingItemsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var empty = await client.PostAsJsonAsync(url, new { });
         using var none = await client.PostAsJsonAsync(url, new { items = Array.Empty<object>() });
         using var tooMany = await client.PostAsJsonAsync(url, new { items = Enumerable.Range(0, 1001).Select(_ => new { product_id = Guid.CreateVersion7(), price = 1 }).ToArray() });
-        using var rows = await client.PostAsJsonAsync(url, new { reason = new string('r', 256), items = new object[] { new { price = -1 }, new { product_id = Guid.CreateVersion7(), price = 1, min_quantity = 0, discount_cascade = "x", discount_mode = "Y" } } });
+        using var rows = await client.PostAsJsonAsync(url, new { reason = new string('r', 256), items = new object[] { new { price = -1 }, new { product_id = await factory.AddReferencedProductAsync(), price = 1, min_quantity = 0, discount_cascade = "x", discount_mode = "Y" } } });
         using var notArray = await client.PostAsJsonAsync(url, new { items = "no" });
         using var notRows = await client.PostAsJsonAsync(url, new { items = new object[] { 5 } });
         using var reversed = await client.PostAsJsonAsync(url, new { items = new[] { new { product_id = Guid.CreateVersion7(), price = 1, valid_from = "2026-05-01", valid_to = "2026-04-01" } } });
@@ -174,9 +174,9 @@ public sealed class PricingItemsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
         var mine = await CreateListAsync(client);
         var foreign = await CreateListAsync(otherClient);
-        var foreignItem = (await otherClient.CreateAsync(Root(foreign), new { product_id = Guid.CreateVersion7(), price = 1 })).Id();
-        var ownItem = (await client.CreateAsync(Root(mine), new { product_id = Guid.CreateVersion7(), price = 1 })).Id();
-        var body = new { product_id = Guid.CreateVersion7(), price = 1 };
+        var foreignItem = (await otherClient.CreateAsync(Root(foreign), new { product_id = await factory.AddReferencedProductAsync(), price = 1 })).Id();
+        var ownItem = (await client.CreateAsync(Root(mine), new { product_id = await factory.AddReferencedProductAsync(), price = 1 })).Id();
+        var body = new { product_id = await factory.AddReferencedProductAsync(), price = 1 };
         var unknown = Guid.CreateVersion7();
 
         using var index = await client.GetAtAsync(Root(foreign));

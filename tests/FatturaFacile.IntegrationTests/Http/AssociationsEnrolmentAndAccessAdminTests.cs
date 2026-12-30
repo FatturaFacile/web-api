@@ -88,10 +88,10 @@ public sealed class AssociationsEnrolmentAndAccessAdminTests(AssociationsFactory
         using var reader = await factory.CreateBearerClientAsync(seed.World.ReaderEmail);
         using var forbidden = await reader.PostAsJsonAsync($"{Admin}/access-devices", new { area_id = seed.AreaId, name = "Gate" });
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
-        using var occupancy = await reader.GetAsync($"{Admin}/access-areas/{seed.AreaId}/occupancy");
+        using var owner = await factory.CreateBearerClientAsync(seed.World.OwnerEmail);
+        using var occupancy = await owner.GetAsync($"{Admin}/access-areas/{seed.AreaId}/occupancy");
         Assert.Equal(1, (await occupancy.DataAsync()).GetProperty("occupancy").GetInt32());
 
-        using var owner = await factory.CreateBearerClientAsync(seed.World.OwnerEmail);
         using var foreignArea = await owner.PostAsJsonAsync($"{Admin}/access-devices", new { area_id = other.AreaId, name = "Gate" });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, foreignArea.StatusCode);
         using var foreignOccupancy = await owner.GetAsync($"{Admin}/access-areas/{other.AreaId}/occupancy");

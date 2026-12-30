@@ -9,6 +9,7 @@ using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Translations;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.IntegrationTests.Persistence;
@@ -109,7 +110,10 @@ public sealed class TranslatorTests
         var group = key[..key.IndexOf('.', StringComparison.Ordinal)];
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.Translations.Add(new TranslationEntry(LocaleCode.English, group, key[(group.Length + 1)..], "English row"));
+            // The seeded row of this key goes first: the new one must be the only database row of the key
+            var name = key[(group.Length + 1)..];
+            _ = await ctx.Translations.Where(t => t.Group == group && t.Key == name).ExecuteDeleteAsync();
+            ctx.Translations.Add(new TranslationEntry(LocaleCode.English, group, name, "English row"));
             await ctx.SaveChangesAsync();
         });
 

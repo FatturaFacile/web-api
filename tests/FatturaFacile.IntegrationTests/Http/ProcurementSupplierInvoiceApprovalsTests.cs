@@ -4,7 +4,10 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.ProcurementMatchingTestSupport;
 using static FatturaFacile.IntegrationTests.Support.ProcurementOrdersTestSupport;
 
@@ -46,6 +49,7 @@ public sealed class ProcurementSupplierInvoiceApprovalsTests(ApiFactory factory)
     {
         var world = await factory.SeedProcurementWorldAsync("ApprovalSubmit");
         var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
+        await AwaitApprovalAsync(scenario.Invoice);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostNoBodyAsync($"{InvoicesRoot}/{scenario.Invoice}/submit-approval");
@@ -60,6 +64,7 @@ public sealed class ProcurementSupplierInvoiceApprovalsTests(ApiFactory factory)
     {
         var world = await factory.SeedProcurementWorldAsync("ApprovalCostCenter");
         var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
+        await AwaitApprovalAsync(scenario.Invoice);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var costCenter = Guid.NewGuid();
 
@@ -101,6 +106,7 @@ public sealed class ProcurementSupplierInvoiceApprovalsTests(ApiFactory factory)
     {
         var world = await factory.SeedProcurementWorldAsync("ApprovalIdem");
         var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
+        await AwaitApprovalAsync(scenario.Invoice);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var first = await http.PostIdempotentAsync($"{InvoicesRoot}/{scenario.Invoice}/submit-approval", new { }, "approval-key-1");
@@ -109,4 +115,12 @@ public sealed class ProcurementSupplierInvoiceApprovalsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
     }
+
+    private Task<int> AwaitApprovalAsync(Guid invoiceId) => factory.InGlobalScopeAsync(async ctx =>
+    {
+        // Only an invoice that waits for a submission can be submitted
+        var invoice = await ctx.PassiveInvoices.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(i => i.Id == invoiceId);
+        ctx.Entry(invoice).Property(nameof(PassiveInvoice.ApprovalStatus)).CurrentValue = PassiveInvoiceStatuses.ApprovalPending;
+        return await ctx.SaveChangesAsync();
+    });
 }

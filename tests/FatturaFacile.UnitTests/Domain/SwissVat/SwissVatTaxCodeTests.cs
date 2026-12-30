@@ -69,7 +69,7 @@ public sealed class SwissVatTaxCodeTests
     [InlineData(-0.01)]
     [InlineData(100.01)]
     public void Revise_RejectsARateOutsideZeroToOneHundred(double rate) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SwissVatTaxCode("S81").Revise(Standard with { RatePercent = (decimal)rate }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SwissVatTaxCode("S81").Revise(Standard with { RatePercent = Math.Round((decimal)rate, 8, MidpointRounding.ToEven) }));
 
     [Fact]
     public void Revise_RejectsACodeThatEndsBeforeItStarts() =>

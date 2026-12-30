@@ -158,6 +158,9 @@ public sealed class RebateAccrualsTests(ApiFactory factory) : IClassFixture<ApiF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var contract = await factory.InGlobalScopeAsync(async ctx =>
         {
+            var profile = new Supplier(supplier, "S-" + Guid.NewGuid().ToString("N")[..8], "Contract Supplier");
+            profile.AssignTenant(world.Tenant);
+            _ = ctx.Set<Supplier>().Add(profile);
             var created = new SupplierContract(supplier, "C-" + Guid.NewGuid().ToString("N")[..8], "Master", SupplierContractTypes.Framework, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31));
             created.AssignTenant(world.Tenant);
             _ = ctx.Set<SupplierContract>().Add(created);

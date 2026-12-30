@@ -130,7 +130,7 @@ public sealed class PortalMagicLinkQuotesTests
         var dataResolver = new PrintDataResolver(
             [new QuotePrintDocumentData(harness.Quotes, harness.QuoteItems, harness.Contacts, harness.ContactAddresses)],
             new Mock<ITranslator>().Object,
-            new Mock<IPrintCompanyReader>().Object);
+            PortalTestHarness.EmptyCompanyReader());
         var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<IQrCodeEncoder>().Object))]);
         return new PortalQuotePdfRenderer(harness.PrintTemplates, loader, dataResolver, renderEngine);
     }

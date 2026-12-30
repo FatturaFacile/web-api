@@ -232,6 +232,9 @@ public sealed class ProjectExpenseReportTests(ApiFactory factory) : IClassFixtur
         var report = (await DataAsync(await client.PostAsJsonAsync(Reports, body))).GetProperty("id").GetGuid();
         using var noRate = await client.PostAsJsonAsync(Reports, new { title = "x", period_start = "2026-01-01", period_end = "2026-01-31", currency = "EUR", items = new[] { new { expense_date = "2026-01-10", project_id = project, category_code = "MEALS", description = "x", amount = 5, currency = "CHF" } } });
         using var submitted = await client.PostAtAsync($"{Reports}/{report}/submit");
+
+        // The world comes with parity rates for the ledger: without them the company has no rate yet
+        await factory.ClearExchangeRatesAsync(world.Tenant);
         using var refused = await client.PostAtAsync($"{Reports}/{report}/approve");
         await factory.SeedExchangeRateAsync(world.Tenant, "EUR", "CHF", new DateOnly(2026, 1, 1), 0.95m);
         using var approved = await client.PostAtAsync($"{Reports}/{report}/approve");

@@ -30,7 +30,7 @@ public sealed class ProcurementThreeWayMatchTests(ApiFactory factory) : IClassFi
     public async Task Execute_WithAHigherInvoice_ReportsTheVariance()
     {
         var world = await factory.SeedProcurementWorldAsync("ThreeVariance");
-        var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
+        var scenario = await factory.AddMatchScenarioAsync(world.Tenant, invoicePrice: 13m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var match = await http.PostForDataAsync(ThreeWayRoot + "/execute", ExecuteBody(scenario, 130m), HttpStatusCode.Created);
@@ -97,7 +97,7 @@ public sealed class ProcurementThreeWayMatchTests(ApiFactory factory) : IClassFi
         var world = await factory.SeedProcurementWorldAsync("ThreeIndex");
         var foreign = await factory.SeedProcurementWorldAsync("ThreeIndexForeign");
         var ok = await factory.AddMatchScenarioAsync(world.Tenant);
-        var bad = await factory.AddMatchScenarioAsync(world.Tenant);
+        var bad = await factory.AddMatchScenarioAsync(world.Tenant, invoicePrice: 15m);
         var other = await factory.AddMatchScenarioAsync(foreign.Tenant);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var foreignHttp = await factory.CreateBearerClientAsync(foreign.OwnerEmail);
@@ -118,7 +118,7 @@ public sealed class ProcurementThreeWayMatchTests(ApiFactory factory) : IClassFi
     public async Task ApproveVariance_OverridesAMatchOutsideTheTolerance()
     {
         var world = await factory.SeedProcurementWorldAsync("ThreeApprove");
-        var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
+        var scenario = await factory.AddMatchScenarioAsync(world.Tenant, invoicePrice: 15m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var match = await http.PostForDataAsync(ThreeWayRoot + "/execute", ExecuteBody(scenario, 150m), HttpStatusCode.Created);
 
@@ -133,7 +133,7 @@ public sealed class ProcurementThreeWayMatchTests(ApiFactory factory) : IClassFi
         var world = await factory.SeedProcurementWorldAsync("ThreeApprove422");
         var foreign = await factory.SeedProcurementWorldAsync("ThreeApprove404");
         var scenario = await factory.AddMatchScenarioAsync(world.Tenant);
-        var other = await factory.AddMatchScenarioAsync(foreign.Tenant);
+        var other = await factory.AddMatchScenarioAsync(foreign.Tenant, invoicePrice: 15m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var foreignHttp = await factory.CreateBearerClientAsync(foreign.OwnerEmail);
         var matched = await http.PostForDataAsync(ThreeWayRoot + "/execute", ExecuteBody(scenario, 100m), HttpStatusCode.Created);

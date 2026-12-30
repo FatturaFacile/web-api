@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.CreditManagement.Dashboard;
 
 /// <summary>The credit insurance in force, on the credit dashboard.</summary>
@@ -14,5 +16,6 @@ public sealed record CreditDashboardInsuranceDto
     public decimal InsuredTotal { get; init; }
 
     /// <summary>Gets the number of those policies that end within thirty days.</summary>
+    [JsonPropertyName("expiring_within_30_days")]
     public int ExpiringWithin30Days { get; init; }
 }

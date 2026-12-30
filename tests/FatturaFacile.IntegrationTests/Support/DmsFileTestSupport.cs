@@ -4,6 +4,7 @@
 
 using System.Text;
 using FatturaFacile.Domain.DocumentManagement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -78,7 +79,7 @@ public static class DmsFileTestSupport
         where TEntity : class
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(db => db.Set<TEntity>().CountAsync());
+        return factory.InGlobalScopeAsync(db => db.Set<TEntity>().IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync());
     }
 
     private static async Task<Guid> UploadFileCoreAsync(HttpClient client, string title, string fileName, byte[] content)

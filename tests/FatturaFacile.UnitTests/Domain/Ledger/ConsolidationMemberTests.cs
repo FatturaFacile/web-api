@@ -29,7 +29,7 @@ public sealed class ConsolidationMemberTests
     [InlineData(0)]
     [InlineData(100.5)]
     public void New_RejectsAnOwnershipOutOfRange(double ownership) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ConsolidationMember(Guid.NewGuid(), Guid.NewGuid(), (decimal)ownership, "full"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ConsolidationMember(Guid.NewGuid(), Guid.NewGuid(), Math.Round((decimal)ownership, 8, MidpointRounding.ToEven), "full"));
 
     [Fact]
     public void New_RejectsAnUnknownMethod() =>

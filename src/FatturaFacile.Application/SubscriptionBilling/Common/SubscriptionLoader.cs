@@ -31,7 +31,15 @@ public sealed class SubscriptionLoader(
             ?? throw SubscriptionBillingErrors.SubscriptionNotFound();
         var plan = (await plans.GetByIdAsync(subscription.PlanId, cancellationToken).ConfigureAwait(false))!;
         var tiers = await planReader.TiersOfAsync(plan.Id, cancellationToken).ConfigureAwait(false);
-        var lines = await items.ListAsync(i => i.SubscriptionId == subscription.Id, cancellationToken).ConfigureAwait(false);
+        var listed = await items.ListAsync(i => i.SubscriptionId == subscription.Id, cancellationToken).ConfigureAwait(false);
+
+        // Lists are not tracked, and the changes of a subscription rewrite its lines
+        var lines = new List<SubscriptionItem>(listed.Count);
+        foreach (var line in listed)
+        {
+            lines.Add((await items.GetByIdAsync(line.Id, cancellationToken).ConfigureAwait(false))!);
+        }
+
         return new SubscriptionContext(subscription, plan, tiers, [.. lines.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id)]);
     }
 

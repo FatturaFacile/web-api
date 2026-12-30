@@ -163,7 +163,7 @@ public sealed class AdminUserTenantAccessTests(IamAccessFactory factory) : IClas
         using var admin = await AdminAsync();
         var path = $"{AdminTestSupport.Base}/users/{world.RequesterId}/tenants/{world.TenantId}";
 
-        using var created = await admin.PutAsJsonAsync(path, new { role = "accountant", modules = new { crm = "write", sales = "blocked" } });
+        using var created = await admin.PutAsJsonAsync(path, new { role = "accountant", modules = new { crm = "write", invoicing = "blocked" } });
         var createdBody = await created.ReadJsonAsync();
         using var updated = await admin.PutAsJsonAsync(path, new { modules = new { crm = "read" }, custom_role_id = (string?)null });
         var updatedBody = await updated.ReadJsonAsync();
@@ -172,7 +172,7 @@ public sealed class AdminUserTenantAccessTests(IamAccessFactory factory) : IClas
         var row = createdBody.GetProperty("data")[0];
         Assert.Equal("accountant", row.GetProperty("role").GetString());
         Assert.Equal("write", row.GetProperty("modules").GetProperty("crm").GetString());
-        Assert.Equal("blocked", row.GetProperty("modules").GetProperty("sales").GetString());
+        Assert.Equal("blocked", row.GetProperty("modules").GetProperty("invoicing").GetString());
         var changed = updatedBody.GetProperty("data")[0];
         Assert.Equal("accountant", changed.GetProperty("role").GetString());
         Assert.Equal("read", changed.GetProperty("modules").GetProperty("crm").GetString());

@@ -36,7 +36,7 @@ public sealed class SalesPricingTests(ApiFactory factory) : IClassFixture<ApiFac
         using var client = await factory.CreateBearerClientAsync(email);
 
         var priced = await PriceAsync(client, product, contact);
-        var unpriced = await PriceAsync(client, Guid.CreateVersion7(), contact);
+        var unpriced = await PriceAsync(client, await factory.AddReferencedProductAsync(), contact);
 
         Assert.Equal(("price_list", 100m), (priced.GetProperty("price_source").GetString(), priced.GetProperty("list_price").AsDecimal()));
         Assert.Equal(("none", 0m), (unpriced.GetProperty("price_source").GetString(), unpriced.GetProperty("list_price").AsDecimal()));
@@ -155,7 +155,7 @@ public sealed class SalesPricingTests(ApiFactory factory) : IClassFixture<ApiFac
     public async Task Access_IsEnforced()
     {
         var world = await factory.SeedCatalogWorldAsync("PricingAccess");
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
@@ -183,7 +183,7 @@ public sealed class SalesPricingTests(ApiFactory factory) : IClassFixture<ApiFac
         var world = await factory.SeedCatalogWorldAsync(label);
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var list = await client.CreateAsync(PriceLists, new { name = "Retail", currency = "EUR", is_default = true, items = new[] { new { product_id = product, price = 100 } } });
         return (world.OwnerEmail, contact, product, list.Id());
     }

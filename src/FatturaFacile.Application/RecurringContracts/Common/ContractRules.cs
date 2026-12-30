@@ -156,7 +156,8 @@ public static class ContractRules
     }
 
     private static bool IsPeriod(string value) =>
-        value.Length == 7 && value[4] == '-' && value.Where((_, index) => index != 4).All(char.IsAsciiDigit);
+        value.Length == 7 && value[4] == '-' && value.Where((_, index) => index != 4).All(char.IsAsciiDigit)
+            && int.Parse(value.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture) is >= 1 and <= 12;
 
     private static bool Present(ICollection<ValidationFailure> failures, string field, bool hasValue, bool isNull, Presence presence)
     {

@@ -8,9 +8,9 @@ namespace FatturaFacile.Application.Sales.Invoices;
 
 /// <summary>
 /// Runs the deferred billing: one deferred invoice per customer for every delivery note dispatched up to a date and not billed
-/// yet (Laravel "OrderBillingController@deferredRun").
+/// yet (Laravel "OrderBillingController@deferredRun"). The run is not one transaction: each group commits on its own.
 /// </summary>
-public sealed record RunDeferredInvoicingCommand : ICommand<DeferredRunResultDto>, ITransactionalRequest
+public sealed record RunDeferredInvoicingCommand : ICommand<DeferredRunResultDto>
 {
     /// <summary>
     /// Gets the last dispatch date to bill (required).

@@ -50,8 +50,12 @@ public sealed class ClmClauseTemplateSeederTests
 
         await db.InGlobalScopeAsync(SeedAsync);
 
+        // The deleted template stays as the only row of its code, still deleted
         await db.InGlobalScopeAsync(async ctx =>
-            Assert.False(await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().AnyAsync(t => t.Code == "CLM-SLA-999")));
+        {
+            var template = await ctx.Set<ClmClauseTemplate>().IgnoreQueryFilters().SingleAsync(t => t.Code == "CLM-SLA-999");
+            Assert.NotNull(template.DeletedAt);
+        });
     }
 
     [Fact]

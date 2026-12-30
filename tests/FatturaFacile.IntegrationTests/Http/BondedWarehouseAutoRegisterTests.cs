@@ -24,6 +24,18 @@ public sealed class BondedWarehouseAutoRegisterTests(BondedAutoRegisterFactory f
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await CreatedAsync(client, $"{Root}/authorizations", AuthorizationBody(warehouse, "CH-AUTO-1", "Swiss_OZL", 100_000m));
         const string Customs = CustomsTestSupport.Root;
+
+        // A declaration is only accepted once the declarant of the company is known
+        using var saved = await client.PutJsonAsync(Customs + "/settings", new
+        {
+            trader_identification_number = "CHE123456789",
+            declarant_number = 1,
+            declarant_name = "Spedizioni SA",
+            declarant_street = "Via Dogana 1",
+            declarant_postal_code = "6830",
+            declarant_city = "Chiasso",
+            declarant_country = "CH",
+        });
         using var created = await client.PostJsonAsync(Customs + "/declarations", CustomsTestSupport.ImportBody(world.Customer));
         var id = CustomsTestSupport.Id(await created.DataAsync(HttpStatusCode.Created));
         using var validated = await client.PostAtAsync($"{Customs}/declarations/{id}/validate");
@@ -31,6 +43,7 @@ public sealed class BondedWarehouseAutoRegisterTests(BondedAutoRegisterFactory f
 
         var proposals = await ReadDataAsync(client, $"{Root}/mrn-proposals");
 
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
         Assert.Equal("pending", Assert.Single(proposals.EnumerateArray()).GetProperty("status").GetString());
     }

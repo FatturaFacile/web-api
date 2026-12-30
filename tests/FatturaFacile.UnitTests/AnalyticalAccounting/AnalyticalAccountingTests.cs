@@ -131,12 +131,13 @@ public sealed class AnalyticalAccountingTests
         var all = new List<AnalyticalCenter> { root, child };
 
         var first = CenterTree.RefreshPaths(all);
+        var nested = (child.Depth, child.Path);
         var again = CenterTree.RefreshPaths(all);
         child.ParentId = null;
         var moved = CenterTree.RefreshPaths(all);
 
         Assert.Equal(2, first.Count);
-        Assert.Equal((1, $"/{root.Id}/{child.Id}/"), (child.Depth, child.Path));
+        Assert.Equal((1, $"/{root.Id}/{child.Id}/"), nested);
         Assert.Empty(again);
         Assert.Equal([child], moved);
         Assert.Equal((0, $"/{child.Id}/"), (child.Depth, child.Path));

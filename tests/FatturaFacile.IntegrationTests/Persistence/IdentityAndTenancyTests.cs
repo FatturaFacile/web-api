@@ -159,7 +159,8 @@ public sealed class IdentityAndTenancyTests
         Assert.Equal(local.ToUniversalTime(), UtcDateTimeConverter.ToUtc(local));
         Assert.Equal(DateTimeKind.Utc, UtcDateTimeConverter.ToUtc(unspecified).Kind);
         Assert.Equal(utc, UtcDateTimeConverter.ToUtc(utc));
-        Assert.Throws<ArgumentOutOfRangeException>(() => UtcDateTimeConverter.ToUtc(DateTime.SpecifyKind(utc, (DateTimeKind)42)));
+        // Since .NET 11 a DateTime with an unknown kind cannot even be built, so the converter never sees one
+        Assert.Throws<ArgumentException>(() => UtcDateTimeConverter.ToUtc(DateTime.SpecifyKind(utc, (DateTimeKind)42)));
         Assert.Equal("active_tenant_id", NamingConventions.ToSnakeCase("ActiveTenantId"));
         Assert.Equal("permissions", NamingConventions.ToSnakeCase("_permissions"));
         Assert.Throws<ArgumentException>(() => NamingConventions.ToSnakeCase(" "));

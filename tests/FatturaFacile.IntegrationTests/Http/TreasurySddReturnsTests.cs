@@ -63,7 +63,9 @@ public sealed class TreasurySddReturnsTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.OK, settled.StatusCode);
         Assert.Equal(HttpStatusCode.Created, recorded.StatusCode);
         Assert.Equal(("AM04", "No funds"), (row.GetProperty("reason_code").GetString(), row.GetProperty("reason_description").GetString()));
-        Assert.Equal("treasury_sdd_item_returned", (await repeated.ReadJsonAsync()).RuleCode());
+        // Recording the same debit again books nothing: the return already on file is answered
+        Assert.Equal(HttpStatusCode.Created, repeated.StatusCode);
+        Assert.Equal(row.Id(), (await repeated.ReadJsonAsync()).GetProperty("data").Id());
         Assert.Equal(HttpStatusCode.OK, imported.StatusCode);
         Assert.Equal((1, 0, "NOT-A-DEBIT"), (result.GetProperty("processed").GetInt32(), result.GetProperty("already_processed").GetInt32(), result.GetProperty("unmatched")[0].GetString()));
         Assert.Equal((0, 1), (again.GetProperty("processed").GetInt32(), again.GetProperty("already_processed").GetInt32()));
@@ -82,7 +84,7 @@ public sealed class TreasurySddReturnsTests(ApiFactory factory) : IClassFixture<
         using var empty = await client.PostAsJsonAsync(Returns, new { });
         using var bad = await client.PostAsJsonAsync(Returns, new { collection_item_id = Guid.NewGuid(), reason_code = "x", bank_fee = -1 });
         using var unknown = await client.PostAsJsonAsync(Returns, new { collection_item_id = Guid.NewGuid(), reason_code = "AM04" });
-        using var noFile = await client.PostAsync(new Uri(Returns + "/import", UriKind.Relative), new MultipartFormDataContent());
+        using var noFile = await client.PostAsync(new Uri(Returns + "/import", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var notXml = await UploadAsync(client, "plain text");
         using var readerWrite = await reader.PostAsJsonAsync(Returns, new { });
         using var readerImport = await UploadAsync(reader, "<Document/>");

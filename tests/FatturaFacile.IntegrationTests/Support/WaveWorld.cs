@@ -23,6 +23,9 @@ public sealed record WaveWorld(Guid Tenant, string Owner, string Reader, string 
     /// <summary>Gets the stock item A, which holds the stock of the world.</summary>
     public Guid ItemA { get; init; }
 
+    /// <summary>Gets the lot the stock of item A is in.</summary>
+    public Guid ItemALot { get; init; }
+
     /// <summary>Gets the stock item B, which has no stock.</summary>
     public Guid ItemB { get; init; }
 }

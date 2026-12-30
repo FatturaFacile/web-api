@@ -81,7 +81,8 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
 
         Assert.Equal(HttpStatusCode.OK, executed.StatusCode);
         var run = await executed.ReportDataAsync();
-        Assert.Equal(("completed", 1, 1, 0, 50m), (run.GetProperty("status").GetString(), run.GetProperty("total_subscriptions_evaluated").GetInt32(), run.GetProperty("successful_invoices_count").GetInt32(), run.GetProperty("failed_invoices_count").GetInt32(), run.GetProperty("total_invoiced_amount").GetDecimal()));
+        // The run totals the issued documents, VAT included: 50 plus the Swiss 8.1%
+        Assert.Equal(("completed", 1, 1, 0, 54.05m), (run.GetProperty("status").GetString(), run.GetProperty("total_subscriptions_evaluated").GetInt32(), run.GetProperty("successful_invoices_count").GetInt32(), run.GetProperty("failed_invoices_count").GetInt32(), run.GetProperty("total_invoiced_amount").GetDecimal()));
         Assert.StartsWith("RUN-", run.GetProperty("run_number").GetString(), StringComparison.Ordinal);
         var second = await repeated.ReportDataAsync();
         Assert.Equal(0, second.GetProperty("successful_invoices_count").GetInt32());
@@ -195,8 +196,10 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         var world = await factory.SeedInvoicingWorldAsync("SbRevenue");
         var customer = await factory.AddContactAsync(world.Tenant, "Revenue SA");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var plan = await CreatePlanAsync(client, "REV", "Revenue plan", 100m);
-        var id = await CreateSubscriptionAsync(client, customer, plan, Today.AddDays(-10));
+        var plan = await CreatePlanAsync(client, "REV", "Revenue plan", 100m, interval: "quarterly");
+
+        // One period, begun long enough ago that its first month has ended whatever the day is
+        var id = await CreateSubscriptionAsync(client, customer, plan, Today.AddMonths(-2));
         using var billed = await client.PostAsJsonAsync($"{Contracts}/{id}/bill", new { });
 
         using var list = await client.GetAtAsync($"{Base}/revenue-contracts");
@@ -234,12 +237,14 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         using var billed = await client.PostAsJsonAsync($"{Contracts}/{id}/bill", new { });
         await AddLinkAsync(world.Tenant, customer, "portal-valid", PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(1));
         await AddLinkAsync(world.Tenant, customer, "portal-expired", PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(-1));
-        await AddLinkAsync(world.Tenant, customer, "portal-scoped", "supplier_portal", DateTime.UtcNow.AddDays(1));
+        await AddLinkAsync(world.Tenant, customer, "portal-scoped", PortalAccessToken.DashboardType, DateTime.UtcNow.AddDays(1), scopedTo: Guid.NewGuid());
+        await AddLinkAsync(world.Tenant, customer, "portal-supplier", "supplier_portal", DateTime.UtcNow.AddDays(1));
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
         using var valid = await anonymous.GetAtAsync($"{Portal}/portal-valid");
         using var expired = await anonymous.GetAtAsync($"{Portal}/portal-expired");
         using var scoped = await anonymous.GetAtAsync($"{Portal}/portal-scoped");
+        using var supplier = await anonymous.GetAtAsync($"{Portal}/portal-supplier");
         using var unknown = await anonymous.GetAtAsync($"{Portal}/portal-unknown");
 
         Assert.Equal(HttpStatusCode.OK, billed.StatusCode);
@@ -248,6 +253,7 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(("active", 1), (row.GetProperty("status").GetString(), row.GetProperty("invoices").GetArrayLength()));
         Assert.Equal(HttpStatusCode.NotFound, expired.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, scoped.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, supplier.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
@@ -291,10 +297,10 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         Assert.NotEqual(Guid.Empty, id);
     }
 
-    private static async Task<Guid> CreatePlanAsync(HttpClient client, string code, string name, decimal basePrice, bool withFeature = false)
+    private static async Task<Guid> CreatePlanAsync(HttpClient client, string code, string name, decimal basePrice, bool withFeature = false, string interval = "monthly")
     {
-        object[] features = withFeature ? [new { feature_code = "api_calls", name = "API calls", metric_type = "usage", included_quantity = 100, overage_unit_price = 0.5 }] : [];
-        using var response = await client.PostAsJsonAsync(Plans, new { plan_code = code, name, billing_interval = "monthly", pricing_model = "flat_fee", base_price = basePrice, setup_fee = 0, features });
+        object[] features = withFeature ? [new { feature_code = "api_calls", name = "API calls", metric_type = "metered_quota", included_quantity = 100, overage_unit_price = 0.5 }] : [];
+        using var response = await client.PostAsJsonAsync(Plans, new { plan_code = code, name, billing_interval = interval, pricing_model = "flat_fee", base_price = basePrice, setup_fee = 0, features });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReportDataAsync()).GetProperty("id").GetGuid();
     }
@@ -322,13 +328,18 @@ public sealed class SubscriptionOperationsTests(ApiFactory factory) : IClassFixt
         return (data.GetProperty("id").GetGuid(), meter.GetProperty("id").GetGuid(), flat.GetProperty("id").GetGuid());
     }
 
-    private async Task AddLinkAsync(Guid tenant, Guid contact, string token, string type, DateTime expiresAt)
+    private async Task AddLinkAsync(Guid tenant, Guid contact, string token, string type, DateTime expiresAt, Guid? scopedTo = null)
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
             var link = new PortalAccessToken(contact, hash, type, expiresAt, isSingleUse: false);
             link.AssignTenant(tenant);
+            if (scopedTo is { } record)
+            {
+                link.LimitTo("sales_quote", record);
+            }
+
             ctx.Set<PortalAccessToken>().Add(link);
             return await ctx.SaveChangesAsync();
         });

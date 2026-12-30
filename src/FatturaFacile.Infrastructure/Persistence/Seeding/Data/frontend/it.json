@@ -10159,7 +10159,7 @@
   "CUSTOM_FIELDS.UI.remove_tab": "Rimuovi scheda",
   "CUSTOM_FIELDS.UI.required_hint": "Obbligatorio sempre, oppure solo quando la regola qui sotto è soddisfatta.",
   "CUSTOM_FIELDS.UI.restore": "Ripristina",
-  "CUSTOM_FIELDS.UI.rich_text_placeholder": "Scrivi il testo: usa {{variabile}} per inserire un dato del documento.",
+  "CUSTOM_FIELDS.UI.rich_text_placeholder": "Scrivi il testo: usa {{variable}} per inserire un dato del documento.",
   "CUSTOM_FIELDS.UI.rule_add_condition": "Aggiungi condizione",
   "CUSTOM_FIELDS.UI.rule_add_group": "Aggiungi gruppo",
   "CUSTOM_FIELDS.UI.rule_combinator": "Combinazione",

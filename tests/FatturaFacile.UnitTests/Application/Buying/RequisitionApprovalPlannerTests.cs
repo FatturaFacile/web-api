@@ -20,7 +20,7 @@ public sealed class RequisitionApprovalPlannerTests : IDisposable
     [InlineData(20000, 3)]
     public async Task Plan_WithoutAnyMatrix_UsesTheDefaultTiersOfTheAmount(double amount, int tiers)
     {
-        var requisition = _harness.AddRequisition(configure: r => r.SetTotal((decimal)amount));
+        var requisition = _harness.AddRequisition(configure: r => r.SetTotal(Math.Round((decimal)amount, 8, MidpointRounding.ToEven)));
 
         var plan = await Planner().PlanAsync(requisition, CancellationToken.None);
 

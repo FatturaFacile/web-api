@@ -75,7 +75,8 @@ public sealed class RmaEngineQueueTests(ApiFactory factory) : IClassFixture<ApiF
             totals.Add(await TotalAsync(query));
         }
 
-        Assert.Equal([4, 1, 1, 2, 1, 1, 0, 1, 1, 4, 0, 4, 1, 1, 0, 2, 1, 2, 1, 1, 4, 0, 0], totals);
+        // A return follows the jurisdiction of the invoice it refers to, and the invoices sold here are Italian
+        Assert.Equal([4, 1, 1, 2, 1, 1, 0, 1, 1, 4, 0, 4, 1, 1, 0, 2, 1, 2, 1, 1, 0, 4, 0], totals);
 
         var oldest = await ListAsync("?sort=aging");
         var byNumber = await ListAsync("?sort_by=rma_number&sort_dir=asc");
@@ -88,7 +89,7 @@ public sealed class RmaEngineQueueTests(ApiFactory factory) : IClassFixture<ApiF
 
         using var invalid = await client.GetAtAsync(EngineRmas + "?status=bogus&stage=x&channel=x&carrier_code=ups&aging_days=-1&legal_entity_id=x&fiscal_country=XX&customer_id=x&from=1&to=2&sort_by=nope");
         using var tooLong = await client.GetAtAsync(EngineRmas + "?search=" + new string('s', 101));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["aging_days", "carrier_code", "channel", "customer_id", "fiscal_country", "from", "legal_entity_id", "stage", "status", "to"]), (invalid.StatusCode, await invalid.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "aging_days,carrier_code,channel,customer_id,fiscal_country,from,legal_entity_id,stage,status,to"), (invalid.StatusCode, string.Join(',', await invalid.ErrorKeysAsync())));
         Assert.Equal(["search"], await tooLong.ErrorKeysAsync());
 
         var summary = await SummaryAsync(client, string.Empty);
@@ -103,7 +104,7 @@ public sealed class RmaEngineQueueTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(((1, 1), (0, 0), 0, 0m), (Stage(ecommerce, "pending_approval"), Stage(ecommerce, "in_transit"), ecommerce.GetProperty("settled_this_month").GetInt32(), ecommerce.GetProperty("refunded_this_month").AsDecimal()));
 
         using var badSummary = await client.GetAtAsync(EngineRoot + "/summary?channel=x&from=2026");
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["channel", "from"]), (badSummary.StatusCode, await badSummary.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "channel,from"), (badSummary.StatusCode, string.Join(',', await badSummary.ErrorKeysAsync())));
     }
 
     [Fact]

@@ -311,7 +311,10 @@ public sealed class ContractRegisterObligationsTests(ApiFactory factory) : IClas
         var (_, memberEmail) = await factory.AddMemberAsync(world.Tenant, "RgMember", TenantRoles.Member);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(memberEmail);
-        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+
+        // Only the contract managers see the register: the grant opens it for reading without opening any write
+        var (_, readerEmail) = await factory.AddMemberAsync(world.Tenant, "RgReader", TenantRoles.Member, "contracts.read");
+        using var reader = await factory.CreateBearerClientAsync(readerEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var item = await CreateAsync(owner, contract, new { type = "obligation", title = "Guarded", due_date = Day(5) });
         var form = new { type = "obligation", title = "x", due_date = Day(1) };

@@ -15,7 +15,7 @@ public sealed class ConfirmOcrExtractionCommandValidator : AbstractValidator<Con
         _ = RuleFor(c => c).Custom((command, context) =>
         {
             OcrReviewedRules.Check(command.Document, context);
-            OcrReviewedRules.CheckTotals(command.Document.Totals, context);
+            OcrReviewedRules.CheckTotals(command.Document?.Totals, context);
         });
     }
 }

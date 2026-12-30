@@ -107,7 +107,7 @@ public sealed class LookupEbillRecipientCommandHandler(
         answer.LastVerifiedAt = now;
         if (customer is null)
         {
-            return mapper.Map<EbillSubscriptionDto>(answer) with { Id = null };
+            return mapper.Map<EbillSubscriptionDto>(answer) with { Id = null, CustomerId = null };
         }
 
         answer.CustomerId = customer.Id;

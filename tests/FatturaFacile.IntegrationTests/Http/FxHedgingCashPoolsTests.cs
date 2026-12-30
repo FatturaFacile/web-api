@@ -4,7 +4,9 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.FxHedging;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -259,6 +261,9 @@ public sealed class FxHedgingCashPoolsTests(ApiFactory factory) : IClassFixture<
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var year = DateTime.UtcNow.Year;
+
+        // The reference data seeded at startup may hold rates of the current year; the first pool is activated without any
+        _ = await factory.InGlobalScopeAsync(db => db.Set<FxSafeHarbourRate>().IgnoreQueryFilters().Where(r => r.TenantId == null && r.Currency == "EUR").ExecuteDeleteAsync());
 
         var missingPool = (await client.CreateAsync(Root, FxHedgingTestSupport.PoolBody(holding, account))).Id();
         var missingParticipant = await factory.AddFxParticipantAsync(world.Tenant, missingPool, subsidiary, await factory.AddFxBankAccountAsync(world.Tenant, OtherEuroIban, "EUR"), "IT");

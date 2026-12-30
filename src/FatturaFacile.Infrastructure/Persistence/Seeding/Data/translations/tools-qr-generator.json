@@ -83,7 +83,7 @@
     "TOOLS.QR_GENERATOR.PHONE": "Telefonnummer",
     "TOOLS.QR_GENERATOR.NAME": "Name des Empfängers",
     "TOOLS.QR_GENERATOR.IBAN": "IBAN",
-    "TOOLS.QR_GENERATOR.BIC": "BIC (optional)",
+    "TOOLS.QR_GENERATOR.BIC": "BIC (freiwillig)",
     "TOOLS.QR_GENERATOR.AMOUNT": "Betrag in EUR (optional)",
     "TOOLS.QR_GENERATOR.REMITTANCE": "Verwendungszweck",
     "TOOLS.QR_GENERATOR.ECL": "Fehlerkorrektur",

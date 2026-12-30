@@ -40,7 +40,7 @@ public sealed class SaveUsTaxRateCommandValidatorTests
     [InlineData(25.1)]
     public async Task Validate_RejectsARateOutOfRange(double rate)
     {
-        var result = await Validator().ValidateAsync(Valid() with { RatePercent = Some<decimal?>((decimal)rate) });
+        var result = await Validator().ValidateAsync(Valid() with { RatePercent = Some<decimal?>(Math.Round((decimal)rate, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(["rate_percent"], Names(result));
     }

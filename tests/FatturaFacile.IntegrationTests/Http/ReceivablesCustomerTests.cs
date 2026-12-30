@@ -49,8 +49,11 @@ public sealed class ReceivablesCustomerTests(ApiFactory factory) : IClassFixture
     [Fact]
     public async Task Statement_BuildsTheOpeningMovementsOpenItemsAgingAndCredit()
     {
-        var (client, _, customer) = await factory.SeedReceivablesAsync("RcStatement");
+        var (client, world, customer) = await factory.SeedReceivablesAsync("RcStatement");
         using var http = client;
+
+        // Without a currency the statement is in the one of the company
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "EUR");
         var path = $"{Root}/customers/{customer}/statement";
 
         using var statement = await http.GetAtAsync(path + "?from=2000-01-01&to=2099-12-31&currency=EUR");

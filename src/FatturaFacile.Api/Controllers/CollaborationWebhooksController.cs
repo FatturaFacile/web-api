@@ -87,6 +87,7 @@ public sealed class CollaborationWebhooksController(ISender mediator, IWorkspace
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The answer Slack expects.</returns>
     [HttpPost("slack/interactions", Name = "collaboration.workspace.webhooks.slack.interactions")]
+    [RawRequestBody]
     [EnableRateLimiting(RateLimitingSettings.CollaborationWebhookPolicy)]
     [RequestSizeLimit(MaximumBodyBytes)]
     [ProducesResponseType(StatusCodes.Status200OK)]

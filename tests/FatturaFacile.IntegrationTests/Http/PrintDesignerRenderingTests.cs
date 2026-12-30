@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using FatturaFacile.Domain.PrintDesigner;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.PrintDesignerTestSupport;
 
@@ -209,9 +211,13 @@ public sealed class PrintDesignerRenderingTests(ApiFactory factory) : IClassFixt
     {
         var world = await factory.SeedPrintWorldAsync("PrintVersionZones");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        const string qrLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
-        var id = (await client.CreateAsync(Root, TemplateBody("Zoned", "invoice", qrLayout, ("protected_zones", new object[] { new { zone_type = "swiss_qr_bill_bottom_105mm", is_locked = false, perforation_scissors_line_enabled = false } })))).Id();
-        using var plain = await client.PutAsJsonAsync($"{Root}/{id}", TemplateBody("Zoned", "invoice", qrLayout, ("page_size", "a5"), ("orientation", "landscape")));
+        const string textLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
+
+        // A template with the payment part zone has to draw it, 105 mm above the bottom of the sheet
+        var zoned = JsonNode.Parse(textLayout)!;
+        zoned["elements"]!.AsArray().Add((JsonNode)PrintLayoutBuilder.SwissQrBill("qr_bill", 192d));
+        var id = (await client.CreateAsync(Root, TemplateBody("Zoned", "invoice", zoned.ToJsonString(), ("protected_zones", new object[] { new { zone_type = "swiss_qr_bill_bottom_105mm", is_locked = false, perforation_scissors_line_enabled = false } })))).Id();
+        using var plain = await client.PutAsJsonAsync($"{Root}/{id}", TemplateBody("Zoned", "invoice", textLayout, ("page_size", "a5"), ("orientation", "landscape")));
         Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
 
         using var rollback = await client.PostAsJsonAsync($"{Root}/{id}/versions/1/rollback", new { });

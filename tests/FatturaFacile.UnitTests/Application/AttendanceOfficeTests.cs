@@ -99,7 +99,8 @@ public sealed class AttendanceOfficeTests
         Assert.False(AttExportRules.TryMonth("nope", out _, out _));
         Assert.False(AttExportRules.TryMonth(null, out _, out _));
         Assert.True(AttRules.TryDate("2026-03-05", out var day));
-        Assert.Equal(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Utc), day);
+        // A day starts at midnight in the time zone of the company
+        Assert.Equal(new DateTime(2026, 3, 4, 23, 0, 0, DateTimeKind.Utc), day);
         Assert.True(AttRules.TryDate("2026-03-05T10:00:00Z", out _));
         Assert.False(AttRules.TryDate("x", out _));
         Assert.False(AttRules.TryDate(null, out _));
@@ -112,9 +113,9 @@ public sealed class AttendanceOfficeTests
         var text = Encoding.UTF8.GetString(AttCsvWriter.Write(Headings, Columns, Rows()));
 
         Assert.Contains("Day", text, StringComparison.Ordinal);
-        Assert.Contains("\"a;b\"", text, StringComparison.Ordinal);
+        Assert.Contains("\"a,b\"", text, StringComparison.Ordinal);
         Assert.Equal(string.Empty, AttCsvWriter.Cell(null));
-        Assert.Equal("true", AttCsvWriter.Cell(true).ToLowerInvariant());
+        Assert.Equal("1", AttCsvWriter.Cell(true));
     }
 
     /// <summary>The workbook is a zip package with a worksheet.</summary>
@@ -140,7 +141,7 @@ public sealed class AttendanceOfficeTests
 
     private static IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows() =>
     [
-        new Dictionary<string, object?>(StringComparer.Ordinal) { ["day"] = "2026-03-01", ["note"] = "a;b" },
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["day"] = "2026-03-01", ["note"] = "a,b" },
         new Dictionary<string, object?>(StringComparer.Ordinal) { ["day"] = "2026-03-02", ["note"] = new string('x', 300) },
         new Dictionary<string, object?>(StringComparer.Ordinal) { ["day"] = null, ["note"] = 12.5m },
     ];

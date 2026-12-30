@@ -107,9 +107,9 @@ public sealed class ItalianPayrollSettingsTests(ApiFactory factory) : IClassFixt
     {
         var world = await factory.SeedPurchasesWorldAsync("ItPayGl");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var wages = (await owner.CreateAccountAsync("6100", type: "expense")).Id();
-        var payable = (await owner.CreateAccountAsync("2100", type: "liability")).Id();
-        var other = (await owner.CreateAccountAsync("2200", type: "liability")).Id();
+        var wages = (await owner.CreateAccountAsync("6190", type: "expense")).Id();
+        var payable = (await owner.CreateAccountAsync("2190", type: "liability")).Id();
+        var other = (await owner.CreateAccountAsync("2290", type: "liability")).Id();
 
         using var first = await owner.PutAsJsonAsync($"{Root}/gl-accounts", new
         {

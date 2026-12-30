@@ -168,7 +168,7 @@ public sealed class PriceListTests
     {
         var list = new PriceList("N", "EUR");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => list.SetParent(Guid.NewGuid(), (decimal)adjustment));
+        Assert.Throws<ArgumentOutOfRangeException>(() => list.SetParent(Guid.NewGuid(), Math.Round((decimal)adjustment, 8, MidpointRounding.ToEven)));
     }
 
     [Fact]

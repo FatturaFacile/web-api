@@ -197,7 +197,9 @@ public sealed class InterceptorTests
         {
             ctx.Companies.Remove(await ctx.Companies.IgnoreQueryFilters().SingleAsync(c => c.Id == company));
             await ctx.SaveChangesAsync();
-            return await ctx.Companies.IgnoreQueryFilters().CountAsync();
+
+            // Companies are soft-deleted: the filtered query no longer sees the row
+            return await ctx.Companies.CountAsync();
         });
 
         Assert.Equal(0, remaining);

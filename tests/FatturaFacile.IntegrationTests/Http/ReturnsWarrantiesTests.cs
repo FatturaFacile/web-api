@@ -48,7 +48,7 @@ public sealed class ReturnsWarrantiesTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal((false, Day(Today.AddDays(-11)), 0, "not_started"), Reason(await early.ReadJsonAsync()));
         Assert.Equal((false, Day(Today.AddDays(21)), 0, "expired"), Reason(await late.ReadJsonAsync()));
         Assert.Equal((true, Day(Today.AddDays(20)), 0), Validity(await last.ReadJsonAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["on"]), (badDate.StatusCode, await badDate.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "on"), (badDate.StatusCode, await badDate.ErrorKeyListAsync()));
         Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.NotFound), (missing.StatusCode, missingValidity.StatusCode));
         Assert.Equal("warranty_not_found", await missing.ProblemCodeAsync());
     }
@@ -89,7 +89,7 @@ public sealed class ReturnsWarrantiesTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(["contact_id"], await foreignCustomer.ErrorKeysAsync());
         Assert.Equal(["invoice_id"], await wrongInvoice.ErrorKeysAsync());
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["serial_number"]), (duplicate.StatusCode, await duplicate.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "serial_number"), (duplicate.StatusCode, await duplicate.ErrorKeyListAsync()));
         Assert.Equal(HttpStatusCode.OK, voided.StatusCode);
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
     }
@@ -143,13 +143,13 @@ public sealed class ReturnsWarrantiesTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(("labor", "Labour only"), (coverageData.GetProperty("coverage_type").GetString(), coverageData.GetProperty("coverage_terms").GetString()));
         Assert.Equal(("labor", JsonValueKind.Null), (clearedData.GetProperty("coverage_type").GetString(), clearedData.GetProperty("coverage_terms").ValueKind));
         Assert.Equal((Day(Today.AddDays(1)), Day(Today.AddDays(60))), (periodData.GetProperty("starts_on").GetString(), periodData.GetProperty("ends_on").GetString()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["ends_on"]), (endEarly.StatusCode, await endEarly.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "ends_on"), (endEarly.StatusCode, await endEarly.ErrorKeyListAsync()));
         Assert.Equal(["coverage_type", "starts_on"], await invalid.ErrorKeysAsync());
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal(["reason"], await noReason.ErrorKeysAsync());
         Assert.Equal(("void", "Registered by mistake", false, "void"), (voidedData.GetProperty("status").GetString(), voidedData.GetProperty("void_reason").GetString(), voidedData.GetProperty("validity").GetProperty("valid").GetBoolean(), voidedData.GetProperty("validity").GetProperty("reason").GetString()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"]), (voidAgain.StatusCode, await voidAgain.ErrorKeysAsync()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"]), (changeVoid.StatusCode, await changeVoid.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status"), (voidAgain.StatusCode, await voidAgain.ErrorKeyListAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status"), (changeVoid.StatusCode, await changeVoid.ErrorKeyListAsync()));
         Assert.Equal(HttpStatusCode.NotFound, voidMissing.StatusCode);
         Assert.Equal("void", (await validity.ReadJsonAsync()).GetProperty("data").GetProperty("reason").GetString());
     }
@@ -206,7 +206,7 @@ public sealed class ReturnsWarrantiesTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.OK, paged.StatusCode);
         Assert.Equal(1, body.GetProperty("data").GetArrayLength());
         Assert.Equal(3, body.GetProperty("meta").GetProperty("total").GetInt32());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["contact_id", "expired", "expiring", "product_id", "search", "status"]), (bad.StatusCode, await bad.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "contact_id,expired,expiring,product_id,search,status"), (bad.StatusCode, await bad.ErrorKeyListAsync()));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, tooFar.StatusCode);
     }
 

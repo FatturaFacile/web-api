@@ -175,7 +175,8 @@ public sealed class RevenueScheduler(
             return known;
         }
 
-        var contract = (await contracts.ListAsync(c => c.SubscriptionId == subscription.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var stored = (await contracts.ListAsync(c => c.SubscriptionId == subscription.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var contract = stored is null ? null : await contracts.GetByIdAsync(stored.Id, cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             contract = new RevenueContract("REV-" + subscription.SubscriptionNumber, subscription.Id, subscription.Currency, subscription.StartDate, subscription.TermEndDate);

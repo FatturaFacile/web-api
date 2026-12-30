@@ -40,6 +40,8 @@ public static class AcademyTestSupport
             for (var index = 0; index < emails.Length; index++)
             {
                 var user = await TestData.AddUserAsync(context, emails[index]);
+                // The academy tests read its content in Italian, the language of the users
+                user.Locale = "it-CH";
                 await TestData.AddMembershipAsync(context, tenant.Id, user.Id, roles[index]);
             }
 

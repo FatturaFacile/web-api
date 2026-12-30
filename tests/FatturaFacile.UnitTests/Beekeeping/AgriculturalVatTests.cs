@@ -28,9 +28,9 @@ public sealed class AgriculturalVatTests
     {
         var quote = AgriculturalVat.Quote(Profile("IT", regime), kind, 100m, "direct");
 
-        Assert.Equal((decimal)rate, quote.Rate);
-        Assert.Equal((decimal)rate, quote.Vat);
-        Assert.Equal(100m + (decimal)rate, quote.Gross);
+        Assert.Equal(Math.Round((decimal)rate, 8, MidpointRounding.ToEven), quote.Rate);
+        Assert.Equal(Math.Round((decimal)rate, 8, MidpointRounding.ToEven), quote.Vat);
+        Assert.Equal(100m + Math.Round((decimal)rate, 8, MidpointRounding.ToEven), quote.Gross);
         Assert.Equal(deductible, quote.InputVatDeductible);
         Assert.Equal([note], quote.Notes);
     }
@@ -59,7 +59,7 @@ public sealed class AgriculturalVatTests
     [InlineData("beeswax", 8.1)]
     [InlineData("non_food", 8.1)]
     public void Quote_Switzerland(string kind, double rate) =>
-        Assert.Equal((decimal)rate, AgriculturalVat.Quote(Profile("CH", "standard"), kind, 100m, "wholesale").Rate);
+        Assert.Equal(Math.Round((decimal)rate, 8, MidpointRounding.ToEven), AgriculturalVat.Quote(Profile("CH", "standard"), kind, 100m, "wholesale").Rate);
 
     /// <summary>Each country has its own regimes.</summary>
     [Fact]

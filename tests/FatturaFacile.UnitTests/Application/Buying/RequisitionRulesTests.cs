@@ -18,7 +18,7 @@ public sealed class RequisitionRulesTests
     [InlineData(10000, 2)]
     [InlineData(10000.01, 3)]
     public void Resolve_PicksEveryTierReached(double amount, int expectedTiers) =>
-        Assert.Equal(expectedTiers, RequisitionApprovalChain.Resolve((decimal)amount).Count);
+        Assert.Equal(expectedTiers, RequisitionApprovalChain.Resolve(Math.Round((decimal)amount, 8, MidpointRounding.ToEven)).Count);
 
     [Fact]
     public void SerializedChain_RoundTripsInLevelOrder()

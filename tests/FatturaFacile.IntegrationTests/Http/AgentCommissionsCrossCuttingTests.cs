@@ -71,7 +71,13 @@ public sealed class AgentCommissionsCrossCuttingTests(ApiFactory factory) : ICla
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { "/agents/" + SomeId, "/zones/" + SomeId, "/rules/" + SomeId, "/fiscal-parameters/" + SomeId })
+        // A fiscal parameter is saved per key, without an identifier in the path
+        using var saveParameter = await anonymous.PutAsJsonAsync(Root + "/fiscal-parameters", new { });
+        using var deleteParameter = await anonymous.DeleteAtAsync(Root + "/fiscal-parameters/" + SomeId);
+        Assert.Equal(HttpStatusCode.Unauthorized, saveParameter.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, deleteParameter.StatusCode);
+
+        foreach (var path in new[] { "/agents/" + SomeId, "/zones/" + SomeId, "/rules/" + SomeId })
         {
             using var update = await anonymous.PutAsJsonAsync(Root + path, new { });
             using var delete = await anonymous.DeleteAtAsync(Root + path);

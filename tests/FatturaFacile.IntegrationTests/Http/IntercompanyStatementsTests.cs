@@ -112,6 +112,7 @@ public sealed class IntercompanyStatementsTests(ApiFactory factory) : IClassFixt
     private async Task<(HttpClient Client, string Run, string ReaderEmail)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        await factory.UseEuroAccountingAsync(world);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var seed = await StatementsSeed.SeedAsync(client);
         var group = await client.CreateConsolidationGroupAsync("Group " + label);

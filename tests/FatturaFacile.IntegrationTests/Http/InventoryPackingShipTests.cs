@@ -140,14 +140,14 @@ public sealed class InventoryPackingShipTests(ApiFactory factory) : IClassFixtur
         var (_, notePackages, noteGross, noteNet) = await factory.NoteOfAsync(notes);
         Assert.Equal((2, 66.5m, 25m), (notePackages, noteGross, noteNet));
 
-        using var tooMuch = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new[] { new { package_type = "carton", items = new[] { new { stock_item_id = s.ItemA, quantity = 9 } } } } });
-        using var leftOver = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new[] { new { package_type = "carton", tare_weight_kg = 0.3, items = new[] { new { stock_item_id = s.ItemA, quantity = 5 } } } } });
+        using var tooMuch = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new[] { new { package_type = "carton", items = new[] { new { stock_item_id = s.ItemA, lot_id = s.ItemALot, quantity = 9 } } } } });
+        using var leftOver = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new[] { new { package_type = "carton", tare_weight_kg = 0.3, items = new[] { new { stock_item_id = s.ItemA, lot_id = s.ItemALot, quantity = 5 } } } } });
         using var foreign = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new[] { new { package_type = "box", items = new[] { new { stock_item_id = s.ItemB, quantity = 1 } } } } });
         Assert.Equal("inventory_packing_package_too_much", (await tooMuch.ReadJsonAsync()).GetProperty("code").GetString());
         Assert.Equal("inventory_packing_goods_unpacked", (await leftOver.ReadJsonAsync()).GetProperty("code").GetString());
         Assert.Equal("inventory_packing_package_too_much", (await foreign.ReadJsonAsync()).GetProperty("code").GetString());
 
-        using var mixed = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new object[] { new { package_type = "carton", tare_weight_kg = 0.3, items = new[] { new { stock_item_id = s.ItemA, quantity = 5 } } }, new { package_type = "box", tare_weight_kg = 0.2, items = new[] { new { stock_item_id = s.ItemA, quantity = 3 } } } } });
+        using var mixed = await client.PostAsJsonAsync($"{Lists}/{instructed}/packing-list", new { packages = new object[] { new { package_type = "carton", tare_weight_kg = 0.3, items = new[] { new { stock_item_id = s.ItemA, lot_id = s.ItemALot, quantity = 5 } } }, new { package_type = "box", tare_weight_kg = 0.2, items = new[] { new { stock_item_id = s.ItemA, lot_id = s.ItemALot, quantity = 3 } } } } });
         Assert.Equal(HttpStatusCode.Created, mixed.StatusCode);
         var split = await mixed.DataAsync();
         Assert.Equal((2, 1, 0), (split.GetProperty("total_packages").GetInt32(), split.GetProperty("cartons_count").GetInt32(), split.GetProperty("pallets_count").GetInt32()));
@@ -237,6 +237,6 @@ public sealed class InventoryPackingShipTests(ApiFactory factory) : IClassFixtur
         await factory.LinkItemToProductAsync(stock.ItemB, emptyProduct);
         var staging = await factory.AddTypedBinAsync(world.Tenant, stock.Bin, "staging");
         var shipping = await factory.AddTypedBinAsync(world.Tenant, stock.Bin, "shipping");
-        return new WaveWorld(world.Tenant, world.OwnerEmail, world.ReaderEmail, world.DeniedEmail, stock.Warehouse, stock.Bin, staging, shipping, customer, product, emptyProduct) { ItemA = stock.ItemA, ItemB = stock.ItemB };
+        return new WaveWorld(world.Tenant, world.OwnerEmail, world.ReaderEmail, world.DeniedEmail, stock.Warehouse, stock.Bin, staging, shipping, customer, product, emptyProduct) { ItemA = stock.ItemA, ItemALot = stock.Lot, ItemB = stock.ItemB };
     }
 }

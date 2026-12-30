@@ -80,7 +80,7 @@ public sealed class SettlementDeductions(
         {
             if (!touched.TryGetValue(row.LinkId, out var pair))
             {
-                var link = (await links.ListAsync(l => l.Id == row.LinkId, cancellationToken).ConfigureAwait(false))[0];
+                var link = await links.GetByIdAsync(row.LinkId, cancellationToken).ConfigureAwait(false) ?? throw DownPaymentErrors.LinkNotFound();
                 pair = (link, await vatLines.ListAsync(v => v.LinkId == row.LinkId, cancellationToken).ConfigureAwait(false));
                 touched[row.LinkId] = pair;
             }
@@ -94,6 +94,11 @@ public sealed class SettlementDeductions(
 
         foreach (var (link, lines) in touched.Values)
         {
+            foreach (var line in lines)
+            {
+                vatLines.Update(line);
+            }
+
             if (lines.Sum(l => l.ResidualGrossAmount) <= 0m)
             {
                 link.ChangeStatus(LinkStatuses.Settled);

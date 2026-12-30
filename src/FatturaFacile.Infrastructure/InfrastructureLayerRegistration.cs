@@ -252,7 +252,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<ITranslator, EfTranslator>();
         _ = services.AddScoped<IUserDirectory, UserDirectory>();
         services.TryAddScoped<IAlertTargetLookup, EfAlertTargetLookup>();
-        services.TryAddScoped<IProductLookup, DeferredProductLookup>();
+        services.TryAddScoped<IProductLookup, CatalogProductLookup>();
         _ = services.AddScoped<IPortalAddressDirectory, EfPortalAddressDirectory>();
         services.TryAddScoped<IContactLedger, EfContactLedger>();
         _ = services.AddScoped<IPartnerArchive, EfPartnerArchive>().AddScoped<IPartnerReferenceStore, EfPartnerReferenceStore>();

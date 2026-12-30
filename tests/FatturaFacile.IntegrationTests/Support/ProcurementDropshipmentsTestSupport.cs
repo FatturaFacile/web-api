@@ -164,7 +164,8 @@ public static class ProcurementDropshipmentsTestSupport
         {
             var dropship = new PurchaseOrderDropship(order, salesOrder, "Final Customer", "Via Roma", "00100", "Rome", recipientCountry);
             dropship.AssignTenant(tenantId);
-            dropship.ApplyVat(DropshipVatSchemeResolver.Resolve("IT", "CH", recipientCountry, recipientCountry), DropshipVatSchemes.SourceAuto);
+            // The world tenant and its supplier are Swiss: the same decision the API would take
+            dropship.ApplyVat(DropshipVatSchemeResolver.Resolve("CH", "CH", recipientCountry, recipientCountry), DropshipVatSchemes.SourceAuto);
             ctx.Set<PurchaseOrderDropship>().Add(dropship);
             await ctx.SaveChangesAsync();
             return dropship.Id;

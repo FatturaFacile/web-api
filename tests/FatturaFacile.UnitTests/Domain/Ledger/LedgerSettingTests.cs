@@ -57,7 +57,7 @@ public sealed class LedgerSettingTests
     [InlineData(-0.01)]
     [InlineData(100_000_000_000)]
     public void SetApprovalThreshold_RejectsAnOutOfRangeValue(double threshold) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LedgerSetting().SetApprovalThreshold((decimal)threshold));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LedgerSetting().SetApprovalThreshold(Math.Round((decimal)threshold, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void SetGainTreatment_AcceptsNullAndRejectsAnUnknownTreatment()
@@ -94,6 +94,6 @@ public sealed class LedgerSettingTests
         setting.SetApprovalRequired(required: true);
         setting.SetApprovalThreshold(1000m);
 
-        Assert.Equal(expected, setting.RequiresApprovalFor((decimal)total));
+        Assert.Equal(expected, setting.RequiresApprovalFor(Math.Round((decimal)total, 8, MidpointRounding.ToEven)));
     }
 }

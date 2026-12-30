@@ -648,7 +648,7 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
         ArgumentException.ThrowIfNullOrWhiteSpace(currency);
         var trimmed = currency.Trim();
         return trimmed.Length == 3
-            ? trimmed
+            ? trimmed.ToUpperInvariant()
             : throw new ArgumentOutOfRangeException(nameof(currency), currency, "The currency must have exactly three characters.");
     }
 }

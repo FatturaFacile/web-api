@@ -4,6 +4,7 @@
 
 using Asp.Versioning;
 using FatturaFacile.Api.Hosting;
+using FatturaFacile.Api.Middleware;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Reports.Links;
 using MediatR;
@@ -42,7 +43,7 @@ public sealed class OcrSourceController(ISender mediator, ReportLinkSigner signe
 
         var file = await mediator.Send(new GetOcrSourceQuery(job), cancellationToken).ConfigureAwait(false);
         Response.Headers.XContentTypeOptions = "nosniff";
-        Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        HttpContext.Items[SecurityHeadersMiddleware.ContentSecurityPolicyItem] = "default-src 'none'; sandbox";
         Response.Headers.ContentDisposition = $"inline; filename*=UTF-8''{Uri.EscapeDataString(file.FileName)}";
         return File(file.Content.ToArray(), file.ContentType);
     }

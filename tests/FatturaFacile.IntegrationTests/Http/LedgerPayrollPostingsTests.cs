@@ -200,6 +200,8 @@ public sealed class LedgerPayrollPostingsTests(ApiFactory factory) : IClassFixtu
     private async Task<(HttpClient Client, LedgerJournalsTests.JournalAccounts Accounts, LedgerWorld World)> SetUpAsync(string label)
     {
         var world = await factory.SeedLedgerWorldAsync(label);
+        // The seeded runs are in euro, so are the books
+        await factory.UseEuroBooksAsync(world.Tenant);
         var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         return (http, await LedgerJournalsTests.SeedAsync(http), world);
     }

@@ -45,7 +45,7 @@ public sealed class SupplierVocabularyTests
     [InlineData(59.99, "D")]
     [InlineData(0, "D")]
     public void FromScore_MapsTheBands(double score, string expected) =>
-        Assert.Equal(expected, SupplierRatings.FromScore((decimal)score));
+        Assert.Equal(expected, SupplierRatings.FromScore(Math.Round((decimal)score, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Ratings_AreTheFourLetters()

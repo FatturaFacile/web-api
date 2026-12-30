@@ -23,10 +23,10 @@ public sealed class GroupConsolidationEngineTests
     {
         var a = Node("A", null, 100m);
         var b = Node("B", a.Id, 100m);
-        List<GroupTrialLine> linesB = [Line("2100", "liability", -(decimal)payable, a.Id, "ic_payable")];
+        List<GroupTrialLine> linesB = [Line("2100", "liability", -Math.Round((decimal)payable, 8, MidpointRounding.ToEven), a.Id, "ic_payable")];
         if (transit > 0)
         {
-            linesB.Add(Line("1210", "asset", (decimal)transit, a.Id, GroupAccounts.InTransitTag));
+            linesB.Add(Line("1210", "asset", Math.Round((decimal)transit, 8, MidpointRounding.ToEven), a.Id, GroupAccounts.InTransitTag));
         }
 
         var result = GroupConsolidationEngine.Run(Input([a, b], new() { [a.Id] = [Line("1100", "asset", 100m, b.Id, "ic_receivable")], [b.Id] = linesB }));

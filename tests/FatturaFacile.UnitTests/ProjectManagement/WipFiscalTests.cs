@@ -31,5 +31,5 @@ public sealed class WipFiscalTests
     [InlineData(1000, 1500, 1.2, 0)]
     [InlineData(1000, 1500, 1, 0)]
     public void ExpectedLossProvision_IsTheLossOverTheRemainingWork(int contract, int estimated, double ratio, int expected) =>
-        Assert.Equal(expected, WipFiscal.ExpectedLossProvision(contract, estimated, (decimal)ratio));
+        Assert.Equal(expected, WipFiscal.ExpectedLossProvision(contract, estimated, Math.Round((decimal)ratio, 8, MidpointRounding.ToEven)));
 }

@@ -29,7 +29,8 @@ public sealed class SaveDunningPolicyCommandHandler(IRepository<DunningPolicy> p
 
     private async Task<DunningPolicyDto> HandleCoreAsync(SaveDunningPolicyCommand command, CancellationToken cancellationToken)
     {
-        var existing = (await policies.ListAsync(p => p.IsDefault, cancellationToken).ConfigureAwait(false)).OrderBy(p => p.CreatedAt).FirstOrDefault();
+        var stored = (await policies.ListAsync(p => p.IsDefault, cancellationToken).ConfigureAwait(false)).OrderBy(p => p.CreatedAt).FirstOrDefault();
+        var existing = stored is null ? null : await policies.GetByIdAsync(stored.Id, cancellationToken).ConfigureAwait(false);
         var policy = existing ?? new DunningPolicy();
         policy.Save(
             command.PolicyName.Value!,

@@ -42,7 +42,7 @@ public sealed class DebtCollectionInterestTests
     {
         var result = InterestCalculator.Calculate(1000m, Start, Start.AddDays(10), basis, [new InterestRatePeriod(Start, To: null, Rate: 10m)], contractualRate: null);
 
-        Assert.Equal((decimal)expected, result.Interest);
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), result.Interest);
         Assert.Equal((10, 10m, basis), (result.Days, result.RatePercent, result.Basis));
         var segment = Assert.Single(result.Segments);
         Assert.Equal((new DateOnly(2025, 1, 2), new DateOnly(2025, 1, 11)), (segment.From, segment.To));

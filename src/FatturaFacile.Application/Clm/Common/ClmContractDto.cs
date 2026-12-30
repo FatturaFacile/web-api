@@ -82,13 +82,13 @@ public sealed record ClmContractDto(
     DateTime? LastIndexedAt,
     DateOnly? NextIndexationDate,
     string Status,
-    bool RequiresDoubleSignatureArt1341,
+    [property: JsonPropertyName("requires_double_signature_art_1341")] bool RequiresDoubleSignatureArt1341,
     string GoverningLaw,
     Guid? OwnerUserId,
     Guid? DmsDocumentId,
     Guid? SignatureEnvelopeId,
     DateTime? PrimarySignedAt,
-    DateTime? DoubleSignatureArt1341SignedAt,
+    [property: JsonPropertyName("double_signature_art_1341_signed_at")] DateTime? DoubleSignatureArt1341SignedAt,
     DateOnly? NoticeSentDate,
     string? NoticeMethod,
     string? NoticeProtocolReference,
@@ -106,7 +106,7 @@ public sealed record ClmContractDto(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ObligationsCount { get; init; }
 
-    /// <summary>Gets the number of clauses; only the list sends it.</summary>
+    /// <summary>Gets the number of clauses.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ClausesCount { get; init; }
 

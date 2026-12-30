@@ -28,7 +28,8 @@ public sealed class GanacheWaterActivityCalculatorTests
 
         var result = GanacheWaterActivityCalculator.Calculate(lines);
 
-        Assert.Equal(34.38m, result.WaterPercent);
+        // 240 + 20 + 7.5 + 15 g of water in 800 g
+        Assert.Equal(35.31m, result.WaterPercent);
         Assert.InRange(result.WaterActivity, 0.70m, 0.99m);
         Assert.Equal(200m, result.SoluteGrams[GelatoSoluteClasses.Sucrose]);
         Assert.Equal(80m, result.SoluteGrams[GelatoSoluteClasses.Glucose]);

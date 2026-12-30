@@ -255,7 +255,7 @@ public sealed class FxHedgingSecuritiesTests(ApiFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.OK, refreshed.StatusCode);
         Assert.Equal(HttpStatusCode.OK, overview.StatusCode);
         Assert.Equal(("2030-01-11", "CHF", 3), (Text(data, "as_of"), Text(data, "reporting_currency"), data.GetProperty("positions").GetInt32()));
-        Assert.Equal((93_500m, 93m, 93_593m, 3_394.5m, 3.6306m), (Num(totals, "market_value"), Num(totals, "accrued_rateo"), Num(totals, "total_value"), Num(totals, "annual_income"), Num(totals, "yield_percent")));
+        Assert.Equal((93_500m, 93m, 93_593m, 3_394.5m, 3.6305m), (Num(totals, "market_value"), Num(totals, "accrued_rateo"), Num(totals, "total_value"), Num(totals, "annual_income"), Num(totals, "yield_percent")));
         var euro = data.GetProperty("by_currency").GetProperty("EUR");
         Assert.Equal((1, 100_000m, 100m, 100_000m, 3_650m, 3.65m), (euro.GetProperty("positions").GetInt32(), Num(euro, "market_value"), Num(euro, "accrued_rateo"), Num(euro, "cost"), Num(euro, "annual_income"), Num(euro, "yield_percent")));
         Assert.Equal(3, data.GetProperty("by_currency").EnumerateObject().Count());

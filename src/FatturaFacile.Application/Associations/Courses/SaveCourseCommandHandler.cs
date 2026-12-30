@@ -4,9 +4,9 @@
 
 using FatturaFacile.Application.Associations.Catalogs;
 using FatturaFacile.Application.Associations.Common;
-using FatturaFacile.Application.Common.Exceptions;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
+using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
 

@@ -6,7 +6,7 @@ using FatturaFacile.Domain.Primitives;
 
 namespace FatturaFacile.Domain.Communication;
 
-/// <summary>A one-to-many message on one channel to the members of a CRM segment (table "comm_campaigns").</summary>
+/// <summary>A one-to-many message on one channel to the members of a CRM segment or of its own recipient list (table "comm_campaigns").</summary>
 public sealed class CommunicationCampaign : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
     /// <summary>Gets the owning tenant.</summary>
@@ -23,6 +23,9 @@ public sealed class CommunicationCampaign : BaseEnterpriseEntity, ITenantEntity,
 
     /// <summary>Gets or sets the purpose.</summary>
     public string Purpose { get; set; } = CampaignPurposes.Marketing;
+
+    /// <summary>Gets or sets where the audience comes from, see <see cref="CampaignAudienceSources"/>.</summary>
+    public string AudienceSource { get; set; } = CampaignAudienceSources.Segment;
 
     /// <summary>Gets or sets the segment of the audience.</summary>
     public Guid? SegmentId { get; set; }

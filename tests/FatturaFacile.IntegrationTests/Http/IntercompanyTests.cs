@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.IntercompanyTestSupport;
@@ -194,5 +195,5 @@ public sealed class IntercompanyTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     private Task<List<PassiveInvoice>> MirrorsAsync(Guid tenant) =>
-        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().IgnoreQueryFilters().Where(p => p.TenantId == tenant).ToListAsync());
+        factory.InGlobalScopeAsync(ctx => ctx.Set<PassiveInvoice>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(p => p.TenantId == tenant).ToListAsync());
 }

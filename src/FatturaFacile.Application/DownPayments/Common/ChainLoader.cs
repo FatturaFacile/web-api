@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.DownPayments;
+using FatturaFacile.Domain.Primitives;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.DownPayments.Common;
@@ -34,10 +35,12 @@ public sealed class ChainLoader(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resulting installment.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The installment is not part of the chain.</exception>
-    public async Task<DownPaymentInstallment> InstallmentAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
+    public Task<DownPaymentInstallment> InstallmentAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
     {
-        return (await installments.ListAsync(i => i.Id == id && i.ChainId == chain.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw DownPaymentErrors.InstallmentNotFound();
+        ArgumentNullException.ThrowIfNull(chain);
+
+        // Tracked: the caller changes the installment
+        return OfChainAsync(installments, id, found => found.ChainId == chain.Id, DownPaymentErrors.InstallmentNotFound, cancellationToken);
     }
 
     /// <summary>Loads a deposit of a chain.</summary>
@@ -46,10 +49,12 @@ public sealed class ChainLoader(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resulting deposit.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The deposit is not part of the chain.</exception>
-    public async Task<EarnestAndSecurityDeposit> DepositAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
+    public Task<EarnestAndSecurityDeposit> DepositAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
     {
-        return (await deposits.ListAsync(d => d.Id == id && d.ChainId == chain.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw DownPaymentErrors.DepositNotFound();
+        ArgumentNullException.ThrowIfNull(chain);
+
+        // Tracked: the caller changes the deposit
+        return OfChainAsync(deposits, id, found => found.ChainId == chain.Id, DownPaymentErrors.DepositNotFound, cancellationToken);
     }
 
     /// <summary>Loads a link of a chain.</summary>
@@ -58,9 +63,18 @@ public sealed class ChainLoader(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resulting link.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The link is not part of the chain.</exception>
-    public async Task<DownPaymentLink> LinkAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
+    public Task<DownPaymentLink> LinkAsync(DownPaymentChain chain, Guid id, CancellationToken cancellationToken)
     {
-        return (await links.ListAsync(l => l.Id == id && l.ChainId == chain.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw DownPaymentErrors.LinkNotFound();
+        ArgumentNullException.ThrowIfNull(chain);
+
+        // Tracked: the caller changes the link
+        return OfChainAsync(links, id, found => found.ChainId == chain.Id, DownPaymentErrors.LinkNotFound, cancellationToken);
+    }
+
+    private static async Task<T> OfChainAsync<T>(IRepository<T> records, Guid id, Func<T, bool> belongs, Func<Exception> missing, CancellationToken cancellationToken)
+        where T : class, IEntity
+    {
+        var found = await records.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        return found is not null && belongs(found) ? found : throw missing();
     }
 }

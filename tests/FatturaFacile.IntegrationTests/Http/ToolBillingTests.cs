@@ -76,8 +76,9 @@ public sealed class ToolBillingTests(ApiFactory factory) : IClassFixture<ApiFact
         var world = await factory.SeedCatalogWorldAsync("ToolsQuoteInvoice");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var payload = new { number = "2026-007", date = "2026-03-02", currency = "CHF", total = 50, status = "issued", customer = Party, sender = Party };
-        var quote = await owner.CreateAsync($"{Tools}/quote/documents", new { title = "Offer", schema_version = 1, payload });
         var empty = await owner.CreateAsync($"{Tools}/quote/documents", new { title = "Empty", schema_version = 1, payload = new { number = "2026-008" } });
+        // The newest quote is the one whose sender the next document starts from
+        var quote = await owner.CreateAsync($"{Tools}/quote/documents", new { title = "Offer", schema_version = 1, payload });
 
         using var first = await owner.PostJsonAsync($"{Tools}/quote/documents/{quote.Id()}/invoice", new { date = "2026-04-01" });
         using var again = await owner.PostJsonAsync($"{Tools}/quote/documents/{quote.Id()}/invoice", new { });

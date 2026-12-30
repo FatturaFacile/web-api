@@ -2,9 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Domain.Communication;
-using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 
@@ -16,7 +14,7 @@ namespace FatturaFacile.Application.Communication;
 /// </summary>
 /// <param name="rules">The campaign rules.</param>
 /// <param name="audience">The audience rules.</param>
-/// <param name="preferences">The preference rules.</param>
+/// <param name="lists">The recipient lists.</param>
 /// <param name="recipients">The send log.</param>
 /// <param name="dispatcher">The dispatcher.</param>
 /// <param name="clock">The clock.</param>
@@ -24,15 +22,13 @@ namespace FatturaFacile.Application.Communication;
 public sealed class CampaignRunner(
     CommunicationCampaigns rules,
     CampaignAudience audience,
-    ContactPreferences preferences,
+    CampaignLists lists,
     IRepository<CampaignRecipient> recipients,
     CommunicationDispatcher dispatcher,
     TimeProvider clock,
     IUnitOfWork unitOfWork)
 {
     private const string ChannelDisabled = "channel_disabled";
-
-    private const int MaxSubjectLength = 255;
 
     /// <summary>Sends a draft or scheduled campaign.</summary>
     /// <param name="id">The campaign.</param>
@@ -41,6 +37,7 @@ public sealed class CampaignRunner(
     public async Task<CampaignDto> RunAsync(Guid id, CancellationToken cancellationToken)
     {
         var campaign = await rules.RequireEditableAsync(id, cancellationToken).ConfigureAwait(false);
+        await lists.EnsureSendableAsync(campaign, cancellationToken).ConfigureAwait(false);
         var members = await audience.MembersAsync(campaign, cancellationToken).ConfigureAwait(false);
 
         // The lock version lets only one sender move the campaign on; the other gets a conflict.
@@ -56,7 +53,7 @@ public sealed class CampaignRunner(
                 CampaignRecipient recipient = new()
                 {
                     CampaignId = campaign.Id,
-                    ContactId = member.Contact.Id,
+                    ContactId = member.Contact?.Id,
                     Address = member.Address,
                     Status = member.SuppressionReason is null ? CampaignRecipientStatuses.Pending : CampaignRecipientStatuses.Suppressed,
                     SuppressionReason = member.SuppressionReason,
@@ -82,23 +79,6 @@ public sealed class CampaignRunner(
         return rules.Present(campaign);
     }
 
-    private static Dictionary<string, string> Variables(CommunicationCampaign campaign, Contact contact, DateTime now)
-    {
-        var company = contact.CompanyName ?? string.Empty;
-        var person = $"{contact.FirstName} {contact.LastName}".Trim();
-        return new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["name"] = company.Length > 0 ? company : person,
-            ["first_name"] = contact.FirstName ?? string.Empty,
-            ["last_name"] = contact.LastName ?? string.Empty,
-            ["company_name"] = company,
-            ["email"] = contact.Email ?? string.Empty,
-            ["phone"] = contact.Phone ?? string.Empty,
-            ["campaign_name"] = campaign.Name,
-            ["date"] = now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-        };
-    }
-
     private async Task DeliverAsync(
         CommunicationCampaign campaign, List<(CampaignMember Member, CampaignRecipient Recipient)> log, CancellationToken cancellationToken)
     {
@@ -122,8 +102,8 @@ public sealed class CampaignRunner(
         foreach (var (member, recipient) in pending)
         {
             // An opt-out or a withdrawal that arrives while the campaign runs still wins.
-            var blocked = await preferences.BlockReasonsAsync([member.Contact.Id], campaign.Channel, campaign.Purpose, cancellationToken).ConfigureAwait(false);
-            if (blocked.TryGetValue(member.Contact.Id, out var reason))
+            var reason = await audience.BlockReasonAsync(campaign, member, cancellationToken).ConfigureAwait(false);
+            if (reason is not null)
             {
                 recipient.Status = CampaignRecipientStatuses.Suppressed;
                 recipient.SuppressionReason = reason;
@@ -145,7 +125,6 @@ public sealed class CampaignRunner(
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        var values = Variables(campaign, member.Contact, now);
         var address = member.Address!;
         if (!CommunicationRules.IsRecipient(campaign.Channel, address))
         {
@@ -154,12 +133,8 @@ public sealed class CampaignRunner(
             return;
         }
 
-        var subject = CommunicationText.Fill(campaign.Subject ?? campaign.Name, values, singleLine: true);
-        var message = new OutboundMessage(
-            campaign.Channel,
-            address,
-            subject.Length > MaxSubjectLength ? subject[..MaxSubjectLength] : subject,
-            CommunicationText.Fill(campaign.Body, values, singleLine: false))
+        var (subject, body) = CampaignMessage.Render(campaign, member, now);
+        var message = new OutboundMessage(campaign.Channel, address, subject, body)
         {
             MessageType = DeliveryMessageTypes.Campaign,
         };

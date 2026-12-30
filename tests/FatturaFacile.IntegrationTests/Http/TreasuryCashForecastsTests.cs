@@ -24,7 +24,7 @@ public sealed class TreasuryCashForecastsTests(ApiFactory factory) : IClassFixtu
     [Fact]
     public async Task Generate_StoresTheLinesOfTheInvoicesDueInTheHorizon_AndDetectsTheDeficit()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrCashFc");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrCashFc");
         var customer = await factory.AddContactAsync(world.Tenant, "Cash Forecast Customer");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         await OpenAccountAsync(client, "CH9300762011623852957", 1000m, active: true);
@@ -60,7 +60,7 @@ public sealed class TreasuryCashForecastsTests(ApiFactory factory) : IClassFixtu
     [Fact]
     public async Task Generate_AtADateWithAHorizon_CreatesTheScenarioOnceAndKeepsTheCoveredForecastOutOfDeficit()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrCashFcCovered");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrCashFcCovered");
         var customer = await factory.AddContactAsync(world.Tenant, "Covered Customer");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         await OpenAccountAsync(client, "CH9300762011623852957", 100_000m, active: true);
@@ -85,8 +85,8 @@ public sealed class TreasuryCashForecastsTests(ApiFactory factory) : IClassFixtu
     [Fact]
     public async Task Generate_RefusesInvalidForms_AndTheForecastsAreTenantScopedAndGuarded()
     {
-        var world = await factory.SeedPurchasesWorldAsync("TrCashFcBad");
-        var other = await factory.SeedPurchasesWorldAsync("TrCashFcOther");
+        var world = await factory.SeedItalianPurchasesWorldAsync("TrCashFcBad");
+        var other = await factory.SeedItalianPurchasesWorldAsync("TrCashFcOther");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var foreign = await factory.CreateBearerClientAsync(other.OwnerEmail);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedTreasuryEmail);

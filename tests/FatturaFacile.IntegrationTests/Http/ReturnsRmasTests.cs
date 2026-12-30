@@ -93,7 +93,7 @@ public sealed class ReturnsRmasTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal((HttpStatusCode.OK, "defective", "Changed", 1, 2m), (changed.StatusCode, changedData.GetProperty("reason_code").GetString(), changedData.GetProperty("notes").GetString(), changedData.GetProperty("lines").GetArrayLength(), changedData.GetProperty("lines")[0].GetProperty("quantity").AsDecimal()));
         Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
         Assert.Equal((JsonValueKind.Null, "defective", 2m), (untouchedData.GetProperty("notes").ValueKind, untouchedData.GetProperty("reason_code").GetString(), untouchedData.GetProperty("lines")[0].GetProperty("quantity").AsDecimal()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["lines.0.quantity"], "return_quantity_exceeds"), (tooMuch.StatusCode, await tooMuch.ErrorKeysAsync(), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.quantity", "return_quantity_exceeds"), (tooMuch.StatusCode, await tooMuch.ErrorKeyListAsync(), await tooMuch.ProblemCodeAsync()));
     }
 
     [Fact]
@@ -124,14 +124,14 @@ public sealed class ReturnsRmasTests(ApiFactory factory) : IClassFixture<ApiFact
         using var blankReason = await client.PutAsJsonAsync($"{Rmas}/{created.Id()}", new { reason_code = string.Empty, lines = Array.Empty<object>() });
 
         Assert.Equal(["contact_id"], await unknownCustomer.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["reason_code"], "return_reason_unknown"), (unknownReason.StatusCode, await unknownReason.ErrorKeysAsync(), await unknownReason.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "reason_code", "return_reason_unknown"), (unknownReason.StatusCode, await unknownReason.ErrorKeyListAsync(), await unknownReason.ProblemCodeAsync()));
         Assert.Equal(["lines.0.reason_code"], await unknownLineReason.ErrorKeysAsync());
-        Assert.Equal((["invoice_id"], "return_invoice_not_returnable"), (await otherCustomerInvoice.ErrorKeysAsync(), await otherCustomerInvoice.ProblemCodeAsync()));
-        Assert.Equal((["sales_order_id"], "return_sales_order_not_returnable"), (await unknownOrder.ErrorKeysAsync(), await unknownOrder.ProblemCodeAsync()));
-        Assert.Equal((["lines.0.invoice_item_id"], "return_line_not_of_source"), (await foreignLine.ErrorKeysAsync(), await foreignLine.ProblemCodeAsync()));
+        Assert.Equal(("invoice_id", "return_invoice_not_returnable"), (await otherCustomerInvoice.ErrorKeyListAsync(), await otherCustomerInvoice.ProblemCodeAsync()));
+        Assert.Equal(("sales_order_id", "return_sales_order_not_returnable"), (await unknownOrder.ErrorKeyListAsync(), await unknownOrder.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.invoice_item_id", "return_line_not_of_source"), (await foreignLine.ErrorKeyListAsync(), await foreignLine.ProblemCodeAsync()));
         Assert.Equal(["lines.0.sales_order_item_id"], await orderLineOnInvoice.ErrorKeysAsync());
         Assert.Equal(["lines.0.invoice_item_id", "lines.0.sales_order_item_id"], await noLineSource.ErrorKeysAsync());
-        Assert.Equal((["lines.0.quantity"], "return_quantity_exceeds"), (await tooMuch.ErrorKeysAsync(), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.quantity", "return_quantity_exceeds"), (await tooMuch.ErrorKeyListAsync(), await tooMuch.ProblemCodeAsync()));
         Assert.Equal(["lines.1.quantity"], await twice.ErrorKeysAsync());
         Assert.Equal(["contact_id", "invoice_id", "lines", "reason_code", "sales_order_id"], await invalid.ErrorKeysAsync());
         Assert.Equal(["notes", "override_window", "requested_on"], await badFields.ErrorKeysAsync());
@@ -160,9 +160,9 @@ public sealed class ReturnsRmasTests(ApiFactory factory) : IClassFixture<ApiFact
         using var reject = await member.PostAsJsonAsync($"{Rmas}/{ownRma.Id()}/reject", new { reason = "No" });
         using var resolve = await member.PostAsJsonAsync($"{Rmas}/{ownRma.Id()}/resolve", new { resolution_type = "repair" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["requested_on"], "return_window_expired"), (late.StatusCode, await late.ErrorKeysAsync(), await late.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "requested_on", "return_window_expired"), (late.StatusCode, await late.ErrorKeyListAsync(), await late.ProblemCodeAsync()));
         Assert.Equal((HttpStatusCode.Created, true), (overridden.StatusCode, data.GetProperty("window_overridden").GetBoolean()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["override_window"], "return_override_not_allowed"), (refused.StatusCode, await refused.ErrorKeysAsync(), await refused.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "override_window", "return_override_not_allowed"), (refused.StatusCode, await refused.ErrorKeyListAsync(), await refused.ProblemCodeAsync()));
         Assert.Equal(HttpStatusCode.Created, requestedInTime.StatusCode);
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (approve.StatusCode, reject.StatusCode, resolve.StatusCode));
     }
@@ -214,7 +214,7 @@ public sealed class ReturnsRmasTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal((recent.Item, 3m, 2m, 1m, 90m), (invoiceLine.GetProperty("source_item_id").GetString(), invoiceLine.GetProperty("quantity_sold").AsDecimal(), invoiceLine.GetProperty("quantity_returned").AsDecimal(), invoiceLine.GetProperty("quantity_available").AsDecimal(), invoiceLine.GetProperty("unit_price").AsDecimal()));
         Assert.Equal((order.ToString(), orderItem.ToString(), 10m, 10m, 50m), (orderRow.GetProperty("id").GetString(), orderRow.GetProperty("lines")[0].GetProperty("source_item_id").GetString(), orderRow.GetProperty("lines")[0].GetProperty("quantity_sold").AsDecimal(), orderRow.GetProperty("lines")[0].GetProperty("quantity_available").AsDecimal(), orderRow.GetProperty("lines")[0].GetProperty("unit_price").AsDecimal()));
         Assert.Equal(0, (await other.ReadJsonAsync()).GetProperty("data").GetArrayLength());
-        Assert.Equal((["contact_id"], ["contact_id"]), (await missing.ErrorKeysAsync(), await invalid.ErrorKeysAsync()));
+        Assert.Equal(("contact_id", "contact_id"), (await missing.ErrorKeyListAsync(), await invalid.ErrorKeyListAsync()));
     }
 
     [Fact]
@@ -285,7 +285,7 @@ public sealed class ReturnsRmasTests(ApiFactory factory) : IClassFixture<ApiFact
 
         Assert.Equal(HttpStatusCode.OK, removal.StatusCode);
         Assert.False(kept.GetProperty("is_active").GetBoolean());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["reason_code"]), (inactive.StatusCode, await inactive.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "reason_code"), (inactive.StatusCode, await inactive.ErrorKeyListAsync()));
     }
 
     private static string Rma(int number) => string.Create(CultureInfo.InvariantCulture, $"RMA-{Today.Year}-{number:0000}");

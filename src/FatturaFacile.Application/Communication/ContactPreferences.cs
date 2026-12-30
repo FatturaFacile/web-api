@@ -11,7 +11,8 @@ namespace FatturaFacile.Application.Communication;
 /// <summary>
 /// The channel opt-outs of contacts combined with their consent in the privacy consent ledger. Sending needs a granted
 /// consent and no opt-out. The ledger is read, never copied: the purpose code is "MARKETING_EMAIL", "MARKETING_SMS",
-/// "NEWSLETTER_EMAIL" or "NEWSLETTER_SMS"; WhatsApp and Telegram follow the SMS consent.
+/// "NEWSLETTER_EMAIL" or "NEWSLETTER_SMS"; WhatsApp and Telegram follow the SMS consent. An operational notice (purpose
+/// "service") is not advertising: it needs no consent but honours the opt-outs.
 /// </summary>
 /// <param name="preferences">The opt-outs.</param>
 /// <param name="ledger">The consent ledger.</param>
@@ -99,6 +100,11 @@ public sealed class ContactPreferences(IRepository<ContactChannelPreference> pre
         var optedOut = (await preferences.ListAsync(p => p.Channel == channel && p.IsOptedOut && p.DeletedAt == null, cancellationToken).ConfigureAwait(false))
             .Select(p => p.ContactId)
             .ToHashSet();
+        if (string.Equals(purpose, CampaignPurposes.Service, StringComparison.Ordinal))
+        {
+            return contactIds.Where(optedOut.Contains).Distinct().ToDictionary(id => id, _ => SuppressionReasons.OptedOut);
+        }
+
         var consents = await ConsentsAsync(PurposeCode(purpose, channel), cancellationToken).ConfigureAwait(false);
         var reasons = new Dictionary<Guid, string>();
         foreach (var id in contactIds)
