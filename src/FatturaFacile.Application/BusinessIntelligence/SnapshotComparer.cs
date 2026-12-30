@@ -63,8 +63,13 @@ public static class SnapshotComparer
 
     private static object? Cell(JsonElement? row, string key)
     {
+        // A member found on one side only has no row on the other
         JsonElement value = default;
-        _ = row?.TryGetProperty(key, out value);
+        if (row is { ValueKind: JsonValueKind.Object } found)
+        {
+            _ = found.TryGetProperty(key, out value);
+        }
+
         return value.ValueKind switch
         {
             JsonValueKind.String => value.GetString(),
