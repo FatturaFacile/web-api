@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.HumanResources.TimeRules;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.RecurringContracts.Common;
@@ -42,6 +43,12 @@ public static class TimeBankValidation
     {
         ArgumentNullException.ThrowIfNull(failures);
         ContractRules.Period(failures, "month", value, Presence.Required);
+
+        // The shared rule only checks the shape: a month beyond December is refused here
+        if (value.Or(fallback: null) is { } text && !failures.Any(x => x.PropertyName == "month") && !DateOnly.TryParseExact(text, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            ContractRules.Add(failures, "month", "The month field format is invalid.");
+        }
     }
 
     /// <summary>Checks a limit that has to be sent but may be null.</summary>
