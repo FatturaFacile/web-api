@@ -76,7 +76,8 @@ public sealed class IntrastatLineBuilderTests
         Assert.All(monthly.Lines, l => Assert.Null(l.CorrectedQuarter));
         Assert.All(quarterly.Lines, l => Assert.Equal(4, l.CorrectedQuarter));
         Assert.All(quarterly.Lines, l => Assert.Null(l.CorrectedMonth));
-        Assert.Equal(new[] { "net_mass_missing", "services_without_service_code" }, monthly.Warnings);
+        // A correction carries fiscal data only, so no net mass is asked of it
+        Assert.Equal(new[] { "services_without_service_code" }, monthly.Warnings);
     }
 
     /// <summary>Invoice numbers are cut to 15 characters, and delivery terms come from the request or the invoice.</summary>
