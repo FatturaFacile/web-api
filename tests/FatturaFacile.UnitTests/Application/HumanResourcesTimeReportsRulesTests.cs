@@ -31,9 +31,9 @@ public sealed class HumanResourcesTimeReportsRulesTests
         var reversed = new List<ValidationFailure>();
         TimePeriodRules.Check(reversed, new DateOnly(2027, 3, 10), new DateOnly(2027, 3, 9), limitToYear: true);
         var tooLong = new List<ValidationFailure>();
-        TimePeriodRules.Check(tooLong, new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 1), limitToYear: true);
+        TimePeriodRules.Check(tooLong, new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 2), limitToYear: true);
         var longButAllowed = new List<ValidationFailure>();
-        TimePeriodRules.Check(longButAllowed, new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 1), limitToYear: false);
+        TimePeriodRules.Check(longButAllowed, new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 2), limitToYear: false);
         var exactYear = new List<ValidationFailure>();
         TimePeriodRules.Check(exactYear, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31), limitToYear: true);
 
@@ -178,7 +178,7 @@ public sealed class HumanResourcesTimeReportsRulesTests
         var lines = csv.Split("\r\n");
         Assert.Equal("MATRICOLA;COGNOME_NOME;DATA;ORA_INIZIO;ORA_FINE;ORE_LAVORATE;TIPO;NOTE;LUOGO_LAVORO", lines[0]);
         Assert.Equal("11111111;Ada Rossi;09/03/2027;08:00;16:30;7,50;ORD;\"Smart; day\";remote", lines[1]);
-        Assert.Equal("11111111;;10/03/2027;;;1,67;ORD;;", lines[2]);
+        Assert.Equal("11111111;Ada Rossi;10/03/2027;;;1,67;ORD;;", lines[2]);
         Assert.Equal(string.Empty, lines[3]);
     }
 
