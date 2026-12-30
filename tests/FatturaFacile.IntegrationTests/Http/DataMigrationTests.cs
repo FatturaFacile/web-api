@@ -107,7 +107,7 @@ public sealed class DataMigrationTests(ApiFactory factory) : IClassFixture<ApiFa
     [Theory]
     [InlineData("ChartOfAccounts", "code;name;type;parent_code\nMIG2;Child;asset;MIG1\nMIG1;Parent;asset;\n", 2)]
     [InlineData("Products", "sku;name;sale_price;tax_rate\nMIG-P;Widget;10.50;8.1\n", 1)]
-    [InlineData("Vendors", "company_name;country;uid_number\nSupplier AG;CH;CHE-105.805.239\n", 1)]
+    [InlineData("Vendors", "company_name;country;uid_number\nSupplier AG;CH;CHE-116.281.710\n", 1)]
     [InlineData("Employees", "email;first_name;last_name;hire_date;base_salary\nnew@mig.example;Mia;Neu;2025-01-01;6500\n", 1)]
     [InlineData("OpenArApItems", "ledger_side;counterparty_name;document_number;posting_date;due_date;original_amount;open_amount\nAR;Debtor;R-1;2025-12-01;2026-01-01;100;40\nAP;Creditor;P-1;2025-12-01;2026-01-01;200;200\n", 2)]
     [InlineData("HistoricalInvoices", "direction;invoice_number;date;counterparty_name;total_net;total_tax;total_gross\nactive;MIG-1;2025-03-10;Buyer;100;22;122\npassive;MIG-2;2025-03-10;Seller;100;22;122\n", 2)]
