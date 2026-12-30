@@ -23,7 +23,7 @@ public sealed class FileSystemOaiAttachmentStore(IOptions<OpenApiInvoiceOptions>
     public async Task<ReadOnlyMemory<byte>?> ReadAsync(string path, CancellationToken cancellationToken)
     {
         var full = Resolve(path);
-        return File.Exists(full) ? await File.ReadAllBytesAsync(full, cancellationToken).ConfigureAwait(false) : null;
+        return File.Exists(full) ? await File.ReadAllBytesAsync(full, cancellationToken).ConfigureAwait(false) : (ReadOnlyMemory<byte>?)null;
     }
 
     private string Resolve(string path)
