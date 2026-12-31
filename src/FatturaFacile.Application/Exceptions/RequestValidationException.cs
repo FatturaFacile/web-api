@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Collections.ObjectModel;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Exceptions;
@@ -72,6 +73,11 @@ public sealed class RequestValidationException : DomainException
     /// Gets the messages of each invalid field.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Errors { get; }
+
+    /// <summary>
+    /// Gets the translation keys of the messages of each invalid field, for the validators that name them.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> MessageKeys { get; init; } = ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
 
     /// <summary>
     /// Creates the exception for a single invalid field.

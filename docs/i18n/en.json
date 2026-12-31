@@ -68240,6 +68240,7 @@
   "outbox.validation.eventType": "The event type is not valid.",
   "outbox.validation.selectionRequired": "Select the messages to replay, or all of them.",
   "outbox.validation.tooManyMessages": "Too many messages are selected.",
+  "outbox.validation.value": "The value is not valid.",
   "outbox.validation.version": "The version must be a positive number.",
   "pagopa.message.app_io_notified": "The debtor was told on the App IO.",
   "pagopa.message.board_loaded": "Reconciliation board retrieved.",

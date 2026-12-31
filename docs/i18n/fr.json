@@ -68240,6 +68240,7 @@
   "outbox.validation.eventType": "Le type d'événement n'est pas valide.",
   "outbox.validation.selectionRequired": "Sélectionnez les messages à remettre en file, ou tous.",
   "outbox.validation.tooManyMessages": "Trop de messages sont sélectionnés.",
+  "outbox.validation.value": "La valeur n'est pas valide.",
   "outbox.validation.version": "La version doit être un nombre positif.",
   "pagopa.message.app_io_notified": "Le débiteur a été informé sur l'app IO.",
   "pagopa.message.board_loaded": "Tableau de rapprochement récupéré.",

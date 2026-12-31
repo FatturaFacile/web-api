@@ -58,6 +58,9 @@ public sealed class PlatformOutboxApiTests(OutboxApiFactory factory) : IClassFix
         Assert.Equal("outbox.deadLetterNotFound", problem.GetProperty("message_key").GetString());
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("message").GetString()));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        var refused = await empty.DataOrProblemAsync();
+        Assert.Equal("outbox.validation.selectionRequired", refused.GetProperty("message_keys").GetProperty("message_ids")[0].GetString());
+        Assert.False(string.IsNullOrWhiteSpace(refused.GetProperty("errors").GetProperty("message_ids")[0].GetString()));
         Assert.Equal(1, (await replayed.DataAsync()).GetProperty("replayed").GetInt32());
         var messages = await MessagesAsync(own, foreign);
         Assert.Equal((OutboxMessageStatus.Pending, 0, 1), (messages[own].Status, messages[own].Attempts, messages[own].ReplayCount));
@@ -98,6 +101,27 @@ public sealed class PlatformOutboxApiTests(OutboxApiFactory factory) : IClassFix
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal("event.schema.notFound", (await unknown.DataOrProblemAsync()).GetProperty("code").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal("outbox.validation.version", (await invalid.DataOrProblemAsync()).GetProperty("message_keys").GetProperty("version")[0].GetString());
+    }
+
+    [Fact]
+    public async Task ValuesThatCannotBeRead_AreRefusedWithALocalizedMessageAndItsKey()
+    {
+        var world = await factory.SeedCatalogWorldAsync("OutboxBinding");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        owner.DefaultRequestHeaders.Add("X-Language-Code", "de-CH");
+
+        using var listed = await owner.GetAtAsync($"{DeadLetters}?aggregate_id=not-a-uuid");
+        using var replayed = await owner.PostJsonAsync($"{DeadLetters}/replay", new { message_ids = new[] { "not-a-uuid" } });
+
+        var query = await listed.DataOrProblemAsync();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, listed.StatusCode);
+        Assert.Equal("Der Wert ist ungültig.", query.GetProperty("errors").GetProperty("aggregate_id")[0].GetString());
+        Assert.Equal("outbox.validation.value", query.GetProperty("message_keys").GetProperty("aggregate_id")[0].GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, replayed.StatusCode);
+        var body = await replayed.DataOrProblemAsync();
+        Assert.All(body.GetProperty("message_keys").EnumerateObject(), f => Assert.Equal("outbox.validation.value", f.Value[0].GetString()));
+        Assert.NotEmpty(body.GetProperty("message_keys").EnumerateObject());
     }
 
     private Task<Guid> AddDeadLetterAsync(Guid tenant) => factory.InGlobalScopeAsync(async context =>

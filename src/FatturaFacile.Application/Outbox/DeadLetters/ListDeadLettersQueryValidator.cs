@@ -19,7 +19,7 @@ public sealed class ListDeadLettersQueryValidator : AbstractValidator<ListDeadLe
         {
             if (eventType?.Length > DomainEventInvariants.MaxEventTypeLength)
             {
-                context.AddFailure("event_type", await translator.MessageAsync(OutboxValidationKeys.EventType, "The event type is too long.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("event_type", translator, OutboxValidationKeys.EventType, "The event type is too long.", cancellationToken).ConfigureAwait(false);
             }
         });
     }

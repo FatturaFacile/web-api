@@ -68240,6 +68240,7 @@
   "outbox.validation.eventType": "Il tipo di evento non è valido.",
   "outbox.validation.selectionRequired": "Selezionare i messaggi da rimettere in coda, oppure tutti.",
   "outbox.validation.tooManyMessages": "Sono stati selezionati troppi messaggi.",
+  "outbox.validation.value": "Il valore non è valido.",
   "outbox.validation.version": "La versione deve essere un numero positivo.",
   "pagopa.message.app_io_notified": "Il debitore è stato avvisato sull'app IO.",
   "pagopa.message.board_loaded": "Quadro di riconciliazione recuperato.",

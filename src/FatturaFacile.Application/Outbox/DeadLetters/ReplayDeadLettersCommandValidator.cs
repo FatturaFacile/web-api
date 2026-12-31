@@ -20,17 +20,17 @@ public sealed class ReplayDeadLettersCommandValidator : AbstractValidator<Replay
             var selective = command.MessageIds is { Count: > 0 } || !string.IsNullOrWhiteSpace(command.EventType) || command.AggregateId is not null;
             if (!selective && !command.All)
             {
-                context.AddFailure("message_ids", await translator.MessageAsync(OutboxValidationKeys.SelectionRequired, "Select the messages to replay, or all of them.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("message_ids", translator, OutboxValidationKeys.SelectionRequired, "Select the messages to replay, or all of them.", cancellationToken).ConfigureAwait(false);
             }
 
             if (command.MessageIds?.Count > ReplayDeadLettersCommand.MaxMessages)
             {
-                context.AddFailure("message_ids", await translator.MessageAsync(OutboxValidationKeys.TooManyMessages, "Too many messages are selected.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("message_ids", translator, OutboxValidationKeys.TooManyMessages, "Too many messages are selected.", cancellationToken).ConfigureAwait(false);
             }
 
             if (command.EventType?.Length > DomainEventInvariants.MaxEventTypeLength)
             {
-                context.AddFailure("event_type", await translator.MessageAsync(OutboxValidationKeys.EventType, "The event type is too long.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("event_type", translator, OutboxValidationKeys.EventType, "The event type is too long.", cancellationToken).ConfigureAwait(false);
             }
         });
     }

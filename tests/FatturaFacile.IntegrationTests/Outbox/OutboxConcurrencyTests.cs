@@ -16,10 +16,11 @@ public sealed class OutboxConcurrencyTests
 
     private const int EventsPerAggregate = 4;
 
-    [Fact]
-    public async Task TwoRelays_DeliverEveryEventInTheOrderOfItsAggregate()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task TwoRelays_DeliverEveryEventInTheOrderOfItsAggregate(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         var raised = new List<(Guid Aggregate, Guid Event)>();
         foreach (var aggregate in Enumerable.Range(0, Aggregates).Select(_ => Guid.CreateVersion7()))
         {
@@ -51,10 +52,11 @@ public sealed class OutboxConcurrencyTests
         }
     }
 
-    [Fact]
-    public async Task OnlyOneOfTwoRelaysCanClaimAMessage()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task OnlyOneOfTwoRelaysCanClaimAMessage(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         _ = await host.SaveEventsAsync(host.Invoice());
 
         var claims = await host.InTenantAsync(host.Tenant, async (_, services) =>

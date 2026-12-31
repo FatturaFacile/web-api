@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.Outbox.Catalog;
@@ -39,6 +40,9 @@ public sealed class OutboxRequestValidationTests
         var result = await validator.ValidateAsync(new ReplayDeadLettersCommand(tooMany, EventType: LongType));
 
         Assert.Equal(["message_ids", "event_type"], result.Errors.Select(e => e.PropertyName));
+        Assert.Equal(
+            [OutboxValidationKeys.TooManyMessages, OutboxValidationKeys.EventType],
+            result.Errors.Select(e => ((ValidationMessageKey)e.CustomState).Key));
     }
 
     [Fact]

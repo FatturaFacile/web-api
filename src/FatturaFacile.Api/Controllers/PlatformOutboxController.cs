@@ -7,6 +7,7 @@ using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Outbox;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Api.TransferPricing;
 using FatturaFacile.Application.Outbox.Catalog;
@@ -19,7 +20,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
-/// <summary>The event platform, for owners and administrators: the dead-letter queue and the event catalog.</summary>
+/// <summary>
+/// The event platform, for owners and administrators: the dead-letter queue and the event catalog. A refused value
+/// answers 422 with the localized messages in "errors" and, position by position, their translation keys in "message_keys".
+/// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
 [ApiController]
@@ -29,6 +33,7 @@ namespace FatturaFacile.Api.Controllers;
 [Authorize]
 [RequireTenantContext]
 [ModuleAccess("platform")]
+[OutboxBindingErrors]
 public sealed class PlatformOutboxController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     /// <summary>

@@ -20,10 +20,11 @@ public sealed class OutboxDeliveryTests
 
     private readonly Mock<IEventBrokerAdapter> _broker = new();
 
-    [Fact]
-    public async Task Redelivery_HasExactlyOneEffectPerConsumer()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task Redelivery_HasExactlyOneEffectPerConsumer(string provider)
     {
-        await using var host = await CreateAsync();
+        await using var host = await CreateAsync(provider);
         var sent = host.Invoice();
         _ = await host.SaveEventsAsync(sent);
         var envelope = EventEnvelope.From(Assert.Single(await host.MessagesAsync()));
@@ -39,10 +40,11 @@ public sealed class OutboxDeliveryTests
         _broker.Verify(b => b.SendAsync(envelope, It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
-    [Fact]
-    public async Task FailedConsumer_IsRetriedWithoutRepeatingTheOthers()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task FailedConsumer_IsRetriedWithoutRepeatingTheOthers(string provider)
     {
-        await using var host = await CreateAsync();
+        await using var host = await CreateAsync(provider);
         _ = await host.SaveEventsAsync(host.Invoice());
         _effects.FailNext(1);
 
@@ -53,10 +55,11 @@ public sealed class OutboxDeliveryTests
         Assert.Equal(["test.ledger", "test.flaky"], _effects.Applied.Select(e => e.Consumer));
     }
 
-    [Fact]
-    public async Task PoisonMessage_IsDeadLetteredAfterTheRetriesAndHoldsBackItsAggregate()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task PoisonMessage_IsDeadLetteredAfterTheRetriesAndHoldsBackItsAggregate(string provider)
     {
-        await using var host = await CreateAsync();
+        await using var host = await CreateAsync(provider);
         host.Options.MaxRetries = 2;
         var aggregate = Guid.CreateVersion7();
         var poison = host.Invoice(aggregate);
@@ -83,10 +86,11 @@ public sealed class OutboxDeliveryTests
         Assert.Equal(1, (await host.Relay().RunAsync()).Dispatched);
     }
 
-    [Fact]
-    public async Task NewerPublisherVersion_IsKeptInTheDeadLetterQueueUntilTheConsumerCanReadIt()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task NewerPublisherVersion_IsKeptInTheDeadLetterQueueUntilTheConsumerCanReadIt(string provider)
     {
-        await using var host = await CreateAsync();
+        await using var host = await CreateAsync(provider);
         host.Options.MaxRetries = 0;
         _ = await host.SaveEventsAsync(host.Invoice());
         _ = await host.InTenantAsync(host.Tenant, (context, _) => context.OutboxMessages.ExecuteUpdateAsync(s => s.SetProperty(m => m.EventVersion, 2)));
@@ -99,10 +103,11 @@ public sealed class OutboxDeliveryTests
         Assert.Empty(_effects.Applied);
     }
 
-    [Fact]
-    public async Task Backlog_CountsTheUndeliveredMessagesOfEveryTenant()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task Backlog_CountsTheUndeliveredMessagesOfEveryTenant(string provider)
     {
-        await using var host = await CreateAsync();
+        await using var host = await CreateAsync(provider);
         var other = await host.AddTenantAsync("Other");
         _ = await host.SaveEventsAsync(host.Invoice());
         _ = await host.SaveEventsAsync(host.Invoice(tenant: other));
@@ -112,12 +117,14 @@ public sealed class OutboxDeliveryTests
         Assert.Equal(new OutboxBacklog(2, 0, 0), backlog);
     }
 
-    private Task<OutboxTestHost> CreateAsync() => OutboxTestHost.CreateAsync(services => services
+    private Task<OutboxTestHost> CreateAsync(string provider) => OutboxTestHost.CreateAsync(
+        services => services
         .AddSingleton(_effects)
         .AddSingleton(_mediator.Object)
         .AddSingleton(_broker.Object)
         .AddScoped<IDomainEventConsumer, FlakyConsumer>()
-        .AddScoped<IDomainEventConsumer, LedgerConsumer>());
+        .AddScoped<IDomainEventConsumer, LedgerConsumer>(),
+        provider);
 
     /// <summary>Fails the delivery of one event only, so that the other aggregate is delivered.</summary>
     /// <param name="inner">The real publisher.</param>

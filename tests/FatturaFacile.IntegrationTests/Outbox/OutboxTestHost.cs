@@ -15,12 +15,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace FatturaFacile.IntegrationTests.Outbox;
 
 /// <summary>
-/// The Infrastructure layer over a private SQLite file, so that concurrent scopes use their own connections, with a clock
-/// the test moves and the consumers the test registers.
+/// The Infrastructure layer over a private database (a SQLite file, or a PostgreSQL database built by the migrations), so
+/// that concurrent scopes use their own connections, with a clock the test moves and the consumers the test registers.
 /// </summary>
 public sealed class OutboxTestHost : IAsyncDisposable
 {
@@ -41,15 +42,19 @@ public sealed class OutboxTestHost : IAsyncDisposable
 
     public Guid Tenant { get; private set; }
 
-    public static async Task<OutboxTestHost> CreateAsync(Action<IServiceCollection>? configure = null)
+    public static async Task<OutboxTestHost> CreateAsync(Action<IServiceCollection>? configure = null, string provider = OutboxProviders.Sqlite)
     {
         var directory = Directory.CreateTempSubdirectory("fatturafacile-outbox").FullName;
-        var connectionString = $"Data Source={Path.Combine(directory, "outbox.sqlite")};Pooling=False";
+        var postgreSql = string.Equals(provider, OutboxProviders.PostgreSql, StringComparison.Ordinal);
+        var connectionString = postgreSql
+            ? new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Database = $"outbox_{Guid.CreateVersion7():N}", Pooling = false }.ConnectionString
+            : $"Data Source={Path.Combine(directory, "outbox.sqlite")};Pooling=False";
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
             {
-                ["Persistence:Provider"] = "Sqlite",
-                ["Persistence:Initialization"] = "EnsureCreated",
+                ["Persistence:Provider"] = provider,
+                ["Persistence:ConnectionString"] = connectionString,
+                ["Persistence:Initialization"] = postgreSql ? "Migrate" : "EnsureCreated",
             })
             .Build();
         var clock = new OutboxTestClock();
@@ -58,7 +63,9 @@ public sealed class OutboxTestHost : IAsyncDisposable
         _ = services.AddSingleton<ICurrentUserService>(new TestCurrentUser());
         _ = services.AddSingleton<TimeProvider>(clock);
         configure?.Invoke(services);
-        _ = services.AddInfrastructure(configuration, options => options.UseSqlite(connectionString));
+        _ = services.AddInfrastructure(configuration, options => _ = postgreSql
+            ? options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly(InfrastructureLayerRegistration.PostgreSqlMigrationsAssembly))
+            : options.UseSqlite(connectionString));
 
         var host = new OutboxTestHost(directory, services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true }), clock);
         await host.Services.InitializeDatabaseAsync();
@@ -121,6 +128,15 @@ public sealed class OutboxTestHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            if (context.Database.IsNpgsql())
+            {
+                _ = await context.Database.EnsureDeletedAsync();
+            }
+        }
+
         await Services.DisposeAsync();
         SqliteConnection.ClearAllPools();
         Directory.Delete(_directory, recursive: true);

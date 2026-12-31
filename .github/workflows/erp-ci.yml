@@ -4,7 +4,8 @@ name: Enterprise ERP CI Pipeline
 # The integration tests start one WebApplicationFactory host per test class (hundreds, ~30 MB retained each): they run
 # sharded over parallel jobs. The unit tests and the shards collect coverage without a threshold, and the final job applies
 # two 90% line and branch gates: Infrastructure and Api on the merged shards, and the code in the Include list of the unit
-# test project (Application and Domain) on the union of the unit tests and the shards.
+# test project (Application and Domain) on the union of the unit tests and the shards. A third gate asks the same 90% of
+# the lines a change adds under src/.
 # The final job keeps the historical name of the single job.
 on:
   # First link of the main chain: CI -> Qodana + deploy (workflow_run)
@@ -271,6 +272,22 @@ jobs:
           bash .github/scripts/boot-api.sh fatturafacile Migrate
           bash .github/scripts/boot-api.sh ensured EnsureCreated
 
+      # The outbox claims and deduplicates through the database: its tests also run on the real server, each on a database
+      # of its own, one class at a time because every migration locks all the tables.
+      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
+      - name: Run the outbox tests on PostgreSQL
+        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
+        env:
+          FATTURAFACILE_TEST_POSTGRESQL: Host=localhost;Database=postgres;Username=postgres;Password=ci
+        run: |
+          dotnet test tests/FatturaFacile.IntegrationTests -c Release -p:RunAnalyzers=false -p:CollectCoverage=false \
+            --filter "FullyQualifiedName~FatturaFacile.IntegrationTests.Outbox." --logger "trx;LogFileName=test-results.trx" \
+            -- xUnit.ParallelizeTestCollections=false
+
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.IntegrationTests/TestResults
+
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
   # gate and checks that the shards together ran every test exactly once.
   tests-gate:
@@ -283,6 +300,9 @@ jobs:
       # First step: checking out later would clean the downloaded results from the workspace
       - name: Checkout Codebase
         uses: actions/checkout@v7
+        with:
+          # The gate on the new code compares with the base commit
+          fetch-depth: 0
 
       - name: Require the previous jobs to succeed
         env:
@@ -408,6 +428,25 @@ jobs:
           # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
           if [ "$result" -ne 0 ] && [ "$TESTS_BLOCKING" != "true" ]; then
             echo "::warning::Application and Domain coverage is below ${COVERAGE_THRESHOLD}% or a report is missing. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
+            exit 0
+          fi
+          exit "$result"
+
+      # The two gates above are totals of whole layers, where a small untested change disappears: the lines a change adds
+      # must reach the threshold on their own.
+      - name: Apply the gate to the coverage of the new code
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          result=0
+          python3 .github/scripts/new-code-coverage-gate.py "$COVERAGE_THRESHOLD" "$BASE_SHA" unit/coverage/coverage.json \
+            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json || result=$?
+          # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
+          if [ "$result" -ne 0 ] && [ "$TESTS_BLOCKING" != "true" ]; then
+            echo "::warning::Coverage of the new code is below ${COVERAGE_THRESHOLD}% or a report is missing. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
             exit 0
           fi
           exit "$result"

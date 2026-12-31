@@ -16,6 +16,9 @@ public static class OutboxValidationKeys
     /// <summary>Too many messages are selected.</summary>
     public const string TooManyMessages = "outbox.validation.tooManyMessages";
 
+    /// <summary>A value of the request cannot be read.</summary>
+    public const string Value = "outbox.validation.value";
+
     /// <summary>The schema version is not positive.</summary>
     public const string Version = "outbox.validation.version";
 }

@@ -18,7 +18,8 @@ Single source of truth for AI coding agents working on the **FatturaFacile** bac
   - `tests/FatturaFacile.IntegrationTests`: xUnit, `WebApplicationFactory`, in-memory SQLite, Coverlet.
 
 ## 3. ZERO Tactical DDD Mandate
-- **FORBIDDEN**: `AggregateRoot`, `Entity<TId>`, Domain Events/dispatchers, Outbox tables/workers, reflection `ValueObject` base classes, private setters/constructors on entities, or DDD boilerplate.
+- **FORBIDDEN**: `AggregateRoot`, `Entity<TId>`, domain event collections on entities, reflection `ValueObject` base classes, private setters/constructors on entities, or DDD boilerplate. Domain events and the outbox exist only as the event platform below.
+- **ALLOWED since `#721`**: the transactional outbox and the versioned domain-event catalog. Events are plain records implementing `IDomainEvent`, raised by handlers through `IDomainEventCollector` and written to `outbox_messages` in the same transaction; their contracts are versioned in [schemas/events](schemas/events/README.md). Do not add a second outbox, relay or event dispatcher.
 - **REQUIRED**: plain POCO entities with public parameterless constructors and `{ get; set; }` properties; immutable value structures as lightweight `sealed record` types (e.g., `Money`); business rules and orchestration strictly in MediatR handlers and strategies.
 
 ## 4. Language, Coding Standards & Analyzers (Zero Warnings)

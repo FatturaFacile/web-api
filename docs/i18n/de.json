@@ -68240,6 +68240,7 @@
   "outbox.validation.eventType": "Der Ereignistyp ist ungültig.",
   "outbox.validation.selectionRequired": "Wählen Sie die erneut zuzustellenden Nachrichten aus oder alle.",
   "outbox.validation.tooManyMessages": "Es sind zu viele Nachrichten ausgewählt.",
+  "outbox.validation.value": "Der Wert ist ungültig.",
   "outbox.validation.version": "Die Version muss eine positive Zahl sein.",
   "pagopa.message.app_io_notified": "Der Schuldner wurde in der App IO benachrichtigt.",
   "pagopa.message.board_loaded": "Abgleichsübersicht wurde abgerufen.",

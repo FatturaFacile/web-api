@@ -19,12 +19,12 @@ public sealed class GetEventSchemaQueryValidator : AbstractValidator<GetEventSch
         {
             if (string.IsNullOrWhiteSpace(query.EventType) || query.EventType.Length > DomainEventInvariants.MaxEventTypeLength)
             {
-                context.AddFailure("event_type", await translator.MessageAsync(OutboxValidationKeys.EventType, "The event type is not valid.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("event_type", translator, OutboxValidationKeys.EventType, "The event type is not valid.", cancellationToken).ConfigureAwait(false);
             }
 
             if (query.Version <= 0)
             {
-                context.AddFailure("version", await translator.MessageAsync(OutboxValidationKeys.Version, "The version must be positive.", cancellationToken).ConfigureAwait(false));
+                await context.AddKeyedFailureAsync("version", translator, OutboxValidationKeys.Version, "The version must be positive.", cancellationToken).ConfigureAwait(false);
             }
         });
     }

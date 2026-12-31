@@ -15,10 +15,11 @@ namespace FatturaFacile.IntegrationTests.Outbox;
 /// <summary>An event and the change it describes are committed together, and a committed event is never lost.</summary>
 public sealed class OutboxTransactionTests
 {
-    [Fact]
-    public async Task Save_WritesTheEventWithItsMetadata()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task Save_WritesTheEventWithItsMetadata(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         var sent = host.Invoice();
 
         _ = await host.SaveEventsAsync(sent);
@@ -31,10 +32,11 @@ public sealed class OutboxTransactionTests
         Assert.True(message.Sequence > 0);
     }
 
-    [Fact]
-    public async Task Save_NumbersTheEventsOfAnAggregateInTheOrderTheyWereRaised()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task Save_NumbersTheEventsOfAnAggregateInTheOrderTheyWereRaised(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         var aggregate = Guid.CreateVersion7();
         var first = host.Invoice(aggregate);
         var second = host.Invoice(aggregate);
@@ -48,10 +50,11 @@ public sealed class OutboxTransactionTests
         Assert.Equal(3, messages.Select(m => m.Sequence).Distinct().Count());
     }
 
-    [Fact]
-    public async Task FailedSave_WritesNeitherTheChangeNorTheEvent()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task FailedSave_WritesNeitherTheChangeNorTheEvent(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         var eventId = Guid.CreateVersion7();
         _ = await host.InTenantAsync(host.Tenant, async (context, _) =>
         {
@@ -69,10 +72,11 @@ public sealed class OutboxTransactionTests
         Assert.Empty(await host.MessagesAsync());
     }
 
-    [Fact]
-    public async Task RolledBackTransaction_LeavesNoEvent()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task RolledBackTransaction_LeavesNoEvent(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
 
         _ = await host.InTenantAsync(host.Tenant, async (context, services) =>
         {
@@ -85,10 +89,11 @@ public sealed class OutboxTransactionTests
         Assert.Empty(await host.MessagesAsync());
     }
 
-    [Fact]
-    public async Task CrashAfterTheCommit_LosesNoEvent()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task CrashAfterTheCommit_LosesNoEvent(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         _ = await host.SaveEventsAsync(host.Invoice());
 
         // The relay claimed the message and died before it stored an outcome.
@@ -112,10 +117,11 @@ public sealed class OutboxTransactionTests
         Assert.Equal(message.Id, Assert.Single(publisher.Published).EventId);
     }
 
-    [Fact]
-    public async Task EventsOfAnotherTenant_CannotBeWritten()
+    [Theory]
+    [MemberData(nameof(OutboxProviders.All), MemberType = typeof(OutboxProviders))]
+    public async Task EventsOfAnotherTenant_CannotBeWritten(string provider)
     {
-        await using var host = await OutboxTestHost.CreateAsync();
+        await using var host = await OutboxTestHost.CreateAsync(provider: provider);
         var other = await host.AddTenantAsync("Other");
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => host.InTenantAsync(host.Tenant, (context, services) =>

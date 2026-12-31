@@ -53,7 +53,13 @@ public static class ProblemMapper
 
         return exception switch
         {
-            RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
+            RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Errors = validation.Errors,
+                Extensions = validation.MessageKeys.Count == 0
+                    ? null
+                    : new Dictionary<string, object?>(StringComparer.Ordinal) { ["message_keys"] = validation.MessageKeys },
+            },
             ValidationException thrown => FromException(FromFluentValidation(thrown)),
             FieldRuleViolationException rule => FromDomain(rule, StatusCodes.Status422UnprocessableEntity) with
             {
