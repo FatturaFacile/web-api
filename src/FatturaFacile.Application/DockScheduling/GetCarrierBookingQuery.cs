@@ -1,0 +1,12 @@
+// <copyright file="GetCarrierBookingQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Messaging;
+
+namespace FatturaFacile.Application.DockScheduling;
+
+/// <summary>The request to get carrier booking.</summary>
+/// <param name="Token">The token.</param>
+/// <param name="Date">The date.</param>
+public sealed record GetCarrierBookingQuery(string Token, string? Date) : IQuery<DockPortalBookingDto>;

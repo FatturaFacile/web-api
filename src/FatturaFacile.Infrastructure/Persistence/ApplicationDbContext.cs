@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.DockScheduling;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Operations;
 using FatturaFacile.Domain.Payables;
@@ -1096,6 +1097,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association ballot votes.</summary>
     public DbSet<AssociationBallotVote> AssociationBallotVotes => Set<AssociationBallotVote>();
+
+    /// <summary>Gets the dock scheduling SchedulingDocks set.</summary>
+    public DbSet<DockSchedulingDock> DockSchedulingDocks => Set<DockSchedulingDock>();
+
+    /// <summary>Gets the dock scheduling Bookings set.</summary>
+    public DbSet<DockBooking> DockBookings => Set<DockBooking>();
+
+    /// <summary>Gets the dock scheduling Milestones set.</summary>
+    public DbSet<DockMilestone> DockMilestones => Set<DockMilestone>();
+
+    /// <summary>Gets the dock scheduling SchedulingSettings set.</summary>
+    public DbSet<DockSchedulingSetting> DockSchedulingSettings => Set<DockSchedulingSetting>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.

@@ -258,6 +258,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.DockPublicPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("dock-public:" + ClientAddress(context), _ => Window(settings.DockPublicPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.CareersPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("careers:" + ClientAddress(context), _ => Window(settings.CareersPermitsPerMinute)));
 

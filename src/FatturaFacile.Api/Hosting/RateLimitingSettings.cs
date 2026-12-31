@@ -80,6 +80,11 @@ public sealed class RateLimitingSettings
     public const string ParkWaiverPolicy = "park-waiver";
 
     /// <summary>
+    /// The policy of the anonymous carrier booking portal and gate kiosk of dock scheduling.
+    /// </summary>
+    public const string DockPublicPolicy = "dock-public";
+
+    /// <summary>
     /// The policy of the anonymous careers page of the companies.
     /// </summary>
     public const string CareersPolicy = "careers";
@@ -203,6 +208,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public waiver requests of the adventure parks per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int ParkWaiverPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the public dock scheduling requests per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int DockPublicPermitsPerMinute { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the public careers page requests per minute and client address (Laravel "throttle:60,1").

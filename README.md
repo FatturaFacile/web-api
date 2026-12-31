@@ -3645,3 +3645,10 @@ Final 10 of the 34 routes under `/api/v1/portal` (completing `app-portal` 34/34)
 - `PortalServiceReport` and `PortalTicket` are portal-scoped tables (`portal_service_reports`, `portal_tickets`) rather than the not-yet-migrated `field-service` / `service-management` (`esm_tickets`) modules; service report PDFs are rendered with `PortalServiceReportPdfRenderer` (`SimplePdfWriter`).
 - `POST /api/v1/portal/quotes/{token}/approve` and `/reject` return JSON `PortalQuoteDto` (Blade HTML view fallback is omitted), and staff notification jobs/events are not wired yet.
 - Unit (`PortalMagicLinkQuotesTests`, `PortalServiceReportsAndTicketsTests`) and HTTP integration tests (`CustomerPortalTests`) are written but have not been run locally (CI only).
+- Dock scheduling (T2-83..T2-85, 34 routes under `/api/v1/dock-scheduling` and `/api/v1/public`):
+  - Changes made directly on the WMS dock calendar (`/api/v1/wms`) are not synchronised back to the dock scheduling appointment.
+  - Opening hours and calendar days are read in the `Europe/Zurich` time zone (Laravel used the application time zone, UTC).
+  - Booking links and calls are sent by SMS only through `ISmsSender`; e-mail is not sent, WhatsApp is only queued in the notification log of the appointment, and there is no scheduled no-show marking.
+  - The gate code is a random code stored on the appointment (Laravel signed it with the application key); Polish and Romanian driver texts are an embedded resource, not database translations.
+  - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
+  - The unit and HTTP tests are written but have not been run (CI only).
