@@ -274,9 +274,7 @@ jobs:
 
       # The outbox claims and deduplicates through the database: its tests also run on the real server, each on a database
       # of its own, one class at a time because every migration locks all the tables.
-      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
       - name: Run the outbox tests on PostgreSQL
-        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         env:
           FATTURAFACILE_TEST_POSTGRESQL: Host=localhost;Database=postgres;Username=postgres;Password=ci
         run: |
@@ -439,17 +437,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          set -uo pipefail
           shopt -s nullglob
-          result=0
           python3 .github/scripts/new-code-coverage-gate.py "$COVERAGE_THRESHOLD" "$BASE_SHA" unit/coverage/coverage.json \
-            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json || result=$?
-          # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
-          if [ "$result" -ne 0 ] && [ "$TESTS_BLOCKING" != "true" ]; then
-            echo "::warning::Coverage of the new code is below ${COVERAGE_THRESHOLD}% or a report is missing. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
-            exit 0
-          fi
-          exit "$result"
+            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json
 
       - name: Upload merged coverage
         if: always()
