@@ -103,6 +103,16 @@ public sealed class FiscalYear : BaseEnterpriseEntity, ITenantEntity, ICompanyEn
     public string? AgmResolutionReference { get; private set; }
 
     /// <summary>
+    /// Gets the ledger of the year, as "statutory".
+    /// </summary>
+    public string LedgerType { get; private set; } = JournalTypes.StatutoryLedger;
+
+    /// <summary>
+    /// Gets the fiscal calendar the year was opened with, when it was opened from a calendar.
+    /// </summary>
+    public Guid? CalendarId { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the year is closed.
     /// </summary>
     public bool IsClosed => string.Equals(Status, FiscalYearStatuses.Closed, StringComparison.Ordinal);
@@ -122,6 +132,17 @@ public sealed class FiscalYear : BaseEnterpriseEntity, ITenantEntity, ICompanyEn
 
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>
+    /// Sets the ledger of the year and the calendar that defines its periods.
+    /// </summary>
+    /// <param name="ledgerType">The ledger, as "statutory".</param>
+    /// <param name="calendarId">The fiscal calendar, if any.</param>
+    public void AssignCalendar(string ledgerType, Guid? calendarId)
+    {
+        LedgerType = CatalogText.Required(ledgerType, JournalTypes.ClassifierMaxLength, nameof(ledgerType));
+        CalendarId = calendarId;
+    }
 
     /// <summary>
     /// Closes the year and locks it.

@@ -167971,6 +167971,512 @@
         }
       }
     },
+    "/api/v1/general-ledger/accounting-periods": {
+      "get": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Lists the accounting periods by date.",
+        "operationId": "general-ledger.accounting-periods.index",
+        "parameters": [
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "description": "The fiscal year filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ledger_type",
+            "in": "query",
+            "description": "The ledger filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The periods.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfAccountingPeriodDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/calendars": {
+      "get": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Lists the fiscal calendar templates and the calendars of the tenant.",
+        "operationId": "general-ledger.accounting-periods.calendars.index",
+        "responses": {
+          "200": {
+            "description": "The calendars.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfFiscalCalendarDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Creates a fiscal calendar (needs \"finance.year.close\").",
+        "operationId": "general-ledger.accounting-periods.calendars.store",
+        "requestBody": {
+          "description": "The calendar.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFiscalCalendarCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFiscalCalendarCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFiscalCalendarCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfFiscalCalendarDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/{id}/soft-close": {
+      "post": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Soft closes an open period (needs \"finance.period.lock\"): only the holders of that permission post to it afterwards.",
+        "operationId": "general-ledger.accounting-periods.soft-close",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfAccountingPeriodDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/{id}/lock": {
+      "post": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Closes a soft closed period, or locks one subledger of it (\"subledger\": \"AR\", \"AP\", \"INVENTORY\", \"FIXED_ASSETS\", ...).\nThe period closes only once the controlled subledgers are locked (needs \"finance.period.lock\").",
+        "operationId": "general-ledger.accounting-periods.lock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The optional subledger.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfAccountingPeriodDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/{id}/reopen": {
+      "post": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Reopens a closed period (needs \"finance.period.reopen\"). The reason is mandatory and audited. Refused while the next fiscal\nyear has postings beyond its opening entries.",
+        "operationId": "general-ledger.accounting-periods.reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfAccountingPeriodDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/{id}/checklist": {
+      "get": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Shows what still stands between a period and its close, with localized labels.",
+        "operationId": "general-ledger.accounting-periods.checklist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfCloseChecklistDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/accounting-periods/{id}/trial-balance": {
+      "get": {
+        "tags": [
+          "LedgerAccountingPeriods"
+        ],
+        "summary": "Shows the trial balance of the days of a period.",
+        "operationId": "general-ledger.accounting-periods.trial-balance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfTrialBalanceReportDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/general-ledger/accounting-templates": {
       "get": {
         "tags": [
@@ -171952,7 +172458,7 @@
         "tags": [
           "LedgerFiscalPeriods"
         ],
-        "summary": "Reopens a fiscal period and unlocks its subledgers. Refused with 409 when its fiscal year is closed.",
+        "summary": "Reopens a closed fiscal period and unlocks its subledgers (needs \"finance.period.reopen\"). The \"reason\" of the body is\nmandatory and audited. Refused with 409 when its fiscal year is closed or the next year has postings.",
         "operationId": "general-ledger.fiscal-periods.reopen",
         "parameters": [
           {
@@ -171966,13 +172472,54 @@
             }
           }
         ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfFiscalPeriodDto"
+                  "$ref": "#/components/schemas/ApiResponseOfAccountingPeriodDto"
                 }
               }
             }
@@ -171999,6 +172546,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -172876,6 +173433,265 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseOfYearEndStageRunDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/fiscal-years/open": {
+      "post": {
+        "tags": [
+          "LedgerFiscalYears"
+        ],
+        "summary": "Opens a fiscal year and its periods from a fiscal calendar (needs \"finance.year.close\").",
+        "operationId": "general-ledger.fiscal-years.open",
+        "requestBody": {
+          "description": "The calendar and the year.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenFiscalYearCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenFiscalYearCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenFiscalYearCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfFiscalYearDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/fiscal-years/{id}/year-end-close": {
+      "post": {
+        "tags": [
+          "LedgerFiscalYears"
+        ],
+        "summary": "Runs the year-end close: closing entries to retained earnings and opening entries of the next year. Running it again changes\nnothing. Refused with 409 while periods, subledgers or the currency revaluation are open (needs \"finance.year.close\").",
+        "operationId": "general-ledger.fiscal-years.year-end-close",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The fiscal year.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfFinancialClosingRunDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/general-ledger/fiscal-years/{id}/year-end-close/reverse": {
+      "post": {
+        "tags": [
+          "LedgerFiscalYears"
+        ],
+        "summary": "Reverses the year-end close. Refused with 409 once the next year has postings beyond its opening entries.",
+        "operationId": "general-ledger.fiscal-years.year-end-close.reverse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The fiscal year.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfFiscalYearDto"
                 }
               }
             }
@@ -336810,6 +337626,657 @@
         }
       }
     },
+    "/api/v1/childcare-family/children": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the children of the guardian.",
+        "operationId": "childcare-family.children",
+        "parameters": [
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareFamilyChildDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/children/{id}/attendance": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the attendance of a child in a month.",
+        "operationId": "childcare-family.attendance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "description": "The month, yyyy-MM.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareFamilyAttendanceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/children/{id}/daily-report": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the daily report of a child.",
+        "operationId": "childcare-family.daily-report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "The day, yyyy-MM-dd.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareDailyReportDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/invoices": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the childcare invoices addressed to the guardian.",
+        "operationId": "childcare-family.invoices",
+        "parameters": [
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareFamilyInvoiceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/documents": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the documents of the children of the guardian.",
+        "operationId": "childcare-family.documents",
+        "parameters": [
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareFamilyDocumentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/documents/{id}/download": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Downloads a document of a child of the guardian.",
+        "operationId": "childcare-family.documents.download",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The document.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/documents/{id}/sign": {
+      "post": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Signs a document of a child with the typed name; a signed document cannot be signed again.",
+        "operationId": "childcare-family.documents.sign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The document.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The signature.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignChildcareFamilyDocumentCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignChildcareFamilyDocumentCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignChildcareFamilyDocumentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareFamilySignedDocumentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/childcare-family/messages": {
+      "get": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Returns the messages about the children of the guardian; those of the kindergarten become read.",
+        "operationId": "childcare-family.messages",
+        "parameters": [
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfChildcareFamilyMessageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChildcareFamily"
+        ],
+        "summary": "Sends a message to the kindergarten about a child.",
+        "operationId": "childcare-family.messages.store",
+        "parameters": [
+          {
+            "name": "X-Family-Token",
+            "in": "header",
+            "description": "The personal token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The message.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareFamilyMessageCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareFamilyMessageCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChildcareFamilyMessageCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfChildcareFamilyMessageReceiptDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/childcare/fee-plans": {
       "get": {
         "tags": [
@@ -354961,6 +356428,72 @@
           }
         }
       },
+      "AccountingPeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenant_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fiscal_year_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_type": {
+            "type": "string"
+          },
+          "period_number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "period_name": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "is_special": {
+            "type": "boolean"
+          },
+          "is_fiduciary_locked": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "AccountingSettingsDto": {
         "required": [
           "raw_material_account_code",
@@ -361249,6 +362782,38 @@
               },
               {
                 "$ref": "#/components/schemas/AccountingImportDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfAccountingPeriodDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountingPeriodDto"
               }
             ]
           },
@@ -369157,6 +370722,70 @@
           }
         }
       },
+      "ApiResponseOfChildcareFamilyMessageReceiptDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareFamilyMessageReceiptDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfChildcareFamilySignedDocumentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChildcareFamilySignedDocumentDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfChildcareFeePlanDto": {
         "required": [
           "success",
@@ -369978,6 +371607,38 @@
               },
               {
                 "$ref": "#/components/schemas/ClockSettingsDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfCloseChecklistDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CloseChecklistDto"
               }
             ]
           },
@@ -381438,6 +383099,38 @@
           }
         }
       },
+      "ApiResponseOfFiscalCalendarDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FiscalCalendarDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfFiscalClosureDto": {
         "required": [
           "success",
@@ -387946,6 +389639,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfAccountingPeriodDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AccountingPeriodDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfAccountingTemplateDto": {
         "required": [
           "success",
@@ -391842,6 +393566,161 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ChildcareDocumentRequirementDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareFamilyAttendanceDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareFamilyAttendanceDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareFamilyChildDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareFamilyChildDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareFamilyDocumentDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareFamilyDocumentDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareFamilyInvoiceDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareFamilyInvoiceDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfChildcareFamilyMessageDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildcareFamilyMessageDto"
             }
           },
           "meta": {
@@ -398321,6 +400200,37 @@
             ],
             "items": {
               "$ref": "#/components/schemas/FindingDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfFiscalCalendarDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FiscalCalendarDto"
             }
           },
           "meta": {
@@ -481301,6 +483211,206 @@
           }
         }
       },
+      "ChildcareFamilyAttendanceDto": {
+        "required": [
+          "date",
+          "status",
+          "absence_reason",
+          "check_in_at",
+          "check_out_at"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "absence_reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check_in_at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check_out_at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ChildcareFamilyChildDto": {
+        "required": [
+          "id",
+          "reference_code",
+          "first_name",
+          "last_name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_code": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChildcareFamilyDocumentDto": {
+        "required": [
+          "id",
+          "child_id",
+          "title",
+          "status",
+          "has_file",
+          "signed_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "has_file": {
+            "type": "boolean"
+          },
+          "signed_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ChildcareFamilyInvoiceDto": {
+        "required": [
+          "id",
+          "invoice_number",
+          "date",
+          "currency",
+          "total_gross",
+          "payment_status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "total_gross": {
+            "type": "string"
+          },
+          "payment_status": {
+            "type": "string"
+          }
+        }
+      },
+      "ChildcareFamilyMessageDto": {
+        "required": [
+          "id",
+          "child_id",
+          "direction",
+          "body",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "child_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ChildcareFamilyMessageReceiptDto": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ChildcareFamilySignedDocumentDto": {
+        "required": [
+          "id",
+          "status",
+          "signed_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "signed_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ChildcareFeePlanDto": {
         "required": [
           "id",
@@ -483977,6 +486087,72 @@
           },
           "privacy_notice_acknowledged": {
             "type": "boolean"
+          }
+        }
+      },
+      "CloseChecklistDto": {
+        "required": [
+          "period_id",
+          "period_name",
+          "status",
+          "can_close",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "period_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "can_close": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloseChecklistItemDto"
+            }
+          }
+        }
+      },
+      "CloseChecklistItemDto": {
+        "required": [
+          "code",
+          "label",
+          "blocking",
+          "passed",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "message_key": {
+            "type": "string"
           }
         }
       },
@@ -499795,6 +501971,65 @@
             "type": [
               "null",
               "string"
+            ]
+          }
+        }
+      },
+      "CreateFiscalCalendarCommand": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ledger_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "calendar_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "start_month": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "week_end_day": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ends_on_last_weekday_of_month": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "has_special_period": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         }
@@ -531477,6 +533712,64 @@
           },
           "data": {
             "type": "string"
+          }
+        }
+      },
+      "FiscalCalendarDto": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "ledger_type",
+          "calendar_type",
+          "start_month",
+          "week_end_day",
+          "ends_on_last_weekday_of_month",
+          "has_special_period",
+          "is_template"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ledger_type": {
+            "type": "string"
+          },
+          "calendar_type": {
+            "type": "string"
+          },
+          "start_month": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "week_end_day": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ends_on_last_weekday_of_month": {
+            "type": "boolean"
+          },
+          "has_special_period": {
+            "type": "boolean"
+          },
+          "is_template": {
+            "type": "boolean"
           }
         }
       },
@@ -591613,6 +593906,27 @@
           },
           "kind": {
             "type": "string"
+          }
+        }
+      },
+      "OpenFiscalYearCommand": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fiscal_year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -667225,6 +669539,28 @@
           }
         }
       },
+      "SendChildcareFamilyMessageCommand": {
+        "required": [
+          "child_id",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "child_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SendChildcareMessageCommand": {
         "required": [
           "body"
@@ -671399,6 +673735,27 @@
         "properties": {
           "received": {
             "type": "boolean"
+          }
+        }
+      },
+      "SignChildcareFamilyDocumentCommand": {
+        "required": [
+          "signed_name",
+          "accept"
+        ],
+        "type": "object",
+        "properties": {
+          "signed_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accept": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -709465,6 +711822,9 @@
       "name": "ChildcareDocuments"
     },
     {
+      "name": "ChildcareFamily"
+    },
+    {
       "name": "ChildcareFeePlans"
     },
     {
@@ -710615,6 +712975,9 @@
     },
     {
       "name": "LedgerAccountTemplates"
+    },
+    {
+      "name": "LedgerAccountingPeriods"
     },
     {
       "name": "LedgerAccountingTemplates"

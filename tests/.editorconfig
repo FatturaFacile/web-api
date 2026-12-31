@@ -1,6 +1,8 @@
 # Test-specific analyzer relaxations (inherits the repository .editorconfig).
 
 [*.cs]
+# Test data holds JSON literals; the IDE-only "probable JSON string" hint adds no value there.
+dotnet_diagnostic.JSON002.severity = none
 # Test names use the Method_Scenario_Expectation convention.
 dotnet_diagnostic.CA1707.severity = none
 # xUnit requires public test classes; test code is not documented.

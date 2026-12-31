@@ -81,6 +81,7 @@ using FatturaFacile.Application.KpiDashboards;
 using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Ledger;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.LiquidityPlanning;
 using FatturaFacile.Application.LocalizationAdmin;
 using FatturaFacile.Application.ManufacturingCosting;
@@ -496,6 +497,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<WmsShipmentMappingProfile>();
             cfg.AddProfile<SiemMappingProfile>();
             cfg.AddProfile<ObservabilityMappingProfile>();
+            cfg.AddProfile<PeriodMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -508,6 +510,7 @@ public static class ApplicationLayerRegistration
             _ = cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(RequestValidationBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(IdempotencyBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(PostingDateGuardBehavior<,>));
             _ = cfg.AddBehavior<IPipelineBehavior<ShipPickListCommand, ShipPickListResultDto>, PreShipmentReleaseBehavior>();
             _ = cfg.AddOpenBehavior(typeof(IntercompanyMirroringBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
