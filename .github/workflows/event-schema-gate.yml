@@ -55,7 +55,8 @@ jobs:
             echo "No schema is published on $base yet"
           fi
 
+      # Both folders are absolute: "dotnet run" starts the application in the folder of its project.
       - name: Check the schemas
         run: >
           dotnet run --project src/FatturaFacile.Api -c Release --no-launch-profile -p:RunAnalyzers=false --
-          --check-event-schemas "$RUNNER_TEMP/base/schemas/events" schemas/events
+          --check-event-schemas "$RUNNER_TEMP/base/schemas/events" "$GITHUB_WORKSPACE/schemas/events"

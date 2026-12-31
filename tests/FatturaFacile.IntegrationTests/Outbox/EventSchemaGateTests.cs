@@ -7,8 +7,9 @@ using FatturaFacile.Application.Outbox.Catalog;
 using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 
-namespace FatturaFacile.UnitTests.Outbox;
+namespace FatturaFacile.IntegrationTests.Outbox;
 
+/// <summary>The published event schemas may only grow by new versions, and the command of the CI gate says so.</summary>
 public sealed class EventSchemaGateTests : IDisposable
 {
     private const string Type = "invoicing.invoice.issued";
@@ -125,6 +126,77 @@ public sealed class EventSchemaGateTests : IDisposable
         Assert.Contains(violations, v => v.Contains("'event_id' must be required", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("""{"properties":{"a":true}}""", """{"properties":{"a":false}}""", "$.properties.a: schema changed")]
+    [InlineData("""{"properties":{"a":{}}}""", """{"properties":{"a":true}}""", "$.properties.a: schema changed")]
+    [InlineData("""{"minimum":1}""", "{}", "constraint 'minimum' removed")]
+    [InlineData("{}", """{"properties":{"a":{}}}""", "property 'a' added")]
+    [InlineData("""{"properties":{"a":{}}}""", "{}", "property 'a' removed")]
+    [InlineData("""{"const":1}""", """{"const":2}""", "constraint 'const' changed")]
+    [InlineData("""{"items":{"type":"string"}}""", """{"items":true}""", "constraint 'items' changed")]
+    [InlineData("""{"required":"a"}""", """{"required":["b"]}""", "required field added")]
+    [InlineData("{}", """{"required":["b"]}""", "required field added")]
+    public void Compatibility_NamesWhereASchemaChanged(string published, string candidate, string expected)
+    {
+        var changes = EventSchemaCompatibility.FindBreakingChanges(published, candidate);
+
+        Assert.Contains(changes, c => c.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("""{"properties":{"a":true}}""")]
+    [InlineData("""{"const":1,"enum":["a"],"items":{"type":"string"}}""")]
+    [InlineData("false")]
+    public void Compatibility_AcceptsTheSameSchema(string schema) =>
+        Assert.Empty(EventSchemaCompatibility.FindBreakingChanges(schema, schema));
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("""{"x-event-type":"a.b.c"}""")]
+    [InlineData("""{"x-event-version":1}""")]
+    [InlineData("""{"x-event-type":1,"x-event-version":1}""")]
+    [InlineData("""{"x-event-type":"a.b.c","x-event-version":"1"}""")]
+    [InlineData("""{"x-event-type":" ","x-event-version":1}""")]
+    [InlineData("""{"x-event-type":"a.b.c","x-event-version":1.5}""")]
+    [InlineData("""{"x-event-type":"a.b.c","x-event-version":0}""")]
+    public void Document_RefusesWhatDoesNotIdentifyAnEvent(string json) =>
+        Assert.Throws<FormatException>(() => EventSchemaDocument.Parse(json));
+
+    [Theory]
+    [InlineData("""{"x-event-type":"invoicing.invoice.issued","x-event-version":1}""")]
+    [InlineData("""{"x-event-type":"invoicing.invoice.issued","x-event-version":1,"type":1,"required":"event_id"}""")]
+    [InlineData("""{"x-event-type":"other.event.raised","x-event-version":2,"type":"object"}""")]
+    public void Gate_RejectsADocumentThatDoesNotDescribeItsEvent(string json)
+    {
+        Write(Current, "v1", json);
+
+        Assert.NotEmpty(EventSchemaGate.Check(Base, Current));
+    }
+
+    [Theory]
+    [InlineData("v0")]
+    [InlineData("vx")]
+    public void Gate_RejectsAFileThatNamesNoVersion(string file)
+    {
+        Write(Base, file, Published);
+        Write(Current, file, Published);
+
+        Assert.Contains(EventSchemaGate.Check(Base, Current), v => v.Contains("a schema is stored as", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Command_ExitsWithOneOnlyForABreakingChange()
+    {
+        Write(Base, "v1", Published);
+        Write(Current, "v1", Published);
+        var unchanged = RunCommand();
+        Write(Current, "v1", Mutate("change-type"));
+        var broken = RunCommand();
+
+        Assert.Equal((0, 1), (unchanged, broken));
+    }
+
     [Fact]
     public void Gate_NeedsTheFolderToCheck() =>
         Assert.Throws<DirectoryNotFoundException>(() => EventSchemaGate.Check(Base, Path.Combine(_root, "missing")));
@@ -177,4 +249,7 @@ public sealed class EventSchemaGateTests : IDisposable
         var folder = Directory.CreateDirectory(Path.Combine(directory, Type)).FullName;
         File.WriteAllText(Path.Combine(folder, version + EventSchemaGate.FileSuffix), json);
     }
+
+    private int RunCommand() =>
+        (int)typeof(Program).Assembly.EntryPoint!.Invoke(null, [new[] { "--check-event-schemas", Base, Current }])!;
 }

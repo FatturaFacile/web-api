@@ -33,5 +33,5 @@ git archive dev schemas/events | tar -x -C $env:TEMP\event-schema-base
 ```
 
 ```powershell
-dotnet run --project src/FatturaFacile.Api -c Release --no-launch-profile -- --check-event-schemas $env:TEMP\event-schema-base\schemas\events schemas/events
+dotnet run --project src/FatturaFacile.Api -c Release --no-launch-profile -- --check-event-schemas $env:TEMP\event-schema-base\schemas\events $PWD\schemas\events
 ```

@@ -84,6 +84,24 @@ public sealed class PlatformOutboxApiTests(OutboxApiFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task Replay_CanBeNarrowedByEventTypeOrAggregate()
+    {
+        var world = await factory.SeedCatalogWorldAsync("OutboxReplayNarrow");
+        var first = await AddDeadLetterAsync(world.Tenant);
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+
+        using var byType = await owner.PostJsonAsync($"{DeadLetters}/replay", new { event_type = InvoiceIssued.Name });
+        var second = await AddDeadLetterAsync(world.Tenant);
+        var aggregate = (await MessagesAsync(second))[second].AggregateId;
+        using var byAggregate = await owner.PostJsonAsync($"{DeadLetters}/replay", new { aggregate_id = aggregate });
+
+        Assert.Equal(1, (await byType.DataAsync()).GetProperty("replayed").GetInt32());
+        Assert.Equal(1, (await byAggregate.DataAsync()).GetProperty("replayed").GetInt32());
+        var messages = await MessagesAsync(first, second);
+        Assert.All(messages.Values, m => Assert.Equal(OutboxMessageStatus.Pending, m.Status));
+    }
+
+    [Fact]
     public async Task Catalog_ListsAndShowsThePublishedVersions()
     {
         var world = await factory.SeedCatalogWorldAsync("OutboxCatalog");
