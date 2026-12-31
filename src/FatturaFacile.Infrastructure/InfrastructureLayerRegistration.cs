@@ -408,6 +408,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, SystemRoleSeeder>();
         _ = services.AddScoped<IDataSeeder, ModulePermissionSeeder>();
         _ = services.AddScoped<IDataSeeder, TranslationSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalCalendarTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalYearBackfillSeeder>();
         _ = services.AddScoped<IDataSeeder, ChartAccountTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, AccountingTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, FiscalRuleSeeder>();

@@ -24,10 +24,6 @@ permissions:
   contents: read
 
 env:
-  # TEMPORARY: make blocking again when #714 is closed.
-  # Test failures and the coverage gate are non-blocking unless the pipeline targets main (push to main, or a pull
-  # request into main). Build, format and the shard-split check stay blocking everywhere.
-  TESTS_BLOCKING: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && 'true' || 'false' }}
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   # FatturaFacile.Infrastructure.Desktop targets Windows: allow restore and build of the whole solution on Linux runners
@@ -89,8 +85,6 @@ jobs:
   unit-tests:
     name: Unit tests
     runs-on: ubuntu-24.04
-    outputs:
-      outcome: ${{ steps.unit.outcome }}
 
     steps:
       - name: Checkout Codebase
@@ -113,10 +107,7 @@ jobs:
         run: dotnet build tests/FatturaFacile.UnitTests -c Release -p:RunAnalyzers=false
 
       # Threshold=0: the 90% gate of this code is applied by the final job, together with the integration tests
-      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
       - name: Run Tests and collect coverage
-        id: unit
-        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release -p:Threshold=0 --logger "trx;LogFileName=test-results.trx"
 
       # Annotations are readable without signing in, unlike the job logs
@@ -188,9 +179,7 @@ jobs:
       # Threshold=0: the 90% gates are applied to the merged coverage of all the shards by the final job. Application and
       # Domain are measured here too (the project file lists Infrastructure and Api only) for the gate they share with
       # the unit tests.
-      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
       - name: Run Tests of this shard
-        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: |
           # A runner that exhausts its memory is shut down and the log is lost: the notices show how far it got
           (
@@ -352,34 +341,6 @@ jobs:
           print(f"{len(seen)} test classes and {executed_total} tests ran, each class in exactly one shard")
           PY
 
-      # TEMPORARY: make blocking again when #714 is closed.
-      # Outside main, failed tests are reported as a warning (counts + link to the triage issue) instead of failing the job.
-      - name: Check the test results
-        env:
-          UNIT_OUTCOME: ${{ needs.unit-tests.outputs.outcome }}
-        run: |
-          python3 - <<'PY'
-          import glob, os, re, sys
-          def count(pattern):
-              failed = total = 0
-              for f in glob.glob(pattern, recursive=True):
-                  trx = open(f, encoding="utf-8-sig").read()
-                  outcomes = re.findall(r'<UnitTestResult [^>]*?outcome="([^"]*)"', trx)
-                  total += len(outcomes)
-                  failed += sum(1 for o in outcomes if o not in ("Passed", "NotExecuted"))
-              return failed, total
-          uf, ut = count("unit/**/*.trx")
-          i_f, it = count("shards/*/tests/FatturaFacile.IntegrationTests/TestResults/test-results.trx")
-          unit_step_failed = os.environ.get("UNIT_OUTCOME") == "failure"
-          print(f"unit: {uf}/{ut} failed; integration: {i_f}/{it} failed; unit step failed: {unit_step_failed}")
-          if uf or i_f or unit_step_failed:
-              msg = (f"Tests failing: {uf} unit and {i_f} integration (unit step failed incl. coverage: {unit_step_failed}). "
-                     "Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714")
-              if os.environ["TESTS_BLOCKING"] == "true":
-                  sys.exit("::error::" + msg)
-              print("::warning::" + msg)
-          PY
-
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
@@ -391,12 +352,6 @@ jobs:
       - name: Merge the coverage of the shards and apply the gate
         run: |
           set -euo pipefail
-          # TEMPORARY: make blocking again when #714 is closed. coverlet.msbuild writes no report when a test run fails,
-          # so while the tests are non-blocking the shards can legitimately have no coverage to merge
-          if [ "$TESTS_BLOCKING" != "true" ] && ! compgen -G "shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" > /dev/null; then
-            echo "::warning::No coverage reports to merge (failed test runs write none): coverage gate skipped. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
-            exit 0
-          fi
           reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
             "-assemblyfilters:+FatturaFacile.Infrastructure;+FatturaFacile.Api" \
             "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
@@ -405,30 +360,17 @@ jobs:
           line=$(jq -r '.summary.linecoverage' coverage-merged/Summary.json)
           branch=$(jq -r '.summary.branchcoverage' coverage-merged/Summary.json)
           echo "merged integration coverage: line ${line}%, branch ${branch}% (threshold ${COVERAGE_THRESHOLD}%)"
-          # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
           awk -v l="$line" -v b="$branch" -v t="$COVERAGE_THRESHOLD" 'BEGIN { exit !(l >= t && b >= t) }' || {
-            if [ "$TESTS_BLOCKING" = "true" ]; then
-              echo "::error::Merged coverage is below ${COVERAGE_THRESHOLD}%"; exit 1
-            fi
-            echo "::warning::Merged coverage (line ${line}%, branch ${branch}%) is below ${COVERAGE_THRESHOLD}%. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
+            echo "::error::Merged coverage (line ${line}%, branch ${branch}%) is below ${COVERAGE_THRESHOLD}%"; exit 1
           }
 
       # ReportGenerator keeps the best single report of each line, not the union of the branches: this gate reads the
       # coverlet JSON reports instead. Its files are those of the unit test report.
       - name: Apply the gate to the coverage of Application and Domain
-        if: ${{ !cancelled() }}
         run: |
-          set -uo pipefail
           shopt -s nullglob
-          result=0
           python3 .github/scripts/coverage-gate.py "$COVERAGE_THRESHOLD" unit/coverage/coverage.json \
-            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json || result=$?
-          # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
-          if [ "$result" -ne 0 ] && [ "$TESTS_BLOCKING" != "true" ]; then
-            echo "::warning::Application and Domain coverage is below ${COVERAGE_THRESHOLD}% or a report is missing. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
-            exit 0
-          fi
-          exit "$result"
+            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json
 
       # The two gates above are totals of whole layers, where a small untested change disappears: the lines a change adds
       # must reach the threshold on their own.

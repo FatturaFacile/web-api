@@ -23,8 +23,20 @@ public static class ChildcareErrors
     /// <summary>Creates a 422 business rule violation.</summary>
     /// <param name="code">The error code.</param>
     /// <param name="message">The message.</param>
+    /// <param name="parameters">The values substituted in the translated message.</param>
     /// <returns>The exception.</returns>
-    public static BusinessRuleViolationException RuleViolation(string code, string message) => new(code, message);
+    public static BusinessRuleViolationException RuleViolation(string code, string message, IReadOnlyDictionary<string, object?>? parameters = null) =>
+        new(code, message, parameters);
+
+    /// <summary>Creates the 401 of a family request without token.</summary>
+    /// <returns>The exception.</returns>
+    public static UnauthenticatedException FamilyTokenRequired() =>
+        new("childcare.family_token_required", "The X-Family-Token header is required.");
+
+    /// <summary>Creates the 401 of an unknown, expired or revoked family token.</summary>
+    /// <returns>The exception.</returns>
+    public static UnauthenticatedException FamilyTokenInvalid() =>
+        new("childcare.family_token_invalid", "The family token is not valid or has expired.");
 
     /// <summary>Creates the 422 of a reference to a record that does not exist.</summary>
     /// <param name="field">The field.</param>

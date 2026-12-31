@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.Exceptions;
 /// Raised when the input of a request is invalid (HTTP 422). <see cref="Errors"/> maps each snake_case field to its
 /// localized messages, the shape of the Laravel "errors" object.
 /// </summary>
-public sealed class RequestValidationException : DomainException
+public class RequestValidationException : DomainException
 {
     /// <summary>
     /// The code of a validation failure.
@@ -70,6 +70,20 @@ public sealed class RequestValidationException : DomainException
     }
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="RequestValidationException"/> class with a stable code for one field.
+    /// </summary>
+    /// <param name="code">The stable machine-readable error code, which is also the translation key.</param>
+    /// <param name="message">The English message that describes the error.</param>
+    /// <param name="field">The snake_case field name.</param>
+    /// <param name="parameters">The values substituted in the translated message, if any.</param>
+    protected RequestValidationException(string code, string message, string field, IReadOnlyDictionary<string, object?>? parameters)
+        : base(code, message, parameters)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(field);
+        Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [field] = [message] };
+    }
+
+    /// <summary>
     /// Gets the messages of each invalid field.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Errors { get; }
@@ -78,6 +92,19 @@ public sealed class RequestValidationException : DomainException
     /// Gets the translation keys of the messages of each invalid field, for the validators that name them.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> MessageKeys { get; init; } = ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
+
+    /// <summary>
+    /// Creates the exception for a single invalid field that has its own translation key.
+    /// </summary>
+    /// <param name="code">The translation key.</param>
+    /// <param name="field">The snake_case field name.</param>
+    /// <param name="message">The English message.</param>
+    /// <returns>The exception to throw.</returns>
+    public static RequestValidationException ForKey(string code, string field, string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        return new RequestValidationException(code, message, field, parameters: null);
+    }
 
     /// <summary>
     /// Creates the exception for a single invalid field.

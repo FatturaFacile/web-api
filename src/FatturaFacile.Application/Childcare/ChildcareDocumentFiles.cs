@@ -5,6 +5,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Domain.Childcare;
 
 namespace FatturaFacile.Application.Childcare;
 
@@ -50,6 +51,17 @@ public sealed class ChildcareDocumentFiles(IChildcareFileStore store, ISecretPro
     public Task SaveAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken) =>
         store.SaveAsync(path, Encoding.UTF8.GetBytes(protector.Protect(Convert.ToBase64String(content.Span))), cancellationToken);
 
+    /// <summary>Returns the file of a document for download, under a safe name.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The document has no file.</exception>
+    public Task<ChildcareFileDto> OpenAsync(ChildcareChildDocument document, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return OpenCoreAsync(document, cancellationToken);
+    }
+
     /// <summary>Reads a stored file.</summary>
     /// <param name="path">The relative path.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -58,5 +70,17 @@ public sealed class ChildcareDocumentFiles(IChildcareFileStore store, ISecretPro
     {
         var stored = await store.ReadAsync(path, cancellationToken).ConfigureAwait(false);
         return stored is null ? null : Convert.FromBase64String(protector.Unprotect(Encoding.UTF8.GetString(stored)));
+    }
+
+    private async Task<ChildcareFileDto> OpenCoreAsync(ChildcareChildDocument document, CancellationToken cancellationToken)
+    {
+        if (document.FilePath is not { } path
+            || await ReadAsync(path, cancellationToken).ConfigureAwait(false) is not { } content)
+        {
+            throw ChildcareErrors.NotFound();
+        }
+
+        var title = string.Concat(document.Title.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-' ? c : '_'));
+        return new ChildcareFileDto(content, document.MimeType ?? "application/octet-stream", title + Path.GetExtension(path));
     }
 }

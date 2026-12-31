@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Messaging;
 
 namespace FatturaFacile.Application.Ledger.Journals;
@@ -10,7 +11,7 @@ namespace FatturaFacile.Application.Ledger.Journals;
 /// Writes a manual journal (Laravel "JournalEntryController@store"). Asked as posted (the default) it is posted at once, unless the
 /// tenant requires four-eyes approval for its amount: then it waits for a second person.
 /// </summary>
-public sealed record CreateJournalCommand : ICommand<JournalDto>, ITransactionalRequest
+public sealed record CreateJournalCommand : ICommand<JournalDto>, ITransactionalRequest, IPostsToLedger
 {
     /// <summary>
     /// Gets the fiscal period; the open period of the posting date when empty.

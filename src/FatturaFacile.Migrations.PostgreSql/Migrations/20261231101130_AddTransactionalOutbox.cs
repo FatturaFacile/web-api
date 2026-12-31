@@ -1,4 +1,4 @@
-// <copyright file="20261230152025_AddTransactionalOutbox.cs" company="Fattura Facile">
+﻿// <copyright file="20261231101130_AddTransactionalOutbox.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -8,10 +8,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace FatturaFacile.Infrastructure.Persistence.Migrations;
+namespace FatturaFacile.Migrations.PostgreSql.Migrations;
 
 /// <inheritdoc />
-public partial class _20261230152025_AddTransactionalOutbox : Migration
+public partial class _20261231101130_AddTransactionalOutbox : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,11 +20,11 @@ public partial class _20261230152025_AddTransactionalOutbox : Migration
             name: "event_schemas",
             columns: table => new
             {
-                id = table.Column<Guid>(type: "TEXT", nullable: false),
-                event_type = table.Column<string>(type: "TEXT", maxLength: 150, nullable: false),
-                version = table.Column<int>(type: "INTEGER", nullable: false),
-                schema_json = table.Column<string>(type: "TEXT", nullable: false),
-                created_at = table.Column<DateTime>(type: "TEXT", nullable: false)
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                event_type = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                version = table.Column<int>(type: "integer", nullable: false),
+                schema_json = table.Column<string>(type: "text", nullable: false),
+                created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {
@@ -35,11 +35,11 @@ public partial class _20261230152025_AddTransactionalOutbox : Migration
             name: "inbox_messages",
             columns: table => new
             {
-                id = table.Column<Guid>(type: "TEXT", nullable: false),
-                tenant_id = table.Column<Guid>(type: "TEXT", nullable: true),
-                event_id = table.Column<Guid>(type: "TEXT", nullable: false),
-                consumer_name = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
-                processed_at = table.Column<DateTime>(type: "TEXT", nullable: false)
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                tenant_id = table.Column<Guid>(type: "uuid", nullable: true),
+                event_id = table.Column<Guid>(type: "uuid", nullable: false),
+                consumer_name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                processed_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {
@@ -56,26 +56,26 @@ public partial class _20261230152025_AddTransactionalOutbox : Migration
             name: "outbox_messages",
             columns: table => new
             {
-                id = table.Column<Guid>(type: "TEXT", nullable: false),
-                tenant_id = table.Column<Guid>(type: "TEXT", nullable: true),
-                aggregate_id = table.Column<Guid>(type: "TEXT", nullable: false),
-                event_type = table.Column<string>(type: "TEXT", maxLength: 150, nullable: false),
-                event_version = table.Column<int>(type: "INTEGER", nullable: false),
-                payload = table.Column<string>(type: "TEXT", nullable: false),
-                correlation_id = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
-                occurred_at = table.Column<DateTime>(type: "TEXT", nullable: false),
-                created_at = table.Column<DateTime>(type: "TEXT", nullable: false),
-                sequence = table.Column<long>(type: "INTEGER", nullable: false),
-                status = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                attempts = table.Column<int>(type: "INTEGER", nullable: false),
-                next_attempt_at = table.Column<DateTime>(type: "TEXT", nullable: false),
-                last_error = table.Column<string>(type: "TEXT", maxLength: 2000, nullable: true),
-                dispatched_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                dead_lettered_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                replay_count = table.Column<int>(type: "INTEGER", nullable: false),
-                claim_token = table.Column<Guid>(type: "TEXT", nullable: true),
-                lease_until = table.Column<DateTime>(type: "TEXT", nullable: true),
-                lock_version = table.Column<int>(type: "INTEGER", nullable: false)
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                tenant_id = table.Column<Guid>(type: "uuid", nullable: true),
+                aggregate_id = table.Column<Guid>(type: "uuid", nullable: false),
+                event_type = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                event_version = table.Column<int>(type: "integer", nullable: false),
+                payload = table.Column<string>(type: "text", nullable: false),
+                correlation_id = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
+                occurred_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                sequence = table.Column<long>(type: "bigint", nullable: false),
+                status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                attempts = table.Column<int>(type: "integer", nullable: false),
+                next_attempt_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                last_error = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                dispatched_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                dead_lettered_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                replay_count = table.Column<int>(type: "integer", nullable: false),
+                claim_token = table.Column<Guid>(type: "uuid", nullable: true),
+                lease_until = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                lock_version = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {

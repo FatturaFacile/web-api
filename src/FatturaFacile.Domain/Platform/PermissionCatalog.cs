@@ -31,10 +31,28 @@ public static class PermissionCatalog
     /// <summary>Deleting roles.</summary>
     public const string RolesDelete = "settings.roles.delete";
 
+    /// <summary>
+    /// Soft close and lock accounting periods, and post to a soft closed one.
+    /// </summary>
+    public const string PeriodLock = "finance.period.lock";
+
+    /// <summary>
+    /// Reopen a closed accounting period.
+    /// </summary>
+    public const string PeriodReopen = "finance.period.reopen";
+
+    /// <summary>
+    /// Open and close fiscal years, and reverse a year-end close.
+    /// </summary>
+    public const string YearClose = "finance.year.close";
+
     private static readonly string[] SalesRoles = ["sales", "sales_manager", "accountant"];
 
     private static readonly Dictionary<string, string[]> Defaults = new(StringComparer.Ordinal)
     {
+        [PeriodLock] = ["accountant"],
+        [PeriodReopen] = [],
+        [YearClose] = ["accountant"],
         [UsersView] = [],
         ["settings.users.create"] = [],
         [UsersUpdate] = [],

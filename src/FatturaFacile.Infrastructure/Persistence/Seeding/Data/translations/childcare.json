@@ -56,7 +56,17 @@
     "childcare.messages.subsidy_rule_created": "Subsidy rule entered",
     "childcare.messages.subsidy_rule_verified": "Subsidy rule verified",
     "problems.childcare.subsidy_parameters": "The parameters do not match the method.",
-    "problems.childcare.subsidy_already_verified": "The rule is already verified."
+    "problems.childcare.subsidy_already_verified": "The rule is already verified.",
+    "childcare.messages.invoices_loaded": "Invoices retrieved",
+    "childcare.messages.document_signed": "Document signed",
+    "problems.childcare.family_token_required": "The X-Family-Token header is required.",
+    "problems.childcare.family_token_invalid": "The family link is not valid or has expired.",
+    "problems.childcare.already_signed": "The document is already signed.",
+    "problems.childcare.no_fee_plan": "No fee plan for the month.",
+    "problems.childcare.no_subsidy_rule": "No subsidy rule of canton :canton for the month.",
+    "problems.childcare.subsidy_unverified": "The subsidy rule :name is not verified.",
+    "problems.childcare.subsidy_input_missing": "The child :code has no value for :input.",
+    "problems.childcare.no_billing_contact": "The billing contact no longer exists."
   },
   "de-CH": {
     "childcare.messages.groups_loaded": "Gruppen geladen",
@@ -115,7 +125,17 @@
     "childcare.messages.subsidy_rule_created": "Subventionsregel erfasst",
     "childcare.messages.subsidy_rule_verified": "Subventionsregel geprüft",
     "problems.childcare.subsidy_parameters": "Die Parameter passen nicht zur Methode.",
-    "problems.childcare.subsidy_already_verified": "Die Regel ist bereits geprüft."
+    "problems.childcare.subsidy_already_verified": "Die Regel ist bereits geprüft.",
+    "childcare.messages.invoices_loaded": "Rechnungen geladen",
+    "childcare.messages.document_signed": "Dokument unterzeichnet",
+    "problems.childcare.family_token_required": "Der Header X-Family-Token ist erforderlich.",
+    "problems.childcare.family_token_invalid": "Der Familienlink ist ungültig oder abgelaufen.",
+    "problems.childcare.already_signed": "Das Dokument ist bereits unterzeichnet.",
+    "problems.childcare.no_fee_plan": "Kein Tarif für diesen Monat.",
+    "problems.childcare.no_subsidy_rule": "Keine Subventionsregel des Kantons :canton für diesen Monat.",
+    "problems.childcare.subsidy_unverified": "Die Subventionsregel :name ist nicht geprüft.",
+    "problems.childcare.subsidy_input_missing": "Für das Kind :code fehlt der Wert :input.",
+    "problems.childcare.no_billing_contact": "Der Rechnungskontakt existiert nicht mehr."
   },
   "fr-CH": {
     "childcare.messages.groups_loaded": "Groupes récupérés",
@@ -174,7 +194,17 @@
     "childcare.messages.subsidy_rule_created": "Règle de subvention saisie",
     "childcare.messages.subsidy_rule_verified": "Règle de subvention vérifiée",
     "problems.childcare.subsidy_parameters": "Les paramètres ne correspondent pas à la méthode.",
-    "problems.childcare.subsidy_already_verified": "La règle est déjà vérifiée."
+    "problems.childcare.subsidy_already_verified": "La règle est déjà vérifiée.",
+    "childcare.messages.invoices_loaded": "Factures chargées",
+    "childcare.messages.document_signed": "Document signé",
+    "problems.childcare.family_token_required": "L'en-tête X-Family-Token est obligatoire.",
+    "problems.childcare.family_token_invalid": "Le lien famille n'est pas valide ou a expiré.",
+    "problems.childcare.already_signed": "Le document est déjà signé.",
+    "problems.childcare.no_fee_plan": "Aucun tarif pour ce mois.",
+    "problems.childcare.no_subsidy_rule": "Aucune règle de subvention du canton :canton pour ce mois.",
+    "problems.childcare.subsidy_unverified": "La règle de subvention :name n'est pas vérifiée.",
+    "problems.childcare.subsidy_input_missing": "L'enfant :code n'a pas de valeur pour :input.",
+    "problems.childcare.no_billing_contact": "Le contact de facturation n'existe plus."
   },
   "it-CH": {
     "childcare.messages.groups_loaded": "Gruppi caricati",
@@ -233,7 +263,17 @@
     "childcare.messages.subsidy_rule_created": "Regola di sussidio inserita",
     "childcare.messages.subsidy_rule_verified": "Regola di sussidio verificata",
     "problems.childcare.subsidy_parameters": "I parametri non corrispondono al metodo.",
-    "problems.childcare.subsidy_already_verified": "La regola è già verificata."
+    "problems.childcare.subsidy_already_verified": "La regola è già verificata.",
+    "childcare.messages.invoices_loaded": "Fatture caricate",
+    "childcare.messages.document_signed": "Documento firmato",
+    "problems.childcare.family_token_required": "L'intestazione X-Family-Token è obbligatoria.",
+    "problems.childcare.family_token_invalid": "Il link famiglia non è valido o è scaduto.",
+    "problems.childcare.already_signed": "Il documento è già firmato.",
+    "problems.childcare.no_fee_plan": "Nessuna tariffa per il mese.",
+    "problems.childcare.no_subsidy_rule": "Nessuna regola di sussidio del cantone :canton per il mese.",
+    "problems.childcare.subsidy_unverified": "La regola di sussidio :name non è verificata.",
+    "problems.childcare.subsidy_input_missing": "Il bambino :code non ha un valore per :input.",
+    "problems.childcare.no_billing_contact": "Il contatto di fatturazione non esiste più."
   },
   "it-IT": {
     "childcare.messages.groups_loaded": "Gruppi caricati",
@@ -292,6 +332,16 @@
     "childcare.messages.subsidy_rule_created": "Regola di sussidio inserita",
     "childcare.messages.subsidy_rule_verified": "Regola di sussidio verificata",
     "problems.childcare.subsidy_parameters": "I parametri non corrispondono al metodo.",
-    "problems.childcare.subsidy_already_verified": "La regola è già verificata."
+    "problems.childcare.subsidy_already_verified": "La regola è già verificata.",
+    "childcare.messages.invoices_loaded": "Fatture caricate",
+    "childcare.messages.document_signed": "Documento firmato",
+    "problems.childcare.family_token_required": "L'intestazione X-Family-Token è obbligatoria.",
+    "problems.childcare.family_token_invalid": "Il link famiglia non è valido o è scaduto.",
+    "problems.childcare.already_signed": "Il documento è già firmato.",
+    "problems.childcare.no_fee_plan": "Nessuna tariffa per il mese.",
+    "problems.childcare.no_subsidy_rule": "Nessuna regola di sussidio del cantone :canton per il mese.",
+    "problems.childcare.subsidy_unverified": "La regola di sussidio :name non è verificata.",
+    "problems.childcare.subsidy_input_missing": "Il bambino :code non ha un valore per :input.",
+    "problems.childcare.no_billing_contact": "Il contatto di fatturazione non esiste più."
   }
 }

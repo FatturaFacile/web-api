@@ -34,6 +34,7 @@ public static class TestMapper
                 cfg.AddProfile<ItalianVatMappingProfile>();
                 cfg.AddProfile<AiCognitiveMappingProfile>();
                 cfg.AddProfile<AuditLedgerMappingProfile>();
+                cfg.AddProfile<FatturaFacile.Application.Ledger.Periods.PeriodMappingProfile>();
             },
             NullLoggerFactory.Instance);
 

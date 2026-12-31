@@ -50,13 +50,13 @@ Single source of truth for AI coding agents working on the **FatturaFacile** bac
 - **Multi-Tenancy**: Tenant-private entities implement `ITenantScopedEntity` (`Guid TenantId`); shared defaults implement `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps implement `IBaseEntity`. Never bypass `TenantSaveChangesInterceptor`.
 - **Security**: Cookie-based SPA auth (`HttpOnly`, `Secure`, `SameSite`) + Bearer support, AES-256-GCM (`AesGcmFieldEncryptor`) for PII, PBKDF2 password hashing, zero weak crypto/randomness (`CA5350`–`CA5403`).
 
-## 7. Quality Gates & CI-Only Test Execution
+## 7. Quality Gates & Local Test Execution
 - **Local Compile & Static Analysis Verification (Mandatory before merge)**:
   - `dotnet build FatturaFacile.Api.slnx --configuration Release` (compiles `src/` and `tests/` with zero warnings/errors)
   - `dotnet format FatturaFacile.Api.slnx --verify-no-changes`
   - **Qodana Community** static analysis compliance (zero warnings).
 - **Code Coverage Target**: **>= 90% (targeting 100%)** across unit and integration tests covering happy paths, edge cases, validation, and error branches.
-- **NEVER Execute Tests Locally**: Write complete unit and integration test suites and verify they compile cleanly via `dotnet build`, but **never run `dotnet test` locally**. All test execution is delegated exclusively to **GitHub Actions CI**.
+- **Run Tests Locally First**: Write complete unit and integration test suites and **run them locally** (`dotnet test`) for every project you changed before merging; **GitHub Actions CI** stays the final gate.
 
 ## 8. Git, Worktrees & Parallel Execution Protocol
 - **Isolated Worktrees Only**: Always branch an isolated `git worktree` from `dev` (e.g., `git worktree add ../wt-<slice> -b feat/<slice> dev`). Never work or commit directly on `main` or `dev`.

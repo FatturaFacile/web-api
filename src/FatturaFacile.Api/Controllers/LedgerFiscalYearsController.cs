@@ -11,6 +11,7 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Ledger.Closing;
 using FatturaFacile.Application.Ledger.FiscalYears;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -229,5 +230,70 @@ public sealed class LedgerFiscalYearsController(ISender mediator, ResourceMessag
     {
         var command = await ClosingWorkflowPayload.Parse(JsonBody.OrEmpty(body), ledger).ToRunAsync(id, stage, validator, cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(await mediator.Send(command, cancellationToken).ConfigureAwait(false)));
+    }
+
+    /// <summary>
+    /// Opens a fiscal year and its periods from a fiscal calendar (needs "finance.year.close").
+    /// </summary>
+    /// <param name="command">The calendar and the year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The fiscal year.</returns>
+    [HttpPost("open", Name = "general-ledger.fiscal-years.open")]
+    [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FiscalYearDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Open([FromBody] OpenFiscalYearCommand command, CancellationToken cancellationToken)
+    {
+        var year = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("general_ledger.messages.fiscal_year_opened", "Fiscal Year opened successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(year, message));
+    }
+
+    /// <summary>
+    /// Runs the year-end close: closing entries to retained earnings and opening entries of the next year. Running it again changes
+    /// nothing. Refused with 409 while periods, subledgers or the currency revaluation are open (needs "finance.year.close").
+    /// </summary>
+    /// <param name="id">The fiscal year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The closing run.</returns>
+    [HttpPost("{id:guid}/year-end-close", Name = "general-ledger.fiscal-years.year-end-close")]
+    [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FinancialClosingRunDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> YearEndClose(Guid id, CancellationToken cancellationToken)
+    {
+        var run = await mediator.Send(new RunYearEndCloseCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("general_ledger.messages.fiscal_year_closed", "Fiscal Year closed successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(run, message));
+    }
+
+    /// <summary>
+    /// Reverses the year-end close. Refused with 409 once the next year has postings beyond its opening entries.
+    /// </summary>
+    /// <param name="id">The fiscal year.</param>
+    /// <param name="body">The reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The reopened year.</returns>
+    [HttpPost("{id:guid}/year-end-close/reverse", Name = "general-ledger.fiscal-years.year-end-close.reverse")]
+    [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<FiscalYearDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ReverseYearEndClose(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        CancellationToken cancellationToken)
+    {
+        var reason = new JsonFieldReader().ReadString(JsonBody.OrEmpty(body), "reason").Value;
+        var year = await mediator.Send(new ReverseYearEndCloseCommand(id) { Reason = reason }, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("general_ledger.messages.fiscal_year_reopened", "Fiscal Year reopened successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(year, message));
     }
 }

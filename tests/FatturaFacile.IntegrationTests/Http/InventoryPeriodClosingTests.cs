@@ -65,15 +65,21 @@ public sealed class InventoryPeriodClosingTests(ApiFactory factory) : IClassFixt
         using var first = await owner.PostAsJsonAsync(Root, new { period, warehouse_id = stock.Warehouse });
 
         using var again = await owner.PostAsJsonAsync(Root, new { period, warehouse_id = stock.Warehouse });
-        using var running = await owner.PostAsJsonAsync(Root, new { period = PeriodOf(0), warehouse_id = stock.Warehouse });
         using var future = await owner.PostAsJsonAsync(Root, new { period = "2099-12" });
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
         Assert.Equal("inventory_period_already_closed", (await again.ReadJsonAsync()).GetProperty("code").GetString());
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, running.StatusCode);
-        Assert.Equal("inventory_period_not_ended", (await running.ReadJsonAsync()).GetProperty("code").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, future.StatusCode);
+
+        // As in the legacy service, a month can be closed from its last day on: only before that day is it still running
+        var today = DateTime.UtcNow;
+        if (today.AddDays(1).Month == today.Month)
+        {
+            using var running = await owner.PostAsJsonAsync(Root, new { period = PeriodOf(0), warehouse_id = stock.Warehouse });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, running.StatusCode);
+            Assert.Equal("inventory_period_not_ended", (await running.ReadJsonAsync()).GetProperty("code").GetString());
+        }
     }
 
     [Fact]

@@ -37,8 +37,6 @@ public sealed class IssueChildcareFamilyAccessCommandHandler(
     TimeProvider timeProvider)
     : IRequestHandler<IssueChildcareFamilyAccessCommand>
 {
-    private const string TokenType = "childcare_family";
-
     /// <inheritdoc/>
     public Task Handle(IssueChildcareFamilyAccessCommand request, CancellationToken cancellationToken)
     {
@@ -64,7 +62,7 @@ public sealed class IssueChildcareFamilyAccessCommandHandler(
         }
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var previous = await tokens.ListAsync(t => t.ContactId == contact.Id && t.TokenType == TokenType && t.RevokedAt == null, cancellationToken).ConfigureAwait(false);
+        var previous = await tokens.ListAsync(t => t.ContactId == contact.Id && t.TokenType == ChildcareFamilyAccess.TokenType && t.RevokedAt == null, cancellationToken).ConfigureAwait(false);
         foreach (var row in previous)
         {
             var tracked = await tokens.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
@@ -72,7 +70,7 @@ public sealed class IssueChildcareFamilyAccessCommandHandler(
         }
 
         var days = options.Value.FamilyTokenDays;
-        var (plaintext, _) = await portalTokens.CreateTokenAsync(contact, TokenType, now.AddDays(days), cancellationToken: cancellationToken).ConfigureAwait(false);
+        var (plaintext, _) = await portalTokens.CreateTokenAsync(contact, ChildcareFamilyAccess.TokenType, now.AddDays(days), cancellationToken: cancellationToken).ConfigureAwait(false);
         var company = contact.TenantId is { } tenantId ? await tenants.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false) : null;
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await mailer.SendMagicLinkAsync(

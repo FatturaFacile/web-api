@@ -91,7 +91,7 @@ public sealed class PeriodClosingServiceTests
 
     [Fact]
     public async Task ReopenPeriodAsync_RejectsAnUnknownPeriod() =>
-        await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Closing.ReopenPeriodAsync(Guid.NewGuid(), CancellationToken.None));
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Closing.ReopenPeriodAsync(Guid.NewGuid(), "Late supplier invoice", CancellationToken.None));
 
     [Fact]
     public async Task ReopenPeriodAsync_IsRefusedWhenTheYearIsClosed()
@@ -100,7 +100,7 @@ public sealed class PeriodClosingServiceTests
         var period = _harness.FiscalPeriods.Items[0];
         year.Close(_harness.Now, _harness.UserId);
 
-        var error = await Assert.ThrowsAsync<ConflictException>(() => _harness.Closing.ReopenPeriodAsync(period.Id, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<ConflictException>(() => _harness.Closing.ReopenPeriodAsync(period.Id, "Late supplier invoice", CancellationToken.None));
 
         Assert.Equal(FiscalCalendarErrors.PeriodYearClosed, error.Code);
         Assert.Equal("FY2026", error.Parameters["year"]);
@@ -113,7 +113,7 @@ public sealed class PeriodClosingServiceTests
         var period = _harness.FiscalPeriods.Items[0];
         _ = await _harness.Closing.ClosePeriodAsync(period.Id, CancellationToken.None);
 
-        var result = await _harness.Closing.ReopenPeriodAsync(period.Id, CancellationToken.None);
+        var result = await _harness.Closing.ReopenPeriodAsync(period.Id, "Late supplier invoice", CancellationToken.None);
 
         Assert.False(result.IsClosed);
         Assert.All(_harness.PeriodLocks.Items, l => Assert.False(l.IsLocked));
@@ -126,7 +126,7 @@ public sealed class PeriodClosingServiceTests
         period.Close();
         _harness.FiscalPeriods.Items.Add(period);
 
-        var result = await _harness.Closing.ReopenPeriodAsync(period.Id, CancellationToken.None);
+        var result = await _harness.Closing.ReopenPeriodAsync(period.Id, "Late supplier invoice", CancellationToken.None);
 
         Assert.False(result.IsClosed);
     }
