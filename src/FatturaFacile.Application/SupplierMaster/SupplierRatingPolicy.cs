@@ -11,12 +11,6 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="settings">The settings.</param>
 public sealed class SupplierRatingPolicy(IRepository<SupplierRatingSettings> settings)
 {
-    /// <summary>Gets the policy.</summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The saved policy, or the defaults.</returns>
-    public async Task<SupplierRatingSettings> CurrentAsync(CancellationToken cancellationToken) =>
-        (await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new SupplierRatingSettings();
-
     /// <summary>Gets the block mode of a stage.</summary>
     /// <param name="policy">The policy.</param>
     /// <param name="stage">The stage.</param>
@@ -32,4 +26,10 @@ public sealed class SupplierRatingPolicy(IRepository<SupplierRatingSettings> set
             _ => policy.BlockModeIssue,
         };
     }
+
+    /// <summary>Gets the policy.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The saved policy, or the defaults.</returns>
+    public async Task<SupplierRatingSettings> CurrentAsync(CancellationToken cancellationToken) =>
+        (await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new SupplierRatingSettings();
 }

@@ -87,7 +87,7 @@ public sealed class OnboardingHandlers(
     {
         if (!EditableStatuses.Contains(onboarding.Status, StringComparer.Ordinal))
         {
-            throw ProcurementErrors.RuleViolation("status", "This onboarding can no longer be edited.");
+            throw ProcurementErrors.RuleViolation("status", "The questionnaire can no longer be edited.");
         }
     }
 

@@ -41,7 +41,7 @@ public sealed class RegistryLookupHandlers(
         return LookupViesCoreAsync(request, cancellationToken);
     }
 
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) || value == "---" ? null : value.Trim();
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) || string.Equals(value, "---", StringComparison.Ordinal) ? null : value.Trim();
 
     private async Task RecordAsync<T>(Guid? supplierId, T result, Action<SupplierMasterProfile> apply, CancellationToken cancellationToken)
     {
@@ -68,18 +68,18 @@ public sealed class RegistryLookupHandlers(
         var uid = SupplierIdentifiers.SwissUid(request.Uid);
         if (!string.IsNullOrEmpty(request.Uid) && uid is null)
         {
-            return new ZefixLookupResult("invalid_uid", FormalValid: false, null, []);
+            return new ZefixLookupResult("invalid_uid", FormalValid: false, Company: null, Candidates: []);
         }
 
         var found = await gateway.SearchZefixAsync(uid?.Digits, uid is null ? request.Name : null, cancellationToken).ConfigureAwait(false);
         if (found is null)
         {
-            return new ZefixLookupResult("unavailable", uid is not null, null, []);
+            return new ZefixLookupResult("unavailable", uid is not null, Company: null, Candidates: []);
         }
 
         if (found.Count == 0)
         {
-            return new ZefixLookupResult("not_found", uid is not null, null, []);
+            return new ZefixLookupResult("not_found", uid is not null, Company: null, Candidates: []);
         }
 
         var result = new ZefixLookupResult("ok", uid is not null, found[0], found);
@@ -103,13 +103,13 @@ public sealed class RegistryLookupHandlers(
         number = number.StartsWith(country, StringComparison.Ordinal) ? number[country.Length..] : number;
         if (string.Equals(country, "IT", StringComparison.Ordinal) && SupplierIdentifiers.PartitaIva(number) is null)
         {
-            return new ViesLookupResult("invalid_format", FormalValid: false, Valid: false, null, null, country, number, clock.UtcNow);
+            return new ViesLookupResult("invalid_format", FormalValid: false, Valid: false, Name: null, Address: null, country, number, clock.UtcNow);
         }
 
         var answer = await gateway.CheckVatAsync(country, number, cancellationToken).ConfigureAwait(false);
         if (answer is null)
         {
-            return new ViesLookupResult("unavailable", FormalValid: true, Valid: false, null, null, country, number, clock.UtcNow);
+            return new ViesLookupResult("unavailable", FormalValid: true, Valid: false, Name: null, Address: null, country, number, clock.UtcNow);
         }
 
         var result = new ViesLookupResult(

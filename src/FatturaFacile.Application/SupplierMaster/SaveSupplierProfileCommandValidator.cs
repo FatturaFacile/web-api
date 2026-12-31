@@ -10,5 +10,8 @@ namespace FatturaFacile.Application.SupplierMaster;
 public sealed class SaveSupplierProfileCommandValidator : AbstractValidator<SaveSupplierProfileCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="SaveSupplierProfileCommandValidator"/> class.</summary>
-    public SaveSupplierProfileCommandValidator() => _ = RuleFor(c => c.Input).SetValidator(new SupplierProfileInputValidator()).OverridePropertyName(string.Empty);
+    public SaveSupplierProfileCommandValidator()
+    {
+        _ = RuleFor(c => c.Input).SetValidator(new SupplierProfileInputValidator()).OverridePropertyName(string.Empty);
+    }
 }

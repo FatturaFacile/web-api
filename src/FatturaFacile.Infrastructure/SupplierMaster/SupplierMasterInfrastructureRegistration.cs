@@ -17,7 +17,7 @@ public static class SupplierMasterInfrastructureRegistration
     /// <summary>Registers the infrastructure of the supplier master.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The configuration.</param>
-    /// <returns>The services.</returns>
+    /// <returns>The same collection, for chaining.</returns>
     public static IServiceCollection AddSupplierMasterInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);

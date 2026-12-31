@@ -59,7 +59,7 @@ public static class SupplierMasterRules
     public static IReadOnlyList<string> WithholdingReasonCodes { get; } = ["A", "B", "C", "D", "E", "G", "H", "I", "L", "L1", "M", "M1", "M2", "N", "O", "O1", "P", "Q", "R", "S", "T", "U", "V", "V1", "V2", "W", "X", "Y", "ZO"];
 
     /// <summary>Gets the Italian pension fund types.</summary>
-    public static IReadOnlyList<string> PensionFundTypes { get; } = [.. Enumerable.Range(1, 22).Select(i => FormattableString.Invariant($"TC{i:00}"))];
+    public static IReadOnlyList<string> PensionFundTypes { get; } = [.. Enumerable.Range(1, 22).Select(i => "TC" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture))];
 
     /// <summary>Gets the AVS statuses.</summary>
     public static IReadOnlyList<string> AvsStatuses { get; } = ["registered", "not_registered", "exempt"];

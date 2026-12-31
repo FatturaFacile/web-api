@@ -34,7 +34,7 @@ public sealed class VendorDeliveryReader(
     /// <param name="policy">The policy.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The components and the number of receipt lines.</returns>
-    public async Task<(decimal? Otif, decimal? Quality, int Lines)> DeliveriesAsync(
+    public Task<(decimal? Otif, decimal? Quality, int Lines)> DeliveriesAsync(
         Guid supplierId,
         DateOnly from,
         DateOnly to,
@@ -42,6 +42,44 @@ public sealed class VendorDeliveryReader(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(policy);
+        return DeliveriesCoreAsync(supplierId, from, to, policy, cancellationToken);
+    }
+
+    /// <summary>Reads the price component.</summary>
+    /// <param name="supplierId">The supplier.</param>
+    /// <param name="from">The first instant.</param>
+    /// <param name="to">The last instant.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The component and the number of lines.</returns>
+    public async Task<(decimal? Price, int Lines)> PricesAsync(Guid supplierId, DateTime from, DateTime to, CancellationToken cancellationToken)
+    {
+        var current = await runs.ListAsync(r => r.SupplierId == supplierId && r.IsCurrent && r.EvaluatedAt >= from && r.EvaluatedAt <= to, cancellationToken).ConfigureAwait(false);
+        var runIds = current.Select(r => r.Id).ToList();
+        var lines = await matchLines.ListAsync(l => runIds.Contains(l.RunId) && l.OrderedUnitPrice > 0m, cancellationToken).ConfigureAwait(false);
+        if (lines.Count == 0)
+        {
+            return (null, 0);
+        }
+
+        var overrun = lines.Average(l => Math.Max(0m, l.PriceVariancePercent));
+        return (Round(Math.Max(0m, 100m - (overrun * PricePenaltyPerPercent))), lines.Count);
+    }
+
+    private static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
+    private static decimal Kept(PurchaseReceiptLine line)
+    {
+        var kept = string.Equals(line.InspectionStatus, "not_required", StringComparison.Ordinal) ? line.QuantityAccepted : line.QuantityReleased;
+        return Math.Max(0m, kept - line.QuantityReturned);
+    }
+
+    private async Task<(decimal? Otif, decimal? Quality, int Lines)> DeliveriesCoreAsync(
+        Guid supplierId,
+        DateOnly from,
+        DateOnly to,
+        SupplierRatingSettings policy,
+        CancellationToken cancellationToken)
+    {
         var supplierOrders = (await orders.ListAsync(o => o.SupplierId == supplierId, cancellationToken).ConfigureAwait(false)).ToDictionary(o => o.Id);
         var orderIds = supplierOrders.Keys.ToList();
         var inPeriod = (await receipts.ListAsync(r => orderIds.Contains(r.PurchaseOrderId) && r.ReceivedDate >= from && r.ReceivedDate <= to, cancellationToken).ConfigureAwait(false))
@@ -72,33 +110,5 @@ public sealed class VendorDeliveryReader(
         var good = lines.Sum(Kept);
         decimal? otif = groups.Count == 0 ? null : Round(hits * 100m / groups.Count);
         return (otif, received > 0m ? Round(Math.Min(100m, good / received * 100m)) : null, lines.Count);
-    }
-
-    /// <summary>Reads the price component.</summary>
-    /// <param name="supplierId">The supplier.</param>
-    /// <param name="from">The first instant.</param>
-    /// <param name="to">The last instant.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The component and the number of lines.</returns>
-    public async Task<(decimal? Price, int Lines)> PricesAsync(Guid supplierId, DateTime from, DateTime to, CancellationToken cancellationToken)
-    {
-        var current = await runs.ListAsync(r => r.SupplierId == supplierId && r.IsCurrent && r.EvaluatedAt >= from && r.EvaluatedAt <= to, cancellationToken).ConfigureAwait(false);
-        var runIds = current.Select(r => r.Id).ToList();
-        var lines = await matchLines.ListAsync(l => runIds.Contains(l.RunId) && l.OrderedUnitPrice > 0m, cancellationToken).ConfigureAwait(false);
-        if (lines.Count == 0)
-        {
-            return (null, 0);
-        }
-
-        var overrun = lines.Average(l => Math.Max(0m, l.PriceVariancePercent));
-        return (Round(Math.Max(0m, 100m - (overrun * PricePenaltyPerPercent))), lines.Count);
-    }
-
-    private static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
-
-    private static decimal Kept(PurchaseReceiptLine line)
-    {
-        var kept = string.Equals(line.InspectionStatus, "not_required", StringComparison.Ordinal) ? line.QuantityAccepted : line.QuantityReleased;
-        return Math.Max(0m, kept - line.QuantityReturned);
     }
 }

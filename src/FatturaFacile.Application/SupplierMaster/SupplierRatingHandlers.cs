@@ -91,6 +91,29 @@ public sealed class SupplierRatingHandlers(
         return document.RootElement.Clone();
     }
 
+    private static SupplierRatingView Unrated(VendorRatingResult fresh, EligibilityDto eligibility) => new()
+    {
+        Rated = false,
+        Components = fresh.Components,
+        Weights = Element(fresh.Weights),
+        Sample = Element(fresh.Sample),
+        Eligibility = eligibility,
+    };
+
+    private static SupplierRatingView Rated(SupplierRatingSnapshot snapshot, EligibilityDto eligibility) => new()
+    {
+        Rated = true,
+        Id = snapshot.Id,
+        CalculatedAt = snapshot.CalculatedAt,
+        Trigger = snapshot.Trigger,
+        Score = snapshot.Score,
+        Tier = snapshot.Tier,
+        Components = Components(snapshot),
+        Weights = Parse(snapshot.Weights),
+        Sample = Parse(snapshot.Sample),
+        Eligibility = eligibility,
+    };
+
     private async Task<SupplierRatingView> GetSupplierRatingCoreAsync(GetSupplierRatingQuery request, CancellationToken cancellationToken)
     {
         var supplier = await access.RequireAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
@@ -106,31 +129,7 @@ public sealed class SupplierRatingHandlers(
         }
 
         var eligibility = await evaluator.EvaluateAsync(supplier, SupplierMasterRules.IssueStage, cancellationToken).ConfigureAwait(false);
-        if (snapshot is null)
-        {
-            return new SupplierRatingView
-            {
-                Rated = false,
-                Components = fresh!.Components,
-                Weights = Element(fresh.Weights),
-                Sample = Element(fresh.Sample),
-                Eligibility = eligibility,
-            };
-        }
-
-        return new SupplierRatingView
-        {
-            Rated = true,
-            Id = snapshot.Id,
-            CalculatedAt = snapshot.CalculatedAt,
-            Trigger = snapshot.Trigger,
-            Score = snapshot.Score,
-            Tier = snapshot.Tier,
-            Components = Components(snapshot),
-            Weights = Parse(snapshot.Weights),
-            Sample = Parse(snapshot.Sample),
-            Eligibility = eligibility,
-        };
+        return snapshot is null ? Unrated(fresh!, eligibility) : Rated(snapshot, eligibility);
     }
 
     private async Task<IReadOnlyList<RatingHistoryDto>> GetRatingHistoryCoreAsync(GetRatingHistoryQuery request, CancellationToken cancellationToken)

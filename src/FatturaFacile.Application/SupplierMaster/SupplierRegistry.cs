@@ -55,17 +55,26 @@ public sealed class SupplierRegistry(
             blocked,
             reasons);
 
-    private static bool Matches(Supplier s, SupplierMasterProfile? profile, RegistryFilter filter)
-    {
-        var term = filter.Search?.Trim();
-        return (string.IsNullOrEmpty(filter.Country) || string.Equals(profile?.CountryCode, filter.Country, StringComparison.OrdinalIgnoreCase))
-            && (string.IsNullOrEmpty(filter.QualificationStatus) || MasterStatusMap.Procurement(filter.QualificationStatus).Contains(s.QualificationStatus, StringComparer.Ordinal))
-            && (string.IsNullOrEmpty(filter.RatingTier) || (s.RatingScore is not null && string.Equals(s.Rating, filter.RatingTier, StringComparison.OrdinalIgnoreCase)))
-            && (string.IsNullOrEmpty(term)
-                || s.CompanyName.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || s.SupplierCode.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || (s.VatNumber ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase));
-    }
+    private static bool Matches(Supplier s, SupplierMasterProfile? profile, RegistryFilter filter) =>
+        MatchesCountry(profile, filter.Country)
+        && MatchesStatus(s, filter.QualificationStatus)
+        && MatchesTier(s, filter.RatingTier)
+        && MatchesTerm(s, filter.Search?.Trim());
+
+    private static bool MatchesCountry(SupplierMasterProfile? profile, string? country) =>
+        string.IsNullOrEmpty(country) || string.Equals(profile?.CountryCode, country, StringComparison.OrdinalIgnoreCase);
+
+    private static bool MatchesStatus(Supplier s, string? status) =>
+        string.IsNullOrEmpty(status) || MasterStatusMap.Procurement(status).Contains(s.QualificationStatus, StringComparer.Ordinal);
+
+    private static bool MatchesTier(Supplier s, string? tier) =>
+        string.IsNullOrEmpty(tier) || (s.RatingScore is not null && string.Equals(s.Rating, tier, StringComparison.OrdinalIgnoreCase));
+
+    private static bool MatchesTerm(Supplier s, string? term) =>
+        string.IsNullOrEmpty(term)
+        || s.CompanyName.Contains(term, StringComparison.OrdinalIgnoreCase)
+        || s.SupplierCode.Contains(term, StringComparison.OrdinalIgnoreCase)
+        || (s.VatNumber ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase);
 
     private static List<RegistryRow> Sort(List<RegistryRow> rows, IReadOnlyList<Supplier> all, RegistryFilter filter)
     {

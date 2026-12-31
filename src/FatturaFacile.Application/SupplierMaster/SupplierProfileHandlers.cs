@@ -118,6 +118,19 @@ public sealed class SupplierProfileHandlers(
             supplier.Rating);
     }
 
+    private static async Task RemoveAsync<T>(IRepository<T> repository, IReadOnlyList<T> rows, CancellationToken cancellationToken)
+        where T : Domain.Primitives.BaseEnterpriseEntity
+    {
+        foreach (var row in rows)
+        {
+            var tracked = await repository.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
+            if (tracked is not null)
+            {
+                repository.Remove(tracked);
+            }
+        }
+    }
+
     private async Task ReplaceAsync(Guid supplierId, SupplierProfileInput input, CancellationToken cancellationToken)
     {
         if (input.Addresses is { } newAddresses)
@@ -158,19 +171,6 @@ public sealed class SupplierProfileHandlers(
                         IsPrimary = c.IsPrimary,
                     },
                     cancellationToken).ConfigureAwait(false);
-            }
-        }
-    }
-
-    private static async Task RemoveAsync<T>(IRepository<T> repository, IReadOnlyList<T> rows, CancellationToken cancellationToken)
-        where T : Domain.Primitives.BaseEnterpriseEntity
-    {
-        foreach (var row in rows)
-        {
-            var tracked = await repository.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false);
-            if (tracked is not null)
-            {
-                repository.Remove(tracked);
             }
         }
     }

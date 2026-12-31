@@ -10,6 +10,8 @@ namespace FatturaFacile.Application.SupplierMaster;
 public sealed class VerifyCertificationCommandValidator : AbstractValidator<VerifyCertificationCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="VerifyCertificationCommandValidator"/> class.</summary>
-    public VerifyCertificationCommandValidator() =>
+    public VerifyCertificationCommandValidator()
+    {
         _ = RuleFor(c => c.Status).NotEmpty().Must(s => SupplierMasterRules.VerificationStatuses.Contains(s, StringComparer.Ordinal)).OverridePropertyName("status");
+    }
 }

@@ -23,7 +23,7 @@ public sealed record PoOverrideDto(
     string Reason,
     DateOnly? ValidUntil,
     Guid? GrantedBy,
-    DateTime GrantedAt,
+    DateTime? GrantedAt,
     DateTime? RevokedAt,
     bool Active)
 {

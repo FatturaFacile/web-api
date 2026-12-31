@@ -10,5 +10,8 @@ namespace FatturaFacile.Application.SupplierMaster;
 public sealed class UpdateCertificationCommandValidator : AbstractValidator<UpdateCertificationCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="UpdateCertificationCommandValidator"/> class.</summary>
-    public UpdateCertificationCommandValidator() => _ = RuleFor(c => c.Input).SetValidator(new CertificationInputValidator()).OverridePropertyName(string.Empty);
+    public UpdateCertificationCommandValidator()
+    {
+        _ = RuleFor(c => c.Input).SetValidator(new CertificationInputValidator()).OverridePropertyName(string.Empty);
+    }
 }

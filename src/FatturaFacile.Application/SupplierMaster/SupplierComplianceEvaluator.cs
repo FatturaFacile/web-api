@@ -44,10 +44,11 @@ public sealed class SupplierComplianceEvaluator(SupplierRatingPolicy policy, Sup
         var severity = string.Equals(mode, "warn", StringComparison.Ordinal) ? "warn" : "block";
         var issues = new List<ComplianceIssue>();
         var status = supplier.QualificationStatus;
-        var stopped = status is SupplierQualificationStatuses.Suspended or SupplierQualificationStatuses.Blacklisted;
+        var blacklisted = string.Equals(status, SupplierQualificationStatuses.Blacklisted, StringComparison.Ordinal);
+        var stopped = blacklisted || string.Equals(status, SupplierQualificationStatuses.Suspended, StringComparison.Ordinal);
         if (settings.BlockOnStatus && stopped)
         {
-            var code = status == SupplierQualificationStatuses.Blacklisted ? "supplier_blacklisted" : "supplier_suspended";
+            var code = blacklisted ? "supplier_blacklisted" : "supplier_suspended";
             issues.Add(new ComplianceIssue(code, Severity: severity));
         }
 

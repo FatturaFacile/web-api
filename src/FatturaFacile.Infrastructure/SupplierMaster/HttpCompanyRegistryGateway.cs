@@ -4,7 +4,6 @@
 
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using FatturaFacile.Application.SupplierMaster;
@@ -17,6 +16,8 @@ namespace FatturaFacile.Infrastructure.SupplierMaster;
 /// <param name="options">The options.</param>
 public sealed class HttpCompanyRegistryGateway(HttpClient client, IOptions<CompanyRegistryOptions> options) : ICompanyRegistryGateway
 {
+    private const int MaxCandidates = 20;
+
     /// <inheritdoc/>
     public async Task<IReadOnlyList<RegistryCompany>?> SearchZefixAsync(string? uid, string? name, CancellationToken cancellationToken)
     {
@@ -42,12 +43,9 @@ public sealed class HttpCompanyRegistryGateway(HttpClient client, IOptions<Compa
             return [];
         }
 
-        if (body is not { ValueKind: JsonValueKind.Array } list)
-        {
-            return null;
-        }
-
-        return [.. list.EnumerateArray().Take(20).Select(Company)];
+        return body is { ValueKind: JsonValueKind.Array } list
+            ? [.. Enumerable.Range(0, Math.Min(list.GetArrayLength(), MaxCandidates)).Select(i => Company(list[i]))]
+            : null;
     }
 
     /// <inheritdoc/>
@@ -56,12 +54,9 @@ public sealed class HttpCompanyRegistryGateway(HttpClient client, IOptions<Compa
         var target = $"ms/{Uri.EscapeDataString(countryCode)}/vat/{Uri.EscapeDataString(vatNumber)}";
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(options.Value.ViesBaseUrl, target));
         var (_, body) = await SendAsync(request, cancellationToken).ConfigureAwait(false);
-        if (body is not { ValueKind: JsonValueKind.Object } answer || !answer.TryGetProperty("isValid", out var valid))
-        {
-            return null;
-        }
-
-        return new ViesAnswer(valid.ValueKind == JsonValueKind.True, Text(answer, "name"), Text(answer, "address"));
+        return body is { ValueKind: JsonValueKind.Object } answer && answer.TryGetProperty("isValid", out var valid)
+            ? new ViesAnswer(valid.ValueKind == JsonValueKind.True, Text(answer, "name"), Text(answer, "address"))
+            : null;
     }
 
     private static string? Text(JsonElement element, string property) =>

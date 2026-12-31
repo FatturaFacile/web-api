@@ -112,17 +112,16 @@ public sealed class SupplierRegistryHandlers(
         var lines = rows.Select(r => Line(r, yes, no)).ToList();
         var title = await LabelAsync("title", cancellationToken).ConfigureAwait(false);
         var stamp = clock.UtcNow;
-        var meta = string.Create(
-            CultureInfo.InvariantCulture,
-            $"{await LabelAsync("generated_at", cancellationToken).ConfigureAwait(false)} {stamp:O} - {await LabelAsync("generated_by", cancellationToken).ConfigureAwait(false)} {currentUser.Email} - {await LabelAsync("filters", cancellationToken).ConfigureAwait(false)} {Describe(request.Filter)}");
+        var meta =
+            $"{await LabelAsync("generated_at", cancellationToken).ConfigureAwait(false)} {stamp:O} - {await LabelAsync("generated_by", cancellationToken).ConfigureAwait(false)} {currentUser.Email} - {await LabelAsync("filters", cancellationToken).ConfigureAwait(false)} {Describe(request.Filter)}";
         var name = string.Create(CultureInfo.InvariantCulture, $"supplier-registry-{stamp:yyyyMMdd-HHmmss}.{request.Format}");
         switch (request.Format)
         {
             case "xlsx":
                 var keys = Columns;
-                var table = lines
-                    .Select(l => (IReadOnlyDictionary<string, object?>)keys.Select((k, i) => (k, l[i])).ToDictionary(p => p.k, p => (object?)p.Item2, StringComparer.Ordinal))
-                    .ToList();
+                var table = lines.ConvertAll(l => (IReadOnlyDictionary<string, object?>)Enumerable
+                    .Range(0, keys.Length)
+                    .ToDictionary(i => keys[i], i => (object?)l[i], StringComparer.Ordinal));
                 return new ExportFile(AttXlsxWriter.Write(headers, keys, table), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name);
             case "pdf":
                 var document = new TabularPdfDocument(title, meta, headers, lines, []);
@@ -137,7 +136,8 @@ public sealed class SupplierRegistryHandlers(
                     csv.Row([.. line.Select(Neutralize)]);
                 }
 
-                return new ExportFile([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())], "text/csv; charset=UTF-8", name);
+                byte[] bytes = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())];
+                return new ExportFile(bytes, "text/csv; charset=UTF-8", name);
         }
     }
 }

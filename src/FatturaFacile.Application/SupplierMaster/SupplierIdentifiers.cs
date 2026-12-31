@@ -16,12 +16,24 @@ public static partial class SupplierIdentifiers
 
     private static readonly int[] UidWeights = [5, 4, 3, 2, 7, 6, 5, 4];
 
+    [GeneratedRegex(@"^CHE[-\s]?(?<a>\d{3})[.\s]?(?<b>\d{3})[.\s]?(?<c>\d{3})(?:\s*(?<s>MWST|TVA|IVA))?$", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex UidPattern { get; }
+
+    [GeneratedRegex(@"[\s.\-]", RegexOptions.None, 1000)]
+    private static partial Regex Separators { get; }
+
+    [GeneratedRegex("^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-EHLMPR-T][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$", RegexOptions.None, 1000)]
+    private static partial Regex CodicePattern { get; }
+
+    [GeneratedRegex("^[A-Za-z0-9]{7}$", RegexOptions.None, 1000)]
+    private static partial Regex SdiPattern { get; }
+
     /// <summary>Reads a Swiss UID (CHE-123.456.789, optionally with MWST, TVA or IVA).</summary>
     /// <param name="value">The raw value.</param>
     /// <returns>The identifier, or <see langword="null"/> when invalid.</returns>
     public static SwissUidValue? SwissUid(string? value)
     {
-        var match = UidPattern().Match((value ?? string.Empty).Trim().ToUpperInvariant());
+        var match = UidPattern.Match((value ?? string.Empty).Trim().ToUpperInvariant());
         if (!match.Success)
         {
             return null;
@@ -45,7 +57,7 @@ public static partial class SupplierIdentifiers
     /// <returns>The digits, or <see langword="null"/> when invalid.</returns>
     public static string? PartitaIva(string? value)
     {
-        var digits = Separators().Replace(value ?? string.Empty, string.Empty).ToUpperInvariant();
+        var digits = Separators.Replace(value ?? string.Empty, string.Empty).ToUpperInvariant();
         digits = digits.StartsWith("IT", StringComparison.Ordinal) ? digits[2..] : digits;
         return HasValidPartitaIvaChecksum(digits) ? digits : null;
     }
@@ -55,13 +67,11 @@ public static partial class SupplierIdentifiers
     /// <returns>The code, or <see langword="null"/> when invalid.</returns>
     public static string? CodiceFiscale(string? value)
     {
-        var code = Separators().Replace(value ?? string.Empty, string.Empty).ToUpperInvariant();
-        if (code.Length == 11)
-        {
-            return HasValidPartitaIvaChecksum(code) ? code : null;
-        }
-
-        return CodicePattern().IsMatch(code) && CheckLetter(code[..15]) == code[15] ? code : null;
+        var code = Separators.Replace(value ?? string.Empty, string.Empty).ToUpperInvariant();
+        var valid = code.Length == 11
+            ? HasValidPartitaIvaChecksum(code)
+            : CodicePattern.IsMatch(code) && CheckLetter(code[..15]) == code[15];
+        return valid ? code : null;
     }
 
     /// <summary>Reads an IBAN, with the national check letter of Italian accounts.</summary>
@@ -92,7 +102,7 @@ public static partial class SupplierIdentifiers
     /// <summary>Determines whether a value is an SDI recipient code (7 letters or digits).</summary>
     /// <param name="value">The value.</param>
     /// <returns>Whether it is valid.</returns>
-    public static bool IsSdiCode(string? value) => value is not null && SdiPattern().IsMatch(value);
+    public static bool IsSdiCode(string? value) => value is not null && SdiPattern.IsMatch(value);
 
     private static bool HasValidPartitaIvaChecksum(string digits)
     {
@@ -104,11 +114,12 @@ public static partial class SupplierIdentifiers
         var sum = 0;
         for (var i = 0; i < 10; i++)
         {
-            var digit = (digits[i] - '0') * (i % 2 == 1 ? 2 : 1);
+            var digit = (digits[i] - '0') * (i % 2 != 0 ? 2 : 1);
             sum += digit > 9 ? digit - 9 : digit;
         }
 
-        return (10 - (sum % 10)) % 10 == digits[10] - '0';
+        var expected = (10 - (sum % 10)) % 10;
+        return expected == digits[10] - '0';
     }
 
     private static char CheckLetter(string characters)
@@ -122,16 +133,4 @@ public static partial class SupplierIdentifiers
 
         return (char)('A' + (sum % 26));
     }
-
-    [GeneratedRegex(@"^CHE[-\s]?(?<a>\d{3})[.\s]?(?<b>\d{3})[.\s]?(?<c>\d{3})(?:\s*(?<s>MWST|TVA|IVA))?$", RegexOptions.ExplicitCapture, 1000)]
-    private static partial Regex UidPattern();
-
-    [GeneratedRegex(@"[\s.\-]", RegexOptions.None, 1000)]
-    private static partial Regex Separators();
-
-    [GeneratedRegex("^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-EHLMPR-T][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$", RegexOptions.None, 1000)]
-    private static partial Regex CodicePattern();
-
-    [GeneratedRegex("^[A-Za-z0-9]{7}$", RegexOptions.None, 1000)]
-    private static partial Regex SdiPattern();
 }

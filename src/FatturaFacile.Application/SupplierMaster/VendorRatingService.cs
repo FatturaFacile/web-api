@@ -4,9 +4,6 @@
 
 using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Application.Procurement.Common;
-using FatturaFacile.Application.Procurement.Performance;
-using FatturaFacile.Application.Procurement.Settings;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierMaster;
@@ -18,8 +15,7 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// the weights of the others are renormalised. The changes are saved by the caller.
 /// </summary>
 /// <param name="deliveries">The delivery and price reader.</param>
-/// <param name="ncr">The non-conformity reports.</param>
-/// <param name="ncrSettings">The penalty points of the reports.</param>
+/// <param name="ncr">The non-conformity reports and their penalty points.</param>
 /// <param name="vault">The certificate vault.</param>
 /// <param name="onboardings">The onboardings.</param>
 /// <param name="policy">The policy.</param>
@@ -27,8 +23,7 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="clock">The clock.</param>
 public sealed class VendorRatingService(
     VendorDeliveryReader deliveries,
-    ISupplierNcrSource ncr,
-    ProcurementSettingsService ncrSettings,
+    VendorNcrReader ncr,
     SupplierVault vault,
     IRepository<SupplierOnboarding> onboardings,
     SupplierRatingPolicy policy,
@@ -43,13 +38,53 @@ public sealed class VendorRatingService(
     /// <param name="force">Whether to store a snapshot anyway.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result and the snapshot.</returns>
-    public async Task<(VendorRatingResult Result, SupplierRatingSnapshot? Snapshot)> RecalculateAsync(
+    public Task<(VendorRatingResult Result, SupplierRatingSnapshot? Snapshot)> RecalculateAsync(
         Supplier supplier,
         string trigger,
         bool force,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(supplier);
+        return RecalculateCoreAsync(supplier, trigger, force, cancellationToken);
+    }
+
+    /// <summary>Gets the newest snapshot of a supplier.</summary>
+    /// <param name="supplierId">The supplier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The snapshot, or <see langword="null"/>.</returns>
+    public async Task<SupplierRatingSnapshot?> LatestAsync(Guid supplierId, CancellationToken cancellationToken) =>
+        (await HistoryAsync(supplierId, 1, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+
+    /// <summary>Gets the newest snapshots of a supplier, oldest first.</summary>
+    /// <param name="supplierId">The supplier.</param>
+    /// <param name="limit">The number of snapshots.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The snapshots.</returns>
+    public async Task<IReadOnlyList<SupplierRatingSnapshot>> HistoryAsync(Guid supplierId, int limit, CancellationToken cancellationToken)
+    {
+        var rows = await snapshots.ListAsync(s => s.SupplierId == supplierId, cancellationToken).ConfigureAwait(false);
+        return [.. rows.OrderByDescending(s => s.CalculatedAt).ThenByDescending(s => s.Id).Take(limit).Reverse()];
+    }
+
+    private static bool Same(SupplierRatingSnapshot last, VendorRatingResult result) =>
+        last.Score == result.Score
+        && string.Equals(last.Tier, result.Tier, StringComparison.Ordinal)
+        && new VendorRatingComponents(last.OtifScore, last.QualityScore, last.PriceScore, last.ComplianceScore) == result.Components;
+
+    private static string Tier(decimal score, SupplierRatingSettings settings) => score switch
+    {
+        _ when score >= settings.TierAThreshold => SupplierRatings.A,
+        _ when score >= settings.TierBThreshold => SupplierRatings.B,
+        _ when score >= settings.TierCThreshold => SupplierRatings.C,
+        _ => SupplierRatings.D,
+    };
+
+    private async Task<(VendorRatingResult Result, SupplierRatingSnapshot? Snapshot)> RecalculateCoreAsync(
+        Supplier supplier,
+        string trigger,
+        bool force,
+        CancellationToken cancellationToken)
+    {
         var settings = await policy.CurrentAsync(cancellationToken).ConfigureAwait(false);
         var result = await CalculateAsync(supplier, settings, cancellationToken).ConfigureAwait(false);
         if (result.Score is not { } score || result.Tier is not { } tier)
@@ -82,46 +117,15 @@ public sealed class VendorRatingService(
         return (result, snapshot);
     }
 
-    /// <summary>Gets the newest snapshot of a supplier.</summary>
-    /// <param name="supplierId">The supplier.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The snapshot, or <see langword="null"/>.</returns>
-    public async Task<SupplierRatingSnapshot?> LatestAsync(Guid supplierId, CancellationToken cancellationToken) =>
-        (await HistoryAsync(supplierId, 1, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-
-    /// <summary>Gets the newest snapshots of a supplier, oldest first.</summary>
-    /// <param name="supplierId">The supplier.</param>
-    /// <param name="limit">The number of snapshots.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The snapshots.</returns>
-    public async Task<IReadOnlyList<SupplierRatingSnapshot>> HistoryAsync(Guid supplierId, int limit, CancellationToken cancellationToken)
-    {
-        var rows = await snapshots.ListAsync(s => s.SupplierId == supplierId, cancellationToken).ConfigureAwait(false);
-        return [.. rows.OrderByDescending(s => s.CalculatedAt).ThenByDescending(s => s.Id).Take(limit).Reverse()];
-    }
-
-    private static bool Same(SupplierRatingSnapshot last, VendorRatingResult result) =>
-        last.Score == result.Score
-        && string.Equals(last.Tier, result.Tier, StringComparison.Ordinal)
-        && new VendorRatingComponents(last.OtifScore, last.QualityScore, last.PriceScore, last.ComplianceScore) == result.Components;
-
-    private static string Tier(decimal score, SupplierRatingSettings settings) =>
-        score >= settings.TierAThreshold ? SupplierRatings.A
-        : score >= settings.TierBThreshold ? SupplierRatings.B
-        : score >= settings.TierCThreshold ? SupplierRatings.C
-        : SupplierRatings.D;
-
     private async Task<VendorRatingResult> CalculateAsync(Supplier supplier, SupplierRatingSettings settings, CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
         var to = DateOnly.FromDateTime(now);
         var from = to.AddMonths(-Math.Max(1, settings.EvaluationMonths));
         var (otif, quality, lines) = await deliveries.DeliveriesAsync(supplier.Id, from, to, settings, cancellationToken).ConfigureAwait(false);
-        var reports = await ncr.CountAsync(supplier.Id, new ProcurementPeriod(from, to), cancellationToken).ConfigureAwait(false);
-        if (reports.Total > 0)
+        var (reports, penalty) = await ncr.ReadAsync(supplier.Id, from, to, cancellationToken).ConfigureAwait(false);
+        if (reports > 0)
         {
-            var points = await ncrSettings.ForTenantAsync(cancellationToken).ConfigureAwait(false);
-            var penalty = (reports.Minor * points.NcrPenaltyMinor) + (reports.Major * points.NcrPenaltyMajor) + (reports.Critical * points.NcrPenaltyCritical);
             quality = Math.Round(Math.Max(0m, (quality ?? 100m) - penalty), 2, MidpointRounding.AwayFromZero);
         }
 
@@ -139,7 +143,7 @@ public sealed class VendorRatingService(
             score is { } value ? Tier(value, settings) : null,
             components,
             weights,
-            new VendorRatingSample(lines, matched, reports.Total));
+            new VendorRatingSample(lines, matched, reports));
     }
 
     private async Task<decimal?> ComplianceAsync(Supplier supplier, CancellationToken cancellationToken)
