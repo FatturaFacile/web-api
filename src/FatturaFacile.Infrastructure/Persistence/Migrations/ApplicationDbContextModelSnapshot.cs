@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230151809_CatchUpThroughAssociationsPart16";
+    public override string LastMigrationId => "20261231104050_CatchUpThroughAssociationsPart16";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28618,6 +28618,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("signed_name_protected");
 
                 b.Property<string>("Status")
+                    .IsConcurrencyToken()
                     .IsRequired()
                     .HasMaxLength(15)
                     .HasColumnType("TEXT")
@@ -78846,6 +78847,93 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("financial_closing_runs");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Ledger.FiscalCalendar", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("CalendarType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("calendar_type");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("code");
+
+                b.Property<Guid?>("CompanyId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("company_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<bool>("EndsOnLastWeekdayOfMonth")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("ends_on_last_weekday_of_month");
+
+                b.Property<bool>("HasSpecialPeriod")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("has_special_period");
+
+                b.Property<string>("LedgerType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ledger_type");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("name");
+
+                b.Property<int>("StartMonth")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("start_month");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<int>("WeekEndDay")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("week_end_day");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
+
+                b.ToTable("fiscal_calendars");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.Ledger.FiscalPeriod", b =>
             {
                 b.Property<Guid>("Id")
@@ -78894,6 +78982,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("fiscal_year_id");
 
+                b.Property<string>("LedgerType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("statutory")
+                    .HasColumnName("ledger_type");
+
                 b.Property<string>("PeriodName")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -78903,6 +78999,19 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PeriodNumber")
                     .HasColumnType("INTEGER")
                     .HasColumnName("period_number");
+
+                b.Property<long>("PostingSequence")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0L)
+                    .HasColumnName("posting_sequence");
+
+                b.Property<long>("RowVersion")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0L)
+                    .HasColumnName("row_version");
 
                 b.Property<DateOnly>("StartDate")
                     .HasColumnType("TEXT")
@@ -78930,7 +79039,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CompanyId");
 
-                b.HasIndex("FiscalYearId");
+                b.HasIndex("FiscalYearId", "PeriodNumber")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
 
                 b.HasIndex("TenantId", "FiscalYearId", "PeriodNumber");
 
@@ -78955,6 +79066,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(190)
                     .HasColumnType("TEXT")
                     .HasColumnName("agm_resolution_reference");
+
+                b.Property<Guid?>("CalendarId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("calendar_id");
 
                 b.Property<DateTime?>("ClosedAt")
                     .HasColumnType("TEXT")
@@ -78991,6 +79106,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsLocked")
                     .HasColumnType("INTEGER")
                     .HasColumnName("is_locked");
+
+                b.Property<string>("LedgerType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("statutory")
+                    .HasColumnName("ledger_type");
 
                 b.Property<string>("ReopenReason")
                     .HasMaxLength(500)
@@ -161270,6 +161393,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Ledger.FiscalCalendar", b =>
+            {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")

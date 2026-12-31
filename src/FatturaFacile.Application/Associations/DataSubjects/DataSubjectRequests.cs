@@ -62,7 +62,7 @@ public sealed class DataSubjectRequests(IRepository<AssociationDataSubjectReques
             ExtensionReason = request.ExtensionReason,
             ErasureReport = request.ErasureReport is null ? null : JsonSerializer.Deserialize<ErasureReportDto>(request.ErasureReport),
             HandledBy = request.HandledBy,
-            CompletedAt = request.CompletedAt,
+            CompletedAt = request.CompletedAt is { } completed ? DateTime.SpecifyKind(completed, DateTimeKind.Utc) : null,
         };
     }
 }

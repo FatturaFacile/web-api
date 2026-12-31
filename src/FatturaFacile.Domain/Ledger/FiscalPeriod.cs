@@ -8,8 +8,9 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.Ledger;
 
 /// <summary>
-/// A fiscal period (table "fiscal_periods", Laravel "Modules\GeneralLedger\Models\FiscalPeriod"): a month (1 to 12) or the
-/// adjustment period (13) of a fiscal year. Closing it locks every subledger.
+/// A fiscal (accounting) period (table "fiscal_periods", Laravel "Modules\GeneralLedger\Models\FiscalPeriod"): a regular period
+/// (1 to 12) or the adjustment period (13) of a fiscal year. Its status follows <see cref="PeriodStatusMachine"/>; closing it locks
+/// every subledger.
 /// </summary>
 public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
 {
@@ -20,7 +21,7 @@ public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompany
     /// <param name="periodNumber">The number of the period, from 1 to 13.</param>
     /// <param name="periodName">The name.</param>
     /// <param name="startDate">The first day of the period.</param>
-    /// <param name="endDate">The last day of the period, after the first one.</param>
+    /// <param name="endDate">The last day of the period, after the first one; the adjustment period may be a single day.</param>
     public FiscalPeriod(Guid fiscalYearId, int periodNumber, string periodName, DateOnly startDate, DateOnly endDate)
     {
         if (periodNumber is < FiscalCalendarRules.FirstPeriodNumber or > FiscalCalendarRules.AdjustmentPeriodNumber)
@@ -28,7 +29,7 @@ public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompany
             throw new ArgumentOutOfRangeException(nameof(periodNumber), periodNumber, "The period number must be between 1 and 13.");
         }
 
-        if (endDate <= startDate)
+        if (endDate < startDate || (endDate == startDate && periodNumber != FiscalCalendarRules.AdjustmentPeriodNumber))
         {
             throw new ArgumentException("The end date must be after the start date.", nameof(endDate));
         }
@@ -92,6 +93,32 @@ public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompany
     public string? FiduciaryLockReason { get; private set; }
 
     /// <summary>
+    /// Gets the ledger of the period, as "statutory".
+    /// </summary>
+    public string LedgerType { get; private set; } = JournalTypes.StatutoryLedger;
+
+    /// <summary>
+    /// Gets the concurrency token: it changes with every change of the status or of the locks of the period, so that a posting
+    /// that read the previous state is refused when it is saved.
+    /// </summary>
+    public long RowVersion { get; private set; }
+
+    /// <summary>
+    /// Gets the counter the postings advance, which makes them write the period row and be checked against <see cref="RowVersion"/>.
+    /// </summary>
+    public long PostingSequence { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the period is the special (adjustment) period of its year.
+    /// </summary>
+    public bool IsSpecial => PeriodNumber == FiscalCalendarRules.AdjustmentPeriodNumber;
+
+    /// <summary>
+    /// Gets a value indicating whether the period is soft closed.
+    /// </summary>
+    public bool IsSoftClosed => string.Equals(Status, FiscalPeriodStatuses.SoftClosed, StringComparison.Ordinal);
+
+    /// <summary>
     /// Gets a value indicating whether the period is closed.
     /// </summary>
     public bool IsClosed => string.Equals(Status, FiscalPeriodStatuses.Closed, StringComparison.Ordinal);
@@ -108,14 +135,50 @@ public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompany
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
 
     /// <summary>
+    /// Sets the ledger of the period.
+    /// </summary>
+    /// <param name="ledgerType">The ledger, as "statutory".</param>
+    public void AssignLedger(string ledgerType) =>
+        LedgerType = CatalogText.Required(ledgerType, JournalTypes.ClassifierMaxLength, nameof(ledgerType));
+
+    /// <summary>
+    /// Soft closes an open period. A period that is soft closed already is left as it is.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The period is neither open nor soft closed.</exception>
+    public void SoftClose()
+    {
+        if (IsSoftClosed)
+        {
+            return;
+        }
+
+        if (!PeriodStatusMachine.CanTransition(Status, FiscalPeriodStatuses.SoftClosed))
+        {
+            throw new InvalidOperationException("Only an open period can be soft closed.");
+        }
+
+        MoveTo(FiscalPeriodStatuses.SoftClosed);
+    }
+
+    /// <summary>
     /// Closes the period.
     /// </summary>
-    public void Close() => Status = FiscalPeriodStatuses.Closed;
+    public void Close() => MoveTo(FiscalPeriodStatuses.Closed);
 
     /// <summary>
     /// Opens the period again.
     /// </summary>
-    public void Reopen() => Status = FiscalPeriodStatuses.Open;
+    public void Reopen() => MoveTo(FiscalPeriodStatuses.Open);
+
+    /// <summary>
+    /// Records that the subledger locks of the period changed.
+    /// </summary>
+    public void RegisterLockChange() => RowVersion++;
+
+    /// <summary>
+    /// Records that a posting is written to the period.
+    /// </summary>
+    public void RecordPosting() => PostingSequence++;
 
     /// <summary>
     /// Locks the period for the fiduciary.
@@ -127,7 +190,13 @@ public sealed class FiscalPeriod : BaseEnterpriseEntity, ITenantEntity, ICompany
     {
         FiduciaryLockedBy = CatalogText.Required(by, FiscalCalendarRules.PeriodNameMaxLength, nameof(by));
         FiduciaryLockReason = CatalogText.Optional(reason, FiscalCalendarRules.TaskNoteMaxLength, nameof(reason));
-        Status = FiscalPeriodStatuses.LockedByFiduciary;
+        MoveTo(FiscalPeriodStatuses.LockedByFiduciary);
         FiduciaryLockedAt = at;
+    }
+
+    private void MoveTo(string status)
+    {
+        Status = status;
+        RowVersion++;
     }
 }

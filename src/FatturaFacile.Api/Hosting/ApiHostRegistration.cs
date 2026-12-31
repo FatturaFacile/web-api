@@ -246,6 +246,8 @@ public static class ApiHostRegistration
             .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create)
             .AddMvcOptions(options =>
             {
+                _ = options.Filters.Add<EmptyFormResourceFilter>();
+
                 foreach (var command in ContractAuthoringBinding.CommandsCompletedByTheRoute)
                 {
                     options.ModelMetadataDetailsProviders.Add(new SuppressChildValidationMetadataProvider(command));
@@ -351,6 +353,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.ChildcareFamilyPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("childcare-family:" + ClientAddress(context), _ => Window(settings.ChildcareFamilyPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.CareersPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("careers:" + ClientAddress(context), _ => Window(settings.CareersPermitsPerMinute)));

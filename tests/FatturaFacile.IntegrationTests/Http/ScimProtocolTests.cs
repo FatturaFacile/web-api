@@ -119,6 +119,26 @@ public sealed class ScimProtocolTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task DocumentsThatAreNotObjects_AreRejectedAsBadRequests()
+    {
+        var world = await factory.SeedIamWorldAsync("scim-not-object");
+        using var scim = factory.CreateScimClient(await factory.IssueScimTokenAsync(world.OwnerEmail));
+        var users = new Uri(ScimTestSupport.Root + "/Users", UriKind.Relative);
+        var owner = new Uri($"{ScimTestSupport.Root}/Users/{world.OwnerId}", UriKind.Relative);
+
+        using var user = await scim.PostAsync(users, ScimTestSupport.ScimBody(Array.Empty<object>()));
+        using var group = await scim.PostAsync(new Uri(ScimTestSupport.Root + "/Groups", UriKind.Relative), ScimTestSupport.ScimBody("Finance"));
+        using var patch = await scim.PatchAsync(owner, ScimTestSupport.ScimBody(Array.Empty<object>()));
+        using var operation = await scim.PatchAsync(owner, ScimTestSupport.ScimBody(new { Operations = new[] { "x" } }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, user.StatusCode);
+        Assert.Equal("invalidValue", (await user.ReadJsonAsync()).GetProperty("scimType").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, group.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        Assert.InRange((int)operation.StatusCode, 200, 499);
+    }
+
+    [Fact]
     public async Task Users_ListIsPagedAndLimitedToTheTenant()
     {
         var world = await factory.SeedIamWorldAsync("scim-users-page");

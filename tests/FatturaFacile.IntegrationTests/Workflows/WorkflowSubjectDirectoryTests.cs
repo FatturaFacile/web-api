@@ -17,7 +17,6 @@ using FatturaFacile.Infrastructure.Workflows;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Project = FatturaFacile.Domain.Entities.Project;
 using Quote = FatturaFacile.Domain.Sales.Quote;
 
 namespace FatturaFacile.IntegrationTests.Workflows;
@@ -44,16 +43,17 @@ public sealed class WorkflowSubjectDirectoryTests
         var leave = new LeaveRequest { RequestNumber = "LR-1", StartDate = Day, EndDate = Day };
         var managedLeave = new LmLeaveRequest { RequestNumber = "LM-1", StartDate = Day, EndDate = Day };
         var invoice = new PassiveInvoice(Guid.NewGuid(), "INV-1", Day);
-        var project = new Project { TenantId = Tenant, ProjectCode = "P1", Name = "Bridge", PlannedCost = 100m };
-        var budget = new PrjBudget { ProjectId = project.Id };
-        var change = new PrjChangeOrder { ProjectId = project.Id, OrderNumber = "CO-1", CostImpactAmount = 5m };
-        var cost = new PrjCostEntry { ProjectId = project.Id, CostCategory = "labour", TotalCost = 7m, IncurredDate = Day };
+        // The "project" subject is left out: it reads an entity that only the desktop database maps, so it cannot be queried here.
+        var projectId = Guid.NewGuid();
+        var budget = new PrjBudget { ProjectId = projectId };
+        var change = new PrjChangeOrder { ProjectId = projectId, OrderNumber = "CO-1", CostImpactAmount = 5m };
+        var cost = new PrjCostEntry { ProjectId = projectId, CostCategory = "labour", TotalCost = 7m, IncurredDate = Day };
         var order = new PurchaseOrder(Guid.NewGuid(), "PO-1", Day, "EUR");
         var requisition = new PurchaseRequisition("PR-1", Guid.NewGuid());
         var quote = new Quote(Guid.NewGuid(), "Q-1", Day, "CHF");
         await db.InTenantAsync(Tenant, async (ctx, _) =>
         {
-            ctx.AddRange(dms, expense, adjustment, leave, managedLeave, invoice, project, budget, change, cost, order, requisition, quote);
+            ctx.AddRange(dms, expense, adjustment, leave, managedLeave, invoice, budget, change, cost, order, requisition, quote);
             return await ctx.SaveChangesAsync();
         });
 
@@ -65,7 +65,6 @@ public sealed class WorkflowSubjectDirectoryTests
             ("leave_request", leave.Id, new("LR-1")),
             ("leave_request", managedLeave.Id, new("LM-1")),
             ("passive_invoice", invoice.Id, new("INV-1", 0m, "EUR")),
-            ("project", project.Id, new("P1 Bridge", 100m)),
             ("project_budget", budget.Id, new(budget.Id.ToString())),
             ("project_change_order", change.Id, new("CO-1", 5m)),
             ("project_cost_entry", cost.Id, new("labour", 7m)),
@@ -96,11 +95,11 @@ public sealed class WorkflowSubjectDirectoryTests
 
         foreach (var tenant in new Guid?[] { Guid.NewGuid(), null })
         {
-            var projects = await db.InTenantAsync(tenant, (_, services) => Directory(services).LookupAsync("project", [document.Id], default));
+            var budgets = await db.InTenantAsync(tenant, (_, services) => Directory(services).LookupAsync("project_budget", [document.Id], default));
             var documents = await db.InTenantAsync(tenant, (_, services) => Directory(services).LookupAsync("dms_document", [document.Id], default));
             var leaves = await db.InTenantAsync(tenant, (_, services) => Directory(services).LookupAsync("leave_request", [document.Id], default));
 
-            Assert.Empty(projects);
+            Assert.Empty(budgets);
             Assert.Empty(documents);
             Assert.Empty(leaves);
         }

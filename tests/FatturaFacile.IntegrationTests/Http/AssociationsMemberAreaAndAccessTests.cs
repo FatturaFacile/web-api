@@ -281,7 +281,7 @@ public sealed class AssociationsMemberAreaAndAccessTests(ApiFactory factory) : I
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
         var credService = scope.ServiceProvider.GetRequiredService<AssociationCredentialService>();
-        var protector = scope.ServiceProvider.GetRequiredService<FatturaFacile.Application.Iam.Common.ISecretProtector>();
+        var protector = scope.ServiceProvider.GetRequiredService<Application.Iam.Common.ISecretProtector>();
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var lessonDate = today.AddDays(-1);

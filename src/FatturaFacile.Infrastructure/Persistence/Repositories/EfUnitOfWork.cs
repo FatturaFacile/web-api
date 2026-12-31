@@ -3,7 +3,9 @@
 // </copyright>
 
 using System.Diagnostics.CodeAnalysis;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -61,11 +63,26 @@ public sealed class EfUnitOfWork(ApplicationDbContext context) : IUnitOfWork
         _ => false,
     };
 
+    /// <summary>
+    /// Tells whether a lost update is a posting into a period that changed meanwhile: a posting advances the counter of its period,
+    /// so a conflict on it means the period was closed or locked in between.
+    /// </summary>
+    /// <param name="exception">The concurrency conflict.</param>
+    /// <returns><see langword="true"/> when the posting lost against a lock.</returns>
+    private static bool IsPostingIntoLockedPeriod(DbUpdateConcurrencyException exception) =>
+        exception.Entries.Any(e => e.Entity is FiscalPeriod && e.Property(nameof(FiscalPeriod.PostingSequence)).IsModified);
+
+    [SuppressMessage("Design", "MA0054:Embed the caught exception as innerException", Justification = "The period.locked code must reach the caller; the provider exception says nothing it may see.")]
     private async Task<int> SaveCoreAsync(CancellationToken cancellationToken)
     {
         try
         {
             return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException exception) when (IsPostingIntoLockedPeriod(exception))
+        {
+            context.ChangeTracker.Clear();
+            throw new PeriodLockedException("The accounting period was closed or locked while posting to it.");
         }
         catch (DbUpdateConcurrencyException)
         {

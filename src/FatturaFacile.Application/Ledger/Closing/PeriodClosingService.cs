@@ -2,9 +2,12 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Ledger.FiscalYears;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Domain.Accounting;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Ledger.Closing;
@@ -21,13 +24,22 @@ namespace FatturaFacile.Application.Ledger.Closing;
 /// <param name="opener">The fiscal year opener.</param>
 /// <param name="actor">The user to record and the clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="permissions">The period permissions.</param>
+/// <param name="audit">The audit trail.</param>
+/// <param name="preconditions">What has to be finished before a close.</param>
+/// <param name="nextYearActivity">The reader of the postings of the next year.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the one way to close and reopen.")]
 public sealed class PeriodClosingService(
     FiscalCalendarRepositories repos,
     PeriodCloseChecklistService checklist,
     IYearEndJournalGateway journals,
     FiscalYearOpener opener,
     ClosingActor actor,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IPeriodPermissions permissions,
+    PeriodAuditTrail audit,
+    IYearEndPreconditions preconditions,
+    NextYearActivityReader nextYearActivity)
 {
     /// <summary>
     /// Picks the period that receives the closing entries of a year: the adjustment period 13, or period 12 without it.
@@ -45,70 +57,176 @@ public sealed class PeriodClosingService(
     }
 
     /// <summary>
-    /// Closes a period and locks every subledger of it; a closed period is returned as it is.
+    /// Closes a period in one step (open or soft closed to closed), locking every subledger. A closed period is left as it is.
     /// </summary>
-    /// <param name="periodId">The period identifier.</param>
+    /// <param name="periodId">The period.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The closed period.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The period does not exist.</exception>
-    /// <exception cref="Domain.Exceptions.ConflictException">The checklist has blocking items.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">A blocking check or task is open.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user lacks "finance.period.lock".</exception>
     public async Task<FiscalPeriod> ClosePeriodAsync(Guid periodId, CancellationToken cancellationToken)
     {
-        var period = await repos.Periods.GetByIdAsync(periodId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.PeriodMissing();
+        await permissions.RequireAsync(PermissionCatalog.PeriodLock, cancellationToken).ConfigureAwait(false);
+        var period = await PeriodAsync(periodId, cancellationToken).ConfigureAwait(false);
         if (period.IsClosed)
         {
             return period;
         }
 
-        var issues = await checklist.BlockingIssuesAsync(period, cancellationToken).ConfigureAwait(false);
-        if (issues.Count > 0)
+        await CloseAsync(period, cancellationToken).ConfigureAwait(false);
+        return period;
+    }
+
+    /// <summary>
+    /// Soft closes an open period: from then on only the holders of "finance.period.lock" post to it.
+    /// </summary>
+    /// <param name="periodId">The period.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The soft closed period.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The period does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The period is not open.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user lacks "finance.period.lock".</exception>
+    public async Task<FiscalPeriod> SoftClosePeriodAsync(Guid periodId, CancellationToken cancellationToken)
+    {
+        await permissions.RequireAsync(PermissionCatalog.PeriodLock, cancellationToken).ConfigureAwait(false);
+        var period = await PeriodAsync(periodId, cancellationToken).ConfigureAwait(false);
+        if (period.IsSoftClosed)
         {
-            throw FiscalCalendarErrors.CloseBlocked(period.PeriodName, issues);
+            return period;
         }
 
-        var by = actor.Id;
-        var at = actor.UtcNow;
-        period.Close();
-        var existing = await repos.Locks.ListAsync(l => l.FiscalPeriodId == periodId, cancellationToken).ConfigureAwait(false);
-        foreach (var module in FiscalCalendarRules.SubledgerModules)
+        var previous = period.Status;
+        if (!PeriodStatusMachine.CanTransition(previous, FiscalPeriodStatuses.SoftClosed))
         {
-            var current = existing.FirstOrDefault(l => string.Equals(l.SubledgerModule, module, StringComparison.Ordinal));
-            if (current is null)
-            {
-                await repos.Locks.AddAsync(new PeriodLock(periodId, module, by, at), cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                current.Lock(by, at);
-                repos.Locks.Update(current);
-            }
+            throw PeriodErrors.Transition(period.PeriodName, previous);
         }
 
+        period.SoftClose();
+        await audit.RecordAsync("period.soft_close", PeriodAuditTrail.PeriodResource, period.Id, previous, period.Status, reason: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return period;
     }
 
     /// <summary>
-    /// Opens a period again and unlocks its subledgers.
+    /// Locks one subledger of a period or, without subledger, closes a soft closed period whose controlled subledgers are closed.
     /// </summary>
-    /// <param name="periodId">The period identifier.</param>
+    /// <param name="periodId">The period.</param>
+    /// <param name="subledger">The subledger module, or <see langword="null"/> to close the period.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The reopened period.</returns>
+    /// <returns>The period after the lock.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The period does not exist.</exception>
-    /// <exception cref="Domain.Exceptions.ConflictException">The year of the period is closed.</exception>
-    public async Task<FiscalPeriod> ReopenPeriodAsync(Guid periodId, CancellationToken cancellationToken)
+    /// <exception cref="Domain.Exceptions.ConflictException">The period is not soft closed, or a subledger or check is open.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The subledger is not known.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user lacks "finance.period.lock".</exception>
+    public async Task<FiscalPeriod> LockPeriodAsync(Guid periodId, string? subledger, CancellationToken cancellationToken)
     {
-        var period = await repos.Periods.GetByIdAsync(periodId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.PeriodMissing();
+        await permissions.RequireAsync(PermissionCatalog.PeriodLock, cancellationToken).ConfigureAwait(false);
+        var period = await PeriodAsync(periodId, cancellationToken).ConfigureAwait(false);
+        var module = subledger?.Trim().ToUpperInvariant();
+        if (module is not null && !FiscalCalendarRules.SubledgerModules.Contains(module, StringComparer.Ordinal))
+        {
+            throw PeriodErrors.UnknownSubledger();
+        }
+
+        if (period.IsClosed)
+        {
+            return period;
+        }
+
+        if (module is not null)
+        {
+            await LockModulesAsync(period.Id, [module], cancellationToken).ConfigureAwait(false);
+            period.RegisterLockChange();
+            await audit.RecordAsync("period.subledger_lock", PeriodAuditTrail.PeriodResource, period.Id, period.Status, period.Status, module, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return period;
+        }
+
+        if (!period.IsSoftClosed)
+        {
+            throw PeriodErrors.Transition(period.PeriodName, period.Status);
+        }
+
+        var open = await preconditions.OpenSubledgersAsync([period], cancellationToken).ConfigureAwait(false);
+        if (open.Count > 0)
+        {
+            throw PeriodErrors.OpenSubledgers(open);
+        }
+
+        await CloseAsync(period, cancellationToken).ConfigureAwait(false);
+        return period;
+    }
+
+    /// <summary>
+    /// Reopens a closed period and its subledgers. The reason, the actor and the instant go to the audit ledger. An open period is
+    /// left as it is.
+    /// </summary>
+    /// <param name="periodId">The period.</param>
+    /// <param name="reason">The mandatory reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The open period.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The period does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The year is closed, or the next year has postings.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The reason is missing or out of range.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user lacks "finance.period.reopen".</exception>
+    public async Task<FiscalPeriod> ReopenPeriodAsync(Guid periodId, string? reason, CancellationToken cancellationToken)
+    {
+        await permissions.RequireAsync(PermissionCatalog.PeriodReopen, cancellationToken).ConfigureAwait(false);
+        var period = await PeriodAsync(periodId, cancellationToken).ConfigureAwait(false);
         var year = await repos.Years.GetByIdAsync(period.FiscalYearId, cancellationToken).ConfigureAwait(false);
         if (year is { IsClosed: true })
         {
             throw FiscalCalendarErrors.PeriodYearIsClosed(period.PeriodName, year.YearCode);
         }
 
+        var why = RequireReason(reason);
+        var previous = period.Status;
+        if (string.Equals(previous, FiscalPeriodStatuses.Open, StringComparison.Ordinal))
+        {
+            return period;
+        }
+
+        if (period.IsSoftClosed || string.Equals(previous, FiscalPeriodStatuses.HardLocked, StringComparison.Ordinal))
+        {
+            throw PeriodErrors.Transition(period.PeriodName, previous);
+        }
+
+        if (year is not null && await nextYearActivity.HasPostingsBeyondOpeningAsync(year, cancellationToken).ConfigureAwait(false))
+        {
+            throw PeriodErrors.NextYearHasPostings();
+        }
+
         period.Reopen();
         await UnlockAsync(periodId, cancellationToken).ConfigureAwait(false);
+        await audit.RecordAsync("period.reopen", PeriodAuditTrail.PeriodResource, period.Id, previous, period.Status, why, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return period;
+    }
+
+    /// <summary>
+    /// Runs the year-end close once: a year that is closed already only gets its missing carry-forward, and its closing run is
+    /// returned.
+    /// </summary>
+    /// <param name="yearId">The fiscal year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The closing run of the year.</returns>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The year does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">Periods, subledgers or the revaluation are still open.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user lacks "finance.year.close".</exception>
+    public async Task<FinancialClosingRun> RunYearEndCloseAsync(Guid yearId, CancellationToken cancellationToken)
+    {
+        await permissions.RequireAsync(PermissionCatalog.YearClose, cancellationToken).ConfigureAwait(false);
+        var year = await repos.Years.GetByIdAsync(yearId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.YearMissing();
+        if (!year.IsClosed)
+        {
+            return await CloseFiscalYearAsync(yearId, cancellationToken).ConfigureAwait(false);
+        }
+
+        var ids = (await repos.Periods.ListAsync(p => p.FiscalYearId == yearId, cancellationToken).ConfigureAwait(false)).Select(p => p.Id).ToList();
+        var run = await LatestRunAsync(ids, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.AlreadyClosed(year.YearCode);
+        _ = await CarryForwardAsync(yearId, cancellationToken).ConfigureAwait(false);
+        return run;
     }
 
     /// <summary>
@@ -123,6 +241,7 @@ public sealed class PeriodClosingService(
     /// <exception cref="Domain.Exceptions.ConflictException">The year is closed already or has open repos.Periods.</exception>
     public async Task<FinancialClosingRun> CloseFiscalYearAsync(Guid yearId, CancellationToken cancellationToken)
     {
+        await permissions.RequireAsync(PermissionCatalog.YearClose, cancellationToken).ConfigureAwait(false);
         var year = await repos.Years.GetByIdAsync(yearId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.YearMissing();
         if (year.IsClosed)
         {
@@ -134,6 +253,18 @@ public sealed class PeriodClosingService(
         if (openPeriods > 0)
         {
             throw FiscalCalendarErrors.PeriodsStillOpen(year.YearCode, openPeriods);
+        }
+
+        var regular = yearPeriods.Where(p => !p.IsSpecial).ToList();
+        var openSubledgers = await preconditions.OpenSubledgersAsync(regular, cancellationToken).ConfigureAwait(false);
+        if (openSubledgers.Count > 0)
+        {
+            throw PeriodErrors.OpenSubledgers(openSubledgers);
+        }
+
+        if (await preconditions.IsRevaluationPendingAsync(year.EndDate, cancellationToken).ConfigureAwait(false))
+        {
+            throw PeriodErrors.RevaluationMissing();
         }
 
         var closingPeriod = ClosingPeriodOf(yearPeriods);
@@ -150,6 +281,15 @@ public sealed class PeriodClosingService(
         }
 
         await repos.Runs.AddAsync(run, cancellationToken).ConfigureAwait(false);
+
+        // The adjustment period took the closing entry: nothing more may be posted into the closed year
+        if (closingPeriod.IsSpecial && await repos.Periods.GetByIdAsync(closingPeriodId, cancellationToken).ConfigureAwait(false) is { IsClosed: false } adjustment)
+        {
+            adjustment.Close();
+            await LockModulesAsync(adjustment.Id, FiscalCalendarRules.SubledgerModules, cancellationToken).ConfigureAwait(false);
+        }
+
+        await audit.RecordAsync("year.close", PeriodAuditTrail.YearResource, year.Id, FiscalYearStatuses.Open, year.Status, reason: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         _ = await CarryForwardAsync(yearId, cancellationToken).ConfigureAwait(false);
@@ -168,6 +308,7 @@ public sealed class PeriodClosingService(
     /// <exception cref="Domain.Exceptions.ConflictException">The year is approved at the AGM or is not closed.</exception>
     public async Task<FiscalYear> ReopenFiscalYearAsync(Guid yearId, string reason, CancellationToken cancellationToken)
     {
+        await permissions.RequireAsync(PermissionCatalog.YearClose, cancellationToken).ConfigureAwait(false);
         var year = await repos.Years.GetByIdAsync(yearId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.YearMissing();
         if (year.IsApprovedAtAgm)
         {
@@ -179,21 +320,26 @@ public sealed class PeriodClosingService(
             throw FiscalCalendarErrors.NotClosed(year.YearCode);
         }
 
+        if (await nextYearActivity.HasPostingsBeyondOpeningAsync(year, cancellationToken).ConfigureAwait(false))
+        {
+            throw PeriodErrors.YearEndCannotBeReversed();
+        }
+
         var by = actor.Id;
         var closingPeriods = await repos.Periods.ListAsync(
             p => p.FiscalYearId == yearId && (p.PeriodNumber == FiscalCalendarRules.LastRegularPeriodNumber || p.PeriodNumber == FiscalCalendarRules.AdjustmentPeriodNumber),
             cancellationToken).ConfigureAwait(false);
-        foreach (var closingPeriod in closingPeriods)
+        var periodIds = closingPeriods.Select(p => p.Id).ToList();
+        foreach (var id in periodIds)
         {
+            var closingPeriod = await PeriodAsync(id, cancellationToken).ConfigureAwait(false);
             closingPeriod.Reopen();
-            repos.Periods.Update(closingPeriod);
-            await UnlockAsync(closingPeriod.Id, cancellationToken).ConfigureAwait(false);
+            await UnlockAsync(id, cancellationToken).ConfigureAwait(false);
         }
 
-        var periodIds = closingPeriods.Select(p => p.Id).ToList();
-        var run = (await repos.Runs.ListAsync(
-            r => periodIds.Contains(r.FiscalPeriodId) && r.ClosingType == FinancialClosingRun.YearEndType && r.Status == FinancialClosingRun.CompletedStatus,
-            cancellationToken).ConfigureAwait(false)).OrderByDescending(r => r.ExecutedAt).FirstOrDefault();
+        // Saved before the reversals are posted, which read the periods and their locks from the database
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var run = await LatestRunAsync(periodIds, cancellationToken).ConfigureAwait(false);
 
         await journals.ReverseAsync(new YearEndReversalRequest(year, run?.ClosingJournalId, reason, by), cancellationToken).ConfigureAwait(false);
         if (run is not null)
@@ -203,6 +349,7 @@ public sealed class PeriodClosingService(
         }
 
         year.Reopen(actor.UtcNow, by, reason);
+        await audit.RecordAsync("year.close_reverse", PeriodAuditTrail.YearResource, year.Id, FiscalYearStatuses.Closed, year.Status, reason, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return year;
     }
@@ -219,6 +366,7 @@ public sealed class PeriodClosingService(
     /// <exception cref="Domain.Exceptions.ConflictException">The year is not closed.</exception>
     public async Task<FiscalYear> ApproveAtAgmAsync(Guid yearId, string? resolutionReference, CancellationToken cancellationToken)
     {
+        await permissions.RequireAsync(PermissionCatalog.YearClose, cancellationToken).ConfigureAwait(false);
         var year = await repos.Years.GetByIdAsync(yearId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.YearMissing();
         if (!year.IsClosed)
         {
@@ -247,6 +395,7 @@ public sealed class PeriodClosingService(
     /// <exception cref="Domain.Exceptions.ConflictException">The year is not closed.</exception>
     public async Task<YearEndJournal?> CarryForwardAsync(Guid yearId, CancellationToken cancellationToken)
     {
+        await permissions.RequireAsync(PermissionCatalog.YearClose, cancellationToken).ConfigureAwait(false);
         var year = await repos.Years.GetByIdAsync(yearId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.YearMissing();
         if (!year.IsClosed)
         {
@@ -270,11 +419,66 @@ public sealed class PeriodClosingService(
         return FirstPeriodCoreAsync(year.Id, cancellationToken);
     }
 
+    private static string RequireReason(string? reason)
+    {
+        var why = reason?.Trim() ?? string.Empty;
+        return why.Length switch
+        {
+            0 => throw PeriodErrors.MissingReason(),
+            < FiscalCalendarRules.ReopenReasonMinLength or > FiscalCalendarRules.ReopenReasonMaxLength =>
+                throw PeriodErrors.BadReason(FiscalCalendarRules.ReopenReasonMinLength, FiscalCalendarRules.ReopenReasonMaxLength),
+            _ => why,
+        };
+    }
+
     private async Task<FiscalPeriod?> FirstPeriodCoreAsync(Guid yearId, CancellationToken cancellationToken)
     {
         var list = await repos.Periods.ListAsync(p => p.FiscalYearId == yearId, cancellationToken).ConfigureAwait(false);
         return list.OrderBy(p => p.StartDate).ThenBy(p => p.PeriodNumber).FirstOrDefault();
     }
+
+    private async Task<FiscalPeriod> PeriodAsync(Guid periodId, CancellationToken cancellationToken) =>
+        await repos.Periods.GetByIdAsync(periodId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.PeriodMissing();
+
+    private async Task CloseAsync(FiscalPeriod period, CancellationToken cancellationToken)
+    {
+        var issues = await checklist.BlockingIssuesAsync(period, cancellationToken).ConfigureAwait(false);
+        if (issues.Count > 0)
+        {
+            throw FiscalCalendarErrors.CloseBlocked(period.PeriodName, issues);
+        }
+
+        var previous = period.Status;
+        period.Close();
+        await LockModulesAsync(period.Id, FiscalCalendarRules.SubledgerModules, cancellationToken).ConfigureAwait(false);
+        await audit.RecordAsync("period.lock", PeriodAuditTrail.PeriodResource, period.Id, previous, period.Status, reason: null, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task LockModulesAsync(Guid periodId, IEnumerable<string> modules, CancellationToken cancellationToken)
+    {
+        var by = actor.Id;
+        var at = actor.UtcNow;
+        var existing = await repos.Locks.ListAsync(l => l.FiscalPeriodId == periodId, cancellationToken).ConfigureAwait(false);
+        foreach (var module in modules)
+        {
+            var current = existing.FirstOrDefault(l => string.Equals(l.SubledgerModule, module, StringComparison.Ordinal));
+            if (current is null)
+            {
+                await repos.Locks.AddAsync(new PeriodLock(periodId, module, by, at), cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                current.Lock(by, at);
+                repos.Locks.Update(current);
+            }
+        }
+    }
+
+    private async Task<FinancialClosingRun?> LatestRunAsync(List<Guid> periodIds, CancellationToken cancellationToken) =>
+        (await repos.Runs.ListAsync(
+            r => periodIds.Contains(r.FiscalPeriodId) && r.ClosingType == FinancialClosingRun.YearEndType && r.Status == FinancialClosingRun.CompletedStatus,
+            cancellationToken).ConfigureAwait(false)).OrderByDescending(r => r.ExecutedAt).FirstOrDefault();
 
     private async Task UnlockAsync(Guid periodId, CancellationToken cancellationToken)
     {

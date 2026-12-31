@@ -121,6 +121,8 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddScoped<PostingAccountResolver>();
         _ = services.AddScoped<LedgerPostingAccounts>();
         _ = services.AddScoped<PeriodLockChecker>();
+        _ = services.AddScoped<FatturaFacile.Application.Ledger.Periods.IPeriodPermissions, FatturaFacile.Application.Ledger.Periods.DeniedPeriodPermissions>();
+        _ = services.AddScoped<FatturaFacile.Application.Ledger.Periods.IPostingDateGuard, FatturaFacile.Application.Ledger.Periods.PostingDateGuard>();
         _ = services.AddScoped<FiscalPeriodResolver>();
         _ = services.AddScoped<JournalNumberAssigner>();
         _ = services.AddScoped<SubledgerOpenItems>();

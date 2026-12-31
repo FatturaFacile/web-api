@@ -28,14 +28,8 @@ public sealed class DownloadChildcareDocumentQueryHandler(
     private async Task<ChildcareFileDto> HandleCoreAsync(DownloadChildcareDocumentQuery request, CancellationToken cancellationToken)
     {
         await gate.RequireRecordsAsync(cancellationToken).ConfigureAwait(false);
-        var document = await documents.GetByIdAsync(request.DocumentId, cancellationToken).ConfigureAwait(false);
-        if (document?.FilePath is not { } path
-            || await files.ReadAsync(path, cancellationToken).ConfigureAwait(false) is not { } content)
-        {
-            throw ChildcareErrors.NotFound();
-        }
-
-        var title = string.Concat(document.Title.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-' ? c : '_'));
-        return new ChildcareFileDto(content, document.MimeType ?? "application/octet-stream", title + Path.GetExtension(path));
+        var document = await documents.GetByIdAsync(request.DocumentId, cancellationToken).ConfigureAwait(false)
+            ?? throw ChildcareErrors.NotFound();
+        return await files.OpenAsync(document, cancellationToken).ConfigureAwait(false);
     }
 }

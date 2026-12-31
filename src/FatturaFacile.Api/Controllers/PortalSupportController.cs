@@ -49,7 +49,8 @@ public sealed class PortalSupportController(ISender mediator, ResourceMessages m
     /// <param name="payload">The ticket payload.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created support ticket.</returns>
-    [HttpPost(Name = "portal.session.tickets.store")]
+    /// <remarks>First of the two actions of the route: without a content type both match, and this one answers 415.</remarks>
+    [HttpPost(Name = "portal.session.tickets.store", Order = -1)]
     [Consumes("application/json")]
     [ProducesResponseType<ApiResponse<PortalTicketDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

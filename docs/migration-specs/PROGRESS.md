@@ -499,7 +499,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-35: `childcare 1/4` (14 routes: groups, children, waiting list, admit, reference persons, portal access, weekly plans, fees, fee plans; personal and health data encrypted; 6 tables `cc_*`; tests written, not run; part 2 starts at `POST childcare/attendances/check-in`)
 - [x] T2-36: `childcare 2/4` (15 routes: check-in, check-out, absence, monthly register, correction and its history, notes, daily report, meals, staff shifts and hours, activities and enrolment; temperature, notes and corrected values encrypted; 6 tables `cc_*`, migration `CatchUpThroughChildcarePart2`; tests written, not run; T2-37 starts at `GET /api/v1/childcare/children/{id}/messages`)
 - [x] T2-37: `childcare 3/4` (14 routes: messages, required forms, child documents, outstanding forms, download, monthly billing run and bills, subsidy export, subsidy rules and verification; messages, signer name and file contents encrypted; 5 tables `cc_*` without an EF migration yet; tests written, not run; T2-38 starts at `GET /api/v1/childcare-family/children`)
-- [ ] T2-38: `childcare 4/4`
+- [x] T2-38: `childcare 4/4` (9 family portal routes under `childcare-family`: children, attendance, daily report, invoices, documents, download, signature, messages; `X-Family-Token` header, own children only, rate limited per address; billing skip reasons translated; no new tables; tests written, not run)
 - [ ] T2-39: `configurator 1/2`
 - [ ] T2-40: `configurator 2/2`
 - [ ] T2-41: `consignment-stock 1/2`

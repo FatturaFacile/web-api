@@ -93,7 +93,7 @@ public sealed class CmmsWorkOrdersController(ISender mediator, ResourceMessages 
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Store([FromBody] JsonElement body, [FromServices] IValidator<CreateCmmsWorkOrderCommand> validator, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(CmmsWorkOrderPayload.Fields(new CreateCmmsWorkOrderCommand(), body, validator), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(await CmmsWorkOrderPayload.FieldsAsync(new CreateCmmsWorkOrderCommand(), body, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("cmms.message.work_order_saved", "Work order saved", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
@@ -110,7 +110,7 @@ public sealed class CmmsWorkOrdersController(ISender mediator, ResourceMessages 
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Breakdown([FromBody] JsonElement body, [FromServices] IValidator<ReportCmmsBreakdownCommand> validator, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(CmmsWorkOrderPayload.Fields(new ReportCmmsBreakdownCommand(), body, validator), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(await CmmsWorkOrderPayload.FieldsAsync(new ReportCmmsBreakdownCommand(), body, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("cmms.message.breakdown_reported", "Breakdown reported", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
@@ -145,7 +145,7 @@ public sealed class CmmsWorkOrdersController(ISender mediator, ResourceMessages 
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<UpdateCmmsWorkOrderCommand> validator, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(CmmsWorkOrderPayload.Fields(new UpdateCmmsWorkOrderCommand { Id = id }, body, validator), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(await CmmsWorkOrderPayload.FieldsAsync(new UpdateCmmsWorkOrderCommand { Id = id }, body, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("cmms.message.work_order_saved", "Work order saved", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
@@ -183,7 +183,7 @@ public sealed class CmmsWorkOrdersController(ISender mediator, ResourceMessages 
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Assign(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<AssignCmmsWorkOrderCommand> validator, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(CmmsWorkOrderPayload.Assign(id, body, validator), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(await CmmsWorkOrderPayload.AssignAsync(id, body, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("cmms.message.work_order_assigned", "Work order assigned", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
@@ -275,7 +275,7 @@ public sealed class CmmsWorkOrdersController(ISender mediator, ResourceMessages 
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> AddPart(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<AddCmmsWorkOrderPartCommand> validator, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(CmmsWorkOrderPayload.Part(id, body, validator), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(await CmmsWorkOrderPayload.PartAsync(id, body, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("cmms.message.part_saved", "Part planned", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }

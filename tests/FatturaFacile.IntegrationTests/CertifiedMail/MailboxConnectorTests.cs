@@ -77,7 +77,7 @@ public sealed class MailboxConnectorTests
 
         var fetch = await Connector(handler).FetchAsync(settings, default);
 
-        Assert.Equal("GET https://platform.test/api/messages?since=w%201&limit=100", Assert.Single(handler.Requests));
+        Assert.Equal("GET https://platform.test/api/messages?since=w 1&limit=100", Assert.Single(handler.Requests));
         Assert.Equal((4L, 9L, "w-2"), (fetch.LastUid, fetch.UidValidity, fetch.Watermark));
         Assert.Equal(3, fetch.Messages.Count);
         Assert.Equal("Subject: hi", Encoding.UTF8.GetString(fetch.Messages[0].Raw.Span));
