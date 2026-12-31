@@ -10,7 +10,7 @@ namespace FatturaFacile.UnitTests.Application.DockScheduling;
 
 public sealed class DockSchedulingRulesTests
 {
-    // A Monday, in winter: Zurich is one hour ahead of UTC.
+    /// <summary>A Monday, in winter: Zurich is one hour ahead of UTC.</summary>
     private static readonly DateOnly Monday = new(2026, 3, 2);
 
     [Fact]

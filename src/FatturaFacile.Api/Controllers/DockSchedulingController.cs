@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -9,11 +10,11 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.DockScheduling;
 using FatturaFacile.Application.Responses;
-using FatturaFacile.Domain.DockScheduling;
 using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.Exceptions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -141,10 +142,13 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <param name="parcelCount">The parcel count.</param>
     /// <param name="requiresColdChain">The requires cold chain.</param>
     /// <param name="excludeAppointmentId">The exclude appointment id.</param>
+    /// <param name="bracketEquipment">The equipment sent as "equipment[]".</param>
+    /// <param name="equipment">The equipment sent as "equipment".</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("availability", Name = "dock-scheduling.availability")]
     [ModuleAccess(Module)]
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     public async Task<IActionResult> Availability(
         [FromQuery] string? date,
         [FromQuery(Name = "loading_dock_id")] Guid? loadingDockId,
@@ -153,10 +157,12 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
         [FromQuery(Name = "parcel_count")] int? parcelCount,
         [FromQuery(Name = "requires_cold_chain")] string? requiresColdChain,
         [FromQuery(Name = "exclude_appointment_id")] Guid? excludeAppointmentId,
+        [FromQuery(Name = "equipment[]")] string[]? bracketEquipment,
+        [FromQuery(Name = "equipment")] string[]? equipment,
         CancellationToken cancellationToken)
     {
-        string[] equipment = [.. Request.Query["equipment[]"].Concat(Request.Query["equipment"]).OfType<string>().Where(e => e.Length > 0)];
-        var query = new GetDockAvailabilityQuery(date, loadingDockId, warehouseId, palletCount, parcelCount, Flag(requiresColdChain) == true, equipment, excludeAppointmentId);
+        string[] wanted = [.. (bracketEquipment ?? []).Concat(equipment ?? []).Where(e => !string.IsNullOrEmpty(e))];
+        var query = new GetDockAvailabilityQuery(date, loadingDockId, warehouseId, palletCount, parcelCount, Flag(requiresColdChain) == true, wanted, excludeAppointmentId);
         return Ok(ApiResponse.Success(await mediator.Send(query, cancellationToken).ConfigureAwait(false)));
     }
 
@@ -172,6 +178,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpGet("appointments", Name = "dock-scheduling.appointments.index")]
     [ModuleAccess(Module)]
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     public async Task<IActionResult> Appointments(
         [FromQuery(Name = "date_from")] string? dateFrom,
         [FromQuery(Name = "date_to")] string? dateTo,
@@ -232,11 +239,10 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpPost("appointments/{id:guid}/reschedule", Name = "dock-scheduling.appointments.reschedule")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> Reschedule(Guid id, [FromBody] RescheduleDockBookingCommand command, CancellationToken cancellationToken)
+    public Task<IActionResult> Reschedule(Guid id, [FromBody] RescheduleDockBookingCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var data = await mediator.Send(command with { Id = id }, cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(data, await MessageAsync("RESCHEDULED", cancellationToken).ConfigureAwait(false)));
+        return RescheduleAsync(command with { Id = id }, cancellationToken);
     }
 
     /// <summary>Cancel.</summary>
@@ -246,7 +252,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpPost("appointments/{id:guid}/cancel", Name = "dock-scheduling.appointments.cancel")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> Cancel(Guid id, [FromBody] JsonElement? body, CancellationToken cancellationToken)
+    public async Task<IActionResult> Cancel(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, CancellationToken cancellationToken)
     {
         var reason = Text(body, "reason");
         var data = await mediator.Send(new CancelDockBookingCommand(id, reason), cancellationToken).ConfigureAwait(false);
@@ -255,11 +261,13 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
 
     /// <summary>Booking link.</summary>
     /// <param name="id">The id.</param>
+    /// <param name="send">The send flag of the query string.</param>
+    /// <param name="body">The optional body with the send flag.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("appointments/{id:guid}/booking-link", Name = "dock-scheduling.appointments.booking-link")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> BookingLink(Guid id, [FromQuery] string? send, [FromBody] JsonElement? body, CancellationToken cancellationToken)
+    public async Task<IActionResult> BookingLink(Guid id, [FromQuery] string? send, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, CancellationToken cancellationToken)
     {
         var wanted = Flag(send) == true || (body is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("send", out var flag) && flag.ValueKind == JsonValueKind.True);
         var data = await mediator.Send(new CreateDockBookingLinkCommand(id, wanted), cancellationToken).ConfigureAwait(false);
@@ -289,13 +297,18 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpPost("yard/{id:guid}/call-to-dock", Name = "dock-scheduling.yard.call-to-dock")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> CallToDock(Guid id, [FromBody] JsonElement? body, CancellationToken cancellationToken)
+    public async Task<IActionResult> CallToDock(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, CancellationToken cancellationToken)
     {
         Guid? dockId = Guid.TryParse(Text(body, "dock_id"), out var parsed) ? parsed : null;
         List<string>? channels = null;
         if (body is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("channels", out var list) && list.ValueKind == JsonValueKind.Array)
         {
-            channels = [.. list.EnumerateArray().Select(c => c.ToString())];
+            channels = [];
+            using var items = list.EnumerateArray();
+            foreach (var channel in items)
+            {
+                channels.Add(channel.ToString());
+            }
         }
 
         var data = await mediator.Send(new CallTruckToDockCommand(id, dockId, channels), cancellationToken).ConfigureAwait(false);
@@ -333,7 +346,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpPost("yard/{id:guid}/force-majeure", Name = "dock-scheduling.yard.force-majeure")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> ForceMajeure(Guid id, [FromBody] JsonElement? body, CancellationToken cancellationToken)
+    public async Task<IActionResult> ForceMajeure(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, CancellationToken cancellationToken)
     {
         var data = await mediator.Send(new MarkDockForceMajeureCommand(id, Text(body, "reason")), cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(data, await MessageAsync("SAVED", cancellationToken).ConfigureAwait(false)));
@@ -386,7 +399,8 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     public async Task<IActionResult> Certificate(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetDwellCertificateQuery(id), cancellationToken).ConfigureAwait(false)));
 
-    private static bool? Flag(string? value) => value is null or "" ? null : value is "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+    private static bool? Flag(string? value) =>
+        string.IsNullOrEmpty(value) ? null : string.Equals(value, "1", StringComparison.Ordinal) || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
 
     private static string? Text(JsonElement? body, string name) =>
         body is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
@@ -397,7 +411,14 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
         {
             try
             {
-                return (body.Deserialize<DockBookingInput>(DockTime.Json)!, body.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal));
+                var sent = new HashSet<string>(StringComparer.Ordinal);
+                using var properties = body.EnumerateObject();
+                foreach (var property in properties)
+                {
+                    _ = sent.Add(property.Name);
+                }
+
+                return (body.Deserialize<DockBookingInput>(DockTime.Json)!, sent);
             }
             catch (JsonException)
             {
@@ -415,6 +436,12 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     {
         var data = await mediator.Send(new CreateDockBookingCommand(purchaseOrderId, input), cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(data, await MessageAsync("SAVED", cancellationToken).ConfigureAwait(false)));
+    }
+
+    private async Task<IActionResult> RescheduleAsync(RescheduleDockBookingCommand command, CancellationToken cancellationToken)
+    {
+        var data = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(data, await MessageAsync("RESCHEDULED", cancellationToken).ConfigureAwait(false)));
     }
 
     private async Task<IActionResult> AdvanceAsync(Guid id, DockVisitStep step, string key, CancellationToken cancellationToken)
