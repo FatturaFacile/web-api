@@ -9,4 +9,4 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <summary>Records the verification of a certificate.</summary>
 /// <param name="Id">The certificate.</param>
 /// <param name="Status">verified, rejected or pending.</param>
-public sealed record VerifyCertificationCommand(Guid Id, string? Status) : IRequest<CertificationDto>;
+public sealed record VerifyCertificationCommand(Guid Id, string? Status) : IRequest<SupplierCertificationDto>;

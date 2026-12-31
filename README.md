@@ -98,15 +98,6 @@ docker run --rm -p 8080:8080 fatturafacile-api
 
 The container image exposes ports `8080` and `8081`. Compose definitions for deployment environments are in [`deploy/dev`](deploy/dev) and [`deploy/prod`](deploy/prod); [`tools/docker-compose.yml`](tools/docker-compose.yml) provides a local PostgreSQL helper.
 
-## Known gaps
-
-- Supplier master (T2-247/T2-248, `supplier-master`, 28 routes, module `procurement`):
-  - The daily certificate expiry alerts (Laravel console command and notifications) are not ported; `alert_days` is stored but nothing sends alerts.
-  - The ESG questionnaire is a built-in catalogue (`EsgCatalog`), not tenant tables.
-  - Zefix needs `SupplierMaster:Registries:ZefixUsername`/`ZefixPassword`, otherwise lookups answer `unavailable`; registry answers are not cached.
-  - The block modes default to `warn`, so orders and payments are refused only after the policy is set to `block`.
-  - No EF migration (tables come from `EnsureCreated`, including the new `supplier_documents` columns). The XLSX export has no rating history sheet. Tests are written but not run (CI only).
-
 ## Testing and CI
 
 Run all unit and integration tests:

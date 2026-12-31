@@ -66,6 +66,7 @@ public sealed class SupplierProfileInputValidator : AbstractValidator<SupplierPr
     private void Children()
     {
         _ = RuleFor(i => i.Addresses).Must(a => a is null || a.Count <= 20).OverridePropertyName("addresses");
+        _ = RuleForEach(i => i.Addresses).NotNull().OverridePropertyName("addresses");
         _ = RuleForEach(i => i.Addresses).ChildRules(a =>
         {
             _ = a.RuleFor(x => x.AddressType).NotEmpty().Must(t => SupplierMasterRules.AddressTypes.Contains(t, StringComparer.Ordinal)).OverridePropertyName("address_type");
@@ -76,6 +77,7 @@ public sealed class SupplierProfileInputValidator : AbstractValidator<SupplierPr
             _ = a.RuleFor(x => x.CountryCode).NotEmpty().Length(2).OverridePropertyName("country_code");
         }).OverridePropertyName("addresses");
         _ = RuleFor(i => i.Contacts).Must(c => c is null || c.Count <= 50).OverridePropertyName("contacts");
+        _ = RuleForEach(i => i.Contacts).NotNull().OverridePropertyName("contacts");
         _ = RuleForEach(i => i.Contacts).ChildRules(c =>
         {
             _ = c.RuleFor(x => x.ContactType).NotEmpty().Must(t => SupplierMasterRules.ContactTypes.Contains(t, StringComparer.Ordinal)).OverridePropertyName("contact_type");

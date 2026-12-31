@@ -13,6 +13,7 @@ public sealed class SaveOnboardingAnswersCommandValidator : AbstractValidator<Sa
     public SaveOnboardingAnswersCommandValidator()
     {
         _ = RuleFor(c => c.Answers).NotEmpty().Must(a => a is null || a.Count <= 200).OverridePropertyName("answers");
+        _ = RuleForEach(c => c.Answers).NotNull().OverridePropertyName("answers");
         _ = RuleForEach(c => c.Answers)
             .ChildRules(a => _ = a.RuleFor(x => x.QuestionId).NotEmpty().OverridePropertyName("question_id"))
             .OverridePropertyName("answers");

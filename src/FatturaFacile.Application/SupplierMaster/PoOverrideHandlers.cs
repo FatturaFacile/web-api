@@ -31,13 +31,13 @@ public sealed class PoOverrideHandlers(
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
-    : IRequestHandler<GetPoEligibilityQuery, EligibilityDto>,
+    : IRequestHandler<GetPoEligibilityQuery, PoEligibilityDto>,
       IRequestHandler<ListPoOverridesQuery, IReadOnlyList<PoOverrideDto>>,
       IRequestHandler<GrantPoOverrideCommand, PoOverrideDto>,
       IRequestHandler<RevokePoOverrideCommand, PoOverrideDto>
 {
     /// <inheritdoc/>
-    public Task<EligibilityDto> Handle(GetPoEligibilityQuery request, CancellationToken cancellationToken)
+    public Task<PoEligibilityDto> Handle(GetPoEligibilityQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return GetPoEligibilityCoreAsync(request, cancellationToken);
@@ -77,7 +77,7 @@ public sealed class PoOverrideHandlers(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<EligibilityDto> GetPoEligibilityCoreAsync(GetPoEligibilityQuery request, CancellationToken cancellationToken)
+    private async Task<PoEligibilityDto> GetPoEligibilityCoreAsync(GetPoEligibilityQuery request, CancellationToken cancellationToken)
     {
         var supplier = await suppliers.RequireAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
         return await evaluator.EvaluateAsync(supplier, request.Stage ?? SupplierMasterRules.IssueStage, cancellationToken).ConfigureAwait(false);

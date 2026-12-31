@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="BlockingIssues">The blocking issues.</param>
 /// <param name="CountryCode">The country whose certificates apply.</param>
 public sealed record CertificationVaultDto(
-    IReadOnlyList<CertificationDto> Data,
+    IReadOnlyList<SupplierCertificationDto> Data,
     IReadOnlyList<CertificationMatrixRow> Matrix,
     IReadOnlyList<ComplianceIssue> BlockingIssues,
     string CountryCode);

@@ -140,9 +140,9 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(PurchaseReturnJournal.Object);
         _ = services.AddSingleton(GoodsReceiptJournal.Object);
         var assembly = typeof(ProcurementRegistration).Assembly;
-        foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal))))
+        foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal) || string.Equals(t.Namespace, "FatturaFacile.Application.SupplierMaster", StringComparison.Ordinal))))
         {
-            foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>) || i.GetGenericTypeDefinition() == typeof(IValidator<>))))
+            foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>) || i.GetGenericTypeDefinition() == typeof(IRequestHandler<>) || i.GetGenericTypeDefinition() == typeof(IValidator<>))))
             {
                 _ = services.AddScoped(contract, type);
             }

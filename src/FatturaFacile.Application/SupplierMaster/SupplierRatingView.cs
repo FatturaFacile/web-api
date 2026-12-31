@@ -43,5 +43,5 @@ public sealed record SupplierRatingView
     public JsonElement? Sample { get; init; }
 
     /// <summary>Gets the eligibility at order issue.</summary>
-    public required EligibilityDto Eligibility { get; init; }
+    public required PoEligibilityDto Eligibility { get; init; }
 }

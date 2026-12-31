@@ -43,7 +43,7 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     /// <returns>The response.</returns>
     [HttpPost("suppliers/{id:guid}/certifications", Name = "supplier-master.certifications.store")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<CertificationDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ApiResponse<SupplierCertificationDto>>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CertificationsStore(Guid id, [FromBody] CertificationInput body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new AddCertificationCommand(id, body), cancellationToken).ConfigureAwait(false);
@@ -58,7 +58,7 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     /// <returns>The response.</returns>
     [HttpPut("certifications/{id:guid}", Name = "supplier-master.certifications.update")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<CertificationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<SupplierCertificationDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> CertificationsUpdate(Guid id, [FromBody] CertificationInput body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new UpdateCertificationCommand(id, body), cancellationToken).ConfigureAwait(false);
@@ -73,7 +73,7 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     /// <returns>The response.</returns>
     [HttpPost("certifications/{id:guid}/verify", Name = "supplier-master.certifications.verify")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<CertificationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<SupplierCertificationDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> CertificationsVerify(Guid id, [FromBody] VerifyCertificationCommand body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);

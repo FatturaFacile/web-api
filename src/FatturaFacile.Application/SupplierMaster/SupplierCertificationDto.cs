@@ -1,4 +1,4 @@
-// <copyright file="CertificationDto.cs" company="Fattura Facile">
+// <copyright file="SupplierCertificationDto.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -23,7 +23,7 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="AttachmentId">The attachment.</param>
 /// <param name="Notes">The notes.</param>
 /// <param name="State">valid, expiring_soon, expired or pending_verification.</param>
-public sealed record CertificationDto(
+public sealed record SupplierCertificationDto(
     Guid Id,
     Guid SupplierId,
     string DocumentType,
@@ -45,10 +45,10 @@ public sealed record CertificationDto(
     /// <param name="d">The document.</param>
     /// <param name="today">Today.</param>
     /// <returns>The view.</returns>
-    public static CertificationDto From(SupplierDocument d, DateOnly today)
+    public static SupplierCertificationDto From(SupplierDocument d, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(d);
-        return new CertificationDto(
+        return new SupplierCertificationDto(
             d.Id,
             d.SupplierId,
             d.DocumentType,

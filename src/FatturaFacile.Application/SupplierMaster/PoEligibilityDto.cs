@@ -1,4 +1,4 @@
-// <copyright file="EligibilityDto.cs" company="Fattura Facile">
+// <copyright file="PoEligibilityDto.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -12,7 +12,7 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="Issues">The reasons (empty when the mode is off).</param>
 /// <param name="Override">The active override.</param>
 /// <param name="Rating">The rating.</param>
-public sealed record EligibilityDto(
+public sealed record PoEligibilityDto(
     Guid SupplierId,
     string Stage,
     string Mode,

@@ -29,9 +29,9 @@ public sealed class CertificationHandlers(
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
     : IRequestHandler<GetSupplierCertificationsQuery, CertificationVaultDto>,
-      IRequestHandler<AddCertificationCommand, CertificationDto>,
-      IRequestHandler<UpdateCertificationCommand, CertificationDto>,
-      IRequestHandler<VerifyCertificationCommand, CertificationDto>,
+      IRequestHandler<AddCertificationCommand, SupplierCertificationDto>,
+      IRequestHandler<UpdateCertificationCommand, SupplierCertificationDto>,
+      IRequestHandler<VerifyCertificationCommand, SupplierCertificationDto>,
       IRequestHandler<RemoveCertificationCommand>
 {
     /// <inheritdoc/>
@@ -42,21 +42,21 @@ public sealed class CertificationHandlers(
     }
 
     /// <inheritdoc/>
-    public Task<CertificationDto> Handle(AddCertificationCommand request, CancellationToken cancellationToken)
+    public Task<SupplierCertificationDto> Handle(AddCertificationCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return AddCertificationCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<CertificationDto> Handle(UpdateCertificationCommand request, CancellationToken cancellationToken)
+    public Task<SupplierCertificationDto> Handle(UpdateCertificationCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return UpdateCertificationCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<CertificationDto> Handle(VerifyCertificationCommand request, CancellationToken cancellationToken)
+    public Task<SupplierCertificationDto> Handle(VerifyCertificationCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return VerifyCertificationCoreAsync(request, cancellationToken);
@@ -76,7 +76,7 @@ public sealed class CertificationHandlers(
         return (supplier, document);
     }
 
-    private async Task<CertificationDto> CommitAsync(Supplier supplier, SupplierDocument document, string action, CancellationToken cancellationToken)
+    private async Task<SupplierCertificationDto> CommitAsync(Supplier supplier, SupplierDocument document, string action, CancellationToken cancellationToken)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
@@ -90,7 +90,7 @@ public sealed class CertificationHandlers(
         _ = await rating.RecalculateAsync(supplier, "certification_changed", force: false, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var today = await vault.TodayAsync(cancellationToken).ConfigureAwait(false);
-        return CertificationDto.From(document, today);
+        return SupplierCertificationDto.From(document, today);
     }
 
     private async Task<CertificationVaultDto> GetSupplierCertificationsCoreAsync(GetSupplierCertificationsQuery request, CancellationToken cancellationToken)
@@ -103,12 +103,12 @@ public sealed class CertificationHandlers(
         var data = held
             .OrderBy(d => d.DocumentType, StringComparer.Ordinal)
             .ThenByDescending(d => d.ExpiresAt)
-            .Select(d => CertificationDto.From(d, today))
+            .Select(d => SupplierCertificationDto.From(d, today))
             .ToList();
         return new CertificationVaultDto(data, state.Matrix, state.BlockingIssues, state.Country);
     }
 
-    private async Task<CertificationDto> AddCertificationCoreAsync(AddCertificationCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierCertificationDto> AddCertificationCoreAsync(AddCertificationCommand request, CancellationToken cancellationToken)
     {
         var input = request.Input;
         var supplier = await access.RequireEditableAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
@@ -124,7 +124,7 @@ public sealed class CertificationHandlers(
         return await CommitAsync(supplier, document, "SUPPLIER_CERTIFICATION_ADDED", cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<CertificationDto> UpdateCertificationCoreAsync(UpdateCertificationCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierCertificationDto> UpdateCertificationCoreAsync(UpdateCertificationCommand request, CancellationToken cancellationToken)
     {
         var input = request.Input;
         var (supplier, document) = await RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
@@ -154,7 +154,7 @@ public sealed class CertificationHandlers(
         return await CommitAsync(supplier, document, "SUPPLIER_CERTIFICATION_UPDATED", cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<CertificationDto> VerifyCertificationCoreAsync(VerifyCertificationCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierCertificationDto> VerifyCertificationCoreAsync(VerifyCertificationCommand request, CancellationToken cancellationToken)
     {
         var (supplier, document) = await RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         document.Verify(request.Status!, currentUser.UserId, clock.UtcNow);

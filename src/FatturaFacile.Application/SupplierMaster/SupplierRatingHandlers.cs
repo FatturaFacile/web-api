@@ -91,7 +91,7 @@ public sealed class SupplierRatingHandlers(
         return document.RootElement.Clone();
     }
 
-    private static SupplierRatingView Unrated(VendorRatingResult fresh, EligibilityDto eligibility) => new()
+    private static SupplierRatingView Unrated(VendorRatingResult fresh, PoEligibilityDto eligibility) => new()
     {
         Rated = false,
         Components = fresh.Components,
@@ -100,7 +100,7 @@ public sealed class SupplierRatingHandlers(
         Eligibility = eligibility,
     };
 
-    private static SupplierRatingView Rated(SupplierRatingSnapshot snapshot, EligibilityDto eligibility) => new()
+    private static SupplierRatingView Rated(SupplierRatingSnapshot snapshot, PoEligibilityDto eligibility) => new()
     {
         Rated = true,
         Id = snapshot.Id,

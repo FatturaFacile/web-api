@@ -85,7 +85,7 @@ public sealed class SupplierMasterRatingsController(ISender mediator, ResourceMe
     /// <returns>The response.</returns>
     [HttpGet("suppliers/{id:guid}/po-eligibility", Name = "supplier-master.eligibility")]
     [ModuleAccess(SupplierMasterRoute.Module)]
-    [ProducesResponseType<ApiResponse<EligibilityDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<PoEligibilityDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Eligibility(Guid id, [FromQuery] string? stage, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new GetPoEligibilityQuery(id, stage), cancellationToken).ConfigureAwait(false);

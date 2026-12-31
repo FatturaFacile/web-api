@@ -22,7 +22,7 @@ public sealed class SupplierComplianceEvaluator(SupplierRatingPolicy policy, Sup
     /// <param name="stage">The stage.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The evaluation.</returns>
-    public Task<EligibilityDto> EvaluateAsync(Supplier supplier, string stage, CancellationToken cancellationToken)
+    public Task<PoEligibilityDto> EvaluateAsync(Supplier supplier, string stage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(supplier);
         return EvaluateCoreAsync(supplier, stage, cancellationToken);
@@ -37,7 +37,7 @@ public sealed class SupplierComplianceEvaluator(SupplierRatingPolicy policy, Sup
             .FirstOrDefault(o => (o.ValidUntil is null || o.ValidUntil >= today) && o.Actions.Split(',').Contains(stage, StringComparer.Ordinal));
     }
 
-    private async Task<EligibilityDto> EvaluateCoreAsync(Supplier supplier, string stage, CancellationToken cancellationToken)
+    private async Task<PoEligibilityDto> EvaluateCoreAsync(Supplier supplier, string stage, CancellationToken cancellationToken)
     {
         var settings = await policy.CurrentAsync(cancellationToken).ConfigureAwait(false);
         var mode = SupplierRatingPolicy.ModeFor(settings, stage);
@@ -66,7 +66,7 @@ public sealed class SupplierComplianceEvaluator(SupplierRatingPolicy policy, Sup
 
         var active = issues.Count == 0 ? null : await ActiveOverrideAsync(supplier.Id, stage, cancellationToken).ConfigureAwait(false);
         var eligible = issues.Count == 0 || !string.Equals(mode, "block", StringComparison.Ordinal) || active is not null;
-        return new EligibilityDto(
+        return new PoEligibilityDto(
             supplier.Id,
             stage,
             mode,
