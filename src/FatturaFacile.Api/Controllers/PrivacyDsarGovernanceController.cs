@@ -196,7 +196,8 @@ public sealed class PrivacyDsarGovernanceController(ISender mediator, ResourceMe
 
     private async Task<bool> ReadDryRunFromBodyAsync(CancellationToken cancellationToken)
     {
-        if (Request.ContentLength is not > 0 || !Request.HasJsonContentType())
+        // A chunked body has no declared length; only a declared empty one is known to be absent
+        if (Request.ContentLength is 0 || !Request.HasJsonContentType())
         {
             return false;
         }

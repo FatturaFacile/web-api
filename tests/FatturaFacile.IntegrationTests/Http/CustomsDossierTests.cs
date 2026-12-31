@@ -25,9 +25,12 @@ public sealed class CustomsDossierTests(ApiFactory factory) : IClassFixture<ApiF
     public async Task Dossier_FollowsItsLifeCycle()
     {
         var world = await factory.SeedSdiWorldAsync("CustomsDossier");
+
+        // The dossiers are kept in Swiss francs: so are the books, which then need no exchange rate to bill them
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "CHF");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var year = await client.CreateFiscalYearAsync(2026);
-        _ = await client.CreateFiscalPeriodAsync(year.GetProperty("id").GetString()!, 2026, 3);
+        var year = await client.EnsureFiscalYearAsync(2026);
+        _ = await client.EnsureFiscalPeriodAsync(year.GetProperty("id").GetString()!, 2026, 3);
         var id = await OpenAsync(client, world.Customer);
         var one = $"{Dossiers}/{id}";
 

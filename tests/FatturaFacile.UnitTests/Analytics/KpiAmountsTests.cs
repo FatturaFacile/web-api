@@ -12,7 +12,7 @@ public sealed class KpiAmountsTests
     [InlineData("EUR", null, 1.0)]
     [InlineData("CHF", 0.5, 0.5)]
     public void Factor_UsesTheStoredRate(string currency, double? rate, double expected) =>
-        Assert.Equal((decimal)expected, KpiAmounts.Factor(currency, (decimal?)rate, "EUR"));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), KpiAmounts.Factor(currency, (decimal?)rate, "EUR"));
 
     [Fact]
     public void Factor_WithoutARate_CannotConvert() => Assert.Null(KpiAmounts.Factor("CHF", 0m, "EUR"));

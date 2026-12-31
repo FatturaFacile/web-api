@@ -58,7 +58,8 @@ public static class TestData
             EmailConfirmed = true,
             SecurityStamp = Guid.NewGuid().ToString("N"),
             Name = "User " + email,
-            Locale = "it",
+            // The tests read the messages of the API in English
+            Locale = "en",
             IsActive = isActive,
             IsPlatformAdmin = isPlatformAdmin,
             ActiveTenantId = activeTenantId,

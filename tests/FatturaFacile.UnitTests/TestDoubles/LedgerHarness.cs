@@ -5,10 +5,13 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Ledger.AccountingTemplates;
 using FatturaFacile.Application.Ledger.Closing;
+using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.Ledger.Mappings;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Ledger.Settings;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
@@ -68,11 +71,51 @@ public sealed class LedgerHarness
             .ReturnsAsync(new YearEndClosingResult(Journal: null, NetIncome: 0m));
         ActorService = new ClosingActor(CurrentUser.Object, Clock.Object);
         CalendarRepositories = new FiscalCalendarRepositories(FiscalYears, FiscalPeriods, PeriodLocks, ClosingRuns, YearStages);
-        Opener = new FiscalYearOpener(FiscalYears, FiscalPeriods, UnitOfWork.Object);
+        Opener = new FiscalYearOpener(FiscalYears, FiscalPeriods, FiscalCalendars, UnitOfWork.Object);
         Checklist = new PeriodCloseChecklistService(PeriodReader.Object, CloseTasks);
-        Closing = new PeriodClosingService(CalendarRepositories, Checklist, YearEnd.Object, Opener, ActorService, UnitOfWork.Object);
+        YearEndPreconditions
+            .Setup(p => p.OpenSubledgersAsync(It.IsAny<IReadOnlyList<FiscalPeriod>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        Guard = new PostingDateGuard(FiscalPeriods, new PeriodLockChecker(PeriodLocks), Permissions);
+        NextYearActivity = new NextYearActivityReader(FiscalYears, FiscalPeriods, JournalEntries);
+        Closing = new PeriodClosingService(CalendarRepositories, Checklist, YearEnd.Object, Opener, ActorService, UnitOfWork.Object, Permissions, new PeriodAuditTrail(AuditLedger.Object), YearEndPreconditions.Object, NextYearActivity);
         Workflow = new YearEndClosingWorkflow(CalendarRepositories, Closing, YearEnd.Object, Opener, ActorService, UnitOfWork.Object);
     }
+
+    /// <summary>
+    /// Gets the period permissions; all granted until a test revokes one.
+    /// </summary>
+    public FakePeriodPermissions Permissions { get; } = new();
+
+    /// <summary>
+    /// Gets the audit ledger.
+    /// </summary>
+    public Mock<IAuditLedger> AuditLedger { get; } = new();
+
+    /// <summary>
+    /// Gets the year-end preconditions; nothing is open until a test says so.
+    /// </summary>
+    public Mock<IYearEndPreconditions> YearEndPreconditions { get; } = new();
+
+    /// <summary>
+    /// Gets the fiscal calendar repository.
+    /// </summary>
+    public InMemoryRepository<FiscalCalendar> FiscalCalendars { get; } = new();
+
+    /// <summary>
+    /// Gets the journals the next-year check reads.
+    /// </summary>
+    public InMemoryRepository<JournalEntry> JournalEntries { get; } = new();
+
+    /// <summary>
+    /// Gets the posting date guard.
+    /// </summary>
+    public PostingDateGuard Guard { get; }
+
+    /// <summary>
+    /// Gets the reader of the postings of a following year.
+    /// </summary>
+    public NextYearActivityReader NextYearActivity { get; }
 
     /// <summary>
     /// Gets the company the harness is scoped to.
@@ -432,13 +475,24 @@ public sealed class LedgerHarness
     /// <returns>The fiscal year.</returns>
     public FiscalYear AddCalendarYear(int year = 2026, bool closed = false)
     {
-        var fiscalYear = new FiscalYear(string.Create(CultureInfo.InvariantCulture, $"FY{year}"), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
-        FiscalYears.Items.Add(fiscalYear);
+        var fiscalYear = AddYearWithoutPeriods(year);
         for (var month = 1; month <= 12; month++)
         {
             _ = AddPeriod(fiscalYear, month, closed);
         }
 
+        return fiscalYear;
+    }
+
+    /// <summary>
+    /// Adds a calendar fiscal year to the repository, for a test that adds the periods it needs itself.
+    /// </summary>
+    /// <param name="year">The calendar year.</param>
+    /// <returns>The fiscal year.</returns>
+    public FiscalYear AddYearWithoutPeriods(int year = 2026)
+    {
+        var fiscalYear = new FiscalYear(string.Create(CultureInfo.InvariantCulture, $"FY{year}"), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+        FiscalYears.Items.Add(fiscalYear);
         return fiscalYear;
     }
 

@@ -223,7 +223,7 @@ public sealed class PrintLayoutFlowTests
     public void Money_IsReadBackFromItsText(string? text, bool parsed, double expected)
     {
         Assert.Equal(parsed, PrintValueFormat.TryParseMoney(text, out var amount));
-        Assert.Equal((decimal)expected, amount);
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), amount);
         if (parsed)
         {
             Assert.Equal(amount, decimal.Parse(PrintValueFormat.Money(amount).Replace("'", string.Empty, StringComparison.Ordinal), CultureInfo.InvariantCulture));

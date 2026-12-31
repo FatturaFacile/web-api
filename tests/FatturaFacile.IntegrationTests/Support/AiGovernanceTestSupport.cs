@@ -189,7 +189,8 @@ public static class AiGovernanceTestSupport
 
     private static async Task<string[]> ErrorFieldsCoreAsync(HttpResponseMessage response)
     {
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        // Read as text: the tests ask the same response for its errors more than once
+        var body = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
         return [.. body.GetProperty("errors").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)];
     }
 }

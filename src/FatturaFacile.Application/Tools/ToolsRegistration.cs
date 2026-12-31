@@ -17,6 +17,7 @@ public static class ToolsRegistration
         ArgumentNullException.ThrowIfNull(services);
         return services
             .AddScoped<ToolDocuments>()
-            .AddScoped<ToolTexts>();
+            .AddScoped<ToolTexts>()
+            .AddScoped<NetSalary.NetSalaryTariffReader>();
     }
 }

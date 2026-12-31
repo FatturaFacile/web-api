@@ -45,7 +45,7 @@ public sealed class DebtCollectionProposalsTests(DunningFactory factory) : IClas
         Assert.Equal("Ancora", second.GetProperty("subject").GetString());
 
         using var missing = await owner.PutAsJsonAsync($"{Root}/templates/{Guid.NewGuid()}", new { subject = "x", body = "y" });
-        using var invalid = await owner.PutAsJsonAsync($"{Root}/templates/{globalId}", new { subject = string.Empty });
+        using var invalid = await owner.PutAsJsonAsync($"{Root}/templates/{globalId}", new { subject = new string('s', 256) });
         using var forbidden = await reader.PutAsJsonAsync($"{Root}/templates/{globalId}", new { subject = "x", body = "y" });
         using var denied = await member.GetAtAsync($"{Root}/templates");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
@@ -96,7 +96,7 @@ public sealed class DebtCollectionProposalsTests(DunningFactory factory) : IClas
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
 
-        using var invalid = await owner.GetAtAsync($"{Root}/proposals?as_of=oggi&jurisdiction=XX&currency=USD&customer_id=nope&level=9&include_excluded=maybe");
+        using var invalid = await owner.GetAtAsync($"{Root}/proposals?as_of=oggi&jurisdiction=XX&currency=US&customer_id=nope&level=9&include_excluded=maybe");
         using var allowed = await reader.GetAtAsync($"{Root}/proposals?as_of={AsOf}");
         using var denied = await member.GetAtAsync($"{Root}/proposals");
 

@@ -60,6 +60,6 @@ public sealed class SwissVatTaxCodeSeederTests
             Assert.Equal("Edited", codes.Single(c => string.Equals(c.Code, "CH_STD_81", StringComparison.Ordinal)).Name);
             Assert.NotNull(codes.Single(c => string.Equals(c.Code, "CH_RED_26", StringComparison.Ordinal)).DeletedAt);
         });
-        Assert.Equal(89, new SwissVatTaxCodeSeeder(null!).Order);
+        Assert.Equal(93, new SwissVatTaxCodeSeeder(null!).Order);
     }
 }

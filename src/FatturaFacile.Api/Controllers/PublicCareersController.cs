@@ -40,7 +40,7 @@ public sealed class PublicCareersController(ISender mediator, ResourceMessages m
     [ProducesResponseType<ApiResponse<CareersPageDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Show(string careersSlug, [FromQuery] string? locale, CancellationToken cancellationToken)
+    public async Task<IActionResult> Show(string? careersSlug, [FromQuery] string? locale, CancellationToken cancellationToken)
     {
         var page = await mediator.Send(new GetCareersPageQuery(careersSlug, locale), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("hr.message.careers_page", "Careers page", cancellationToken).ConfigureAwait(false);

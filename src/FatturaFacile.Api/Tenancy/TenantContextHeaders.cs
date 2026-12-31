@@ -86,4 +86,18 @@ public static class TenantContextHeaders
         string? active = request.Headers[ActiveBranchId];
         return string.IsNullOrWhiteSpace(active) ? Read(request, BranchId, BranchIdQuery) : active;
     }
+
+    /// <summary>
+    /// Reads the requested company: the "X-Company-Id" header, then the "company_id" query parameter, which lists also
+    /// use as a filter: a query value that is no identifier is left to the endpoint to report.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The raw company identifier, or <see langword="null"/>.</returns>
+    public static string? ReadCompany(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string? fromHeader = request.Headers[CompanyId];
+        var fromQuery = Guid.TryParse(request.Query[CompanyIdQuery], out var company) ? company.ToString("D") : null;
+        return string.IsNullOrWhiteSpace(fromHeader) ? fromQuery : fromHeader;
+    }
 }

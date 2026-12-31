@@ -54,9 +54,9 @@ public sealed class FxRateRuleTests
     [InlineData(0.123456, 1, null, 0.1335)]
     public void Effective_IsTheReferencePlusTheSpread_NeverBelowTheFloor(double reference, int spread, double? floor, double expected)
     {
-        var rule = new FxRateRule { ReferenceRatePercent = (decimal)reference, SpreadBps = spread, FloorPercent = floor is { } f ? (decimal)f : null };
+        var rule = new FxRateRule { ReferenceRatePercent = Math.Round((decimal)reference, 8, MidpointRounding.ToEven), SpreadBps = spread, FloorPercent = floor is { } f ? (decimal)f : null };
 
-        Assert.Equal((decimal)expected, rule.Effective());
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), rule.Effective());
     }
 
     [Fact]

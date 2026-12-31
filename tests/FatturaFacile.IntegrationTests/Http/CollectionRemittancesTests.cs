@@ -27,6 +27,7 @@ public sealed class CollectionRemittancesTests(ApiFactory factory) : IClassFixtu
     public async Task Dictionary_ListsTheTypesOfTheCountry()
     {
         var world = await factory.SeedPurchasesWorldAsync("CrDictionary");
+        await factory.SetCountryAsync(world.Tenant, "IT", "EUR");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.GetAtAsync(Root + "/dictionary");
@@ -99,6 +100,7 @@ public sealed class CollectionRemittancesTests(ApiFactory factory) : IClassFixtu
     public async Task EligibleInstallments_AreValidated_AndRemittedOnesDisappear()
     {
         var world = await factory.SeedPurchasesWorldAsync("CrEligible");
+        await factory.SetCountryAsync(world.Tenant, "IT", "EUR");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var account = await AddAccountAsync(world.Tenant);
         var customer = await factory.AddContactAsync(world.Tenant, "Cliente Incasso", ContactTypes.Customer, "IT", c =>

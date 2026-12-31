@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FatturaFacile.Application.Clm.Common;
 
@@ -35,7 +36,7 @@ public sealed record ClmSignatureWorkflowDto(
     Guid? EnvelopeId,
     string GoverningLaw,
     string Jurisdiction,
-    bool RequiresDoubleSignatureArt1341,
+    [property: JsonPropertyName("requires_double_signature_art_1341")] bool RequiresDoubleSignatureArt1341,
     JsonElement OnerousClauseIds,
     JsonElement OnerousClauseSummary,
     string Status,

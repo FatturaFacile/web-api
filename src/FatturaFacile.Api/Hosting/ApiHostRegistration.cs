@@ -11,7 +11,10 @@ using Asp.Versioning;
 using FatturaFacile.Api.Analytics;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.BusinessIntelligence;
+using FatturaFacile.Api.CertifiedMail;
 using FatturaFacile.Api.Cmms;
+using FatturaFacile.Api.ContractAuthoring;
+using FatturaFacile.Api.DangerousGoods;
 using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Errors;
@@ -22,6 +25,7 @@ using FatturaFacile.Api.MasterData;
 using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.Observability;
 using FatturaFacile.Api.OpenApiInvoice;
+using FatturaFacile.Api.Outbox;
 using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
@@ -36,6 +40,7 @@ using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.Integrations.Payments;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mobile.Common;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Realtime;
@@ -44,12 +49,14 @@ using FatturaFacile.Domain.ValueObjects;
 using FatturaFacile.Infrastructure;
 using FatturaFacile.Infrastructure.Iam;
 using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
@@ -110,8 +117,22 @@ public static class ApiHostRegistration
 
         _ = services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [HealthCheckResponseWriter.LiveTag])
-            .AddInfrastructureHealthChecks();
+            .AddInfrastructureHealthChecks()
+            .AddCheck<OutboxRelayHealthCheck>(OutboxRelayHealthCheck.Name, tags: [HealthCheckResponseWriter.ReadyTag]);
+        AddOutboxRelay(services, configuration);
         return builder;
+    }
+
+    private static void AddOutboxRelay(IServiceCollection services, IConfiguration configuration)
+    {
+        _ = services.AddOptions<OutboxOptions>()
+            .Bind(configuration.GetSection(OutboxOptions.SectionName))
+            .Validate(o => o.BatchSize > 0 && o.MaxPassesPerRun > 0 && o.MaxRetries >= 0, "The Outbox settings need positive sizes and no negative retries.")
+            .Validate(o => o.PollingInterval > TimeSpan.Zero && o.LeaseDuration > TimeSpan.Zero, "The Outbox settings need a positive polling interval and lease.")
+            .Validate(o => o.BaseRetryDelay > TimeSpan.Zero && o.MaxRetryDelay >= o.BaseRetryDelay, "The Outbox retry delays need to be positive and ordered.")
+            .ValidateOnStart();
+        _ = services.AddScoped<ICorrelationIdProvider, HttpCorrelationIdProvider>();
+        _ = services.AddHostedService<OutboxRelayHostedService>();
     }
 
     private static void AddIdentity(IServiceCollection services, IConfiguration configuration)
@@ -184,6 +205,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<QmcScheduleHostedService>();
         _ = services.AddSingleton<CmmsScheduleRunner>();
         _ = services.AddHostedService<CmmsScheduleHostedService>();
+        _ = services.AddSingleton<CertifiedMailRunner>();
+        _ = services.AddHostedService<CertifiedMailHostedService>();
         _ = services.AddSingleton<KpiSnapshotRunner>();
         _ = services.AddHostedService<KpiSnapshotHostedService>();
         _ = services.AddSingleton<WorkflowClockRunner>();
@@ -196,6 +219,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<DataExportHostedService>();
         _ = services.AddSingleton<WebhookDeliveryRunner>();
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
+        _ = services.AddSingleton<SdsDispatchRunner>();
+        _ = services.AddHostedService<SdsDispatchHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();
         _ = services.AddHostedService<OaiTransmissionHostedService>();
         _ = services.AddSingleton<CollaborationWorkspace.CollaborationWorkspaceRunner>();
@@ -238,7 +263,16 @@ public static class ApiHostRegistration
                 options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
                 options.JsonSerializerOptions.DictionaryKeyPolicy = null;
             })
-            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create);
+            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create)
+            .AddMvcOptions(options =>
+            {
+                _ = options.Filters.Add<EmptyFormResourceFilter>();
+
+                foreach (var command in ContractAuthoringBinding.CommandsCompletedByTheRoute)
+                {
+                    options.ModelMetadataDetailsProviders.Add(new SuppressChildValidationMetadataProvider(command));
+                }
+            });
 
         _ = services.AddApiVersioning(options =>
             {
@@ -339,6 +373,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.ChildcareFamilyPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("childcare-family:" + ClientAddress(context), _ => Window(settings.ChildcareFamilyPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.CareersPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("careers:" + ClientAddress(context), _ => Window(settings.CareersPermitsPerMinute)));

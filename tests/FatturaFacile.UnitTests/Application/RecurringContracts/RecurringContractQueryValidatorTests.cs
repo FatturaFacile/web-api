@@ -67,7 +67,7 @@ public sealed class RecurringContractQueryValidatorTests
         {
             IndexType = new Optional<string?>(type),
             Period = new Optional<string?>(period),
-            IndexValue = new Optional<decimal?>((decimal)value),
+            IndexValue = new Optional<decimal?>(Math.Round((decimal)value, 8, MidpointRounding.ToEven)),
         };
 
         var result = await _rate.ValidateAsync(command);

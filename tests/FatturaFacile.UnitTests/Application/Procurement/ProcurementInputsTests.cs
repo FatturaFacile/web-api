@@ -14,7 +14,7 @@ public sealed class ProcurementInputsTests
     [InlineData("-0.25", -0.25)]
     [InlineData("10.0000", 10)]
     public void DecimalNumber_ReadsAPlainDecimalWithADot(string text, double expected) =>
-        Assert.Equal((decimal)expected, ProcurementInputs.DecimalNumber(text));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), ProcurementInputs.DecimalNumber(text));
 
     [Theory]
     [InlineData("abc")]

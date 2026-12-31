@@ -40,7 +40,7 @@ public sealed class WmsVlmDevicesTests(VlmFactory factory) : IClassFixture<VlmFa
             endpoint_url = "https://lift.example.test/gateway",
             auth_token = "gateway-token",
             is_active = true,
-            settings = new { dispatch_path = "/custom/call", operations = new { pick = "TAKE" }, statuses = new { FINISHED = "completed" } },
+            settings = new { dispatch_path = "/custom/call", operations = new { pick = "TAKE" }, statuses = new Dictionary<string, string> { ["FINISHED"] = "completed" } },
             notes = "Hall 2",
         });
         using var minimal = await client.PostAsJsonAsync(Devices, new { warehouse_id = warehouse, code = "VLM-2", name = "Kardex 1", vendor = "kardex", settings = Array.Empty<string>() });
@@ -90,7 +90,7 @@ public sealed class WmsVlmDevicesTests(VlmFactory factory) : IClassFixture<VlmFa
             endpoint_url = "ftp://lift.example.test",
             auth_token = new string('t', 501),
             notes = new string('x', 5001),
-            settings = new { ping_path = new string('p', 201), operations = new { pick = new string('o', 41) }, statuses = new { DONE = "queued" } },
+            settings = new { ping_path = new string('p', 201), operations = new { pick = new string('o', 41) }, statuses = new Dictionary<string, string> { ["DONE"] = "queued" } },
         });
         using var badUrl = await client.PostAsJsonAsync(Devices, new { warehouse_id = warehouse, code = "U1", name = "U", vendor = "haenel", endpoint_url = "not a url" });
         using var badSettings = await client.PostAsJsonAsync(Devices, new { warehouse_id = warehouse, code = "S1", name = "S", vendor = "haenel", settings = new { operations = "x", statuses = new[] { 1 } } });
@@ -165,7 +165,7 @@ public sealed class WmsVlmDevicesTests(VlmFactory factory) : IClassFixture<VlmFa
         using var changed = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = "UPD-1B", name = "Renamed", vendor = "haenel", warehouse_zone_id = zone.Zone, endpoint_url = "https://other.example.test", auth_token = "new-token", is_active = false, settings = new { status_path = "/s" }, notes = "Moved" });
         using var cleared = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { warehouse_zone_id = (Guid?)null, endpoint_url = (string?)null, auth_token = (string?)null, settings = (object?)null, notes = (string?)null });
         using var untouched = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { });
-        using var invalid = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = new string('c', 41), vendor = "pager", endpoint_url = "ftp://x", settings = new { statuses = new { A = "queued" } } });
+        using var invalid = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = new string('c', 41), vendor = "pager", endpoint_url = "ftp://x", settings = new { statuses = new Dictionary<string, string> { ["A"] = "queued" } } });
         using var nulls = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = (string?)null, name = (string?)null, vendor = (string?)null });
         using var duplicate = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = "UPD-2" });
         using var sameCode = await client.PutAsJsonAsync($"{Devices}/{lift.Id}", new { code = "UPD-1B" });

@@ -59,7 +59,6 @@ public sealed class AutoReconcileStatementCommandHandler(
         await repositories.Reconciliations.AddAsync(reconciliation, cancellationToken).ConfigureAwait(false);
         var lines = await repositories.Lines.ListAsync(l => l.BankStatementId == statement.Id, cancellationToken).ConfigureAwait(false);
         var taken = new HashSet<Guid>();
-        var matched = 0;
         foreach (var line in lines.Where(l => !l.Reconciled).OrderBy(l => l.LineNumber))
         {
             if (await matcher.FindAsync(line, taken, cancellationToken).ConfigureAwait(false) is not { } payment)
@@ -74,10 +73,10 @@ public sealed class AutoReconcileStatementCommandHandler(
             repositories.Lines.Update(line);
             repositories.PaymentLines.Update(payment);
             _ = taken.Add(payment.Id);
-            matched++;
         }
 
-        var reconciled = lines.Count(l => l.Reconciled) + matched;
+        // The lines matched above are reconciled already
+        var reconciled = lines.Count(l => l.Reconciled);
         statement.ApplyReconciliation(reconciled);
         repositories.Statements.Update(statement);
         if (reconciled == lines.Count)

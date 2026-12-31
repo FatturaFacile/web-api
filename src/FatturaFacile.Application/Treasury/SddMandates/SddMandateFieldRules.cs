@@ -14,7 +14,7 @@ public static partial class SddMandateFieldRules
     [GeneratedRegex(@"^[A-Za-z0-9+?/\-:().,' ]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Reference { get; }
 
-    [GeneratedRegex(@"^[A-Za-z]{6}[A-Za-z2-9][A-Na-np-z0-9](?:[A-Za-z0-9]{3})?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"^[A-Za-z]{6}[A-Za-z2-9][A-NP-Za-np-z0-9](?:[A-Za-z0-9]{3})?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Bic { get; }
 
     /// <summary>Checks the reference, the BIC and the days of notice.</summary>

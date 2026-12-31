@@ -104,7 +104,8 @@ public sealed class EbillHubTransmissionsTests(ApiFactory factory) : IClassFixtu
         var (_, owner, customer, _, _) = await factory.SeedEbillWorldAsync("HubDraft");
         using var client = owner;
         var biller = await client.CreateBillerAsync();
-        var draft = Guid.Parse((await client.CreateInvoiceAsync(customer)).Id());
+        // Every other invoice is posted as soon as it is created; a proforma is never issued
+        var draft = Guid.Parse((await client.CreateInvoiceAsync(customer, "proforma")).Id());
 
         using var fallback = await client.PostJsonAsync(Transmissions + "/dispatch", new { invoice_id = draft });
         using var lookup = await client.PostJsonAsync(Recipients + "/lookup", new { biller_profile_id = biller, customer_id = customer });

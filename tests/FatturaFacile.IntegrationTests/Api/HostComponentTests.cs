@@ -223,7 +223,8 @@ public sealed class HostComponentTests
             ],
             "test"));
         var signedIn = new HttpCurrentUserService(new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } });
-        var anonymous = new HttpCurrentUserService(new HttpContextAccessor());
+        // HttpContextAccessor keeps the context in a static async local: a second real accessor would see the signed-in one
+        var anonymous = new HttpCurrentUserService(Mock.Of<IHttpContextAccessor>());
 
         Assert.Equal(id, signedIn.UserId);
         Assert.True(signedIn.IsAuthenticated);

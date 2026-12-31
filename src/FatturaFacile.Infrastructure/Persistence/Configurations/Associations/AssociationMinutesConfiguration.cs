@@ -18,9 +18,9 @@ public sealed class AssociationMinutesConfiguration : IEntityTypeConfiguration<A
         ArgumentNullException.ThrowIfNull(builder);
         _ = builder.ToTable("assoc_minutes");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
-        _ = builder.Property(e => e.Title).HasMaxLength(255).IsRequired();
-        _ = builder.Property(e => e.BodyProtected).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
+        _ = builder.Property(e => e.Title).HasMaxLength(255).IsRequired().IsConcurrencyToken();
+        _ = builder.Property(e => e.BodyProtected).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.Number).HasMaxLength(40);
         _ = builder.Property(e => e.ContentHash).HasMaxLength(64);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });

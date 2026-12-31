@@ -245,7 +245,7 @@ public sealed class DmsDocumentLifecycleTests(ApiFactory factory) : IClassFixtur
         var id = await owner.UploadedAsync("Editable", "checkin-empty");
         using var locked = await owner.PostAsJsonAsync($"{Route}/{id}/check-out", new { });
 
-        using var response = await owner.PostAsync(new Uri($"{Route}/{id}/check-in", UriKind.Relative), new MultipartFormDataContent());
+        using var response = await owner.PostAsync(new Uri($"{Route}/{id}/check-in", UriKind.Relative), new MultipartFormDataContent().Readable());
         var data = (await response.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -268,7 +268,7 @@ public sealed class DmsDocumentLifecycleTests(ApiFactory factory) : IClassFixtur
 
         using var notLocked = await member.PostAsync(checkIn, DmsDocumentTestSupport.Form("a.pdf", DmsDocumentTestSupport.Pdf("not-locked")));
         using var locked = await member.PostAsJsonAsync($"{Route}/{id}/check-out", new { });
-        using var readOnly = await reader.PostAsync(checkIn, new MultipartFormDataContent());
+        using var readOnly = await reader.PostAsync(checkIn, new MultipartFormDataContent().Readable());
         using var sameFile = await member.PostAsync(checkIn, DmsDocumentTestSupport.Form("checkin-rules.pdf", DmsDocumentTestSupport.Pdf("checkin-rules")));
         using var invalid = await member.PostAsync(checkIn, DmsDocumentTestSupport.Form("a.exe", DmsDocumentTestSupport.Pdf("exe"), ("comment", new string('c', 501))));
         await factory.ChangeDocumentAsync(id, d => d.LegalHold = true);
@@ -276,8 +276,8 @@ public sealed class DmsDocumentLifecycleTests(ApiFactory factory) : IClassFixtur
         await factory.ChangeDocumentAsync(id, d => d.LegalHold = false);
         var other = await owner.UploadedAsync("Other", "checkin-other");
         using var otherLocked = await owner.PostAsJsonAsync($"{Route}/{other}/check-out", new { });
-        using var stranger = await member.PostAsync(new Uri($"{Route}/{other}/check-in", UriKind.Relative), new MultipartFormDataContent());
-        using var missing = await owner.PostAsync(new Uri($"{Route}/{Guid.NewGuid()}/check-in", UriKind.Relative), new MultipartFormDataContent());
+        using var stranger = await member.PostAsync(new Uri($"{Route}/{other}/check-in", UriKind.Relative), new MultipartFormDataContent().Readable());
+        using var missing = await owner.PostAsync(new Uri($"{Route}/{Guid.NewGuid()}/check-in", UriKind.Relative), new MultipartFormDataContent().Readable());
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, notLocked.StatusCode);
         Assert.Equal(HttpStatusCode.OK, locked.StatusCode);

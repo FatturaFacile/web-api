@@ -57,7 +57,7 @@ public sealed class BulkChangeRulesTests
     [InlineData("decrease_amount", 11, null)]
     public void Compute_AppliesArithmetic(string mode, double amount, string? expected)
     {
-        var change = new BulkPlannedChange(Products.Field("sale_price")!, mode, Value: null, (decimal)amount, Raw: null);
+        var change = new BulkPlannedChange(Products.Field("sale_price")!, mode, Value: null, Math.Round((decimal)amount, 8, MidpointRounding.ToEven), Raw: null);
         var record = new BulkRecord(Guid.NewGuid(), new Dictionary<string, string?>(StringComparer.Ordinal) { ["sale_price"] = "10" });
 
         var (values, issues) = BulkUpdatePlanner.Compute([change], record);

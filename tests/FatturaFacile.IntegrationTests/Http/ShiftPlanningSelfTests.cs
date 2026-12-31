@@ -187,8 +187,14 @@ public sealed class ShiftPlanningSelfTests(ApiFactory factory) : IClassFixture<A
         var second = await factory.AddShiftAsync(seed, seed.Published, seed.Early, PublishedMonday.AddDays(2), seed.Ada);
         var skilled = await factory.AddShiftAsync(seed, seed.Published, seed.Late, PublishedMonday.AddDays(3), seed.Ada, seed.Cook);
         var draft = await factory.AddShiftAsync(seed, seed.Draft, seed.Early, DraftMonday, seed.Ada);
-        var bobsLate = await factory.AddShiftAsync(seed, seed.Published, seed.Late, PublishedMonday.AddDays(1), seed.Bob);
+        // The shifts of a colleague are listed for the two months ahead
+        var soon = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7);
+        var soonWeek = await factory.AddPublishedWeekAsync(seed, soon);
+        var bobsLate = await factory.AddShiftAsync(seed, soonWeek, seed.Late, soon.AddDays(1), seed.Bob);
         _ = await factory.AddShiftAsync(seed, seed.Draft, seed.Early, DraftMonday.AddDays(1), seed.Bob);
+
+        // Bob closes on the Tuesday: an early shift the next morning leaves him the reduced daily rest
+        _ = await factory.AddShiftAsync(seed, seed.Published, seed.Late, PublishedMonday.AddDays(1), seed.Bob);
         _ = await factory.AddShiftAsync(seed, seed.Locked, seed.Early, LockedMonday, seed.Bob);
         await factory.AddLeaveAsync(seed, seed.Bob, PublishedMonday, PublishedMonday, LeaveRequestStatuses.Pending);
         await factory.AddLeaveAsync(seed, seed.Cleo, PublishedMonday.AddDays(2), PublishedMonday.AddDays(2), LeaveRequestStatuses.Approved);

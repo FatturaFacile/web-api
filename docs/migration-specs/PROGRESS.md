@@ -474,16 +474,16 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-10: `associations 4/20` (14 endpoints: book PDF, campaign expenses and report, the 5 routes of the 27 catalogs, expired/expiring certificates, certificate download and revoke, contact area link send/revoke; 21 more `assoc_*` entities, health and data protection capability gate; secret ballot rows now have random ids and no stamps; 5-locale messages, tests written, not run locally; T2-11 starts at `POST /api/v1/associations/course-enrolments/{id}/withdraw`)
 - [x] T2-11: `associations 5/20` (15 endpoints: course list/create/show/update/delete, calendar, attendance list/record, lesson booking, ticket check-in, enrolment and withdrawal, removal of instructor/schedule/suspension; 2 more `assoc_*` entities, 5-locale messages, tests written, not run locally; T2-12 starts at `POST /api/v1/associations/courses/{id}/instructors`)
 - [x] T2-12: `associations 6/20` (15 endpoints: course instructor/schedule/suspension/ticket type creation, event registrations list, credential revocation, donations list/record/receipt, receipt cancel and PDF, enrolment applications list/show/approve/reject; 1 more `assoc_*` entity, 5-locale messages, tests written, not run locally; T2-13 starts at `DELETE /api/v1/associations/enrolment-form-documents/{id}`)
-- [ ] T2-13: `associations 7/20`
-- [ ] T2-14: `associations 8/20`
-- [ ] T2-15: `associations 9/20`
-- [ ] T2-16: `associations 10/20`
-- [ ] T2-17: `associations 11/20`
-- [ ] T2-18: `associations 12/20`
-- [ ] T2-19: `associations 13/20`
-- [ ] T2-20: `associations 14/20`
-- [ ] T2-21: `associations 15/20`
-- [ ] T2-22: `associations 16/20`
+- [x] T2-13: `associations 7/20` (15 endpoints: form document removal, enrolment form list/create/show/update/delete and document upload, application upload download, event registration cancellation, fee assignment list/create/cancel, fee payment reversal, 5x1000 list/record; 1 more `assoc_*` entity, 5-locale messages, tests written, not run locally; T2-14 starts at `GET /api/v1/associations/five-per-mille/{id}/csv`)
+- [x] T2-14: `associations 8/20` (15 endpoints: 5x1000 CSV, expenses and report, guardian removal, instalment list, payment link and desk payment, Law 398/1991 entry, monitor, register, register CSV and invoice copy, meeting attachment download, participant removal and proxy revocation; 3 more `assoc_*` entities, fee payments and reversals now post a sales document, collection and credit note to the ledger, 5-locale messages, tests written, not run locally; T2-15 starts at `GET /api/v1/associations/meetings`)
+- [x] T2-15: `associations 9/20` (15 endpoints: meeting list/create/show/update/delete, agenda item, attachment upload, attendance, ballot creation, cancel, close, deliveries, hold, letters PDF, draft minutes; 1 more `assoc_*` entity, fee documents now flagged `ExcludedFromSdi` and refused by every SDI transmission, 5-locale messages, tests written, not run locally; T2-16 starts at `POST /api/v1/associations/meetings/{id}/notices`)
+- [x] T2-16: `associations 10/20` (15 endpoints: meeting notices, participants, proxies and quorum, expiring member documents, document removal and download, member list/register/export/show/update/delete and authorizations; 1 more `assoc_*` entity `assoc_member_social_roles` without a migration, 5-locale messages, tests written, not run locally; T2-17 starts at `POST /api/v1/associations/members/{id}/badges`)
+- [x] T2-17: `associations 11/20` (15 endpoints: member badges, QR, certificates, documents, fee standing, guardians, registry types, offices, membership list/create/show/activate; member personal and health data now stored protected, 1 new column `assoc_registry_assignments.notes` without a migration, 5-locale messages, tests written, not run locally; T2-18 starts at `GET /api/v1/associations/memberships/{id}/card`)
+- [x] T2-18: `associations 12/20` (15 endpoints: membership card, cease, renew, suspend, minutes show/update/approve/deliveries/distribute/PDF, affiliation request and code, consents list/grant/withdraw; 1 new entity `assoc_network_links` without a migration, 5-locale messages, tests written, not run locally; T2-19 starts at `GET /api/v1/associations/network/figures`)
+- [x] T2-19: `associations 13/20` (10 endpoints: network figures, non-profit dashboard, defaults and donation slip, donor certificates list/preview/issue/PDF/cancel, AdE donations XML; 4 new entities and 6 new columns without a migration, `network/statements/{year}` deferred until the third-sector statements exist, 5-locale messages, tests written, not run locally; T2-20 starts at `GET /api/v1/associations/nonprofit/fee-campaigns`)
+- [x] T2-20: `associations 14/20` (15 endpoints: fee campaigns list/create/preview/show/items/notice/notices/retry/start, funds list/create/update/balances/movements; 1 new entity `assoc_fee_campaign_items` without a migration, the run is synchronous, fee documents stay excluded from SDI, 5-locale messages, tests written, not run locally; T2-21 starts at `GET /api/v1/associations/nonprofit/member-directory`)
+- [x] T2-21: `associations 15/20` (15 endpoints: member directory, household, processing activities list/create/update/finalize/versions/notice/notice PDF, consents list/record/withdraw, processing register and its CSV/PDF; 2 new entities and 1 new column, migration `CatchUpThroughAssociationsPart15` which also covers `assoc_fee_campaign_items`; the 3 FER 21 routes are deferred until the third-sector statements exist, 5-locale texts, tests written, not run locally; T2-22 starts at `GET /api/v1/associations/privacy/requests`)
+- [x] T2-22: `associations 16/20` (14 endpoints: data subject requests list/register/complete/erasure-preview/export/extend/reject, letter of appointment PDF, protocol list/register/cancel/download, staff receipts list and PDF; 1 new entity `assoc_data_subject_requests` and 2 new columns on `assoc_members`, migration `CatchUpThroughAssociationsPart16`, 5-locale texts, tests written, not run locally; T2-23 starts at `POST /api/v1/associations/registry-imports`)
 - [ ] T2-23: `associations 17/20`
 - [ ] T2-24: `associations 18/20`
 - [ ] T2-25: `associations 19/20`
@@ -492,14 +492,14 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-28: `beekeeping 2/4` (12 routes: `apiaries/{id}/locks`, `varroa/*`, `movements*`, `tax/*`; tables `bee_varroa_counts`, `bee_nomadism_movements`, `bee_tax_profiles`; tax profile save gated by module `beekeeping_tax`. 3/4 starts at `intakes`)
 - [x] T2-29: `beekeeping 3/4` (11 routes: `intakes`, `batches*`, `traceability/*`, `dashboard`, `map`; tables `bee_super_intakes`, `bee_extraction_batches`, `bee_jarring_runs`; harvest and extraction blocked by the varroa withdrawal. 4/4 starts at `census`)
 - [x] T2-30: `beekeeping 4/4` (11 routes: `census*` (5), `documents/*` (6); table `bee_census_declarations`; all 49 spec routes exist; PDFs use the built-in text writers, not the Laravel HTML layout)
-- [ ] T2-31: `bonded-warehouses 1/2`
-- [ ] T2-32: `bonded-warehouses 2/2`
-- [ ] T2-33: `certified-mail-nlp-gateway 1/2`
-- [ ] T2-34: `certified-mail-nlp-gateway 2/2`
-- [ ] T2-35: `childcare 1/4`
-- [ ] T2-36: `childcare 2/4`
-- [ ] T2-37: `childcare 3/4`
-- [ ] T2-38: `childcare 4/4`
+- [x] T2-31: `bonded-warehouses 1/2` (15 routes: `dashboard`, `reference`, `authorizations*` (5), `mrn-lots*` (5), `mrn-proposals*` (3); MRN lot proposals raised by accepted customs imports; tables `customs_warehouse_authorizations`, `customs_bonded_mrn_lots`, `customs_bonded_mrn_lot_proposals`, `customs_discharge_movements`, `customs_cgu_guarantee_ledger`, `aeo_compliance_audits`, column `stock_lots.customs_status`; tests written, not run locally; 2/2 starts at `GET /api/v1/bonded-warehouses/cgu/plafond`: `cgu/*`, `vat-register*`, `aeo/*`, `exports/*`, 10 routes)
+- [x] T2-32: `bonded-warehouses 2/2` (25 of 25 routes; no EF migration, tests not run)
+- [x] T2-33: `certified-mail-nlp-gateway 1/2` (15 of 27 routes: `presets`, `accounts*` (7, with `test-connection` and `sync`), `dashboard-stats`, `deadlines*` (2), `entity-lookup`, `messages` list/detail/`acknowledge`; tables `certified_mail_accounts`, `certified_messages`, `certified_message_attachments`, `certified_receipts`, `extracted_legal_deadlines`; no EF migration, tests written, not run; 2/2 starts at `POST /api/v1/certified-mail/messages/{id}/assign`: `assign`, `link-entity`, `triage`, `reply`, `preserve`, `download/{kind}`, `attachments/{attachmentId}/download`, `reply-templates*` (5), 12 routes)
+- [x] T2-34: `certified-mail-nlp-gateway 2/2` (12 routes: assign, link-entity, triage, reply, preserve, envelope and attachment downloads, `reply-templates*` with 24 seeded system texts; all 27 routes of the module exist; polling and escalation worker; 1 new table `certified_reply_templates`, no EF migration, tests written, not run)
+- [x] T2-35: `childcare 1/4` (14 routes: groups, children, waiting list, admit, reference persons, portal access, weekly plans, fees, fee plans; personal and health data encrypted; 6 tables `cc_*`; tests written, not run; part 2 starts at `POST childcare/attendances/check-in`)
+- [x] T2-36: `childcare 2/4` (15 routes: check-in, check-out, absence, monthly register, correction and its history, notes, daily report, meals, staff shifts and hours, activities and enrolment; temperature, notes and corrected values encrypted; 6 tables `cc_*`, migration `CatchUpThroughChildcarePart2`; tests written, not run; T2-37 starts at `GET /api/v1/childcare/children/{id}/messages`)
+- [x] T2-37: `childcare 3/4` (14 routes: messages, required forms, child documents, outstanding forms, download, monthly billing run and bills, subsidy export, subsidy rules and verification; messages, signer name and file contents encrypted; 5 tables `cc_*` without an EF migration yet; tests written, not run; T2-38 starts at `GET /api/v1/childcare-family/children`)
+- [x] T2-38: `childcare 4/4` (9 family portal routes under `childcare-family`: children, attendance, daily report, invoices, documents, download, signature, messages; `X-Family-Token` header, own children only, rate limited per address; billing skip reasons translated; no new tables; tests written, not run)
 - [ ] T2-39: `configurator 1/2`
 - [ ] T2-40: `configurator 2/2`
 - [ ] T2-41: `consignment-stock 1/2`
@@ -533,8 +533,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-69: `dairy-cheese-manufacturing 2/4`
 - [ ] T2-70: `dairy-cheese-manufacturing 3/4`
 - [ ] T2-71: `dairy-cheese-manufacturing 4/4`
-- [ ] T2-72: `dangerous-goods 1/2`
-- [ ] T2-73: `dangerous-goods 2/2`
+- [x] T2-72: `dangerous-goods 1/2` (UN catalogue, mixed loading rules and reference seed, ADR 1,000-point evaluation, simulation, delivery note summary, assignment and instructions, drivers, vehicles, product profile with UFI; dispatch guard for ADR 7.5.2; 8 tables, migration `AddDangerousGoods`; tests written, not run)
+- [x] T2-73: `dangerous-goods 2/2` (SDS revisions, audience, publication, manual resend, ledger with CSV/PDF export; first supply on delivery note and invoice; sending worker through the company email channel; all 27 routes of the module exist; tests written, not run)
 - [ ] T2-74: `data-residency`
 - [ ] T2-75: `debt-and-leasing 1/4`
 - [ ] T2-76: `debt-and-leasing 2/4`

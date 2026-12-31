@@ -24,4 +24,8 @@ public sealed record CreateContractVersionFromTemplateCommand(
     Guid? TemplateId,
     IReadOnlyDictionary<string, JsonElement>? Variables,
     IReadOnlyList<Guid>? IncludeOptional,
-    IReadOnlyDictionary<Guid, int>? FallbackRanks) : ICommand<ContractDocumentVersionDto>, ITransactionalRequest;
+    IReadOnlyDictionary<Guid, int>? FallbackRanks) : ICommand<ContractDocumentVersionDto>, ITransactionalRequest
+{
+    /// <summary>Gets the kind of contract of the route: empty while only the body is bound, which carries none.</summary>
+    public string Kind { get; init; } = Kind ?? string.Empty;
+}

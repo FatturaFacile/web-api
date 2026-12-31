@@ -30,7 +30,7 @@ public sealed class InputTaxAdjustmentFormulaTests
     [InlineData("mixed_use_reduction", 40.50)]
     [InlineData("subsidy_reduction", 40.50)]
     public void Compute_AppliesTheRatioWithoutAgeingForTheOtherTypes(string type, double expected) =>
-        Assert.Equal((decimal)expected, InputTaxAdjustmentFormula.Compute(Base with { AdjustmentType = type, YearsElapsed = 4, PrivateOrExemptRatio = 50m }));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), InputTaxAdjustmentFormula.Compute(Base with { AdjustmentType = type, YearsElapsed = 4, PrivateOrExemptRatio = 50m }));
 
     [Fact]
     public void Compute_TreatsMissingYearsAsZero() =>

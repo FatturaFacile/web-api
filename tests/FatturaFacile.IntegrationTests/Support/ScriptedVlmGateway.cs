@@ -83,6 +83,15 @@ public sealed class ScriptedVlmGateway : IVlmGateway
         FailCancel ? throw new VlmGatewayException("Cancel unreachable.") : Task.FromResult(Withdraws);
 
     /// <inheritdoc/>
-    public Task<bool> PingAsync(VlmGatewayTarget target, CancellationToken cancellationToken) =>
-        FailPing ? throw new VlmGatewayException("Ping unreachable.") : Task.FromResult(Answers);
+    public Task<bool> PingAsync(VlmGatewayTarget target, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (string.IsNullOrWhiteSpace(target.EndpointUrl))
+        {
+            // As the shipped gateway: a lift without endpoint cannot be reached
+            throw new VlmGatewayException("The lift has no gateway endpoint.");
+        }
+
+        return FailPing ? throw new VlmGatewayException("Ping unreachable.") : Task.FromResult(Answers);
+    }
 }

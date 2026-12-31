@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
 using FatturaFacile.Application.CreditManagement.Exposure;
 
 namespace FatturaFacile.Application.CreditManagement.Dashboard;
@@ -22,6 +23,7 @@ public sealed record CreditDashboardDto
     public decimal OverduePercentage { get; init; }
 
     /// <summary>Gets the gross value invoiced in the last ninety days.</summary>
+    [JsonPropertyName("invoiced_last_90_days")]
     public decimal InvoicedLast90Days { get; init; }
 
     /// <summary>Gets the days sales outstanding (open receivables over the invoiced value of the last ninety days, times ninety), or <see langword="null"/> when nothing was invoiced.</summary>

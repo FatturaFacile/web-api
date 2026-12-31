@@ -176,7 +176,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "FT-UP" });
 
-        using var noFile = await client.PostAsync(new Uri(Root + "/receive-xml", UriKind.Relative), new MultipartFormDataContent());
+        using var noFile = await client.PostAsync(new Uri(Root + "/receive-xml", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var wrongType = await client.UploadFileAsync(Root + "/receive-xml", "file", xml, "invoice.pdf");
         using var wrongField = await client.UploadFileAsync(Root + "/receive-xml", "attachment", xml);
         using var longName = await client.UploadFileAsync(Root + "/receive-xml", "file", xml, new string('n', 300) + ".xml");
@@ -225,7 +225,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "SDI-2" });
 
-        using var noFile = await client.PostAsync(new Uri(Root + "/import-sdi", UriKind.Relative), new MultipartFormDataContent());
+        using var noFile = await client.PostAsync(new Uri(Root + "/import-sdi", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var signed = await client.UploadFileAsync(Root + "/import-sdi", "xml_file", xml, "invoice.xml.p7m");
         using var wrongField = await client.UploadFileAsync(Root + "/import-sdi", "file", xml);
         using var broken = await client.UploadFileAsync(Root + "/import-sdi", "xml_file", "<broken");

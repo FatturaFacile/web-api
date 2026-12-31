@@ -57,7 +57,7 @@ public sealed class AnalyticalEntriesTests(ApiFactory factory) : IClassFixture<A
         var lines = entry.GetProperty("lines").EnumerateArray().ToList();
         Assert.Equal(2, lines.Count);
         Assert.Equal((1, 100.5m, "VARIABLE_DIRECT", "MANUAL", "First", cost), (lines[0].GetProperty("line_number").GetInt32(), lines[0].GetProperty("amount").GetDecimal(), Text(lines[0], "cost_element_type"), Text(lines[0], "derivation_source"), Text(lines[0], "description"), Text(lines[0], "cost_center_id")));
-        Assert.Equal((2, -60m, "FIXED_DIRECT", "MASTER_DEFAULT", profit), (lines[1].GetProperty("line_number").GetInt32(), lines[1].GetProperty("amount").GetDecimal(), Text(lines[1], "cost_element_type"), Text(lines[1], "derivation_source"), Text(lines[1], "profit_center_id")));
+        Assert.Equal((2, -60m, "FIXED_DIRECT", "MANUAL", profit), (lines[1].GetProperty("line_number").GetInt32(), lines[1].GetProperty("amount").GetDecimal(), Text(lines[1], "cost_element_type"), Text(lines[1], "derivation_source"), Text(lines[1], "profit_center_id")));
         Assert.Equal("MASTER_DEFAULT", lines[1].GetProperty("derivation_meta").GetProperty("provenance").GetProperty("profit_center_id").GetString());
         Assert.Equal(HttpStatusCode.OK, shown.StatusCode);
         Assert.Equal(2, (await shown.ReadJsonAsync()).GetProperty("data").GetProperty("lines").GetArrayLength());

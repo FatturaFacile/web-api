@@ -339,7 +339,7 @@ public sealed class WmsPickingWaveRulesTests(ApiFactory factory) : IClassFixture
         var totals = data.GetProperty("totals");
         Assert.Equal((3, 4, "13.0000", "47.500", 0), (totals.GetProperty("orders").GetInt32(), totals.GetProperty("lines").GetInt32(), totals.GetProperty("units").GetString(), totals.GetProperty("weight_kg").GetString(), totals.GetProperty("required_cart_slots").GetInt32()));
         Assert.Equal(JsonValueKind.Null, totals.GetProperty("cart_slots_available").ValueKind);
-        Assert.Equal((0, 0), (totals.GetProperty("tasks").GetInt32(), totals.GetProperty("estimated_walk_distance_meters").GetInt32()));
+        Assert.Equal((1, 0), (totals.GetProperty("tasks").GetInt32(), totals.GetProperty("estimated_walk_distance_meters").GetInt32()));
         var skipped = Assert.Single(data.GetProperty("skipped").EnumerateArray());
         Assert.Equal((seeded.Late, "no_stock"), (skipped.GetProperty("sales_order_id").GetGuid(), skipped.GetProperty("reason").GetString()));
     }

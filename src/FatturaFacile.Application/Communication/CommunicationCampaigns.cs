@@ -66,6 +66,19 @@ public sealed class CommunicationCampaigns(IRepository<CommunicationCampaign> ca
 
     private async Task ApplyCoreAsync(CommunicationCampaign campaign, CampaignInput input, CancellationToken cancellationToken)
     {
+        if (string.Equals(campaign.AudienceSource, CampaignAudienceSources.List, StringComparison.Ordinal))
+        {
+            if (input.SegmentId is not null)
+            {
+                throw CommunicationErrors.CampaignHasList();
+            }
+
+            if (input.HasChannel && !string.Equals(input.Channel, CommunicationChannelCodes.Email, StringComparison.Ordinal))
+            {
+                throw CommunicationErrors.ListEmailOnly();
+            }
+        }
+
         if (input.SegmentId is { } segment && !await audience.HasSegmentAsync(segment, cancellationToken).ConfigureAwait(false))
         {
             throw CommunicationErrors.SegmentNotFound();

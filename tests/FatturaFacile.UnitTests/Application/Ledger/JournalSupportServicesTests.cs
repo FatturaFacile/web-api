@@ -92,7 +92,7 @@ public sealed class JournalSupportServicesTests
         Assert.Contains(JournalErrors.PeriodField, missing.Errors.Keys);
         March2026.Close();
 
-        var closed = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Periods.ForDateAsync(March, CancellationToken.None));
+        var closed = await Assert.ThrowsAsync<PeriodLockedException>(() => _harness.Periods.ForDateAsync(March, CancellationToken.None));
 
         Assert.Contains(JournalErrors.PeriodField, closed.Errors.Keys);
     }

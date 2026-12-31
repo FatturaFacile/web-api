@@ -8,12 +8,14 @@ using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.BulkOperations;
 using FatturaFacile.Domain.BusinessIntelligence;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Childcare;
 using FatturaFacile.Domain.Collaboration;
 using FatturaFacile.Domain.CollaborationWorkspace;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.CorporateGroup;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.CustomFields;
+using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.DataExport;
 using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.Governance;
@@ -25,6 +27,7 @@ using FatturaFacile.Domain.MasterData;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.OmnichannelMessaging;
 using FatturaFacile.Domain.Operations;
+using FatturaFacile.Domain.Outbox;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
@@ -1289,6 +1292,57 @@ public sealed class ApplicationDbContext(
     /// </summary>
     public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
 
+    /// <summary>Gets the childcare groups.</summary>
+    public DbSet<ChildcareGroup> ChildcareGroups => Set<ChildcareGroup>();
+
+    /// <summary>Gets the children of the childcare module.</summary>
+    public DbSet<ChildcareChild> ChildcareChildren => Set<ChildcareChild>();
+
+    /// <summary>Gets the reference persons of the children.</summary>
+    public DbSet<ChildcareReferencePerson> ChildcareReferencePersons => Set<ChildcareReferencePerson>();
+
+    /// <summary>Gets the weekly plans of the children.</summary>
+    public DbSet<ChildcareWeeklyPlan> ChildcareWeeklyPlans => Set<ChildcareWeeklyPlan>();
+
+    /// <summary>Gets the childcare fee plans.</summary>
+    public DbSet<ChildcareFeePlan> ChildcareFeePlans => Set<ChildcareFeePlan>();
+
+    /// <summary>Gets the fee assignments of the children.</summary>
+    public DbSet<ChildcareChildFee> ChildcareChildFees => Set<ChildcareChildFee>();
+
+    /// <summary>Gets the childcare attendances.</summary>
+    public DbSet<ChildcareAttendance> ChildcareAttendances => Set<ChildcareAttendance>();
+
+    /// <summary>Gets the childcare attendance corrections.</summary>
+    public DbSet<ChildcareAttendanceCorrection> ChildcareAttendanceCorrections => Set<ChildcareAttendanceCorrection>();
+
+    /// <summary>Gets the childcare notes.</summary>
+    public DbSet<ChildcareNote> ChildcareNotes => Set<ChildcareNote>();
+
+    /// <summary>Gets the childcare staff shifts.</summary>
+    public DbSet<ChildcareStaffShift> ChildcareStaffShifts => Set<ChildcareStaffShift>();
+
+    /// <summary>Gets the childcare activities.</summary>
+    public DbSet<ChildcareActivity> ChildcareActivities => Set<ChildcareActivity>();
+
+    /// <summary>Gets the childcare activity enrolments.</summary>
+    public DbSet<ChildcareActivityEnrolment> ChildcareActivityEnrolments => Set<ChildcareActivityEnrolment>();
+
+    /// <summary>Gets the childcare messages.</summary>
+    public DbSet<ChildcareMessage> ChildcareMessages => Set<ChildcareMessage>();
+
+    /// <summary>Gets the childcare required forms.</summary>
+    public DbSet<ChildcareDocumentRequirement> ChildcareDocumentRequirements => Set<ChildcareDocumentRequirement>();
+
+    /// <summary>Gets the documents of the children.</summary>
+    public DbSet<ChildcareChildDocument> ChildcareChildDocuments => Set<ChildcareChildDocument>();
+
+    /// <summary>Gets the childcare subsidy rules.</summary>
+    public DbSet<ChildcareSubsidyRule> ChildcareSubsidyRules => Set<ChildcareSubsidyRule>();
+
+    /// <summary>Gets the childcare monthly bills.</summary>
+    public DbSet<ChildcareMonthlyBill> ChildcareMonthlyBills => Set<ChildcareMonthlyBill>();
+
     /// <summary>Gets the assoc_social_roles rows.</summary>
     public DbSet<AssociationSocialRole> AssociationSocialRoles => Set<AssociationSocialRole>();
 
@@ -1316,6 +1370,24 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_campaign_expenses rows.</summary>
     public DbSet<AssociationCampaignExpense> AssociationCampaignExpenses => Set<AssociationCampaignExpense>();
 
+    /// <summary>Gets the allocations of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleAllocation> AssociationFivePerMilleAllocations => Set<AssociationFivePerMilleAllocation>();
+
+    /// <summary>Gets the assoc_donor_tax_certificates rows.</summary>
+    public DbSet<AssociationDonorTaxCertificate> AssociationDonorTaxCertificates => Set<AssociationDonorTaxCertificate>();
+
+    /// <summary>Gets the assoc_fund_projects rows.</summary>
+    public DbSet<AssociationFundProject> AssociationFundProjects => Set<AssociationFundProject>();
+
+    /// <summary>Gets the assoc_fund_movements rows.</summary>
+    public DbSet<AssociationFundMovement> AssociationFundMovements => Set<AssociationFundMovement>();
+
+    /// <summary>Gets the assoc_fee_campaigns rows.</summary>
+    public DbSet<AssociationFeeCampaign> AssociationFeeCampaigns => Set<AssociationFeeCampaign>();
+
+    /// <summary>Gets the assoc_fee_campaign_items rows.</summary>
+    public DbSet<AssociationFeeCampaignItem> AssociationFeeCampaignItems => Set<AssociationFeeCampaignItem>();
+
     /// <summary>Gets the assoc_donations rows.</summary>
     public DbSet<AssociationDonation> AssociationDonations => Set<AssociationDonation>();
 
@@ -1330,6 +1402,15 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the assoc_data_assets rows.</summary>
     public DbSet<AssociationDataAsset> AssociationDataAssets => Set<AssociationDataAsset>();
+
+    /// <summary>Gets the assoc_processing_activities rows.</summary>
+    public DbSet<AssociationProcessingActivity> AssociationProcessingActivities => Set<AssociationProcessingActivity>();
+
+    /// <summary>Gets the assoc_data_subject_requests rows.</summary>
+    public DbSet<AssociationDataSubjectRequest> AssociationDataSubjectRequests => Set<AssociationDataSubjectRequest>();
+
+    /// <summary>Gets the assoc_consents rows.</summary>
+    public DbSet<AssociationConsent> AssociationConsents => Set<AssociationConsent>();
 
     /// <summary>Gets the assoc_donors rows.</summary>
     public DbSet<AssociationDonor> AssociationDonors => Set<AssociationDonor>();
@@ -1388,8 +1469,14 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the association agenda items.</summary>
     public DbSet<AssociationMeetingAgendaItem> AssociationMeetingAgendaItems => Set<AssociationMeetingAgendaItem>();
 
+    /// <summary>Gets the affiliations to parent bodies.</summary>
+    public DbSet<AssociationNetworkLink> AssociationNetworkLinks => Set<AssociationNetworkLink>();
+
     /// <summary>Gets the association minutes.</summary>
     public DbSet<AssociationMinutes> AssociationMinutes => Set<AssociationMinutes>();
+
+    /// <summary>Gets the deliveries of notices and minutes of the associations module.</summary>
+    public DbSet<AssociationDelivery> AssociationDeliveries => Set<AssociationDelivery>();
 
     /// <summary>Gets the association protocol entries.</summary>
     public DbSet<AssociationProtocolEntry> AssociationProtocolEntries => Set<AssociationProtocolEntry>();
@@ -1414,6 +1501,9 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association members.</summary>
     public DbSet<AssociationMember> AssociationMembers => Set<AssociationMember>();
+
+    /// <summary>Gets the offices people hold in the association.</summary>
+    public DbSet<AssociationMemberSocialRole> AssociationMemberSocialRoles => Set<AssociationMemberSocialRole>();
 
     /// <summary>Gets the association guardianships.</summary>
     public DbSet<AssociationGuardianship> AssociationGuardianships => Set<AssociationGuardianship>();
@@ -1483,6 +1573,15 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the association meetings.</summary>
     public DbSet<AssociationMeeting> AssociationMeetings => Set<AssociationMeeting>();
+
+    /// <summary>Gets the expenses of the 5x1000.</summary>
+    public DbSet<AssociationFivePerMilleExpense> AssociationFivePerMilleExpenses => Set<AssociationFivePerMilleExpense>();
+
+    /// <summary>Gets the register of Law 398/1991.</summary>
+    public DbSet<AssociationLex398Entry> AssociationLex398Entries => Set<AssociationLex398Entry>();
+
+    /// <summary>Gets the meeting attachments.</summary>
+    public DbSet<AssociationMeetingAttachment> AssociationMeetingAttachments => Set<AssociationMeetingAttachment>();
 
     /// <summary>Gets the association meeting participants.</summary>
     public DbSet<AssociationMeetingParticipant> AssociationMeetingParticipants => Set<AssociationMeetingParticipant>();
@@ -1645,6 +1744,11 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the send log of the campaigns.</summary>
     public DbSet<CampaignRecipient> CampaignRecipients => Set<CampaignRecipient>();
 
+    /// <summary>
+    /// Gets the recipient lists of mail merge campaigns.
+    /// </summary>
+    public DbSet<CampaignRecipientList> CampaignRecipientLists => Set<CampaignRecipientList>();
+
     /// <summary>Gets the conversations of the communication inbox.</summary>
     public DbSet<CommunicationConversation> CommunicationConversations => Set<CommunicationConversation>();
 
@@ -1787,6 +1891,45 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the KPI threshold breaches.</summary>
     public DbSet<KpiThresholdAlert> KpiThresholdAlerts => Set<KpiThresholdAlert>();
+
+    /// <summary>Gets the events waiting in, or delivered from, the outbox.</summary>
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    /// <summary>Gets the events already processed by each consumer.</summary>
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+
+    /// <summary>Gets the published event contracts.</summary>
+    public DbSet<EventSchema> EventSchemas => Set<EventSchema>();
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a save writes the events collected in the scope to the outbox. Only the
+    /// context of the scope does; contexts created by the factory serve side tasks.
+    /// </summary>
+    public bool CollectsDomainEvents { get; set; }
+
+    /// <summary>Gets the AdrUnCatalogEntries set.</summary>
+    public DbSet<AdrUnCatalogEntry> AdrUnCatalogEntries => Set<AdrUnCatalogEntry>();
+
+    /// <summary>Gets the AdrMixedLoadingRules set.</summary>
+    public DbSet<AdrMixedLoadingRule> AdrMixedLoadingRules => Set<AdrMixedLoadingRule>();
+
+    /// <summary>Gets the ProductDangerousProfiles set.</summary>
+    public DbSet<ProductDangerousProfile> ProductDangerousProfiles => Set<ProductDangerousProfile>();
+
+    /// <summary>Gets the SdsDocumentRevisions set.</summary>
+    public DbSet<SdsDocumentRevision> SdsDocumentRevisions => Set<SdsDocumentRevision>();
+
+    /// <summary>Gets the CustomerSdsDeliveries set.</summary>
+    public DbSet<CustomerSdsDelivery> CustomerSdsDeliveries => Set<CustomerSdsDelivery>();
+
+    /// <summary>Gets the AdrDriverCertificates set.</summary>
+    public DbSet<AdrDriverCertificate> AdrDriverCertificates => Set<AdrDriverCertificate>();
+
+    /// <summary>Gets the AdrVehicleProfiles set.</summary>
+    public DbSet<AdrVehicleProfile> AdrVehicleProfiles => Set<AdrVehicleProfile>();
+
+    /// <summary>Gets the DeliveryNoteAdrSummaries set.</summary>
+    public DbSet<DeliveryNoteAdrSummary> DeliveryNoteAdrSummaries => Set<DeliveryNoteAdrSummary>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.

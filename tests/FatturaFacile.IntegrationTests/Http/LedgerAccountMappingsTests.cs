@@ -198,8 +198,12 @@ public sealed class LedgerAccountMappingsTests(ApiFactory factory) : IClassFixtu
         var world = await factory.SeedLedgerWorldAsync("MapUpd404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var source = await http.CreateAccountAsync("1000");
-        var mapping = await http.CreateMappingAsync(MappingBody(source.Id()));
+        // The shares of one account towards one standard cannot exceed 100: two targets take half each
+        var first = MappingBody(source.Id());
+        first["allocation_percentage"] = 50;
+        var mapping = await http.CreateMappingAsync(first);
         var other = MappingBody(source.Id(), "other");
+        other["allocation_percentage"] = 50;
         _ = await http.CreateMappingAsync(other);
 
         using var missing = await http.PutAsJsonAsync($"{MappingsRoot}/{Guid.NewGuid()}", MappingBody(source.Id()));

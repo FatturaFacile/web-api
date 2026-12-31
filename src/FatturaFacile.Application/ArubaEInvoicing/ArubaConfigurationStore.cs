@@ -33,4 +33,8 @@ public sealed class ArubaConfigurationStore(IRepository<ArubaConfiguration> conf
         var configuration = await FindAsync(cancellationToken).ConfigureAwait(false);
         return configuration is { Enabled: false } ? throw ArubaErrors.Disabled() : configuration;
     }
+
+    /// <summary>Marks the changed connection for saving; reads of the store are untracked.</summary>
+    /// <param name="configuration">The changed connection.</param>
+    public void Update(ArubaConfiguration configuration) => configurations.Update(configuration);
 }

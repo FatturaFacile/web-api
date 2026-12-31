@@ -220,7 +220,8 @@ public sealed class PayablesBatchesTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badReason.StatusCode);
         Assert.Equal(HttpStatusCode.OK, approve.StatusCode);
         Assert.Equal("approved", approved.GetProperty("status").GetString());
-        Assert.Equal(("approved", "Funds available"), (approved.GetProperty("approval").GetProperty("decision").GetString(), approved.GetProperty("approval").GetProperty("reason").GetString()));
+        // Only a rejection keeps its reason on the run
+        Assert.Equal(("approved", null), (approved.GetProperty("approval").GetProperty("decision").GetString(), approved.GetProperty("approval").GetProperty("reason").GetString()));
         Assert.Equal(2, authorized.GetArrayLength());
         Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
         Assert.Equal("executed", executed.GetProperty("status").GetString());

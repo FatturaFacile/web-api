@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Iam.Scim;
 
 namespace FatturaFacile.Api.Scim;
@@ -134,6 +135,7 @@ public static class ScimWire
     /// <returns>The attributes.</returns>
     public static ScimUserDraft ReadUser(JsonElement body)
     {
+        EnsureObject(body);
         var userName = Text(body, "userName");
         var email = ReadEmail(body) ?? userName;
         var display = Text(body, "displayName") ?? FormattedName(body);
@@ -148,6 +150,7 @@ public static class ScimWire
     /// <returns>The operations.</returns>
     public static IReadOnlyList<ScimPatchOperation> ReadOperations(JsonElement body)
     {
+        EnsureObject(body);
         return !body.TryGetProperty("Operations", out var operations) || operations.ValueKind != JsonValueKind.Array
             ? []
             : [.. EnumerateItems(operations).Select(ToOperation)];
@@ -160,6 +163,7 @@ public static class ScimWire
     /// <returns>The identifiers.</returns>
     public static IReadOnlyList<Guid> ReadMembers(JsonElement body)
     {
+        EnsureObject(body);
         if (!body.TryGetProperty("members", out var members) || members.ValueKind != JsonValueKind.Array)
         {
             return [];
@@ -188,12 +192,23 @@ public static class ScimWire
             ? value.GetString()?.Trim()
             : null;
 
+    private static void EnsureObject(JsonElement body)
+    {
+        if (body.ValueKind != JsonValueKind.Object)
+        {
+            throw new BadRequestException("The request body must be a JSON object.");
+        }
+    }
+
     private static bool IsActive(JsonElement flag) =>
         flag.ValueKind != JsonValueKind.False
         && !(flag.ValueKind == JsonValueKind.String && string.Equals(flag.GetString(), "false", StringComparison.OrdinalIgnoreCase));
 
     private static ScimPatchOperation ToOperation(JsonElement operation) =>
-        new(Text(operation, "op"), Text(operation, "path"), operation.TryGetProperty("value", out var value) ? value.Clone() : null);
+        new(
+            Text(operation, "op"),
+            Text(operation, "path"),
+            operation.ValueKind == JsonValueKind.Object && operation.TryGetProperty("value", out var value) ? value.Clone() : null);
 
     private static List<JsonElement> EnumerateItems(JsonElement array) =>
         [.. Enumerable.Range(0, array.GetArrayLength()).Select(i => array[i])];

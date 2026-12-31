@@ -73,8 +73,9 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         using var badLines = await PostAsync(new { contact_id = world.Customer, invoice_id = sale.Invoice, reason_code = "other", restocking_fee_percent = 101, lines = new[] { new { quantity = 0 } } });
         using var noLines = await PostAsync(new { contact_id = world.Customer, invoice_id = sale.Invoice, reason_code = "other", lines = Array.Empty<object>() });
 
-        Assert.Equal((HttpStatusCode.OK, 200m, 3), (fromNote.StatusCode, noteData.GetProperty("gross_return_amount").AsDecimal(), noteData.GetProperty("days_since_purchase").GetInt32()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["invoice_id"], "return_source_required"), (noSource.StatusCode, await noSource.ErrorKeysAsync(), await noSource.ProblemCodeAsync()));
+        // Two of the delivered units at 40 each
+        Assert.Equal((HttpStatusCode.OK, 80m, 3), (fromNote.StatusCode, noteData.GetProperty("gross_return_amount").AsDecimal(), noteData.GetProperty("days_since_purchase").GetInt32()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "invoice_id", "return_source_required"), (noSource.StatusCode, await noSource.ErrorKeyListAsync(), await noSource.ProblemCodeAsync()));
         Assert.Equal(["invoice_id"], await otherCustomerInvoice.ErrorKeysAsync());
         Assert.Equal(["delivery_note_id"], await otherCustomerNote.ErrorKeysAsync());
         Assert.Equal(["lines.0.invoice_item_id"], await unknownLine.ErrorKeysAsync());
@@ -167,7 +168,7 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal([Rma(1), Rma(2)], [.. sorted.GetProperty("data").EnumerateArray().Select(r => r.GetProperty("rma_number").GetString()!)]);
         Assert.Equal(HttpStatusCode.OK, removal.StatusCode);
         Assert.False(kept.GetProperty("is_active").GetBoolean());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["reason_code"], "return_reason_unknown"), (inactive.StatusCode, await inactive.ErrorKeysAsync(), await inactive.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "reason_code", "return_reason_unknown"), (inactive.StatusCode, await inactive.ErrorKeyListAsync(), await inactive.ProblemCodeAsync()));
     }
 
     [Fact]
@@ -215,7 +216,7 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         var data = (await overridden.ReadJsonAsync()).GetProperty("data");
         using var defect = await client.PostAsJsonAsync(CustomerReturns, new { contact_id = world.Customer, invoice_id = sale.Invoice, reason_code = "defective", lines = line });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["requested_on"], "return_window_expired"), (late.StatusCode, await late.ErrorKeysAsync(), await late.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "requested_on", "return_window_expired"), (late.StatusCode, await late.ErrorKeyListAsync(), await late.ProblemCodeAsync()));
         Assert.Equal((HttpStatusCode.Created, true, false, true), (overridden.StatusCode, data.GetProperty("window_overridden").GetBoolean(), data.GetProperty("within_return_window").GetBoolean(), data.GetProperty("within_warranty_window").GetBoolean()));
         Assert.Equal(HttpStatusCode.Created, defect.StatusCode);
     }
@@ -246,12 +247,12 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         using var approveReceived = await client.PostAsJsonAsync($"{CustomerReturns}/{id}/approve", new { });
         using var missing = await client.PostAsJsonAsync($"{CustomerReturns}/{Guid.NewGuid()}/approve", new { });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warehouse_id"]), (noWarehouse.StatusCode, await noWarehouse.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warehouse_id"), (noWarehouse.StatusCode, await noWarehouse.ErrorKeyListAsync()));
         Assert.Equal(["warehouse_id"], await unknownWarehouse.ErrorKeysAsync());
         Assert.Equal(["warehouse_id"], await badApprove.ErrorKeysAsync());
         Assert.Equal((HttpStatusCode.OK, "approved", warehouse.ToString()), (approved.StatusCode, approvedData.GetProperty("status").GetString(), approvedData.GetProperty("warehouse_id").GetString()));
         Assert.NotEqual(JsonValueKind.Null, approvedData.GetProperty("approved_at").ValueKind);
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "return_status_transition"), (approveAgain.StatusCode, await approveAgain.ErrorKeysAsync(), await approveAgain.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "return_status_transition"), (approveAgain.StatusCode, await approveAgain.ErrorKeyListAsync(), await approveAgain.ProblemCodeAsync()));
         Assert.Equal(["lines"], await tooMuch.ErrorKeysAsync());
         Assert.Equal(["lines.0.id"], await foreignLine.ErrorKeysAsync());
         Assert.Equal(["lines.0.id", "lines.0.quantity_received"], await badLines.ErrorKeysAsync());
@@ -351,7 +352,7 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(created.GetProperty("rma_number").GetString(), data.GetProperty("dati_fatture_collegate").GetProperty("rma_number").GetString());
         Assert.Equal((HttpStatusCode.Created, "TD04", 180m, 39.6m, 219.6m), (issued.StatusCode, note.GetProperty("document_type").GetString(), note.GetProperty("total_net").AsDecimal(), note.GetProperty("total_tax").AsDecimal(), note.GetProperty("total_gross").AsDecimal()));
         Assert.Equal(id, note.GetProperty("customer_return_id").GetString());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["customer_return_id"], "return_credit_note_already_issued"), (again.StatusCode, await again.ErrorKeysAsync(), await again.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "customer_return_id", "return_credit_note_already_issued"), (again.StatusCode, await again.ErrorKeyListAsync(), await again.ProblemCodeAsync()));
         Assert.Equal(("resolved", "credit_note", note.GetProperty("invoice_number").GetString()), (settled.GetProperty("status").GetString(), settled.GetProperty("resolution_type").GetString(), settled.GetProperty("credit_note_reference").GetString()));
         Assert.Equal(("credit_note", sale.Invoice), (invoiceData.GetProperty("invoice_type").GetString(), invoiceData.GetProperty("related_invoice_id").GetString()));
     }
@@ -373,7 +374,8 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         var note = (await issued.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal((true, true, false, "N2.2", "IT_ART26_OVER_ONE_YEAR_N2_2"), (data.GetProperty("art26_one_year_exceeded").GetBoolean(), data.GetProperty("is_commercial_agreement").GetBoolean(), data.GetProperty("vat_recoverable").GetBoolean(), data.GetProperty("proposed_natura").GetString(), data.GetProperty("warning_code").GetString()));
-        Assert.Equal((0m, 180m, 180m), (data.GetProperty("totals").GetProperty("vat").AsDecimal(), data.GetProperty("totals").GetProperty("net").AsDecimal(), data.GetProperty("totals").GetProperty("gross").AsDecimal()));
+        // The restocking fee of the commercial return (18 of 180) lowers the taxable base
+        Assert.Equal((0m, 162m, 162m), (data.GetProperty("totals").GetProperty("vat").AsDecimal(), data.GetProperty("totals").GetProperty("net").AsDecimal(), data.GetProperty("totals").GetProperty("gross").AsDecimal()));
         Assert.False(string.IsNullOrWhiteSpace(data.GetProperty("warning_message").GetString()));
         Assert.Equal((false, true), (earlyData.GetProperty("art26_one_year_exceeded").GetBoolean(), earlyData.GetProperty("vat_recoverable").GetBoolean()));
         Assert.Equal((HttpStatusCode.Created, "N2.2", 0m), (issued.StatusCode, note.GetProperty("vat_nature").GetString(), note.GetProperty("total_tax").AsDecimal()));
@@ -400,7 +402,7 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         using var invalid = await client.PostAsJsonAsync(Root + "/credit-notes", new { apply_n2_2 = "maybe", date = "yesterday", notes = new string('n', 2001) });
         using var invalidCheck = await client.PostAsJsonAsync(Root + "/credit-note-check", new { credit_note_date = "soon" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["invoice_id"], "return_credit_note_original_invoice_required"), (noInvoice.StatusCode, await noInvoice.ErrorKeysAsync(), await noInvoice.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "invoice_id", "return_credit_note_original_invoice_required"), (noInvoice.StatusCode, await noInvoice.ErrorKeyListAsync(), await noInvoice.ProblemCodeAsync()));
         Assert.Equal(["invoice_id"], await noInvoiceIssue.ErrorKeysAsync());
         Assert.Equal((false, true, JsonValueKind.Null), (defectData.GetProperty("is_commercial_agreement").GetBoolean(), defectData.GetProperty("vat_recoverable").GetBoolean(), defectData.GetProperty("proposed_natura").ValueKind));
         Assert.Equal((HttpStatusCode.Created, "N2.2", 0m), (forced.StatusCode, forcedData.GetProperty("vat_nature").GetString(), forcedData.GetProperty("total_tax").AsDecimal()));
@@ -458,7 +460,7 @@ public sealed class ReturnsCustomerReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(1, data.GetProperty("ageing")[0].GetProperty("count").GetInt32());
         Assert.Equal((1, 1, 0), (data.GetProperty("by_status").GetProperty("approved").GetInt32(), data.GetProperty("by_status").GetProperty("resolved").GetInt32(), data.GetProperty("by_status").GetProperty("closed").GetInt32()));
         Assert.Equal((0, 0, 0), (emptyData.GetProperty("totals").GetProperty("rma_count").GetInt32(), emptyData.GetProperty("by_reason").GetArrayLength(), emptyData.GetProperty("by_product").GetArrayLength()));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["to"], ["from"]), (invalid.StatusCode, await invalid.ErrorKeysAsync(), await badFormat.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "to", "from"), (invalid.StatusCode, await invalid.ErrorKeyListAsync(), await badFormat.ErrorKeyListAsync()));
     }
 
     private static string Rma(int number) => string.Create(CultureInfo.InvariantCulture, $"CRMA-{Today.Year}-{number:0000}");

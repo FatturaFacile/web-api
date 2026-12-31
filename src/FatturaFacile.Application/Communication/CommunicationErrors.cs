@@ -94,6 +94,46 @@ public static class CommunicationErrors
     /// <returns>The exception (422).</returns>
     public static FieldRuleViolationException InvalidSegment() => new("communication_invalid_segment", "segment_id", "The filters of the segment are not supported.");
 
+    /// <summary>A campaign with a recipient list cannot also use a segment.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException CampaignHasList() =>
+        new("communication_campaign_has_list", "segment_id", "Remove the recipient list before choosing a segment.");
+
+    /// <summary>A recipient list only works by e-mail.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ListEmailOnly() => new("communication_list_email_only", "channel", "A recipient list can only be sent by e-mail.");
+
+    /// <summary>The campaign has no recipient list.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ListRequired() => new("communication_list_required", "list", "Add a recipient list first.");
+
+    /// <summary>The text holds no usable recipient.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ListInvalid() => new("communication_list_invalid", "text", "The list holds no valid e-mail address.");
+
+    /// <summary>The list is over its limits.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ListTooLarge() =>
+        new("communication_list_too_large", "text", "A list holds at most 1000 recipients and 30 columns.");
+
+    /// <summary>The chosen column of the address does not exist.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException UnknownEmailColumn() => new("communication_list_unknown_column", "email_column", "The column does not exist.");
+
+    /// <summary>The list has no recipient at this position.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException ListRecipientNotFound() => new("communication_list_recipient_not_found", "Recipient not found.", parameters: null);
+
+    /// <summary>An operational notice is only allowed with a recipient list.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException ServiceNeedsList() =>
+        new("communication_service_needs_list", "purpose", "An operational notice needs its own recipient list.");
+
+    /// <summary>The text holds braces that are not a merge field.</summary>
+    /// <returns>The exception (422).</returns>
+    public static FieldRuleViolationException StrayBraces() =>
+        new("communication_stray_braces", "body", "Write merge fields as {{name}}, in lower case and without spaces.");
+
     /// <summary>The contact does not exist for the tenant.</summary>
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException ContactNotFound() => new("communication_contact_not_found", "Contact not found.", parameters: null);

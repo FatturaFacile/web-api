@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
@@ -19,7 +20,9 @@ namespace FatturaFacile.Application.Associations.Common;
 /// <param name="members">The member repository.</param>
 /// <param name="guardianships">The guardianship repository.</param>
 /// <param name="instructorCourses">The instructor course lookup.</param>
+/// <param name="protector">The field protection.</param>
 /// <param name="timeProvider">The time provider.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one unit of work, injected.")]
 public sealed class AssociationAreaTokenService(
     PortalTokenService portalTokens,
     IRepository<Tenant> tenants,
@@ -27,6 +30,7 @@ public sealed class AssociationAreaTokenService(
     IRepository<AssociationMember> members,
     IRepository<AssociationGuardianship> guardianships,
     AssociationInstructorCourseLookup instructorCourses,
+    ISecretProtector protector,
     TimeProvider timeProvider)
 {
     /// <summary>The dedicated token type for the association member area.</summary>
@@ -71,7 +75,7 @@ public sealed class AssociationAreaTokenService(
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var selfList = await members.ListAsync(m => m.ContactId == contact.Id, cancellationToken).ConfigureAwait(false);
         var selfRaw = selfList.Count > 0 ? selfList[0] : null;
-        var self = selfRaw?.IsMinor(today) == false ? selfRaw : null;
+        var self = selfRaw?.IsMinor(protector, today) == false ? selfRaw : null;
 
         var activeGuardianships = await guardianships.ListAsync(
             g => g.GuardianContactId == contact.Id
@@ -87,7 +91,7 @@ public sealed class AssociationAreaTokenService(
         var wardsRaw = wardIds.Count == 0
             ? []
             : await members.ListAsync(m => wardIds.Contains(m.Id), cancellationToken).ConfigureAwait(false);
-        var wards = wardsRaw.Where(w => w.IsMinor(today)).ToList();
+        var wards = wardsRaw.Where(w => w.IsMinor(protector, today)).ToList();
 
         Dictionary<Guid, Contact> wardContacts = [];
         if (wards.Count > 0)

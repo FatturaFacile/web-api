@@ -45,7 +45,7 @@ public sealed class SalesBackordersTests(ApiFactory factory) : IClassFixture<Api
 
         using var all = await client.GetAtAsync(Path);
         using var byContact = await client.GetAtAsync($"{Path}?contact_id={other}");
-        using var byProduct = await client.GetAtAsync($"{Path}?product_id={Guid.CreateVersion7()}");
+        using var byProduct = await client.GetAtAsync($"{Path}?product_id={await factory.AddReferencedProductAsync()}");
         using var unknownContact = await client.GetAtAsync($"{Path}?contact_id={Guid.CreateVersion7()}");
         using var paged = await client.GetAtAsync($"{Path}?per_page=5&page=1");
 

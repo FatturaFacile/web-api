@@ -147,7 +147,8 @@ public sealed class AttendanceClockTests(ApiFactory factory) : IClassFixture<Api
             _ = db.Add(profile);
             return await db.SaveChangesAsync();
         });
-        using var withoutConsent = await member.PostAsJsonAsync($"{Base}/clock-in", new { latitude = 47.0, longitude = 8.0 });
+        // Another device, so the swipe is not taken for a retry of the clock-in of the same minute
+        using var withoutConsent = await member.PostAsJsonAsync($"{Base}/clock-in", new { latitude = 47.0, longitude = 8.0, badge_or_device_identifier = "tag-1" });
         using var notAccepted = await member.PostAsJsonAsync($"{Base}/gps-consent", new { accepted = false });
         using var missing = await member.PostAsJsonAsync($"{Base}/gps-consent", new { });
         using var accepted = await member.PostAsJsonAsync($"{Base}/gps-consent", new { accepted = true });

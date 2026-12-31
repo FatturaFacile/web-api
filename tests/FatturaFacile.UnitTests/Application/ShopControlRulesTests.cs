@@ -39,7 +39,7 @@ public sealed class ShopControlRulesTests
 
         Assert.Equal(480d, buckets.ScheduledMinutes(monday, monday.AddDays(7)));
         Assert.Equal(240d, buckets.ScheduledMinutes(monday, monday.AddHours(12)));
-        var shifts = buckets.Split(monday, monday.AddDays(8).AddHours(10), "shift");
+        var shifts = buckets.Split(monday, monday.AddDays(7).AddHours(10), "shift");
         Assert.Equal(2, shifts.Count);
         Assert.Equal(monday.AddDays(7).AddHours(10), shifts[^1].To);
     }

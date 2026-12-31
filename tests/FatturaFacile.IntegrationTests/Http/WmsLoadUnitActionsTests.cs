@@ -5,6 +5,7 @@
 using System.Net;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Wms;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -117,13 +118,13 @@ public sealed class WmsLoadUnitActionsTests(ApiFactory factory) : IClassFixture<
         var error = await Record.ExceptionAsync(async () => _ = await factory.InGlobalScopeAsync(async first =>
         {
             var key = WmsOperatorClaim.KeyOf(world.Tenant, companyId: null, user);
-            var stale = await first.Set<WmsOperatorClaim>().SingleAsync(c => c.Id == key);
-            var quant = await first.Set<StockQuant>().FirstAsync(q => q.WarehouseBinId == floor.Storage);
+            var stale = await first.Set<WmsOperatorClaim>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(c => c.Id == key);
+            var quant = await first.Set<StockQuant>().IgnoreQueryFilters([QueryFilterNames.Tenant]).FirstAsync(q => q.WarehouseBinId == floor.Storage);
             await factory.InGlobalScopeAsync(async second =>
             {
-                var fresh = await second.Set<WmsOperatorClaim>().SingleAsync(c => c.Id == key);
+                var fresh = await second.Set<WmsOperatorClaim>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(c => c.Id == key);
                 fresh.Claim(DateTime.UtcNow);
-                var other = await second.Set<StockQuant>().SingleAsync(q => q.Id == quant.Id);
+                var other = await second.Set<StockQuant>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == quant.Id);
                 other.Add(-1m);
                 return await second.SaveChangesAsync();
             });

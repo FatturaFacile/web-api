@@ -25,6 +25,9 @@ public sealed class PublicApiTests(ApiFactory factory) : IClassFixture<ApiFactor
     public async Task Invoices_DraftIsIsolatedAndNumberedWhenPosted()
     {
         var world = await factory.SeedCatalogWorldAsync("PubInv");
+
+        // The API bills in EUR when the body names no currency: without a rate it can only be posted by an EUR company
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "EUR");
         var (_, strangerEmail) = await factory.AddMemberAsync(world.Foreign, "PubStranger", TenantRoles.Owner);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var stranger = await factory.CreateBearerClientAsync(strangerEmail);

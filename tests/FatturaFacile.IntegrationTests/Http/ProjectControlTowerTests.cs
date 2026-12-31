@@ -73,7 +73,8 @@ public sealed class ProjectControlTowerTests(ApiFactory factory) : IClassFixture
         var check = $"{Projects}/{project}/po-budget-check";
         var order = Guid.NewGuid();
 
-        using var denied = await member.PostAsJsonAsync(check, new { wbs_node_id = scene.Materials, purchase_order_id = order, cost_category = "Materials", amount = 80 });
+        using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        using var denied = await reader.PostAsJsonAsync(check, new { wbs_node_id = scene.Materials, purchase_order_id = order, cost_category = "Materials", amount = 80 });
         using var invalid = await client.PostAsJsonAsync(check, new { wbs_node_id = "x", cost_category = "Gold", amount = -1 });
         using var missing = await client.PostAsJsonAsync($"{Projects}/{Guid.NewGuid()}/po-budget-check", new { wbs_node_id = scene.Materials, purchase_order_id = order, cost_category = "Materials", amount = 80 });
         using var fits = await client.PostAsJsonAsync(check, new { wbs_node_id = scene.Materials, purchase_order_id = order, cost_category = "Materials", amount = 80 });

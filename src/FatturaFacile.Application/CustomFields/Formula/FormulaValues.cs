@@ -102,7 +102,10 @@ public static class FormulaValues
         }
 
         var rounded = Math.Round(number, Decimals, MidpointRounding.AwayFromZero);
-        return Math.Abs(rounded - Math.Truncate(rounded)) <= 0d && Math.Abs(rounded) < LargestWhole ? (long)rounded : rounded;
+        // The cast to object keeps the long: otherwise the conditional expression widens it back to a double
+        return Math.Abs(rounded - Math.Truncate(rounded)) <= 0d && Math.Abs(rounded) < LargestWhole
+            ? (object)(long)rounded
+            : rounded;
     }
 
     private static bool TryNumber(object? value, out double number)

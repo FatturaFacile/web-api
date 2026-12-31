@@ -11,21 +11,23 @@ namespace FatturaFacile.Application.Sales.Invoices;
 
 /// <summary>
 /// The deferred billing run (Laravel "OrderBillingService::runDeferredInvoicing"): one deferred invoice per customer and
-/// currency for every delivery note dispatched on or before a date and not billed yet. A group refused by a business rule (a
-/// missing exchange rate, a note billed meanwhile) does not stop the others: its error is returned with its notes. The unit of
-/// work cannot isolate a group with savepoints, so a refusal is always raised before the group stages anything.
+/// currency for every delivery note dispatched on or before a date and not billed yet. Each group is invoiced in a transaction
+/// of its own, so a group refused by a business rule (a missing exchange rate, a note billed meanwhile) leaves nothing behind
+/// and does not stop the others: its error is returned with its notes.
 /// </summary>
 /// <param name="notes">The delivery note repository.</param>
 /// <param name="noteItems">The delivery note line repository.</param>
 /// <param name="orders">The order repository.</param>
 /// <param name="billing">The billing lines.</param>
 /// <param name="invoicer">The deferred invoicer.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeferredInvoicingRun(
     IRepository<DeliveryNote> notes,
     IRepository<DeliveryNoteItem> noteItems,
     IRepository<SalesOrder> orders,
     InvoiceBilling billing,
-    DeferredInvoicer invoicer)
+    DeferredInvoicer invoicer,
+    IUnitOfWork unitOfWork)
 {
     private const string NoCurrency = "";
 
@@ -42,6 +44,11 @@ public sealed class DeferredInvoicingRun(
         ArgumentNullException.ThrowIfNull(overrides);
         return RunCoreAsync(upToDate, contactId, overrides, cancellationToken);
     }
+
+    private static string MessageOf(Exception exception) =>
+        exception is RequestValidationException refused
+            ? refused.Errors.Values.SelectMany(messages => messages).FirstOrDefault() ?? refused.Message
+            : exception.Message;
 
     private async Task<DeferredRunResultDto> RunCoreAsync(DateOnly upToDate, Guid? contactId, BillingOverrides overrides, CancellationToken cancellationToken)
     {
@@ -70,17 +77,23 @@ public sealed class DeferredInvoicingRun(
         foreach (var group in groups)
         {
             var ids = group.Select(n => n.Id).ToList();
-            try
+            var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await using (transaction.ConfigureAwait(false))
             {
-                invoices.Add(await invoicer.IssueAsync(ids, overrides, cancellationToken).ConfigureAwait(false));
-            }
-            catch (RequestValidationException exception)
-            {
-                errors.Add(new DeferredRunErrorDto(group.Key.ContactId, ids, exception.Errors.Values.SelectMany(messages => messages).FirstOrDefault() ?? exception.Message));
-            }
-            catch (BusinessRuleViolationException exception)
-            {
-                errors.Add(new DeferredRunErrorDto(group.Key.ContactId, ids, exception.Message));
+                try
+                {
+                    var invoice = await invoicer.IssueAsync(ids, overrides, cancellationToken).ConfigureAwait(false);
+                    _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    invoices.Add(invoice);
+                }
+                catch (Exception exception) when (exception is RequestValidationException or BusinessRuleViolationException or FieldRuleViolationException)
+                {
+                    // The rows the group had already staged would otherwise be saved with the next one
+                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                    unitOfWork.DiscardChanges();
+                    errors.Add(new DeferredRunErrorDto(group.Key.ContactId, ids, MessageOf(exception)));
+                }
             }
         }
 

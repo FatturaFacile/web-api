@@ -38,8 +38,8 @@ public sealed class AssociationAuthorization : BaseEnterpriseEntity, ITenantEnti
     /// <summary>Gets or sets when the authorization was signed.</summary>
     public DateTime? SignedAt { get; set; }
 
-    /// <summary>Gets or sets the typed signature name.</summary>
-    public string? SignedName { get; set; }
+    /// <summary>Gets or sets the protected name typed by the signing guardian.</summary>
+    public string? SignedNameProtected { get; set; }
 
     /// <summary>Gets or sets the signer's IP address.</summary>
     public string? SignedIp { get; set; }

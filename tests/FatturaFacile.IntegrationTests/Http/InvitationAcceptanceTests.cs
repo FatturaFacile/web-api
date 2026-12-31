@@ -139,10 +139,12 @@ public sealed class InvitationAcceptanceTests(IamAccessFactory factory) : IClass
     public async Task Accept_ReplaysTheStoredResponseForTheSameIdempotencyKey()
     {
         var world = await factory.SeedIamWorldAsync("inv-idem");
-        var token = await factory.SeedInvitationAsync(world.TenantId, $"idem-{Guid.NewGuid():N}@api.test");
-        using var client = factory.CreateHttpsClient(handleCookies: false);
+        var token = await factory.SeedInvitationAsync(world.TenantId, world.StrangerEmail);
+
+        // Stored responses belong to a user, so the invitee signs in first
+        using var client = await factory.CreateBearerClientAsync(world.StrangerEmail);
         var key = Guid.NewGuid().ToString("N");
-        var body = IamAccessSupport.AcceptBody("Grace Hopper", TestData.Password);
+        var body = new { };
 
         using var first = await client.PostIdempotentAsync($"{IamAccessSupport.Invitations}/{token}/accept", body, key);
         using var second = await client.PostIdempotentAsync($"{IamAccessSupport.Invitations}/{token}/accept", body, key);

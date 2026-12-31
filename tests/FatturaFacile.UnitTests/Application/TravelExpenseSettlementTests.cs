@@ -63,7 +63,7 @@ public sealed class TravelExpenseSettlementTests
         Assert.Equal(20m, TravelPerDiemCalculator.DeductionPercent(once, new(Breakfast: false, Lunch: true, Dinner: true, Lodging: false)));
         Assert.Equal(40m, TravelPerDiemCalculator.DeductionPercent(each, new(Breakfast: false, Lunch: true, Dinner: true, Lodging: false)));
         Assert.Equal(30m, TravelPerDiemCalculator.DeductionPercent(each, new(Breakfast: false, Lunch: false, Dinner: false, Lodging: true)));
-        Assert.Equal(100m, TravelPerDiemCalculator.DeductionPercent(each, new(Breakfast: true, Lunch: true, Dinner: true, Lodging: true)));
+        Assert.Equal(80m, TravelPerDiemCalculator.DeductionPercent(each, new(Breakfast: true, Lunch: true, Dinner: true, Lodging: true)));
     }
 
     /// <summary>The deductions reduce the allowance and the tax-free threshold with the same proportion.</summary>

@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace FatturaFacile.Application.Payables;
 
@@ -34,4 +35,4 @@ public sealed record LedgerAgingSupplierDto(
     int ItemsCount,
     IReadOnlyList<LedgerAgingLineDto> Items,
     string NetTotal,
-    string Over90);
+    [property: JsonPropertyName("over_90")] string Over90);

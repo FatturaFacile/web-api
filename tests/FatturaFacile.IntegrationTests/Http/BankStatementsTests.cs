@@ -14,7 +14,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Import_StoresTheStatementAndReconcilesTheCreditThatNamesAnInvoice()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImport");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImport");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -36,7 +36,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Import_WithAutoReconcileOff_LeavesTheLinesOpen()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImportOff");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImportOff");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await client.CreateInvoiceAsync(contact);
@@ -52,7 +52,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Import_OfTheSameFileTwice_IsRejected()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImportTwice");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImportTwice");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Credit(10m, "x"));
 
@@ -65,7 +65,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Import_OfOverlappingStatements_CountsTheDuplicateLines()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImportOverlap");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImportOverlap");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var shared = new CamtEntry("CRDT", 10m, "EUR", "x", "REF-SHARED");
         _ = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, shared));
@@ -83,7 +83,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [InlineData("statement.xml", "<Document><Other/></Document>")]
     public async Task Import_OfAnInvalidOrUnsupportedFile_IsRejectedWith422(string fileName, string content)
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImportBad" + Guid.NewGuid().ToString("N")[..6]);
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImportBad" + Guid.NewGuid().ToString("N")[..6]);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.UploadStatementAsync(Root + "/import", content, fileName);
@@ -94,11 +94,11 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Import_WithoutAFileOrWithABadFlag_IsRejectedWith422()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankImportNoFile");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankImportNoFile");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Credit(10m, "x"));
 
-        using var none = await client.PostAsync(new Uri(Root + "/import", UriKind.Relative), new MultipartFormDataContent());
+        using var none = await client.PostAsync(new Uri(Root + "/import", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var flag = await client.UploadStatementAsync(Root + "/import", xml, autoReconcile: "maybe");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, none.StatusCode);
@@ -110,7 +110,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Index_ListsTheStatementsWithFiltersAndMeta()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankIndex");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankIndex");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Credit(10m, "one")));
         _ = await client.ImportStatementAsync(BankingTestSupport.BuildCamt("CH5604835012345678009", CamtEntry.Credit(20m, "two")));
@@ -129,10 +129,10 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
 
     [Theory]
     [InlineData("?status=bogus", "status")]
-    [InlineData("?source_format=cbi", "source_format")]
+    [InlineData("?source_format=mt940", "source_format")]
     public async Task Index_WithAnUnknownFilter_IsRejectedWith422(string query, string field)
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankIndexBad" + field);
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankIndexBad" + field);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.GetAtAsync(Root + query);
@@ -144,7 +144,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Show_ReturnsTheStatementWithItsLines_OrNotFound()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankShow");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankShow");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var statement = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Credit(10m, "one")));
 
@@ -161,7 +161,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Reconcile_BooksTheLinesThatNowMatch_OrNotFound()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankReconcile");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankReconcile");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await client.CreateInvoiceAsync(contact);
@@ -179,7 +179,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Categorize_FilesTheLineAndPostsTheEntry()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankCategorize");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankCategorize");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var statement = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Debit(12m, "Monthly fee")));
@@ -196,7 +196,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Categorize_RejectsBadInput_UnknownLinesAndReconciledLines()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankCategorizeBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankCategorizeBad");
         _ = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var statement = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Debit(12m, "Monthly fee")));
@@ -221,7 +221,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task ManualMatch_PaysTheInvoiceWithTheChosenHandling()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankManualMatch");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankManualMatch");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await client.CreateInvoiceAsync(contact);
@@ -239,7 +239,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task ManualMatch_RejectsAnExcessWithoutHandlingBadInputAndUnknownRows()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankManualMatchBad");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankManualMatchBad");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await client.CreateInvoiceAsync(contact);
@@ -264,7 +264,7 @@ public sealed class BankStatementsTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task Unmatch_ReopensTheLineAndRestoresTheInvoice_OrNotFound()
     {
-        var world = await factory.SeedPurchasesWorldAsync("BankUnmatch");
+        var world = await factory.SeedItalianPurchasesWorldAsync("BankUnmatch");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);

@@ -27,6 +27,7 @@ public sealed class FxHedgingPoolOperationsTests(ApiFactory factory) : IClassFix
         var path = $"{Root}/{scene.Pool}/sweeps";
 
         using var simulated = await client.PostAsJsonAsync(path, new { sweep_date = "2030-01-10", simulate = true });
+        var balancesAfterSimulation = (await factory.FxBalanceAsync(scene.Accounts[0]), await factory.FxBalanceAsync(scene.Accounts[1]));
         using var inactive = await client.PostAsJsonAsync(path, new { sweep_date = "2030-01-10" });
         using var activated = await Post(client, $"{Root}/{scene.Pool}/activate");
         using var executed = await client.PostAsJsonAsync(path, new { sweep_date = "2030-01-10" });
@@ -47,7 +48,7 @@ public sealed class FxHedgingPoolOperationsTests(ApiFactory factory) : IClassFix
         var totals = preview.GetProperty("totals");
         Assert.Equal((1_000m, 300m, 700m, 0m, 700m, 0.07m), (Num(totals, "upstream_total"), Num(totals, "downstream_total"), Num(totals, "net_to_master"), Num(totals, "master_balance_before"), Num(totals, "master_balance_after"), Num(totals, "daily_interest_net")));
         Assert.Equal(0, preview.GetProperty("safe_harbour_breaches").GetInt32());
-        Assert.Equal((1_000m, -300m), (await factory.FxBalanceAsync(scene.Accounts[0]), await factory.FxBalanceAsync(scene.Accounts[1])));
+        Assert.Equal((1_000m, -300m), balancesAfterSimulation);
 
         await AssertRule(inactive, HttpStatusCode.UnprocessableEntity, "fx_hedging_pool_not_active");
         Assert.Equal(HttpStatusCode.OK, activated.StatusCode);
@@ -255,6 +256,7 @@ public sealed class FxHedgingPoolOperationsTests(ApiFactory factory) : IClassFix
 
         using var blocking = await client.PutAsJsonAsync($"{Root}/{scene.Pool}", new { safe_harbour_enforcement = "block" });
         using var blocked = await client.PostAsJsonAsync(path, new { sweep_date = "2030-03-01" });
+        var balanceAfterBlockedSweep = await factory.FxBalanceAsync(scene.Accounts[0]);
         using var preview = await client.PostAsJsonAsync(path, new { sweep_date = "2030-03-01", simulate = true });
         using var breaches = await reader.GetAtAsync(findings);
         using var warning = await client.PutAsJsonAsync($"{Root}/{scene.Pool}", new { safe_harbour_enforcement = "warn" });
@@ -264,7 +266,7 @@ public sealed class FxHedgingPoolOperationsTests(ApiFactory factory) : IClassFix
         Assert.Equal(HttpStatusCode.Created, rate.StatusCode);
         Assert.Equal(HttpStatusCode.OK, blocking.StatusCode);
         await AssertRule(blocked, HttpStatusCode.UnprocessableEntity, "fx_hedging_safe_harbour_breach_blocked");
-        Assert.Equal(1_000m, await factory.FxBalanceAsync(scene.Accounts[0]));
+        Assert.Equal(1_000m, balanceAfterBlockedSweep);
         var shown = (await preview.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(1, shown.GetProperty("safe_harbour_breaches").GetInt32());
         var rows = await SweepFindingsAsync(breaches);

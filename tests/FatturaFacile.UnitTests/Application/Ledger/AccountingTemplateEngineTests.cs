@@ -112,7 +112,7 @@ public sealed class AccountingTemplateEngineTests
         AddChart();
         var template = _harness.AddTemplate("T", _harness.Tenant.Id);
 
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Engine.PreviewAsync(template, Input(amount is null ? null : (decimal)amount, 10m, Bound()), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Engine.PreviewAsync(template, Input(amount is null ? null : Math.Round((decimal)amount, 8, MidpointRounding.ToEven), 10m, Bound()), CancellationToken.None));
 
         Assert.Contains("amount", error.Errors.Keys);
     }

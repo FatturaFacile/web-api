@@ -2,14 +2,17 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.OpenApiInvoice;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.AdventureParks;
 using FatturaFacile.Domain.Exceptions;
+using FluentValidation;
 
 namespace FatturaFacile.Api.Errors;
 
@@ -36,9 +39,29 @@ public static class ProblemMapper
     public static ProblemDescriptor FromException(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
+
+        // Endpoints that run a validator themselves answer as the validation of the pipeline does
+        if (exception is ValidationException fluent)
+        {
+            exception = new RequestValidationException(fluent.Errors
+                .GroupBy(failure => FieldNames.ToSnakeCase(failure.PropertyName), StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => (IReadOnlyList<string>)[.. group.Select(failure => failure.ErrorMessage).Distinct(StringComparer.Ordinal)],
+                    StringComparer.Ordinal));
+        }
+
         return exception switch
         {
-            RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
+            PeriodLockedException locked => FromDomain(locked, StatusCodes.Status409Conflict) with { Errors = locked.Errors },
+            RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Errors = validation.Errors,
+                Extensions = validation.MessageKeys.Count == 0
+                    ? null
+                    : new Dictionary<string, object?>(StringComparer.Ordinal) { ["message_keys"] = validation.MessageKeys },
+            },
+            ValidationException thrown => FromException(FromFluentValidation(thrown)),
             FieldRuleViolationException rule => FromDomain(rule, StatusCodes.Status422UnprocessableEntity) with
             {
                 Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [rule.Field] = [rule.Message] },
@@ -77,12 +100,36 @@ public static class ProblemMapper
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["issues"] = roster.Issues },
             },
             OaiException oai => FromDomain(oai, oai.Status) with { DetailKey = "openapi_invoice.errors." + oai.Code, Extensions = oai.Extensions },
+            OutboxProblemException outbox => FromDomain(outbox, outbox.Status) with
+            {
+                DetailKey = outbox.Code,
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["message_key"] = outbox.Code },
+            },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),
             _ => new ProblemDescriptor(StatusCodes.Status500InternalServerError, ServerError, "Server Error"),
         };
     }
 
+    /// <summary>Turns a FluentValidation exception into the refusal of the request: handlers that check references throw it for the same invalid input.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>The refusal.</returns>
+    private static RequestValidationException FromFluentValidation(ValidationException exception) =>
+        new(exception.Errors
+            .GroupBy(f => FieldNames.ToSnakeCase(f.PropertyName), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(f => f.ErrorMessage)], StringComparer.Ordinal));
+
+    /// <summary>
+    /// Describes a domain exception. The codes of the accounting periods are their own translation keys; the others are keys
+    /// under "problems".
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="status">The HTTP status.</param>
+    /// <returns>The problem.</returns>
     private static ProblemDescriptor FromDomain(DomainException exception, int status) =>
-        new(status, exception.Code, exception.Message) { Parameters = exception.Parameters };
+        new(status, exception.Code, exception.Message)
+        {
+            Parameters = exception.Parameters,
+            DetailKey = exception.Code.StartsWith("period.", StringComparison.Ordinal) ? exception.Code : null,
+        };
 }

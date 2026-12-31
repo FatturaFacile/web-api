@@ -11,6 +11,15 @@ namespace FatturaFacile.Domain.Associations;
 /// </summary>
 public sealed class AssociationSetting : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>Gets or sets the prefix of donor certificate numbers.</summary>
+    public string CertificatePrefix { get; set; } = "CERT-";
+
+    /// <summary>Gets or sets the tax exemption decision printed on certificates.</summary>
+    public string? TaxExemptReference { get; set; }
+
+    /// <summary>Gets or sets the third sector qualification.</summary>
+    public string? EtsStatus { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
@@ -52,6 +61,12 @@ public sealed class AssociationSetting : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Gets or sets the revenue account of donations without a campaign account.</summary>
     public Guid? DonationRevenueAccountId { get; set; }
+
+    /// <summary>Gets or sets the revenue account of the 5x1000; without it nothing is posted.</summary>
+    public Guid? FivePerMilleRevenueAccountId { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the company keeps the register of Law 398/1991.</summary>
+    public bool Lex398Enabled { get; set; }
 
     /// <summary>Gets or sets the optional federation/network code.</summary>
     public string? NetworkCode { get; set; }

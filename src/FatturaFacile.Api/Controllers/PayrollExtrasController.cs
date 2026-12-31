@@ -10,16 +10,18 @@ using FatturaFacile.Api.PayrollManagement;
 using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Responses;
 using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>The estimates of the payroll module. Reading needs "payroll.read"; nothing is stored.</summary>
+/// <param name="mediator">The dispatcher.</param>
 /// <param name="messages">The translated messages.</param>
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/payroll")]
 [Produces("application/json")]
-public sealed class PayrollExtrasController(ResourceMessages messages) : PayrollResponseController(messages)
+public sealed class PayrollExtrasController(ISender mediator, ResourceMessages messages) : PayrollResponseController(messages)
 {
     private const string Module = "payroll";
 
@@ -36,6 +38,7 @@ public sealed class PayrollExtrasController(ResourceMessages messages) : Payroll
     public async Task<IActionResult> SimulateHiring([FromBody] JsonElement body, [FromServices] IValidator<SimulateHiringQuery> validator, CancellationToken cancellationToken)
     {
         var query = await PayrollWorkforcePayload.HiringAsync(body, validator, cancellationToken).ConfigureAwait(false);
-        return await LoadedAsync(HiringSimulator.Simulate(query), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        return await LoadedAsync(result, cancellationToken).ConfigureAwait(false);
     }
 }

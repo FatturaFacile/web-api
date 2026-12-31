@@ -37,6 +37,18 @@ internal static class ConsolidationRunSupport
     public static string GroupPath(string group, string suffix) => $"{ConsolidationGroupsRoot}/{group}{suffix}";
 
     /// <summary>
+    /// Makes both tenants of a world account in euro, the currency of the test groups, so a run needs no exchange rate.
+    /// </summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="world">The world.</param>
+    /// <returns>A task that completes when both tenants are saved.</returns>
+    public static async Task UseEuroAccountingAsync(this ApiFactory factory, LedgerWorld world)
+    {
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "EUR");
+        await factory.UseAccountingCurrencyAsync(world.Foreign, "EUR");
+    }
+
+    /// <summary>
     /// Runs the consolidation of a group through the API.
     /// </summary>
     /// <param name="client">The authenticated client.</param>

@@ -12,6 +12,18 @@ namespace FatturaFacile.Domain.Associations;
 /// </summary>
 public sealed class AssociationMember : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>Gets or sets the voting right of the person; the membership type applies when not set.</summary>
+    public bool? VotingRights { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the person heads the household.</summary>
+    public bool IsHouseholdHead { get; set; }
+
+    /// <summary>Gets or sets since when the processing of the person is restricted (UTC).</summary>
+    public DateTime? ProcessingRestrictedAt { get; set; }
+
+    /// <summary>Gets or sets when the identity of the person was anonymized (UTC).</summary>
+    public DateTime? ErasedAt { get; set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
@@ -30,47 +42,48 @@ public sealed class AssociationMember : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the date the member left.</summary>
     public DateOnly? LeftOn { get; set; }
 
-    /// <summary>Gets or sets the birth date (ISO yyyy-MM-dd).</summary>
-    public string? BirthDate { get; set; }
+    /// <summary>Gets or sets the protected birth date (ISO yyyy-MM-dd).</summary>
+    public string? BirthDateProtected { get; set; }
 
-    /// <summary>Gets or sets the birth place.</summary>
-    public string? BirthPlace { get; set; }
+    /// <summary>Gets or sets the protected birth place.</summary>
+    public string? BirthPlaceProtected { get; set; }
 
-    /// <summary>Gets or sets the gender.</summary>
-    public string? Gender { get; set; }
+    /// <summary>Gets or sets the protected gender.</summary>
+    public string? GenderProtected { get; set; }
 
-    /// <summary>Gets or sets the tax code (codice fiscale / SSN).</summary>
-    public string? TaxCode { get; set; }
+    /// <summary>Gets or sets the protected tax code (codice fiscale / SSN).</summary>
+    public string? TaxCodeProtected { get; set; }
 
     /// <summary>Gets or sets the blind index hash of the tax code.</summary>
     public string? TaxCodeHash { get; set; }
 
-    /// <summary>Gets or sets the identity document details.</summary>
-    public string? IdentityDocument { get; set; }
+    /// <summary>Gets or sets the protected identity document details.</summary>
+    public string? IdentityDocumentProtected { get; set; }
 
-    /// <summary>Gets or sets optional health notes.</summary>
-    public string? HealthNotes { get; set; }
+    /// <summary>Gets or sets the protected health notes.</summary>
+    public string? HealthNotesProtected { get; set; }
 
-    /// <summary>Gets or sets optional allergies.</summary>
-    public string? Allergies { get; set; }
+    /// <summary>Gets or sets the protected allergies.</summary>
+    public string? AllergiesProtected { get; set; }
 
-    /// <summary>Gets or sets emergency contact details.</summary>
-    public string? EmergencyContact { get; set; }
+    /// <summary>Gets or sets the protected emergency contact details.</summary>
+    public string? EmergencyContactProtected { get; set; }
 
-    /// <summary>Gets or sets serialized custom field values (JSON object).</summary>
-    public string? CustomFieldsJson { get; set; }
+    /// <summary>Gets or sets the protected custom field values (JSON object).</summary>
+    public string? CustomFieldsProtected { get; set; }
 
-    /// <summary>Gets or sets internal staff notes.</summary>
-    public string? InternalNotes { get; set; }
+    /// <summary>Gets or sets the protected internal staff notes.</summary>
+    public string? InternalNotesProtected { get; set; }
 
     /// <summary>
-    /// Determines whether the member is a minor (under 18 years old) on the given date.
+    /// Determines whether a birth date is that of a minor (under 18 years old) on the given date.
     /// </summary>
+    /// <param name="birthDate">The plain birth date (ISO yyyy-MM-dd).</param>
     /// <param name="today">The reference date.</param>
     /// <returns><see langword="true"/> when a valid birth date indicates age under 18.</returns>
-    public bool IsMinor(DateOnly today) =>
-        !string.IsNullOrWhiteSpace(BirthDate)
-        && DateOnly.TryParse(BirthDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dob)
+    public static bool IsMinorBirthDate(string? birthDate, DateOnly today) =>
+        !string.IsNullOrWhiteSpace(birthDate)
+        && DateOnly.TryParse(birthDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dob)
         && dob.AddYears(18) > today;
 
     /// <inheritdoc/>

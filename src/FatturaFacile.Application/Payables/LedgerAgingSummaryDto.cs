@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.Payables;
 
 /// <summary>
@@ -24,5 +26,5 @@ public sealed record LedgerAgingSummaryDto(
     string HeldTotal,
     int ItemsCount,
     string NetTotal,
-    string Over90,
+    [property: JsonPropertyName("over_90")] string Over90,
     int SuppliersCount);

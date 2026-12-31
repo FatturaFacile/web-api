@@ -62,7 +62,7 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
     {
         var world = await factory.SeedInventoryWorldAsync("Labels");
         var shirt = await factory.AddProductAsync(world.Tenant, "SHIRT", "Blue shirt with a very long name that has to wrap on several lines", 19.99m, "4006381333931");
-        var cap = await factory.AddProductAsync(world.Tenant, "CAP", "Cap", 5m);
+        var cap = await factory.AddProductAsync(world.Tenant, "CAP", "Cap", 5m, "5901234123457");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.PostAsJsonAsync(Print, new

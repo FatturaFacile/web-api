@@ -25,7 +25,8 @@ public sealed class LocalizationApiTests(ApiFactory factory) : IClassFixture<Api
     {
         var world = await factory.SeedCatalogWorldAsync("L10nSet");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var member = await factory.CreateBearerClientAsync(world.ReaderEmail);
+        // A plain member: the read-only role cannot change anything, not even its own language
+        using var member = await factory.CreateBearerClientAsync(world.DeniedEmail);
         var body = new { active_locales = new[] { "de-CH", "en" }, default_locale = "de-CH", number_format = new { decimal_separator = ".", thousands_separator = "'" }, date_format = "dd.MM.yyyy" };
 
         using var forbidden = await member.PutJsonAsync(Settings, body);

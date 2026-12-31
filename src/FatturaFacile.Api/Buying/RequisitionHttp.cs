@@ -35,7 +35,8 @@ public static class RequisitionHttp
             Date(Text(query, "date_from")),
             Date(Text(query, "date_to")),
             Text(query, "search"),
-            pendingForCaller);
+            pendingForCaller,
+            Text(query, "sort"));
     }
 
     /// <summary>

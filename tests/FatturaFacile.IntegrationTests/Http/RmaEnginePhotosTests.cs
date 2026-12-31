@@ -97,6 +97,6 @@ public sealed class RmaEnginePhotosTests(ApiFactory factory) : IClassFixture<Api
             form.Add(new StringContent(kind), "kind");
         }
 
-        return form;
+        return form.Readable();
     }
 }

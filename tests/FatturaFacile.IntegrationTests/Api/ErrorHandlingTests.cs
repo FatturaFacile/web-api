@@ -24,7 +24,7 @@ public sealed class ErrorHandlingTests
     {
         { RequestValidationException.ForField("name", "Required."), 422, "validation_failed" },
         { new BadRequestException("bad", "Bad."), 400, "bad" },
-        { new UnauthenticatedException(), 401, "domain_error" },
+        { new UnauthenticatedException(), 401, "unauthenticated" },
         { new ForbiddenAccessException("denied", "Denied."), 403, "denied" },
         { EntityNotFoundException.For("Company", Guid.Empty), 404, EntityNotFoundException.For("Company", Guid.Empty).Code },
         { new ConflictException("taken", "Taken."), 409, "taken" },
@@ -146,6 +146,19 @@ public sealed class ErrorHandlingTests
         Assert.Equal(["Body required."], details.Errors["body"]);
         Assert.Throws<ArgumentNullException>(() => InvalidModelStateResponseFactory.Create(null!));
         Assert.Throws<ArgumentNullException>(() => InvalidModelStateResponseFactory.NormalizeKey(null!));
+    }
+
+    [Fact]
+    public void InvalidModelState_MergesKeysThatNameTheSameField()
+    {
+        var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
+        actionContext.ModelState.AddModelError("$", "Not an object.");
+        actionContext.ModelState.AddModelError("body", "The body field is required.");
+
+        var result = Assert.IsType<ObjectResult>(InvalidModelStateResponseFactory.Create(actionContext));
+        var details = Assert.IsType<HttpValidationProblemDetails>(result.Value);
+
+        Assert.Equal(["Not an object.", "The body field is required."], details.Errors["body"].Order(StringComparer.Ordinal));
     }
 
     private static (ProblemResponseWriter Writer, StrongBox<ProblemDetailsContext> Captured) CreateWriter(ITranslator translator)

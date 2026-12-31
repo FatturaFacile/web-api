@@ -22,7 +22,7 @@ public sealed class SpecialPricesTests(ApiFactory factory) : IClassFixture<ApiFa
         var world = await factory.SeedCatalogWorldAsync("SpecialCrud");
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         var other = await factory.AddContactAsync(world.Tenant, "Other");
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var store = await client.PostAsJsonAsync(Root, new { customer_id = customer, product_id = product, currency = "chf", fixed_price = 9.5, discount_cascade = "10+5", valid_from = "2026-01-01", valid_to = "2026-06-30", reason = "contract" });
@@ -71,8 +71,8 @@ public sealed class SpecialPricesTests(ApiFactory factory) : IClassFixture<ApiFa
         var world = await factory.SeedCatalogWorldAsync("SpecialInvalid");
         var customer = await factory.AddContactAsync(world.Tenant, "Acme");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var id = (await client.CreateAsync(Root, Valid(customer))).Id();
-        var product = Guid.CreateVersion7();
+        var id = (await client.CreateAsync(Root, Valid(customer, await factory.AddReferencedProductAsync()))).Id();
+        var product = await factory.AddReferencedProductAsync();
 
         using var empty = await client.PostAsJsonAsync(Root, new { });
         using var noPrice = await client.PostAsJsonAsync(Root, new { customer_id = customer, product_id = product, currency = "CHF" });
@@ -111,7 +111,7 @@ public sealed class SpecialPricesTests(ApiFactory factory) : IClassFixture<ApiFa
         var foreignCustomer = await factory.AddContactAsync(other.Tenant, "Foreign");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var otherClient = await factory.CreateBearerClientAsync(other.OwnerEmail);
-        var foreign = (await otherClient.CreateAsync(Root, Valid(foreignCustomer))).Id();
+        var foreign = (await otherClient.CreateAsync(Root, Valid(foreignCustomer, await factory.AddReferencedProductAsync()))).Id();
         var unknown = Guid.CreateVersion7();
 
         using var show = await client.GetAtAsync($"{Root}/{foreign}");
@@ -121,7 +121,7 @@ public sealed class SpecialPricesTests(ApiFactory factory) : IClassFixture<ApiFa
         using var patchUnknown = await client.PatchAsJsonAsync($"{Root}/{unknown}", new { fixed_price = 1 });
         using var deleteUnknown = await client.DeleteAtAsync($"{Root}/{unknown}");
         using var list = await client.GetAtAsync(Root);
-        using var foreignContact = await client.PostAsJsonAsync(Root, Valid(foreignCustomer));
+        using var foreignContact = await client.PostAsJsonAsync(Root, Valid(foreignCustomer, await factory.AddReferencedProductAsync()));
 
         foreach (var response in new[] { show, put, delete, showUnknown, patchUnknown, deleteUnknown })
         {
@@ -133,5 +133,5 @@ public sealed class SpecialPricesTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.True((await foreignContact.ReadJsonAsync()).HasError("customer_id"));
     }
 
-    internal static object Valid(Guid customer) => new { customer_id = customer, product_id = Guid.CreateVersion7(), currency = "CHF", fixed_price = 5 };
+    internal static object Valid(Guid customer, Guid product) => new { customer_id = customer, product_id = product, currency = "CHF", fixed_price = 5 };
 }

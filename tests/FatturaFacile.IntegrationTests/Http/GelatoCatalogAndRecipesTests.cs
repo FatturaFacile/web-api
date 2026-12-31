@@ -81,7 +81,8 @@ public sealed class GelatoCatalogAndRecipesTests(ApiFactory factory) : IClassFix
         var dairyList = await byCategory.GelatoDataAsync();
         Assert.Contains(dairyList.EnumerateArray(), e => string.Equals(e.GetProperty("code").GetString(), "TEN_CREAM", StringComparison.Ordinal));
 
-        using var bySearch = await client.GetAtAsync($"{Root}/ingredients?q=panna");
+        // The seeded catalogue has creams too, so the search uses what only the new ingredient carries
+        using var bySearch = await client.GetAtAsync($"{Root}/ingredients?q=ten_c");
         var searchList = await bySearch.GelatoDataAsync();
         Assert.Single(searchList.EnumerateArray());
 

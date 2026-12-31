@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Ledger.FiscalYears;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 
@@ -24,7 +25,7 @@ namespace FatturaFacile.Application.Ledger.Journals;
 /// <param name="entries">The journal repository.</param>
 /// <param name="lines">The journal line repository.</param>
 /// <param name="accounts">The account repository.</param>
-/// <param name="locks">The period lock checker.</param>
+/// <param name="guard">The posting date guard.</param>
 /// <param name="currency">The accounting currency.</param>
 /// <param name="postingAccounts">The default posting accounts.</param>
 /// <param name="numbers">The libro giornale numbering.</param>
@@ -36,7 +37,7 @@ public sealed class JournalPostingService(
     IRepository<JournalEntry> entries,
     IRepository<JournalLine> lines,
     IRepository<LedgerAccount> accounts,
-    PeriodLockChecker locks,
+    IPostingDateGuard guard,
     AccountingCurrency currency,
     LedgerPostingAccounts postingAccounts,
     JournalNumberAssigner numbers,
@@ -144,7 +145,8 @@ public sealed class JournalPostingService(
     /// <returns>The posted journal with its lines.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The journal does not exist.</exception>
     /// <exception cref="Domain.Exceptions.ConflictException">The journal is in a status that cannot be posted.</exception>
-    /// <exception cref="Exceptions.RequestValidationException">The period is locked or the lines do not balance.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The lines do not balance.</exception>
+    /// <exception cref="Exceptions.PeriodLockedException">The period is locked.</exception>
     public async Task<PostedJournal> PostDraftAsync(Guid journalId, Guid? actor, CancellationToken cancellationToken)
     {
         var entry = await entries.GetByIdAsync(journalId, cancellationToken).ConfigureAwait(false) ?? throw JournalErrors.JournalMissing();
@@ -161,7 +163,7 @@ public sealed class JournalPostingService(
 
         var period = await periods.GetByIdAsync(entry.FiscalPeriodId, cancellationToken).ConfigureAwait(false) ?? throw FiscalCalendarErrors.PeriodMissing();
         AssertDateInPeriod(entry.PostingDate, period);
-        if (await locks.IsLockedAsync(period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
+        if (!await guard.AcceptsAsync(period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
         {
             throw JournalErrors.DraftPeriodLocked(period.PeriodName);
         }
@@ -170,6 +172,11 @@ public sealed class JournalPostingService(
         if (debit != entryLines.Sum(l => l.LedgerCredit()) || debit <= 0m)
         {
             throw JournalErrors.UnbalancedDraft();
+        }
+
+        if (!await guard.TryReserveAsync(period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
+        {
+            throw JournalErrors.DraftPeriodLocked(period.PeriodName);
         }
 
         entry.Post(clock.UtcNow, actor);
@@ -201,7 +208,8 @@ public sealed class JournalPostingService(
     /// <returns>The reversal with its lines.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The journal does not exist.</exception>
     /// <exception cref="Domain.Exceptions.ConflictException">The journal is not posted or is the entry of a VAT settlement.</exception>
-    /// <exception cref="Exceptions.RequestValidationException">No period contains the date or the period is locked.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">No period contains the date.</exception>
+    /// <exception cref="Exceptions.PeriodLockedException">The period is locked.</exception>
     public async Task<PostedJournal> ReverseAsync(Guid journalId, DateOnly date, string? reason, Guid? actor, CancellationToken cancellationToken)
     {
         var original = await entries.GetByIdAsync(journalId, cancellationToken).ConfigureAwait(false) ?? throw JournalErrors.JournalMissing();
@@ -216,10 +224,11 @@ public sealed class JournalPostingService(
             throw JournalErrors.VatSettlementNotReversible();
         }
 
-        var target = (await periods.ListAsync(p => p.StartDate <= date && p.EndDate >= date, cancellationToken).ConfigureAwait(false))
-            .OrderBy(p => p.PeriodNumber)
-            .FirstOrDefault() ?? throw JournalErrors.NoPeriodForDate(date);
-        if (await locks.IsLockedAsync(target, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
+        var candidates = PostingDateGuard.ForLedger(
+            await periods.ListAsync(p => p.StartDate <= date && p.EndDate >= date, cancellationToken).ConfigureAwait(false),
+            original.LedgerType);
+        var target = candidates.Count > 0 ? candidates[0] : throw JournalErrors.NoPeriodForDate(date);
+        if (!await guard.TryReserveAsync(target, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
         {
             throw JournalErrors.TargetPeriodLocked(target.PeriodName);
         }
@@ -337,7 +346,7 @@ public sealed class JournalPostingService(
         var now = clock.UtcNow;
         var postingDate = request.PostingDate ?? DateWithin(period, DateOnly.FromDateTime(now));
         AssertDateInPeriod(postingDate, period);
-        if (!isYearEndClosing && await locks.IsLockedAsync(period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
+        if (!isYearEndClosing && !await guard.AcceptsAsync(period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
         {
             throw JournalErrors.PeriodLocked(period.PeriodName);
         }
@@ -379,6 +388,15 @@ public sealed class JournalPostingService(
     private async Task<PostedJournal> PersistAsync(PreparedJournal journal, CancellationToken cancellationToken)
     {
         var entry = journal.Entry;
+
+        // The closing entry is the one posting into a period the closing locks, so it reserves nothing
+        if (entry.IsPosted
+            && !string.Equals(entry.JournalType, JournalTypes.Closing, StringComparison.Ordinal)
+            && !await guard.TryReserveAsync(journal.Period, PeriodLockChecker.GeneralLedger, cancellationToken).ConfigureAwait(false))
+        {
+            throw JournalErrors.PeriodLocked(journal.Period.PeriodName);
+        }
+
         await entries.AddAsync(entry, cancellationToken).ConfigureAwait(false);
         var written = new List<JournalLine>();
         var opened = new SubledgerOpenItems();

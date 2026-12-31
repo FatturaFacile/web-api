@@ -26,7 +26,20 @@ public static class DmsFormJson
         foreach (var (key, values) in form)
         {
             var segments = Segments(key);
-            if (segments.Count > 0)
+            if (segments.Count == 0)
+            {
+                continue;
+            }
+
+            // A field repeated as "name[]" appends one item each time; any other repeated field is one comma separated value
+            if (string.Equals(segments[^1], Append, StringComparison.Ordinal))
+            {
+                foreach (var value in values)
+                {
+                    Set(root, segments, 0, value ?? string.Empty);
+                }
+            }
+            else
             {
                 Set(root, segments, 0, values.ToString());
             }

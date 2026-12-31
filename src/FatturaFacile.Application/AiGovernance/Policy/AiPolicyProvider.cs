@@ -25,7 +25,8 @@ public sealed class AiPolicyProvider(IRepository<TenantAiPolicy> policies, Routi
         var existing = (await policies.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).OrderBy(p => p.CreatedAt).ThenBy(p => p.Id).FirstOrDefault();
         if (existing is not null)
         {
-            return existing;
+            // The listed row is detached: the caller may change the policy, so the tracked one is returned
+            return await policies.GetByIdAsync(existing.Id, cancellationToken).ConfigureAwait(false) ?? existing;
         }
 
         var policy = new TenantAiPolicy

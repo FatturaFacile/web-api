@@ -41,7 +41,7 @@ public sealed class SubscriptionPlansTests(ApiFactory factory) : IClassFixture<A
     {
         var world = await factory.SeedInvoicingWorldAsync("PlTiers");
         var revenue = await SeedAccountAsync(world.Tenant, "8000");
-        var deferred = await SeedAccountAsync(world.Tenant, "2300");
+        var deferred = await SeedAccountAsync(world.Tenant, "2390");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var tiered = await client.PostAsJsonAsync(Plans, new

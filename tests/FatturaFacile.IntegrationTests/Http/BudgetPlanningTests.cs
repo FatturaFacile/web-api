@@ -200,8 +200,8 @@ public sealed class BudgetPlanningTests(ApiFactory factory) : IClassFixture<ApiF
 
         public async Task PostExpenseAsync(DateOnly date, decimal amount)
         {
-            var year = await Client.CreateFiscalYearAsync(date.Year);
-            var period = await Client.CreateFiscalPeriodAsync(year.Id(), date.Year, date.Month);
+            var year = await Client.EnsureFiscalYearAsync(date.Year);
+            var period = await Client.EnsureFiscalPeriodAsync(year.Id(), date.Year, date.Month);
             var periodId = Guid.Parse(period.Id(), CultureInfo.InvariantCulture);
             _ = await _factory.InGlobalScopeAsync(async context =>
             {

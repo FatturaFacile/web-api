@@ -45,7 +45,7 @@ public sealed class BudgetPreviewQueryValidatorTests
     [InlineData(1, -0.01, false)]
     [InlineData(1, 0, true)]
     public void Validate_TheLinesNeedAPositiveQuantityAndANonNegativePrice(double quantity, double price, bool valid) =>
-        Assert.Equal(valid, Validate(new BudgetPreviewQuery { Lines = Lines(Line((decimal)quantity, (decimal)price)) }).IsValid);
+        Assert.Equal(valid, Validate(new BudgetPreviewQuery { Lines = Lines(Line(Math.Round((decimal)quantity, 8, MidpointRounding.ToEven), Math.Round((decimal)price, 8, MidpointRounding.ToEven))) }).IsValid);
 
     [Fact]
     public void Validate_ALineWithoutQuantityOrPriceIsRefused()

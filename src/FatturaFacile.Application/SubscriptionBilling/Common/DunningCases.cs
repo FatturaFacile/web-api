@@ -61,7 +61,8 @@ public sealed class DunningCases(
 
             var saved = (await policies.ListAsync(_ => true, cancellationToken).ConfigureAwait(false)).OrderByDescending(p => p.IsDefault).ThenBy(p => p.CreatedAt).FirstOrDefault();
             var policy = saved ?? new DunningPolicy();
-            var record = (await records.ListAsync(r => r.InvoiceId == invoiceId && r.Status == DunningRecordStatuses.Active, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var open = (await records.ListAsync(r => r.InvoiceId == invoiceId && r.Status == DunningRecordStatuses.Active, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var record = open is null ? null : await records.GetByIdAsync(open.Id, cancellationToken).ConfigureAwait(false);
             if (record is null)
             {
                 record = new DunningRecord(subscription.Id, invoiceId, saved?.Id);

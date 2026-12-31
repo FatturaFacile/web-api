@@ -21,7 +21,7 @@ public sealed class PriceListsTests(ApiFactory factory) : IClassFixture<ApiFacto
         var world = await factory.SeedCatalogWorldAsync("PriceLists");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var parent = await client.CreateAsync(Path, new { name = "Parent", currency = "CHF" });
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
 
         using var created = await client.PostAsJsonAsync(Path, new
         {
@@ -115,7 +115,7 @@ public sealed class PriceListsTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var world = await factory.SeedCatalogWorldAsync("PriceLists");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        _ = await client.CreateAsync(Path, new { name = "Beta", currency = "CHF", priority = 1, items = new[] { new { product_id = Guid.CreateVersion7(), price = 1 } } });
+        _ = await client.CreateAsync(Path, new { name = "Beta", currency = "CHF", priority = 1, items = new[] { new { product_id = await factory.AddReferencedProductAsync(), price = 1 } } });
         _ = await client.CreateAsync(Path, new { name = "Alpha", currency = "CHF", priority = 1 });
         _ = await client.CreateAsync(Path, new { name = "Zulu", currency = "CHF", priority = 9 });
         _ = await client.CreateAsync(Path, new { name = "Low", currency = "CHF", priority = -3 });
@@ -187,7 +187,7 @@ public sealed class PriceListsTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var world = await factory.SeedCatalogWorldAsync("PriceLists");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var body = $$"""{ "name": "Items", "currency": "CHF", "items": [ { "price": -1 }, { "product_id": "nope", "price": "abc", "min_quantity": "x" }, { "product_id": "{{Guid.Empty}}", "price": 1 }, { "product_id": "{{product}}", "price": 1, "min_quantity": 0, "max_quantity": -1, "discount_cascade": "10++", "discount_mode": "BAD", "valid_to": "2026-01-01" }, { "product_id": "{{product}}", "price": 1, "valid_from": "2026-02-01", "valid_to": "2026-01-01" } ] }""";
 
         using var response = await client.PostAsync(new Uri(Path, UriKind.Relative), new StringContent(body, Encoding.UTF8, "application/json"));
@@ -217,7 +217,7 @@ public sealed class PriceListsTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var world = await factory.SeedCatalogWorldAsync("PriceLists");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var product = Guid.CreateVersion7();
+        var product = await factory.AddReferencedProductAsync();
         var list = await client.CreateAsync(Path, new { name = "Windowed", currency = "CHF", valid_from = "2026-01-01", valid_to = "2026-12-31" });
 
         using var maxBelowMin = await client.PostAsJsonAsync(Path, new { name = "Range", currency = "CHF", items = new[] { new { product_id = product, price = 1, min_quantity = 10, max_quantity = 5 } } });
@@ -267,7 +267,7 @@ public sealed class PriceListsTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var world = await factory.SeedCatalogWorldAsync("PriceLists");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var parent = await client.CreateAsync(Path, new { name = "Parent", currency = "CHF", items = new[] { new { product_id = Guid.CreateVersion7(), price = 3 } } });
+        var parent = await client.CreateAsync(Path, new { name = "Parent", currency = "CHF", items = new[] { new { product_id = await factory.AddReferencedProductAsync(), price = 3 } } });
         var child = await client.CreateAsync(Path, new { name = "Child", currency = "CHF", parent_price_list_id = parent.Id() });
         var parentId = Guid.Parse(parent.Id());
 

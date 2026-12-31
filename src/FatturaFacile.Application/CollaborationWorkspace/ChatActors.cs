@@ -9,14 +9,21 @@ using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.CollaborationWorkspace;
 
-/// <summary>Maps the workspace and the person of a verified callback to a company and a member.</summary>
-/// <param name="integrations">The connected workspaces.</param>
-/// <param name="identities">The linked accounts.</param>
+/// <summary>
+/// Maps the workspace and the person of a verified callback to a company and a member. A callback names no company, so the
+/// company is found across all of them before anything else is read.
+/// </summary>
+/// <param name="integrations">The connected workspaces of the active company.</param>
+/// <param name="identities">The linked accounts of the active company.</param>
+/// <param name="workspacesOfAllTenants">The connected workspaces of every company.</param>
+/// <param name="identitiesOfAllTenants">The linked accounts of every company.</param>
 /// <param name="people">The members.</param>
 /// <param name="tenant">The active company.</param>
 public sealed class ChatActors(
     IRepository<WorkspaceIntegration> integrations,
     IRepository<WorkspaceUserIdentity> identities,
+    ICrossTenantReader<WorkspaceIntegration> workspacesOfAllTenants,
+    ICrossTenantReader<WorkspaceUserIdentity> identitiesOfAllTenants,
     IWorkflowPeopleDirectory people,
     ITenantProvider tenant)
 {
@@ -33,15 +40,11 @@ public sealed class ChatActors(
             return null;
         }
 
-        WorkspaceIntegration? chosen;
-        using (tenant.BeginGlobalScope())
-        {
-            var connected = (await integrations.ListAsync(i => i.PlatformType == platform && i.ExternalWorkspaceId == workspaceId && i.IsActive, cancellationToken).ConfigureAwait(false))
-                .OrderBy(i => i.CreatedAt)
-                .ToList();
-            var linked = await identities.ListAsync(i => i.PlatformType == platform && i.ExternalUserId == externalUserId && i.VerifiedAt != null, cancellationToken).ConfigureAwait(false);
-            chosen = connected.FirstOrDefault(i => linked.Any(l => l.TenantId == i.TenantId)) ?? connected.FirstOrDefault();
-        }
+        var connected = (await workspacesOfAllTenants.ListAsync(i => i.PlatformType == platform && i.ExternalWorkspaceId == workspaceId && i.IsActive, cancellationToken).ConfigureAwait(false))
+            .OrderBy(i => i.CreatedAt)
+            .ToList();
+        var linked = await identitiesOfAllTenants.ListAsync(i => i.PlatformType == platform && i.ExternalUserId == externalUserId && i.VerifiedAt != null, cancellationToken).ConfigureAwait(false);
+        var chosen = connected.FirstOrDefault(i => linked.Any(l => l.TenantId == i.TenantId)) ?? connected.FirstOrDefault();
 
         if (chosen is not null)
         {

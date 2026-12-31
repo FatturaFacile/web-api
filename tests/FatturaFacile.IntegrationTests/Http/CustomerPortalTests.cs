@@ -146,7 +146,7 @@ public sealed class CustomerPortalTests(CustomerPortalTests.PortalApiFactory fac
         using var invListRes = await client.GetAsync($"{Root}/invoices?payment_status=unpaid");
         Assert.Equal(HttpStatusCode.OK, invListRes.StatusCode);
         var invListData = await invListRes.DataAsync();
-        Assert.Equal(1, invListData.GetArrayLength());
+        Assert.Equal(["INV-2026-2", "INV-2026-1"], invListData.EnumerateArray().Select(i => i.GetProperty("invoice_number").GetString()!));
 
         // 11. GET /portal/invoices/{id}
         using var invShowRes = await client.GetAsync($"{Root}/invoices/{seed.InvoiceId}");

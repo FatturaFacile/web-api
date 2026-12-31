@@ -42,7 +42,7 @@ public sealed class SbcJsonTests
     [InlineData(/*lang=json,strict*/ "{\"v\":\"7.25\"}", 7.25)]
     [InlineData(/*lang=json,strict*/ "{\"v\":true}", 1)]
     public void TryNumber_ReadsNumbersTextAndBooleansAsPhpDoes(string json, double expected) =>
-        Assert.Equal((decimal)expected, SbcJson.TryNumber(Parse(json), "v"));
+        Assert.Equal(Math.Round((decimal)expected, 8, MidpointRounding.ToEven), SbcJson.TryNumber(Parse(json), "v"));
 
     [Theory]
     [InlineData(/*lang=json,strict*/ "{\"v\":\"abc\"}")]

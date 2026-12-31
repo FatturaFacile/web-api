@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -162,18 +163,18 @@ public sealed class AgentCommissionsFiscalAndExportTests(ApiFactory factory) : I
         var data = (await response.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(["direct", "sub_agent", "multi_mandate", "single_mandate"], data.Strings("agent_types"));
-        Assert.Equal(["enasarco", "aec", "swiss_direct", "none"], data.Strings("fiscal_regimes"));
-        Assert.Equal(["single", "multi"], data.Strings("enasarco_mandates"));
-        Assert.Equal(["invoiced", "collected"], data.Strings("accrual_bases"));
-        Assert.Equal(["percentage", "fixed"], data.Strings("rate_types"));
-        Assert.Equal(["additional_rate", "share_of_commission"], data.Strings("split_modes"));
-        Assert.Equal(["invoice", "salary"], data.Strings("settlement_channels"));
-        Assert.Equal(["monthly", "quarterly", "custom"], data.Strings("period_types"));
-        Assert.Equal(["draft", "approved", "invoiced", "paid", "void"], data.Strings("statement_statuses"));
+        Assert.Equal(["direct", "sub_agent", "multi_mandate", "single_mandate"], Values(data, "agent_types"));
+        Assert.Equal(["enasarco", "aec", "swiss_direct", "none"], Values(data, "fiscal_regimes"));
+        Assert.Equal(["single", "multi"], Values(data, "enasarco_mandates"));
+        Assert.Equal(["invoiced", "collected"], Values(data, "accrual_bases"));
+        Assert.Equal(["percentage", "fixed"], Values(data, "rate_types"));
+        Assert.Equal(["additional_rate", "share_of_commission"], Values(data, "split_modes"));
+        Assert.Equal(["invoice", "salary"], Values(data, "settlement_channels"));
+        Assert.Equal(["monthly", "quarterly", "custom"], Values(data, "period_types"));
+        Assert.Equal(["draft", "approved", "invoiced", "paid", "void"], Values(data, "statement_statuses"));
         Assert.Equal(
             ["pending_collection", "awaiting_reconciliation", "partially_eligible", "eligible", "settled", "cancelled"],
-            data.Strings("entry_statuses"));
+            Values(data, "entry_statuses"));
     }
 
     [Fact]
@@ -363,9 +364,19 @@ public sealed class AgentCommissionsFiscalAndExportTests(ApiFactory factory) : I
     private static string[] Lines(byte[] content) =>
         System.Text.Encoding.UTF8.GetString(content).TrimStart('\uFEFF').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+    private static string[] Values(JsonElement data, string name) => [.. data.GetProperty(name).EnumerateArray().Select(value => value.GetString()!)];
+
     private async Task<(AgentCommissionsWorld World, HttpClient Owner)> SeedStatementsAsync(string label)
     {
         var world = await factory.SeedAgentCommissionsWorldAsync(label);
+
+        // The exports are asked without a locale: their headings follow the language of the user
+        _ = await factory.InGlobalScopeAsync(async context =>
+        {
+            var user = await context.Users.SingleAsync(u => u.Email == world.OwnerEmail);
+            user.Locale = "it-CH";
+            return await context.SaveChangesAsync();
+        });
         var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var anna = await owner.CreateAgentAsync(world.Anna, ("enasarco_mandate", "single"));
         var carla = await owner.CreateAgentAsync(world.Carla, ("agent_type", "multi_mandate"), ("fiscal_regime", "aec"));

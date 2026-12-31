@@ -14,6 +14,7 @@ using FatturaFacile.Application.AiOrchestrator.Orchestration;
 using FatturaFacile.Application.Analytics.Schedules;
 using FatturaFacile.Application.Assistant;
 using FatturaFacile.Application.BillsPortfolio.Attachments;
+using FatturaFacile.Application.BondedWarehouses;
 using FatturaFacile.Application.BulkOperations;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
@@ -53,6 +54,7 @@ using FatturaFacile.Application.LiquidityPlanning.Alerts;
 using FatturaFacile.Application.MasterData;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
@@ -100,6 +102,7 @@ using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
 using FatturaFacile.Infrastructure.Catalog;
+using FatturaFacile.Infrastructure.CertifiedMail;
 using FatturaFacile.Infrastructure.Cmms;
 using FatturaFacile.Infrastructure.CollaborationWorkspace;
 using FatturaFacile.Infrastructure.Communication;
@@ -136,6 +139,7 @@ using FatturaFacile.Infrastructure.Observability;
 using FatturaFacile.Infrastructure.OmnichannelMessaging;
 using FatturaFacile.Infrastructure.OpenApiInvoice;
 using FatturaFacile.Infrastructure.Operations;
+using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.PagoPa;
 using FatturaFacile.Infrastructure.Payables;
 using FatturaFacile.Infrastructure.Persistence;
@@ -211,6 +215,7 @@ public static class InfrastructureLayerRegistration
 
         _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
         _ = services.AddOptions<InventoryOptions>().Bind(configuration.GetSection(InventoryOptions.SectionName));
+        _ = services.AddOptions<BondedWarehousesOptions>().Bind(configuration.GetSection(BondedWarehousesOptions.SectionName));
         _ = services.AddOptions<CmmsOptions>().Bind(configuration.GetSection(CmmsOptions.SectionName));
 
         services.TryAddSingleton(TimeProvider.System);
@@ -225,11 +230,19 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<TenantStampingInterceptor>();
         _ = services.AddSingleton<PosFiscalImmutabilityInterceptor>();
         _ = services.AddScoped<AuditableEntityInterceptor>();
+        _ = services.AddOutbox();
+        _ = services.AddScoped<OutboxSaveChangesInterceptor>();
+        _ = services.AddScoped<IOutboxStore, EfOutboxStore>();
 
         _ = services.AddDbContextFactory<ApplicationDbContext>(
             (provider, options) => ConfigureDbContext(provider, options, configureDbContext),
             ServiceLifetime.Scoped);
-        _ = services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
+        _ = services.AddScoped(provider =>
+        {
+            var context = provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext();
+            context.CollectsDomainEvents = true;
+            return context;
+        });
 
         _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         _ = services.AddScoped<IPpeSerialRegistry, EfPpeSerialRegistry>();
@@ -241,12 +254,16 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<FiscalPrinterOptions>().Bind(configuration.GetSection(FiscalPrinterOptions.SectionName));
         _ = services.AddFiscalPrinterInfrastructure();
         _ = services.AddAssociationsInfrastructure(configuration);
+        _ = services.AddCertifiedMailInfrastructure(configuration);
+        _ = services.AddOptions<Application.Childcare.ChildcareOptions>().Bind(configuration.GetSection("Childcare"));
+        _ = services.AddOptions<Childcare.ChildcareStorageOptions>().Bind(configuration.GetSection(Childcare.ChildcareStorageOptions.SectionName));
+        services.TryAddScoped<Application.Childcare.IChildcareFileStore, Childcare.FileSystemChildcareFileStore>();
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         _ = services.AddScoped<ITranslator, EfTranslator>();
         _ = services.AddScoped<IUserDirectory, UserDirectory>();
         services.TryAddScoped<IAlertTargetLookup, EfAlertTargetLookup>();
-        services.TryAddScoped<IProductLookup, DeferredProductLookup>();
+        services.TryAddScoped<IProductLookup, CatalogProductLookup>();
         _ = services.AddScoped<IPortalAddressDirectory, EfPortalAddressDirectory>();
         services.TryAddScoped<IContactLedger, EfContactLedger>();
         _ = services.AddScoped<IPartnerArchive, EfPartnerArchive>().AddScoped<IPartnerReferenceStore, EfPartnerReferenceStore>();
@@ -393,6 +410,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, SystemRoleSeeder>();
         _ = services.AddScoped<IDataSeeder, ModulePermissionSeeder>();
         _ = services.AddScoped<IDataSeeder, TranslationSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalCalendarTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalYearBackfillSeeder>();
         _ = services.AddScoped<IDataSeeder, ChartAccountTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, AccountingTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, FiscalRuleSeeder>();
@@ -400,6 +419,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, EsterometroClassificationRuleSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxEngineReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, MultiCountryTaxReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, AdrReferenceSeeder>();
         _ = services.AddOptions<PortfolioScanStorageOptions>().Bind(configuration.GetSection(PortfolioScanStorageOptions.SectionName));
         services.TryAddScoped<IPortfolioScanStore, FileSystemPortfolioScanStore>();
         _ = services.AddScoped<IDataSeeder, AcademyContentSeeder>();
@@ -421,6 +441,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, CostAllocationDriverSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintBindingFieldSeeder>();
         _ = services.AddScoped<IDataSeeder, PrintSystemTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, CertifiedReplyTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, CustomPrintTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, GelatoReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxPaymentReferenceSeeder>();
@@ -437,6 +458,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IReportDeliveryGateway, UnavailableReportDeliveryGateway>();
         _ = services.AddOptions<PrintAssetStorageOptions>().Bind(configuration.GetSection(PrintAssetStorageOptions.SectionName));
         services.TryAddScoped<IPrintAssetStore, FileSystemPrintAssetStore>();
+        _ = services.AddScoped<IDataSeeder, EventSchemaSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;
@@ -492,6 +514,8 @@ public static class InfrastructureLayerRegistration
         _ = options
             .UseInvariantCaseTranslation()
             .AddInterceptors(
+                // First, so that the rows it adds are checked and stamped like any other.
+                provider.GetRequiredService<OutboxSaveChangesInterceptor>(),
                 provider.GetRequiredService<UuidV7Interceptor>(),
                 provider.GetRequiredService<TenantStampingInterceptor>(),
                 provider.GetRequiredService<PosFiscalImmutabilityInterceptor>(),

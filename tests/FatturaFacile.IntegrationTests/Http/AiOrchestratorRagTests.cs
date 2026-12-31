@@ -82,13 +82,15 @@ public sealed class AiOrchestratorRagTests(AiDriverFactory factory) : IClassFixt
         factory.Driver.EmbedCalls.Clear();
 
         using var cleared = await owner.PostAsJsonAsync(Upsert, new { source_entity_type = "invoice", source_entity_id = "INV-2", text = (string?)null });
+        // The search below embeds its query: only the calls of the upsert count
+        var embeddedByTheUpsert = factory.Driver.EmbedCalls.ToList();
         using var search = await owner.PostAsJsonAsync(Search, new { query = "invoice" });
 
         var data = (await cleared.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(0, data.GetProperty("chunks").GetInt32());
         Assert.Equal(JsonValueKind.Null, data.GetProperty("provider").ValueKind);
         Assert.Equal("0.000000", data.GetProperty("cost").GetString());
-        Assert.Empty(factory.Driver.EmbedCalls);
+        Assert.Empty(embeddedByTheUpsert);
         Assert.Equal(0, (await search.ReadJsonAsync()).GetProperty("data").GetArrayLength());
     }
 

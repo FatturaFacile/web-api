@@ -28,6 +28,8 @@ public static class GoodsReceivingTestSupport
     public static async Task<GoodsReceivingWorld> SeedGoodsReceivingWorldAsync(this ApiFactory factory, string label)
     {
         var basic = await factory.SeedProcurementWorldAsync(label);
+        // Posting a receipt books the goods into the general ledger, which needs an open period
+        _ = await factory.SeedPostingLedgerAsync(basic.Tenant, DateTime.UtcNow.Year - 1, DateTime.UtcNow.Year + 1);
         var supplier = await factory.AddSupplierAsync(basic.Tenant, "GR-" + Guid.NewGuid().ToString("N")[..6], "Receiving supplier");
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var accountant = $"{label}-acct-{suffix}@api.test";

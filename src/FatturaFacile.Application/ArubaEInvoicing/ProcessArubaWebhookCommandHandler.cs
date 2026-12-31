@@ -73,7 +73,8 @@ public sealed class ProcessArubaWebhookCommandHandler(
         tenantProvider.SetTenant(found.TenantId);
         var configuration = await configurations.GetByIdAsync(found.Id, cancellationToken).ConfigureAwait(false) ?? throw new UnauthenticatedException("Invalid webhook credentials.");
         var username = call.Fields.GetValueOrDefault("username");
-        if (vault.Reveal(configuration.Username) is { } expected && !string.Equals(expected, username, StringComparison.Ordinal))
+        // A call without a user name is refused by the validation below, which names the missing field
+        if (!string.IsNullOrWhiteSpace(username) && vault.Reveal(configuration.Username) is { } expected && !string.Equals(expected, username, StringComparison.Ordinal))
         {
             throw new UnauthenticatedException("Invalid webhook credentials.");
         }

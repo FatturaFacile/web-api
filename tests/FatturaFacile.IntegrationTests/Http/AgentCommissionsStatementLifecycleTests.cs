@@ -191,6 +191,7 @@ public sealed class AgentCommissionsStatementLifecycleTests(ApiFactory factory) 
     {
         var (world, _, statement) = await DrawnAsync("LifecycleNoMail");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        await factory.SetEmailAsync(world.Anna, "anna@agents.test");
 
         using var response = await owner.PostAsJsonAsync($"{Statements}/{statement}/send", new { });
         using var shown = await owner.GetAtAsync($"{Statements}/{statement}");

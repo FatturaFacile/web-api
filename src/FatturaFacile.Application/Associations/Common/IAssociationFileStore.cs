@@ -19,4 +19,10 @@ public interface IAssociationFileStore
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The content, <see langword="null"/> when the file does not exist.</returns>
     public Task<byte[]?> ReadAsync(string path, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a file; a missing file is ignored.</summary>
+    /// <param name="path">The relative storage path.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the file is gone.</returns>
+    public Task DeleteAsync(string path, CancellationToken cancellationToken);
 }

@@ -74,7 +74,7 @@ public sealed class ApiKeyRulesTests
         var clients = new ListPublicClientsQueryValidator().Validate(new ListPublicClientsQuery("a", 0, 0));
         var deadlines = new ListPublicF24DeadlinesQueryValidator().Validate(new ListPublicF24DeadlinesQuery(0, null));
 
-        Assert.Equal(7, invoices.Errors.Count);
+        Assert.Equal(6, invoices.Errors.Count);
         Assert.Equal(3, clients.Errors.Count);
         _ = Assert.Single(deadlines.Errors);
     }

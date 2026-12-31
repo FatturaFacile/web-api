@@ -161,10 +161,11 @@ public sealed class CreditCollectionCasesTests(ApiFactory factory) : IClassFixtu
         var plainCustomer = await factory.AddContactAsync(world.Tenant, "Cliente Senza Piano", country: "IT");
         _ = await factory.AddCustomerInvoiceAsync(world.Tenant, customer, "INV-CE-A", Today.AddDays(-30), Today.AddDays(-5), 300m);
         _ = await factory.AddCustomerInvoiceAsync(world.Tenant, plainCustomer, "INV-CE-B", Today.AddDays(-30), Today.AddDays(-5), 200m);
+        // The first strategy of a company becomes its default, so the case without a plan is opened before any exists
+        var withoutPlan = await owner.OpenCaseAsync(new { customer_id = plainCustomer });
         using var made = await owner.PostAsJsonAsync(Strategies, new { name = "Escalating", is_default = false, steps = new[] { new { name = "Lawyer", days_after_due = 0, channel = "legal", escalates = true } } });
         var strategyId = (await made.ReadJsonAsync()).GetProperty("data").Str("id");
         var escalating = await owner.OpenCaseAsync(new { customer_id = customer, strategy_id = Guid.Parse(strategyId) });
-        var withoutPlan = await owner.OpenCaseAsync(new { customer_id = plainCustomer });
 
         using var escalated = await owner.PostEmptyAsync($"{Cases}/{escalating.Str("id")}/advance");
         using var noMore = await owner.PostEmptyAsync($"{Cases}/{escalating.Str("id")}/advance");

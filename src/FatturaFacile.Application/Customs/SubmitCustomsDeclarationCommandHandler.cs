@@ -18,12 +18,14 @@ namespace FatturaFacile.Application.Customs;
 /// <param name="composer">The messages.</param>
 /// <param name="log">The exchanged messages.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="publisher">Announces accepted import declarations.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SubmitCustomsDeclarationCommandHandler(
     CustomsDeclarationStore store,
     CustomsMessageComposer composer,
     IRepository<CustomsGatewayMessage> log,
     IDateTimeProvider clock,
+    IPublisher publisher,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SubmitCustomsDeclarationCommand, CustomsDeclarationDto>
 {
@@ -64,6 +66,11 @@ public sealed class SubmitCustomsDeclarationCommandHandler(
         declaration.MrnVersion = result.Version;
         declaration.RejectionReason = result.RejectionReason;
         await RecordAsync(declaration.Id, gateway.Name, CustomsGatewayMessage.Inbound, result.Response, result.IsAccepted ? "accepted" : "rejected", cancellationToken).ConfigureAwait(false);
+        if (result.IsAccepted)
+        {
+            await publisher.Publish(new CustomsImportDeclarationAcceptedNotification(declaration.Id, "declaration_accepted"), cancellationToken).ConfigureAwait(false);
+        }
+
         return store.Present(declaration, lines);
     }
 

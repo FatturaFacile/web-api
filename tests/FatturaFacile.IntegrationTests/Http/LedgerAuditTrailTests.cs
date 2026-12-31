@@ -33,8 +33,9 @@ public sealed class LedgerAuditTrailTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(Encoding.UTF8.GetPreamble(), bytes[..3]);
         Assert.Equal(7, rows.Length);
         Assert.StartsWith("\"occurred_at\";\"event\";\"user_id\"", rows[0], StringComparison.Ordinal);
-        Assert.Equal(3, rows.Count(r => r.Contains("\"created\"", StringComparison.Ordinal)));
-        Assert.Equal(3, rows.Count(r => r.Contains("\"posted\"", StringComparison.Ordinal)));
+        // The second column is the event; the status column says "posted" on every row of a posted journal
+        var events = rows.Skip(1).Select(r => r.Split(';')[1]).ToList();
+        Assert.Equal((3, 3), (events.Count(e => string.Equals(e, "\"created\"", StringComparison.Ordinal)), events.Count(e => string.Equals(e, "\"posted\"", StringComparison.Ordinal))));
     }
 
     [Fact]

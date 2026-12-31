@@ -7,6 +7,7 @@ using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.PickingWaves.Planning;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.Wms.PickingWaves;
 
@@ -15,12 +16,14 @@ namespace FatturaFacile.Application.Wms.PickingWaves;
 /// <param name="stockLoader">The stock loader, for the weights.</param>
 /// <param name="reserver">The stock reserver.</param>
 /// <param name="held">The held stock reader.</param>
+/// <param name="orderItems">The sales order lines.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class PickingWaveOrderHolder(
     PickingWaveOrderSelector selector,
     PickingWaveStockLoader stockLoader,
     SalesOrderStockReserver reserver,
     HeldSupplyReader held,
+    IRepository<SalesOrderItem> orderItems,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Holds the orders, the most urgent first.</summary>
@@ -58,7 +61,11 @@ public sealed class PickingWaveOrderHolder(
 
             _ = await reserver.ReserveAsync(candidate.Order, warehouse, expiresAt: null, cancellationToken).ConfigureAwait(false);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            var supply = await held.ReadAsync(candidate.Order.Id, warehouse.Id, candidate.Open.ToList(), cancellationToken).ConfigureAwait(false);
+
+            // The reserver writes the reserved quantities on its own copies of the lines: read them again
+            var lineIds = candidate.Open.Select(i => i.Id).ToList();
+            var current = await orderItems.ListAsync(i => lineIds.Contains(i.Id), cancellationToken).ConfigureAwait(false);
+            var supply = await held.ReadAsync(candidate.Order.Id, warehouse.Id, current, cancellationToken).ConfigureAwait(false);
             if (supply.Count > 0)
             {
                 taken.Add(new PickingWaveHeldOrder(new PickPlanOrder(candidate.Order.Id, supply), orderWeight));

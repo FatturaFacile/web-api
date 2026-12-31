@@ -117,7 +117,7 @@ public sealed class PlatformWebhooksApiTests(WebhooksFactory factory) : IClassFi
             return (row.Id, recipient);
         });
 
-        using var created = await owner.PostJsonAsync($"/api/v1/collaboration/contacts/{contact}/comments", new { body = "Please check", mentions = new[] { colleague } });
+        using var created = await owner.PostJsonAsync($"/api/v1/collaboration/records/contact/{contact}/comments", new { body = "Please check", mentions = new[] { colleague } });
         var deliveries = await factory.InGlobalScopeAsync(context => context.NotificationDeliveries.IgnoreQueryFilters()
             .Where(d => d.TenantId == world.Tenant && d.Channel == "webhook").ToListAsync());
 

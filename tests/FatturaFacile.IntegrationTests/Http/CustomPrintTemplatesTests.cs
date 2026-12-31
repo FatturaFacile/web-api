@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
 
@@ -69,7 +70,8 @@ public sealed class CustomPrintTemplatesTests(ApiFactory factory) : IClassFixtur
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var foreign = await factory.CreateBearerClientAsync(other.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
+        var (_, deniedEmail) = await factory.AddMemberAsync(world.Tenant, "CpDenied", TenantRoles.Member, "deny:custom_fields");
+        using var denied = await factory.CreateBearerClientAsync(deniedEmail);
         var mine = await DataAsync(await client.PostAsJsonAsync(Root, Body("quote", "Mine")));
 
         using var empty = await client.PostAsJsonAsync(Root, new { });

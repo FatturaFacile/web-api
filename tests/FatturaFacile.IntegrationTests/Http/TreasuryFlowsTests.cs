@@ -124,7 +124,7 @@ public sealed class TreasuryFlowsTests(ApiFactory factory) : IClassFixture<ApiFa
 
         using var exposure = await client.GetAtAsync($"{Treasury}/fx/exposure?as_of_date=2026-01-31");
         using var again = await client.GetAtAsync($"{Treasury}/fx/exposure?as_of_date=2026-01-31");
-        using var badDate = await client.GetAtAsync($"{Treasury}/fx/exposure?as_of_date=x&company_id=y");
+        using var badDate = await client.GetAtAsync($"{Treasury}/fx/exposure?as_of_date=x&company_id={Guid.CreateVersion7()}");
         using var unlinked = await client.PostAsJsonAsync($"{Treasury}/fx/revalue", new { period_end_date = "2026-01-31", currency = "usd" });
         using var spot = await client.PostAsJsonAsync($"{Treasury}/fx/revalue", new { period_end_date = "2026-01-31", spot_rate = 1.2m });
 

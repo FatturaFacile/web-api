@@ -3,6 +3,7 @@
     "accountant_readonly"
   ],
   "readOnlySafeRoutes": [
+    "bonded-warehouses.mrn-lots.discharge.simulate",
     "olive-mill.settlements.preview",
     "crisis-monitoring.stress-test",
     "mobile.devices.register",
@@ -2627,19 +2628,6 @@
         "service_manager",
         "project_manager",
         "member"
-      ],
-      "readGrants": [],
-      "writeGrants": []
-    },
-    {
-      "module": "platform",
-      "read": [
-        "owner",
-        "admin"
-      ],
-      "write": [
-        "owner",
-        "admin"
       ],
       "readGrants": [],
       "writeGrants": []
@@ -5499,41 +5487,6 @@
         "esterometro.send",
         "esterometro.*"
       ]
-    },
-    {
-      "module": "mrp_planning",
-      "read": [
-        "*"
-      ],
-      "write": [
-        "owner",
-        "admin",
-        "production",
-        "technician",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "readGrants": [],
-      "writeGrants": []
-    },
-    {
-      "module": "mrp_release",
-      "read": [
-        "owner",
-        "admin",
-        "production",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "write": [
-        "owner",
-        "admin",
-        "production",
-        "purchasing",
-        "procurement_manager"
-      ],
-      "readGrants": [],
-      "writeGrants": []
     }
   ]
 }

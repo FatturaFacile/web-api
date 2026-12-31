@@ -48,8 +48,10 @@ public sealed class MultiCountryTaxEngineTests(ApiFactory factory) : IClassFixtu
 
         var data = await response.DataAsync();
         Assert.Equal(regime, data.GetProperty("regime").GetString());
-        Assert.Equal((decimal)rate, data.GetProperty("rate_percentage").GetDecimal());
-        Assert.Equal(100m + (decimal)rate, data.GetProperty("gross_amount").GetDecimal());
+        // An attribute argument cannot be a decimal, and the conversion of a double keeps its binary error
+        var percentage = Math.Round((decimal)rate, 2, MidpointRounding.AwayFromZero);
+        Assert.Equal(percentage, data.GetProperty("rate_percentage").GetDecimal());
+        Assert.Equal(100m + percentage, data.GetProperty("gross_amount").GetDecimal());
     }
 
     /// <summary>A company rate and rule are stored, win over the shared ones and are listed.</summary>

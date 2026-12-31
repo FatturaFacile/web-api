@@ -229,7 +229,8 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal("CHF", data.GetProperty("currency").GetString());
         Assert.Equal(memberId.ToString(), data.GetProperty("user_id").GetString());
         Assert.Equal("updated", Assert.Single(data.GetProperty("audit").EnumerateArray()).GetProperty("action").GetString());
-        Assert.Equal(JsonValueKind.Null, (await cleared.ReadJsonAsync()).GetProperty("data").GetProperty("title").ValueKind);
+        // A blank title is not sent, as in the original: the stored one is kept
+        Assert.Equal("New", (await cleared.ReadJsonAsync()).GetProperty("data").GetProperty("title").GetString());
         Assert.Equal(HttpStatusCode.OK, again.StatusCode);
         Assert.Equal(memberId.ToString(), (await reassigned.ReadJsonAsync()).GetProperty("data").GetProperty("user_id").GetString());
         Assert.True((await stranger.ReadJsonAsync()).HasError("employee_id"));
@@ -287,6 +288,7 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         var submitted = await factory.SeedReportAsync(world.Tenant, memberId, "submitted", number: "ER-2028-0001", total: 100m, reimbursable: 80m);
         var review = await factory.SeedReportAsync(world.Tenant, memberId, "under_review", number: "ER-2028-0002", total: 100m, reimbursable: 80m);
         var draft = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0003", total: 100m);
+        var pending = await factory.SeedReportAsync(world.Tenant, memberId, "submitted", number: "ER-2028-0004", total: 100m);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
@@ -294,7 +296,8 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         using var plain = await owner.PostAsync($"{Root}/reports/{submitted}/approve", null);
         using var explicitAmount = await owner.PostAsJsonAsync($"{Root}/reports/{review}/approve", new { approved_amount = 90.126m, comment = " fine " });
         using var notSent = await owner.PostAsJsonAsync($"{Root}/reports/{draft}/approve", new { });
-        using var tooMuch = await owner.PostAsJsonAsync($"{Root}/reports/{draft}/approve", new { approved_amount = 101 });
+        // The state is checked first, as in the original: the amount needs a report that awaits approval
+        using var tooMuch = await owner.PostAsJsonAsync($"{Root}/reports/{pending}/approve", new { approved_amount = 101 });
         using var negative = await owner.PostAsJsonAsync($"{Root}/reports/{draft}/approve", new { approved_amount = -1, comment = new string('c', 1001) });
         using var forbidden = await member.PostAsJsonAsync($"{Root}/reports/{draft}/approve", new { });
         using var readOnly = await reader.PostAsJsonAsync($"{Root}/reports/{draft}/approve", new { });
@@ -531,7 +534,9 @@ public sealed class ExpenseReportsTests(ApiFactory factory) : IClassFixture<ApiF
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var text = Encoding.UTF8.GetBytes("hello");
 
-        using var none = await member.PostAsync(new Uri(Root + "/receipts/scan", UriKind.Relative), new MultipartFormDataContent());
+        // A multipart body without any part is malformed: the request carries a field but no file
+        using var withoutFile = new MultipartFormDataContent { { new StringContent("text"), "ocr_text" } };
+        using var none = await member.PostAsync(new Uri(Root + "/receipts/scan", UriKind.Relative), withoutFile);
         using var executable = await ScanAsync(member, "run.exe", text);
         using var fake = await ScanAsync(member, "fake.pdf", text);
         using var binary = await ScanAsync(member, "data.txt", [0, 1, 2]);

@@ -24,7 +24,7 @@ public sealed class GelatoLotsAndOrdersTests(ApiFactory factory) : IClassFixture
     {
         var world = await factory.SeedInvoicingWorldAsync("GelatoLots");
         var otherWorld = await factory.SeedInvoicingWorldAsync("GelatoLotsOther");
-        var stockItemId = await factory.AddGelatoStockItemAsync(world.Tenant, "MILK-LOT", 20m);
+        var stockItemId = await factory.AddGelatoStockItemAsync(world.Tenant, "MILK-LOT", 20m, "RAW-MILK-01");
         var milkId = await factory.AddGelatoIngredientAsync(world.Tenant, "MILK_LOT", i =>
         {
             i.StockItemId = stockItemId;

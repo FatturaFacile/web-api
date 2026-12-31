@@ -23,6 +23,8 @@ public sealed class FiscalYearConfiguration : IEntityTypeConfiguration<FiscalYea
 
         _ = builder.Property(y => y.TenantId);
         _ = builder.Property(y => y.CompanyId);
+        _ = builder.Property(y => y.LedgerType).HasMaxLength(JournalTypes.ClassifierMaxLength).HasDefaultValue(JournalTypes.StatutoryLedger).IsRequired();
+        _ = builder.Property(y => y.CalendarId);
         _ = builder.Property(y => y.YearCode).HasMaxLength(FiscalCalendarRules.YearCodeMaxLength).IsRequired();
         _ = builder.Property(y => y.StartDate);
         _ = builder.Property(y => y.EndDate);

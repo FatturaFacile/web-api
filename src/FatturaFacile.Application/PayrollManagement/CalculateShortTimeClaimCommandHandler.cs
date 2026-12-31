@@ -16,13 +16,15 @@ namespace FatturaFacile.Application.PayrollManagement;
 /// <param name="employees">The employees.</param>
 /// <param name="tenant">The current company.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class CalculateShortTimeClaimCommandHandler(
     ShortTimeClaims claimsOfCases,
     IRepository<PayrollShortTimeClaim> claims,
     IRepository<PayrollShortTimeClaimLine> lines,
     PayrollEmployees employees,
     ITenantProvider tenant,
-    IDateTimeProvider clock) : IRequestHandler<CalculateShortTimeClaimCommand, PayrollShortTimeClaimDto>
+    IDateTimeProvider clock,
+    IUnitOfWork unitOfWork) : IRequestHandler<CalculateShortTimeClaimCommand, PayrollShortTimeClaimDto>
 {
     private const decimal MonthsPerYear = 12m;
 
@@ -105,6 +107,8 @@ public sealed class CalculateShortTimeClaimCommandHandler(
             claims.Update(claim);
         }
 
+        // The answer lists the lines from the store, so they are saved first
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await claimsOfCases.PresentAsync(claim, cancellationToken).ConfigureAwait(false);
     }
 }

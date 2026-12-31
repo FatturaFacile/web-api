@@ -40,7 +40,7 @@ public sealed class CustomsPortalTests(ApiFactory factory) : IClassFixture<ApiFa
     public async Task OtherLinks_AreRefused()
     {
         var world = await factory.SeedSdiWorldAsync("CustomsPortalRefused");
-        var other = await LinkAsync(world.Tenant, world.Customer, PortalAccessToken.SessionTokenType, scoped: false);
+        var other = await LinkAsync(world.Tenant, world.Customer, "quote", scoped: false);
         var limited = await LinkAsync(world.Tenant, world.Customer, PortalAccessToken.DashboardType, scoped: true);
         using var client = factory.CreateClient();
 

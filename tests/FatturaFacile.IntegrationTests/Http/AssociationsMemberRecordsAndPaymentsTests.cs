@@ -84,6 +84,8 @@ public sealed class AssociationsMemberRecordsAndPaymentsTests(AssociationsFactor
     public async Task PaymentCallback_PaysOnceAndIssuesReceipt()
     {
         var seed = await factory.SeedAssociationAsync();
+        var year = DateTime.UtcNow.Year;
+        _ = await factory.SeedPostingLedgerAsync(seed.World.Tenant, year, year);
         using var client = factory.CreateHttpsClient();
 
         using var pay = await SendAsync(client, HttpMethod.Post, $"{Area}/instalments/{seed.InstalmentId}/pay", seed.AreaToken);

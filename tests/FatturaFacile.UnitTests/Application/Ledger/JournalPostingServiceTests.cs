@@ -26,7 +26,7 @@ public sealed class JournalPostingServiceTests
     [InlineData(0, 0, false)]
     [InlineData(-5, -5, false)]
     public void ValidateBalance_ChecksASingleCurrency(double debit, double credit, bool expected) =>
-        Assert.Equal(expected, JournalPostingService.ValidateBalance([new((decimal)debit, 0m, null, null), new(0m, (decimal)credit, null, null)]));
+        Assert.Equal(expected, JournalPostingService.ValidateBalance([new(Math.Round((decimal)debit, 8, MidpointRounding.ToEven), 0m, null, null), new(0m, Math.Round((decimal)credit, 8, MidpointRounding.ToEven), null, null)]));
 
     [Fact]
     public void ValidateBalance_NoLines_IsNotBalanced() =>
@@ -256,7 +256,7 @@ public sealed class JournalPostingServiceTests
     {
         _harness.Ledger.PeriodLocks.Items.Add(new PeriodLock(_harness.Request(March).FiscalPeriodId, PeriodLockChecker.GeneralLedger, Guid.NewGuid(), _harness.Ledger.Now));
 
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.PostAsync(March));
+        var error = await Assert.ThrowsAsync<PeriodLockedException>(() => _harness.PostAsync(March));
 
         Assert.Contains(JournalErrors.LedgerField, error.Errors.Keys);
     }
@@ -352,7 +352,7 @@ public sealed class JournalPostingServiceTests
         await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PostDraftAsync(unbalanced.Id, actor: null, CancellationToken.None));
         _harness.Ledger.PeriodLocks.Items.Add(new PeriodLock(draft.Entry.FiscalPeriodId, PeriodLockChecker.GeneralLedger, Guid.NewGuid(), _harness.Ledger.Now));
 
-        await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PostDraftAsync(draft.Entry.Id, actor: null, CancellationToken.None));
+        await Assert.ThrowsAsync<PeriodLockedException>(() => _harness.Posting.PostDraftAsync(draft.Entry.Id, actor: null, CancellationToken.None));
     }
 
     [Fact]
@@ -382,7 +382,7 @@ public sealed class JournalPostingServiceTests
         var april = _harness.Ledger.FiscalPeriods.Items.First(p => p.PeriodNumber == 4);
         _harness.Ledger.PeriodLocks.Items.Add(new PeriodLock(april.Id, PeriodLockChecker.GeneralLedger, Guid.NewGuid(), _harness.Ledger.Now));
 
-        await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.ReverseAsync(original.Entry.Id, new DateOnly(2026, 4, 5), reason: null, actor: null, CancellationToken.None));
+        await Assert.ThrowsAsync<PeriodLockedException>(() => _harness.Posting.ReverseAsync(original.Entry.Id, new DateOnly(2026, 4, 5), reason: null, actor: null, CancellationToken.None));
         await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.ReverseAsync(original.Entry.Id, new DateOnly(2030, 1, 1), reason: null, actor: null, CancellationToken.None));
     }
 
