@@ -5,7 +5,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using FatturaFacile.Application.Academy.Missions;
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 using Microsoft.Extensions.Logging;

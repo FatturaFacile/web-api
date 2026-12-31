@@ -3,12 +3,13 @@
 // </copyright>
 
 using System.Globalization;
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Inventory.SafetySheets;
+using FatturaFacile.Application.VatCompliance;
 using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using MediatR;
+using ITabularPdfRenderer = FatturaFacile.Application.Common.Interfaces.ITabularPdfRenderer;
 
 namespace FatturaFacile.Application.DangerousGoods;
 

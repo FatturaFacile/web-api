@@ -2,7 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Messaging;
 
 namespace FatturaFacile.Application.DangerousGoods;
 

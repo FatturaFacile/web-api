@@ -6,7 +6,7 @@ using AutoMapper;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.DangerousGoods;
-using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 

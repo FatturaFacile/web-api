@@ -5,12 +5,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.Inventory.SafetySheets;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.Exceptions;
-using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
