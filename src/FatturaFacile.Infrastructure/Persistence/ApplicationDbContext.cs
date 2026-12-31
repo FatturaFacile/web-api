@@ -1406,6 +1406,9 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_processing_activities rows.</summary>
     public DbSet<AssociationProcessingActivity> AssociationProcessingActivities => Set<AssociationProcessingActivity>();
 
+    /// <summary>Gets the assoc_data_subject_requests rows.</summary>
+    public DbSet<AssociationDataSubjectRequest> AssociationDataSubjectRequests => Set<AssociationDataSubjectRequest>();
+
     /// <summary>Gets the assoc_consents rows.</summary>
     public DbSet<AssociationConsent> AssociationConsents => Set<AssociationConsent>();
 

@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers.Associations;
 
-/// <summary>The data protection records of the association: processing activities, consents and the register.</summary>
+/// <summary>The data protection records of the association: processing activities, consents, the register and the letters of appointment.</summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>
 [ApiController]
@@ -253,6 +253,23 @@ public sealed class AssociationPrivacyController(ISender mediator, ResourceMessa
     public async Task<IActionResult> RegisterPdf(CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ExportProcessingRegisterPdfQuery(), cancellationToken).ConfigureAwait(false);
+        return File(result.Content.ToArray(), result.ContentType, result.FileName);
+    }
+
+    /// <summary>The letter of appointment of a processor, a data protection officer or an authorized person.</summary>
+    /// <param name="id">The appointed subject.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("subjects/{id:guid}/appointment", Name = "associations.privacy.subjects.appointment")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Appointment(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetAppointmentPdfQuery(id), cancellationToken).ConfigureAwait(false);
         return File(result.Content.ToArray(), result.ContentType, result.FileName);
     }
 
