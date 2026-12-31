@@ -49,7 +49,7 @@ public sealed class RegistryQueryParameters
         QualificationStatus,
         RatingTier,
         Certification,
-        PoBlocked is "1" or "true" ? true : null,
+        string.Equals(PoBlocked, "1", StringComparison.Ordinal) || string.Equals(PoBlocked, "true", StringComparison.Ordinal) ? true : null,
         Search,
         Sort,
         Direction);

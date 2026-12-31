@@ -77,10 +77,10 @@ public sealed class SupplierMasterWorkflowTests : IDisposable
     [Fact]
     public async Task UnknownRecords_AreNotFound()
     {
-        var certificate = await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Send(new VerifyCertificationCommand(Guid.NewGuid(), "verified")));
-        var onboarding = await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Send(new SubmitOnboardingCommand(Guid.NewGuid())));
+        var certificate = await Assert.ThrowsAsync<EntityNotFoundException>(async () => _ = await _harness.Send(new VerifyCertificationCommand(Guid.NewGuid(), "verified")));
+        var onboarding = await Assert.ThrowsAsync<EntityNotFoundException>(async () => _ = await _harness.Send(new SubmitOnboardingCommand(Guid.NewGuid())));
         AddOwner();
-        var exception = await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Send(new RevokePoOverrideCommand(Guid.NewGuid())));
+        var exception = await Assert.ThrowsAsync<EntityNotFoundException>(async () => _ = await _harness.Send(new RevokePoOverrideCommand(Guid.NewGuid())));
 
         Assert.Equal("supplier_certification_not_found", certificate.Code);
         Assert.Equal("supplier_onboarding_not_found", onboarding.Code);
@@ -97,15 +97,15 @@ public sealed class SupplierMasterWorkflowTests : IDisposable
         var started = await _harness.Send(new StartOnboardingCommand(supplier.Id));
         var again = await _harness.Send(new StartOnboardingCommand(supplier.Id));
         var id = started.Id;
-        var unknown = await Record.ExceptionAsync(() => _harness.Send(new SaveOnboardingAnswersCommand(id, [new AnswerInput(Guid.NewGuid(), null, null)])));
+        var unknown = await Record.ExceptionAsync(async () => _ = await _harness.Send(new SaveOnboardingAnswersCommand(id, [new AnswerInput(Guid.NewGuid(), null, null)])));
         var answers = EsgCatalog.Questions.Select(q => new AnswerInput(q.Id, Value(q), null)).ToList();
         _ = await _harness.Send(new SaveOnboardingAnswersCommand(id, answers));
-        var withoutEvidence = await Record.ExceptionAsync(() => _harness.Send(new SubmitOnboardingCommand(id)));
+        var withoutEvidence = await Record.ExceptionAsync(async () => _ = await _harness.Send(new SubmitOnboardingCommand(id)));
         var evidenced = answers.ConvertAll(a => a with { EvidenceAttachmentId = Guid.NewGuid() });
         _ = await _harness.Send(new SaveOnboardingAnswersCommand(id, evidenced));
-        var undecided = await Record.ExceptionAsync(() => _harness.Send(new DecideOnboardingCommand(id, "approve", null, null, null)));
+        var undecided = await Record.ExceptionAsync(async () => _ = await _harness.Send(new DecideOnboardingCommand(id, "approve", null, null, null)));
         _ = await _harness.Send(new SubmitOnboardingCommand(id));
-        var frozen = await Record.ExceptionAsync(() => _harness.Send(new SaveOnboardingAnswersCommand(id, evidenced)));
+        var frozen = await Record.ExceptionAsync(async () => _ = await _harness.Send(new SaveOnboardingAnswersCommand(id, evidenced)));
         AddOwner();
         var rejected = await _harness.Send(new DecideOnboardingCommand(id, "reject", "Missing proof", "127.0.0.1", "test"));
         var reopened = await _harness.Send(new SaveOnboardingAnswersCommand(id, evidenced));
@@ -128,10 +128,10 @@ public sealed class SupplierMasterWorkflowTests : IDisposable
     {
         var supplier = _harness.AddSupplier();
         _ = _harness.AddMember(_harness.ActingUser);
-        var refused = await Record.ExceptionAsync(() => _harness.Send(new GrantPoOverrideCommand(supplier.Id, ["create"], "Urgent spare part", null)));
+        var refused = await Record.ExceptionAsync(async () => _ = await _harness.Send(new GrantPoOverrideCommand(supplier.Id, ["create"], "Urgent spare part", null)));
         _harness.Repository<TenantMembership>().Items.Clear();
         AddOwner();
-        var past = await Record.ExceptionAsync(() => _harness.Send(new GrantPoOverrideCommand(supplier.Id, ["create"], "Urgent spare part", _harness.Today.AddDays(-1))));
+        var past = await Record.ExceptionAsync(async () => _ = await _harness.Send(new GrantPoOverrideCommand(supplier.Id, ["create"], "Urgent spare part", _harness.Today.AddDays(-1))));
         var granted = await _harness.Send(new GrantPoOverrideCommand(supplier.Id, ["create", "issue"], " Urgent spare part ", _harness.Today.AddDays(5)));
         var revoked = await _harness.Send(new RevokePoOverrideCommand(granted.Id));
         var twice = await _harness.Send(new RevokePoOverrideCommand(granted.Id));

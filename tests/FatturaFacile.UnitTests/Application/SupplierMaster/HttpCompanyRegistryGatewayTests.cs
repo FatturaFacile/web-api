@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+#pragma warning disable IDISP014 // A test double without sockets.
 using System.Net;
 using System.Text;
 using FatturaFacile.Infrastructure.SupplierMaster;

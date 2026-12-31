@@ -64,9 +64,9 @@ public sealed class SupplierRegistryAndLookupTests : IDisposable
         var xlsx = await handler.Handle(new ExportSupplierRegistryQuery(filter, "xlsx"), CancellationToken.None);
         var document = await handler.Handle(new ExportSupplierRegistryQuery(new RegistryFilter(), "pdf"), CancellationToken.None);
 
-        Assert.Contains("'=1+1", Encoding.UTF8.GetString(csv.Content), StringComparison.Ordinal);
+        Assert.Contains("'=1+1", Encoding.UTF8.GetString(csv.Content.Span), StringComparison.Ordinal);
         Assert.EndsWith(".xlsx", xlsx.FileName, StringComparison.Ordinal);
-        Assert.NotEmpty(xlsx.Content);
+        Assert.False(xlsx.Content.IsEmpty);
         Assert.Equal("application/pdf", document.ContentType);
     }
 

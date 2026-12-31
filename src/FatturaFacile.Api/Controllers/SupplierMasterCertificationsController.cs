@@ -31,10 +31,8 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     [HttpGet("suppliers/{id:guid}/certifications", Name = "supplier-master.certifications.index")]
     [ModuleAccess(SupplierMasterRoute.Module)]
     [ProducesResponseType<CertificationVaultDto>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> CertificationsIndex(Guid id, CancellationToken cancellationToken)
-    {
-        return Ok(await mediator.Send(new GetSupplierCertificationsQuery(id), cancellationToken).ConfigureAwait(false));
-    }
+    public async Task<IActionResult> CertificationsIndex(Guid id, CancellationToken cancellationToken) =>
+        Ok(await mediator.Send(new GetSupplierCertificationsQuery(id), cancellationToken).ConfigureAwait(false));
 
     /// <summary>Adds a certificate.</summary>
     /// <param name="id">The id.</param>
@@ -74,11 +72,10 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     [HttpPost("certifications/{id:guid}/verify", Name = "supplier-master.certifications.verify")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<SupplierCertificationDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> CertificationsVerify(Guid id, [FromBody] VerifyCertificationCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> CertificationsVerify(Guid id, [FromBody] VerifyCertificationCommand body, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
+        ArgumentNullException.ThrowIfNull(body);
+        return CertificationsVerifyCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Removes a certificate.</summary>
@@ -128,11 +125,10 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     [HttpPut("onboardings/{id:guid}/answers", Name = "supplier-master.onboarding.answers")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<OnboardingDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> OnboardingAnswers(Guid id, [FromBody] SaveOnboardingAnswersCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> OnboardingAnswers(Guid id, [FromBody] SaveOnboardingAnswersCommand body, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
+        ArgumentNullException.ThrowIfNull(body);
+        return OnboardingAnswersCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Submits an onboarding.</summary>
@@ -157,7 +153,27 @@ public sealed class SupplierMasterCertificationsController(ISender mediator, Res
     [HttpPost("onboardings/{id:guid}/decision", Name = "supplier-master.onboarding.decide")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<OnboardingDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> OnboardingDecide(Guid id, [FromBody] DecideOnboardingCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> OnboardingDecide(Guid id, [FromBody] DecideOnboardingCommand body, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return OnboardingDecideCoreAsync(id, body, cancellationToken);
+    }
+
+    private async Task<IActionResult> CertificationsVerifyCoreAsync(Guid id, VerifyCertificationCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> OnboardingAnswersCoreAsync(Guid id, SaveOnboardingAnswersCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> OnboardingDecideCoreAsync(Guid id, DecideOnboardingCommand body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(body with { Id = id, IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(), UserAgent = Request.Headers.UserAgent.ToString() }, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);

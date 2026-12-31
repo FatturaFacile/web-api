@@ -58,11 +58,10 @@ public sealed class SupplierMasterRegistryController(ISender mediator, ResourceM
     /// <returns>The response.</returns>
     [HttpGet("export", Name = "supplier-master.export")]
     [ModuleAccess(SupplierMasterRoute.Module)]
-    public async Task<IActionResult> Export([FromQuery] RegistryQueryParameters filters, [FromQuery] string? format, CancellationToken cancellationToken)
+    public Task<IActionResult> Export([FromQuery] RegistryQueryParameters filters, [FromQuery] string? format, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filters);
-        var file = await mediator.Send(new ExportSupplierRegistryQuery(filters.ToFilter(), format ?? "csv"), cancellationToken).ConfigureAwait(false);
-        return File(file.Content.ToArray(), file.ContentType, file.FileName);
+        return ExportCoreAsync(filters, format, cancellationToken);
     }
 
     /// <summary>Lists the certificate types by country.</summary>
@@ -82,7 +81,7 @@ public sealed class SupplierMasterRegistryController(ISender mediator, ResourceM
     /// <returns>The response.</returns>
     [HttpPost("validate-identifier", Name = "supplier-master.validate-identifier")]
     [ModuleAccess(SupplierMasterRoute.Module)]
-    [ProducesResponseType<ApiResponse<IReadOnlyDictionary<string, object?>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyDictionary<string, object>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ValidateIdentifier([FromBody] ValidateIdentifierQuery body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
@@ -127,10 +126,10 @@ public sealed class SupplierMasterRegistryController(ISender mediator, ResourceM
     [HttpGet("suppliers", Name = "supplier-master.suppliers.index")]
     [ModuleAccess(SupplierMasterRoute.Module)]
     [ProducesResponseType<RegistryPage>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> SuppliersIndex([FromQuery] RegistryQueryParameters filters, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken)
+    public Task<IActionResult> SuppliersIndex([FromQuery] RegistryQueryParameters filters, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filters);
-        return Ok(await mediator.Send(new ListSupplierRegistryQuery(filters.ToFilter(), page, perPage), cancellationToken).ConfigureAwait(false));
+        return SuppliersIndexCoreAsync(filters, page, perPage, cancellationToken);
     }
 
     /// <summary>Shows the master data of a supplier.</summary>
@@ -161,4 +160,13 @@ public sealed class SupplierMasterRegistryController(ISender mediator, ResourceM
         var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
+
+    private async Task<IActionResult> ExportCoreAsync(RegistryQueryParameters filters, string? format, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new ExportSupplierRegistryQuery(filters.ToFilter(), format ?? "csv"), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
+    }
+
+    private async Task<IActionResult> SuppliersIndexCoreAsync(RegistryQueryParameters filters, int? page, int? perPage, CancellationToken cancellationToken) =>
+        Ok(await mediator.Send(new ListSupplierRegistryQuery(filters.ToFilter(), page, perPage), cancellationToken).ConfigureAwait(false));
 }

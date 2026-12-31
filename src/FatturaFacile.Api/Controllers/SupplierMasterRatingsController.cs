@@ -115,11 +115,10 @@ public sealed class SupplierMasterRatingsController(ISender mediator, ResourceMe
     [HttpPost("suppliers/{id:guid}/overrides", Name = "supplier-master.overrides.store")]
     [ModuleAccess(SupplierMasterRoute.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<PoOverrideDto>>(StatusCodes.Status201Created)]
-    public async Task<IActionResult> OverridesStore(Guid id, [FromBody] GrantPoOverrideCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> OverridesStore(Guid id, [FromBody] GrantPoOverrideCommand body, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(body with { SupplierId = id }, cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
-        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+        ArgumentNullException.ThrowIfNull(body);
+        return OverridesStoreCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Revokes an override.</summary>
@@ -134,5 +133,12 @@ public sealed class SupplierMasterRatingsController(ISender mediator, ResourceMe
         var result = await mediator.Send(new RevokePoOverrideCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
+    }
+
+    private async Task<IActionResult> OverridesStoreCoreAsync(Guid id, GrantPoOverrideCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { SupplierId = id }, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("supplier_master.message.saved", "Saved.", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
 }

@@ -26,8 +26,8 @@ public sealed class SupplierComplianceTests : IDisposable
         var matrix = CertificationRules.Matrix([expired], "IT", new DateOnly(2026, 12, 1));
         var issues = CertificationRules.BlockingIssues(matrix);
 
-        Assert.Contains(issues, i => i is { Code: "certification_missing", DocumentType: "rc_insurance" });
-        Assert.Contains(issues, i => i is { Code: "certification_expired", DocumentType: "durc" });
+        Assert.Contains(("certification_missing", "rc_insurance"), issues.Select(i => (i.Code, i.DocumentType)));
+        Assert.Contains(("certification_expired", "durc"), issues.Select(i => (i.Code, i.DocumentType)));
         Assert.Equal(0m, CertificationRules.ValidityScore(matrix));
         Assert.Equal("CH", CertificationRules.Country(null, "CHE-1"));
         Assert.Equal("IT", CertificationRules.Country(null, null));

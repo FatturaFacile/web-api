@@ -23,7 +23,7 @@ public sealed class EsgScoringTests
     [InlineData("c_subcontractor_vetting", "audit", 40)]
     public void Score_FollowsTheType(string code, string value, int expected)
     {
-        var question = EsgCatalog.Questions.Single(q => q.Code == code);
+        var question = EsgCatalog.Questions.Single(q => string.Equals(q.Code, code, StringComparison.Ordinal));
 
         Assert.Equal(expected, EsgScoring.Score(question, [value], hasEvidence: false));
     }
@@ -32,7 +32,7 @@ public sealed class EsgScoringTests
     [Fact]
     public void Score_OfAnEmptyAnswer()
     {
-        var file = EsgCatalog.Questions.Single(q => q.Code == "c_tax_compliance");
+        var file = EsgCatalog.Questions.Single(q => string.Equals(q.Code, "c_tax_compliance", StringComparison.Ordinal));
 
         Assert.Equal(100m, EsgScoring.Score(file, [], hasEvidence: true));
         Assert.Null(EsgScoring.Score(file, [], hasEvidence: false));
@@ -42,7 +42,7 @@ public sealed class EsgScoringTests
     [Fact]
     public void Summarise_CountsRequiredQuestions()
     {
-        var scores = EsgCatalog.Questions.ToDictionary(q => q.Id, q => q.Pillar == "E" ? (decimal?)100m : null);
+        var scores = EsgCatalog.Questions.ToDictionary(q => q.Id, q => string.Equals(q.Pillar, "E", StringComparison.Ordinal) ? (decimal?)100m : null);
 
         var (pillars, overall) = EsgScoring.Summarise(scores);
 

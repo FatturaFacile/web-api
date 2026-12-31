@@ -38,14 +38,12 @@ public sealed class HttpCompanyRegistryGateway(HttpClient client, IOptions<Compa
         }
 
         var (status, body) = await SendAsync(request, cancellationToken).ConfigureAwait(false);
-        if (status == HttpStatusCode.NotFound)
+        return (status, body) switch
         {
-            return [];
-        }
-
-        return body is { ValueKind: JsonValueKind.Array } list
-            ? [.. Enumerable.Range(0, Math.Min(list.GetArrayLength(), MaxCandidates)).Select(i => Company(list[i]))]
-            : null;
+            (HttpStatusCode.NotFound, _) => [],
+            (_, { ValueKind: JsonValueKind.Array } list) => [.. Enumerable.Range(0, Math.Min(list.GetArrayLength(), MaxCandidates)).Select(i => Company(list[i]))],
+            _ => null,
+        };
     }
 
     /// <inheritdoc/>
