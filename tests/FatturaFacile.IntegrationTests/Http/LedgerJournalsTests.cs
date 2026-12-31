@@ -398,9 +398,9 @@ public sealed class LedgerJournalsTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var debit = await client.CreateAccountAsync("1100");
         var credit = await client.CreateAccountAsync("4000", type: "revenue");
-        var year = await client.CreateFiscalYearAsync(2026);
-        var march = await client.CreateFiscalPeriodAsync(year.Id(), 2026, 3);
-        _ = await client.CreateFiscalPeriodAsync(year.Id(), 2026, 4);
+        var year = await client.EnsureFiscalYearAsync(2026);
+        var march = await client.EnsureFiscalPeriodAsync(year.Id(), 2026, 3);
+        _ = await client.EnsureFiscalPeriodAsync(year.Id(), 2026, 4);
         return new JournalAccounts(Guid.Empty, debit.Id(), credit.Id(), "1100", year.Id(), march.Id());
     }
 

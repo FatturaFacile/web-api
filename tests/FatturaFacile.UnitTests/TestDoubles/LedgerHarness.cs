@@ -475,13 +475,24 @@ public sealed class LedgerHarness
     /// <returns>The fiscal year.</returns>
     public FiscalYear AddCalendarYear(int year = 2026, bool closed = false)
     {
-        var fiscalYear = new FiscalYear(string.Create(CultureInfo.InvariantCulture, $"FY{year}"), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
-        FiscalYears.Items.Add(fiscalYear);
+        var fiscalYear = AddYearWithoutPeriods(year);
         for (var month = 1; month <= 12; month++)
         {
             _ = AddPeriod(fiscalYear, month, closed);
         }
 
+        return fiscalYear;
+    }
+
+    /// <summary>
+    /// Adds a calendar fiscal year to the repository, for a test that adds the periods it needs itself.
+    /// </summary>
+    /// <param name="year">The calendar year.</param>
+    /// <returns>The fiscal year.</returns>
+    public FiscalYear AddYearWithoutPeriods(int year = 2026)
+    {
+        var fiscalYear = new FiscalYear(string.Create(CultureInfo.InvariantCulture, $"FY{year}"), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+        FiscalYears.Items.Add(fiscalYear);
         return fiscalYear;
     }
 

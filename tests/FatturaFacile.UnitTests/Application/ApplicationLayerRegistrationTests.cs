@@ -133,7 +133,7 @@ public sealed class ApplicationLayerRegistrationTests
             .ToList();
 
         Assert.Equal(
-            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>), typeof(OutboxBehavior<,>)],
+            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(PostingDateGuardBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>), typeof(OutboxBehavior<,>)],
             behaviors);
     }
 

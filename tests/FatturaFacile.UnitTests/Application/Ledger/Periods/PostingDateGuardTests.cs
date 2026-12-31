@@ -24,7 +24,7 @@ public sealed class PostingDateGuardTests
     [InlineData(31)]
     public async Task EnsureCanPost_TheFirstAndLastDayOfAPeriodBelongToIt(int day)
     {
-        var year = _harness.AddCalendarYear();
+        var year = _harness.AddYearWithoutPeriods();
         var january = _harness.AddPeriod(year, 1);
         _ = _harness.AddPeriod(year, 2);
         january.Close();
@@ -42,7 +42,7 @@ public sealed class PostingDateGuardTests
     [Fact]
     public async Task EnsureCanPost_ASoftClosedPeriodTakesPostingsOfPrivilegedCallersOnly()
     {
-        var period = _harness.AddPeriod(_harness.AddCalendarYear(), 1);
+        var period = _harness.AddPeriod(_harness.AddYearWithoutPeriods(), 1);
         period.SoftClose();
 
         await Post(new DateOnly(2026, 1, 15));
@@ -54,7 +54,7 @@ public sealed class PostingDateGuardTests
     [Fact]
     public async Task EnsureCanPost_ALockedGeneralLedgerRefusesAnOpenPeriod()
     {
-        var period = _harness.AddPeriod(_harness.AddCalendarYear(), 1);
+        var period = _harness.AddPeriod(_harness.AddYearWithoutPeriods(), 1);
         _harness.PeriodLocks.Items.Add(new PeriodLock(period.Id, "GL", Guid.NewGuid(), _harness.Now));
 
         _ = await Assert.ThrowsAsync<PeriodLockedException>(() => Post(new DateOnly(2026, 1, 15)));
