@@ -4576,6 +4576,586 @@
         }
       }
     },
+    "/api/v1/adr/un-catalog": {
+      "get": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Searches the UN catalogue.",
+        "operationId": "adr.un-catalog.index",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Adds a company catalogue entry.",
+        "operationId": "adr.un-catalog.store",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/un-catalog/{id}": {
+      "get": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Reads a catalogue entry.",
+        "operationId": "adr.un-catalog.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Changes a company catalogue entry.",
+        "operationId": "adr.un-catalog.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Deletes a company catalogue entry.",
+        "operationId": "adr.un-catalog.destroy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/mixed-loading-rules": {
+      "get": {
+        "tags": [
+          "AdrCatalog"
+        ],
+        "summary": "Lists the mixed loading rules.",
+        "operationId": "adr.mixed-loading-rules.index",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/calculate-simulation": {
+      "post": {
+        "tags": [
+          "AdrDeliveryNotes"
+        ],
+        "summary": "Simulates the ADR evaluation of a load.",
+        "operationId": "adr.simulate",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ddt/{id}/adr-summary": {
+      "get": {
+        "tags": [
+          "AdrDeliveryNotes"
+        ],
+        "summary": "Evaluates a delivery note.",
+        "operationId": "adr.ddt.summary",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ddt/{id}/adr-assignment": {
+      "put": {
+        "tags": [
+          "AdrDeliveryNotes"
+        ],
+        "summary": "Assigns driver and vehicle to a delivery note.",
+        "operationId": "adr.ddt.assignment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ddt/{id}/adr-instructions-pdf": {
+      "get": {
+        "tags": [
+          "AdrDeliveryNotes"
+        ],
+        "summary": "Prints the written instructions of a delivery note.",
+        "operationId": "adr.ddt.instructions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/drivers": {
+      "get": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Lists the drivers.",
+        "operationId": "adr.drivers.index",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Adds a driver.",
+        "operationId": "adr.drivers.store",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/drivers/{id}": {
+      "put": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Changes a driver.",
+        "operationId": "adr.drivers.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Deletes a driver.",
+        "operationId": "adr.drivers.destroy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/vehicles": {
+      "get": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Lists the vehicles.",
+        "operationId": "adr.vehicles.index",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Adds a vehicle.",
+        "operationId": "adr.vehicles.store",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adr/vehicles/{id}": {
+      "put": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Changes a vehicle.",
+        "operationId": "adr.vehicles.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdrEquipment"
+        ],
+        "summary": "Deletes a vehicle.",
+        "operationId": "adr.vehicles.destroy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/adventure-parks/courses/daily-opening-check": {
       "get": {
         "tags": [
@@ -237890,6 +238470,188 @@
         }
       }
     },
+    "/api/v1/products/{id}/dangerous-profile": {
+      "get": {
+        "tags": [
+          "ProductDangerousGoods"
+        ],
+        "summary": "Reads the dangerous profile of a product.",
+        "operationId": "adr.profile.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProductDangerousGoods"
+        ],
+        "summary": "Saves the dangerous profile of a product.",
+        "operationId": "adr.profile.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}/sds-revisions": {
+      "get": {
+        "tags": [
+          "ProductDangerousGoods"
+        ],
+        "summary": "Lists the revisions of the sheet.",
+        "operationId": "adr.sds.index",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ProductDangerousGoods"
+        ],
+        "summary": "Uploads a draft revision (multipart, a PDF of at most 20 MB). Send an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "adr.sds.store",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The product.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "The optional key that makes a retry safe.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ContentType": {
+                    "type": "string"
+                  },
+                  "ContentDisposition": {
+                    "type": "string"
+                  },
+                  "Headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "Length": {
+                    "pattern": "^-?(?:0|[1-9]\\d*)$",
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "format": "int64"
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "FileName": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The revision.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{id}/billing-contract": {
       "get": {
         "tags": [
@@ -284018,6 +284780,167 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sds-revisions/{id}/audience": {
+      "get": {
+        "tags": [
+          "SdsDeliveries"
+        ],
+        "summary": "Previews whom a revision reaches.",
+        "operationId": "adr.sds.audience",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sds-revisions/{id}/publish": {
+      "post": {
+        "tags": [
+          "SdsDeliveries"
+        ],
+        "summary": "Publishes a draft revision.",
+        "operationId": "adr.sds.publish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sds-deliveries": {
+      "get": {
+        "tags": [
+          "SdsDeliveries"
+        ],
+        "summary": "Pages the delivery ledger.",
+        "operationId": "adr.deliveries.index",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sds-deliveries/export": {
+      "get": {
+        "tags": [
+          "SdsDeliveries"
+        ],
+        "summary": "Exports the delivery ledger (csv or pdf).",
+        "operationId": "adr.deliveries.export",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sds-deliveries/manual-send": {
+      "post": {
+        "tags": [
+          "SdsDeliveries"
+        ],
+        "summary": "Sends a safety data sheet by hand.",
+        "operationId": "adr.deliveries.manual-send",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "The optional key that makes a retry safe.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
             }
           }
         }
@@ -711872,6 +712795,15 @@
       "name": "AdminUserTenantAccess"
     },
     {
+      "name": "AdrCatalog"
+    },
+    {
+      "name": "AdrDeliveryNotes"
+    },
+    {
+      "name": "AdrEquipment"
+    },
+    {
       "name": "AdventureParksDailyChecks"
     },
     {
@@ -714314,6 +715246,9 @@
       "name": "ProductCategories"
     },
     {
+      "name": "ProductDangerousGoods"
+    },
+    {
       "name": "ProjectBilling"
     },
     {
@@ -714696,6 +715631,9 @@
     },
     {
       "name": "SdiPec"
+    },
+    {
+      "name": "SdsDeliveries"
     },
     {
       "name": "SecurityPii"

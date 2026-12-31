@@ -14,6 +14,7 @@ using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.CertifiedMail;
 using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.ContractAuthoring;
+using FatturaFacile.Api.DangerousGoods;
 using FatturaFacile.Api.DataExport;
 using FatturaFacile.Api.Documentation;
 using FatturaFacile.Api.Errors;
@@ -218,6 +219,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<DataExportHostedService>();
         _ = services.AddSingleton<WebhookDeliveryRunner>();
         _ = services.AddHostedService<WebhookDeliveryHostedService>();
+        _ = services.AddSingleton<SdsDispatchRunner>();
+        _ = services.AddHostedService<SdsDispatchHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();
         _ = services.AddHostedService<OaiTransmissionHostedService>();
         _ = services.AddSingleton<CollaborationWorkspace.CollaborationWorkspaceRunner>();

@@ -44,6 +44,7 @@ using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.DangerousGoods;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DataExport;
 using FatturaFacile.Application.DataMigration;
@@ -207,6 +208,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Revaluations",
         "FatturaFacile.Application.Currencies.Settings",
         "FatturaFacile.Application.Currencies.Sync",
+        "FatturaFacile.Application.DangerousGoods",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DataExport",
         "FatturaFacile.Application.Outbox",
@@ -471,6 +473,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<CustomsMappingProfile>();
+            cfg.AddProfile<DangerousGoodsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<TaxEngineMappingProfile>();
             cfg.AddProfile<MultiCountryTaxEngineMappingProfile>();
@@ -633,6 +636,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddFiscalRetail();
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
+        _ = services.AddDangerousGoods();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();

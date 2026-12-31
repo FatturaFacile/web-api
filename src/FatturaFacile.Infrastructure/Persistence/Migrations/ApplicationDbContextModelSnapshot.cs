@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231095925_AddTransactionalOutbox";
+    public override string LastMigrationId => "20261231191115_AddTransactionalOutbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40811,6 +40811,831 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "TariffGridId");
 
                 b.ToTable("customs_tariff_grid_rates");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrDriverCertificate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("CfpAdrClasses")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("cfp_adr_classes");
+
+                b.Property<DateOnly>("CfpAdrExpiryDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("cfp_adr_expiry_date");
+
+                b.Property<string>("CfpAdrNumber")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("cfp_adr_number");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DriverName")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("driver_name");
+
+                b.Property<Guid?>("EmployeeId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "CfpAdrExpiryDate");
+
+                b.ToTable("adr_driver_certificates");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrMixedLoadingRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("ClassA")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("class_a");
+
+                b.Property<string>("ClassB")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("class_b");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("ReasonCode")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("reason_code");
+
+                b.Property<string>("Rule")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("rule");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("source");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ClassA", "ClassB");
+
+                b.ToTable("adr_mixed_loading_rules");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrUnCatalogEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("CatalogKey")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("catalog_key");
+
+                b.Property<string>("ClassificationCode")
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("classification_code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<bool>("EnvironmentalHazard")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("environmental_hazard");
+
+                b.Property<string>("EqCode")
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("eq_code");
+
+                b.Property<string>("HazardClass")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hazard_class");
+
+                b.Property<string>("Labels")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("labels");
+
+                b.Property<decimal?>("LqMaxQuantity")
+                    .HasPrecision(12, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("lq_max_quantity");
+
+                b.Property<string>("LqUnit")
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("lq_unit");
+
+                b.Property<string>("PackingGroup")
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("packing_group");
+
+                b.Property<string>("ProperShippingNameDe")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proper_shipping_name_de");
+
+                b.Property<string>("ProperShippingNameEn")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proper_shipping_name_en");
+
+                b.Property<string>("ProperShippingNameFr")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proper_shipping_name_fr");
+
+                b.Property<string>("ProperShippingNameIt")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proper_shipping_name_it");
+
+                b.Property<string>("QuantityBasis")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("quantity_basis");
+
+                b.Property<bool>("RequiresTechnicalName")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("requires_technical_name");
+
+                b.Property<string>("SpecialProvisions")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("special_provisions");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<int>("TransportCategory")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("transport_category");
+
+                b.Property<string>("TunnelRestrictionCode")
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tunnel_restriction_code");
+
+                b.Property<string>("UnNumber")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("un_number");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "CatalogKey");
+
+                b.HasIndex("UnNumber", "PackingGroup");
+
+                b.ToTable("adr_un_catalog");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrVehicleProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly?>("AdrVehicleCertificateExpiry")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("adr_vehicle_certificate_expiry");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid?>("FleetVehicleId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("fleet_vehicle_id");
+
+                b.Property<bool>("HasAdrEquipmentKit")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("has_adr_equipment_kit");
+
+                b.Property<bool>("HasOrangePlates")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("has_orange_plates");
+
+                b.Property<string>("LicensePlate")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("license_plate");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TunnelPermitCategory")
+                    .HasMaxLength(1)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tunnel_permit_category");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "LicensePlate");
+
+                b.ToTable("adr_vehicle_profiles");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.CustomerSdsDelivery", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime?>("DeliveredAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("delivered_at");
+
+                b.Property<string>("DeliveryStatus")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("delivery_status");
+
+                b.Property<string>("DispatchChannel")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("dispatch_channel");
+
+                b.Property<string>("ErrorMessage")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("error_message");
+
+                b.Property<string>("LanguageSent")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("language_sent");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_id");
+
+                b.Property<string>("ProviderMessageId")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("provider_message_id");
+
+                b.Property<string>("RecipientEmail")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("recipient_email");
+
+                b.Property<string>("RecipientPec")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("recipient_pec");
+
+                b.Property<Guid>("SdsDocumentRevisionId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("sds_document_revision_id");
+
+                b.Property<string>("SdsSha256Snapshot")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("sds_sha256_snapshot");
+
+                b.Property<DateTime?>("SentAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("sent_at");
+
+                b.Property<Guid?>("SourceDocumentId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("source_document_id");
+
+                b.Property<string>("SourceDocumentType")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("source_document_type");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TriggerType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("trigger_type");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SdsDocumentRevisionId", "CustomerId");
+
+                b.HasIndex("TenantId", "CustomerId", "ProductId");
+
+                b.ToTable("customer_sds_deliveries");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.DeliveryNoteAdrSummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("AdrValidationWarningsJson")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("adr_validation_warnings_json");
+
+                b.Property<DateTime>("CalculatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("calculated_at");
+
+                b.Property<string>("CategoryBreakdownJson")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("category_breakdown_json");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("DeliveryNoteId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("delivery_note_id");
+
+                b.Property<bool?>("DriverAdrValid")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("driver_adr_valid");
+
+                b.Property<Guid?>("DriverCertificateId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("driver_certificate_id");
+
+                b.Property<bool>("HasMixedLoadingViolation")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("has_mixed_loading_violation");
+
+                b.Property<bool>("Is1000PointsExempt")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is1000_points_exempt");
+
+                b.Property<string>("RestrictiveTunnelCode")
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("restrictive_tunnel_code");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalAdrPoints")
+                    .HasPrecision(14, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("total_adr_points");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid?>("VehicleProfileId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("vehicle_profile_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "DeliveryNoteId");
+
+                b.ToTable("delivery_note_adr_summaries");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.ProductDangerousProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AdrUnCatalogId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("adr_un_catalog_id");
+
+                b.Property<string>("CasNumbers")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("cas_numbers");
+
+                b.Property<decimal?>("ContentPerUnit")
+                    .HasPrecision(12, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("content_per_unit");
+
+                b.Property<string>("ContentUnit")
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("content_unit");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("CustomTechnicalNameDe")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("custom_technical_name_de");
+
+                b.Property<string>("CustomTechnicalNameEn")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("custom_technical_name_en");
+
+                b.Property<string>("CustomTechnicalNameFr")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("custom_technical_name_fr");
+
+                b.Property<string>("CustomTechnicalNameIt")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("custom_technical_name_it");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal?>("DensityKgL")
+                    .HasPrecision(8, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("density_kg_l");
+
+                b.Property<string>("EcNumbers")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ec_numbers");
+
+                b.Property<string>("GhsPictograms")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ghs_pictograms");
+
+                b.Property<string>("HazardStatements")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hazard_statements");
+
+                b.Property<bool>("IsDangerousGood")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_dangerous_good");
+
+                b.Property<bool>("IsExceptedQuantity")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_excepted_quantity");
+
+                b.Property<bool>("IsLimitedQuantity")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_limited_quantity");
+
+                b.Property<decimal?>("NetExplosiveMassKg")
+                    .HasPrecision(12, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("net_explosive_mass_kg");
+
+                b.Property<string>("PrecautionaryStatements")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("precautionary_statements");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_id");
+
+                b.Property<string>("SignalWord")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("signal_word");
+
+                b.Property<string>("StorageClassTrgs510")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("storage_class_trgs510");
+
+                b.Property<string>("SuvaVkfNotes")
+                    .HasMaxLength(5000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("suva_vkf_notes");
+
+                b.Property<string>("SwissRpcSzid")
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("swiss_rpc_szid");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("UfiCode")
+                    .HasMaxLength(19)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ufi_code");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AdrUnCatalogId");
+
+                b.HasIndex("TenantId", "ProductId");
+
+                b.ToTable("product_dangerous_profiles");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.SdsDocumentRevision", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("ChangeSummary")
+                    .HasMaxLength(5000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("change_summary");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateOnly?>("EffectiveDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("effective_date");
+
+                b.Property<string>("FileHashSha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_hash_sha256");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_name");
+
+                b.Property<string>("FilePath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_path");
+
+                b.Property<bool>("IsExtendedSds")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_extended_sds");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("language");
+
+                b.Property<bool>("OpchimCompliant")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("opchim_compliant");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_id");
+
+                b.Property<DateTime?>("PublishedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("published_at");
+
+                b.Property<Guid?>("PublishedByUserId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("published_by_user_id");
+
+                b.Property<bool>("ReachCompliant")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("reach_compliant");
+
+                b.Property<DateOnly>("RevisionDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("revision_date");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("VersionNumber")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("version_number");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ProductId", "Language", "Status");
+
+                b.ToTable("sds_document_revisions");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Dashboard.DashboardLayout", b =>

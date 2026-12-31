@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231101130_AddTransactionalOutbox";
+    public override string LastMigrationId => "20261231191117_AddTransactionalOutbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40816,6 +40816,831 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "TariffGridId");
 
                 b.ToTable("customs_tariff_grid_rates");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrDriverCertificate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string[]>("CfpAdrClasses")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("cfp_adr_classes");
+
+                b.Property<DateOnly>("CfpAdrExpiryDate")
+                    .HasColumnType("date")
+                    .HasColumnName("cfp_adr_expiry_date");
+
+                b.Property<string>("CfpAdrNumber")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("cfp_adr_number");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DriverName")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)")
+                    .HasColumnName("driver_name");
+
+                b.Property<Guid?>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "CfpAdrExpiryDate");
+
+                b.ToTable("adr_driver_certificates");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrMixedLoadingRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ClassA")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)")
+                    .HasColumnName("class_a");
+
+                b.Property<string>("ClassB")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)")
+                    .HasColumnName("class_b");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("ReasonCode")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("reason_code");
+
+                b.Property<string>("Rule")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("rule");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("source");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ClassA", "ClassB");
+
+                b.ToTable("adr_mixed_loading_rules");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrUnCatalogEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("CatalogKey")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("catalog_key");
+
+                b.Property<string>("ClassificationCode")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("classification_code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<bool>("EnvironmentalHazard")
+                    .HasColumnType("boolean")
+                    .HasColumnName("environmental_hazard");
+
+                b.Property<string>("EqCode")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)")
+                    .HasColumnName("eq_code");
+
+                b.Property<string>("HazardClass")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)")
+                    .HasColumnName("hazard_class");
+
+                b.Property<string[]>("Labels")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("labels");
+
+                b.Property<decimal?>("LqMaxQuantity")
+                    .HasPrecision(12, 3)
+                    .HasColumnType("numeric(12,3)")
+                    .HasColumnName("lq_max_quantity");
+
+                b.Property<string>("LqUnit")
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("lq_unit");
+
+                b.Property<string>("PackingGroup")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)")
+                    .HasColumnName("packing_group");
+
+                b.Property<string>("ProperShippingNameDe")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("proper_shipping_name_de");
+
+                b.Property<string>("ProperShippingNameEn")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("proper_shipping_name_en");
+
+                b.Property<string>("ProperShippingNameFr")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("proper_shipping_name_fr");
+
+                b.Property<string>("ProperShippingNameIt")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("proper_shipping_name_it");
+
+                b.Property<string>("QuantityBasis")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("quantity_basis");
+
+                b.Property<bool>("RequiresTechnicalName")
+                    .HasColumnType("boolean")
+                    .HasColumnName("requires_technical_name");
+
+                b.Property<string[]>("SpecialProvisions")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("special_provisions");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<int>("TransportCategory")
+                    .HasColumnType("integer")
+                    .HasColumnName("transport_category");
+
+                b.Property<string>("TunnelRestrictionCode")
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasColumnName("tunnel_restriction_code");
+
+                b.Property<string>("UnNumber")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)")
+                    .HasColumnName("un_number");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "CatalogKey");
+
+                b.HasIndex("UnNumber", "PackingGroup");
+
+                b.ToTable("adr_un_catalog");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.AdrVehicleProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly?>("AdrVehicleCertificateExpiry")
+                    .HasColumnType("date")
+                    .HasColumnName("adr_vehicle_certificate_expiry");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid?>("FleetVehicleId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fleet_vehicle_id");
+
+                b.Property<bool>("HasAdrEquipmentKit")
+                    .HasColumnType("boolean")
+                    .HasColumnName("has_adr_equipment_kit");
+
+                b.Property<bool>("HasOrangePlates")
+                    .HasColumnType("boolean")
+                    .HasColumnName("has_orange_plates");
+
+                b.Property<string>("LicensePlate")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("license_plate");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TunnelPermitCategory")
+                    .HasMaxLength(1)
+                    .HasColumnType("character varying(1)")
+                    .HasColumnName("tunnel_permit_category");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "LicensePlate");
+
+                b.ToTable("adr_vehicle_profiles");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.CustomerSdsDelivery", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime?>("DeliveredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("delivered_at");
+
+                b.Property<string>("DeliveryStatus")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasColumnName("delivery_status");
+
+                b.Property<string>("DispatchChannel")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("character varying(5)")
+                    .HasColumnName("dispatch_channel");
+
+                b.Property<string>("ErrorMessage")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("error_message");
+
+                b.Property<string>("LanguageSent")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("language_sent");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("product_id");
+
+                b.Property<string>("ProviderMessageId")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("provider_message_id");
+
+                b.Property<string>("RecipientEmail")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("recipient_email");
+
+                b.Property<string>("RecipientPec")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("recipient_pec");
+
+                b.Property<Guid>("SdsDocumentRevisionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("sds_document_revision_id");
+
+                b.Property<string>("SdsSha256Snapshot")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("sds_sha256_snapshot");
+
+                b.Property<DateTime?>("SentAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("sent_at");
+
+                b.Property<Guid?>("SourceDocumentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("source_document_id");
+
+                b.Property<string>("SourceDocumentType")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("source_document_type");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TriggerType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("trigger_type");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SdsDocumentRevisionId", "CustomerId");
+
+                b.HasIndex("TenantId", "CustomerId", "ProductId");
+
+                b.ToTable("customer_sds_deliveries");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.DeliveryNoteAdrSummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AdrValidationWarningsJson")
+                    .HasColumnType("text")
+                    .HasColumnName("adr_validation_warnings_json");
+
+                b.Property<DateTime>("CalculatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("calculated_at");
+
+                b.Property<string>("CategoryBreakdownJson")
+                    .HasColumnType("text")
+                    .HasColumnName("category_breakdown_json");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("DeliveryNoteId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("delivery_note_id");
+
+                b.Property<bool?>("DriverAdrValid")
+                    .HasColumnType("boolean")
+                    .HasColumnName("driver_adr_valid");
+
+                b.Property<Guid?>("DriverCertificateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("driver_certificate_id");
+
+                b.Property<bool>("HasMixedLoadingViolation")
+                    .HasColumnType("boolean")
+                    .HasColumnName("has_mixed_loading_violation");
+
+                b.Property<bool>("Is1000PointsExempt")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is1000_points_exempt");
+
+                b.Property<string>("RestrictiveTunnelCode")
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasColumnName("restrictive_tunnel_code");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalAdrPoints")
+                    .HasPrecision(14, 3)
+                    .HasColumnType("numeric(14,3)")
+                    .HasColumnName("total_adr_points");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid?>("VehicleProfileId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("vehicle_profile_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "DeliveryNoteId");
+
+                b.ToTable("delivery_note_adr_summaries");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.ProductDangerousProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AdrUnCatalogId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("adr_un_catalog_id");
+
+                b.Property<string[]>("CasNumbers")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("cas_numbers");
+
+                b.Property<decimal?>("ContentPerUnit")
+                    .HasPrecision(12, 4)
+                    .HasColumnType("numeric(12,4)")
+                    .HasColumnName("content_per_unit");
+
+                b.Property<string>("ContentUnit")
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("content_unit");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("CustomTechnicalNameDe")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("custom_technical_name_de");
+
+                b.Property<string>("CustomTechnicalNameEn")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("custom_technical_name_en");
+
+                b.Property<string>("CustomTechnicalNameFr")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("custom_technical_name_fr");
+
+                b.Property<string>("CustomTechnicalNameIt")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("custom_technical_name_it");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal?>("DensityKgL")
+                    .HasPrecision(8, 4)
+                    .HasColumnType("numeric(8,4)")
+                    .HasColumnName("density_kg_l");
+
+                b.Property<string[]>("EcNumbers")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("ec_numbers");
+
+                b.Property<string[]>("GhsPictograms")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("ghs_pictograms");
+
+                b.Property<string[]>("HazardStatements")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("hazard_statements");
+
+                b.Property<bool>("IsDangerousGood")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_dangerous_good");
+
+                b.Property<bool>("IsExceptedQuantity")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_excepted_quantity");
+
+                b.Property<bool>("IsLimitedQuantity")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_limited_quantity");
+
+                b.Property<decimal?>("NetExplosiveMassKg")
+                    .HasPrecision(12, 4)
+                    .HasColumnType("numeric(12,4)")
+                    .HasColumnName("net_explosive_mass_kg");
+
+                b.Property<string[]>("PrecautionaryStatements")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("precautionary_statements");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("product_id");
+
+                b.Property<string>("SignalWord")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("signal_word");
+
+                b.Property<string>("StorageClassTrgs510")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("storage_class_trgs510");
+
+                b.Property<string>("SuvaVkfNotes")
+                    .HasMaxLength(5000)
+                    .HasColumnType("character varying(5000)")
+                    .HasColumnName("suva_vkf_notes");
+
+                b.Property<string>("SwissRpcSzid")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("swiss_rpc_szid");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("UfiCode")
+                    .HasMaxLength(19)
+                    .HasColumnType("character varying(19)")
+                    .HasColumnName("ufi_code");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AdrUnCatalogId");
+
+                b.HasIndex("TenantId", "ProductId");
+
+                b.ToTable("product_dangerous_profiles");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DangerousGoods.SdsDocumentRevision", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ChangeSummary")
+                    .HasMaxLength(5000)
+                    .HasColumnType("character varying(5000)")
+                    .HasColumnName("change_summary");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateOnly?>("EffectiveDate")
+                    .HasColumnType("date")
+                    .HasColumnName("effective_date");
+
+                b.Property<string>("FileHashSha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("file_hash_sha256");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("file_name");
+
+                b.Property<string>("FilePath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("file_path");
+
+                b.Property<bool>("IsExtendedSds")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_extended_sds");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("language");
+
+                b.Property<bool>("OpchimCompliant")
+                    .HasColumnType("boolean")
+                    .HasColumnName("opchim_compliant");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("product_id");
+
+                b.Property<DateTime?>("PublishedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("published_at");
+
+                b.Property<Guid?>("PublishedByUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("published_by_user_id");
+
+                b.Property<bool>("ReachCompliant")
+                    .HasColumnType("boolean")
+                    .HasColumnName("reach_compliant");
+
+                b.Property<DateOnly>("RevisionDate")
+                    .HasColumnType("date")
+                    .HasColumnName("revision_date");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("VersionNumber")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasColumnName("version_number");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ProductId", "Language", "Status");
+
+                b.ToTable("sds_document_revisions");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Dashboard.DashboardLayout", b =>
