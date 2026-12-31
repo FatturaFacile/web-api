@@ -13,7 +13,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class AiGovernanceRoutingPolicyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Root = AiGovernanceTestSupport.Root + "/routing-policies";
-    private const string PoliciesRoot = AiGovernanceTestSupport.Root;
+    private const string PoliciesRoot = AiGovernanceTestSupport.Root + "/policy";
     private const string Missing = "/00000000-0000-0000-0000-000000000001";
 
     public static TheoryData<string, string> AllEndpoints { get; } = new()
@@ -49,7 +49,8 @@ public sealed class AiGovernanceRoutingPolicyTests(ApiFactory factory) : IClassF
             using var client = await factory.CreateBearerClientAsync(email);
             using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), Root + path) { Content = JsonContent.Create(new { }) });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            // A read-only role is refused by the tenant context before the module check on every write.
+            Assert.Equal(string.Equals(email, world.ReaderEmail, StringComparison.Ordinal) && !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase) ? "read_only_access" : "module_access_denied", await response.ProblemCodeAsync());
         }
     }
 
@@ -264,7 +265,7 @@ public sealed class AiGovernanceRoutingPolicyTests(ApiFactory factory) : IClassF
             region_code = "XX",
             max_tokens_per_request = 5,
         });
-        using var types = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "internal", primary_provider = "ollama", model_name = 7, is_active = "yes", is_sovereign_local = 1 });
+        using var types = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "internal", primary_provider = "ollama", model_name = 7, is_active = "yes", is_sovereign_local = "local" });
         using var cloudHttp = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "public", primary_provider = "openai_zdr", model_name = "gpt", endpoint_url = "http://api.example.org" });
         using var privateAddress = await owner.PostAsJsonAsync(Root, new { data_sensitivity_class = "public", primary_provider = "openai_zdr", model_name = "gpt", endpoint_url = "https://127.0.0.1" });
 

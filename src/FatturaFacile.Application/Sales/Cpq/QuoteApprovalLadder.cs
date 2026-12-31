@@ -42,10 +42,19 @@ public sealed class QuoteApprovalLadder(IRepository<QuoteApprovalRequest> reques
             throw RequestValidationException.ForField("quote", "There is no approval level waiting for a decision.");
         }
 
-        var next = pending[0];
         var decidesEveryLevel = string.Equals(role, TenantRoles.Owner, StringComparison.Ordinal) || string.Equals(role, TenantRoles.Admin, StringComparison.Ordinal);
-        return decidesEveryLevel || string.Equals(next.RequiredRole, role, StringComparison.Ordinal)
-            ? new QuoteApprovalStep(next, pending.Skip(1).ToList())
-            : throw RequestValidationException.ForField("quote", "Your role cannot decide the next approval level.");
+        if (!decidesEveryLevel && !string.Equals(pending[0].RequiredRole, role, StringComparison.Ordinal))
+        {
+            throw RequestValidationException.ForField("quote", "Your role cannot decide the next approval level.");
+        }
+
+        // The list is read without tracking: the levels are decided on tracked instances, or the decision would not be saved
+        List<QuoteApprovalRequest> tracked = [];
+        foreach (var row in pending)
+        {
+            tracked.Add((await requests.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false))!);
+        }
+
+        return new QuoteApprovalStep(tracked[0], tracked.GetRange(1, tracked.Count - 1));
     }
 }

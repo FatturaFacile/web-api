@@ -1,0 +1,42 @@
+{
+  "it-CH": {
+    "TOOLS.CALCULATION.ERROR": "Il calcolo non è riuscito. Controlla i dati e riprova.",
+    "TOOLS.CALCULATION.INVALID_AMOUNT": "Inserisci un importo pari o superiore a zero.",
+    "TOOLS.CALCULATION.INVALID_NUMBER": "Inserisci un numero valido.",
+    "TOOLS.CALCULATION.COPY": "Copia il risultato",
+    "TOOLS.CALCULATION.COPIED": "Risultato copiato",
+    "TOOLS.CALCULATION.EXPORT_ERROR": "L'esportazione non è riuscita."
+  },
+  "de-CH": {
+    "TOOLS.CALCULATION.ERROR": "Die Berechnung ist fehlgeschlagen. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+    "TOOLS.CALCULATION.INVALID_AMOUNT": "Geben Sie einen Betrag ab null ein.",
+    "TOOLS.CALCULATION.INVALID_NUMBER": "Geben Sie eine gültige Zahl ein.",
+    "TOOLS.CALCULATION.COPY": "Ergebnis kopieren",
+    "TOOLS.CALCULATION.COPIED": "Ergebnis kopiert",
+    "TOOLS.CALCULATION.EXPORT_ERROR": "Der Export ist fehlgeschlagen."
+  },
+  "fr-CH": {
+    "TOOLS.CALCULATION.ERROR": "Le calcul a échoué. Vérifiez les données et réessayez.",
+    "TOOLS.CALCULATION.INVALID_AMOUNT": "Saisissez un montant supérieur ou égal à zéro.",
+    "TOOLS.CALCULATION.INVALID_NUMBER": "Saisissez un nombre valide.",
+    "TOOLS.CALCULATION.COPY": "Copier le résultat",
+    "TOOLS.CALCULATION.COPIED": "Résultat copié",
+    "TOOLS.CALCULATION.EXPORT_ERROR": "L'exportation a échoué."
+  },
+  "en": {
+    "TOOLS.CALCULATION.ERROR": "The calculation failed. Check the input and try again.",
+    "TOOLS.CALCULATION.INVALID_AMOUNT": "Enter an amount of zero or more.",
+    "TOOLS.CALCULATION.INVALID_NUMBER": "Enter a valid number.",
+    "TOOLS.CALCULATION.COPY": "Copy result",
+    "TOOLS.CALCULATION.COPIED": "Result copied",
+    "TOOLS.CALCULATION.EXPORT_ERROR": "The export failed."
+  },
+  "it-IT": {
+    "TOOLS.CALCULATION.ERROR": "Il calcolo non è riuscito. Controlla i dati e riprova.",
+    "TOOLS.CALCULATION.INVALID_AMOUNT": "Inserisci un importo pari o superiore a zero.",
+    "TOOLS.CALCULATION.INVALID_NUMBER": "Inserisci un numero valido.",
+    "TOOLS.CALCULATION.COPY": "Copia il risultato",
+    "TOOLS.CALCULATION.COPIED": "Risultato copiato",
+    "TOOLS.CALCULATION.EXPORT_ERROR": "L'esportazione non è riuscita."
+  }
+}

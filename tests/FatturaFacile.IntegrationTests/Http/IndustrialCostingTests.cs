@@ -98,7 +98,7 @@ public sealed class IndustrialCostingTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.Conflict, readOnly.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         var drivers = (await listed.ReadJsonAsync()).GetProperty("data");
-        Assert.Equal([false, true], drivers.EnumerateArray().Select(d => d.GetProperty("is_global").GetBoolean()));
+        Assert.Equal([false, true], drivers.EnumerateArray().Where(d => string.Equals(d.GetProperty("code").GetString(), "KWH", StringComparison.Ordinal) || string.Equals(d.GetProperty("code").GetString(), "SQM", StringComparison.Ordinal)).Select(d => d.GetProperty("is_global").GetBoolean()));
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         var cell = Assert.Single((await replaced.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal(40m, cell.GetProperty("allocation_percentage").GetDecimal());

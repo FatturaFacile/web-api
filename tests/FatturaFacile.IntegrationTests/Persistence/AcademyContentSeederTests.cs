@@ -21,10 +21,10 @@ public sealed class AcademyContentSeederTests(ApiFactory factory) : IClassFixtur
         {
             await new AcademyContentSeeder(context).SeedAsync(CancellationToken.None);
             return (
-                await context.Set<AcademyLearningTrack>().CountAsync(),
-                await context.Set<InteractiveMission>().CountAsync(),
-                await context.Set<ContextualHelpArticle>().CountAsync(),
-                (await context.Set<InteractiveMission>().SingleAsync(m => m.Code == "ch-post-first-journal")).VerificationRuleJson);
+                await context.Set<AcademyLearningTrack>().IgnoreQueryFilters().CountAsync(),
+                await context.Set<InteractiveMission>().IgnoreQueryFilters().CountAsync(),
+                await context.Set<ContextualHelpArticle>().IgnoreQueryFilters().CountAsync(),
+                (await context.Set<InteractiveMission>().IgnoreQueryFilters().SingleAsync(m => m.Code == "ch-post-first-journal")).VerificationRuleJson);
         });
 
         Assert.Equal((5, 15, 60), (tracks, missions, help));

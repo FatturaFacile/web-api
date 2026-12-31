@@ -96,7 +96,7 @@ public sealed class BankIso20022UploadTests(ApiFactory factory) : IClassFixture<
         var world = await factory.SeedPurchasesWorldAsync("BankUploadInvalid");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var none = await client.PostAsync(new Uri(UploadPath, UriKind.Relative), new MultipartFormDataContent());
+        using var none = await client.PostAsync(new Uri(UploadPath, UriKind.Relative), new MultipartFormDataContent().Readable());
         using var extension = await client.UploadStatementAsync(UploadPath, "<a/>", "statement.txt");
         using var flag = await client.UploadStatementAsync(UploadPath, StatusReport, autoReconcile: "maybe");
         using var batch = await client.PostAsync(new Uri(UploadPath, UriKind.Relative), new MultipartFormDataContent { { new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(StatusReport)), "file", "r.xml" }, { new StringContent(Guid.NewGuid().ToString()), "payment_batch_id" } });

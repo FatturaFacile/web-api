@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Passwords;
@@ -29,6 +30,7 @@ namespace FatturaFacile.Application.Iam.Invitations;
 /// <param name="audit">The audit trail.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="segregation">The segregation of duties rules.</param>
 public sealed class AcceptInvitationCommandHandler(
     InvitationLookup lookup,
     ICurrentUserService currentUser,
@@ -38,7 +40,8 @@ public sealed class AcceptInvitationCommandHandler(
     IRepository<TenantMembership> memberships,
     ISecurityAuditWriter audit,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork) : IRequestHandler<AcceptInvitationCommand, InvitationAcceptedDto>
+    IUnitOfWork unitOfWork,
+    GovernanceSod segregation) : IRequestHandler<AcceptInvitationCommand, InvitationAcceptedDto>
 {
     /// <summary>
     /// The error code of an existing invitee who is not signed in with the invited account.
@@ -81,6 +84,7 @@ public sealed class AcceptInvitationCommandHandler(
             userId = await CreateAccountAsync(request, invitation.Email, tenantId, cancellationToken).ConfigureAwait(false);
         }
 
+        await segregation.ReviewAssignmentAsync(tenantId, userId, invitation.Role, [], cancellationToken).ConfigureAwait(false);
         var membership = new TenantMembership(tenantId, userId, invitation.Role);
         await memberships.AddAsync(membership, cancellationToken).ConfigureAwait(false);
         invitation.Accept(clock.UtcNow);

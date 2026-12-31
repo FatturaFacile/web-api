@@ -205,7 +205,7 @@ public sealed class HumanResourcesJobOpeningsTests(ApiFactory factory) : IClassF
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var refs = await SeedReferencesAsync(world.Tenant);
         var id = (await (await owner.PostAsJsonAsync(Openings, Body(refs.Position))).ReadJsonAsync()).GetProperty("data").Id();
-        var incomplete = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Draft, languages: """["en"]""", translations: """{"en":{"title":"Only a title"}}""");
+        var incomplete = await SeedOpeningAsync(world.Tenant, refs.Position, JobOpeningStatuses.Draft, languages: """["en"]""", translations: /*lang=json,strict*/ """{"en":{"title":"Only a title"}}""");
 
         using var internalOnly = await owner.PostAsJsonAsync($"{Openings}/{id}/publish", new { internal_only = true });
         var internalData = (await internalOnly.ReadJsonAsync()).GetProperty("data");
@@ -326,7 +326,7 @@ public sealed class HumanResourcesJobOpeningsTests(ApiFactory factory) : IClassF
         return body;
     }
 
-    private Task<Guid> SeedOpeningAsync(Guid tenant, Guid position, string status, string languages = """["en"]""", string translations = """{"en":{"title":"Seeded","description":"Seeded text"}}""") =>
+    private Task<Guid> SeedOpeningAsync(Guid tenant, Guid position, string status, string languages = """["en"]""", string translations = /*lang=json,strict*/ """{"en":{"title":"Seeded","description":"Seeded text"}}""") =>
         factory.InGlobalScopeAsync(async db =>
         {
             var opening = new JobOpening

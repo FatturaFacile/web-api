@@ -223,7 +223,7 @@ public sealed class InventoryValuationTests(ApiFactory factory) : IClassFixture<
         var categoryId = (await (await owner.GetAtAsync($"{Root}/config?item_id={stock.ItemA}")).DataAsync()).EnumerateArray().First().GetProperty("category_id").GetString();
 
         using var first = await owner.PutAsJsonAsync($"{Root}/categories/{categoryId}", new { valuation_method = "moving_average", inventory_account_id = inventory, cogs_account_id = cogs });
-        using var second = await owner.PutAsJsonAsync($"{Root}/categories/{categoryId}", new { valuation_method = "standard", cogs_account_id = (Guid?)null });
+        using var second = await owner.PutAsJsonAsync($"{Root}/categories/{categoryId}", new { valuation_method = "STANDARD", cogs_account_id = (Guid?)null });
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         var data = await first.DataAsync();

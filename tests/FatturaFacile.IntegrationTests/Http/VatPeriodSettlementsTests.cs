@@ -32,6 +32,7 @@ public sealed class VatPeriodSettlementsTests(ApiFactory factory) : IClassFixtur
     public async Task Store_LocksThePeriodWithItsCalculation()
     {
         using var world = await factory.SeedVatWorldAsync("VpStore");
+        await factory.SetCountryAsync(world.World.Tenant, "IT", "EUR");
         _ = await factory.PostSaleAsync(world, "2026-03-10", 1000m);
 
         using var response = await world.Client.PostAsJsonAsync(VatPeriodSettlementsRoot, new { period_type = "monthly", year = 2026, period = 3 });

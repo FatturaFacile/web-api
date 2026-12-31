@@ -20,14 +20,22 @@ public sealed class SigningStore(IRepository<SignatureEnvelope> envelopes, IRepo
     /// <param name="recipient">The recipient.</param>
     public void Update(SignatureRecipient recipient) => recipients.Update(recipient);
 
-    /// <summary>Lists every recipient of an envelope, in the order they sign.</summary>
+    /// <summary>Lists every recipient of an envelope, in the order they sign, with the changes not saved yet.</summary>
     /// <param name="envelopeId">The envelope.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The recipients.</returns>
     public async Task<IReadOnlyList<SignatureRecipient>> RecipientsAsync(Guid envelopeId, CancellationToken cancellationToken)
     {
         var rows = await recipients.ListAsync(r => r.EnvelopeId == envelopeId, cancellationToken).ConfigureAwait(false);
-        return [.. rows.OrderBy(r => r.SigningOrder).ThenBy(r => r.Id)];
+
+        // The list is untracked and shows the stored values; reading by identifier returns the instance that carries the pending ones
+        var current = new List<SignatureRecipient>(rows.Count);
+        foreach (var row in rows)
+        {
+            current.Add(await recipients.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false) ?? row);
+        }
+
+        return [.. current.OrderBy(r => r.SigningOrder).ThenBy(r => r.Id)];
     }
 
     /// <summary>Lists the recipients who have to act (everybody but the copy recipients), in the order they sign.</summary>

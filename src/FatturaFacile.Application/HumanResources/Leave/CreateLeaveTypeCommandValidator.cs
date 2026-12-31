@@ -13,6 +13,6 @@ public sealed class CreateLeaveTypeCommandValidator : AbstractValidator<CreateLe
     /// <summary>Initializes a new instance of the <see cref="CreateLeaveTypeCommandValidator"/> class.</summary>
     public CreateLeaveTypeCommandValidator()
     {
-        this.Check<CreateLeaveTypeCommand>((command, failures) => LeaveValidation.Check(failures, command, creating: true));
+        this.Check((command, failures) => LeaveValidation.Check(failures, command, creating: true));
     }
 }

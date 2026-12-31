@@ -11,11 +11,13 @@ using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Ledger.Closing;
 using FatturaFacile.Application.Ledger.FiscalPeriods;
 using FatturaFacile.Application.Ledger.FiscalYears;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -98,20 +100,27 @@ public sealed class LedgerFiscalPeriodsController(ISender mediator, ResourceMess
     }
 
     /// <summary>
-    /// Reopens a fiscal period and unlocks its subledgers. Refused with 409 when its fiscal year is closed.
+    /// Reopens a closed fiscal period and unlocks its subledgers (needs "finance.period.reopen"). The "reason" of the body is
+    /// mandatory and audited. Refused with 409 when its fiscal year is closed or the next year has postings.
     /// </summary>
     /// <param name="id">The fiscal period identifier.</param>
+    /// <param name="body">The reason.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The reopened fiscal period.</returns>
     [HttpPost("{id:guid}/reopen", Name = "general-ledger.fiscal-periods.reopen")]
     [ModuleAccess(GeneralLedgerModule.Code, ModuleAccessLevel.Write)]
-    [ProducesResponseType<ApiResponse<FiscalPeriodDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<AccountingPeriodDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Reopen(Guid id, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Reopen(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        CancellationToken cancellationToken)
     {
-        var period = await mediator.Send(new ReopenFiscalPeriodCommand(id), cancellationToken).ConfigureAwait(false);
+        var reason = new JsonFieldReader().ReadString(JsonBody.OrEmpty(body), "reason").Value;
+        var period = await mediator.Send(new ReopenPeriodCommand(id) { Reason = reason }, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("general_ledger.messages.fiscal_period_reopened", "Fiscal Period reopened successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(period, message));
     }

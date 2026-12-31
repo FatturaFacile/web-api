@@ -27,7 +27,7 @@ public sealed class PayrollComplianceTests(ApiFactory factory) : IClassFixture<A
         var ben = await factory.SeedEmployeeAsync(world.Tenant, "Ben", "Rossi");
         var cara = await factory.SeedEmployeeAsync(world.Tenant, "Cara", "Neri");
         await factory.SeedProfileAsync(world.Tenant, anna, p => p.WorkCanton = "ti");
-        await factory.SeedProfileAsync(world.Tenant, ben, p => p.WorkCanton = "ZH");
+        await factory.SeedProfileAsync(world.Tenant, ben, p => p.WorkCanton = "XX");
         await factory.SeedRateAsync(world.Tenant, "TI", "2020-01-01", 200m, 250m);
         await factory.SeedRateAsync(world.Tenant, "TI", "2025-01-01", 215m, 268m);
         await factory.SeedRateAsync(null, "TI", "2026-07-01", 999m, 999m);

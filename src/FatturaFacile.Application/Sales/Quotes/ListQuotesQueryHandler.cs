@@ -4,8 +4,10 @@
 
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using MediatR;
@@ -19,7 +21,8 @@ namespace FatturaFacile.Application.Sales.Quotes;
 /// <param name="contacts">The contact repository.</param>
 /// <param name="gridQuery">The grid engine.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class ListQuotesQueryHandler(IRepository<Quote> quotes, IRepository<Contact> contacts, IGridQuery gridQuery, IMapper mapper)
+/// <param name="customFields">The custom field filters.</param>
+public sealed class ListQuotesQueryHandler(IRepository<Quote> quotes, IRepository<Contact> contacts, IGridQuery gridQuery, IMapper mapper, CustomFieldListSearch customFields)
     : IRequestHandler<ListQuotesQuery, GridResult<QuoteDto>>
 {
     /// <inheritdoc/>
@@ -38,8 +41,9 @@ public sealed class ListQuotesQueryHandler(IRepository<Quote> quotes, IRepositor
             query = query.Where(q => q.Status == status);
         }
 
+        var ordered = await customFields.ApplyAsync(CustomFieldEntities.Quote, query.OrderByDescending(q => q.Date).ThenByDescending(q => q.CreatedAt).ThenBy(q => q.Id), request.CustomFields, cancellationToken).ConfigureAwait(false);
         var result = await gridQuery.ExecuteAsync(
-            query.OrderByDescending(q => q.Date).ThenByDescending(q => q.CreatedAt).ThenBy(q => q.Id),
+            ordered,
             QuoteListing.Columns,
             request.Grid,
             rows => rows.ProjectTo<QuoteDto>(mapper.ConfigurationProvider),

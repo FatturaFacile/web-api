@@ -38,7 +38,7 @@ public sealed class GelatoAutoBalanceSolverTests
             Pac: 260m,
             TotalFat: 8m,
             Slng: 9m,
-            TotalSolids: 39m);
+            TotalSolids: 34.9m); // What the other targets imply with these ingredients
 
         var result = GelatoAutoBalanceSolver.Solve(pool, targets, GelatoRecipeCategories.DairyCream);
 

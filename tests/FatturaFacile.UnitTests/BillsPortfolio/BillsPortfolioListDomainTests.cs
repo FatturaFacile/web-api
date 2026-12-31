@@ -77,7 +77,7 @@ public sealed class BillsPortfolioListDomainTests
     [InlineData(70, CastellettoLights.Amber)]
     [InlineData(90, CastellettoLights.Red)]
     public void TrafficLight_FollowsTheUtilisation(double percentage, string light) =>
-        Assert.Equal(light, CastellettoLights.ForPercentage((decimal)percentage));
+        Assert.Equal(light, CastellettoLights.ForPercentage(Math.Round((decimal)percentage, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public void Percentage_IsZeroWithoutCeiling()

@@ -85,7 +85,7 @@ public sealed class PrintSystemTemplateCatalogTests
         Assert.Equal(PrintZoneTypes.SwissQrBill, zone.Type);
         Assert.True(zone.PerforationScissorsLine);
         Assert.Contains("{{Brand.IbanEur}}", definition.LayoutSchemaJson, StringComparison.Ordinal);
-        Assert.Contains("Document.Currency == 'EUR'", definition.LayoutSchemaJson, StringComparison.Ordinal);
+        Assert.Contains(PrintLayoutWalker.Flatten(layout), element => string.Equals(PrintLayoutJson.GetText(element.Raw, "visible_if"), "Document.Currency == 'EUR'", StringComparison.Ordinal));
     }
 
     [Fact]

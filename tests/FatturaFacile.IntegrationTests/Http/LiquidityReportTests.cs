@@ -197,7 +197,7 @@ public sealed class LiquidityReportTests(ApiFactory factory) : IClassFixture<Api
                 Fingerprint = Guid.NewGuid().ToString("N"),
                 TitleKey = "lpApi.alert.negative_balance.title",
                 MessageKey = "lpApi.alert.negative_balance.message",
-                ParamsJson = """{"amount":"-1.00","currency":"CHF"}""",
+                ParamsJson = /*lang=json,strict*/ """{"amount":"-1.00","currency":"CHF"}""",
                 DetectedAt = DateTime.UtcNow,
             };
             alert.AssignTenant(tenantId);

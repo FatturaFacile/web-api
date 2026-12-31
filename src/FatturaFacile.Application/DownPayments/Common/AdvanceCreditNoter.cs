@@ -162,19 +162,22 @@ public sealed class AdvanceCreditNoter(
         foreach (var slice in slices)
         {
             await vatLines.AddAsync(new DownPaymentLinkVatLine(credit.Id, AdvanceEmitter.VatCode(chain, slice.VatRate), slice.VatRate, slice.Net, slice.Vat, slice.Gross), cancellationToken).ConfigureAwait(false);
-            lines.FirstOrDefault(l => l.VatPercentage == slice.VatRate)?.AddCredited(slice.Net, slice.Vat, slice.Gross);
+            if (lines.FirstOrDefault(l => l.VatPercentage == slice.VatRate) is { } line)
+            {
+                line.AddCredited(slice.Net, slice.Vat, slice.Gross);
+                vatLines.Update(line);
+            }
         }
 
         link.AddCredited(slices.Sum(s => s.Gross));
         var open = lines.Sum(l => l.ResidualGrossAmount);
         var settledStatus = link.SettledGrossAmount > 0m ? LinkStatuses.Settled : LinkStatuses.Credited;
         link.ChangeStatus(open > 0m ? LinkStatuses.PartiallyCredited : settledStatus);
-        if (link.InstallmentId is { } installmentId && string.Equals(link.Status, LinkStatuses.Credited, StringComparison.Ordinal))
+        if (link.InstallmentId is { } installmentId
+            && string.Equals(link.Status, LinkStatuses.Credited, StringComparison.Ordinal)
+            && await installments.GetByIdAsync(installmentId, cancellationToken).ConfigureAwait(false) is { } installment)
         {
-            foreach (var installment in await installments.ListAsync(i => i.Id == installmentId, cancellationToken).ConfigureAwait(false))
-            {
-                installment.Reopen();
-            }
+            installment.Reopen();
         }
 
         _ = await ledger.RefreshAsync(chain, cancellationToken).ConfigureAwait(false);

@@ -25,7 +25,8 @@ public sealed class QualityInspectionRulesTests
     [InlineData(1000, "2.5", "I", "G", 32, 2, false)]
     [InlineData(1000, "0.65", "III", "K", 125, 2, false)]
     [InlineData(100, "0.065", "II", "L", 100, 0, true)]
-    [InlineData(1_000_000, "6.5", "II", "K", 125, 21, false)]
+    // ISO 2859-1: AQL 6.5 reaches 21 acceptances at code letter L, and the larger letters point back up to it
+    [InlineData(1_000_000, "6.5", "II", "L", 200, 21, false)]
     public void Plan_FollowsTheStandard(int lot, string aql, string level, string letter, int size, int accept, bool full)
     {
         var plan = AqlSamplingPlan.Plan(lot, decimal.Parse(aql, System.Globalization.CultureInfo.InvariantCulture), level);

@@ -69,7 +69,7 @@ public sealed class InvoiceBillingTests
     [InlineData(100, "100")]
     [InlineData(0.5, "0.5")]
     public void PercentageLabel_PrintsTwoDecimalsWithoutTrailingZeros(double value, string expected) =>
-        Assert.Equal(expected, InvoiceBilling.PercentageLabel((decimal)value));
+        Assert.Equal(expected, InvoiceBilling.PercentageLabel(Math.Round((decimal)value, 8, MidpointRounding.ToEven)));
 
     [Fact]
     public async Task DownPaymentDeductions_ListsWhatIsLeftOfEveryIssuedDepositLineOldestFirst()

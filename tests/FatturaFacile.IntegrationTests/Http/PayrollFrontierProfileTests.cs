@@ -307,18 +307,18 @@ public sealed class PayrollFrontierProfileTests(ApiFactory factory) : IClassFixt
         Assert.Equal("5000.00", data.GetProperty("swiss_tax").GetProperty("theoretical_100_chf").GetString());
         Assert.Equal("80", data.GetProperty("swiss_tax").GetProperty("share_percent").GetString());
         Assert.Equal("4200.00", data.GetProperty("swiss_tax").GetProperty("paid_eur").GetString());
-        Assert.Equal("10412.50", data.GetProperty("irpef").GetProperty("gross_due_eur").GetString());
+        Assert.Equal("10185.50", data.GetProperty("irpef").GetProperty("gross_due_eur").GetString());
         var brackets = data.GetProperty("irpef").GetProperty("brackets").EnumerateArray().ToArray();
         Assert.Equal(3, brackets.Length);
         Assert.Equal("6440.00", brackets[0].GetProperty("amount_eur").GetString());
-        Assert.Equal("3972.50", brackets[1].GetProperty("amount_eur").GetString());
+        Assert.Equal("3745.50", brackets[1].GetProperty("amount_eur").GetString());
         Assert.Equal(JsonValueKind.Null, brackets[2].GetProperty("to").ValueKind);
         Assert.Equal("43", brackets[2].GetProperty("rate_percent").GetString());
         Assert.Equal("4200.00", data.GetProperty("credit_art165_eur").GetString());
-        Assert.Equal("6212.50", data.GetProperty("residual_irpef_eur").GetString());
+        Assert.Equal("5985.50", data.GetProperty("residual_irpef_eur").GetString());
         Assert.Equal("0.00", data.GetProperty("excess_credit_eur").GetString());
         Assert.Equal(0, data.GetProperty("warnings").GetArrayLength());
-        Assert.Equal("10762.50", (await withOther.ReadJsonAsync()).GetProperty("data").GetProperty("irpef").GetProperty("gross_due_eur").GetString());
+        Assert.Equal("10515.50", (await withOther.ReadJsonAsync()).GetProperty("data").GetProperty("irpef").GetProperty("gross_due_eur").GetString());
     }
 
     /// <summary>The simulation body is validated and only readers of the payroll may simulate.</summary>

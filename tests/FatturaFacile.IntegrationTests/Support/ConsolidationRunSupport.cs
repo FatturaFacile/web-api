@@ -37,6 +37,18 @@ internal static class ConsolidationRunSupport
     public static string GroupPath(string group, string suffix) => $"{ConsolidationGroupsRoot}/{group}{suffix}";
 
     /// <summary>
+    /// Makes both tenants of a world account in euro, the currency of the test groups, so a run needs no exchange rate.
+    /// </summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="world">The world.</param>
+    /// <returns>A task that completes when both tenants are saved.</returns>
+    public static async Task UseEuroAccountingAsync(this ApiFactory factory, LedgerWorld world)
+    {
+        await factory.UseAccountingCurrencyAsync(world.Tenant, "EUR");
+        await factory.UseAccountingCurrencyAsync(world.Foreign, "EUR");
+    }
+
+    /// <summary>
     /// Runs the consolidation of a group through the API.
     /// </summary>
     /// <param name="client">The authenticated client.</param>
@@ -46,8 +58,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> CreateRunAsync(this HttpClient client, string group, string period)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/runs"), new { fiscal_period_id = period });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>
@@ -61,8 +72,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> AddDividendAsync(this HttpClient client, string group, Guid payer, Guid receiver)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/intragroup-dividends"), DividendBody(payer, receiver));
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>
@@ -76,8 +86,7 @@ internal static class ConsolidationRunSupport
     public static async Task<JsonElement> AddTransactionAsync(this HttpClient client, string group, Guid seller, Guid buyer)
     {
         using var response = await client.PostAsJsonAsync(GroupPath(group, "/intragroup-transactions"), TransactionBody(seller, buyer));
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data").Clone();
     }
 
     /// <summary>

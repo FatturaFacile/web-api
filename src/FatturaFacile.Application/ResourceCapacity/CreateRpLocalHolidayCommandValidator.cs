@@ -14,7 +14,7 @@ public sealed class CreateRpLocalHolidayCommandValidator : AbstractValidator<Cre
     /// <summary>Initializes a new instance of the <see cref="CreateRpLocalHolidayCommandValidator"/> class.</summary>
     public CreateRpLocalHolidayCommandValidator()
     {
-        this.Check<CreateRpLocalHolidayCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ClmValidation.ExactLength(failures, "country", command.Country, Presence.Required, 2);
             ContractRules.Text(failures, "region_code", command.RegionCode, Presence.Optional, 10);

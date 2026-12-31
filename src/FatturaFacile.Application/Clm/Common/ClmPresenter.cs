@@ -283,6 +283,7 @@ public sealed class ClmPresenter(
         return PresentBase(contract, today) with
         {
             OwnerName = await OwnerNameAsync(contract.OwnerUserId, cancellationToken).ConfigureAwait(false),
+            ClausesCount = clauseRows.Count,
             Clauses = [.. clauseRows.OrderBy(c => c.SortOrder).Select(PresentClause)],
             Obligations = [.. obligationRows.OrderBy(o => o.DueDate).Select(PresentObligation)],
             Versions = [.. versionRows.OrderByDescending(v => v.VersionNumber).Select(PresentVersion)],

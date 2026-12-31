@@ -149,10 +149,10 @@ public static class ArubaTestSupport
     /// <param name="id">The identifier.</param>
     /// <returns>The row.</returns>
     public static Task<T> ReadRowAsync<T>(this ApiFactory factory, Guid id)
-        where T : class, FatturaFacile.Domain.Primitives.IEntity
+        where T : class, Domain.Primitives.IEntity
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(ctx => ctx.Set<T>().AsNoTracking().SingleAsync(row => row.Id == id));
+        return factory.InGlobalScopeAsync(ctx => ctx.Set<T>().IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.Id == id));
     }
 
     /// <summary>Posts a JSON body.</summary>
@@ -221,6 +221,6 @@ public static class ArubaTestSupport
             form.Add(file, "file", "comunicazione.zip");
         }
 
-        return await client.PostAsync(new Uri(Root + "/financial-communications", UriKind.Relative), form);
+        return await client.PostAsync(new Uri(Root + "/financial-communications", UriKind.Relative), form.Readable());
     }
 }

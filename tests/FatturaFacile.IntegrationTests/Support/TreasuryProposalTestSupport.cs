@@ -7,6 +7,7 @@ using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -121,7 +122,7 @@ public static class TreasuryProposalTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var invoice = await ctx.PassiveInvoices.FindAsync(invoiceId);
+            var invoice = await ctx.PassiveInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == invoiceId);
             invoice!.StartApproval(null, null);
             await ctx.SaveChangesAsync();
             return 0;

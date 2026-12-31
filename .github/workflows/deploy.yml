@@ -1,21 +1,21 @@
 name: Build, Publish and Deploy
 
-# Triggered automatically after "Enterprise ERP CI Pipeline" succeeds on main (with maintainer approval on the
-# "production" GitHub Environment) or manually via workflow_dispatch.
+# Production deployment for api.fatturafacile.eu / app.fatturafacile.eu (.NET 11 API).
+# Currently manual-only (workflow_dispatch) until the first production cutover succeeds (issue #701).
+# One-line activation after the first successful manual cutover: uncomment the workflow_run block below
+# (deployments remain gated by maintainer approval on the "production" GitHub Environment).
 on:
-  workflow_run:
-    workflows: ["Enterprise ERP CI Pipeline"]
-    types: [completed]
-    branches: [main]
+  # workflow_run:
+  #   workflows: ["Enterprise ERP CI Pipeline"]
+  #   types: [completed]
+  #   branches: [main]
   workflow_dispatch:
-
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 concurrency:
   group: production-deploy
   cancel-in-progress: false
+
+permissions: { }
 
 jobs:
   build-and-push:
@@ -25,8 +25,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository) ||
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'workflow_call'
+      github.event_name == 'workflow_dispatch'
 
     runs-on: ubuntu-24.04
 
@@ -43,10 +42,12 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
-      - name: Resolve Commit SHA
+      # Registry names must be lowercase (the GitHub owner is FatturaFacile).
+      - name: Resolve image name and commit SHA
         id: vars
         run: |
           SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "head_sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
           echo "short_tag=sha-${SHA:0:7}" >> "$GITHUB_OUTPUT"
@@ -57,7 +58,7 @@ jobs:
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
@@ -65,7 +66,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ steps.vars.outputs.image }}
           tags: |
             type=raw,value=latest
             type=raw,value=sha-${{ steps.vars.outputs.short_sha }}
@@ -79,8 +80,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max,ignore-error=true
+          cache-from: type=gha,scope=prod
+          cache-to: type=gha,mode=max,scope=prod,ignore-error=true
 
   deploy:
     name: Remote VPS Deployment
@@ -91,95 +92,39 @@ jobs:
       url: https://api.fatturafacile.eu
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main') ||
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'workflow_call' ||
-      github.ref == 'refs/heads/main'
+      github.event_name == 'workflow_dispatch'
 
     permissions:
       contents: read
       packages: read
 
     steps:
-      - name: Deploy to Ubuntu Server via SSH
-        uses: appleboy/ssh-action@v1.2.5
+      - name: Checkout repository
+        uses: actions/checkout@v7
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT || 22 }}
-          script: |
-            set -e
-            cd ~/api.fatturafacile.eu
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
-            trap 'rc=$?; docker compose up -d postgres app reverse-proxy >/dev/null 2>&1 || true; exit $rc' EXIT
+      - name: SSH setup
+        env:
+          SSH_HOST: ${{ secrets.SERVER_HOST }}
+          SSH_PORT: ${{ secrets.SERVER_PORT || 22 }}
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+          fi
 
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-            PREV_IMAGE=$(docker compose images app --format '{{.Repository}}:{{.Tag}}' 2>/dev/null | head -n 1 || true)
-            export API_TAG="${{ needs.build-and-push.outputs.tag }}"
-
-            docker compose pull app
-            docker image prune -f
-
-            docker compose stop app || true
-            docker compose up -d postgres
-
-            echo "Waiting for PostgreSQL service to be ready..."
-            RETRIES=30
-            until docker compose exec -T postgres pg_isready -h localhost || [ $RETRIES -eq 0 ]; do
-              echo "Awaiting PostgreSQL connection readiness ($RETRIES retries remaining)..."
-              sleep 2
-              RETRIES=$((RETRIES-1))
-            done
-
-            if [ $RETRIES -eq 0 ]; then
-              echo "Deployment failed: PostgreSQL service did not become healthy in time."
-              exit 1
-            fi
-
-            LOCKS=$(docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SHOW max_locks_per_transaction"' | tr -d '[:space:]')
-            if [ "$LOCKS" != "256" ]; then
-              echo "Raising max_locks_per_transaction from $LOCKS to 256..."
-              docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER SYSTEM SET max_locks_per_transaction = 256"'
-              docker compose restart postgres
-              RETRIES=30
-              until docker compose exec -T postgres pg_isready -h localhost || [ $RETRIES -eq 0 ]; do
-                sleep 2
-                RETRIES=$((RETRIES-1))
-              done
-              if [ $RETRIES -eq 0 ]; then
-                echo "Deployment failed: PostgreSQL did not come back after the lock setting change."
-                exit 1
-              fi
-            fi
-
-            docker compose up -d --remove-orphans app reverse-proxy
-            docker compose exec -T reverse-proxy nginx -s reload
-
-            echo "Polling /health/live and /health/ready..."
-            LIVE=000
-            READY=000
-            HEALTH_OK=0
-            for i in $(seq 1 30); do
-              LIVE=$(docker compose exec -T reverse-proxy curl -sk -o /dev/null -w '%{http_code}' \
-                --resolve api.fatturafacile.eu:443:127.0.0.1 https://api.fatturafacile.eu/health/live || true)
-              READY=$(docker compose exec -T reverse-proxy curl -sk -o /dev/null -w '%{http_code}' \
-                --resolve api.fatturafacile.eu:443:127.0.0.1 https://api.fatturafacile.eu/health/ready || true)
-              if [ "$LIVE" = "200" ] && [ "$READY" = "200" ]; then
-                HEALTH_OK=1
-                break
-              fi
-              sleep 2
-            done
-
-            if [ "$HEALTH_OK" -ne 1 ]; then
-              echo "Deployment failed: /health/live=$LIVE /health/ready=$READY"
-              docker compose logs --tail=80 app
-              if [ -n "$PREV_IMAGE" ]; then
-                echo "Rolling back app to $PREV_IMAGE..."
-                API_TAG="${PREV_IMAGE##*:}" docker compose up -d app || true
-              fi
-              exit 1
-            fi
-
-            docker image prune -af --filter "until=24h"
+      - name: Deploy production stack
+        env:
+          TARGET: ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}
+          PORT: ${{ secrets.SERVER_PORT || 22 }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_TAG: ${{ needs.build-and-push.outputs.tag }}
+          ACTOR: ${{ github.actor }}
+        run: bash .github/scripts/deploy-prod.sh

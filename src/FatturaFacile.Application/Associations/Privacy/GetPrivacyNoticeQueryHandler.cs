@@ -1,0 +1,35 @@
+// <copyright file="GetPrivacyNoticeQueryHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Domain.Associations;
+using FatturaFacile.Domain.Repositories;
+using MediatR;
+
+namespace FatturaFacile.Application.Associations.Privacy;
+
+/// <summary>Handles <see cref="GetPrivacyNoticeQuery"/>.</summary>
+/// <param name="gate">The capability gate.</param>
+/// <param name="activities">The processing activities.</param>
+/// <param name="documents">The documents.</param>
+public sealed class GetPrivacyNoticeQueryHandler(
+    AssociationCapabilityGate gate,
+    IRepository<AssociationProcessingActivity> activities,
+    PrivacyDocuments documents)
+    : IRequestHandler<GetPrivacyNoticeQuery, GeneratedPrivacyDocumentDto>
+{
+    /// <inheritdoc/>
+    public Task<GeneratedPrivacyDocumentDto> Handle(GetPrivacyNoticeQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<GeneratedPrivacyDocumentDto> HandleCoreAsync(GetPrivacyNoticeQuery request, CancellationToken cancellationToken)
+    {
+        await gate.RequirePrivacyAsync(cancellationToken).ConfigureAwait(false);
+        var activity = await ProcessingActivityLookup.RequireAsync(activities, request.ActivityId, cancellationToken).ConfigureAwait(false);
+        return await documents.NoticeAsync(activity, cancellationToken).ConfigureAwait(false);
+    }
+}

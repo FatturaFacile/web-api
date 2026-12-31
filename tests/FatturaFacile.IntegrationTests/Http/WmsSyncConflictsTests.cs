@@ -24,7 +24,7 @@ public sealed class WmsSyncConflictsTests(ApiFactory factory) : IClassFixture<Ap
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var floor = await factory.SeedWmsFloorAsync(world.Tenant);
         _ = await factory.AddFloorBinAsync(world.Tenant, floor.Zone, "T1");
-        var sku = await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<StockItem>().SingleAsync(i => i.Id == floor.Fast)).Sku);
+        var sku = await factory.InGlobalScopeAsync(async ctx => (await ctx.Set<StockItem>().IgnoreQueryFilters().SingleAsync(i => i.Id == floor.Fast)).Sku);
 
         using var pushed = await client.PostAsJsonAsync($"{Sync}/push", new { events = new[] { Event(sku, 100000, "c-1", 1) } });
         using var conflicts = await client.GetAsync(new Uri($"{Sync}/conflicts?workflow=transfer", UriKind.Relative));

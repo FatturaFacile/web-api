@@ -56,7 +56,7 @@ public sealed class AddSupplierContractLineCommandHandler(SupplierContractAccess
 
     private async Task<SupplierContractLineDto> HandleCoreAsync(AddSupplierContractLineCommand request, CancellationToken cancellationToken)
     {
-        var contract = await access.RequireAsync(request.ContractId, cancellationToken).ConfigureAwait(false);
+        var contract = await access.RequireEditableAsync(request.ContractId, cancellationToken).ConfigureAwait(false);
         var input = request.Input;
         if (input.SupplierCatalogId.Value is { } catalogId
             && !await catalogs.AnyAsync(c => c.Id == catalogId && c.SupplierId == contract.SupplierId, cancellationToken).ConfigureAwait(false))

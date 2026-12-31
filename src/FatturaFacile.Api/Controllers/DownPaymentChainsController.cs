@@ -58,7 +58,7 @@ public sealed class DownPaymentChainsController(ISender mediator, ResourceMessag
         [FromQuery(Name = "search")] string? search,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListChainsQuery(GridRequestReader.Read(Request.Query), customerId, status, sourceType, sourceId, country, search), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListChainsQuery(GridRequestReader.Read(Request.Query), customerId, status, sourceType, sourceId, country, search, Query("per_page")), cancellationToken).ConfigureAwait(false);
         if (result.IsValues)
         {
             return Ok(ApiResponse.Values(result.Values!));
@@ -177,4 +177,6 @@ public sealed class DownPaymentChainsController(ISender mediator, ResourceMessag
         var message = await messages.TranslateAsync("down_payments.messages.emitted", "Installment emitted", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
+
+    private string? Query(string name) => Request.Query.TryGetValue(name, out var values) ? values.ToString() : null;
 }

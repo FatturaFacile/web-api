@@ -14,7 +14,7 @@ public sealed class HireEmployeeCommandValidator : AbstractValidator<HireEmploye
     /// <param name="rules">The employee rules.</param>
     public HireEmployeeCommandValidator(EmployeeValidation rules)
     {
-        this.Check<HireEmployeeCommand>((command, failures) => EmployeeValidation.Check(failures, command));
-        this.CheckLookups<HireEmployeeCommand>((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
+        this.Check((command, failures) => EmployeeValidation.Check(failures, command));
+        this.CheckLookups((command, failures, cancellationToken) => rules.CheckReferencesAsync(failures, command, cancellationToken));
     }
 }

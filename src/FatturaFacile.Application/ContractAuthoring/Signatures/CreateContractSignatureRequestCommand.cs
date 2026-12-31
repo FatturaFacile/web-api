@@ -25,4 +25,8 @@ public sealed record CreateContractSignatureRequestCommand(
     string? Provider,
     string? OrderMode,
     DateOnly? ExpiresOn,
-    IReadOnlyList<ContractSignerInput>? Signers) : ICommand<ContractSignatureRequestDto>, ITransactionalRequest;
+    IReadOnlyList<ContractSignerInput>? Signers) : ICommand<ContractSignatureRequestDto>, ITransactionalRequest
+{
+    /// <summary>Gets the kind of contract of the route: empty while only the body is bound, which carries none.</summary>
+    public string Kind { get; init; } = Kind ?? string.Empty;
+}

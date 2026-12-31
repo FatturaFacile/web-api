@@ -19,7 +19,7 @@ public sealed class PaymentImportsCrossCuttingTests(ApiFactory factory) : IClass
 
         using var index = await client.GetAtAsync(Root);
         using var show = await client.GetAtAsync($"{Root}/{id}");
-        using var upload = await client.UploadAsync("<x/>");
+        using var upload = await client.UploadImportAsync("<x/>");
         using var match = await client.PostAsJsonAsync($"{Root}/{id}/lines/{id}/match", new { });
 
         Assert.Equal(HttpStatusCode.Unauthorized, index.StatusCode);
@@ -38,7 +38,7 @@ public sealed class PaymentImportsCrossCuttingTests(ApiFactory factory) : IClass
 
         using var index = await client.GetAtAsync(Root);
         using var show = await client.GetAtAsync($"{Root}/{import.Id()}");
-        using var upload = await client.UploadAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
+        using var upload = await client.UploadImportAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
         using var match = await client.PostAtAsync($"{Root}/{import.Id()}/lines/{import.FirstLineId("unmatched")}/match", new { invoice_id = Guid.CreateVersion7() });
 
         Assert.Equal(HttpStatusCode.Forbidden, index.StatusCode);
@@ -57,7 +57,7 @@ public sealed class PaymentImportsCrossCuttingTests(ApiFactory factory) : IClass
 
         using var index = await client.GetAtAsync(Root);
         using var show = await client.GetAtAsync($"{Root}/{import.Id()}");
-        using var upload = await client.UploadAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
+        using var upload = await client.UploadImportAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
         using var match = await client.PostAtAsync($"{Root}/{import.Id()}/lines/{import.FirstLineId("unmatched")}/match", new { invoice_id = Guid.CreateVersion7() });
 
         Assert.Equal(HttpStatusCode.OK, index.StatusCode);
@@ -95,7 +95,7 @@ public sealed class PaymentImportsCrossCuttingTests(ApiFactory factory) : IClass
         _ = await client.LoginWithCookieAsync(ApiFactory.AdminEmail);
         var id = Guid.CreateVersion7();
 
-        using var upload = await client.UploadAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
+        using var upload = await client.UploadImportAsync(PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x")));
         using var match = await client.PostAtAsync($"{Root}/{id}/lines/{id}/match", new { });
 
         Assert.Equal(419, (int)upload.StatusCode);

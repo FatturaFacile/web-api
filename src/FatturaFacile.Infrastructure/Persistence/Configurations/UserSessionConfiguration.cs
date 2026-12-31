@@ -29,8 +29,15 @@ public sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSess
         _ = builder.Property(s => s.UserAgent).HasMaxLength(1000);
         _ = builder.Property(s => s.LastActivityAt);
         _ = builder.Property(s => s.RevokedAt);
+        _ = builder.Property(s => s.RevokedByUserId);
+        _ = builder.Property(s => s.RevocationReason).HasMaxLength(40);
+        _ = builder.Property(s => s.ClientPlatform).HasMaxLength(40).IsRequired();
+        _ = builder.Property(s => s.GeoCountryCode).HasMaxLength(2);
+        _ = builder.Property(s => s.GeoCity).HasMaxLength(120);
+        _ = builder.Property(s => s.DeviceFingerprint).HasMaxLength(64);
         _ = builder.Ignore(s => s.IsRevoked);
         _ = builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(s => new { s.UserId, s.RevokedAt });
+        _ = builder.HasIndex(s => new { s.TenantId, s.LastActivityAt });
     }
 }

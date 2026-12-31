@@ -42,8 +42,14 @@ public sealed class FatturaPaSourceLoader(FatturaPaSourceRepositories stores)
             ? await stores.Declarations.GetByIdAsync(declarationId, cancellationToken).ConfigureAwait(false)
             : null;
 
+        // A document raised against an internal one, such as its credit note, is internal too.
+        var excluded = invoice.ExcludedFromSdi
+            || (invoice.RelatedInvoiceId is { } relatedId
+                && await stores.Invoices.GetByIdAsync(relatedId, cancellationToken).ConfigureAwait(false) is { ExcludedFromSdi: true });
+
         return new FatturaPaSource(invoice, tenant, contact)
         {
+            ExcludedFromSdi = excluded,
             Address = addresses.OrderByDescending(a => a.IsDefault).ThenBy(a => a.Id).FirstOrDefault(),
             Items = items,
             Installments = [.. installments.OrderBy(i => i.Sequence)],

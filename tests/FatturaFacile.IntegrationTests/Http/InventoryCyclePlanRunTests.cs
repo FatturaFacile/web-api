@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -219,7 +220,7 @@ public sealed class InventoryCyclePlanRunTests(ApiFactory factory) : IClassFixtu
     private async Task ClassifyAsync(Guid item, string abcClass) =>
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.StockItems.FindAsync(item);
+            var row = await ctx.StockItems.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == item);
             row!.Classify(abcClass, DateTime.UtcNow);
             return await ctx.SaveChangesAsync();
         });

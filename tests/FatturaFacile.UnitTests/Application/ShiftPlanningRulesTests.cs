@@ -308,7 +308,7 @@ public sealed class ShiftPlanningRulesTests
         Assert.Equal(0, RosterJson.ReadSurcharges(null).WorkedMinutes);
         Assert.Equal(7, RosterSurcharges.None(7).WorkedMinutes);
 
-        Assert.Equal("Early", RosterJson.ReadNames("{\"en\":\"Early\",\"it\":\"Mattina\"}")["en"]);
+        Assert.Equal("Early", RosterJson.ReadNames(/*lang=json,strict*/ "{\"en\":\"Early\",\"it\":\"Mattina\"}")["en"]);
         Assert.Empty(RosterJson.ReadNames(null));
         Assert.Empty(RosterJson.ReadNames("[]"));
     }

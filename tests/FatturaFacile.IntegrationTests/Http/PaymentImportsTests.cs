@@ -41,8 +41,8 @@ public sealed class PaymentImportsTests(ApiFactory factory) : IClassFixture<ApiF
         var invoice = await client.CreateInvoiceAsync(contact);
         var xml = PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(122m, "Payment " + invoice.GetProperty("invoice_number").GetString()));
 
-        using var first = await client.UploadAsync(xml);
-        using var second = await client.UploadAsync(xml);
+        using var first = await client.UploadImportAsync(xml);
+        using var second = await client.UploadImportAsync(xml);
         var again = (await second.ReadJsonAsync()).GetProperty("data");
         var paid = await client.GetInvoiceAsync(invoice.Id());
 
@@ -130,12 +130,12 @@ public sealed class PaymentImportsTests(ApiFactory factory) : IClassFixture<ApiF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var valid = PaymentImportsTestSupport.BuildCamt(CamtEntry.Credit(1m, "x"));
 
-        using var notXml = await client.UploadAsync("this is not xml");
-        using var noEntries = await client.UploadAsync("<Document><BkToCstmrStmt/></Document>");
-        using var extension = await client.UploadAsync(valid, "statement.pdf");
-        using var field = await client.UploadAsync(valid, field: "statement");
-        using var empty = await client.PostAsync(new Uri(Root, UriKind.Relative), new MultipartFormDataContent());
-        using var text = await client.UploadAsync(valid, "statement.txt");
+        using var notXml = await client.UploadImportAsync("this is not xml");
+        using var noEntries = await client.UploadImportAsync("<Document><BkToCstmrStmt/></Document>");
+        using var extension = await client.UploadImportAsync(valid, "statement.pdf");
+        using var field = await client.UploadImportAsync(valid, field: "statement");
+        using var empty = await client.PostAsync(new Uri(Root, UriKind.Relative), new MultipartFormDataContent().Readable());
+        using var text = await client.UploadImportAsync(valid, "statement.txt");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, notXml.StatusCode);
         Assert.Equal("invalid_camt_file", (await notXml.ReadJsonAsync()).GetProperty("code").GetString());

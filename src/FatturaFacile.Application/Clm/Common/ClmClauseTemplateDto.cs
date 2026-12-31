@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.Clm.Common;
 
 /// <summary>
@@ -32,7 +34,7 @@ public sealed record ClmClauseTemplateDto(
     IReadOnlyDictionary<string, string>? TitleTranslations,
     string Body,
     IReadOnlyDictionary<string, string>? BodyTranslations,
-    bool IsOnerousArt1341,
+    [property: JsonPropertyName("is_onerous_art_1341")] bool IsOnerousArt1341,
     string GoverningLaw,
     int Version,
     bool IsActive,

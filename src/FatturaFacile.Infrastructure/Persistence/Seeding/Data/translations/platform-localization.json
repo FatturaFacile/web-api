@@ -1,0 +1,72 @@
+{
+  "en": {
+    "iam.impersonation.started": "Impersonation started.",
+    "iam.impersonation.ended": "Impersonation ended.",
+    "localization.profile_saved": "Language saved.",
+    "localization.settings": "Localization settings loaded.",
+    "localization.settings_saved": "Localization settings saved.",
+    "localization.document_locale": "Document language loaded.",
+    "localization.document_locale_saved": "Document language saved.",
+    "localization.record_translations": "Translations loaded.",
+    "localization.record_translations_saved": "Translations saved.",
+    "localization.translations": "Translations loaded.",
+    "localization.translation_saved": "Translation saved.",
+    "localization.imported": "Translation sheet processed."
+  },
+  "it-CH": {
+    "iam.impersonation.started": "Impersonificazione avviata.",
+    "iam.impersonation.ended": "Impersonificazione terminata.",
+    "localization.profile_saved": "Lingua salvata.",
+    "localization.settings": "Impostazioni della lingua caricate.",
+    "localization.settings_saved": "Impostazioni della lingua salvate.",
+    "localization.document_locale": "Lingua del documento caricata.",
+    "localization.document_locale_saved": "Lingua del documento salvata.",
+    "localization.record_translations": "Traduzioni caricate.",
+    "localization.record_translations_saved": "Traduzioni salvate.",
+    "localization.translations": "Traduzioni caricate.",
+    "localization.translation_saved": "Traduzione salvata.",
+    "localization.imported": "Foglio delle traduzioni elaborato."
+  },
+  "it-IT": {
+    "iam.impersonation.started": "Impersonificazione avviata.",
+    "iam.impersonation.ended": "Impersonificazione terminata.",
+    "localization.profile_saved": "Lingua salvata.",
+    "localization.settings": "Impostazioni della lingua caricate.",
+    "localization.settings_saved": "Impostazioni della lingua salvate.",
+    "localization.document_locale": "Lingua del documento caricata.",
+    "localization.document_locale_saved": "Lingua del documento salvata.",
+    "localization.record_translations": "Traduzioni caricate.",
+    "localization.record_translations_saved": "Traduzioni salvate.",
+    "localization.translations": "Traduzioni caricate.",
+    "localization.translation_saved": "Traduzione salvata.",
+    "localization.imported": "Foglio delle traduzioni elaborato."
+  },
+  "de-CH": {
+    "iam.impersonation.started": "Imitation der Identität gestartet.",
+    "iam.impersonation.ended": "Imitation der Identität beendet.",
+    "localization.profile_saved": "Sprache gespeichert.",
+    "localization.settings": "Spracheinstellungen geladen.",
+    "localization.settings_saved": "Spracheinstellungen gespeichert.",
+    "localization.document_locale": "Dokumentsprache geladen.",
+    "localization.document_locale_saved": "Dokumentsprache gespeichert.",
+    "localization.record_translations": "Übersetzungen geladen.",
+    "localization.record_translations_saved": "Übersetzungen gespeichert.",
+    "localization.translations": "Übersetzungen geladen.",
+    "localization.translation_saved": "Übersetzung gespeichert.",
+    "localization.imported": "Übersetzungsblatt verarbeitet."
+  },
+  "fr-CH": {
+    "iam.impersonation.started": "Usurpation d'identité démarrée.",
+    "iam.impersonation.ended": "Usurpation d'identité terminée.",
+    "localization.profile_saved": "Langue enregistrée.",
+    "localization.settings": "Paramètres de langue chargés.",
+    "localization.settings_saved": "Paramètres de langue enregistrés.",
+    "localization.document_locale": "Langue du document chargée.",
+    "localization.document_locale_saved": "Langue du document enregistrée.",
+    "localization.record_translations": "Traductions chargées.",
+    "localization.record_translations_saved": "Traductions enregistrées.",
+    "localization.translations": "Traductions chargées.",
+    "localization.translation_saved": "Traduction enregistrée.",
+    "localization.imported": "Feuille de traductions traitée."
+  }
+}

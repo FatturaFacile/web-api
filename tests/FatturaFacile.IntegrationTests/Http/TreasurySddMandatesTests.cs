@@ -143,7 +143,7 @@ public sealed class TreasurySddMandatesTests(ApiFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.NotFound, cross.StatusCode);
         Assert.Empty((await list.ReadJsonAsync()).GetProperty("data").EnumerateArray());
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (deniedList.StatusCode, readerStore.StatusCode));
-        var owned = await factory.InGlobalScopeAsync(ctx => ctx.Set<SddMandate>().Where(m => m.TenantId == world.Tenant).CountAsync());
+        var owned = await factory.InGlobalScopeAsync(ctx => ctx.Set<SddMandate>().IgnoreQueryFilters().Where(m => m.TenantId == world.Tenant).CountAsync());
         Assert.Equal(1, owned);
     }
 

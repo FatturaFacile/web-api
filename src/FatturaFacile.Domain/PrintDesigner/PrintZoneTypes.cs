@@ -35,6 +35,6 @@ public static class PrintZoneTypes
     /// <param name="type">The zone type.</param>
     /// <returns>The JSON object with the width, the height and the anchor.</returns>
     public static string LockedDimensionsJson(string type) => string.Equals(type, SwissQrBill, StringComparison.Ordinal)
-        ? "{\"width\":210,\"height\":105,\"anchor\":\"bottom_last_page\"}"
-        : "{\"width\":210,\"height\":20,\"anchor\":\"bottom_every_page\"}";
+        ? /*lang=json,strict*/ "{\"width\":210,\"height\":105,\"anchor\":\"bottom_last_page\"}"
+        : /*lang=json,strict*/ "{\"width\":210,\"height\":20,\"anchor\":\"bottom_every_page\"}";
 }

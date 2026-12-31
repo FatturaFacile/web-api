@@ -14,7 +14,7 @@ public sealed class ExportLulQueryValidator : AbstractValidator<ExportLulQuery>
     /// <summary>Initializes a new instance of the <see cref="ExportLulQueryValidator"/> class.</summary>
     public ExportLulQueryValidator()
     {
-        this.Check<ExportLulQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (query.Month is null)
             {

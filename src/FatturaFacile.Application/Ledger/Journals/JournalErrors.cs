@@ -235,9 +235,9 @@ public static class JournalErrors
     /// </summary>
     /// <param name="periodName">The name of the period.</param>
     /// <param name="date">The date.</param>
-    /// <returns>The error (422).</returns>
-    public static RequestValidationException PeriodClosed(string periodName, DateOnly date) =>
-        Period($"Fiscal period [{periodName}] containing the date {LedgerDateFormat.Day(date)} is closed: the document cannot be posted to it.");
+    /// <returns>The error (409).</returns>
+    public static PeriodLockedException PeriodClosed(string periodName, DateOnly date) =>
+        new(PeriodField, $"Fiscal period [{periodName}] containing the date {LedgerDateFormat.Day(date)} is closed: the document cannot be posted to it.");
 
     /// <summary>
     /// Builds the error of a posting date outside the fiscal period.
@@ -252,25 +252,25 @@ public static class JournalErrors
     /// Builds the error of a period locked for the postings of the general ledger.
     /// </summary>
     /// <param name="periodName">The name of the period.</param>
-    /// <returns>The error (422).</returns>
-    public static RequestValidationException PeriodLocked(string periodName) =>
-        Posting($"Fiscal period [{periodName}] is locked for General Ledger postings.");
+    /// <returns>The error (409).</returns>
+    public static PeriodLockedException PeriodLocked(string periodName) =>
+        new(LedgerField, $"Fiscal period [{periodName}] is locked for General Ledger postings.");
 
     /// <summary>
     /// Builds the error of a draft whose period is locked.
     /// </summary>
     /// <param name="periodName">The name of the period.</param>
-    /// <returns>The error (422).</returns>
-    public static RequestValidationException DraftPeriodLocked(string periodName) =>
-        Posting($"Fiscal period [{periodName}] is locked for postings.");
+    /// <returns>The error (409).</returns>
+    public static PeriodLockedException DraftPeriodLocked(string periodName) =>
+        new(LedgerField, $"Fiscal period [{periodName}] is locked for postings.");
 
     /// <summary>
     /// Builds the error of a reversal whose target period is locked.
     /// </summary>
     /// <param name="periodName">The name of the period.</param>
-    /// <returns>The error (422).</returns>
-    public static RequestValidationException TargetPeriodLocked(string periodName) =>
-        Posting($"Target fiscal period [{periodName}] is locked for reversals.");
+    /// <returns>The error (409).</returns>
+    public static PeriodLockedException TargetPeriodLocked(string periodName) =>
+        new(LedgerField, $"Target fiscal period [{periodName}] is locked for reversals.");
 
     /// <summary>
     /// Builds the error of a draft whose lines do not balance.

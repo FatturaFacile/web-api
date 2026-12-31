@@ -82,6 +82,36 @@ public sealed class UserSession : BaseEnterpriseEntity
     public DateTime? RevokedAt { get; private set; }
 
     /// <summary>
+    /// Gets the account that revoked the session.
+    /// </summary>
+    public Guid? RevokedByUserId { get; private set; }
+
+    /// <summary>
+    /// Gets why the session was revoked.
+    /// </summary>
+    public string? RevocationReason { get; private set; }
+
+    /// <summary>
+    /// Gets the kind of client ("Web", "WpfDesktop", "FlutterMobile" or "PublicApi").
+    /// </summary>
+    public string ClientPlatform { get; private set; } = "PublicApi";
+
+    /// <summary>
+    /// Gets the ISO country of the client address.
+    /// </summary>
+    public string? GeoCountryCode { get; private set; }
+
+    /// <summary>
+    /// Gets the city of the client address.
+    /// </summary>
+    public string? GeoCity { get; private set; }
+
+    /// <summary>
+    /// Gets the device fingerprint.
+    /// </summary>
+    public string? DeviceFingerprint { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the session was revoked.
     /// </summary>
     public bool IsRevoked => RevokedAt is not null;
@@ -117,4 +147,38 @@ public sealed class UserSession : BaseEnterpriseEntity
     /// </summary>
     /// <param name="now">The instant (UTC).</param>
     public void Revoke(DateTime now) => RevokedAt ??= now;
+
+    /// <summary>
+    /// Revokes the session, recording who did it and why; an already revoked session is left unchanged.
+    /// </summary>
+    /// <param name="now">The instant (UTC).</param>
+    /// <param name="by">The account that revokes, if a person did.</param>
+    /// <param name="reason">The reason.</param>
+    public void Revoke(DateTime now, Guid? by, string reason)
+    {
+        if (IsRevoked)
+        {
+            return;
+        }
+
+        RevokedAt = now;
+        RevokedByUserId = by;
+        RevocationReason = reason;
+    }
+
+    /// <summary>
+    /// Records where the session comes from.
+    /// </summary>
+    /// <param name="platform">The kind of client.</param>
+    /// <param name="countryCode">The ISO country.</param>
+    /// <param name="city">The city.</param>
+    /// <param name="deviceFingerprint">The device fingerprint.</param>
+    public void DescribeOrigin(string platform, string? countryCode, string? city, string? deviceFingerprint)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(platform);
+        ClientPlatform = platform;
+        GeoCountryCode = countryCode;
+        GeoCity = city;
+        DeviceFingerprint = deviceFingerprint;
+    }
 }

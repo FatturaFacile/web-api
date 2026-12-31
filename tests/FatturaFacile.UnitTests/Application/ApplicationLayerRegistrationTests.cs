@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using AutoMapper.Internal;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Catalog;
@@ -11,6 +12,7 @@ using FatturaFacile.Application.Catalog.Common;
 using FatturaFacile.Application.Catalog.PaymentTerms;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Branches;
@@ -130,7 +132,7 @@ public sealed class ApplicationLayerRegistrationTests
             .ToList();
 
         Assert.Equal(
-            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
+            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
             behaviors);
     }
 
@@ -201,6 +203,52 @@ public sealed class ApplicationLayerRegistrationTests
     [Fact]
     public void RegisteredNamespaces_IncludeTheCoreBoundedContexts() =>
         Assert.All(["FatturaFacile.Application.Banking.Iso20022", "FatturaFacile.Application.Banking.Rules", "FatturaFacile.Application.Banking.Statements", "FatturaFacile.Application.Buying.Requisitions", "FatturaFacile.Application.Catalog", "FatturaFacile.Application.Crm", "FatturaFacile.Application.Iam", "FatturaFacile.Application.Inventory", "FatturaFacile.Application.ItalianVat", "FatturaFacile.Application.Ledger", "FatturaFacile.Application.Operations", "FatturaFacile.Application.Payables", "FatturaFacile.Application.Platform", "FatturaFacile.Application.Privacy", "FatturaFacile.Application.Procurement", "FatturaFacile.Application.Purchases", "FatturaFacile.Application.Sales.BillingPlans", "FatturaFacile.Application.Sales.BoundedContext", "FatturaFacile.Application.Sales.BlanketAgreements", "FatturaFacile.Application.Sales.DeliveryNotes", "FatturaFacile.Application.Sales.Documents", "FatturaFacile.Application.Sales.Invoices", "FatturaFacile.Application.Sales.Kpis", "FatturaFacile.Application.Sales.Commissions", "FatturaFacile.Application.Sales.CreditNotes", "FatturaFacile.Application.Sales.DeclarationsOfIntent", "FatturaFacile.Application.Sales.NumberingSeries", "FatturaFacile.Application.Sales.Orders", "FatturaFacile.Application.Sales.PaymentImports", "FatturaFacile.Application.Sales.Receivables", "FatturaFacile.Application.Sales.Tax", "FatturaFacile.Application.Sales.Pricing", "FatturaFacile.Application.Sales.Quotes", "FatturaFacile.Application.Sales.Returns", "FatturaFacile.Application.Sdi", "FatturaFacile.Application.Settings", "FatturaFacile.Application.SwissEbill", "FatturaFacile.Application.SwissFiscal", "FatturaFacile.Application.SwissVat.Adjustments", "FatturaFacile.Application.SwissVat.Bezugsteuer", "FatturaFacile.Application.SwissVat.Returns", "FatturaFacile.Application.SwissVat.Setup", "FatturaFacile.Application.Translations"], expected => Assert.Contains(expected, ApplicationLayerRegistration.RegisteredNamespaces));
+
+    [Fact]
+    public void AddApplication_RegistersEveryHandlerAndValidatorOfTheAssembly()
+    {
+        var registered = new ServiceCollection().AddApplication()
+            .Select(d => d.ImplementationType)
+            .ToHashSet();
+
+        // The legacy handlers under the Features namespaces are used by the desktop composition root only.
+        var missing = typeof(ApplicationLayerRegistration).Assembly.GetTypes()
+            .Where(t => IsScannedImplementation(t) && !registered.Contains(t))
+            .Select(t => t.FullName)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void AddApplication_AddsEveryMappingProfileOfTheAssembly()
+    {
+        using var provider = new ServiceCollection().AddLogging().AddApplication().BuildServiceProvider();
+        var added = provider.GetRequiredService<IConfigurationProvider>().Internal().Profiles
+            .Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+        // The legacy profile under Common is used by the desktop composition root only.
+        var missing = typeof(ApplicationLayerRegistration).Assembly.GetTypes()
+            .Where(t => t is { IsAbstract: false } && t.IsSubclassOf(typeof(Profile))
+                && t != typeof(FatturaFacile.Application.Common.Mappings.MappingProfile)
+                && !added.Contains(t.FullName!))
+            .Select(t => t.FullName)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    /// <summary>
+    /// Tells whether the container has to register a type. A validator that is not visible is a part another validator builds
+    /// itself (it takes arguments the container cannot give).
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>True when the scan has to pick it up.</returns>
+    private static bool IsScannedImplementation(Type type) =>
+        type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false, Namespace: { } area }
+        && !area.Split('.').Contains("Features")
+        && type.GetInterfaces().Any(i => i.IsGenericType && IsScannedContract(i.GetGenericTypeDefinition()) && (type.IsVisible || i.GetGenericTypeDefinition() != typeof(IValidator<>)));
 
     private static bool IsScannedContract(Type definition) =>
         definition == typeof(IRequestHandler<,>)

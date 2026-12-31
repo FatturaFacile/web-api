@@ -32,7 +32,7 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.OK, shown.StatusCode);
         Assert.Equal(stock.Warehouse.ToString(), (await shown.ReadJsonAsync()).GetProperty("data").GetProperty("warehouse_id").GetString());
         Assert.Equal(510m, await OnHandAsync(stock));
-        var movements = await factory.InGlobalScopeAsync(async ctx => await ctx.StockMovements.AsNoTracking().CountAsync(m => m.MovementType == "ADJUSTMENT_IN" && m.StockItemId == stock.ItemA));
+        var movements = await factory.InGlobalScopeAsync(async ctx => await ctx.StockMovements.IgnoreQueryFilters().AsNoTracking().CountAsync(m => m.MovementType == "ADJUSTMENT_IN" && m.StockItemId == stock.ItemA));
         Assert.Equal(1, movements);
     }
 
@@ -92,12 +92,12 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
         var created = await owner.PostAsJsonAsync(Root, Body(stock, delta: 400m, unitCost: 2m));
         var id = (await created.ReadJsonAsync()).GetProperty("data").Id();
 
-        using var ownReject = await owner.PostAsJsonAsync($"{Root}/{id}/reject", new { });
+        using var ownApproval = await owner.PostAsJsonAsync($"{Root}/{id}/approve", new { });
         using var rejected = await admin.PostAsJsonAsync($"{Root}/{id}/reject", new { reason = "Miscount", notes = "Recount first" });
         using var approveRejected = await admin.PostAsJsonAsync($"{Root}/{id}/approve", new { });
         using var missing = await admin.PostAsync($"{Root}/{Guid.CreateVersion7()}/reject", content: null);
 
-        Assert.Equal(HttpStatusCode.Forbidden, ownReject.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, ownApproval.StatusCode);
         Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
         Assert.Equal("rejected", (await rejected.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, approveRejected.StatusCode);
@@ -256,5 +256,5 @@ public sealed class InventoryAdjustmentsTests(ApiFactory factory) : IClassFixtur
 
     private async Task<decimal> OnHandAsync(InventoryStockWorld stock) =>
         await factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.StockQuants.AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
+            (await ctx.StockQuants.IgnoreQueryFilters().AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
 }

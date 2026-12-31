@@ -230,6 +230,11 @@ public sealed class StockLot(Guid stockItemId, string lotNumber) : BaseEnterpris
     public long? CoaSize { get; private set; }
 
     /// <summary>
+    /// Gets the customs status of the stock while it is under customs supervision in a bonded warehouse.
+    /// </summary>
+    public string? CustomsStatus { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether a certificate of analysis file was uploaded.
     /// </summary>
     public bool HasCoa => !string.IsNullOrEmpty(CoaDocumentPath);
@@ -247,6 +252,10 @@ public sealed class StockLot(Guid stockItemId, string lotNumber) : BaseEnterpris
     /// </summary>
     /// <param name="companyId">The company.</param>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Records the customs status set by the bonded warehouse ledger.</summary>
+    /// <param name="status">The customs status.</param>
+    public void SetCustomsStatus(string? status) => CustomsStatus = status;
 
     /// <summary>
     /// Changes the lot number.

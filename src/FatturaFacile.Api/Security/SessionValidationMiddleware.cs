@@ -52,6 +52,8 @@ public sealed class SessionValidationMiddleware(RequestDelegate next)
             var verdict = await registry.ValidateAsync(sessionId, userId, context.RequestAborted).ConfigureAwait(false);
             if (verdict != SessionValidation.Valid)
             {
+                // Without this the browser would keep sending the dead impersonation and lock the owner out until it expires.
+                ImpersonationCookie.Clear(context);
                 var code = verdict == SessionValidation.Expired ? SessionExpired : SessionRevoked;
                 await writer.WriteAsync(context, new ProblemDescriptor(StatusCodes.Status401Unauthorized, code, "The session is no longer valid.")).ConfigureAwait(false);
                 return;

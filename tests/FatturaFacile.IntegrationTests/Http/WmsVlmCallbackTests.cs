@@ -85,18 +85,21 @@ public sealed class WmsVlmCallbackTests(VlmFactory factory) : IClassFixture<VlmF
         var warehouse = await factory.AddWarehouseAsync(world.Tenant, "Main");
         var lift = await WmsVlmDevicesTests.CreateAsync(client, warehouse, "CB-AUTH");
         var off = await WmsVlmDevicesTests.CreateAsync(client, warehouse, "CB-OFF");
-        var request = await SubmitAsync(client, lift.Id, "T-1");
+        using var sent = await client.PostAsJsonAsync($"{Devices}/{lift.Id}/requests", new { request_type = "inventory", tray_code = "T-1" });
+        var submitted = await sent.ReportDataAsync();
+        var request = submitted.GetProperty("correlation_id").GetString();
+        var requestId = submitted.GetProperty("id").GetString();
         var offRequest = await SubmitAsync(client, off.Id, "T-2");
         using var switchedOff = await client.PutAsJsonAsync($"{Devices}/{off.Id}", new { is_active = false });
         var payload = new { correlation_id = request, status = "completed" };
 
         using var wrongSecret = await CallbackAsync(anonymous, lift.Id, "not-the-secret", payload);
         using var unsigned = await CallbackAsync(anonymous, lift.Id, secret: null, payload);
-        using var otherBody = await CallbackAsync(anonymous, lift.Id, lift.Secret, payload, rawBody: "{\"correlation_id\":\"x\"}", signature: VlmSignature.Sign(JsonSerializer.Serialize(payload), lift.Secret));
+        using var otherBody = await CallbackAsync(anonymous, lift.Id, lift.Secret, payload, rawBody: /*lang=json,strict*/ "{\"correlation_id\":\"x\"}", signature: VlmSignature.Sign(JsonSerializer.Serialize(payload), lift.Secret));
         using var otherLift = await CallbackAsync(anonymous, off.Id, lift.Secret, payload);
         using var unknownLift = await CallbackAsync(anonymous, Guid.NewGuid(), lift.Secret, payload);
         using var inactive = await CallbackAsync(anonymous, off.Id, off.Secret, new { correlation_id = offRequest, status = "completed" });
-        using var shown = await client.GetAtAsync($"/api/v1/wms/vlm/requests/{request}");
+        using var shown = await client.GetAtAsync($"/api/v1/wms/vlm/requests/{requestId}");
 
         Assert.Equal(HttpStatusCode.OK, switchedOff.StatusCode);
         Assert.All(new[] { wrongSecret, unsigned, otherBody, otherLift, unknownLift, inactive }, r => Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode));

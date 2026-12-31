@@ -7,6 +7,7 @@ using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Sales.DeliveryNotes;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Sales;
+using FatturaFacile.UnitTests.CustomFields;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Sales.DeliveryNotes;
@@ -234,7 +235,7 @@ public sealed class DeliveryNoteHandlersTests
     }
 
     private ListDeliveryNotesQueryHandler CreateListHandler() =>
-        new(_notes.Notes, _notes.Sales.Contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create());
+        new(_notes.Notes, _notes.Sales.Contacts, new GridQuery(new FakeQueryExecutor()), TestMapper.Create(), CustomFieldSearchStub.Create());
 
     private DeleteDeliveryNoteCommandHandler CreateDeleteHandler() =>
         new(_notes.Notes, _notes.NoteLines, _notes.NoteItems, _notes.Sales.Orders, _notes.Sales.Lines, _notes.Sales.Items, _notes.Sales.UnitOfWork.Object);

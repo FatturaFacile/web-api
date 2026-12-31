@@ -23,18 +23,42 @@ public sealed class TwoFactorRequirement(ISecurityPolicyProvider policies, IRepo
     public const string EveryMember = "*";
 
     /// <summary>
-    /// Determines whether the active tenant requires a second factor from a user.
+    /// Determines whether a second factor is required from a user: by the active tenant, or by any tenant of the user when
+    /// there is no tenant context (the account routes).
     /// </summary>
     /// <param name="userId">The user.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns><see langword="true"/> when required.</returns>
     public async Task<bool> IsRequiredAsync(Guid userId, CancellationToken cancellationToken)
     {
-        if (tenantProvider.TenantId is not { } tenantId)
+        if (tenantProvider.TenantId is { } active)
         {
-            return false;
+            return await IsRequiredByAsync(active, userId, cancellationToken).ConfigureAwait(false);
         }
 
+        var all = await memberships.ListAsync(m => m.UserId == userId, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            foreach (var tenantId in all.Select(m => m.TenantId).Distinct())
+            {
+                // The policy of a company is read within that company
+                tenantProvider.SetTenant(tenantId);
+                if (await IsRequiredByAsync(tenantId, userId, cancellationToken).ConfigureAwait(false))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        finally
+        {
+            tenantProvider.SetTenant(tenantId: null);
+        }
+    }
+
+    private async Task<bool> IsRequiredByAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken)
+    {
         var policy = await policies.ForTenantAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (policy.TwoFactorRoles.Count == 0)
         {

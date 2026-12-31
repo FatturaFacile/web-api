@@ -1,10 +1,11 @@
 name: Enterprise ERP CI Pipeline
 
 # Linter (dotnet format + the analyzer suite as errors), build and tests with the coverage gate.
-# The unit tests are gated by coverlet.msbuild (90% line and branch, tests/Directory.Build.props). The integration tests
-# start one WebApplicationFactory host per test class (hundreds, ~30 MB retained each): they run sharded over parallel
-# jobs, each shard collects coverage without a threshold, and the final job merges the shards and applies the same 90%
-# line and branch gate. The final job keeps the historical name of the single job.
+# The integration tests start one WebApplicationFactory host per test class (hundreds, ~30 MB retained each): they run
+# sharded over parallel jobs. The unit tests and the shards collect coverage without a threshold, and the final job applies
+# two 90% line and branch gates: Infrastructure and Api on the merged shards, and the code in the Include list of the unit
+# test project (Application and Domain) on the union of the unit tests and the shards.
+# The final job keeps the historical name of the single job.
 on:
   # First link of the main chain: CI -> Qodana + deploy (workflow_run)
   push:
@@ -22,10 +23,6 @@ permissions:
   contents: read
 
 env:
-  # TEMPORARY: make blocking again when #714 is closed.
-  # Test failures and the coverage gate are non-blocking unless the pipeline targets main (push to main, or a pull
-  # request into main). Build, format and the shard-split check stay blocking everywhere.
-  TESTS_BLOCKING: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && 'true' || 'false' }}
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   # FatturaFacile.Infrastructure.Desktop targets Windows: allow restore and build of the whole solution on Linux runners
@@ -80,10 +77,8 @@ jobs:
         run: git diff --exit-code -- docs/i18n
 
   unit-tests:
-    name: Unit tests (Coverlet >= 90%)
+    name: Unit tests
     runs-on: ubuntu-24.04
-    outputs:
-      outcome: ${{ steps.unit.outcome }}
 
     steps:
       - name: Checkout Codebase
@@ -105,12 +100,14 @@ jobs:
       - name: Build
         run: dotnet build tests/FatturaFacile.UnitTests -c Release -p:RunAnalyzers=false
 
-      # Coverage is collected and gated by coverlet.msbuild: the step fails below the threshold
-      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
-      - name: Run Tests with Coverage Gate
-        id: unit
-        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
-        run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release --logger "trx;LogFileName=test-results.trx"
+      # Threshold=0: the 90% gate of this code is applied by the final job, together with the integration tests
+      - name: Run Tests and collect coverage
+        run: dotnet test tests/FatturaFacile.UnitTests --no-build -c Release -p:Threshold=0 --logger "trx;LogFileName=test-results.trx"
+
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.UnitTests/TestResults
 
       - name: Upload Test & Coverage Results
         if: always()
@@ -121,14 +118,16 @@ jobs:
           retention-days: 30
 
   integration-tests:
-    name: Integration tests (shard ${{ matrix.shard }}/6)
+    name: Integration tests (shard ${{ matrix.shard }}/12)
     runs-on: ubuntu-24.04
+    # A hung or memory-starved shard is cut instead of holding the pipeline until the 6-hour default
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [ 1, 2, 3, 4, 5, 6 ]
+        shard: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
     env:
-      SHARD_COUNT: 6
+      SHARD_COUNT: 12
 
     steps:
       - name: Checkout Codebase
@@ -171,13 +170,32 @@ jobs:
             echo "shard_tests=$(cat shard/expected-tests.txt)"
           } | tee shard/counts.env
 
-      # Threshold=0: the 90% gate is applied to the merged coverage of all the shards by the final job
-      # TEMPORARY: make blocking again when #714 is closed (continue-on-error is true only when not targeting main)
+      # Threshold=0: the 90% gates are applied to the merged coverage of all the shards by the final job. Application and
+      # Domain are measured here too (the project file lists Infrastructure and Api only) for the gate they share with
+      # the unit tests.
       - name: Run Tests of this shard
-        continue-on-error: ${{ github.base_ref != 'main' && github.ref != 'refs/heads/main' }}
         run: |
+          # A runner that exhausts its memory is shut down and the log is lost: the notices show how far it got
+          (
+            next=70
+            while sleep 30; do
+              used=$(free | awk '/^Mem:/ { printf "%d", ($2 - $7) * 100 / $2 }')
+              if [ "$used" -ge "$next" ]; then
+                echo "::notice title=Shard memory::${used}% of the runner memory in use, $(df -h --output=avail / | tail -1) free on disk"
+                next=$((used + 5))
+              fi
+            done
+          ) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           dotnet test tests/FatturaFacile.IntegrationTests --no-build -c Release -p:Threshold=0 \
+            -p:Include="[FatturaFacile.Infrastructure]*%2c[FatturaFacile.Api]*%2c[FatturaFacile.Application]*%2c[FatturaFacile.Domain]*" \
             --filter "$(cat shard/filter.txt)" --logger "trx;LogFileName=test-results.trx"
+
+      # Annotations are readable without signing in, unlike the job logs
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.IntegrationTests/TestResults
 
       - name: Upload Test & Coverage Results
         if: always()
@@ -190,6 +208,52 @@ jobs:
             shard/classes.txt
             shard/all-classes.txt
           retention-days: 30
+
+  # The PostgreSQL migrations are applied to a real server; the tests only check the generated script.
+  postgres-migrations:
+    name: PostgreSQL migrations
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The initial migration creates every table in one transaction, which needs more locks than the default.
+      - name: Start PostgreSQL
+        run: |
+          docker run --detach --name postgres -p 5432:5432 \
+            -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=fatturafacile \
+            postgres:16-alpine postgres -c max_locks_per_transaction=256
+          for _ in $(seq 1 30); do
+            docker exec postgres pg_isready -h localhost && exit 0
+            sleep 2
+          done
+          docker logs postgres
+          exit 1
+
+      # `dotnet ef` reads the migrations project before building, so its assets file must already exist.
+      - name: Restore Dependencies
+        run: dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
+
+      - name: Apply the migrations
+        run: |
+          dotnet tool restore
+          dotnet ef database update --project src/FatturaFacile.Migrations.PostgreSql --startup-project src/FatturaFacile.Api \
+            -- --Persistence:Provider=PostgreSql \
+            "--Persistence:ConnectionString=Host=localhost;Database=fatturafacile;Username=postgres;Password=ci"
+
+      # Migrations alone never run the seeders: start the API the way a server does, on the migrated database and on an
+      # empty one it creates itself, so a value that PostgreSQL rejects fails here and not during a deploy.
+      - name: Start the API on PostgreSQL
+        run: |
+          docker exec postgres createdb --username postgres ensured
+          bash .github/scripts/boot-api.sh fatturafacile Migrate
+          bash .github/scripts/boot-api.sh ensured EnsureCreated
 
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
   # gate and checks that the shards together ran every test exactly once.
@@ -233,8 +297,8 @@ jobs:
           python3 - <<'PY'
           import glob, re, sys
           shards = sorted(glob.glob("shards/*/shard/classes.txt"))
-          if len(shards) != 6:
-              sys.exit(f"::error::Expected 6 shard results, found {len(shards)}")
+          if len(shards) != 12:
+              sys.exit(f"::error::Expected 12 shard results, found {len(shards)}")
           everything = set(open(shards[0].replace("classes.txt", "all-classes.txt")).read().split())
           seen, executed_total = set(), 0
           for path in shards:
@@ -254,34 +318,6 @@ jobs:
           print(f"{len(seen)} test classes and {executed_total} tests ran, each class in exactly one shard")
           PY
 
-      # TEMPORARY: make blocking again when #714 is closed.
-      # Outside main, failed tests are reported as a warning (counts + link to the triage issue) instead of failing the job.
-      - name: Check the test results
-        env:
-          UNIT_OUTCOME: ${{ needs.unit-tests.outputs.outcome }}
-        run: |
-          python3 - <<'PY'
-          import glob, os, re, sys
-          def count(pattern):
-              failed = total = 0
-              for f in glob.glob(pattern, recursive=True):
-                  trx = open(f, encoding="utf-8-sig").read()
-                  outcomes = re.findall(r'<UnitTestResult [^>]*?outcome="([^"]*)"', trx)
-                  total += len(outcomes)
-                  failed += sum(1 for o in outcomes if o not in ("Passed", "NotExecuted"))
-              return failed, total
-          uf, ut = count("unit/**/*.trx")
-          i_f, it = count("shards/*/tests/FatturaFacile.IntegrationTests/TestResults/test-results.trx")
-          unit_step_failed = os.environ.get("UNIT_OUTCOME") == "failure"
-          print(f"unit: {uf}/{ut} failed; integration: {i_f}/{it} failed; unit step failed: {unit_step_failed}")
-          if uf or i_f or unit_step_failed:
-              msg = (f"Tests failing: {uf} unit and {i_f} integration (unit step failed incl. coverage: {unit_step_failed}). "
-                     "Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714")
-              if os.environ["TESTS_BLOCKING"] == "true":
-                  sys.exit("::error::" + msg)
-              print("::warning::" + msg)
-          PY
-
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
@@ -293,25 +329,25 @@ jobs:
       - name: Merge the coverage of the shards and apply the gate
         run: |
           set -euo pipefail
-          # TEMPORARY: make blocking again when #714 is closed. coverlet.msbuild writes no report when a test run fails,
-          # so while the tests are non-blocking the shards can legitimately have no coverage to merge
-          if [ "$TESTS_BLOCKING" != "true" ] && ! compgen -G "shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" > /dev/null; then
-            echo "::warning::No coverage reports to merge (failed test runs write none): coverage gate skipped. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
-            exit 0
-          fi
           reportgenerator "-reports:shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.cobertura.xml" \
+            "-assemblyfilters:+FatturaFacile.Infrastructure;+FatturaFacile.Api" \
             "-targetdir:coverage-merged" "-reporttypes:JsonSummary;MarkdownSummaryGithub"
           cat coverage-merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-          line=$(sed -n 's/.*"linecoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
-          branch=$(sed -n 's/.*"branchcoverage": *\([0-9.]*\).*/\1/p' coverage-merged/Summary.json | head -1)
+          # The totals only: the file repeats the same keys for every class, and a `sed | head` pipeline broke on them
+          line=$(jq -r '.summary.linecoverage' coverage-merged/Summary.json)
+          branch=$(jq -r '.summary.branchcoverage' coverage-merged/Summary.json)
           echo "merged integration coverage: line ${line}%, branch ${branch}% (threshold ${COVERAGE_THRESHOLD}%)"
-          # TEMPORARY: make blocking again when #714 is closed (the gate is enforced only when targeting main)
           awk -v l="$line" -v b="$branch" -v t="$COVERAGE_THRESHOLD" 'BEGIN { exit !(l >= t && b >= t) }' || {
-            if [ "$TESTS_BLOCKING" = "true" ]; then
-              echo "::error::Merged coverage is below ${COVERAGE_THRESHOLD}%"; exit 1
-            fi
-            echo "::warning::Merged coverage (line ${line}%, branch ${branch}%) is below ${COVERAGE_THRESHOLD}%. Non-blocking outside main, see https://github.com/FatturaFacile/FatturaFacile/issues/714"
+            echo "::error::Merged coverage (line ${line}%, branch ${branch}%) is below ${COVERAGE_THRESHOLD}%"; exit 1
           }
+
+      # ReportGenerator keeps the best single report of each line, not the union of the branches: this gate reads the
+      # coverlet JSON reports instead. Its files are those of the unit test report.
+      - name: Apply the gate to the coverage of Application and Domain
+        run: |
+          shopt -s nullglob
+          python3 .github/scripts/coverage-gate.py "$COVERAGE_THRESHOLD" unit/coverage/coverage.json \
+            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json
 
       - name: Upload merged coverage
         if: always()

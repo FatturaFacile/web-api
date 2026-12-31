@@ -126,7 +126,7 @@ public sealed class ElectronicSignatureWebhookTests(SignatureFactory factory) : 
         var world = await factory.SeedPurchasesWorldAsync("SigHookNoSecret");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
-        using var config = await client.PostAsJsonAsync($"{Root}/providers", new { name = "No secret", provider = "swisscom", credentials = new { api_key = "k" } });
+        using var config = await client.PostAsJsonAsync($"{Root}/providers", new { name = "No secret", provider = "swisscom", jurisdiction = "CH", is_sandbox = true, is_active = true, is_default = false, credentials = new { api_key = "k" } });
         var configId = (await config.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString()!;
         var (_, withoutSecret) = await NewEnvelopeAsync(client, configId);
         var (_, withoutConfig) = await NewEnvelopeAsync(client, configId: null);
@@ -151,7 +151,7 @@ public sealed class ElectronicSignatureWebhookTests(SignatureFactory factory) : 
         using var native = await PostAsync(anonymous, "native", unknownEnvelope);
         using var notJson = await PostAsync(anonymous, "swisscom", "not json");
         using var array = await PostAsync(anonymous, "swisscom", "[1]");
-        using var noId = await PostAsync(anonymous, "swisscom", """{"status":"completed"}""");
+        using var noId = await PostAsync(anonymous, "swisscom", /*lang=json,strict*/ """{"status":"completed"}""");
         using var ghost = await PostAsync(anonymous, "SwissCom", unknownEnvelope, new HookOptions { Sign = false });
 
         Assert.Equal(HttpStatusCode.NotFound, nobody.StatusCode);
@@ -208,7 +208,7 @@ public sealed class ElectronicSignatureWebhookTests(SignatureFactory factory) : 
     {
         var world = await factory.SeedPurchasesWorldAsync(label);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        using var config = await client.PostAsJsonAsync($"{Root}/providers", new { name = "Callbacks", provider = "swisscom", credentials = new { webhook_secret = Secret } });
+        using var config = await client.PostAsJsonAsync($"{Root}/providers", new { name = "Callbacks", provider = "swisscom", jurisdiction = "CH", is_sandbox = true, is_active = true, is_default = false, credentials = new { webhook_secret = Secret } });
         var configId = (await config.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString();
         var (id, externalId) = await NewEnvelopeAsync(client, configId);
         return (client, id, externalId);

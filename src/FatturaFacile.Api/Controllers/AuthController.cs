@@ -2,12 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FatturaFacile.Api.Security;
+using FatturaFacile.Api.Siem;
 using FatturaFacile.Application.Iam.Sessions;
 using FatturaFacile.Application.Platform.Session;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Siem;
 using FatturaFacile.Infrastructure.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -78,21 +82,46 @@ public sealed class AuthController(ISender mediator) : ControllerBase
     /// working at once) and the SPA cookies are cleared.
     /// </summary>
     /// <param name="signInManager">The sign-in manager.</param>
+    /// <param name="auditor">The access audit log.</param>
+    /// <param name="impersonationOnly">Whether only a running impersonation ends, so that the owner stays signed in.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>No content.</returns>
     [HttpPost("logout")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public Task<IActionResult> Logout([FromServices] SignInManager<ApplicationUser> signInManager, CancellationToken cancellationToken)
+    public Task<IActionResult> Logout(
+        [FromServices] SignInManager<ApplicationUser> signInManager,
+        [FromServices] AuthenticationAuditor auditor,
+        [FromQuery(Name = "impersonation_only")] bool impersonationOnly = false,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(auditor);
         ArgumentNullException.ThrowIfNull(signInManager);
-        return LogoutCoreAsync(signInManager, cancellationToken);
+        return LogoutCoreAsync(signInManager, auditor, impersonationOnly, cancellationToken);
     }
 
-    private async Task<IActionResult> LogoutCoreAsync(SignInManager<ApplicationUser> signInManager, CancellationToken cancellationToken)
+    private async Task<IActionResult> LogoutCoreAsync(SignInManager<ApplicationUser> signInManager, AuthenticationAuditor auditor, bool impersonationOnly, CancellationToken cancellationToken)
     {
+        var impersonating = User.HasClaim(c => string.Equals(c.Type, FatturaFacileClaimTypes.Impersonator, StringComparison.Ordinal));
+        ImpersonationCookie.Clear(HttpContext);
+        if (impersonationOnly && !impersonating)
+        {
+            // The impersonation is over already: the session of the caller is not the one to close.
+            return NoContent();
+        }
+
+        // The member did not sign out: the end of an impersonation is recorded in the security audit instead.
+        if (!impersonating && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), CultureInfo.InvariantCulture, out var userId))
+        {
+            await auditor.RecordAsync(AccessEventTypes.Logout, (userId, null), "logout", cancellationToken).ConfigureAwait(false);
+        }
+
         _ = await mediator.Send(new RevokeCurrentSessionCommand(), cancellationToken).ConfigureAwait(false);
-        await signInManager.SignOutAsync().ConfigureAwait(false);
+        if (!impersonationOnly)
+        {
+            await signInManager.SignOutAsync().ConfigureAwait(false);
+        }
+
         XsrfCookieIssuer.Clear(HttpContext);
         return NoContent();
     }

@@ -131,12 +131,13 @@ public sealed class AnalyticalAccountingTests
         var all = new List<AnalyticalCenter> { root, child };
 
         var first = CenterTree.RefreshPaths(all);
+        var nested = (child.Depth, child.Path);
         var again = CenterTree.RefreshPaths(all);
         child.ParentId = null;
         var moved = CenterTree.RefreshPaths(all);
 
         Assert.Equal(2, first.Count);
-        Assert.Equal((1, $"/{root.Id}/{child.Id}/"), (child.Depth, child.Path));
+        Assert.Equal((1, $"/{root.Id}/{child.Id}/"), nested);
         Assert.Empty(again);
         Assert.Equal([child], moved);
         Assert.Equal((0, $"/{child.Id}/"), (child.Depth, child.Path));
@@ -198,8 +199,8 @@ public sealed class AnalyticalAccountingTests
     public void Maps_ReadTheJsonColumns()
     {
         var center = Center("A");
-        center.NameTranslationsJson = """{"it":"Uno","de":null}""";
-        center.MetadataJson = """{"floor":3}""";
+        center.NameTranslationsJson = /*lang=json,strict*/ """{"it":"Uno","de":null}""";
+        center.MetadataJson = /*lang=json,strict*/ """{"floor":3}""";
         var plain = Center("B");
 
         var dto = Mapper.Map<CenterDto>(center);
@@ -215,11 +216,11 @@ public sealed class AnalyticalAccountingTests
     public void Json_RoundTripsNamesAndMetadata()
     {
         Assert.Null(AnalyticalJson.WriteNames(null));
-        Assert.Equal("""{"it":"Uno"}""", AnalyticalJson.WriteNames(new Dictionary<string, string?> { ["it"] = "Uno" }));
+        Assert.Equal(/*lang=json,strict*/ """{"it":"Uno"}""", AnalyticalJson.WriteNames(new Dictionary<string, string?> { ["it"] = "Uno" }));
         Assert.Null(AnalyticalJson.ReadNames(null));
         Assert.Null(AnalyticalJson.ReadNames(" "));
         Assert.Null(AnalyticalJson.ReadNames("null"));
-        Assert.Equal(["en"], AnalyticalJson.ReadNames("""{"en":"One","fr":null}""")!.Keys);
+        Assert.Equal(["en"], AnalyticalJson.ReadNames(/*lang=json,strict*/ """{"en":"One","fr":null}""")!.Keys);
         Assert.Null(AnalyticalJson.WriteMetadata(null));
         using var document = JsonDocument.Parse("[1,2]");
         Assert.Equal("[1,2]", AnalyticalJson.WriteMetadata(document.RootElement));

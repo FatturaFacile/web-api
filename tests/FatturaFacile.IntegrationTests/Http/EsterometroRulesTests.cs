@@ -80,7 +80,8 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
             name = "X",
             document_type = "TD99",
             supplier_region = "MARS",
-            transaction_nature = "NOPE",
+            // As in the original rules, the nature is a free text of at most 30 characters
+            transaction_nature = new string('N', 31),
             default_vat_rate = 500,
             default_deductibility_percent = 500,
         });
@@ -142,7 +143,7 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
     public async Task ClassifyPreview_SuggestsTheTypeOfTheOperation()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroClassify");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-1");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         const string Path = EsterometroTestSupport.Root + "/classify-preview";
@@ -188,7 +189,7 @@ public sealed class EsterometroRulesTests(ApiFactory factory) : IClassFixture<Ap
     public async Task Dashboard_SummarizesTheSelfInvoices()
     {
         var world = await factory.SeedSdiWorldAsync("EsterometroDashboard");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
+        var supplier = await factory.AddForeignSupplierAsync(world.Tenant, "DE", "Berlin GmbH");
         var passive = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, "DE-2");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 

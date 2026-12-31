@@ -1,0 +1,72 @@
+{
+  "en": {
+    "problems.forecast_run_not_found": "There is no liquidity run yet.",
+    "problems.forecast_not_found": "A forecast does not exist.",
+    "problems.forecast_nothing_to_apply": "There is no forecast to apply.",
+    "problems.forecast_no_stock_item": "The product :product has no stock item to hold a reorder rule.",
+    "forecasting.message.forecastsListed": "Forecasts retrieved",
+    "forecasting.message.accuracyLoaded": "Accuracy retrieved",
+    "forecasting.message.demandForecasted": "Demand forecasted",
+    "forecasting.message.reorderRulesApplied": "Reorder rules applied",
+    "forecasting.message.bandsLoaded": "Confidence bands retrieved",
+    "forecasting.message.liquiditySimulated": "Liquidity simulated",
+    "forecasting.message.paymentModelsListed": "Payment models retrieved",
+    "forecasting.message.paymentModelsTrained": "Payment models trained"
+  },
+  "it-CH": {
+    "problems.forecast_run_not_found": "Non esiste ancora alcuna simulazione di liquidità.",
+    "problems.forecast_not_found": "Una previsione non esiste.",
+    "problems.forecast_nothing_to_apply": "Non ci sono previsioni da applicare.",
+    "problems.forecast_no_stock_item": "Il prodotto :product non ha un articolo di magazzino per la regola di riordino.",
+    "forecasting.message.forecastsListed": "Previsioni recuperate",
+    "forecasting.message.accuracyLoaded": "Accuratezza recuperata",
+    "forecasting.message.demandForecasted": "Domanda prevista",
+    "forecasting.message.reorderRulesApplied": "Regole di riordino applicate",
+    "forecasting.message.bandsLoaded": "Intervalli di confidenza recuperati",
+    "forecasting.message.liquiditySimulated": "Liquidità simulata",
+    "forecasting.message.paymentModelsListed": "Modelli di pagamento recuperati",
+    "forecasting.message.paymentModelsTrained": "Modelli di pagamento addestrati"
+  },
+  "it-IT": {
+    "problems.forecast_run_not_found": "Non esiste ancora alcuna simulazione di liquidità.",
+    "problems.forecast_not_found": "Una previsione non esiste.",
+    "problems.forecast_nothing_to_apply": "Non ci sono previsioni da applicare.",
+    "problems.forecast_no_stock_item": "Il prodotto :product non ha un articolo di magazzino per la regola di riordino.",
+    "forecasting.message.forecastsListed": "Previsioni recuperate",
+    "forecasting.message.accuracyLoaded": "Accuratezza recuperata",
+    "forecasting.message.demandForecasted": "Domanda prevista",
+    "forecasting.message.reorderRulesApplied": "Regole di riordino applicate",
+    "forecasting.message.bandsLoaded": "Intervalli di confidenza recuperati",
+    "forecasting.message.liquiditySimulated": "Liquidità simulata",
+    "forecasting.message.paymentModelsListed": "Modelli di pagamento recuperati",
+    "forecasting.message.paymentModelsTrained": "Modelli di pagamento addestrati"
+  },
+  "de-CH": {
+    "problems.forecast_run_not_found": "Es gibt noch keine Liquiditätssimulation.",
+    "problems.forecast_not_found": "Eine Prognose existiert nicht.",
+    "problems.forecast_nothing_to_apply": "Es gibt keine Prognose zum Anwenden.",
+    "problems.forecast_no_stock_item": "Das Produkt :product hat keinen Lagerartikel für eine Nachbestellregel.",
+    "forecasting.message.forecastsListed": "Prognosen abgerufen",
+    "forecasting.message.accuracyLoaded": "Genauigkeit abgerufen",
+    "forecasting.message.demandForecasted": "Nachfrage prognostiziert",
+    "forecasting.message.reorderRulesApplied": "Nachbestellregeln angewendet",
+    "forecasting.message.bandsLoaded": "Konfidenzbänder abgerufen",
+    "forecasting.message.liquiditySimulated": "Liquidität simuliert",
+    "forecasting.message.paymentModelsListed": "Zahlungsmodelle abgerufen",
+    "forecasting.message.paymentModelsTrained": "Zahlungsmodelle trainiert"
+  },
+  "fr-CH": {
+    "problems.forecast_run_not_found": "Il n'existe encore aucune simulation de trésorerie.",
+    "problems.forecast_not_found": "Une prévision n'existe pas.",
+    "problems.forecast_nothing_to_apply": "Il n'y a aucune prévision à appliquer.",
+    "problems.forecast_no_stock_item": "Le produit :product n'a pas d'article de stock pour une règle de réapprovisionnement.",
+    "forecasting.message.forecastsListed": "Prévisions récupérées",
+    "forecasting.message.accuracyLoaded": "Précision récupérée",
+    "forecasting.message.demandForecasted": "Demande prévue",
+    "forecasting.message.reorderRulesApplied": "Règles de réapprovisionnement appliquées",
+    "forecasting.message.bandsLoaded": "Intervalles de confiance récupérés",
+    "forecasting.message.liquiditySimulated": "Trésorerie simulée",
+    "forecasting.message.paymentModelsListed": "Modèles de paiement récupérés",
+    "forecasting.message.paymentModelsTrained": "Modèles de paiement entraînés"
+  }
+}

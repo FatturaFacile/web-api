@@ -6,7 +6,6 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using FatturaFacile.Application.TenantBackups;
 using FatturaFacile.Domain.Platform;
@@ -178,7 +177,7 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         var world = await factory.SeedCatalogWorldAsync("SysUploadBad");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var none = await client.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent());
+        using var none = await client.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent().Readable());
         using var text = await UploadAsync(client, "hello"u8.ToArray(), "backup.txt");
         using var empty = await UploadAsync(client, [], "backup.zip");
 
@@ -363,7 +362,7 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
             await reader.PostAsJsonAsync(Root, new { }),
             await reader.PostAsJsonAsync($"{Root}/{id}/restore", new { }),
             await reader.DeleteAtAsync($"{Root}/{id}"),
-            await reader.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent()),
+            await reader.PostAsync(new Uri($"{Root}/restore-upload", UriKind.Relative), new MultipartFormDataContent().Readable()),
             await blocked.GetAtAsync(Root),
             await blocked.GetAtAsync($"{Root}/status"),
             await blocked.GetAtAsync($"{Root}/{id}"),
@@ -406,8 +405,15 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         Assert.Equal(tenant.ToString("D"), manifest.GetProperty("tenant_id").GetString());
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(BackupArchiveForge.Read(bytes, "data.json"))), manifest.GetProperty("data_sha256").GetString());
         Assert.True(manifest.GetProperty("tables").EnumerateObject().Any());
-        Assert.DoesNotContain("password", Encoding.UTF8.GetString(BackupArchiveForge.Read(bytes, "data.json")), StringComparison.OrdinalIgnoreCase);
+
+        // The rules about passwords are data; the passwords and their protected forms never leave the database
+        using var data = JsonDocument.Parse(BackupArchiveForge.Read(bytes, "data.json"));
+        var columns = data.RootElement.GetProperty("tables").EnumerateObject().SelectMany(t => t.Value.GetProperty("columns").EnumerateArray().Select(c => c.GetString()!)).ToList();
+        Assert.DoesNotContain(columns, IsPasswordColumn);
     }
+
+    private static bool IsPasswordColumn(string column) =>
+        column.EndsWith("_password", StringComparison.Ordinal) || new[] { "password", "password_hash", "password_protected" }.Contains(column, StringComparer.Ordinal);
 
     private static async Task<string> CreateBackupAsync(HttpClient client)
     {

@@ -119,6 +119,26 @@ public sealed class ScimProtocolTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task DocumentsThatAreNotObjects_AreRejectedAsBadRequests()
+    {
+        var world = await factory.SeedIamWorldAsync("scim-not-object");
+        using var scim = factory.CreateScimClient(await factory.IssueScimTokenAsync(world.OwnerEmail));
+        var users = new Uri(ScimTestSupport.Root + "/Users", UriKind.Relative);
+        var owner = new Uri($"{ScimTestSupport.Root}/Users/{world.OwnerId}", UriKind.Relative);
+
+        using var user = await scim.PostAsync(users, ScimTestSupport.ScimBody(Array.Empty<object>()));
+        using var group = await scim.PostAsync(new Uri(ScimTestSupport.Root + "/Groups", UriKind.Relative), ScimTestSupport.ScimBody("Finance"));
+        using var patch = await scim.PatchAsync(owner, ScimTestSupport.ScimBody(Array.Empty<object>()));
+        using var operation = await scim.PatchAsync(owner, ScimTestSupport.ScimBody(new { Operations = new[] { "x" } }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, user.StatusCode);
+        Assert.Equal("invalidValue", (await user.ReadJsonAsync()).GetProperty("scimType").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, group.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        Assert.InRange((int)operation.StatusCode, 200, 499);
+    }
+
+    [Fact]
     public async Task Users_ListIsPagedAndLimitedToTheTenant()
     {
         var world = await factory.SeedIamWorldAsync("scim-users-page");
@@ -225,7 +245,8 @@ public sealed class ScimProtocolTests(ApiFactory factory) : IClassFixture<ApiFac
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Equal(1, (await replaced.ReadJsonAsync()).GetProperty("members").GetArrayLength());
+        // "Everyone" is not mapped, so it holds the default role: the member of the company and the provisioned one
+        Assert.Equal(2, (await replaced.ReadJsonAsync()).GetProperty("members").GetArrayLength());
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);

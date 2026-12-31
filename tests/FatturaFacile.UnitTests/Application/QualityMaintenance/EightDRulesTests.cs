@@ -72,6 +72,6 @@ public sealed class EightDRulesTests
         Assert.Contains("\"members\":[{", team, StringComparison.Ordinal);
         Assert.Contains(leader.ToString(), team, StringComparison.Ordinal);
         Assert.Contains("\"members\":[]", EightDJson.WithLeader(current: null, leader), StringComparison.Ordinal);
-        Assert.Equal("{\"recognition_notes\":\"two\"}", closure);
+        Assert.Equal(/*lang=json,strict*/ "{\"recognition_notes\":\"two\"}", closure);
     }
 }

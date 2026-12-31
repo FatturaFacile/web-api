@@ -26,7 +26,7 @@ public sealed class F24PrefillService(
     IRepository<WithholdingSettlement> withholdings,
     IRepository<WithholdingSettlementLine> withholdingLines,
     Application.Common.Interfaces.IUnitOfWork? unitOfWork = null,
-    Application.Payroll.Employees.IPayrollEmployeeStore? payrollEmployees = null)
+    Payroll.Employees.IPayrollEmployeeStore? payrollEmployees = null)
 {
     /// <summary>Proposes the lines of a month.</summary>
     /// <param name="year">The year.</param>

@@ -27,7 +27,10 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
         using var shelf = await owner.PatchAsJsonAsync($"{InventoryTestSupport.Root}/items/{stock.ItemB}", new { shelf_life_days = 30, alert_lead_days = 5 });
         Assert.Equal(HttpStatusCode.OK, shelf.StatusCode);
 
-        using var created = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemB, lot_number = "L-NEW", manufacturing_date = "2026-01-10", supplier_id = supplier, supplier_lot_number = "SUP-1", certification_scheme = "organic", certification_reference = "CERT-9", coa_reference = "COA-1", notes = "first lot" });
+        // Made a few days ago, so that the lot is still good whenever the test runs
+        var made = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5);
+
+        using var created = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemB, lot_number = "L-NEW", manufacturing_date = Iso(made), supplier_id = supplier, supplier_lot_number = "SUP-1", certification_scheme = "organic", certification_reference = "CERT-9", coa_reference = "COA-1", notes = "first lot" });
         var data = (await created.ReadJsonAsync()).GetProperty("data");
         var id = data.GetProperty("id").GetString();
         using var shown = await owner.GetAtAsync($"{Root}/{id}");
@@ -35,9 +38,9 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         Assert.Equal("L-NEW", data.GetProperty("lot_number").GetString());
         Assert.Equal("raw_material", data.GetProperty("lot_level").GetString());
-        Assert.Equal("2026-02-09", data.GetProperty("expiration_date").GetString());
-        Assert.Equal("2026-02-04", data.GetProperty("removal_alert_date").GetString());
-        Assert.Equal("2026-01-10", data.GetProperty("production_date").GetString());
+        Assert.Equal(Iso(made.AddDays(30)), data.GetProperty("expiration_date").GetString());
+        Assert.Equal(Iso(made.AddDays(25)), data.GetProperty("removal_alert_date").GetString());
+        Assert.Equal(Iso(made), data.GetProperty("production_date").GetString());
         Assert.Equal(DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), data.GetProperty("received_at").GetString());
         Assert.Equal("Acme Foods", data.GetProperty("supplier_name").GetString());
         Assert.Equal("organic", data.GetProperty("certification_scheme").GetString());
@@ -243,7 +246,7 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
             serial.Place(StockSerialNumber.InStock, stock.Bin, stock.Lot);
             serial.SetWarranty(new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 1));
             _ = ctx.StockSerialNumbers.Add(serial);
-            var quant = await ctx.StockQuants.SingleAsync(q => q.LotId == stock.Lot);
+            var quant = await ctx.StockQuants.IgnoreQueryFilters().SingleAsync(q => q.LotId == stock.Lot);
             quant.SetReserved(20m);
             _ = await ctx.SaveChangesAsync();
             return 0;
@@ -462,7 +465,7 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badQuantity.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, longNotes.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missingLot.StatusCode);
-        var stored = await factory.InGlobalScopeAsync(ctx => ctx.StockLotLinks.AsNoTracking().SingleAsync(l => l.LotId == b));
+        var stored = await factory.InGlobalScopeAsync(ctx => ctx.StockLotLinks.IgnoreQueryFilters().AsNoTracking().SingleAsync(l => l.LotId == b));
         Assert.Equal(1.5m, stored.QuantityConsumed);
         Assert.Equal(order, stored.ProductionOrderId);
         Assert.Equal("mixed", stored.Notes);
@@ -497,6 +500,8 @@ public sealed class InventoryLotsTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(HttpStatusCode.NotFound, foreignBlock.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, foreignItem.StatusCode);
     }
+
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task<Guid> CreateLotAsync(HttpClient client, Guid item, string number, object? extra = null)
     {

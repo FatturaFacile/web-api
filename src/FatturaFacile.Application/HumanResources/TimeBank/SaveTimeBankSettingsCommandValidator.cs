@@ -13,7 +13,7 @@ public sealed class SaveTimeBankSettingsCommandValidator : AbstractValidator<Sav
     /// <summary>Initializes a new instance of the <see cref="SaveTimeBankSettingsCommandValidator"/> class.</summary>
     public SaveTimeBankSettingsCommandValidator()
     {
-        this.Check<SaveTimeBankSettingsCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             TimeBankValidation.Limit(failures, "cap_minutes", command.CapMinutes, 0, TimeBankValidation.MaximumCapMinutes);
             TimeBankValidation.Limit(failures, "expiry_months", command.ExpiryMonths, 1, TimeBankValidation.MaximumExpiryMonths);

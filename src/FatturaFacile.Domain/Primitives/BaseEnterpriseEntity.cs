@@ -15,7 +15,7 @@ public abstract class BaseEnterpriseEntity : IEntity, IAuditableEntity, ISoftDel
     /// </summary>
     protected BaseEnterpriseEntity()
     {
-        Id = Guid.CreateVersion7();
+        Id = OrderedId.Next();
     }
 
     /// <inheritdoc/>
@@ -47,7 +47,7 @@ public abstract class BaseEnterpriseEntity : IEntity, IAuditableEntity, ISoftDel
     {
         if (Id == Guid.Empty)
         {
-            Id = Guid.CreateVersion7();
+            Id = OrderedId.Next();
         }
     }
 

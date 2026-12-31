@@ -18,6 +18,7 @@ public static class TestMapper
             cfg =>
             {
                 cfg.AddProfile<PlatformMappingProfile>();
+                cfg.AddProfile<CorporateGroupMappingProfile>();
                 cfg.AddProfile<OperationsMappingProfile>();
                 cfg.AddProfile<SettingsMappingProfile>();
                 cfg.AddProfile<CatalogMappingProfile>();
@@ -33,6 +34,7 @@ public static class TestMapper
                 cfg.AddProfile<ItalianVatMappingProfile>();
                 cfg.AddProfile<AiCognitiveMappingProfile>();
                 cfg.AddProfile<AuditLedgerMappingProfile>();
+                cfg.AddProfile<FatturaFacile.Application.Ledger.Periods.PeriodMappingProfile>();
             },
             NullLoggerFactory.Instance);
 

@@ -57,6 +57,7 @@ public sealed class InvoiceSdiController(ISender mediator, ResourceMessages mess
     /// <param name="id">The invoice identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>202 with the SDI state of the invoice.</returns>
+    [RoleRule("invoicing.invoices.send_sdi")]
     [HttpPost("{id:guid}/send-sdi", Name = "sales.invoices.send-sdi")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<InvoiceSdiMetadataDto>>(StatusCodes.Status202Accepted)]
@@ -77,6 +78,7 @@ public sealed class InvoiceSdiController(ISender mediator, ResourceMessages mess
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>200 with the outcomes.</returns>
+    [RoleRule("invoicing.invoices.send_sdi")]
     [HttpPost("send-sdi-bulk", Name = "sales.invoices.send-sdi-bulk")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<SdiBulkResultDto>>(StatusCodes.Status200OK)]

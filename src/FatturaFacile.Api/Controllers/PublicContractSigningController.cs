@@ -39,9 +39,10 @@ public sealed class PublicContractSigningController(ISender mediator, ResourceMe
     [ProducesResponseType<ApiResponse<PublicContractSigningDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Show(string token, CancellationToken cancellationToken)
+    public async Task<IActionResult> Show(string? token, CancellationToken cancellationToken)
     {
-        var page = await mediator.Send(new GetPublicContractSigningQuery(token), cancellationToken).ConfigureAwait(false);
+        // The token of these routes is nullable so that a blank one is not refused as an invalid request before the link is looked up
+        var page = await mediator.Send(new GetPublicContractSigningQuery(token ?? string.Empty), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("contract_authoring.messages.signing_page_retrieved", "Signing page", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(page, message));
     }
@@ -55,9 +56,9 @@ public sealed class PublicContractSigningController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Sign(string token, CancellationToken cancellationToken)
+    public async Task<IActionResult> Sign(string? token, CancellationToken cancellationToken)
     {
-        var page = await mediator.Send(new SignPublicContractCommand(token, HttpContext.Connection.RemoteIpAddress?.ToString()), cancellationToken).ConfigureAwait(false);
+        var page = await mediator.Send(new SignPublicContractCommand(token ?? string.Empty, HttpContext.Connection.RemoteIpAddress?.ToString()), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_signed", "Signature recorded", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(page, message));
     }
@@ -73,10 +74,10 @@ public sealed class PublicContractSigningController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Decline(string token, [FromBody] JsonElement body, [FromServices] IValidator<DeclinePublicContractCommand> validator, CancellationToken cancellationToken)
+    public async Task<IActionResult> Decline(string? token, [FromBody] JsonElement body, [FromServices] IValidator<DeclinePublicContractCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
-        var read = new DeclinePublicContractCommand(token, reader.ReadString(body, "reason").Value);
+        var read = new DeclinePublicContractCommand(token ?? string.Empty, reader.ReadString(body, "reason").Value);
         var command = await reader.EnsureTypesAsync(read, validator, cancellationToken).ConfigureAwait(false);
         var page = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_declined", "Refusal recorded", cancellationToken).ConfigureAwait(false);

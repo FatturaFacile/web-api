@@ -15,7 +15,7 @@ public sealed class CreateContractCommandValidator : AbstractValidator<CreateCon
     public CreateContractCommandValidator(ContractReferences references)
     {
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateContractCommand>((command, failures) => ContractValidation.Check(failures, command));
-        this.CheckLookups<CreateContractCommand>(references.CheckAsync);
+        this.Check((command, failures) => ContractValidation.Check(failures, command));
+        this.CheckLookups(references.CheckAsync);
     }
 }

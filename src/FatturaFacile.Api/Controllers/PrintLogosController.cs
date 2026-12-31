@@ -5,6 +5,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Middleware;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.PrintDesigner;
@@ -75,7 +76,7 @@ public sealed class PrintLogosController(ISender mediator, ResourceMessages mess
     public async Task<IActionResult> Show(string name, CancellationToken cancellationToken)
     {
         var logo = await mediator.Send(new GetPrintLogoQuery(name), cancellationToken).ConfigureAwait(false);
-        Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        HttpContext.Items[SecurityHeadersMiddleware.ContentSecurityPolicyItem] = "default-src 'none'; sandbox";
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(logo.Content.ToArray(), logo.ContentType);
     }

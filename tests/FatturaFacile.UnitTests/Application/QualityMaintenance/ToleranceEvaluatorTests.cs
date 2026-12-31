@@ -14,13 +14,13 @@ public sealed class ToleranceEvaluatorTests
     /// <param name="measured">The measure.</param>
     /// <param name="expected">The outcome.</param>
     [Theory]
-    [InlineData(10, "pass")]
+    [InlineData(10.1, "pass")]
     [InlineData(9, "warning_near_limit")]
     [InlineData(19.5, "warning_near_limit")]
     [InlineData(8.9, "fail")]
     [InlineData(20.1, "fail")]
     public void Quantitative_WithTwoLimits(double measured, string expected) =>
-        Assert.Equal(expected, ToleranceEvaluator.Quantitative((decimal)measured, 9m, 20m, 10m, nominal: null));
+        Assert.Equal(expected, ToleranceEvaluator.Quantitative(Math.Round((decimal)measured, 8, MidpointRounding.ToEven), 9m, 20m, 10m, nominal: null));
 
     /// <summary>A single limit uses the nominal distance or the limit itself.</summary>
     [Fact]

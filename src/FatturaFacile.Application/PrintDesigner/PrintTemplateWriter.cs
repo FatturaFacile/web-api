@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.PrintDesigner;
 using FatturaFacile.Domain.Repositories;
 
@@ -15,11 +16,13 @@ namespace FatturaFacile.Application.PrintDesigner;
 /// <param name="versions">The versions.</param>
 /// <param name="zones">The protected zones.</param>
 /// <param name="letterheads">The letterhead profiles.</param>
+/// <param name="tenantProvider">The company of the request.</param>
 public sealed class PrintTemplateWriter(
     IRepository<PrintDocumentTemplate> templates,
     IRepository<PrintDocumentTemplateVersion> versions,
     IRepository<ProtectedRegulatoryZone> zones,
-    IRepository<TenantLetterheadProfile> letterheads)
+    IRepository<TenantLetterheadProfile> letterheads,
+    ITenantProvider tenantProvider)
 {
     private const int MaxSummary = 255;
 
@@ -110,6 +113,9 @@ public sealed class PrintTemplateWriter(
         {
             template.IsDefaultForTenant = false;
             template.IsSystem = false;
+
+            // The response is built before the row is saved, and a template without a company reads as a system one
+            template.AssignTenant(tenantProvider.TenantId);
             await templates.AddAsync(template, cancellationToken).ConfigureAwait(false);
             return [];
         }

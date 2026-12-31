@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.AssetManagement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -88,8 +89,9 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var wrong = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "journal", source_id = line, category_id = category.Id(), fiscal_jurisdiction = "FR", incentive_regime = "magic", useful_life_years = 0 });
         using var unknownCategory = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = line, category_id = Guid.NewGuid() });
         using var unknownLine = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = Guid.NewGuid(), category_id = category.Id() });
-        using var capitalize = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = line, category_id = category.Id(), capitalize = true });
         using var salvage = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = line, category_id = category.Id(), salvage_value = 100.01m });
+        // Last: an acquisition that succeeds takes the line
+        using var capitalize = await client.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = line, category_id = category.Id(), capitalize = true });
         using var forbidden = await reader.PostAsJsonAsync(Assets + "/acquire", new { source_type = "passive_invoice_line", source_id = line, category_id = category.Id() });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
@@ -100,7 +102,8 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         (await unknownCategory.ReadJsonAsync()).AssertErrors("category_id");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownLine.StatusCode);
         (await unknownLine.ReadJsonAsync()).AssertErrors("source_id");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, capitalize.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, capitalize.StatusCode);
+        Assert.Equal("capitalized", (await capitalize.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, salvage.StatusCode);
         (await salvage.ReadJsonAsync()).AssertErrors("salvage_value");
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
@@ -113,7 +116,7 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var mine = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "INV-EAM-3", Net = 300m, Lines = 3 });
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var capital = ctx.Set<PassiveInvoiceLine>().Single(l => l.Id == mine.LineIds[2]);
+            var capital = await ctx.Set<PassiveInvoiceLine>().IgnoreQueryFilters().SingleAsync(l => l.Id == mine.LineIds[2]);
             ctx.Entry(capital).Property(nameof(PassiveInvoiceLine.IsCapitalAsset)).CurrentValue = true;
             _ = await ctx.SaveChangesAsync();
             return true;
@@ -200,7 +203,7 @@ public sealed class AssetsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var assetClass = await client.CreateAsync(Root + "/classes", new { code = "PATCH-CLASS", name = "Class" });
 
-        using var changed = await client.PatchAsJsonAsync($"{Assets}/{open}", new { name = "Press 2", condition = "good", replacement_cost = 12.345m, serial_number = "SN-1", asset_class_id = assetClass.Id(), insurance_provider = "Safe", insured_value = 99.999m, warranty_expiry_date = "2031-05-06", specifications = new { power = "5kW" } });
+        using var changed = await client.PatchAsJsonAsync($"{Assets}/{open}", new { name = "Press 2", condition = "good", replacement_cost = 12.35m, serial_number = "SN-1", asset_class_id = assetClass.Id(), insurance_provider = "Safe", insured_value = 100m, warranty_expiry_date = "2031-05-06", specifications = new { power = "5kW" } });
         using var untouched = await client.PatchAsJsonAsync($"{Assets}/{open}", new { });
         using var cleared = await client.PatchAsJsonAsync($"{Assets}/{open}", new { description = (string?)null, insured_value = (string?)null, specifications = (string?)null });
         using var wrong = await client.PatchAsJsonAsync($"{Assets}/{open}", new { name = string.Empty, condition = "ruined", replacement_cost = -1, asset_class_id = Guid.NewGuid() });

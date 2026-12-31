@@ -70,7 +70,7 @@ public sealed class SaveLegCommandValidator : AbstractValidator<SaveLegCommand>
         });
     }
 
-    private static void Text(string? value, int max, string field, string label, FluentValidation.ValidationContext<SaveLegCommand> context)
+    private static void Text(string? value, int max, string field, string label, ValidationContext<SaveLegCommand> context)
     {
         if (value is not null && value.Length > max)
         {

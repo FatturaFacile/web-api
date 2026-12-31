@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.CorporateGroup;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
@@ -18,7 +19,8 @@ namespace FatturaFacile.Application.Platform.Companies;
 /// <param name="companies">The companies.</param>
 /// <param name="unitOfWork">The unit of work, flushed so the response carries the audit stamps.</param>
 /// <param name="mapper">The mapper.</param>
-public sealed class CreateCompanyCommandHandler(IRepository<Company> companies, IUnitOfWork unitOfWork, IMapper mapper)
+/// <param name="access">The company access rules, required by the commands reserved to administrators.</param>
+public sealed class CreateCompanyCommandHandler(IRepository<Company> companies, IUnitOfWork unitOfWork, IMapper mapper, CorporateAccess? access = null)
     : IRequestHandler<CreateCompanyCommand, CompanyDto>
 {
     /// <inheritdoc/>
@@ -30,6 +32,13 @@ public sealed class CreateCompanyCommandHandler(IRepository<Company> companies, 
 
     private async Task<CompanyDto> HandleCoreAsync(CreateCompanyCommand command, CancellationToken cancellationToken)
     {
+        if (command.AdministratorsOnly)
+        {
+            // Fails closed: a reserved creation is never run without the access rules.
+            var rules = access ?? throw new InvalidOperationException("The company access rules are not registered.");
+            _ = await rules.RequireAdministratorAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         var company = new Company(command.Code, command.LegalName, command.Country, command.Currency);
         if (await companies.AnyAsync(c => c.Code == company.Code, cancellationToken).ConfigureAwait(false))
         {
@@ -47,6 +56,10 @@ public sealed class CreateCompanyCommandHandler(IRepository<Company> companies, 
 
         company.UpdateRegistry(command.LegalName, command.TradeName, command.VatNumber, command.TaxCode);
         company.SetParent(command.ParentCompanyId);
+        company.SetGroupStructure(
+            command.ConsolidationMethod ?? CompanyConsolidationMethods.Full,
+            command.OwnershipPercentage ?? 100m,
+            command.SharesMasterData ?? false);
         await companies.AddAsync(company, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<CompanyDto>(company);

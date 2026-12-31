@@ -114,8 +114,8 @@ public sealed class AnalyticalFormsTests
         Assert.Equal(("OLD", "New", true, "Keep"), untouched);
         Assert.Equal(("C1", "Name", "PROFIT_CENTER", "PROFIT", false, "Boss"), (center.Code, center.Name, center.CenterType, center.Category, center.IsActive, center.ManagerName));
         Assert.Equal((new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31), "REVENUE"), (center.ValidFrom, center.ValidTo, center.DefaultCostElementType));
-        Assert.Equal("""{"it":"Nome"}""", center.NameTranslationsJson);
-        Assert.Equal("""{"a":1}""", center.MetadataJson);
+        Assert.Equal(/*lang=json,strict*/ """{"it":"Nome"}""", center.NameTranslationsJson);
+        Assert.Equal(/*lang=json,strict*/ """{"a":1}""", center.MetadataJson);
         Assert.NotNull(center.ParentId);
         Assert.NotNull(center.ManagerUserId);
         Assert.NotNull(center.DefaultProjectId);
@@ -139,7 +139,8 @@ public sealed class AnalyticalFormsTests
         RuleRules.Check(failures, new CreateRuleCommand());
         RuleRules.Check(failures, new CreateRuleCommand { Name = Some("N"), Priority = new Optional<int?>(1), JournalType = Some(string.Empty), CostElementType = Some(string.Empty) });
 
-        Assert.Equal(["name", "priority", "criteria", "targets", "criteria", "targets"], failures.Select(f => f.PropertyName));
+        // The HTTP reader turns empty strings into null; given directly, an empty element type is not one of the known ones
+        Assert.Equal(["name", "priority", "criteria", "targets", "cost_element_type", "criteria", "targets"], failures.Select(f => f.PropertyName));
     }
 
     [Fact]

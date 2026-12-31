@@ -229,12 +229,14 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
         Assert.False(createdData.GetProperty("is_generic").GetBoolean());
         var id = createdData.GetProperty("id").GetString();
 
-        using var list = await owner.GetAsync($"{Root}/family-allowance-rates");
-        var rows = (await list.ReadJsonAsync()).GetProperty("data");
-        Assert.Equal(2, rows.GetArrayLength());
+        using var list = await owner.GetAsync($"{Root}/family-allowance-rates?per_page=200");
+        var rows = (await list.ReadJsonAsync()).GetProperty("data").EnumerateArray()
+            .Where(r => string.Equals(r.GetProperty("canton").GetString(), "TI", StringComparison.Ordinal))
+            .ToArray();
+        Assert.Equal(3, rows.Length);
         Assert.Equal("2026-01-01", rows[0].GetProperty("valid_from").GetString());
-        var shared = rows[1].GetProperty("id").GetString();
-        Assert.True(rows[1].GetProperty("is_generic").GetBoolean());
+        var shared = rows[2].GetProperty("id").GetString();
+        Assert.True(rows[2].GetProperty("is_generic").GetBoolean());
 
         using var updated = await owner.PutAsJsonAsync($"{Root}/family-allowance-rates/{id}", new { canton = "ZH", valid_from = "2026-02-01", child_allowance = 260, education_allowance = 310 });
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
@@ -264,9 +266,9 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
         Assert.True(lowErrors.HasError("education_allowance"));
 
         using var deleted = await owner.DeleteAsync($"{Root}/family-allowance-rates/{id}");
-        using var after = await owner.GetAsync($"{Root}/family-allowance-rates");
+        using var after = await owner.GetAsync($"{Root}/family-allowance-rates?per_page=200");
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        Assert.Equal(1, (await after.ReadJsonAsync()).GetProperty("data").GetArrayLength());
+        Assert.Equal(27, (await after.ReadJsonAsync()).GetProperty("data").GetArrayLength());
 
         using var forbiddenList = await member.GetAsync($"{Root}/family-allowance-rates");
         using var forbiddenCreate = await member.PostAsJsonAsync($"{Root}/family-allowance-rates", new { });
@@ -293,7 +295,8 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
             valid_from = "2026-01-01",
             annual_hours = 1800,
             accounting_year_start_month = 10,
-            minimum_wages = new { A = new { Qualified = new { monthly = 5000, hourly = 28.5 } } },
+            // Dictionaries, so the keys travel as written: the serializer camel-cases the names of anonymous objects
+            minimum_wages = new Dictionary<string, object> { ["A"] = new Dictionary<string, object> { ["Qualified"] = new { monthly = 5000, hourly = 28.5 } } },
             source = "CCL 2026 table",
         };
 
@@ -332,7 +335,7 @@ public sealed class PayrollProfilesTests(ApiFactory factory) : IClassFixture<Api
             valid_from = "x",
             annual_hours = 3001,
             accounting_year_start_month = 13,
-            minimum_wages = new { A = new { Qualified = new { monthly = -1 } }, B = 5 },
+            minimum_wages = new Dictionary<string, object> { ["A"] = new Dictionary<string, object> { ["Qualified"] = new { monthly = -1 } }, ["B"] = 5 },
             source = "abc",
         });
         using var longSource = await owner.PostAsJsonAsync($"{Root}/construction/parameters", new { agreement_code = "LMV", valid_from = "2026-01-01", annual_hours = 0, accounting_year_start_month = 0, minimum_wages = "x", source = new string('s', 2001) });

@@ -21,11 +21,14 @@ public static class InvalidModelStateResponseFactory
     public static IActionResult Create(ActionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        // Different model state keys can name the same field: a body that cannot be read reports "$" and, for a
+        // parameter called "body", "body" too.
         var errors = context.ModelState
             .Where(entry => entry.Value is { Errors.Count: > 0 })
+            .GroupBy(entry => NormalizeKey(entry.Key), StringComparer.Ordinal)
             .ToDictionary(
-                entry => NormalizeKey(entry.Key),
-                entry => (IReadOnlyList<string>)[.. entry.Value!.Errors.Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "The value is not valid." : e.ErrorMessage)],
+                group => group.Key,
+                group => (IReadOnlyList<string>)[.. group.SelectMany(entry => entry.Value!.Errors).Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "The value is not valid." : e.ErrorMessage)],
                 StringComparer.Ordinal);
 
         var problem = new ProblemDescriptor(StatusCodes.Status422UnprocessableEntity, RequestValidationException.ValidationFailed, "The given data was invalid.")

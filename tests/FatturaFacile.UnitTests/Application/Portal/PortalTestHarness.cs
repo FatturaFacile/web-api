@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Portal.Common;
+using FatturaFacile.Application.PrintDesigner;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
@@ -98,6 +99,11 @@ internal sealed class PortalTestHarness
     public PortalTokenService TokenService { get; }
 
     public PortalBrandingResolver BrandingResolver { get; }
+
+    public static IPrintCompanyReader EmptyCompanyReader() => Mock.Of<IPrintCompanyReader>(reader =>
+        reader.ReadAsync(It.IsAny<Guid?>(), It.IsAny<CancellationToken>()) == Task.FromResult(new PrintCompanyData(
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            new Dictionary<string, PrintImage>(StringComparer.Ordinal))));
 
     public Tenant SeedTenant(string name = "Acme SA", string country = "CH")
     {

@@ -25,10 +25,10 @@ public sealed class GelatoRecipeBalancingEngineTests
     {
         var lines = new List<GelatoBalancingLine>
         {
-            new(MilkId, 600m, 0.8m, 0m, 3.6m, 0m, 8.6m, 12.2m, 87.8m, 0m, 1.3m),
-            new(CreamId, 180m, 0.5m, 0m, 35m, 0m, 5.6m, 40.6m, 59.4m, 0m, 4.2m),
-            new(SmpId, 40m, 8m, 0m, 0.8m, 0m, 95m, 96m, null, 0m, 6.5m),
-            new(SucroseId, 140m, 100m, 100m, 0m, 0m, 0m, 100m, 0m, 0m, 1.1m),
+            new(MilkId, 580m, 0.8m, 0m, 3.6m, 0m, 8.6m, 12.2m, 87.8m, 0m, 1.3m),
+            new(CreamId, 210m, 0.5m, 0m, 35m, 0m, 5.6m, 40.6m, 59.4m, 0m, 4.2m),
+            new(SmpId, 20m, 8m, 0m, 0.8m, 0m, 95m, 96m, null, 0m, 6.5m),
+            new(SucroseId, 150m, 100m, 100m, 0m, 0m, 0m, 100m, 0m, 0m, 1.1m),
             new(DextroseId, 40m, 70m, 190m, 0m, 0m, 0m, 92m, 8m, 0m, 2.1m),
         };
 

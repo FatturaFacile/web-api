@@ -34,6 +34,7 @@ public sealed class CustomsPartyReader(IRepository<Contact> contacts, IRepositor
             address is null ? null : $"{address.Street} {address.HouseNumber}".Trim(),
             address?.PostalCode,
             address?.City,
-            address?.Country ?? contact.Country);
+            address?.Country ?? contact.Country,
+            contact.VatNumber);
     }
 }

@@ -45,7 +45,7 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
         using var badRate = await owner.GetAsync($"{url}?year=2026&exchange_rate=-1");
         using var frozen = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent("{}", Encoding.UTF8, "application/json"));
         var frozenData = (await frozen.ReadJsonAsync()).GetProperty("data");
-        using var again = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent("{\"other_income_eur\":1000}", Encoding.UTF8, "application/json"));
+        using var again = await owner.PostAsync($"{url}?year=2026&exchange_rate=1", new StringContent(/*lang=json,strict*/ "{\"other_income_eur\":1000}", Encoding.UTF8, "application/json"));
         var shownAfter = (await (await owner.GetAsync($"{url}?year=2026&exchange_rate=1")).ReadJsonAsync()).GetProperty("data");
         var stored = await factory.ReadStatementsAsync(bruno);
         using var missing = await owner.GetAsync($"{Root}/frontier-workers/{Guid.NewGuid()}/tax-statement-art165?exchange_rate=1");
@@ -87,6 +87,7 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
             p.SwissPermitType = "G";
             p.FrontierMunicipalityIstat = "012133";
             p.FrontierStatusValidFrom = new DateOnly(2024, 2, 1);
+            p.WorkCanton = "TI";
         });
         var payslip = await factory.SeedPayslipAsync(world.Tenant, bruno, (2026, 1), "Final", 40_000m, ("9000", -2_000m), ("9050", -3_000m));
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -122,11 +123,13 @@ public sealed class PayrollFrontierStatementTests(ApiFactory factory) : IClassFi
             p.SwissPermitType = "G";
             p.FrontierMunicipalityIstat = "013075";
             p.FrontierContinuousSince = new DateOnly(2019, 1, 1);
+            p.WorkCanton = "TI";
         });
         var lia = await factory.SeedEmployeeAsync(world.Tenant, "Lia", "Senza");
         await factory.SeedProfileAsync(world.Tenant, lia, p =>
         {
             p.ResidenceCountry = "IT";
+            p.WorkCanton = "TI";
             p.SwissPermitType = "G";
             p.FrontierContinuousSince = new DateOnly(2019, 1, 1);
         });

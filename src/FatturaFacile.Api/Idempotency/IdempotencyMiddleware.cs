@@ -4,6 +4,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Exceptions;
@@ -87,13 +88,47 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return InvokeCoreAsync(context, store, currentUser, tenantProvider, clock);
     }
 
+    private static string Stored(HttpContext context, string body)
+    {
+        var redaction = context.GetEndpoint()?.Metadata.GetMetadata<RedactStoredResponseAttribute>();
+        if (redaction is null || context.Response.StatusCode >= StatusCodes.Status300MultipleChoices)
+        {
+            return body;
+        }
+
+        var response = JsonNode.Parse(body);
+        if (response?["data"] is JsonObject data && data.ContainsKey(redaction.Property))
+        {
+            data[redaction.Property] = null;
+        }
+
+        return response?.ToJsonString() ?? string.Empty;
+    }
+
     private static async Task<string> ReadBodyAsync(HttpRequest request)
     {
         request.EnableBuffering();
         using var reader = new StreamReader(request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
         var body = await reader.ReadToEndAsync(request.HttpContext.RequestAborted).ConfigureAwait(false);
         request.Body.Position = 0;
-        return body;
+        return WithoutBoundary(request.ContentType, body);
+    }
+
+    /// <summary>
+    /// Removes the multipart boundary from a body: it is drawn anew for every send, so it is not part of what is asked.
+    /// </summary>
+    /// <param name="contentType">The content type of the request.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The body to hash.</returns>
+    private static string WithoutBoundary(string? contentType, string body)
+    {
+        if (!MediaTypeHeaderValue.TryParse(contentType, out var media))
+        {
+            return body;
+        }
+
+        var boundary = HeaderUtilities.RemoveQuotes(media.Boundary).Value;
+        return string.IsNullOrEmpty(boundary) ? body : body.Replace(boundary, "boundary", StringComparison.Ordinal);
     }
 
     private static async Task ReplayAsync(HttpContext context, IdempotencyRecord existing, string method, string path, string hash)
@@ -126,7 +161,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     {
 
         string? key = context.Request.Headers[HeaderName];
-        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId)
+        if (key is null || RequestMethods.IsSafe(context.Request.Method) || currentUser.UserId is not { } userId
+            || context.GetEndpoint()?.Metadata.GetMetadata<NeverStoreRequestAttribute>() is not null)
         {
             await next(context).ConfigureAwait(false);
             return;
@@ -190,7 +226,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
                 var headers = ReplayedHeaders
                     .Where(context.Response.Headers.ContainsKey)
                     .ToDictionary(name => name, name => context.Response.Headers[name].ToString(), StringComparer.OrdinalIgnoreCase);
-                record.Complete(context.Response.StatusCode, headers, Encoding.UTF8.GetString(buffer.ToArray()));
+                record.Complete(context.Response.StatusCode, headers, Stored(context, Encoding.UTF8.GetString(buffer.ToArray())));
                 await store.CompleteAsync(record, CancellationToken.None).ConfigureAwait(false);
             }
             else

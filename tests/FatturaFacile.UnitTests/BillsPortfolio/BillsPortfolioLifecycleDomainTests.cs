@@ -92,7 +92,7 @@ public sealed class BillsPortfolioLifecycleDomainTests
     [InlineData("en", 1200.07, "one thousand two hundred/07")]
     [InlineData("en", 1_000_000_045, "one billion forty-five/00")]
     public void Amounts_AreSpelled(string language, double amount, string words) =>
-        Assert.Equal(words, AmountInWords.Of((decimal)amount, language));
+        Assert.Equal(words, AmountInWords.Of(Math.Round((decimal)amount, 8, MidpointRounding.ToEven), language));
 
     private static PortfolioEffect Effect(string type) => new("EF-2026-000001", type, "N-1", Issued, Issued.AddDays(30), 100m, "EUR");
 

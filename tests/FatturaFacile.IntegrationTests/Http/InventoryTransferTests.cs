@@ -5,6 +5,7 @@
 using System.Net;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -135,6 +136,16 @@ public sealed class InventoryTransferTests(ApiFactory factory) : IClassFixture<A
         using var blockedMove = await owner.PostAsJsonAsync(Url, new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, source_bin_id = stock.Bin, destination_bin_id = stock.OtherBin, quantity = 1, stock_serial_number_id = blocked });
         using var scrappedToQuarantine = await owner.PostAsJsonAsync(Url, new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, source_bin_id = stock.Bin, destination_bin_id = quarantineBin, quantity = 1, stock_serial_number_id = scrapped });
         using var fineMove = await owner.PostAsJsonAsync(Url, new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, source_bin_id = stock.Bin, destination_bin_id = stock.OtherBin, quantity = 1, stock_serial_number_id = fine });
+        // The lot alone is restricted: the serial number is refused because of the lot it belongs to
+        await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var lot = await ctx.StockLots.IgnoreQueryFilters().FirstAsync(l => l.Id == stock.Lot);
+            lot.Block("quarantine", "Recall", userId: null, DateTime.UtcNow);
+            return await ctx.SaveChangesAsync();
+        });
+        using var lotOnly = await owner.PostAsJsonAsync(Url, new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, source_bin_id = stock.Bin, destination_bin_id = stock.OtherBin, quantity = 1, stock_serial_number_id = fine });
+
+        // Quarantining the lot through the API restricts its serial numbers too
         using var lotBlock = await owner.PostAsJsonAsync($"{InventoryTestSupport.Root}/lots/{stock.Lot}/quarantine", new { reason = "Recall" });
         using var lotOfSerial = await owner.PostAsJsonAsync(Url, new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, source_bin_id = stock.Bin, destination_bin_id = stock.OtherBin, quantity = 1, stock_serial_number_id = fine });
 
@@ -143,7 +154,8 @@ public sealed class InventoryTransferTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.Created, scrappedToQuarantine.StatusCode);
         Assert.Equal(HttpStatusCode.Created, fineMove.StatusCode);
         Assert.Equal(HttpStatusCode.OK, lotBlock.StatusCode);
-        Assert.Equal("inventory_lot_restricted", (await lotOfSerial.ReadJsonAsync()).GetProperty("code").GetString());
+        Assert.Equal("inventory_lot_restricted", (await lotOnly.ReadJsonAsync()).GetProperty("code").GetString());
+        Assert.Equal("inventory_serial_restricted", (await lotOfSerial.ReadJsonAsync()).GetProperty("code").GetString());
     }
 
     [Fact]

@@ -75,6 +75,7 @@ public sealed class LedgerTaxSettlementsExportsTests(ApiFactory factory) : IClas
     public async Task SwissDocuments_AreRefusedForAnItalianSettlement()
     {
         using var world = await factory.SeedVatWorldAsync("TsNotSwiss");
+        await factory.SetCountryAsync(world.World.Tenant, "IT", "EUR");
         var settlement = await world.Client.CalculateMonthAsync(3);
         var path = $"{TaxSettlementsRoot}/{settlement.Id()}";
 

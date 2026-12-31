@@ -169,7 +169,15 @@ public sealed class HumanResourcesPersonnelFileTests(ApiFactory factory) : IClas
 
     private static async Task<string> HireAsync(HttpClient client, bool? citizen, string email = "ada@example.test")
     {
-        var hired = await client.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = email, base_annual_salary = 52000, hire_date = "2026-01-01", is_eu_eea_ch_citizen = citizen });
-        return $"{Employees}/{hired.Id()}";
+        var hired = await client.CreateAsync(Employees, new { first_name = "Ada", last_name = "Rossi", work_email = email, base_annual_salary = 52000, hire_date = "2026-01-01" });
+        var item = $"{Employees}/{hired.Id()}";
+        if (citizen is not null)
+        {
+            // Hiring does not take the citizenship flag: it is recorded on the employee
+            using var updated = await client.PutAsJsonAsync(item, new { is_eu_eea_ch_citizen = citizen });
+            Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        }
+
+        return item;
     }
 }

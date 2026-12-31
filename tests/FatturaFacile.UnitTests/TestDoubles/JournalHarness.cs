@@ -26,11 +26,11 @@ public sealed class JournalHarness
         var rates = new InvoiceExchangeRateFreezer(Ledger.Tenants, Ledger.TenantProvider.Object, ExchangeRates);
         Currency = new AccountingCurrency(Ledger.Tenants, Ledger.TenantProvider.Object, rates);
         Locks = new PeriodLockChecker(Ledger.PeriodLocks);
-        Periods = new FiscalPeriodResolver(Ledger.FiscalPeriods, Locks);
+        Periods = new FiscalPeriodResolver(Ledger.FiscalPeriods, Ledger.Guard);
         PostingAccounts = new LedgerPostingAccounts(Ledger.Resolver, Ledger.Tenants, Ledger.TenantProvider.Object);
         Numbers = new JournalNumberAssigner(Sequences);
         Subledgers = new JournalSubledgerWriter(Ledger.CustomerItems, Ledger.SupplierItems);
-        Posting = new JournalPostingService(Ledger.FiscalPeriods, Entries, Lines, Ledger.Accounts, Locks, Currency, PostingAccounts, Numbers, Subledgers, Ledger.Clock.Object);
+        Posting = new JournalPostingService(Ledger.FiscalPeriods, Entries, Lines, Ledger.Accounts, Ledger.Guard, Currency, PostingAccounts, Numbers, Subledgers, Ledger.Clock.Object);
         Manual = new ManualJournalService(Posting, Ledger.Accounts, Ledger.LedgerSettings, Entries, Ledger.ActorService);
         Recurring = new RecurringJournalService(RecurringJournals, Runs, Entries, Manual, Posting, Periods);
         Reversals = new ScheduledReversalService(Entries, Posting, Ledger.ActorService, Accruals);

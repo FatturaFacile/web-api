@@ -19,13 +19,16 @@ public sealed class InventoryQuarantineSweepTests(ApiFactory factory) : IClassFi
     {
         var world = await factory.SeedInventoryWorldAsync("Sweep");
         var stock = await factory.SeedStockAsync(world.Tenant);
-        var expired = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "L-OLD", 50m, Today.AddDays(-3));
+        var expired = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "L-OLD", 50m, Today.AddDays(3));
         var fresh = await factory.AddDatedLotAsync(world.Tenant, stock.ItemA, stock.Bin, "L-NEW", 40m, Today.AddDays(90));
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reserved = await owner.PostAsJsonAsync(InventoryTestSupport.Root + "/reservations", new { stock_item_id = stock.ItemA, warehouse_id = stock.Warehouse, quantity = 20, lot_id = expired.Lot, source_type = "sales_orders", source_id = Guid.NewGuid() });
         var pick = await factory.AddPendingPickAsync(world.Tenant, stock.Warehouse, stock.Bin, stock.ItemA, expired.Lot, 10m);
         Assert.Equal(HttpStatusCode.Created, reserved.StatusCode);
         Assert.Equal(30m, await factory.BinReservedAsync(stock.Bin, stock.ItemA));
+
+        // The lot expires while it is reserved and waiting to be picked
+        await factory.ExpireLotAsync(expired.Lot, Today.AddDays(-3));
 
         using var response = await owner.PostAsJsonAsync(Sweep, new { });
         using var again = await owner.PostAsJsonAsync(Sweep, new { });

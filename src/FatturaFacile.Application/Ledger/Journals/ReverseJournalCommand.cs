@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.Messaging;
 
 namespace FatturaFacile.Application.Ledger.Journals;
@@ -11,7 +12,7 @@ namespace FatturaFacile.Application.Ledger.Journals;
 /// credit swapped, in the open fiscal period of that date.
 /// </summary>
 /// <param name="Id">The journal.</param>
-public sealed record ReverseJournalCommand(Guid Id) : ICommand<JournalDto>, ITransactionalRequest
+public sealed record ReverseJournalCommand(Guid Id) : ICommand<JournalDto>, ITransactionalRequest, IPostsToLedger
 {
     /// <summary>
     /// Gets the date of the reversal.
@@ -22,4 +23,10 @@ public sealed record ReverseJournalCommand(Guid Id) : ICommand<JournalDto>, ITra
     /// Gets the reason of the reversal.
     /// </summary>
     public string? Reason { get; init; }
+
+    /// <inheritdoc/>
+    public DateOnly? PostingDate => ReversalDate;
+
+    /// <inheritdoc/>
+    public string? LedgerType => null;
 }

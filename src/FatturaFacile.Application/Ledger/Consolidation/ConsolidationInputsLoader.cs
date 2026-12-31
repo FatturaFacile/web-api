@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Ledger.Statements;
+using FatturaFacile.Domain.Intercompany;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 
@@ -27,6 +28,7 @@ namespace FatturaFacile.Application.Ledger.Consolidation;
 /// <param name="impairments">The goodwill impairment repository.</param>
 /// <param name="dividends">The intragroup dividend repository.</param>
 /// <param name="transactions">The intragroup transaction repository.</param>
+/// <param name="periodRates">The rates the groups fixed for period ends.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the loader: the tables a run is made from.")]
 public sealed class ConsolidationInputsLoader(
     ConsolidationGroupStore groups,
@@ -41,7 +43,8 @@ public sealed class ConsolidationInputsLoader(
     IRepository<ConsolidationFairValueAdjustment> adjustments,
     IRepository<ConsolidationGoodwillImpairment> impairments,
     IRepository<IntragroupDividend> dividends,
-    IRepository<IntragroupTransaction> transactions)
+    IRepository<IntragroupTransaction> transactions,
+    IRepository<IntercompanyPeriodRate> periodRates)
 {
     /// <summary>
     /// Loads the inputs of a group for a fiscal period.
@@ -77,7 +80,8 @@ public sealed class ConsolidationInputsLoader(
         var period = await calendar.PeriodAsync(fiscalPeriodId, cancellationToken).ConfigureAwait(false);
         var year = await calendar.YearAsync(period.FiscalYearId, cancellationToken).ConfigureAwait(false);
         var memberRows = await groups.MembersAsync(group.Id, cancellationToken).ConfigureAwait(false);
-        var members = await MembersAsync(group, memberRows, year.StartDate, period.EndDate, cancellationToken).ConfigureAwait(false);
+        var fixedRates = await periodRates.ListAsync(r => r.GroupCurrency == group.GroupCurrency && r.PeriodEnd == period.EndDate, cancellationToken).ConfigureAwait(false);
+        var members = await MembersAsync(group, memberRows, year.StartDate, period.EndDate, fixedRates, cancellationToken).ConfigureAwait(false);
         var tenants = memberRows.Select(m => m.MemberTenantId).ToHashSet();
         var mappings = await accountMappings.ListAsync(m => m.GroupId == group.Id, cancellationToken).ConfigureAwait(false);
         var dividendRows = await dividends.ListAsync(d => d.GroupId == group.Id && d.DividendDate >= year.StartDate && d.DividendDate <= period.EndDate, cancellationToken).ConfigureAwait(false);
@@ -95,7 +99,7 @@ public sealed class ConsolidationInputsLoader(
             await TransactionsAsync(group, tenants, period.EndDate, cancellationToken).ConfigureAwait(false));
     }
 
-    private async Task<IReadOnlyList<ConsolidationMemberInput>> MembersAsync(ConsolidationGroup group, IReadOnlyList<ConsolidationMember> memberRows, DateOnly yearStart, DateOnly periodEnd, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ConsolidationMemberInput>> MembersAsync(ConsolidationGroup group, IReadOnlyList<ConsolidationMember> memberRows, DateOnly yearStart, DateOnly periodEnd, IReadOnlyList<IntercompanyPeriodRate> fixedRates, CancellationToken cancellationToken)
     {
         var names = await directory.NamesAsync([.. memberRows.Select(m => m.MemberTenantId)], cancellationToken).ConfigureAwait(false);
         var result = new List<ConsolidationMemberInput>(memberRows.Count);
@@ -108,9 +112,9 @@ public sealed class ConsolidationInputsLoader(
 
             var (windowStart, windowEnd) = ConsolidationLedgerWindow.For(member, yearStart, periodEnd);
             var ledger = await ledgers.ReadAsync(member.MemberTenantId, windowStart, windowEnd, cancellationToken).ConfigureAwait(false);
-            var closing = await rates.RateAsync(ledger.Currency, group.GroupCurrency, periodEnd, cancellationToken).ConfigureAwait(false);
-            var opening = await rates.RateAsync(ledger.Currency, group.GroupCurrency, yearStart, cancellationToken).ConfigureAwait(false);
-            result.Add(new ConsolidationMemberInput(member, names.TryGetValue(member.MemberTenantId, out var name) ? name : member.MemberTenantId.ToString(), ledger, closing, ConsolidationNumbers.Rate((closing + opening) / 2m)));
+            var translation = await rates.TranslationAsync(ledger.Currency, group.GroupCurrency, yearStart, periodEnd, fixedRates, cancellationToken).ConfigureAwait(false);
+            var name = names.TryGetValue(member.MemberTenantId, out var found) ? found : member.MemberTenantId.ToString();
+            result.Add(new ConsolidationMemberInput(member, name, ledger, translation.Closing, translation.Average, translation.Historical));
         }
 
         return result;

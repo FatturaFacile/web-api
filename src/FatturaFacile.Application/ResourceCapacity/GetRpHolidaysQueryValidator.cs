@@ -15,7 +15,7 @@ public sealed class GetRpHolidaysQueryValidator : AbstractValidator<GetRpHoliday
     /// <summary>Initializes a new instance of the <see cref="GetRpHolidaysQueryValidator"/> class.</summary>
     public GetRpHolidaysQueryValidator()
     {
-        this.Check<GetRpHolidaysQuery>((query, failures) =>
+        this.Check((query, failures) =>
         {
             if (!string.IsNullOrEmpty(query.Country) && query.Country.Length != 2)
             {

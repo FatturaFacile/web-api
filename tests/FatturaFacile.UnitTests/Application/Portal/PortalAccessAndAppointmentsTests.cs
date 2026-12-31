@@ -98,7 +98,7 @@ public sealed class PortalAccessAndAppointmentsTests
         var visible = new PortalAppointment(contact.Id, "APT-1", "Site Visit", harness.Time.GetUtcNow().UtcDateTime.AddHours(2));
         visible.AssignTenant(tenant.Id);
         visible.SetSchedule("Desc", null, false, "Via Roma 1");
-        visible.SetPortalDetails("Ring bell", "confirmed", "[{\"name\":\"Luca\",\"role\":\"lead\"}]", true);
+        visible.SetPortalDetails("Ring bell", "confirmed", /*lang=json,strict*/ "[{\"name\":\"Luca\",\"role\":\"lead\"}]", true);
         harness.Appointments.Items.Add(visible);
 
         var hidden = new PortalAppointment(contact.Id, "APT-2", "Internal", harness.Time.GetUtcNow().UtcDateTime.AddHours(3));

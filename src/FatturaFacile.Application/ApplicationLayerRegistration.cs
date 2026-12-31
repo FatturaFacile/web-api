@@ -9,6 +9,8 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AnalyticalAccounting;
+using FatturaFacile.Application.Analytics;
+using FatturaFacile.Application.AnalyticsDss;
 using FatturaFacile.Application.ArtisanalGelato;
 using FatturaFacile.Application.ArubaEInvoicing;
 using FatturaFacile.Application.AssetManagement;
@@ -17,21 +19,35 @@ using FatturaFacile.Application.Associations;
 using FatturaFacile.Application.Attendance;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
+using FatturaFacile.Application.Beekeeping;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.BillsPortfolio;
+using FatturaFacile.Application.BondedWarehouses;
 using FatturaFacile.Application.Budgeting;
+using FatturaFacile.Application.BulkOperations;
+using FatturaFacile.Application.BusinessIntelligence;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
+using FatturaFacile.Application.CertifiedMail;
+using FatturaFacile.Application.Childcare;
 using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.Cmms;
+using FatturaFacile.Application.Collaboration;
+using FatturaFacile.Application.CollaborationWorkspace;
 using FatturaFacile.Application.CollectionRemittances;
+using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
+using FatturaFacile.Application.CorporateGroup;
 using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Customs;
+using FatturaFacile.Application.DangerousGoods;
 using FatturaFacile.Application.Dashboard;
+using FatturaFacile.Application.DataExport;
+using FatturaFacile.Application.DataMigration;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
 using FatturaFacile.Application.DockScheduling;
@@ -43,30 +59,48 @@ using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.Esterometro;
 using FatturaFacile.Application.ExpenseManagement;
 using FatturaFacile.Application.FiscalEngine;
+using FatturaFacile.Application.FiscalPrinters;
+using FatturaFacile.Application.FiscalRetail;
+using FatturaFacile.Application.Forecasting;
 using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.GroupConsolidation;
+using FatturaFacile.Application.HealthExpenses;
 using FatturaFacile.Application.HumanResources;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.Iam.Roles;
 using FatturaFacile.Application.IndustrialCosting;
+using FatturaFacile.Application.Integrations;
+using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.ItalianVat;
+using FatturaFacile.Application.KpiDashboards;
 using FatturaFacile.Application.LeaseAccounting;
 using FatturaFacile.Application.LeaveManagement;
 using FatturaFacile.Application.Ledger;
+using FatturaFacile.Application.Ledger.Periods;
 using FatturaFacile.Application.LiquidityPlanning;
+using FatturaFacile.Application.LocalizationAdmin;
 using FatturaFacile.Application.ManufacturingCosting;
 using FatturaFacile.Application.ManufacturingMes;
 using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.MasterData;
 using FatturaFacile.Application.MasterSchedule;
 using FatturaFacile.Application.MasterSchedule.Common;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.MrpPlanning;
 using FatturaFacile.Application.MrpPlanning.Common;
 using FatturaFacile.Application.MrpPlanning.Schedule;
+using FatturaFacile.Application.MultiBranch;
+using FatturaFacile.Application.MultiCountryTaxEngine;
+using FatturaFacile.Application.Observability;
 using FatturaFacile.Application.OcrExtraction;
+using FatturaFacile.Application.OmnichannelMessaging;
+using FatturaFacile.Application.OpenApiInvoice;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.PagoPaEbillHub;
@@ -74,7 +108,10 @@ using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.PayrollManagement;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
+using FatturaFacile.Application.Platform.Notifications;
+using FatturaFacile.Application.PlatformScalability;
 using FatturaFacile.Application.Plm;
+using FatturaFacile.Application.PointOfSale;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Application.Pricing;
 using FatturaFacile.Application.PrintDesigner;
@@ -96,6 +133,7 @@ using FatturaFacile.Application.Rebates;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.ResourceCapacity;
+using FatturaFacile.Application.ResponsibilityCenters;
 using FatturaFacile.Application.Returns;
 using FatturaFacile.Application.RmaEngine;
 using FatturaFacile.Application.Sales;
@@ -104,14 +142,22 @@ using FatturaFacile.Application.Sdi;
 using FatturaFacile.Application.ShiftPlanning;
 using FatturaFacile.Application.ShopControl;
 using FatturaFacile.Application.ShopFloor;
+using FatturaFacile.Application.Siem;
+using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
+using FatturaFacile.Application.TaxPayments;
 using FatturaFacile.Application.TenantBackups;
+using FatturaFacile.Application.Tools;
+using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury;
+using FatturaFacile.Application.WithholdingRecipients;
 using FatturaFacile.Application.Wms;
+using FatturaFacile.Application.Workflows;
+using FatturaFacile.Application.Workflows.Instances;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -149,12 +195,31 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Budgeting",
         "FatturaFacile.Application.IndustrialCosting",
+        "FatturaFacile.Application.Integrations",
+        "FatturaFacile.Application.BulkOperations",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.DebtCollection",
         "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.CustomFields",
+        "FatturaFacile.Application.DataMigration",
+        "FatturaFacile.Application.Currencies.Exposure",
         "FatturaFacile.Application.Currencies.Rates",
+        "FatturaFacile.Application.Currencies.Revaluations",
+        "FatturaFacile.Application.Currencies.Settings",
+        "FatturaFacile.Application.Currencies.Sync",
         "FatturaFacile.Application.Dashboard",
+        "FatturaFacile.Application.DataExport",
+        "FatturaFacile.Application.PlatformScalability",
+        "FatturaFacile.Application.Communication",
+        "FatturaFacile.Application.Tools",
+        "FatturaFacile.Application.OmnichannelMessaging",
+        "FatturaFacile.Application.Collaboration",
+        "FatturaFacile.Application.CollaborationWorkspace",
+        "FatturaFacile.Application.Governance",
+        "FatturaFacile.Application.Siem",
+        "FatturaFacile.Application.Observability",
+        "FatturaFacile.Application.OpenApiInvoice",
         "FatturaFacile.Application.DocumentManagement",
         "FatturaFacile.Application.DigitalPreservation",
         "FatturaFacile.Application.DocumentTrust",
@@ -167,6 +232,12 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.FxHedging",
         "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
+        "FatturaFacile.Application.LocalizationAdmin",
+        "FatturaFacile.Application.Platform.Notifications",
+        "FatturaFacile.Application.Platform.RecycleBin",
+        "FatturaFacile.Application.PointOfSale",
+        "FatturaFacile.Application.FiscalPrinters",
+        "FatturaFacile.Application.FiscalRetail",
         "FatturaFacile.Application.ItalianPayroll",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -203,8 +274,13 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Customs",
         "FatturaFacile.Application.Intrastat",
         "FatturaFacile.Application.TaxEngine",
+        "FatturaFacile.Application.MultiCountryTaxEngine",
         "FatturaFacile.Application.PagoPa",
         "FatturaFacile.Application.ArtisanalGelato",
+        "FatturaFacile.Application.Beekeeping",
+        "FatturaFacile.Application.BondedWarehouses",
+        "FatturaFacile.Application.CertifiedMail",
+        "FatturaFacile.Application.Childcare",
         "FatturaFacile.Application.HumanResources",
         "FatturaFacile.Application.LeaveManagement",
         "FatturaFacile.Application.Privacy",
@@ -254,11 +330,28 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Bezugsteuer",
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
+        "FatturaFacile.Application.MultiBranch",
+        "FatturaFacile.Application.TaxPayments",
+        "FatturaFacile.Application.HealthExpenses",
+        "FatturaFacile.Application.Intercompany",
+        "FatturaFacile.Application.WithholdingRecipients",
         "FatturaFacile.Application.Translations",
+        "FatturaFacile.Application.TransferPricing",
+        "FatturaFacile.Application.ResponsibilityCenters",
+        "FatturaFacile.Application.StatutoryFinancials",
+        "FatturaFacile.Application.Analytics",
+        "FatturaFacile.Application.AnalyticsDss",
+        "FatturaFacile.Application.BusinessIntelligence",
+        "FatturaFacile.Application.Forecasting",
+        "FatturaFacile.Application.KpiDashboards",
+        "FatturaFacile.Application.MasterData",
+        "FatturaFacile.Application.GroupConsolidation",
+        "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
         "FatturaFacile.Application.DockScheduling",
         "FatturaFacile.Application.Treasury",
+        "FatturaFacile.Application.Workflows",
     ];
 
     /// <summary>
@@ -279,6 +372,39 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<CommunicationMappingProfile>();
+            cfg.AddProfile<ToolsMappingProfile>();
+            cfg.AddProfile<MasterDataMappingProfile>();
+            cfg.AddProfile<MultiBranchMappingProfile>();
+            cfg.AddProfile<TransferPricingMappingProfile>();
+            cfg.AddProfile<ResponsibilityCentersMappingProfile>();
+            cfg.AddProfile<StatutoryFinancialsMappingProfile>();
+            cfg.AddProfile<AnalyticsMappingProfile>();
+            cfg.AddProfile<AnalyticsDssMappingProfile>();
+            cfg.AddProfile<BusinessIntelligenceMappingProfile>();
+            cfg.AddProfile<ForecastingMappingProfile>();
+            cfg.AddProfile<WorkflowMappingProfile>();
+            cfg.AddProfile<WorkflowInstanceMappingProfile>();
+            cfg.AddProfile<KpiMappingProfile>();
+            cfg.AddProfile<BulkOperationsMappingProfile>();
+            cfg.AddProfile<DataExportMappingProfile>();
+            cfg.AddProfile<PlatformScaleMappingProfile>();
+            cfg.AddProfile<DataMigrationMappingProfile>();
+            cfg.AddProfile<IntegrationsMappingProfile>();
+            cfg.AddProfile<OpenApiInvoiceMappingProfile>();
+            cfg.AddProfile<OmnichannelMappingProfile>();
+            cfg.AddProfile<CollaborationMappingProfile>();
+            cfg.AddProfile<GovernanceMappingProfile>();
+            cfg.AddProfile<IdentityRolesMappingProfile>();
+            cfg.AddProfile<CollaborationWorkspaceMappingProfile>();
+            cfg.AddProfile<NotificationMappingProfile>();
+            cfg.AddProfile<PosMappingProfile>();
+            cfg.AddProfile<Associations.Privacy.AssociationPrivacyMappingProfile>();
+            cfg.AddProfile<FiscalPrinterMappingProfile>();
+            cfg.AddProfile<FiscalRetailMappingProfile>();
+            cfg.AddProfile<CustomFieldsMappingProfile>();
+            cfg.AddProfile<GroupConsolidationMappingProfile>();
+            cfg.AddProfile<CorporateGroupMappingProfile>();
             cfg.AddProfile<MrpMapping>();
             cfg.AddProfile<MpsMapping>();
             cfg.AddProfile<MrpScheduleMapping>();
@@ -287,6 +413,10 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<OperationsMappingProfile>();
             cfg.AddProfile<SettingsMappingProfile>();
             cfg.AddProfile<CatalogMappingProfile>();
+            cfg.AddProfile<TaxPaymentMappingProfile>();
+            cfg.AddProfile<WithholdingRecipientMappingProfile>();
+            cfg.AddProfile<HealthExpenseMappingProfile>();
+            cfg.AddProfile<IntercompanyMappingProfile>();
             cfg.AddProfile<CrmMappingProfile>();
             cfg.AddProfile<SalesMappingProfile>();
             cfg.AddProfile<InvoicingMappingProfile>();
@@ -342,17 +472,34 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ArubaEInvoicingMappingProfile>();
             cfg.AddProfile<PagoPaEbillHubMappingProfile>();
             cfg.AddProfile<CustomsMappingProfile>();
+            cfg.AddProfile<DangerousGoodsMappingProfile>();
             cfg.AddProfile<IntrastatMappingProfile>();
             cfg.AddProfile<TaxEngineMappingProfile>();
+            cfg.AddProfile<MultiCountryTaxEngineMappingProfile>();
             cfg.AddProfile<PagoPaMappingProfile>();
             cfg.AddProfile<EsterometroMappingProfile>();
             cfg.AddProfile<ArtisanalGelatoMappingProfile>();
+            cfg.AddProfile<BeekeepingMappingProfile>();
+            cfg.AddProfile<BondedWarehousesMappingProfile>();
+            cfg.AddProfile<CertifiedMailMappingProfile>();
+            cfg.AddProfile<ChildcareMappingProfile>();
             cfg.AddProfile<PayrollMappingProfile>();
             cfg.AddProfile<ItalianPayrollMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeReportsMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeRulesMappingProfile>();
             cfg.AddProfile<HumanResourcesTimeBankMappingProfile>();
             cfg.AddProfile<ResourceCapacityMappingProfile>();
+            cfg.AddProfile<WmsCrossDockMappingProfile>();
+            cfg.AddProfile<WmsManifestMappingProfile>();
+            cfg.AddProfile<WmsPackingMappingProfile>();
+            cfg.AddProfile<WmsPalletMappingProfile>();
+            cfg.AddProfile<WmsPickingTaskMappingProfile>();
+            cfg.AddProfile<WmsPickingWaveMappingProfile>();
+            cfg.AddProfile<WmsScanEventMappingProfile>();
+            cfg.AddProfile<WmsShipmentMappingProfile>();
+            cfg.AddProfile<SiemMappingProfile>();
+            cfg.AddProfile<ObservabilityMappingProfile>();
+            cfg.AddProfile<PeriodMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -365,7 +512,9 @@ public static class ApplicationLayerRegistration
             _ = cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(RequestValidationBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(IdempotencyBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(PostingDateGuardBehavior<,>));
             _ = cfg.AddBehavior<IPipelineBehavior<ShipPickListCommand, ShipPickListResultDto>, PreShipmentReleaseBehavior>();
+            _ = cfg.AddOpenBehavior(typeof(IntercompanyMirroringBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
         });
 
@@ -462,10 +611,55 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssociations();
         _ = services.AddPagoPaEbillHub();
         _ = services.AddCustoms();
+        _ = services.AddBulkOperations();
+        _ = services.AddDataExport();
+        _ = services.AddPlatformScale();
+        _ = services.AddDataMigration();
+        _ = services.AddIntegrations();
+        _ = services.AddOpenApiInvoice();
+        _ = services.AddOmnichannelMessaging();
+        _ = services.AddCollaboration();
+        _ = services.AddCollaborationWorkspace();
+        _ = services.AddSiem();
+        _ = services.AddObservability();
+        _ = services.AddCommunication();
+        _ = services.AddTools();
+        _ = services.AddGovernance();
+        _ = services.AddIdentityRoles();
+        _ = services.AddLocalizationAdministration();
+        _ = services.AddPlatformNotifications();
+        _ = services.AddPointOfSale();
+        _ = services.AddFiscalPrinters();
+        _ = services.AddFiscalRetail();
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
+        _ = services.AddCustomFields();
+        _ = services.AddDangerousGoods();
         _ = services.AddIntrastat();
+        _ = services.AddTaxPayments();
+        _ = services.AddWithholdingRecipients();
+        _ = services.AddHealthExpenses();
+        _ = services.AddIntercompany();
+        _ = services.AddMultiBranch();
+        _ = services.AddTransferPricing();
+        _ = services.AddResponsibilityCenters();
+        _ = services.AddStatutoryFinancials();
+        _ = services.AddAnalytics();
+        _ = services.AddAnalyticsDss();
+        _ = services.AddBusinessIntelligence();
+        _ = services.AddForecasting();
+        _ = services.AddWorkflows();
+        _ = services.AddKpiDashboards();
+        _ = services.AddMasterData();
+        _ = services.AddGroupConsolidation();
+        _ = services.AddCorporateGroup();
         _ = services.AddTaxEngine();
+        _ = services.AddMultiCountryTaxEngine();
         _ = services.AddPagoPa();
         _ = services.AddArtisanalGelato();
+        _ = services.AddBeekeeping();
+        _ = services.AddBondedWarehouses();
+        _ = services.AddCertifiedMail();
+        _ = services.AddChildcare();
         _ = services.AddPayrollModule();
         _ = services.AddResourceCapacity();
         _ = services.AddFxHedging();

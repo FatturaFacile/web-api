@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.LeaveManagement;
 
 /// <summary>An entitlement policy as returned to clients.</summary>
@@ -32,9 +34,11 @@ public sealed record LmPolicyDto
     public decimal AnnualEntitlement { get; init; }
 
     /// <summary>Gets the entitlement up to the age of twenty.</summary>
+    [JsonPropertyName("annual_entitlement_under_20")]
     public decimal? AnnualEntitlementUnder20 { get; init; }
 
     /// <summary>Gets the entitlement from the age of fifty.</summary>
+    [JsonPropertyName("annual_entitlement_over_50")]
     public decimal? AnnualEntitlementOver50 { get; init; }
 
     /// <summary>Gets the hours of a working day.</summary>

@@ -18,14 +18,14 @@ public sealed class ConsumeMaterialCommandValidator : AbstractValidator<ConsumeM
     /// <param name="items">The items.</param>
     public ConsumeMaterialCommandValidator(IRepository<ManufacturingItem> items)
     {
-        this.Check<ConsumeMaterialCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             MesCommandRules.Check(command, failures);
             _ = ContractRules.Filled(failures, "mfg_item_id", command.MfgItemId, Presence.Required);
             ContractRules.Amount(failures, "quantity", command.Quantity, Presence.Required, 0m, MasterDataRules.MaxAmount, minExclusive: true);
             ContractRules.Text(failures, "lot_code", command.LotCode, Presence.Optional, 64);
         });
-        this.CheckLookups<ConsumeMaterialCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.MfgItemId.Value is { } itemId && !await items.AnyAsync(i => i.Id == itemId, cancellationToken).ConfigureAwait(false))
             {

@@ -95,6 +95,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(Products.Object);
         _ = services.AddSingleton<IProjectLookup>(Projects);
         _ = services.AddSingleton(Budget.Object);
+        _ = services.AddSingleton(Mock.Of<FatturaFacile.Application.Budgeting.SpendControl.IPurchaseBudgetControl>());
         _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = services.AddSingleton<IRfqNotifier>(Notifier);
         _ = services.AddSingleton<IRfqFileStore>(Files);
@@ -104,10 +105,15 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddBuying();
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);
+        _ = services.AddSingleton(Mock.Of<FatturaFacile.Application.AuditLedger.Common.IAuditLedger>());
         _ = services.AddScoped<FatturaFacile.Application.Procurement.InvoiceMatching.InvoiceMatchSupplierSummarySource>();
         _ = services.AddScoped<BinLocator>();
         _ = services.AddScoped<InventoryCostLayerKeeper>();
         _ = services.AddScoped<StockLedgerPoster>();
+        _ = FatturaFacile.Application.Quality.QualityRegistration.AddQuality(services);
+        _ = services.AddScoped<InboundInspections>();
+        _ = services.AddScoped<FatturaFacile.Application.Inventory.Lots.StockLotRestrictions>();
+        _ = services.AddScoped<FatturaFacile.Application.Inventory.Shared.InventoryManagerAccess>();
         _ = services.AddScoped<OrderLineItemIndex>();
         _ = services.AddScoped<ReceiptLotBook>();
         _ = services.AddScoped<InvoiceExchangeRateFreezer>();
@@ -115,6 +121,8 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddScoped<PostingAccountResolver>();
         _ = services.AddScoped<LedgerPostingAccounts>();
         _ = services.AddScoped<PeriodLockChecker>();
+        _ = services.AddScoped<FatturaFacile.Application.Ledger.Periods.IPeriodPermissions, FatturaFacile.Application.Ledger.Periods.DeniedPeriodPermissions>();
+        _ = services.AddScoped<FatturaFacile.Application.Ledger.Periods.IPostingDateGuard, FatturaFacile.Application.Ledger.Periods.PostingDateGuard>();
         _ = services.AddScoped<FiscalPeriodResolver>();
         _ = services.AddScoped<JournalNumberAssigner>();
         _ = services.AddScoped<SubledgerOpenItems>();

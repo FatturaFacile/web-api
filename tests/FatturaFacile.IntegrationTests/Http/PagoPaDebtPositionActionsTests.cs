@@ -192,7 +192,7 @@ public sealed class PagoPaDebtPositionActionsTests(ApiFactory factory) : IClassF
         Assert.Equal(["0", "1", "2", "3"], Strings(data, "aux_digits"));
         Assert.Contains("pending_publish", Strings(data, "gpd_statuses"));
         Assert.Contains("reconciled_fdr", Strings(data, "payment_statuses"));
-        Assert.Equal(["imported", "matched", "discrepancy", "reconciled"], Strings(data, "fdr_statuses"));
+        Assert.Equal(["imported", "matched_iur", "discrepancy", "reconciled_ledger"], Strings(data, "fdr_statuses"));
         Assert.Equal(["unpaid", "paid", "cancelled", "expired"], Strings(data, "installment_statuses"));
         Assert.Equal(["rest", "soap"], Strings(data, "transports"));
         Assert.Equal(["sandbox", "http"], Strings(data, "providers"));

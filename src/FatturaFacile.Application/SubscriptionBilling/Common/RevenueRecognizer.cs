@@ -136,11 +136,13 @@ public sealed class RevenueRecognizer(
         foreach (var slice in monthly)
         {
             slice.Recognize(now, journalId);
+            slices.Update(slice);
         }
 
         foreach (var (obligationId, amount) in byObligation)
         {
             found[obligationId].Recognize(amount);
+            obligations.Update(found[obligationId]);
             var rounded = SubscriptionMoney.Round2(amount);
             await entries.AddAsync(new RevenueRecognitionEntry(obligationId, month, rounded, currency, journalId, Hash(obligationId, month, rounded, journalId)), cancellationToken).ConfigureAwait(false);
         }

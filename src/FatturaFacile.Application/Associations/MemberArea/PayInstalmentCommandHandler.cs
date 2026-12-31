@@ -6,7 +6,6 @@ using FatturaFacile.Application.Associations.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
-using Microsoft.Extensions.Options;
 
 namespace FatturaFacile.Application.Associations.MemberArea;
 
@@ -16,22 +15,16 @@ namespace FatturaFacile.Application.Associations.MemberArea;
 /// <param name="areaTokens">The area token service.</param>
 /// <param name="instalments">The fee instalment repository.</param>
 /// <param name="assignments">The fee assignment repository.</param>
-/// <param name="paymentLinks">The payment link repository.</param>
-/// <param name="options">The association options.</param>
-/// <param name="timeProvider">The time provider.</param>
+/// <param name="opener">Opens the payment link.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class PayInstalmentCommandHandler(
     AssociationAreaTokenService areaTokens,
     IRepository<AssociationFeeInstalment> instalments,
     IRepository<AssociationFeeAssignment> assignments,
-    IRepository<AssociationPaymentLink> paymentLinks,
-    IOptions<AssociationOptions> options,
-    TimeProvider timeProvider,
+    AssociationPaymentLinkOpener opener,
     IUnitOfWork unitOfWork)
     : IRequestHandler<PayInstalmentCommand, PayInstalmentResultDto>
 {
-    private const string LocalProvider = "local";
-
     /// <inheritdoc/>
     public Task<PayInstalmentResultDto> Handle(PayInstalmentCommand request, CancellationToken cancellationToken)
     {
@@ -50,29 +43,9 @@ public sealed class PayInstalmentCommandHandler(
 
         _ = access.Subject(assignment.MemberId);
 
-        if (string.Equals(instalment.Status, AssociationFeeInstalment.PaidStatus, StringComparison.Ordinal)
-            || string.Equals(instalment.Status, AssociationFeeInstalment.CancelledStatus, StringComparison.Ordinal))
-        {
-            throw AssociationErrors.Conflict("associations.instalment_closed", "This fee instalment is already closed.");
-        }
-
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var expiresAt = now.AddHours(options.Value.PaymentLinkHours);
-        var amount = instalment.Outstanding;
-
-        var link = new AssociationPaymentLink
-        {
-            FeeInstalmentId = instalment.Id,
-            Provider = LocalProvider,
-            Amount = amount,
-            Status = AssociationPaymentLink.PendingStatus,
-            ExpiresAt = expiresAt,
-        };
-        link.ProviderReference = $"local_{link.Id:N}";
-
-        await paymentLinks.AddAsync(link, cancellationToken).ConfigureAwait(false);
+        var link = await opener.OpenAsync(instalment, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return new PayInstalmentResultDto($"/local-payment/{link.Id:D}", link.Amount, link.ExpiresAt);
+        return new PayInstalmentResultDto(AssociationPaymentLinkOpener.PathOf(link), link.Amount, link.ExpiresAt);
     }
 }

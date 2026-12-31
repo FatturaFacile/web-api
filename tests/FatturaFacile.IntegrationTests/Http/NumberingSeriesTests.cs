@@ -46,7 +46,7 @@ public sealed class NumberingSeriesTests(ApiFactory factory) : IClassFixture<Api
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.GetAtAsync($"{Root}/document-types");
-        var types = (await response.ReadJsonAsync()).GetProperty("data");
+        var types = await response.ReadJsonAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("invoice", types.Strings("document_type"));

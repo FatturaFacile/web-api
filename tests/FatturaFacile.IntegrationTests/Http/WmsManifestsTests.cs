@@ -30,6 +30,9 @@ public sealed class WmsManifestsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var empty = await client.PostAsJsonAsync($"{Manifests}/close", close);
         using var invalid = await client.PostAsJsonAsync($"{Manifests}/close", new { });
         var shipment = await ShipAsync(client, floor, service, staging);
+
+        // A manifest takes the labelled shipments only: printing the label of a draft one labels it
+        using var label = await client.GetAsync(new Uri($"{Shipments}/{shipment}/label", UriKind.Relative));
         using var closed = await client.PostAsJsonAsync($"{Manifests}/close", close);
         var manifest = await closed.ReportDataAsync();
         var id = manifest.GetProperty("id").GetString();

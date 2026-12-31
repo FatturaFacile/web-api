@@ -45,7 +45,7 @@ public static class DocumentTrustTestSupport
                 DocumentClass = documentClass,
                 Status = status,
                 RetentionUntil = retentionUntil,
-                PackageHash = "hash-" + name,
+                PackageHash = string.Equals(status, PreservationPackageStatuses.Open, StringComparison.Ordinal) ? null : "hash-" + name,
                 ClosedAt = string.Equals(status, PreservationPackageStatuses.Open, StringComparison.Ordinal) ? null : DateTime.UtcNow.AddDays(-30),
             };
             package.AssignTenant(tenantId);

@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using FatturaFacile.Domain.PrintDesigner;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.PrintDesignerTestSupport;
 
@@ -15,7 +17,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 /// <param name="factory">The API host.</param>
 public sealed class PrintDesignerRenderingTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string TableLayout = "{\"elements\":[{\"id\":\"t\",\"type\":\"table\",\"x\":10,\"y\":40,\"width\":190,\"height\":100,\"table\":{\"columns\":[{\"key\":\"Line.Description\",\"label\":\"Item\",\"width\":120},{\"key\":\"Line.Total\",\"label\":\"Total\",\"width\":40}]}},{\"id\":\"n\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Caption.Invoice}} {{Document.Number}}\"},{\"id\":\"b\",\"type\":\"barcode\",\"x\":10,\"y\":20,\"width\":40,\"height\":10,\"barcode\":{\"symbology\":\"code128\",\"value\":\"{{Document.Number}}\"}},{\"id\":\"q\",\"type\":\"qr_code\",\"x\":60,\"y\":20,\"width\":20,\"height\":20,\"content\":\"{{Document.Number}}\"}]}";
+    private const string TableLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t\",\"type\":\"table\",\"x\":10,\"y\":40,\"width\":190,\"height\":100,\"table\":{\"columns\":[{\"key\":\"Line.Description\",\"label\":\"Item\",\"width\":120},{\"key\":\"Line.Total\",\"label\":\"Total\",\"width\":40}]}},{\"id\":\"n\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Caption.Invoice}} {{Document.Number}}\"},{\"id\":\"b\",\"type\":\"barcode\",\"x\":10,\"y\":20,\"width\":40,\"height\":10,\"barcode\":{\"symbology\":\"code128\",\"value\":\"{{Document.Number}}\"}},{\"id\":\"q\",\"type\":\"qr_code\",\"x\":60,\"y\":20,\"width\":20,\"height\":20,\"content\":\"{{Document.Number}}\"}]}";
 
     [Fact]
     public async Task Preview_RendersThePdfWithTheSampleDocument_AndTheOtherFormats()
@@ -171,7 +173,7 @@ public sealed class PrintDesignerRenderingTests(ApiFactory factory) : IClassFixt
         var world = await factory.SeedPrintWorldAsync("PrintVersions");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = (await client.CreateAsync(Root, TemplateBody("Versioned", "invoice", ValidLayout))).Id();
-        const string second = "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"},{\"id\":\"t2\",\"type\":\"text\",\"x\":10,\"y\":30,\"width\":100,\"height\":10,\"content\":\"{{Document.Date}}\"}]}";
+        const string second = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"},{\"id\":\"t2\",\"type\":\"text\",\"x\":10,\"y\":30,\"width\":100,\"height\":10,\"content\":\"{{Document.Date}}\"}]}";
         using var updated = await client.PutAsJsonAsync($"{Root}/{id}", TemplateBody("Versioned", "invoice", second, ("change_summary", "Added the date"), ("css_print_styles", "p { margin: 0; }")));
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
 
@@ -209,9 +211,13 @@ public sealed class PrintDesignerRenderingTests(ApiFactory factory) : IClassFixt
     {
         var world = await factory.SeedPrintWorldAsync("PrintVersionZones");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        const string qrLayout = "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
-        var id = (await client.CreateAsync(Root, TemplateBody("Zoned", "invoice", qrLayout, ("protected_zones", new object[] { new { zone_type = "swiss_qr_bill_bottom_105mm", is_locked = false, perforation_scissors_line_enabled = false } })))).Id();
-        using var plain = await client.PutAsJsonAsync($"{Root}/{id}", TemplateBody("Zoned", "invoice", qrLayout, ("page_size", "a5"), ("orientation", "landscape")));
+        const string textLayout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t1\",\"type\":\"text\",\"x\":10,\"y\":10,\"width\":100,\"height\":10,\"content\":\"{{Document.Number}}\"}]}";
+
+        // A template with the payment part zone has to draw it, 105 mm above the bottom of the sheet
+        var zoned = JsonNode.Parse(textLayout)!;
+        zoned["elements"]!.AsArray().Add((JsonNode)PrintLayoutBuilder.SwissQrBill("qr_bill", 192d));
+        var id = (await client.CreateAsync(Root, TemplateBody("Zoned", "invoice", zoned.ToJsonString(), ("protected_zones", new object[] { new { zone_type = "swiss_qr_bill_bottom_105mm", is_locked = false, perforation_scissors_line_enabled = false } })))).Id();
+        using var plain = await client.PutAsJsonAsync($"{Root}/{id}", TemplateBody("Zoned", "invoice", textLayout, ("page_size", "a5"), ("orientation", "landscape")));
         Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
 
         using var rollback = await client.PostAsJsonAsync($"{Root}/{id}/versions/1/rollback", new { });

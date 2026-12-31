@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Crm;
@@ -31,7 +32,7 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
             stock_lot_id = stock.Lot,
             current_warehouse_id = stock.Warehouse,
             current_location_id = stock.Bin,
-            warranty_start_date = start.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+            warranty_start_date = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             warranty_terms = "Return to base",
             customer_id = customer,
             purchase_date = "2026-01-02",
@@ -50,7 +51,7 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(stock.Bin.ToString(), data.GetProperty("current_warehouse_bin_id").GetString());
         Assert.Equal(stock.Bin.ToString(), data.GetProperty("current_location_id").GetString());
         Assert.Equal(24, data.GetProperty("warranty_months").GetInt32());
-        Assert.Equal(start.AddMonths(24).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), data.GetProperty("warranty_end_date").GetString());
+        Assert.Equal(start.AddMonths(24).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), data.GetProperty("warranty_end_date").GetString());
         Assert.True(data.GetProperty("warranty_active").GetBoolean());
         Assert.True(data.GetProperty("warranty_days_remaining").GetInt32() > 0);
         Assert.Equal("CHF", data.GetProperty("purchase_currency").GetString());
@@ -73,7 +74,9 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
         var stock = await factory.SeedStockAsync(world.Tenant);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var months = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-M", warranty_months = 12, warranty_start_date = "2026-02-01" });
+        // Started a month ago, so the warranty of a year is running whenever the test runs
+        var start = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30);
+        using var months = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-M", warranty_months = 12, warranty_start_date = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
         using var explicitEnd = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-E", warranty_start_date = "2026-02-01", warranty_end_date = "2026-03-01" });
         using var openEnd = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-O", warranty_start_date = "2026-02-01", warranty_end_date = (string?)null });
         using var plain = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-P" });
@@ -81,7 +84,7 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
         using var cleared = await owner.PostAsJsonAsync(Root, new { stock_item_id = stock.ItemA, serial_number = "SN-R", compliance_status = "released" });
 
         var monthsData = (await months.ReadJsonAsync()).GetProperty("data");
-        Assert.Equal(("2027-02-01", 12, false), (monthsData.GetProperty("warranty_end_date").GetString(), monthsData.GetProperty("warranty_months").GetInt32(), monthsData.GetProperty("warranty_active").GetBoolean()));
+        Assert.Equal((start.AddMonths(12).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), 12, true), (monthsData.GetProperty("warranty_end_date").GetString(), monthsData.GetProperty("warranty_months").GetInt32(), monthsData.GetProperty("warranty_active").GetBoolean()));
         Assert.Equal("2026-03-01", (await explicitEnd.ReadJsonAsync()).GetProperty("data").GetProperty("warranty_end_date").GetString());
         Assert.Equal(JsonValueKind.Null, (await openEnd.ReadJsonAsync()).GetProperty("data").GetProperty("warranty_end_date").ValueKind);
         var plainData = (await plain.ReadJsonAsync()).GetProperty("data");

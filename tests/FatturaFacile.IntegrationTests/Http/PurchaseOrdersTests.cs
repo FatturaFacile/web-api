@@ -4,7 +4,10 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -160,6 +163,14 @@ public sealed class PurchaseOrdersTests(ApiFactory factory) : IClassFixture<ApiF
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var order = await client.CreatePurchaseOrderAsync(world.Supplier);
         using var confirm = await client.PostAtAsync($"{Root}/{order.Id()}/confirm");
+        // A sent order can still be edited; once the supplier confirmed it, it cannot
+        var orderId = Guid.Parse(order.Id());
+        _ = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var row = await ctx.PurchaseOrders.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(o => o.Id == orderId);
+            row.ChangeStatus(PurchaseOrderStatus.Confirmed);
+            return await ctx.SaveChangesAsync();
+        });
 
         using var locked = await client.PutAtAsync($"{Root}/{order.Id()}", new { notes = "Too late" });
         using var invalid = await client.PutAtAsync($"{Root}/{order.Id()}", new { supplier_id = (string?)null, date = (string?)null, currency = string.Empty, items = (string?)null });
@@ -201,7 +212,7 @@ public sealed class PurchaseOrdersTests(ApiFactory factory) : IClassFixture<ApiF
         using var missing = await client.PostAtAsync($"{Root}/{Guid.CreateVersion7()}/confirm");
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal("confirmed", (await first.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
+        Assert.Equal("sent", (await first.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, second.StatusCode);
         Assert.True((await second.ReadJsonAsync()).HasError("order"));
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);

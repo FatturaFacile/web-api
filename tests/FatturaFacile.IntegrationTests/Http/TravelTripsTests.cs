@@ -111,6 +111,10 @@ public sealed class TravelTripsTests(ApiFactory factory) : IClassFixture<ApiFact
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         var memberId = await UserIdAsync(world.MemberEmail);
 
+        // Every client names its user in X-User-Id, so the "user_id" filter is not read as the identity of the caller
+        owner.DefaultRequestHeaders.Add("X-User-Id", world.Owner.ToString());
+        member.DefaultRequestHeaders.Add("X-User-Id", memberId.ToString());
+
         var early = await owner.CreateAsync(Trips, Trip("Audit of the plant", "Lugano", "CH", "2027-03-01", "2027-03-03"));
         var late = await member.CreateAsync(Trips, Trip("Supplier day", "Munich", "DE", "2027-08-10", "2027-08-12"));
         var middle = await owner.CreateAsync(Trips, TripFor("Board meeting", "Milan", "IT", "2027-05-20", "2027-05-21", memberId));
@@ -221,7 +225,7 @@ public sealed class TravelTripsTests(ApiFactory factory) : IClassFixture<ApiFact
     private Task SetStatusAsync(string id, string status) =>
         factory.InGlobalScopeAsync(async db =>
         {
-            var trip = await db.Set<FatturaFacile.Domain.Travel.TravelTrip>().IgnoreQueryFilters().FirstAsync(x => x.Id == Guid.Parse(id));
+            var trip = await db.Set<Domain.Travel.TravelTrip>().IgnoreQueryFilters().FirstAsync(x => x.Id == Guid.Parse(id));
             trip.Status = status;
             return await db.SaveChangesAsync();
         });

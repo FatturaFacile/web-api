@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Messaging;
 
@@ -15,10 +16,12 @@ namespace FatturaFacile.Application.Crm.Contacts;
 /// <param name="Type">Type filter, when not blank: "customer" and "client" select every client-side type.</param>
 /// <param name="Country">Exact country filter, when not blank.</param>
 /// <param name="Search">Text searched in names, e-mail and fiscal identifiers, when not blank.</param>
+/// <param name="CustomFields">The custom field filters and sort.</param>
 public sealed record ListContactsQuery(
     GridRequest Grid,
     ContactListScope Scope = ContactListScope.All,
     string? Type = null,
     string? Country = null,
-    string? Search = null)
+    string? Search = null,
+    CustomFieldListQuery? CustomFields = null)
     : IQuery<GridResult<ContactDto>>;

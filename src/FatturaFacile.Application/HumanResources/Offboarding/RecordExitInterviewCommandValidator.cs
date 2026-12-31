@@ -22,7 +22,7 @@ public sealed class RecordExitInterviewCommandValidator : AbstractValidator<Reco
     public RecordExitInterviewCommandValidator(HrReferences hr)
     {
         ArgumentNullException.ThrowIfNull(hr);
-        this.Check<RecordExitInterviewCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "conducted_on", command.ConductedOn, Presence.Required);
@@ -30,7 +30,7 @@ public sealed class RecordExitInterviewCommandValidator : AbstractValidator<Reco
             TimeRulesValidation.Whole(failures, "satisfaction_rating", command.SatisfactionRating, Presence.Optional, 1, 5);
             ContractRules.Text(failures, "feedback", command.Feedback, Presence.Optional, MaximumFeedback);
         });
-        this.CheckLookups<RecordExitInterviewCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);
             await hr.EmployeeAsync(failures, "interviewer_employee_id", command.InterviewerEmployeeId, cancellationToken).ConfigureAwait(false);

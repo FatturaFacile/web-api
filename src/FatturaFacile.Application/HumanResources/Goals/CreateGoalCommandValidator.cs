@@ -23,7 +23,7 @@ public sealed class CreateGoalCommandValidator : AbstractValidator<CreateGoalCom
     {
         ArgumentNullException.ThrowIfNull(hr);
         ArgumentNullException.ThrowIfNull(references);
-        this.Check<CreateGoalCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "goal_cycle_id", command.GoalCycleId, Presence.Required);
             ContractRules.OneOf(failures, "level", command.Level, Presence.Required, GoalLevels.All);
@@ -35,7 +35,7 @@ public sealed class CreateGoalCommandValidator : AbstractValidator<CreateGoalCom
             ContractRules.OneOf(failures, "status", command.Status, Presence.RequiredWhenSent, GoalStatuses.All);
             CheckKeyResults(failures, command.KeyResults);
         });
-        this.CheckLookups<CreateGoalCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             await references.CycleAsync(failures, "goal_cycle_id", command.GoalCycleId, cancellationToken).ConfigureAwait(false);
             await hr.EmployeeAsync(failures, "employee_id", command.EmployeeId, cancellationToken).ConfigureAwait(false);

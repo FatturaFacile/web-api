@@ -49,7 +49,7 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
         using var approveAgain = await client.PostAsJsonAsync($"{Rmas}/{id}/approve", new { });
         using var locked = await client.PutAsJsonAsync($"{Rmas}/{id}", new { notes = "late" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "return_status_transition"), (receiveEarly.StatusCode, await receiveEarly.ErrorKeysAsync(), await receiveEarly.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "return_status_transition"), (receiveEarly.StatusCode, await receiveEarly.ErrorKeyListAsync(), await receiveEarly.ProblemCodeAsync()));
         Assert.Equal(["status"], await inspectEarly.ErrorKeysAsync());
         Assert.Equal(["status"], await resolveEarly.ErrorKeysAsync());
         Assert.Equal(["status"], await closeEarly.ErrorKeysAsync());
@@ -59,7 +59,7 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
         Assert.NotEqual(JsonValueKind.Null, approved.GetProperty("approved_at").ValueKind);
         Assert.Equal(["received", "rejected"], [.. approved.GetProperty("allowed_transitions").EnumerateArray().Select(t => t.GetString()!)]);
         Assert.Equal(["status"], await approveAgain.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "return_rma_locked"), (locked.StatusCode, await locked.ErrorKeysAsync(), await locked.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "return_rma_locked"), (locked.StatusCode, await locked.ErrorKeyListAsync(), await locked.ProblemCodeAsync()));
 
         using var tooMuch = await client.PostAsJsonAsync($"{Rmas}/{id}/receive", new { lines = new[] { new { id = lineA, quantity_received = 2 } } });
         using var foreignLine = await client.PostAsJsonAsync($"{Rmas}/{id}/receive", new { lines = new[] { new { id = Guid.NewGuid(), quantity_received = 1 } } });
@@ -69,10 +69,10 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
         var received = await client.DoAsync(id, "receive", new { lines = new[] { new { id = lineA, quantity_received = 0.5 } } });
         using var receiveAgain = await client.PostAsJsonAsync($"{Rmas}/{id}/receive", new { });
 
-        Assert.Equal((["lines"], "return_received_exceeds"), (await tooMuch.ErrorKeysAsync(), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines", "return_received_exceeds"), (await tooMuch.ErrorKeyListAsync(), await tooMuch.ProblemCodeAsync()));
         Assert.Equal(["lines.0.id"], await foreignLine.ErrorKeysAsync());
         Assert.Equal(["lines.0.id", "lines.0.quantity_received"], await badLines.ErrorKeysAsync());
-        Assert.Equal((["lines"], "return_nothing_received"), (await nothing.ErrorKeysAsync(), await nothing.ProblemCodeAsync()));
+        Assert.Equal(("lines", "return_nothing_received"), (await nothing.ErrorKeyListAsync(), await nothing.ProblemCodeAsync()));
         Assert.Equal(["warehouse_id"], await otherWarehouse.ErrorKeysAsync());
         Assert.Equal(("received", 0.5m, 1m), (received.GetProperty("status").GetString(), received.GetProperty("lines")[0].GetProperty("quantity_received").AsDecimal(), received.GetProperty("lines")[1].GetProperty("quantity_received").AsDecimal()));
         Assert.NotEqual(JsonValueKind.Null, received.GetProperty("received_at").ValueKind);
@@ -102,10 +102,10 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
 
         Assert.Equal(["lines"], await noLines.ErrorKeysAsync());
         Assert.Equal(["lines.0.id"], await foreignInspect.ErrorKeysAsync());
-        Assert.Equal((["lines"], "return_disposition_required"), (await noDisposition.ErrorKeysAsync(), await noDisposition.ProblemCodeAsync()));
+        Assert.Equal(("lines", "return_disposition_required"), (await noDisposition.ErrorKeyListAsync(), await noDisposition.ProblemCodeAsync()));
         Assert.Equal(["lines.0.disposition"], await badDisposition.ErrorKeysAsync());
-        Assert.Equal((["lines"], "return_inspected_exceeds"), (await inspectedTooMuch.ErrorKeysAsync(), await inspectedTooMuch.ProblemCodeAsync()));
-        Assert.Equal((["lines"], "return_supplier_required"), (await noSupplier.ErrorKeysAsync(), await noSupplier.ProblemCodeAsync()));
+        Assert.Equal(("lines", "return_inspected_exceeds"), (await inspectedTooMuch.ErrorKeyListAsync(), await inspectedTooMuch.ProblemCodeAsync()));
+        Assert.Equal(("lines", "return_supplier_required"), (await noSupplier.ErrorKeyListAsync(), await noSupplier.ProblemCodeAsync()));
         Assert.Equal(["lines"], await unknownSupplier.ErrorKeysAsync());
         Assert.Equal(["warehouse_id"], await unknownRestockWarehouse.ErrorKeysAsync());
         Assert.Equal("inspected", inspected.GetProperty("status").GetString());
@@ -130,7 +130,7 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
 
         Assert.Equal(["resolution_type"], await noType.ErrorKeysAsync());
         Assert.Equal(["resolution_type"], await badType.ErrorKeysAsync());
-        Assert.Equal((["credit_note_reference"], "return_credit_note_reference_required"), (await noReference.ErrorKeysAsync(), await noReference.ProblemCodeAsync()));
+        Assert.Equal(("credit_note_reference", "return_credit_note_reference_required"), (await noReference.ErrorKeyListAsync(), await noReference.ProblemCodeAsync()));
         Assert.Equal(("resolved", "refund", 135m, "Refunded"), (resolved.GetProperty("status").GetString(), resolved.GetProperty("resolution_type").GetString(), resolved.GetProperty("refund_amount").AsDecimal(), resolved.GetProperty("resolution_notes").GetString()));
         Assert.Equal(JsonValueKind.Null, resolved.GetProperty("credit_note_reference").ValueKind);
         Assert.Equal(["status"], await resolveAgain.ErrorKeysAsync());
@@ -250,13 +250,13 @@ public sealed class ReturnsRmaWorkflowTests(ApiFactory factory) : IClassFixture<
         var scrapped = await client.DoAsync(empty.Id(), "inspect", new { lines = new[] { new { id = emptyReceived.GetProperty("lines")[0].Id(), disposition = "scrap" } } });
         using var noStock = await client.PostAsJsonAsync($"{Rmas}/{empty.Id()}/resolve", new { resolution_type = "replacement" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warehouse_id"], "return_warehouse_required"), (cannotReceive.StatusCode, await cannotReceive.ErrorKeysAsync(), await cannotReceive.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warehouse_id", "return_warehouse_required"), (cannotReceive.StatusCode, await cannotReceive.ErrorKeyListAsync(), await cannotReceive.ProblemCodeAsync()));
         Assert.Equal(JsonValueKind.Null, withoutItem.GetProperty("lines")[0].GetProperty("stock_movement_id").ValueKind);
         Assert.Equal(warehouse.ToString(), withoutItem.GetProperty("lines")[0].GetProperty("disposition_warehouse_id").GetString());
-        Assert.Equal((["warehouse_id"], "return_stock_no_bin"), (await noBin.ErrorKeysAsync(), await noBin.ProblemCodeAsync()));
+        Assert.Equal(("warehouse_id", "return_stock_no_bin"), (await noBin.ErrorKeyListAsync(), await noBin.ProblemCodeAsync()));
         Assert.Equal(JsonValueKind.Null, notTracked.GetProperty("lines")[0].GetProperty("stock_movement_id").ValueKind);
         Assert.Equal("inspected", scrapped.GetProperty("status").GetString());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["lines"], "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeysAsync(), await noStock.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines", "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeyListAsync(), await noStock.ProblemCodeAsync()));
     }
 
     [Fact]

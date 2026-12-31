@@ -59,6 +59,16 @@ public static class WmsPickingWaveSupport
             var cart = new PickingCart(warehouse, "CART-1", null, 6, WmsCartStatuses.Available, null);
             cart.AssignTenant(tenantId);
             _ = ctx.Set<PickingCart>().Add(cart);
+
+            // A cart made through the API gets one slot for each compartment
+            for (var number = 1; number <= 6; number++)
+            {
+                var slotCode = "CART-1-0" + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var slot = new PickingCartSlot(cart.Id, number, slotCode, "BC-" + slotCode + "-" + Guid.NewGuid().ToString("N")[^6..]);
+                slot.AssignTenant(tenantId);
+                _ = ctx.Set<PickingCartSlot>().Add(slot);
+            }
+
             _ = await ctx.SaveChangesAsync();
 
             ctx.Entry(express).Property(nameof(SalesOrder.ShippingAddress)).CurrentValue = /*lang=json,strict*/ "{\"country\":\"it\",\"postal_code\":\"20100\",\"zone\":\"North\"}";

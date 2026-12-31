@@ -13,6 +13,6 @@ public sealed class RecordAmendmentCommandValidator : AbstractValidator<RecordAm
     /// <summary>Initializes a new instance of the <see cref="RecordAmendmentCommandValidator"/> class.</summary>
     public RecordAmendmentCommandValidator()
     {
-        this.Check<RecordAmendmentCommand>((command, failures) => AmendmentValidation.Check(failures, command));
+        this.Check((command, failures) => AmendmentValidation.Check(failures, command));
     }
 }

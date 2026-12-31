@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.ElectronicSignature;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.ElectronicSignature;
@@ -15,13 +16,15 @@ namespace FatturaFacile.Application.ElectronicSignature;
 /// <param name="mailer">The mail sender.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="currentUser">The current user.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class VoidSignatureEnvelopeCommandHandler(
     SignatureEnvelopeFinder finder,
     SigningStore store,
     SignatureAuditTrail audit,
     SignatureMailer mailer,
     SignaturePresenter presenter,
-    ICurrentUserService currentUser)
+    ICurrentUserService currentUser,
+    IUnitOfWork unitOfWork)
     : IRequestHandler<VoidSignatureEnvelopeCommand, SignatureEnvelopeDto>
 {
     /// <inheritdoc/>
@@ -61,6 +64,8 @@ public sealed class VoidSignatureEnvelopeCommandHandler(
                 cancellationToken).ConfigureAwait(false);
         }
 
+        // The presenter reads the stored rows
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await presenter.DetailAsync(envelope, cancellationToken).ConfigureAwait(false);
     }
 }

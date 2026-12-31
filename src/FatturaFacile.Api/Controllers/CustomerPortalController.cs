@@ -323,7 +323,8 @@ public sealed class CustomerPortalController(ISender mediator, ResourceMessages 
     /// <param name="payload">The reply payload.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created reply metadata.</returns>
-    [HttpPost("tickets/{token}/reply/{ticketId:guid}", Name = "portal.tickets.reply")]
+    /// <remarks>First of the two actions of the route: without a content type both match, and this one answers 415.</remarks>
+    [HttpPost("tickets/{token}/reply/{ticketId:guid}", Name = "portal.tickets.reply", Order = -1)]
     [Consumes("application/json")]
     [ProducesResponseType<ApiResponse<PortalTicketReplyDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

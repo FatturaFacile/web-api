@@ -142,6 +142,11 @@ public sealed class InventoryRepairInvoiceTests(ApiFactory factory) : IClassFixt
         var customer = await factory.AddContactAsync(world.Tenant, "Repair Customer SA");
         var product = await factory.AddProductAsync(world.Tenant, "RP-" + Guid.NewGuid().ToString("N")[..6], salePrice: salePrice);
         await factory.LinkItemToProductAsync(stock.ItemA, product);
+
+        // Invoices are booked as of today, so the ledger of the year has to be open; one euro is one franc for the euro invoice
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, today.Year, today.Year);
+        await factory.SeedExchangeRateAsync(world.Tenant, "EUR", "CHF", today, 1m);
         return new WaveWorld(world.Tenant, world.OwnerEmail, world.ReaderEmail, world.DeniedEmail, stock.Warehouse, stock.Bin, stock.OtherBin, stock.OtherBin, customer, product, product) { ItemA = stock.ItemA, ItemB = stock.ItemB };
     }
 }

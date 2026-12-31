@@ -25,7 +25,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var content = DmsDocumentTestSupport.Pdf("store-one");
 
-        using var response = await owner.UploadAsync("  Supplier contract  ", "store-one", ("comment", "First upload"));
+        using var response = await owner.UploadDocumentAsync("  Supplier contract  ", "store-one", ("comment", "First upload"));
         var data = (await response.ReadJsonAsync()).GetProperty("data");
         var id = data.GetProperty("id").GetGuid();
         var version = data.GetProperty("versions")[0];
@@ -68,20 +68,20 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
-        using var first = await owner.UploadAsync("Original", "dup-source");
+        using var first = await owner.UploadDocumentAsync("Original", "dup-source");
 
-        using var duplicate = await owner.UploadAsync("Copy", "dup-source");
-        using var allowed = await owner.UploadAsync("Copy", "dup-source", ("allow_duplicate", "true"));
+        using var duplicate = await owner.UploadDocumentAsync("Copy", "dup-source");
+        using var allowed = await owner.UploadDocumentAsync("Copy", "dup-source", ("allow_duplicate", "true"));
         using var noFile = await owner.PostAsync(new Uri(Route, UriKind.Relative), DmsDocumentTestSupport.Form("x.pdf", null, ("title", "No file")));
         using var noTitle = await owner.PostAsync(new Uri(Route, UriKind.Relative), DmsDocumentTestSupport.Form("a.pdf", DmsDocumentTestSupport.Pdf("no-title")));
         using var wrongType = await owner.PostAsync(new Uri(Route, UriKind.Relative), DmsDocumentTestSupport.Form("a.exe", DmsDocumentTestSupport.Pdf("exe"), ("title", "Exe")));
         using var wrongContent = await owner.PostAsync(new Uri(Route, UriKind.Relative), DmsDocumentTestSupport.Form("a.pdf", [1, 2, 3], ("title", "Fake pdf")));
-        using var longTitle = await owner.UploadAsync(new string('t', 256), "long-title", ("comment", new string('c', 501)));
-        using var badFlag = await owner.UploadAsync("Flag", "bad-flag", ("allow_duplicate", "maybe"));
-        using var readOnly = await reader.UploadAsync("Reader", "reader-upload");
+        using var longTitle = await owner.UploadDocumentAsync(new string('t', 256), "long-title", ("comment", new string('c', 501)));
+        using var badFlag = await owner.UploadDocumentAsync("Flag", "bad-flag", ("allow_duplicate", "maybe"));
+        using var readOnly = await reader.UploadDocumentAsync("Reader", "reader-upload");
         using var unauthorized = await anonymous.PostAsync(new Uri(Route, UriKind.Relative), DmsDocumentTestSupport.Form("a.pdf", DmsDocumentTestSupport.Pdf("anon"), ("title", "Anon")));
-        using var classify = await member.UploadAsync("Secret", "member-classify", ("is_confidential", "true"));
-        using var plain = await member.UploadAsync("Plain", "member-plain");
+        using var classify = await member.UploadDocumentAsync("Secret", "member-classify", ("is_confidential", "true"));
+        using var plain = await member.UploadDocumentAsync("Plain", "member-plain");
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
@@ -113,8 +113,8 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         await factory.SetQuotaAsync(world.Tenant, DmsDocumentTestSupport.Pdf("quota-one").Length + 10);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var fits = await owner.UploadAsync("Fits", "quota-one");
-        using var full = await owner.UploadAsync("Full", "quota-two");
+        using var fits = await owner.UploadDocumentAsync("Fits", "quota-one");
+        using var full = await owner.UploadDocumentAsync("Full", "quota-two");
 
         Assert.Equal(HttpStatusCode.Created, fits.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, full.StatusCode);
@@ -131,7 +131,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
 
-        using var secret = await owner.UploadAsync("Payroll", "secret-one", ("is_confidential", "true"));
+        using var secret = await owner.UploadDocumentAsync("Payroll", "secret-one", ("is_confidential", "true"));
         var id = (await secret.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetGuid();
         using var memberShow = await member.GetAsync($"{Route}/{id}");
         using var memberList = await member.GetAsync(Route);
@@ -296,8 +296,8 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         var first = await owner.UploadedAsync("First", "same-content");
-        using var second = await owner.UploadAsync("Second", "same-content", ("allow_duplicate", "true"));
-        using var third = await owner.UploadAsync("Third", "same-content", ("allow_duplicate", "true"), ("is_confidential", "true"));
+        using var second = await owner.UploadDocumentAsync("Second", "same-content", ("allow_duplicate", "true"));
+        using var third = await owner.UploadDocumentAsync("Third", "same-content", ("allow_duplicate", "true"), ("is_confidential", "true"));
         _ = await owner.UploadedAsync("Unique", "other-content");
 
         using var ownerResponse = await owner.GetAsync(Route + "/duplicates");
@@ -350,7 +350,7 @@ public sealed class DmsDocumentsTests(ApiFactory factory) : IClassFixture<ApiFac
         {
             d.FolderId = folder;
             d.DocumentType = "invoice";
-            d.MetadataJson = "{\"client\":\"acme\",\"year\":\"2026\"}";
+            d.MetadataJson = /*lang=json,strict*/ "{\"client\":\"acme\",\"year\":\"2026\"}";
         });
         await factory.ChangeDocumentAsync(gamma, d =>
         {

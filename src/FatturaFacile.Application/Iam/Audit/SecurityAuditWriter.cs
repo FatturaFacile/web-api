@@ -41,7 +41,7 @@ public sealed class SecurityAuditWriter(
         entry.AssignTenant(tenantId);
         entry.Describe(
             record.SubjectUserId ?? currentUser.UserId,
-            currentUser.UserId,
+            (currentUser as IImpersonationContext)?.ActorId ?? currentUser.UserId,
             record.AuthMethod,
             record.MfaMethod,
             record.Reason,

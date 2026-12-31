@@ -13,6 +13,6 @@ public sealed class ClosePhaseCommandValidator : AbstractValidator<ClosePhaseCom
     /// <summary>Initializes a new instance of the <see cref="ClosePhaseCommandValidator"/> class.</summary>
     public ClosePhaseCommandValidator()
     {
-        this.Check<ClosePhaseCommand>(MesCommandRules.Check);
+        this.Check(MesCommandRules.Check);
     }
 }

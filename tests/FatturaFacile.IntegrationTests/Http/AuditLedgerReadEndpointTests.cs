@@ -178,7 +178,8 @@ public sealed class AuditLedgerReadEndpointTests(ApiFactory factory) : IClassFix
 
         var initial = (await before.ReadJsonAsync()).GetProperty("data");
         Assert.Equal("never_verified", initial.GetProperty("status").GetString());
-        Assert.Equal(JsonValueKind.Null, initial.GetProperty("tail").ValueKind);
+        Assert.Equal(JsonValueKind.Null, initial.GetProperty("last_run").ValueKind);
+        Assert.Equal(JsonValueKind.Number, initial.GetProperty("tail").GetProperty("sequence").ValueKind);
         Assert.Equal(HttpStatusCode.Accepted, verified.StatusCode);
         var run = (await verified.ReadJsonAsync()).GetProperty("data");
         Assert.Equal("completed", run.GetProperty("status").GetString());

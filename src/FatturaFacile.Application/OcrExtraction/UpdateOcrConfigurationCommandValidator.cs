@@ -34,7 +34,7 @@ public sealed partial class UpdateOcrConfigurationCommandValidator : AbstractVal
     [GeneratedRegex("^[a-z+_]+$", RegexOptions.None, TimeoutMilliseconds)]
     private static partial Regex LanguagesRegex { get; }
 
-    private static void CheckProviders(UpdateOcrConfigurationCommand command, FluentValidation.ValidationContext<UpdateOcrConfigurationCommand> context)
+    private static void CheckProviders(UpdateOcrConfigurationCommand command, ValidationContext<UpdateOcrConfigurationCommand> context)
     {
         if (string.IsNullOrWhiteSpace(command.PrimaryProvider))
         {
@@ -58,7 +58,7 @@ public sealed partial class UpdateOcrConfigurationCommandValidator : AbstractVal
         }
     }
 
-    private static void CheckSettings(string name, OcrProviderSettingsInput settings, FluentValidation.ValidationContext<UpdateOcrConfigurationCommand> context)
+    private static void CheckSettings(string name, OcrProviderSettingsInput settings, ValidationContext<UpdateOcrConfigurationCommand> context)
     {
         var prefix = "provider_settings." + name + ".";
         if (!OcrProviders.All.Contains(name, StringComparer.Ordinal))

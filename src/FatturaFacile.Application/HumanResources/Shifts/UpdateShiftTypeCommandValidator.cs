@@ -13,6 +13,6 @@ public sealed class UpdateShiftTypeCommandValidator : AbstractValidator<UpdateSh
     /// <summary>Initializes a new instance of the <see cref="UpdateShiftTypeCommandValidator"/> class.</summary>
     public UpdateShiftTypeCommandValidator()
     {
-        this.Check<UpdateShiftTypeCommand>((command, failures) => ShiftValidation.Check(failures, command));
+        this.Check((command, failures) => ShiftValidation.Check(failures, command));
     }
 }

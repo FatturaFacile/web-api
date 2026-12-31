@@ -70,7 +70,7 @@ public sealed class SaveDiscountPolicyCommandValidatorTests
     [InlineData(5, false)]
     public async Task Value_MustBeInRangeWithFourDecimals(double value, bool invalid)
     {
-        var result = await Validate(ValidCreate() with { Value = Set<decimal?>((decimal)value) });
+        var result = await Validate(ValidCreate() with { Value = Set<decimal?>(Math.Round((decimal)value, 8, MidpointRounding.ToEven)) });
 
         Assert.Equal(invalid, Fields(result).Contains("value", StringComparer.Ordinal));
     }
@@ -83,13 +83,13 @@ public sealed class SaveDiscountPolicyCommandValidatorTests
     [InlineData(-1, "min_order_amount")]
     [InlineData(1.005, "min_order_amount")]
     public async Task MinOrderAmount_MustBeNonNegativeWithTwoDecimals(double value, string field) =>
-        Assert.Contains(field, Fields(await Validate(ValidCreate() with { MinOrderAmount = Set<decimal?>((decimal)value) })));
+        Assert.Contains(field, Fields(await Validate(ValidCreate() with { MinOrderAmount = Set<decimal?>(Math.Round((decimal)value, 8, MidpointRounding.ToEven)) })));
 
     [Theory]
     [InlineData(-1)]
     [InlineData(1.00001)]
     public async Task MinQuantity_MustBeNonNegativeWithFourDecimals(double value) =>
-        Assert.Contains("min_quantity", Fields(await Validate(ValidCreate() with { MinQuantity = Set<decimal?>((decimal)value) })));
+        Assert.Contains("min_quantity", Fields(await Validate(ValidCreate() with { MinQuantity = Set<decimal?>(Math.Round((decimal)value, 8, MidpointRounding.ToEven)) })));
 
     [Fact]
     public async Task ValidTo_MustNotPrecedeValidFrom()

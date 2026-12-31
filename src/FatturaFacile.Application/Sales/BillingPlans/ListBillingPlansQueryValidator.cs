@@ -22,5 +22,11 @@ public sealed class ListBillingPlansQueryValidator : AbstractValidator<ListBilli
             .WithMessage("The selected status is invalid.")
             .When(q => !string.IsNullOrWhiteSpace(q.Status))
             .OverridePropertyName("status");
+
+        // A malformed identifier is read as the empty one, which no order has.
+        _ = RuleFor(q => q.SalesOrderId)
+            .NotEqual(Guid.Empty)
+            .WithMessage("The selected sales order is invalid.")
+            .OverridePropertyName("sales_order_id");
     }
 }

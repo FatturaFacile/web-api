@@ -99,7 +99,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void Resolver_ReplacesPlaceholdersAndDropsHiddenElementsWithTheirChildren()
     {
-        var layout = Json("{'elements':[{'id':'a','type':'text','x':10,'y':10,'width':100,'height':10,'content':'No. {{Document.Number}} for {{Document.Customer.Name}} {{Nothing}}','style':{'font_size_pt':12,'font_weight':'bold','text_align':'right'}},{'id':'f','type':'field','x':10,'y':20,'width':100,'height':10,'binding':'{{Document.Number}}'},{'id':'h','type':'container','x':0,'y':0,'width':50,'height':50,'visible_if':'Document.Type == ~quote~','children':[{'id':'hc','type':'text','x':1,'y':1,'width':10,'height':5,'content':'hidden'}]},{'id':'r','type':'rich_text','x':10,'y':40,'width':100,'height':30,'content':'<p>One &amp; two</p><p>Three</p>'},{'id':'d','type':'divider','x':10,'y':80,'width':100,'height':1},{'id':'i','type':'image','x':10,'y':90,'width':20,'height':20},{'id':'q','type':'swiss_qr_bill','x':0,'y':192,'width':210,'height':105},{'id':'s','type':'signature_box','x':10,'y':120,'width':50,'height':20,'content':'Signature','role':'driver'},{'id':'b','type':'barcode','x':10,'y':150,'width':40,'height':10,'barcode':{'symbology':'code128','value':'{{Document.Number}}'}},{'id':'c','type':'qr_code','x':60,'y':150,'width':20,'height':20,'content':'{{Document.Number}}'},{'id':'e','type':'qr_code','x':60,'y':180,'width':20,'height':20,'content':''}]}");
+        var layout = Json(/*lang=json*/ "{'elements':[{'id':'a','type':'text','x':10,'y':10,'width':100,'height':10,'content':'No. {{Document.Number}} for {{Document.Customer.Name}} {{Nothing}}','style':{'font_size_pt':12,'font_weight':'bold','text_align':'right'}},{'id':'f','type':'field','x':10,'y':20,'width':100,'height':10,'binding':'{{Document.Number}}'},{'id':'h','type':'container','x':0,'y':0,'width':50,'height':50,'visible_if':'Document.Type == ~quote~','children':[{'id':'hc','type':'text','x':1,'y':1,'width':10,'height':5,'content':'hidden'}]},{'id':'r','type':'rich_text','x':10,'y':40,'width':100,'height':30,'content':'<p>One &amp; two</p><p>Three</p>'},{'id':'d','type':'divider','x':10,'y':80,'width':100,'height':1},{'id':'i','type':'image','x':10,'y':90,'width':20,'height':20},{'id':'q','type':'swiss_qr_bill','x':0,'y':192,'width':210,'height':105},{'id':'s','type':'signature_box','x':10,'y':120,'width':50,'height':20,'content':'Signature','role':'driver'},{'id':'b','type':'barcode','x':10,'y':150,'width':40,'height':10,'barcode':{'symbology':'code128','value':'{{Document.Number}}'}},{'id':'c','type':'qr_code','x':60,'y':150,'width':20,'height':20,'content':'{{Document.Number}}'},{'id':'e','type':'qr_code','x':60,'y':180,'width':20,'height':20,'content':''}]}");
 
         var model = PrintLayoutResolver.Resolve(Draft(layout), Data());
 
@@ -122,7 +122,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void Resolver_FlowsTheTableOverPages_AndRepeatsTheFooter()
     {
-        var layout = Json("{'elements':[{'id':'t','type':'table','x':10,'y':40,'width':190,'height':200,'table':{'columns':[{'key':'{{Line.Description}}','label':'Item','width':100},{'key':'Line.Quantity'},{'key':'Line.Total','label':'Sum','width':40}]}},{'id':'p','type':'page_number','x':150,'y':285,'width':50,'height':5,'content':'{{Page.Number}} / {{Page.Total}}'},{'id':'l','type':'legal_footer','x':10,'y':270,'width':190,'height':10,'region':'footer','content':'Courtesy copy'},{'id':'n','type':'table','x':10,'y':20,'width':190,'height':10}]}");
+        var layout = Json(/*lang=json*/ "{'elements':[{'id':'t','type':'table','x':10,'y':40,'width':190,'height':200,'table':{'columns':[{'key':'{{Line.Description}}','label':'Item','width':100},{'key':'Line.Quantity'},{'key':'Line.Total','label':'Sum','width':40}]}},{'id':'p','type':'page_number','x':150,'y':285,'width':50,'height':5,'content':'{{Page.Number}} / {{Page.Total}}'},{'id':'l','type':'legal_footer','x':10,'y':270,'width':190,'height':10,'region':'footer','content':'Courtesy copy'},{'id':'n','type':'table','x':10,'y':20,'width':190,'height':10}]}");
         var lines = Enumerable.Range(1, 120).Select(i => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["Line.Description"] = new string('x', 80) + i.ToString(CultureInfo.InvariantCulture),
@@ -144,7 +144,7 @@ public sealed class PrintRenderingTests
     [Fact]
     public void Resolver_ReservesTheProtectedZoneAtTheBottom()
     {
-        const string layout = "{\"elements\":[{\"id\":\"t\",\"type\":\"table\",\"x\":10,\"y\":40,\"width\":190,\"height\":10,\"table\":{\"columns\":[{\"key\":\"Line.Description\"}]}}]}";
+        const string layout = /*lang=json,strict*/ "{\"elements\":[{\"id\":\"t\",\"type\":\"table\",\"x\":10,\"y\":40,\"width\":190,\"height\":10,\"table\":{\"columns\":[{\"key\":\"Line.Description\"}]}}]}";
         var lines = Enumerable.Range(1, 40).Select(i => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>(StringComparer.Ordinal) { ["Line.Description"] = string.Create(CultureInfo.InvariantCulture, $"L{i}") }).ToList();
         var data = new PrintRenderData(Values, lines, "it");
 
@@ -161,7 +161,7 @@ public sealed class PrintRenderingTests
     public void Resolver_RefusesNullArguments()
     {
         _ = Assert.Throws<ArgumentNullException>(() => PrintLayoutResolver.Resolve(null!, Data()));
-        _ = Assert.Throws<ArgumentNullException>(() => PrintLayoutResolver.Resolve(Draft("{\"elements\":[]}"), null!));
+        _ = Assert.Throws<ArgumentNullException>(() => PrintLayoutResolver.Resolve(Draft(/*lang=json,strict*/ "{\"elements\":[]}"), null!));
     }
 
     [Fact]

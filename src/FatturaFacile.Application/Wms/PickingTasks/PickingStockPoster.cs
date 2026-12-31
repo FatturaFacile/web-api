@@ -140,7 +140,7 @@ public sealed class PickingStockPoster(
     /// <param name="share">The share of the order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the hold is freed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">When the stock record is not in the bin.</exception>
+    /// <exception cref="BusinessRuleViolationException">When the stock record is not in the bin.</exception>
     private async Task FreeHoldAsync(PickingTaskLine stop, PickShare share, CancellationToken cancellationToken)
     {
         var quant = await QuantAsync(stop.SourceBinId, stop.StockItemId, stop.LotId, cancellationToken).ConfigureAwait(false) ?? throw WmsErrors.PickingStockNotInBin();

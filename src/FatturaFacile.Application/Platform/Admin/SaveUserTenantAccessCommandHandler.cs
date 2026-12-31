@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.Governance;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -20,13 +21,15 @@ namespace FatturaFacile.Application.Platform.Admin;
 /// <param name="modules">The module permission catalogue.</param>
 /// <param name="reader">The access reader.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="segregation">The segregation of duties rules.</param>
 public sealed class SaveUserTenantAccessCommandHandler(
     IPlatformAdminDirectory directory,
     IRepository<Tenant> tenants,
     IRepository<TenantMembership> memberships,
     IRepository<ModulePermission> modules,
     UserTenantAccessReader reader,
-    IUnitOfWork unitOfWork) : IRequestHandler<SaveUserTenantAccessCommand, IReadOnlyList<UserTenantAccessDto>>
+    IUnitOfWork unitOfWork,
+    GovernanceSod segregation) : IRequestHandler<SaveUserTenantAccessCommand, IReadOnlyList<UserTenantAccessDto>>
 {
     /// <inheritdoc/>
     public Task<IReadOnlyList<UserTenantAccessDto>> Handle(SaveUserTenantAccessCommand request, CancellationToken cancellationToken)
@@ -48,6 +51,7 @@ public sealed class SaveUserTenantAccessCommandHandler(
         var role = command.Role.HasValue ? command.Role.Value!.Trim() : membership?.Role ?? TenantRoles.Member;
         var permissions = MemberAccessLevels.Apply(membership?.Permissions ?? [], levels);
 
+        await segregation.ReviewAssignmentAsync(command.TenantId, command.UserId, role, [.. permissions], cancellationToken).ConfigureAwait(false);
         if (membership is null)
         {
             var created = new TenantMembership(command.TenantId, command.UserId, role);

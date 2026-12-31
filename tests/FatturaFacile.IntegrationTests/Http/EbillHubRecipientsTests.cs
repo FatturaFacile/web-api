@@ -42,7 +42,7 @@ public sealed class EbillHubRecipientsTests(ApiFactory factory) : IClassFixture<
         Assert.NotEqual(JsonValueKind.Null, found.GetProperty("last_verified_at").ValueKind);
         Assert.Equal(JsonValueKind.Null, found.GetProperty("lookup_email").ValueKind);
         Assert.StartsWith("CHE", found.GetProperty("lookup_uid").GetString(), StringComparison.Ordinal);
-        var contact = await factory.InGlobalScopeAsync(ctx => ctx.Set<Contact>().AsNoTracking().SingleAsync(c => c.Id == customer));
+        var contact = await factory.InGlobalScopeAsync(ctx => ctx.Set<Contact>().IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Id == customer));
         Assert.Equal("enrolled", contact.EbillStatus);
         Assert.Equal(found.GetProperty("ebill_account_id").GetString(), contact.EbillRecipientId);
         var again = await cached.HubDataAsync();

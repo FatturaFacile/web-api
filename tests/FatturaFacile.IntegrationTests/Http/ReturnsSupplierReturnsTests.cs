@@ -122,8 +122,8 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(["lines.0.product_id", "lines.0.quantity"], await badLine.ErrorKeysAsync());
         Assert.Equal(["credit_expected", "currency", "rma_id", "supplier_id", "warehouse_id"], await badTypes.ErrorKeysAsync());
         Assert.Equal(["carrier", "notes"], await longNotes.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["supplier_id"], "supplier_return_supplier_unknown"), (unknownSupplier.StatusCode, await unknownSupplier.ErrorKeysAsync(), await unknownSupplier.ProblemCodeAsync()));
-        Assert.Equal((["lines.0.product_id"], "supplier_return_product_unknown"), (await foreignProduct.ErrorKeysAsync(), await foreignProduct.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "supplier_id", "supplier_return_supplier_unknown"), (unknownSupplier.StatusCode, await unknownSupplier.ErrorKeyListAsync(), await unknownSupplier.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.product_id", "supplier_return_product_unknown"), (await foreignProduct.ErrorKeyListAsync(), await foreignProduct.ProblemCodeAsync()));
         Assert.Equal(["reason_code"], await unknownReason.ErrorKeysAsync());
         Assert.Equal(["supplier_id"], await unknownOnChange.ErrorKeysAsync());
         Assert.Equal(["lines"], await emptyChange.ErrorKeysAsync());
@@ -158,8 +158,8 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         using var restructure = await client.PutAsJsonAsync($"{SupplierReturns}/{id}", new { lines = new[] { new { product_id = world.Product, quantity = 1 } } });
         using var notesOnly = await client.PutAsJsonAsync($"{SupplierReturns}/{id}", new { notes = "Waiting for credit" });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["lines"], "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeysAsync(), await noStock.ProblemCodeAsync()));
-        Assert.Equal((["status"], "return_status_transition"), (await creditEarly.ErrorKeysAsync(), await creditEarly.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines", "insufficient_stock"), (noStock.StatusCode, await noStock.ErrorKeyListAsync(), await noStock.ProblemCodeAsync()));
+        Assert.Equal(("status", "return_status_transition"), (await creditEarly.ErrorKeyListAsync(), await creditEarly.ProblemCodeAsync()));
         Assert.Equal(["status"], await closeEarly.ErrorKeysAsync());
         Assert.Equal(["warehouse_id"], await otherWarehouse.ErrorKeysAsync());
         Assert.Equal(("shipped", "UPS", "TRK-9", warehouse.ToString()), (shipped.GetProperty("status").GetString(), shipped.GetProperty("carrier").GetString(), shipped.GetProperty("tracking_number").GetString(), shipped.GetProperty("warehouse_id").GetString()));
@@ -169,7 +169,7 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(1m, await OnHandAsync(item));
         Assert.Equal(["status"], await shipAgain.ErrorKeysAsync());
         Assert.Equal(["status"], await cancelShipped.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "supplier_return_locked"), (restructure.StatusCode, await restructure.ErrorKeysAsync(), await restructure.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "supplier_return_locked"), (restructure.StatusCode, await restructure.ErrorKeyListAsync(), await restructure.ProblemCodeAsync()));
         Assert.Equal((HttpStatusCode.OK, "Waiting for credit"), (notesOnly.StatusCode, (await notesOnly.ReadJsonAsync()).GetProperty("data").GetProperty("notes").GetString()));
 
         var credited = await client.DoSupplierReturnAsync(id, "credit", new { credit_received = 75.5 });
@@ -185,7 +185,7 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         Assert.Equal(("closed", 0), (closed.GetProperty("status").GetString(), closed.GetProperty("allowed_transitions").GetArrayLength()));
         Assert.NotEqual(JsonValueKind.Null, closed.GetProperty("closed_at").ValueKind);
         Assert.Equal(["status"], await closeAgain.ErrorKeysAsync());
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["status"], "supplier_return_final"), (changeClosed.StatusCode, await changeClosed.ErrorKeysAsync(), await changeClosed.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "status", "supplier_return_final"), (changeClosed.StatusCode, await changeClosed.ErrorKeyListAsync(), await changeClosed.ProblemCodeAsync()));
         Assert.Equal(["status"], await restructureClosed.ErrorKeysAsync());
     }
 
@@ -224,7 +224,7 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
 
         using var refused = await client.PostAsJsonAsync($"{SupplierReturns}/{id}/ship", new { });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["warehouse_id"], "return_warehouse_required"), (refused.StatusCode, await refused.ErrorKeysAsync(), await refused.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "warehouse_id", "return_warehouse_required"), (refused.StatusCode, await refused.ErrorKeyListAsync(), await refused.ProblemCodeAsync()));
     }
 
     [Fact]
@@ -247,9 +247,9 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         var cancelled = await client.DoSupplierReturnAsync(fits.Id(), "cancel", new { });
         using var grown = await client.PutAsJsonAsync($"{SupplierReturns}/{first.Id()}", new { lines = Lines(receiptLine, 5m) });
 
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["lines.0.quantity"], "supplier_return_quantity_exceeds"), (tooMuch.StatusCode, await tooMuch.ErrorKeysAsync(), await tooMuch.ProblemCodeAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "lines.0.quantity", "supplier_return_quantity_exceeds"), (tooMuch.StatusCode, await tooMuch.ErrorKeyListAsync(), await tooMuch.ProblemCodeAsync()));
         Assert.Equal(["lines.1.quantity"], await twice.ErrorKeysAsync());
-        Assert.Equal((["lines.0.goods_receipt_item_id"], "supplier_return_receipt_line_mismatch"), (await unknown.ErrorKeysAsync(), await unknown.ProblemCodeAsync()));
+        Assert.Equal(("lines.0.goods_receipt_item_id", "supplier_return_receipt_line_mismatch"), (await unknown.ErrorKeyListAsync(), await unknown.ProblemCodeAsync()));
         Assert.Equal(["lines.0.goods_receipt_item_id"], await otherProduct.ErrorKeysAsync());
         Assert.Equal(first.GetProperty("lines")[0].GetProperty("goods_receipt_item_id").GetString(), receiptLine.ToString());
         Assert.Equal("draft", fits.GetProperty("status").GetString());
@@ -359,7 +359,7 @@ public sealed class ReturnsSupplierReturnsTests(ApiFactory factory) : IClassFixt
         using var store = await foreign.PostAsJsonAsync(SupplierReturns, new { supplier_id = supplier, lines = new[] { new { product_id = other.Product, quantity = 1 } } });
 
         Assert.Equal((HttpStatusCode.NotFound, 0, HttpStatusCode.NotFound, HttpStatusCode.NotFound), (show.StatusCode, (await list.ReadJsonAsync()).GetProperty("data").GetArrayLength(), ship.StatusCode, cancel.StatusCode));
-        Assert.Equal((HttpStatusCode.UnprocessableEntity, ["supplier_id"]), (store.StatusCode, await store.ErrorKeysAsync()));
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "supplier_id"), (store.StatusCode, await store.ErrorKeyListAsync()));
     }
 
     [Fact]

@@ -26,7 +26,7 @@ public static class DocumentTrustSettingsTestSupport
     public static Task<PreservationSetting?> StoredSettingAsync(this ApiFactory factory, Guid tenantId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync<PreservationSetting?>(db =>
+        return factory.InGlobalScopeAsync(db =>
             db.Set<PreservationSetting>().IgnoreQueryFilters().SingleOrDefaultAsync(s => EF.Property<Guid?>(s, "TenantId") == tenantId));
     }
 
@@ -37,7 +37,7 @@ public static class DocumentTrustSettingsTestSupport
     public static Task<DocumentSigningSetting?> StoredSigningSettingAsync(this ApiFactory factory, Guid tenantId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync<DocumentSigningSetting?>(db =>
+        return factory.InGlobalScopeAsync(db =>
             db.Set<DocumentSigningSetting>().IgnoreQueryFilters().SingleOrDefaultAsync(s => EF.Property<Guid?>(s, "TenantId") == tenantId));
     }
 

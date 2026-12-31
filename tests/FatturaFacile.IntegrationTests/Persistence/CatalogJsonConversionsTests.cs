@@ -96,7 +96,7 @@ public sealed class CatalogJsonConversionsTests
             id = code.Id;
         });
 
-        var stored = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.Database.SqlQueryRaw<string>("SELECT measures_json AS Value FROM customs_taric_codes").SingleAsync());
+        var stored = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.Database.SqlQueryRaw<string>("SELECT measures_json AS Value FROM customs_taric_codes WHERE code = '850440'").SingleAsync());
         var loaded = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.CustomsTaricCodes.SingleAsync(c => c.Id == id));
 
         Assert.Contains("\"rate_percent\":2.5", stored, StringComparison.Ordinal);

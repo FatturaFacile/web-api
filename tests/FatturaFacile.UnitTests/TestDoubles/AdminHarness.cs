@@ -108,7 +108,7 @@ public sealed class AdminHarness
 
     public TenantAccessRequestAssembler Assembler() => new(Tenants, Directory.Object);
 
-    public TenantAccessRequestDecider Decider() => new(Requests, Memberships, Directory.Object, CurrentUser.Object, Clock.Object);
+    public TenantAccessRequestDecider Decider() => new(Requests, Memberships, Directory.Object, CurrentUser.Object, Clock.Object, GovernanceSodFixtures.Create());
 
     public TenantAccessRequestOutcome Outcome() => new(Requests, Audit.Object, Mailer.Object, Assembler(), Clock.Object, UnitOfWork.Object);
 }

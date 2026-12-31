@@ -17,6 +17,7 @@ namespace FatturaFacile.Application.SwissFiscal;
 /// <param name="Currency">Heading of the currency.</param>
 /// <param name="Amount">Heading of the amount.</param>
 /// <param name="Acceptance">The acceptance point.</param>
+/// <param name="Separate">The notice printed above a slip that has no perforation.</param>
 public sealed record QrBillSlipLabels(
     string Receipt,
     string Payment,
@@ -27,16 +28,17 @@ public sealed record QrBillSlipLabels(
     string PayableByBlank,
     string Currency,
     string Amount,
-    string Acceptance)
+    string Acceptance,
+    string Separate)
 {
-    private static readonly QrBillSlipLabels English = new("Receipt", "Payment part", "Account / Payable to", "Reference", "Additional information", "Payable by", "Payable by (name/address)", "Currency", "Amount", "Acceptance point");
+    private static readonly QrBillSlipLabels English = new("Receipt", "Payment part", "Account / Payable to", "Reference", "Additional information", "Payable by", "Payable by (name/address)", "Currency", "Amount", "Acceptance point", "Separate before paying in");
 
     private static readonly Dictionary<string, QrBillSlipLabels> ByLanguage = new(StringComparer.Ordinal)
     {
         ["en"] = English,
-        ["it"] = new("Ricevuta", "Sezione pagamento", "Conto / Pagabile a", "Riferimento", "Informazioni aggiuntive", "Pagabile da", "Pagabile da (nome/indirizzo)", "Valuta", "Importo", "Punto di accettazione"),
-        ["de"] = new("Empfangsschein", "Zahlteil", "Konto / Zahlbar an", "Referenz", "Zusätzliche Informationen", "Zahlbar durch", "Zahlbar durch (Name/Adresse)", "Währung", "Betrag", "Annahmestelle"),
-        ["fr"] = new("Récépissé", "Section paiement", "Compte / Payable à", "Référence", "Informations supplémentaires", "Payable par", "Payable par (nom/adresse)", "Monnaie", "Montant", "Point de dépôt"),
+        ["it"] = new("Ricevuta", "Sezione pagamento", "Conto / Pagabile a", "Riferimento", "Informazioni aggiuntive", "Pagabile da", "Pagabile da (nome/indirizzo)", "Valuta", "Importo", "Punto di accettazione", "Da staccare prima del versamento"),
+        ["de"] = new("Empfangsschein", "Zahlteil", "Konto / Zahlbar an", "Referenz", "Zusätzliche Informationen", "Zahlbar durch", "Zahlbar durch (Name/Adresse)", "Währung", "Betrag", "Annahmestelle", "Vor der Einzahlung abzutrennen"),
+        ["fr"] = new("Récépissé", "Section paiement", "Compte / Payable à", "Référence", "Informations supplémentaires", "Payable par", "Payable par (nom/adresse)", "Monnaie", "Montant", "Point de dépôt", "A détacher avant le versement"),
     };
 
     /// <summary>

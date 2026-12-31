@@ -195,6 +195,8 @@ public sealed class PayrollSettingsTests(ApiFactory factory) : IClassFixture<Api
         using var shown = await owner.GetAsync($"{Root}/settings/swiss");
         using var saved = await storedOwner.PutAsJsonAsync($"{Root}/settings/swiss", new { uvg_insurer = "Suva" });
         using var afterSave = await storedOwner.PostAsync($"{Root}/setup", content: null);
+        using var again = await storedOwner.PostAsync($"{Root}/setup", content: null);
+        using var kept = await storedOwner.GetAsync($"{Root}/settings/swiss");
         using var forbidden = await member.PostAsync($"{Root}/setup", content: null);
         using var unauthorized = await anonymous.PostAsync($"{Root}/setup", content: null);
 
@@ -202,7 +204,10 @@ public sealed class PayrollSettingsTests(ApiFactory factory) : IClassFixture<Api
         Assert.False((await second.ReadJsonAsync()).GetProperty("data").GetProperty("changed").GetBoolean());
         Assert.NotEqual(JsonValueKind.Null, (await shown.ReadJsonAsync()).GetProperty("data").GetProperty("id").ValueKind);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-        Assert.False((await afterSave.ReadJsonAsync()).GetProperty("data").GetProperty("changed").GetBoolean());
+        // The wage types were still missing; the settings that were saved stay as they are
+        Assert.True((await afterSave.ReadJsonAsync()).GetProperty("data").GetProperty("changed").GetBoolean());
+        Assert.False((await again.ReadJsonAsync()).GetProperty("data").GetProperty("changed").GetBoolean());
+        Assert.Equal("Suva", (await kept.ReadJsonAsync()).GetProperty("data").GetProperty("uvg_insurer").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
     }

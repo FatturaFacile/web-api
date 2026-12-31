@@ -13,6 +13,6 @@ public sealed class UpdateLeaveAccrualPolicyCommandValidator : AbstractValidator
     /// <summary>Initializes a new instance of the <see cref="UpdateLeaveAccrualPolicyCommandValidator"/> class.</summary>
     public UpdateLeaveAccrualPolicyCommandValidator()
     {
-        this.Check<UpdateLeaveAccrualPolicyCommand>((command, failures) => LeaveValidation.Check(failures, command, creating: false));
+        this.Check((command, failures) => LeaveValidation.Check(failures, command, creating: false));
     }
 }

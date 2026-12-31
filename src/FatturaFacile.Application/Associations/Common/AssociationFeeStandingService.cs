@@ -28,6 +28,18 @@ public sealed class AssociationFeeStandingService(
     public const string Overdue = "overdue";
 
     /// <summary>
+    /// Computes the fee standing of several members at once.
+    /// </summary>
+    /// <param name="memberIds">The members.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The standing of each member.</returns>
+    public Task<IReadOnlyDictionary<Guid, string>> GetStandingsAsync(IReadOnlyList<Guid> memberIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(memberIds);
+        return GetStandingsCoreAsync(memberIds, cancellationToken);
+    }
+
+    /// <summary>
     /// Computes the fee standing of a member.
     /// </summary>
     /// <param name="memberId">The member identifier.</param>
@@ -66,5 +78,34 @@ public sealed class AssociationFeeStandingService(
 
         var hasPartial = unsettled.Exists(i => string.Equals(i.Status, AssociationFeeInstalment.PartialStatus, StringComparison.Ordinal));
         return hasPartial ? Attention : Settled;
+    }
+
+    private static string Standing(IReadOnlyList<AssociationFeeInstalment> schedule, DateOnly today)
+    {
+        var unsettled = schedule
+            .Where(i => string.Equals(i.Status, AssociationFeeInstalment.OpenStatus, StringComparison.Ordinal)
+                || string.Equals(i.Status, AssociationFeeInstalment.PartialStatus, StringComparison.Ordinal))
+            .ToList();
+
+        var partial = unsettled.Exists(i => string.Equals(i.Status, AssociationFeeInstalment.PartialStatus, StringComparison.Ordinal));
+        var open = partial ? Attention : Settled;
+        return unsettled.Exists(i => i.DueOn < today) ? Overdue : open;
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, string>> GetStandingsCoreAsync(IReadOnlyList<Guid> memberIds, CancellationToken cancellationToken)
+    {
+        var active = await assignments.ListAsync(
+            a => memberIds.Contains(a.MemberId) && a.Status == AssociationFeeAssignment.ActiveStatus,
+            cancellationToken).ConfigureAwait(false);
+        var assignmentIds = active.Select(a => a.Id).ToList();
+        var schedule = (await instalments.ListAsync(
+                i => assignmentIds.Contains(i.FeeAssignmentId) && i.Status != AssociationFeeInstalment.CancelledStatus,
+                cancellationToken).ConfigureAwait(false))
+            .ToLookup(i => i.FeeAssignmentId);
+        var held = active.ToLookup(a => a.MemberId, a => a.Id);
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        return memberIds.Distinct().ToDictionary(
+            id => id,
+            id => held.Contains(id) ? Standing([.. held[id].SelectMany(a => schedule[a])], today) : Attention);
     }
 }

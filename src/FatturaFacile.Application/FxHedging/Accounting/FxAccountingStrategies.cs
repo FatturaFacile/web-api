@@ -28,7 +28,7 @@ public sealed class FxAccountingStrategies
     /// <summary>Gets the strategy of a jurisdiction.</summary>
     /// <param name="jurisdiction">The jurisdiction.</param>
     /// <returns>The strategy.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The jurisdiction has no rule set.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The jurisdiction has no rule set.</exception>
     public FxAccountingStrategy ForJurisdiction(string jurisdiction)
     {
         ArgumentNullException.ThrowIfNull(jurisdiction);

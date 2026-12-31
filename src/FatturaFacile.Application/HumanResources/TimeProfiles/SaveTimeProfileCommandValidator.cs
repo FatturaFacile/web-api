@@ -34,7 +34,7 @@ public sealed class SaveTimeProfileCommandValidator : AbstractValidator<SaveTime
     /// <summary>Initializes a new instance of the <see cref="SaveTimeProfileCommandValidator"/> class.</summary>
     public SaveTimeProfileCommandValidator()
     {
-        this.Check<SaveTimeProfileCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             ContractRules.OneOf(failures, "mode", command.Mode, Presence.Required, TimeRecordingMode.All);
             var mode = command.Mode.Or(fallback: null);

@@ -71,7 +71,7 @@ public sealed class TreasuryF24FilingTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal("receipt.pdf", Text((await attached.ReadJsonAsync()).GetProperty("data"), "quietanza_file_name"));
         Assert.Equal("%PDF-test", await download.Content.ReadAsStringAsync());
         Assert.Equal(70m, Number(Assert.Single((await credits.ReadJsonAsync()).GetProperty("data").EnumerateArray()), "remaining_amount"));
-        var status = await factory.InGlobalScopeAsync(ctx => ctx.Set<WithholdingSettlement>().Where(s => s.Id == withholding).Select(s => s.Status).SingleAsync());
+        var status = await factory.InGlobalScopeAsync(ctx => ctx.Set<WithholdingSettlement>().IgnoreQueryFilters().Where(s => s.Id == withholding).Select(s => s.Status).SingleAsync());
         Assert.Equal(WithholdingSettlementStatuses.Paid, status);
     }
 
@@ -105,7 +105,7 @@ public sealed class TreasuryF24FilingTests(ApiFactory factory) : IClassFixture<A
         using var invalid = await client.PutAsJsonAsync(url, new { tax_code = string.Empty, reference_year = "1899", available_amount = -1 });
         using var created = await client.PutAsJsonAsync(url, new { tax_code = " 6099 ", reference_year = "2025", available_amount = 50, origin = "Return" });
         using var updated = await client.PutAsJsonAsync(url, new { tax_code = "6099", reference_year = "2025", available_amount = 80 });
-        _ = await factory.InGlobalScopeAsync(ctx => ctx.Set<F24TaxCredit>().Where(c => c.TenantId == world.Tenant).ExecuteUpdateAsync(s => s.SetProperty(c => c.UsedAmount, 60m)));
+        _ = await factory.InGlobalScopeAsync(ctx => ctx.Set<F24TaxCredit>().IgnoreQueryFilters().Where(c => c.TenantId == world.Tenant).ExecuteUpdateAsync(s => s.SetProperty(c => c.UsedAmount, 60m)));
         using var below = await client.PutAsJsonAsync(url, new { tax_code = "6099", reference_year = "2025", available_amount = 59 });
 
         (await invalid.ReadJsonAsync()).AssertErrors("tax_code", "reference_year", "available_amount");

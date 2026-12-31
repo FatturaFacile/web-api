@@ -7,7 +7,7 @@ namespace FatturaFacile.Application.Platform.Companies;
 /// <summary>
 /// A legal entity of the active tenant.
 /// </summary>
-public sealed record CompanyDto
+public record CompanyDto
 {
     /// <summary>
     /// Gets the company identifier.
@@ -28,6 +28,11 @@ public sealed record CompanyDto
     /// Gets the registered legal name.
     /// </summary>
     public string LegalName { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the legal name under the key the screens read ("name").
+    /// </summary>
+    public string Name { get; init; } = string.Empty;
 
     /// <summary>
     /// Gets the trade name, when any.
@@ -58,6 +63,21 @@ public sealed record CompanyDto
     /// Gets a value indicating whether the company is active.
     /// </summary>
     public bool IsActive { get; init; }
+
+    /// <summary>
+    /// Gets the consolidation method: full, proportional or equity.
+    /// </summary>
+    public string ConsolidationMethod { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the percentage of the company the group owns, with two decimals.
+    /// </summary>
+    public string OwnershipPercentage { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether customers and products are shared with the group.
+    /// </summary>
+    public bool SharesMasterData { get; init; }
 
     /// <summary>
     /// Gets the UTC creation instant.

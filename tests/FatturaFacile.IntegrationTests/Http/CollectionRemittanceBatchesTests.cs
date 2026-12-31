@@ -143,6 +143,9 @@ public sealed class CollectionRemittanceBatchesTests(ApiFactory factory) : IClas
     private async Task<(PurchasesWorld World, Guid Account, List<Guid> Installments)> SeedAsync(string name, int count)
     {
         var world = await factory.SeedPurchasesWorldAsync(name);
+
+        // The collection instruments of the tests (Ri.Ba., Assifact) are those of an Italian company
+        await factory.SetCountryAsync(world.Tenant, "IT", "EUR");
         _ = await factory.SeedPostingLedgerAsync(world.Tenant, Today.Year, Today.Year + 1);
         var account = await factory.InGlobalScopeAsync(async ctx =>
         {

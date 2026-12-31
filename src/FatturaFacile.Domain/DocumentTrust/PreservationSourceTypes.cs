@@ -15,4 +15,7 @@ public static class PreservationSourceTypes
 
     /// <summary>A payslip.</summary>
     public const string Payslip = "payroll_payslip";
+
+    /// <summary>A file of the envelope of a certified message.</summary>
+    public const string CertifiedMessage = "certified_message";
 }

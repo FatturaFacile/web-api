@@ -247,7 +247,8 @@ public sealed class AttendanceTimesheetsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(2, (await all.ReadJsonAsync()).GetProperty("data").GetArrayLength());
         Assert.Equal(3, (await ofEmployee.ReadJsonAsync()).GetProperty("data").GetArrayLength());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badStatus.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, foreignList.StatusCode);
+        // Whoever is not of the personnel office gets the own requests, whatever employee is asked
+        Assert.Equal(3, (await foreignList.ReadJsonAsync()).GetProperty("data").GetArrayLength());
 
         using var approveByMember = await member.PostAsJsonAsync($"{Base}/corrections/{firstId}/approve", new { });
         using var approveMissing = await owner.PostAsJsonAsync($"{Base}/corrections/{Guid.NewGuid()}/approve", new { });

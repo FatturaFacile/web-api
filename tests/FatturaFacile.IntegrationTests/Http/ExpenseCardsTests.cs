@@ -41,7 +41,7 @@ public sealed class ExpenseCardsTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal("4242", rows[0].GetProperty("card_last4").GetString());
         Assert.Equal("EUR", rows[0].GetProperty("currency").GetString());
         Assert.Equal("Bank", rows[0].GetProperty("issuer").GetString());
-        Assert.Equal(HttpStatusCode.OK, readerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, readerResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, memberResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
     }

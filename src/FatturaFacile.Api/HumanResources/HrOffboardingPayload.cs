@@ -76,9 +76,15 @@ public static class HrOffboardingPayload
     private static Optional<IReadOnlyList<OffboardingTaskInput>?> Tasks(JsonFieldReader reader, JsonElement body)
     {
         var items = reader.ReadArray(body, "tasks");
-        return items.HasValue && items.Value is { } elements
+        if (!items.HasValue)
+        {
+            return default;
+        }
+
+        // A null list is a sent value, which the validator refuses
+        return items.Value is { } elements
             ? new Optional<IReadOnlyList<OffboardingTaskInput>?>([.. elements.Select((item, index) => TaskOf(reader, item, index))])
-            : default;
+            : new Optional<IReadOnlyList<OffboardingTaskInput>?>(value: null);
     }
 
     private static OffboardingTaskInput TaskOf(JsonFieldReader reader, JsonElement item, int index)

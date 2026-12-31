@@ -156,7 +156,7 @@ public static class GoodsReceivingFlowSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
-            await ctx.Set<StockQuant>().AsNoTracking().Where(q => q.StockItemId == item && q.WarehouseBinId == bin).Select(q => q.QuantityOnHand).SumAsync());
+            await ctx.Set<StockQuant>().IgnoreQueryFilters().AsNoTracking().Where(q => q.StockItemId == item && q.WarehouseBinId == bin).Select(q => q.QuantityOnHand).SumAsync());
     }
 
     /// <summary>

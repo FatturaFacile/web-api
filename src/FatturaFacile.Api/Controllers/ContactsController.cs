@@ -6,6 +6,7 @@ using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Crm;
+using FatturaFacile.Api.CustomFields;
 using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
@@ -43,12 +44,13 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("clients", Name = "crm.clients")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Clients(CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Clients), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Clients, CustomFields: CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.clients_retrieved", "Clients retrieved", cancellationToken).ConfigureAwait(false);
     }
 
@@ -57,12 +59,13 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("suppliers", Name = "crm.suppliers")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Suppliers(CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Suppliers), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.Suppliers, CustomFields: CustomFieldQueryReader.Read(Request.Query)), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.suppliers_retrieved", "Suppliers retrieved", cancellationToken).ConfigureAwait(false);
     }
 
@@ -74,6 +77,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="search">The text to search.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page or the column values.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("contacts", Name = "crm.contacts.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ContactDto>>>(StatusCodes.Status200OK)]
@@ -83,7 +87,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
         [FromQuery] string? search,
         CancellationToken cancellationToken)
     {
-        var query = new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.All, type, country, search);
+        var query = new ListContactsQuery(GridRequestReader.Read(Request.Query), ContactListScope.All, type, country, search, CustomFieldQueryReader.Read(Request.Query));
         var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "crm.messages.contacts_retrieved", "Contacts retrieved successfully", cancellationToken).ConfigureAwait(false);
     }
@@ -94,6 +98,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="id">The contact identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The contact.</returns>
+    [RoleRule("crm.contacts.view")]
     [HttpGet("contacts/{id:guid}", Name = "crm.contacts.show")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<ContactDto>>(StatusCodes.Status200OK)]
@@ -112,6 +117,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The created contact.</returns>
+    [RoleRule("crm.contacts.create")]
     [HttpPost("contacts", Name = "crm.contacts.store")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<ContactDto>>(StatusCodes.Status201Created)]
@@ -132,6 +138,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The updated contact.</returns>
+    [RoleRule("crm.contacts.update")]
     [HttpPut("contacts/{id:guid}", Name = "crm.contacts.update")]
     [HttpPatch("contacts/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -152,6 +159,7 @@ public sealed class ContactsController(ISender mediator, ResourceMessages messag
     /// <param name="id">The contact identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>An envelope without data.</returns>
+    [RoleRule("crm.contacts.delete")]
     [HttpDelete("contacts/{id:guid}", Name = "crm.contacts.destroy")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]

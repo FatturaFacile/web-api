@@ -217,7 +217,7 @@ public static class SwissPayrollEngine
                 var annual = IsHourly
                     ? _employee.HourlyWage * _employee.WeeklyHours * 52m
                     : _employee.BaseAnnualSalary + SalaryComponentInputs.AnnualAmount(_employee, _periodStart);
-                _bvgCoordinated = SwissPayrollRules.BvgCoordinatedSalary(annual);
+                _bvgCoordinated = SwissPayrollRules.BvgCoordinatedSalary(annual, context.Year);
             }
         }
 

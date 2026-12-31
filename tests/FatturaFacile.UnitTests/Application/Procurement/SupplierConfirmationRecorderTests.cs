@@ -189,7 +189,7 @@ public sealed class SupplierConfirmationRecorderTests : IDisposable
     {
         var (order, first, _) = Order(configure: s => s.SetTolerances(null, 5m));
 
-        var (confirmation, _) = await Record(order, Priced("C-3", first, price: (decimal)price));
+        var (confirmation, _) = await Record(order, Priced("C-3", first, price: Math.Round((decimal)price, 8, MidpointRounding.ToEven)));
 
         Assert.Equal((ConfirmationReviewStatuses.Pending, true), (confirmation.ReviewStatus, confirmation.RequiresReview));
     }

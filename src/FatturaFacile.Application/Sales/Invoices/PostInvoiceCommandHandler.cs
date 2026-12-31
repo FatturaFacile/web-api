@@ -24,6 +24,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="fiscal">The service that derives the fiscal charges.</param>
 /// <param name="journal">The ledger poster, which creates the posting accounts first.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
+/// <param name="sequence">The number series, for drafts with a provisional number.</param>
 public sealed class PostInvoiceCommandHandler(
     IRepository<Invoice> invoices,
     InvoiceEmission emission,
@@ -33,7 +34,8 @@ public sealed class PostInvoiceCommandHandler(
     InvoiceLineStore lines,
     InvoiceFiscalApplier fiscal,
     IInvoiceJournalPoster journal,
-    IAcademyErpEventPublisher academy)
+    IAcademyErpEventPublisher academy,
+    IDocumentSequence sequence)
     : IRequestHandler<PostInvoiceCommand, InvoiceDto>
 {
     /// <summary>
@@ -73,6 +75,12 @@ public sealed class PostInvoiceCommandHandler(
                 CannotBePostedCode,
                 $"Invoice in status [{invoice.Status}] cannot be posted.",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = invoice.Status });
+        }
+
+        if (invoice.HasDraftNumber())
+        {
+            var number = await sequence.NextAsync(InvoiceTypes.SeriesOf(invoice.InvoiceType), invoice.Date.Year, cancellationToken).ConfigureAwait(false);
+            invoice.AssignIssueNumber(number.Number, number.FiscalYear, number.SequentialNumber);
         }
 
         var stored = await lines.ListAsync(invoice.Id, cancellationToken).ConfigureAwait(false);

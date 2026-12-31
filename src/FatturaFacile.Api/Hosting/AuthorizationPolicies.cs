@@ -13,4 +13,9 @@ public static class AuthorizationPolicies
     /// Requires a platform administrator (Laravel "platform.admin" middleware).
     /// </summary>
     public const string PlatformAdmin = "PlatformAdmin";
+
+    /// <summary>
+    /// Guards the API documentation (Laravel "ProtectApiDocumentation" middleware).
+    /// </summary>
+    public const string ApiDocumentation = "ApiDocumentation";
 }

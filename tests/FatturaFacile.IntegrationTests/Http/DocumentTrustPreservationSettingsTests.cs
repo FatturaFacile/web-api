@@ -226,6 +226,9 @@ public sealed class DocumentTrustPreservationSettingsTests(ApiFactory factory) :
             timestamp = new { tsa_url = DocumentTrustSettingsTestSupport.PublicTsaUrl, tsa_username = "user", tsa_password = "secret", tsa_declared_qualified = true },
         });
         using var closedStamped = await owner.PostAtAsync($"{Packages}/{stamped}/close");
+
+        // The authority keeps the last hash only: the failing close that follows replaces it
+        var stampedHash = stub.LastHash;
         stub.Fail = true;
         using var closedFailed = await owner.PostAtAsync($"{Packages}/{failed}/close");
         var plainData = (await closedPlain.ReadJsonAsync()).GetProperty("data");
@@ -238,7 +241,7 @@ public sealed class DocumentTrustPreservationSettingsTests(ApiFactory factory) :
         Assert.Equal("93.184.216.34", stampedData.GetProperty("timestamp_provider").GetString());
         Assert.True(stampedData.GetProperty("timestamp_qualified").GetBoolean());
         Assert.Equal(JsonValueKind.String, stampedData.GetProperty("timestamped_at").ValueKind);
-        Assert.Equal(stampedData.GetProperty("package_hash").GetString(), stub.LastHash);
+        Assert.Equal(stampedData.GetProperty("package_hash").GetString(), stampedHash);
         Assert.Equal(("user", "secret", DocumentTrustSettingsTestSupport.PublicTsaUrl), (stub.LastAuthority?.Username, stub.LastAuthority?.Password, stub.LastAuthority?.Url));
         Assert.Equal(HttpStatusCode.OK, closedFailed.StatusCode);
         Assert.Equal("closed", failedData.GetProperty("status").GetString());

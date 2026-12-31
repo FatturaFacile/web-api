@@ -46,6 +46,7 @@
         <ProjectReference Include="..\FatturaFacile.Application\FatturaFacile.Application.csproj" />
         <ProjectReference Include="..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
         <ProjectReference Include="..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
+        <ProjectReference Include="..\FatturaFacile.Migrations.PostgreSql\FatturaFacile.Migrations.PostgreSql.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -59,6 +60,14 @@
     -->
     <Target Name="ExportI18nDictionaries" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(OpenApiGenerateDocuments)' == 'true'">
         <Exec Command="dotnet &quot;$(TargetPath)&quot; --export-i18n &quot;$(MSBuildThisFileDirectory)..\..\docs\i18n&quot;" />
+    </Target>
+
+    <!--
+      The XML comment generator writes the newline of the build machine into the descriptions of the document: rewrite them
+      as LF so a Windows build and the Linux CI produce the same committed file.
+    -->
+    <Target Name="NormalizeOpenApiDocument" AfterTargets="GenerateOpenApiDocuments">
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; --normalize-openapi &quot;$(OpenApiDocumentsDirectory)/openapi.json&quot;" />
     </Target>
 
     <!--

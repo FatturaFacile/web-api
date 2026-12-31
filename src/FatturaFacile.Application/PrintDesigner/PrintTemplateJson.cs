@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.PrintDesigner;
 public static class PrintTemplateJson
 {
     /// <summary>The layout of a template without elements.</summary>
-    public const string EmptyLayout = "{\"elements\":[]}";
+    public const string EmptyLayout = /*lang=json,strict*/ "{\"elements\":[]}";
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 

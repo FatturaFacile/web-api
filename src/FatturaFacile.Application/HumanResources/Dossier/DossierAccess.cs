@@ -39,7 +39,7 @@ public sealed class DossierAccess(
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The employee.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The employee does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The employee does not exist.</exception>
     public async Task<Employee> EmployeeAsync(Guid id, CancellationToken cancellationToken) =>
         await employees.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw HrErrors.EmployeeNotFound();
 

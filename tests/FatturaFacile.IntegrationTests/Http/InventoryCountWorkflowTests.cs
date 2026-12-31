@@ -344,5 +344,5 @@ public sealed class InventoryCountWorkflowTests(ApiFactory factory) : IClassFixt
 
     private async Task<decimal> OnHandAsync(InventoryStockWorld stock) =>
         await factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.StockQuants.AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
+            (await ctx.StockQuants.IgnoreQueryFilters().AsNoTracking().Where(q => q.WarehouseBinId == stock.Bin && q.StockItemId == stock.ItemA).ToListAsync()).Sum(q => q.QuantityOnHand));
 }

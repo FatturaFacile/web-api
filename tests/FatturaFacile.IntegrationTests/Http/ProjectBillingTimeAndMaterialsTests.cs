@@ -93,7 +93,8 @@ public sealed class ProjectBillingTimeAndMaterialsTests(ApiFactory factory) : IC
             await db.Set<PrjTimeEntry>().IgnoreQueryFilters().Where(e => e.ProjectId == project && e.InvoiceId != null).CountAsync(),
             await db.Set<PrjTimeEntry>().IgnoreQueryFilters().Where(e => e.ProjectId == project && e.BillingStatus == PrjTimesheetVocabulary.Billed).CountAsync(),
             await db.Set<PrjCostEntry>().IgnoreQueryFilters().Where(e => e.ProjectId == project && e.InvoiceId != null).CountAsync()));
-        Assert.Equal((2, 2, 1), billed);
+        // Three approved billable queued entries fall before the cut-off date, and one cost
+        Assert.Equal((3, 3, 1), billed);
         var row = Assert.Single((await events.PayloadAsync()).EnumerateArray());
         Assert.Equal(("time_and_materials", 870m, invoice.Id()), (row.GetProperty("event_type").GetString(), row.GetProperty("billing_amount").GetDecimal(), row.GetProperty("invoice_id").GetString()));
         var after = await summary.PayloadAsync();

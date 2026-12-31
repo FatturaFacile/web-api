@@ -210,8 +210,8 @@ public sealed class PortalQuotesAndDocumentsTests
         var dataResolver = new PrintDataResolver(
             [new InvoicePrintDocumentData(harness.Invoices, harness.InvoiceItems, harness.Contacts, harness.ContactAddresses, harness.SdiInvoiceMetadata, qrFactory)],
             new Mock<ITranslator>().Object,
-            new Mock<IPrintCompanyReader>().Object);
-        var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<FatturaFacile.Application.Common.Interfaces.IQrCodeEncoder>().Object))]);
+            PortalTestHarness.EmptyCompanyReader());
+        var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<IQrCodeEncoder>().Object))]);
         return new PortalInvoicePdfRenderer(harness.PrintTemplates, loader, dataResolver, renderEngine);
     }
 
@@ -224,8 +224,8 @@ public sealed class PortalQuotesAndDocumentsTests
         var dataResolver = new PrintDataResolver(
             [new QuotePrintDocumentData(harness.Quotes, harness.QuoteItems, harness.Contacts, harness.ContactAddresses)],
             new Mock<ITranslator>().Object,
-            new Mock<IPrintCompanyReader>().Object);
-        var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<FatturaFacile.Application.Common.Interfaces.IQrCodeEncoder>().Object))]);
+            PortalTestHarness.EmptyCompanyReader());
+        var renderEngine = new PrintRenderEngine([new PrintPdfRenderer(new BarcodeService(new Mock<IQrCodeEncoder>().Object))]);
         return new PortalQuotePdfRenderer(harness.PrintTemplates, loader, dataResolver, renderEngine);
     }
 }

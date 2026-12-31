@@ -219,7 +219,7 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         Assert.Equal(2, await factory.AuditCountAsync(report, "line_removed"));
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
     }
 
     /// <summary>A line paid with the card is linked to its statement line, which is matched when it is covered and freed when the line goes away.</summary>
@@ -265,9 +265,10 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(0m, freed.MatchedAmount);
 
         using var relinked = await member.PutAsJsonAsync($"{Root}/reports/{report}/lines/{lineId}", Line(meals, amount: 50m, transaction: statement));
+        var covered = await factory.TransactionAsync(statement);
         using var removed = await member.DeleteAsync($"{Root}/reports/{report}/lines/{lineId}");
         Assert.Equal(HttpStatusCode.OK, relinked.StatusCode);
-        Assert.Equal("matched", (await factory.TransactionAsync(statement)).Status);
+        Assert.Equal("matched", covered.Status);
         Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
         Assert.Equal("unmatched", (await factory.TransactionAsync(statement)).Status);
     }
@@ -556,7 +557,8 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
 
         var meals = await factory.CategoryIdAsync("meals");
         var receipt = await factory.SeedReceiptAsync(world.Tenant, "workflow");
-        using var edited = await member.PostAsJsonAsync($"{Root}/reports/{report}/lines", Line(meals, amount: 15m, merchant: "Bar", receipt: receipt));
+        // A date to come blocks the submission: the added line is in the past, which only warns about the period
+        using var edited = await member.PostAsJsonAsync($"{Root}/reports/{report}/lines", Line(meals, amount: 15m, merchant: "Bar", receipt: receipt, date: "2026-03-10"));
         using var resubmitted = await member.PostAsync($"{Root}/reports/{report}/submit", null);
         var again = (await resubmitted.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(HttpStatusCode.Created, edited.StatusCode);
@@ -575,7 +577,7 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
         var memberId = await factory.TravelUserIdAsync(world.MemberEmail);
         var empty = await factory.SeedReportAsync(world.Tenant, memberId);
         var blocked = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0002");
-        _ = await factory.SeedLineAsync(world.Tenant, blocked, violationsJson: """[{"code":"receipt_required","severity":"blocking","params":{}}]""");
+        _ = await factory.SeedLineAsync(world.Tenant, blocked, violationsJson: /*lang=json,strict*/ """[{"code":"receipt_required","severity":"blocking","params":{}}]""");
         var allowanceOnly = await factory.SeedReportAsync(world.Tenant, memberId, number: "ER-2028-0003");
         await factory.SeedPerDiemAsync(world.Tenant, allowanceOnly, taxable: 0m);
         var foreign = await factory.SeedReportAsync(world.Tenant, world.Owner, number: "ER-2028-0004");
@@ -658,9 +660,10 @@ public sealed class ExpenseReportEntriesTests(ApiFactory factory) : IClassFixtur
         decimal? vatAmount = null,
         bool? traceable = null,
         Guid? receipt = null,
-        Guid? transaction = null) => new
+        Guid? transaction = null,
+        string date = "2028-03-10") => new
         {
-            expense_date = "2028-03-10",
+            expense_date = date,
             category_id = category,
             merchant_name = merchant,
             original_amount = amount,

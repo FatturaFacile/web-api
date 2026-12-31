@@ -30,7 +30,7 @@ public static class PagoPaSplits
     /// <param name="rules">The rules.</param>
     /// <param name="total">The amount of the position, in cents.</param>
     /// <returns>The shares, in the order of the rules, adding up to the total.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The rules do not add up to the amount.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The rules do not add up to the amount.</exception>
     public static IReadOnlyList<long> Shares(IReadOnlyList<PagoPaSplitRule> rules, long total)
     {
         ArgumentNullException.ThrowIfNull(rules);

@@ -19,13 +19,13 @@ public sealed class CreateRpProfileCommandValidator : AbstractValidator<CreateRp
     /// <param name="skills">The skills.</param>
     public CreateRpProfileCommandValidator(IRepository<Employee> employees, IRepository<RpSkill> skills)
     {
-        this.Check<CreateRpProfileCommand>((command, failures) =>
+        this.Check((command, failures) =>
         {
             _ = ContractRules.Filled(failures, "employee_id", command.EmployeeId, Presence.Required);
             _ = ContractRules.Filled(failures, "skill_id", command.SkillId, Presence.Required);
             ClmValidation.Whole(failures, "proficiency_level", command.ProficiencyLevel, Presence.Required, 1, 5);
         });
-        this.CheckLookups<CreateRpProfileCommand>(async (command, failures, cancellationToken) =>
+        this.CheckLookups(async (command, failures, cancellationToken) =>
         {
             if (command.EmployeeId.Or(fallback: null) is { } employeeId && !await employees.AnyAsync(e => e.Id == employeeId, cancellationToken).ConfigureAwait(false))
             {

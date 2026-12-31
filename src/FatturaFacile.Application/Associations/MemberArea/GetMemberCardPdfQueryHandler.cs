@@ -2,9 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Application.Associations.Common;
-using FatturaFacile.Application.Ledger.Export;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
@@ -65,22 +63,10 @@ public sealed class GetMemberCardPdfQueryHandler(
         var membershipType = await membershipTypes.GetByIdAsync(membership.MembershipTypeId, cancellationToken).ConfigureAwait(false);
         var year = await years.GetByIdAsync(membership.YearId, cancellationToken).ConfigureAwait(false);
         var credential = await credentialService.GetCurrentQrAsync(member.Id, cancellationToken).ConfigureAwait(false);
-        var qrPayload = credential is null ? "N/A" : credentialService.BuildQrPayload(credential);
+        var qrPayload = credential is null ? null : credentialService.BuildQrPayload(credential);
 
         var memberName = contact?.DisplayName ?? member.Id.ToString("D");
-        List<string> lines =
-        [
-            $"Member: {memberName}",
-            $"Card Number: {membership.CardNumber}",
-            $"Type: {membershipType?.Name ?? "Standard"}",
-            $"Year: {year?.Name ?? membership.ValidFrom.Year.ToString(CultureInfo.InvariantCulture)}",
-            $"Valid From: {membership.ValidFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
-            $"Valid To: {membership.ValidTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
-            $"Status: {membership.Status}",
-            $"QR Payload: {qrPayload}",
-        ];
-
-        var bytes = SimplePdfWriter.Write("Membership Card", lines);
+        var bytes = AssociationCardDocument.Render(memberName, membership, membershipType?.Name, year?.Name, qrPayload);
         var safeFileName = $"card-{membership.CardNumber}.pdf";
         return new MemberCardPdfDto(bytes, safeFileName);
     }

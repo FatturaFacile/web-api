@@ -74,7 +74,8 @@ public sealed class AttendanceOfficeTests(ApiFactory factory) : IClassFixture<Ap
         using var foreign = await member.GetAtAsync($"{Base}/profiles/{Guid.NewGuid()}");
         using var unknown = await owner.GetAtAsync($"{Base}/profiles/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.OK, show.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+        // The profiles belong to the office: a member reads neither their own nor another one
+        Assert.Equal(HttpStatusCode.Forbidden, own.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
 
@@ -152,7 +153,7 @@ public sealed class AttendanceOfficeTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.OK, kiosk.StatusCode);
 
         using var presence = await owner.GetAtAsync($"{Base}/presence");
-        using var presenceFiltered = await owner.GetAtAsync($"{Base}/presence?state=present");
+        using var presenceFiltered = await owner.GetAtAsync($"{Base}/presence?state=working");
         using var presenceBad = await owner.GetAtAsync($"{Base}/presence?state=nope");
         using var presenceByMember = await member.GetAtAsync($"{Base}/presence");
         Assert.Equal(HttpStatusCode.OK, presence.StatusCode);

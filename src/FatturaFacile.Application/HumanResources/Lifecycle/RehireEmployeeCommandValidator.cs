@@ -14,6 +14,6 @@ public sealed class RehireEmployeeCommandValidator : AbstractValidator<RehireEmp
     /// <summary>Initializes a new instance of the <see cref="RehireEmployeeCommandValidator"/> class.</summary>
     public RehireEmployeeCommandValidator()
     {
-        this.Check<RehireEmployeeCommand>((command, failures) => ContractRules.Amount(failures, "new_base_annual_salary", command.NewBaseAnnualSalary, Presence.Optional, 0m, LifecycleValidation.MaxSalary));
+        this.Check((command, failures) => ContractRules.Amount(failures, "new_base_annual_salary", command.NewBaseAnnualSalary, Presence.Optional, 0m, LifecycleValidation.MaxSalary));
     }
 }

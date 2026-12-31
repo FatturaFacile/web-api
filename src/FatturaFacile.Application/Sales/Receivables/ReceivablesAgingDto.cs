@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
 using FatturaFacile.Application.Responses;
 
 namespace FatturaFacile.Application.Sales.Receivables;
@@ -26,5 +27,5 @@ public sealed record ReceivablesAgingDto(
     IReadOnlyDictionary<string, string> Totals,
     [property: FixedScaleDecimal(2)] decimal TotalOpen,
     [property: FixedScaleDecimal(2)] decimal TotalOverdue,
-    [property: FixedScaleDecimal(2)] decimal Over90,
+    [property: FixedScaleDecimal(2), JsonPropertyName("over_90")] decimal Over90,
     IReadOnlyList<AgingCustomerDto> Customers);
