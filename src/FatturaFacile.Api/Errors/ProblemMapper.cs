@@ -40,7 +40,7 @@ public static class ProblemMapper
         ArgumentNullException.ThrowIfNull(exception);
 
         // Endpoints that run a validator themselves answer as the validation of the pipeline does
-        if (exception is FluentValidation.ValidationException fluent)
+        if (exception is ValidationException fluent)
         {
             exception = new RequestValidationException(fluent.Errors
                 .GroupBy(failure => FieldNames.ToSnakeCase(failure.PropertyName), StringComparer.Ordinal)

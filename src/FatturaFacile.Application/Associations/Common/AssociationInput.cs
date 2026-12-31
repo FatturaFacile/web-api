@@ -39,8 +39,8 @@ public static class AssociationInput
     /// <returns>The original name, shortened to the column size, and the relative path.</returns>
     public static (string Name, string Path) Upload(Guid? tenantId, string folder, string? fileName)
     {
-        var name = System.IO.Path.GetFileName(fileName ?? string.Empty);
-        var extension = System.IO.Path.GetExtension(name).ToLowerInvariant();
+        var name = Path.GetFileName(fileName ?? string.Empty);
+        var extension = Path.GetExtension(name).ToLowerInvariant();
         return (name.Length > 255 ? name[^255..] : name, $"tenants/{tenantId:N}/associations/{folder}/{Guid.NewGuid():N}{extension}");
     }
 }

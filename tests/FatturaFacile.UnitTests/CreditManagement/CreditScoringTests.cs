@@ -61,7 +61,7 @@ public sealed class CreditScoringTests
         var outcome = ScoreCalculator.Compute([Factor("max_days_overdue", ScorecardFactorSources.MaxDaysOverdue, 10m)], Figures(1m, 1m, days), NoInputs);
 
         var line = Assert.Single(outcome.Lines);
-        Assert.Equal(days.ToString(System.Globalization.CultureInfo.InvariantCulture), line.RawValue);
+        Assert.Equal(days.ToString(CultureInfo.InvariantCulture), line.RawValue);
         Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
     }
 
@@ -95,7 +95,7 @@ public sealed class CreditScoringTests
         var outcome = ScoreCalculator.Compute([Factor("relationship_months", ScorecardFactorSources.RelationshipMonths, 10m)], figures, NoInputs);
 
         Assert.Equal(Math.Round((decimal)sub, 8, MidpointRounding.ToEven), outcome.Score);
-        Assert.Equal(months.ToString(System.Globalization.CultureInfo.InvariantCulture), outcome.Lines[0].RawValue);
+        Assert.Equal(months.ToString(CultureInfo.InvariantCulture), outcome.Lines[0].RawValue);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public sealed class CreditScoringTests
     [InlineData("2027-01-01", 0)]
     public void MonthsBetween_CountsFullMonths(string? first, int months)
     {
-        DateOnly? start = first is null ? null : DateOnly.Parse(first, System.Globalization.CultureInfo.InvariantCulture);
+        DateOnly? start = first is null ? null : DateOnly.Parse(first, CultureInfo.InvariantCulture);
 
         Assert.Equal(months, CustomerScoringSource.MonthsBetween(start, new DateOnly(2026, 12, 15)));
     }
