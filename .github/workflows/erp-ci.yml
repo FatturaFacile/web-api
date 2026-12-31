@@ -4,7 +4,8 @@ name: Enterprise ERP CI Pipeline
 # The integration tests start one WebApplicationFactory host per test class (hundreds, ~30 MB retained each): they run
 # sharded over parallel jobs. The unit tests and the shards collect coverage without a threshold, and the final job applies
 # two 90% line and branch gates: Infrastructure and Api on the merged shards, and the code in the Include list of the unit
-# test project (Application and Domain) on the union of the unit tests and the shards.
+# test project (Application and Domain) on the union of the unit tests and the shards. A third gate asks the same 90% of
+# the lines a change adds under src/.
 # The final job keeps the historical name of the single job.
 on:
   # First link of the main chain: CI -> Qodana + deploy (workflow_run)
@@ -30,6 +31,11 @@ env:
   COVERAGE_THRESHOLD: 90
 
 jobs:
+  # A published event contract never changes (schemas/events/README.md).
+  event-schema-gate:
+    name: Event schema gate
+    uses: ./.github/workflows/event-schema-gate.yml
+
   build:
     name: Format & Build
     runs-on: ubuntu-24.04
@@ -255,24 +261,41 @@ jobs:
           bash .github/scripts/boot-api.sh fatturafacile Migrate
           bash .github/scripts/boot-api.sh ensured EnsureCreated
 
+      # The outbox claims and deduplicates through the database: its tests also run on the real server, each on a database
+      # of its own, one class at a time because every migration locks all the tables.
+      - name: Run the outbox tests on PostgreSQL
+        env:
+          FATTURAFACILE_TEST_POSTGRESQL: Host=localhost;Database=postgres;Username=postgres;Password=ci
+        run: |
+          dotnet test tests/FatturaFacile.IntegrationTests -c Release -p:RunAnalyzers=false -p:CollectCoverage=false \
+            --filter "FullyQualifiedName~FatturaFacile.IntegrationTests.Outbox." --logger "trx;LogFileName=test-results.trx" \
+            -- xUnit.ParallelizeTestCollections=false
+
+      - name: Annotate the failed tests
+        if: always()
+        run: python3 .github/scripts/annotate-test-failures.py tests/FatturaFacile.IntegrationTests/TestResults
+
   # Aggregate job: it keeps the name of the former single job. It merges the coverage of the shards, applies the coverage
   # gate and checks that the shards together ran every test exactly once.
   tests-gate:
     name: Build, Format & Test (Coverlet >= 90%)
     runs-on: ubuntu-24.04
-    needs: [ build, unit-tests, integration-tests ]
+    needs: [ build, unit-tests, integration-tests, event-schema-gate ]
     if: always()
 
     steps:
       # First step: checking out later would clean the downloaded results from the workspace
       - name: Checkout Codebase
         uses: actions/checkout@v7
+        with:
+          # The gate on the new code compares with the base commit
+          fetch-depth: 0
 
       - name: Require the previous jobs to succeed
         env:
-          RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }}
+          RESULTS: ${{ needs.build.result }} ${{ needs.unit-tests.result }} ${{ needs.integration-tests.result }} ${{ needs.event-schema-gate.result }}
         run: |
-          echo "build / unit-tests / integration-tests: $RESULTS"
+          echo "build / unit-tests / integration-tests / event-schema-gate: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then echo "::error::A previous job did not succeed"; exit 1; fi
           done
@@ -347,6 +370,17 @@ jobs:
         run: |
           shopt -s nullglob
           python3 .github/scripts/coverage-gate.py "$COVERAGE_THRESHOLD" unit/coverage/coverage.json \
+            shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json
+
+      # The two gates above are totals of whole layers, where a small untested change disappears: the lines a change adds
+      # must reach the threshold on their own.
+      - name: Apply the gate to the coverage of the new code
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          shopt -s nullglob
+          python3 .github/scripts/new-code-coverage-gate.py "$COVERAGE_THRESHOLD" "$BASE_SHA" unit/coverage/coverage.json \
             shards/*/tests/FatturaFacile.IntegrationTests/TestResults/coverage/coverage.json
 
       - name: Upload merged coverage

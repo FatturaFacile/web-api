@@ -90,7 +90,7 @@ public sealed class PeriodHandlersTests
     [Fact]
     public async Task GetPeriods_FiltersAndOrdersByDate()
     {
-        var year = _harness.AddCalendarYear();
+        var year = _harness.AddYearWithoutPeriods();
         _ = _harness.AddPeriod(year, 2);
         _ = _harness.AddPeriod(year, 1, closed: true);
         var handler = new GetPeriodsQueryHandler(_harness.FiscalPeriods, TestMapper.Create());

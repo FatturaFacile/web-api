@@ -194,8 +194,8 @@ public sealed class ManufacturingProductionOrderTests(ApiFactory factory) : ICla
             var stock = await factory.SeedStockAsync(world.Tenant);
             var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
             var year = DateTime.UtcNow.Year;
-            var fiscalYear = await client.CreateFiscalYearAsync(year);
-            _ = await client.CreateFiscalPeriodAsync(fiscalYear.Id(), year, DateTime.UtcNow.Month);
+            var fiscalYear = await client.EnsureFiscalYearAsync(year);
+            _ = await client.EnsureFiscalPeriodAsync(fiscalYear.Id(), year, DateTime.UtcNow.Month);
 
             // Both manufacturing items move the lot-tracked stock item that has stock and an EAN-13.
             var raw = (await Create(client, $"{Root}/items", new { item_code = "RM", name = "Raw", item_type = "raw_material", uom = "PCE", standard_cost = 8, stock_item_id = stock.ItemA })).Id();

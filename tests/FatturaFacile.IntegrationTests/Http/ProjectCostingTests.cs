@@ -73,8 +73,8 @@ public sealed class ProjectCostingTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var world = await factory.SeedPurchasesWorldAsync("PrjCosts");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var year = await client.CreateFiscalYearAsync(2026);
-        _ = await client.CreateFiscalPeriodAsync(year.Id(), 2026, 1);
+        var year = await client.EnsureFiscalYearAsync(2026);
+        _ = await client.EnsureFiscalPeriodAsync(year.Id(), 2026, 1);
         var id = (await client.CreateAsync(Projects, Body(world, "K-1"))).Id();
         var project = $"{Projects}/{id}";
         var task = (await client.CreateAsync($"{project}/tasks", new { task_number = "T-1", title = "Work", planned_start_date = "2026-01-02", planned_end_date = "2026-01-09" })).Id();

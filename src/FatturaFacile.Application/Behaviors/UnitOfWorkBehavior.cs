@@ -9,7 +9,7 @@ using MediatR;
 namespace FatturaFacile.Application.Behaviors;
 
 /// <summary>
-/// Innermost pipeline behavior: runs <see cref="ITransactionalRequest"/> handlers in a transaction, saves the tracked
+/// Pipeline behavior that runs <see cref="ITransactionalRequest"/> handlers in a transaction, saves the tracked
 /// changes and commits when the handler succeeds, and rolls back when it throws. A request nested in an open
 /// transaction joins it.
 /// </summary>

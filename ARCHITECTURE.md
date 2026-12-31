@@ -9,7 +9,7 @@
 
 The solution is founded upon three core engineering pillars:
 1. **Strict Clean Architecture:** Unidirectional dependency flow (`Domain <- Application <- Infrastructure / Wpf`) separating domain primitives, application orchestration, persistence, and presentation.
-2. **ZERO Tactical DDD Mandate:** Intentional rejection of tactical Domain-Driven Design (AggregateRoots, Domain Events, Outbox Pattern, reflection ValueObjects) in favor of **Clean POCOs** and **CQRS Handlers**, maximizing junior developer velocity and eliminating object-relational impedance mismatch.
+2. **ZERO Tactical DDD Mandate:** Intentional rejection of tactical Domain-Driven Design (AggregateRoots, event collections on entities, reflection ValueObjects) in favor of **Clean POCOs** and **CQRS Handlers**, maximizing junior developer velocity and eliminating object-relational impedance mismatch. Versioned domain events and a transactional outbox were introduced by `#721` as a narrow integration platform (ADR 007).
 3. **Robust Isolation & Localization:** Row-level multi-tenancy with read-only shared defaults, localized Country Strategy patterns (CH vs IT), Syncfusion WPF presentation, and native biometric security via **Windows Hello**.
 
 ---
@@ -72,12 +72,14 @@ graph TD
 In enterprise .NET development, tactical Domain-Driven Design (DDD) often introduces:
 - Complex `AggregateRoot<TId>` base classes.
 - Internal domain event collections (`List<IDomainEvent>`) requiring event dispatchers.
-- Transactional Outbox patterns requiring dedicated `outbox_messages` background worker polling.
+- Outbox plumbing scattered across modules, one variant per aggregate.
 - Reflection-heavy `ValueObject` base classes with private constructors, causing serialization friction.
 - Massive cognitive friction and onboarding delays for junior and mid-level developers.
 
 ### Decision Outcome
 **Tactical Domain-Driven Design is strictly PROHIBITED in FatturaFacile.**
+
+> **Since `#721`:** the transactional outbox and the versioned domain events are allowed, as one shared platform and nothing more: plain event records raised by handlers, written to `outbox_messages` with the state change, delivered by one relay, with contracts in [schemas/events](schemas/events/README.md). Entities stay POCOs.
 
 Instead, the system enforces a **Pragmatic Clean POCO Architecture**:
 1. **Entities are Pure POCOs:** Entities contain public parameterless constructors and direct property accessors (`{ get; set; }`). They represent data state cleanly without encapsulating transactional boundaries.
@@ -91,7 +93,7 @@ Instead, the system enforces a **Pragmatic Clean POCO Architecture**:
 | :--- | :--- | :--- |
 | **Entity Definition** | Inherits `AggregateRoot<TId>`, private setters, factory methods. | Plain C# class, public `{ get; set; }`, parameterless constructor. |
 | **State Mutations** | Mutated only through domain entity methods (e.g., `invoice.AddLineItem(...)`). | Orchestrated through MediatR Command Handlers and Repositories. |
-| **Side Effects** | Domain events emitted and serialized into Outbox tables. | Explicit service calls within the CQRS Command pipeline. |
+| **Side Effects** | Domain events emitted by aggregates. | Explicit service calls in the CQRS Command pipeline; integration events raised by handlers go to the outbox of `#721`. |
 | **Composite Values** | Complex abstract `ValueObject` with reflection-based equality. | Lightweight C# positional `record` (e.g., `Money`). |
 | **Junior Onboarding** | Steep learning curve, frequent mistakes with encapsulation & tracking. | Instant ramp-up; intuitive, standard C# conventions. |
 | **Object-Relational Mapping** | Complex EF Core value conversions and private backing field mappings. | Direct, high-speed EF Core property mappings. |
@@ -302,3 +304,4 @@ Server-to-client push uses one SignalR hub (`/api/v1/realtime`, cookie auth, gro
 | **004** | 2026-04 | **Country Strategy Pattern for CH and IT** | **Accepted** | Encapsulated Swiss (CHF, 0.05 rounding, QR-Bill, Swissdec) and Italian (EUR, 0.01 rounding, SDI XML, INPS) logic behind `ICountryStrategyFactory`. |
 | **005** | 2026-05 | **Syncfusion WPF with Pure MVVM** | **Accepted** | Selected Syncfusion WPF with FluentDark skin and zero code-behind MVVM powered by CommunityToolkit.Mvvm. |
 | **006** | 2026-06 | **Biometric Gate with Windows Hello** | **Accepted** | Integrated WinRT `UserConsentVerifier` for startup authentication; fail-closed in Release, developer fallback only in Debug. |
+| **007** | 2026-12 | **Transactional Outbox and Versioned Domain Events** (`#721`) | **Accepted** | Amends ADR 002: one outbox, inbox and polling relay for integration events, with JSON Schema contracts and a CI gate against breaking changes. Tactical DDD stays banned. |

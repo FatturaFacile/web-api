@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231111921_AddDangerousGoods";
+    public override string LastMigrationId => "20261231191117_AddTransactionalOutbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -95260,6 +95260,176 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("alerts");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.Outbox.EventSchema", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("event_type");
+
+                b.Property<string>("SchemaJson")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("schema_json");
+
+                b.Property<int>("Version")
+                    .HasColumnType("integer")
+                    .HasColumnName("version");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EventType", "Version")
+                    .IsUnique();
+
+                b.ToTable("event_schemas");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Outbox.InboxMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ConsumerName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("consumer_name");
+
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("event_id");
+
+                b.Property<DateTime>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("processed_at");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EventId", "ConsumerName")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "ProcessedAt");
+
+                b.ToTable("inbox_messages");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Outbox.OutboxMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AggregateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("aggregate_id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<Guid?>("ClaimToken")
+                    .HasColumnType("uuid")
+                    .HasColumnName("claim_token");
+
+                b.Property<string>("CorrelationId")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)")
+                    .HasColumnName("correlation_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<DateTime?>("DeadLetteredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("dead_lettered_at");
+
+                b.Property<DateTime?>("DispatchedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("dispatched_at");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("event_type");
+
+                b.Property<int>("EventVersion")
+                    .HasColumnType("integer")
+                    .HasColumnName("event_version");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("last_error");
+
+                b.Property<DateTime?>("LeaseUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("lease_until");
+
+                b.Property<int>("LockVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("lock_version");
+
+                b.Property<DateTime>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("next_attempt_at");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_at");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<int>("ReplayCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("replay_count");
+
+                b.Property<long>("Sequence")
+                    .HasColumnType("bigint")
+                    .HasColumnName("sequence");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AggregateId", "OccurredAt");
+
+                b.HasIndex("Status", "NextAttemptAt");
+
+                b.HasIndex("TenantId", "Status");
+
+                b.HasIndex("TenantId", "AggregateId", "Sequence");
+
+                b.ToTable("outbox_messages");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.PagoPaEbillHub.EbillBillerProfile", b =>
             {
                 b.Property<Guid>("Id")
@@ -163102,6 +163272,22 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Operations.Alert", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Outbox.InboxMessage", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.Outbox.OutboxMessage", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()

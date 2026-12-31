@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fatturafacile:event:wms.stock.below-minimum:1",
+  "title": "Stock below minimum",
+  "description": "The stock of a product in a warehouse fell below its minimum.",
+  "x-event-type": "wms.stock.below-minimum",
+  "x-event-version": 1,
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "aggregate_id",
+    "tenant_id",
+    "occurred_at",
+    "version",
+    "event_type",
+    "product_id",
+    "warehouse_id",
+    "quantity_on_hand",
+    "minimum_quantity"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7 of the event; consumers deduplicate on it."
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The product."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The owning tenant."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the fact happened (UTC)."
+    },
+    "version": {
+      "const": 1
+    },
+    "event_type": {
+      "const": "wms.stock.below-minimum"
+    },
+    "product_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "quantity_on_hand": {
+      "type": "number"
+    },
+    "minimum_quantity": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

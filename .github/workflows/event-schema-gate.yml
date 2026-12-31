@@ -1,0 +1,62 @@
+name: Event schema gate
+
+# Fails on a breaking change of a published domain event contract: the schemas under schemas/events are compared with
+# those of the base branch. Called by the CI pipeline; feature branches also run it when they change a schema.
+on:
+  push:
+    branches-ignore: [ main, dev ]
+    paths: [ 'schemas/events/**' ]
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  EnableWindowsTargeting: true
+
+jobs:
+  schema-gate:
+    name: Breaking changes of event schemas
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # A pull request is compared with its target, a push to main or dev with the previous head, anything else with dev.
+      - name: Extract the schemas of the base branch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=origin/dev
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="origin/$BASE_REF"
+          elif [[ "$REF" == "refs/heads/main" || "$REF" == "refs/heads/dev" ]] && git rev-parse --verify --quiet "$BEFORE^{commit}" > /dev/null; then
+            base="$BEFORE"
+          fi
+          git rev-parse --verify "$base^{commit}"
+          mkdir -p "$RUNNER_TEMP/base/schemas/events"
+          if git cat-file -e "$base:schemas/events" 2> /dev/null; then
+            git archive "$base" schemas/events | tar -x -C "$RUNNER_TEMP/base"
+          else
+            echo "No schema is published on $base yet"
+          fi
+
+      # Both folders are absolute: "dotnet run" starts the application in the folder of its project.
+      - name: Check the schemas
+        run: >
+          dotnet run --project src/FatturaFacile.Api -c Release --no-launch-profile -p:RunAnalyzers=false --
+          --check-event-schemas "$RUNNER_TEMP/base/schemas/events" "$GITHUB_WORKSPACE/schemas/events"
