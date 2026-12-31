@@ -26,6 +26,19 @@ public sealed class FileSystemAssociationFileStore(IOptions<AssociationStorageOp
         return File.Exists(full) ? await File.ReadAllBytesAsync(full, cancellationToken).ConfigureAwait(false) : null;
     }
 
+    /// <inheritdoc/>
+    public Task DeleteAsync(string path, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var full = Resolve(path);
+        if (File.Exists(full))
+        {
+            File.Delete(full);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private string Resolve(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

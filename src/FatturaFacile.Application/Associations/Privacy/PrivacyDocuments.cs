@@ -19,13 +19,15 @@ namespace FatturaFacile.Application.Associations.Privacy;
 /// <param name="tenantProvider">The active company.</param>
 /// <param name="protector">The field protection.</param>
 /// <param name="translator">The translator.</param>
+/// <param name="timeProvider">The clock.</param>
 public sealed class PrivacyDocuments(
     IRepository<AssociationProcessingActivity> activities,
     IRepository<AssociationPrivacySubject> subjects,
     IRepository<Tenant> tenants,
     ITenantProvider tenantProvider,
     ISecretProtector protector,
-    ITranslator translator)
+    ITranslator translator,
+    TimeProvider timeProvider)
 {
     private const string Group = "association_privacy.";
 
@@ -70,6 +72,16 @@ public sealed class PrivacyDocuments(
     {
         ArgumentNullException.ThrowIfNull(activity);
         return NoticeCoreAsync(activity, cancellationToken);
+    }
+
+    /// <summary>Composes the letter of appointment of a processor, a data protection officer or an authorized person.</summary>
+    /// <param name="subject">The appointed subject.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The letter.</returns>
+    public Task<GeneratedPrivacyDocumentDto> AppointmentAsync(AssociationPrivacySubject subject, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(subject);
+        return AppointmentCoreAsync(subject, cancellationToken);
     }
 
     private static string Join(IEnumerable<string>? values) => values is null ? string.Empty : string.Join("; ", values);
@@ -132,6 +144,32 @@ public sealed class PrivacyDocuments(
         var title = await translator.TranslateAsync(Group + "notice.title", locale: null, parameters, cancellationToken).ConfigureAwait(false)
             ?? ("Privacy notice: " + activity.Name);
         return new GeneratedPrivacyDocumentDto(title, sections, await WarningAsync(cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<GeneratedPrivacyDocumentDto> AppointmentCoreAsync(AssociationPrivacySubject subject, CancellationToken cancellationToken)
+    {
+        var controller = await ControllerAsync(cancellationToken).ConfigureAwait(false);
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["controller"] = controller.Name,
+            ["name"] = protector.Reveal(subject.NameProtected),
+        };
+        var parties = await translator.TranslateAsync(Group + "appointment.parties_text", locale: null, parameters, cancellationToken).ConfigureAwait(false)
+            ?? (controller.Name + " appoints " + protector.Reveal(subject.NameProtected) + ".");
+        var date = (subject.AppointedOn ?? DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime)).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        List<PrivacyDocumentSectionDto> sections =
+        [
+            new(await TextAsync("appointment.parties", "Parties", cancellationToken).ConfigureAwait(false), parties),
+            new(await TextAsync("appointment.scope", "Scope", cancellationToken).ConfigureAwait(false), string.IsNullOrWhiteSpace(subject.Scope) ? "-" : subject.Scope),
+            new(
+                await TextAsync("appointment.duties", "Duties", cancellationToken).ConfigureAwait(false),
+                await TextAsync("appointment.duties_" + subject.Role, "The appointee processes personal data only on the documented instructions of the controller and keeps them confidential.", cancellationToken).ConfigureAwait(false)),
+            new(await TextAsync("appointment.date", "Date of appointment", cancellationToken).ConfigureAwait(false), date),
+        ];
+        return new GeneratedPrivacyDocumentDto(
+            await TextAsync("appointment.title_" + subject.Role, "Letter of appointment", cancellationToken).ConfigureAwait(false),
+            sections,
+            await WarningAsync(cancellationToken).ConfigureAwait(false));
     }
 
     private Task<string> WarningAsync(CancellationToken cancellationToken) =>
