@@ -84,7 +84,7 @@ public sealed class AdrEquipmentController(ISender mediator, ResourceMessages me
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DestroyDriver(Guid id, CancellationToken cancellationToken)
     {
-        _ = await mediator.Send(new DeleteAdrDriverCommand(id), cancellationToken).ConfigureAwait(false);
+        _ = await mediator.Send(new DeleteAdrDriverCommand { Id = id }, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.driver_deleted", "Record deleted.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success<object>(data: null, message));
     }
@@ -144,9 +144,8 @@ public sealed class AdrEquipmentController(ISender mediator, ResourceMessages me
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DestroyVehicle(Guid id, CancellationToken cancellationToken)
     {
-        _ = await mediator.Send(new DeleteAdrVehicleCommand(id), cancellationToken).ConfigureAwait(false);
+        _ = await mediator.Send(new DeleteAdrVehicleCommand { Id = id }, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.vehicle_deleted", "Record deleted.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success<object>(data: null, message));
     }
-
 }

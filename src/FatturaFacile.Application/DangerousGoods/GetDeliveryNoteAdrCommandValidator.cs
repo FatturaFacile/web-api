@@ -11,7 +11,9 @@ namespace FatturaFacile.Application.DangerousGoods;
 public sealed class GetDeliveryNoteAdrCommandValidator : AbstractValidator<GetDeliveryNoteAdrCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="GetDeliveryNoteAdrCommandValidator"/> class.</summary>
-    public GetDeliveryNoteAdrCommandValidator() =>
+    public GetDeliveryNoteAdrCommandValidator()
+    {
         _ = RuleFor(q => q.Language).Must(l => l is null || AdrValues.Languages.Contains(l, StringComparer.Ordinal))
             .OverridePropertyName("language").WithMessage("The selected language is invalid.");
+    }
 }

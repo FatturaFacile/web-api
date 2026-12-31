@@ -23,19 +23,6 @@ public sealed class DangerousGoodsTexts(ITranslator translator)
         return wanted is not null && AdrValues.Languages.Contains(wanted, StringComparer.Ordinal) ? wanted : LanguageOf(country);
     }
 
-    private static string LanguageOf(string? country)
-    {
-        var current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var fallback = AdrValues.Languages.Contains(current, StringComparer.Ordinal) ? current : "it";
-        return country?.ToUpperInvariant() switch
-        {
-            "IT" => "it",
-            "DE" or "AT" or "CH" => "de",
-            "FR" => "fr",
-            _ => fallback,
-        };
-    }
-
     /// <summary>Translates a key into a language.</summary>
     /// <param name="language">The language.</param>
     /// <param name="key">The qualified key.</param>
@@ -58,5 +45,18 @@ public sealed class DangerousGoodsTexts(ITranslator translator)
         }
 
         return text;
+    }
+
+    private static string LanguageOf(string? country)
+    {
+        var current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var fallback = AdrValues.Languages.Contains(current, StringComparer.Ordinal) ? current : "it";
+        return country?.ToUpperInvariant() switch
+        {
+            "IT" => "it",
+            "DE" or "AT" or "CH" => "de",
+            "FR" => "fr",
+            _ => fallback,
+        };
     }
 }

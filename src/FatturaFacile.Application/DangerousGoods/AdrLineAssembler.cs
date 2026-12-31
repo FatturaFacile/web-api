@@ -24,40 +24,6 @@ public sealed class AdrLineAssembler(IRepository<ProductDangerousProfile> profil
         return AssembleCoreAsync(rows, cancellationToken);
     }
 
-    private async Task<(IReadOnlyList<AdrLine> Lines, IReadOnlyList<Guid> Unclassified)> AssembleCoreAsync(IReadOnlyList<AdrLoadRow> rows, CancellationToken cancellationToken)
-    {
-        var productIds = rows.Select(r => r.ProductId).Distinct().ToList();
-        var found = productIds.Count == 0
-            ? []
-            : await profiles.ListAsync(p => productIds.Contains(p.ProductId) && p.IsDangerousGood, cancellationToken).ConfigureAwait(false);
-        var byProduct = found.DistinctBy(p => p.ProductId).ToDictionary(p => p.ProductId);
-        var entryIds = found.Where(p => p.AdrUnCatalogId is not null).Select(p => p.AdrUnCatalogId!.Value).Distinct().ToList();
-        var entries = entryIds.Count == 0
-            ? []
-            : (await catalog.ListAsync(e => entryIds.Contains(e.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(e => e.Id);
-
-        var lines = new List<AdrLine>();
-        var unclassified = new List<Guid>();
-        for (var index = 0; index < rows.Count; index++)
-        {
-            var row = rows[index];
-            if (!byProduct.TryGetValue(row.ProductId, out var profile))
-            {
-                continue;
-            }
-
-            if (profile.AdrUnCatalogId is not { } entryId || !entries.TryGetValue(entryId, out var entry))
-            {
-                unclassified.Add(row.ProductId);
-                continue;
-            }
-
-            lines.Add(Line(row, index, profile, entry));
-        }
-
-        return (lines, [.. unclassified.Distinct()]);
-    }
-
     private static AdrLine Line(AdrLoadRow row, int index, ProductDangerousProfile profile, AdrUnCatalogEntry entry)
     {
         var (perUnit, contentUnit) = AdrCodes.ResolveUnit(row.Unit)
@@ -92,4 +58,38 @@ public sealed class AdrLineAssembler(IRepository<ProductDangerousProfile> profil
         new[] { ("it", it), ("de", de), ("fr", fr), ("en", en) }
             .Where(n => !string.IsNullOrEmpty(n.Item2))
             .ToDictionary(n => n.Item1, n => n.Item2!, StringComparer.Ordinal);
+
+    private async Task<(IReadOnlyList<AdrLine> Lines, IReadOnlyList<Guid> Unclassified)> AssembleCoreAsync(IReadOnlyList<AdrLoadRow> rows, CancellationToken cancellationToken)
+    {
+        var productIds = rows.Select(r => r.ProductId).Distinct().ToList();
+        var found = productIds.Count == 0
+            ? []
+            : await profiles.ListAsync(p => productIds.Contains(p.ProductId) && p.IsDangerousGood, cancellationToken).ConfigureAwait(false);
+        var byProduct = found.DistinctBy(p => p.ProductId).ToDictionary(p => p.ProductId);
+        var entryIds = found.Where(p => p.AdrUnCatalogId is not null).Select(p => p.AdrUnCatalogId!.Value).Distinct().ToList();
+        var entries = entryIds.Count == 0
+            ? []
+            : (await catalog.ListAsync(e => entryIds.Contains(e.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(e => e.Id);
+
+        var lines = new List<AdrLine>();
+        var unclassified = new List<Guid>();
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var row = rows[index];
+            if (!byProduct.TryGetValue(row.ProductId, out var profile))
+            {
+                continue;
+            }
+
+            if (profile.AdrUnCatalogId is not { } entryId || !entries.TryGetValue(entryId, out var entry))
+            {
+                unclassified.Add(row.ProductId);
+                continue;
+            }
+
+            lines.Add(Line(row, index, profile, entry));
+        }
+
+        return (lines, [.. unclassified.Distinct()]);
+    }
 }

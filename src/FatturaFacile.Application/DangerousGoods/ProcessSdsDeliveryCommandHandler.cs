@@ -8,10 +8,10 @@ using System.Security.Cryptography;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.Inventory.SafetySheets;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.Exceptions;
-using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -81,6 +81,8 @@ public sealed class ProcessSdsDeliveryCommandHandler(
     }
 
     /// <summary>Sends the sheet of a ledger row.</summary>
+    /// <param name="delivery">The ledger row.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Null when the message left, otherwise why it did not.</returns>
     private async Task<string?> SendAsync(CustomerSdsDelivery delivery, CancellationToken cancellationToken)
     {

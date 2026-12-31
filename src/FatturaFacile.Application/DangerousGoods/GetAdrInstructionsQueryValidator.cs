@@ -11,7 +11,9 @@ namespace FatturaFacile.Application.DangerousGoods;
 public sealed class GetAdrInstructionsQueryValidator : AbstractValidator<GetAdrInstructionsQuery>
 {
     /// <summary>Initializes a new instance of the <see cref="GetAdrInstructionsQueryValidator"/> class.</summary>
-    public GetAdrInstructionsQueryValidator() =>
+    public GetAdrInstructionsQueryValidator()
+    {
         _ = RuleFor(q => q.Language).Must(l => l is null || AdrValues.Languages.Contains(l, StringComparer.Ordinal))
             .OverridePropertyName("language").WithMessage("The selected language is invalid.");
+    }
 }

@@ -91,18 +91,22 @@ public sealed class SdsDeliveriesController(ISender mediator, ResourceMessages m
 
     /// <summary>Sends a safety data sheet by hand.</summary>
     /// <param name="body">The body.</param>
+    /// <param name="idempotencyKey">The optional key that makes a retry safe.</param>
     /// <param name="validator">The validator.</param>
     /// <param name="cancellationToken">The cancellationToken.</param>
     /// <returns>The response.</returns>
     [HttpPost("sds-deliveries/manual-send", Name = "adr.deliveries.manual-send")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<IActionResult> ManualSend([FromBody] JsonElement body, [FromServices] IValidator<ManualSdsSendCommand> validator, CancellationToken cancellationToken)
+    public async Task<IActionResult> ManualSend(
+        [FromBody] JsonElement body,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        [FromServices] IValidator<ManualSdsSendCommand> validator,
+        CancellationToken cancellationToken)
     {
-        var command = await DangerousGoodsPayload.ManualSendAsync(body, Request.Headers["Idempotency-Key"], validator, cancellationToken).ConfigureAwait(false);
+        var command = await DangerousGoodsPayload.ManualSendAsync(body, idempotencyKey, validator, cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.sds_sent", "Safety data sheet processed.", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
-
 }

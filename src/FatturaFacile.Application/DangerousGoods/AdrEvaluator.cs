@@ -86,7 +86,7 @@ public sealed class AdrEvaluator(
         warnings.AddRange(unclassified.Select(id => Issue("UN_ENTRY_MISSING", "warning", ("product_id", id))));
         warnings.AddRange(driverIssues);
         warnings.AddRange(vehicleIssues);
-        warnings.AddRange(violations.Where(v => IsConditional(v)).Select(v => Issue(
+        warnings.AddRange(violations.Where(IsConditional).Select(v => Issue(
             "MIXED_LOADING_SEGREGATION", "warning", ("line_a", v.LineA), ("line_b", v.LineB), ("class_a", v.ClassA), ("class_b", v.ClassB))));
 
         var translated = new List<AdrWarningDto>();
@@ -237,8 +237,7 @@ public sealed class AdrEvaluator(
     {
         // A company rule replaces the global one of the same pair of classes.
         var all = await rules.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
-        return [.. all.OrderBy(r => r.TenantId is null ? 0 : 1)
-            .GroupBy(Pair)
-            .Select(g => g.Last())];
+        var byPair = all.OrderBy(r => r.TenantId is null ? 0 : 1).GroupBy(Pair);
+        return [.. byPair.Select(g => g.Last())];
     }
 }

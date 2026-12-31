@@ -62,6 +62,7 @@ public sealed class AdrDeliveryNotesController(ISender mediator, ResourceMessage
     /// <summary>Assigns driver and vehicle to a delivery note.</summary>
     /// <param name="id">The id.</param>
     /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
     /// <param name="cancellationToken">The cancellationToken.</param>
     /// <returns>The response.</returns>
     [HttpPut("ddt/{id:guid}/adr-assignment", Name = "adr.ddt.assignment")]
@@ -88,5 +89,4 @@ public sealed class AdrDeliveryNotesController(ISender mediator, ResourceMessage
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
-
 }

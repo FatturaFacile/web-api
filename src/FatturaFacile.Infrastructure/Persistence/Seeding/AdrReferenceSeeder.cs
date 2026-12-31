@@ -64,7 +64,7 @@ public sealed class AdrReferenceSeeder(ApplicationDbContext context) : IDataSeed
             .Where(r => r.TenantId == null)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
-        foreach (var seed in data.Rules.Where(s => !rules.Exists(r => r.ClassA == s.A && r.ClassB == s.B && r.Source == s.Source)))
+        foreach (var seed in data.Rules.Where(s => !rules.Exists(r => IsSame(r, s))))
         {
             _ = context.Set<AdrMixedLoadingRule>().Add(new AdrMixedLoadingRule { ClassA = seed.A, ClassB = seed.B, Rule = seed.Rule, ReasonCode = seed.Reason, Source = seed.Source });
         }
@@ -72,11 +72,31 @@ public sealed class AdrReferenceSeeder(ApplicationDbContext context) : IDataSeed
         _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    private static bool IsSame(AdrMixedLoadingRule rule, RuleSeed seed) =>
+        string.Equals(rule.ClassA, seed.A, StringComparison.Ordinal)
+        && string.Equals(rule.ClassB, seed.B, StringComparison.Ordinal)
+        && string.Equals(rule.Source, seed.Source, StringComparison.Ordinal);
+
     private sealed record ReferenceData(IReadOnlyList<EntrySeed> Entries, IReadOnlyList<RuleSeed> Rules);
 
     private sealed record EntrySeed(
-        string Un, string? Pg, string It, string De, string Fr, string En, string Cls, string Code, IReadOnlyList<string> Labels, string Tunnel,
-        int Category, string Basis, decimal? Lq, string? LqUnit, string Eq, bool Environmental, bool Nos);
+        string Un,
+        string? Pg,
+        string It,
+        string De,
+        string Fr,
+        string En,
+        string Cls,
+        string Code,
+        IReadOnlyList<string> Labels,
+        string Tunnel,
+        int Category,
+        string Basis,
+        decimal? Lq,
+        string? LqUnit,
+        string Eq,
+        bool Environmental,
+        bool Nos);
 
     private sealed record RuleSeed(string A, string B, string Rule, string Reason, string Source);
 }

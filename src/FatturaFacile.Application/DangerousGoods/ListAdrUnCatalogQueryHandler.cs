@@ -26,6 +26,15 @@ public sealed class ListAdrUnCatalogQueryHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Matches(AdrUnCatalogEntry entry, string? needle) =>
+        string.IsNullOrEmpty(needle)
+        || new[] { entry.UnNumber, entry.ProperShippingNameIt, entry.ProperShippingNameDe, entry.ProperShippingNameFr, entry.ProperShippingNameEn }
+            .Any(v => v.Contains(needle, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsOfClass(AdrUnCatalogEntry entry, ListAdrUnCatalogQuery request) =>
+        string.Equals(entry.HazardClass, request.HazardClass ?? entry.HazardClass, StringComparison.Ordinal)
+        && (request.PackingGroup is null || string.Equals(entry.PackingGroup, request.PackingGroup, StringComparison.Ordinal));
+
     private async Task<GridPagedResult<AdrUnCatalogEntryDto>> HandleCoreAsync(ListAdrUnCatalogQuery request, CancellationToken cancellationToken)
     {
         var tunnel = AdrCodes.NormalizeTunnel(request.TunnelCode) is { } code ? "(" + code + ")" : null;
@@ -37,13 +46,4 @@ public sealed class ListAdrUnCatalogQueryHandler(
             .ToList();
         return DangerousGoodsPaging.Page(mapper.Map<IReadOnlyList<AdrUnCatalogEntryDto>>(found), request.Page, request.PerPage);
     }
-
-    private static bool Matches(AdrUnCatalogEntry entry, string? needle) =>
-        string.IsNullOrEmpty(needle)
-        || new[] { entry.UnNumber, entry.ProperShippingNameIt, entry.ProperShippingNameDe, entry.ProperShippingNameFr, entry.ProperShippingNameEn }
-            .Any(v => v.Contains(needle, StringComparison.OrdinalIgnoreCase));
-
-    private static bool IsOfClass(AdrUnCatalogEntry entry, ListAdrUnCatalogQuery request) =>
-        string.Equals(entry.HazardClass, request.HazardClass ?? entry.HazardClass, StringComparison.Ordinal)
-        && (request.PackingGroup is null || string.Equals(entry.PackingGroup, request.PackingGroup, StringComparison.Ordinal));
 }

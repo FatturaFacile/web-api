@@ -40,6 +40,22 @@ public sealed class ExportSdsDeliveriesQueryHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static IReadOnlyList<string> Cells(SdsDeliveryDto delivery, string? customer, string? product) =>
+    [
+        (delivery.SentAt ?? delivery.CreatedAt)?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty,
+        customer ?? string.Empty,
+        product ?? string.Empty,
+        delivery.RevisionVersion ?? string.Empty,
+        delivery.LanguageSent,
+        delivery.TriggerType,
+        delivery.DispatchChannel,
+        delivery.RecipientPec ?? delivery.RecipientEmail ?? string.Empty,
+        delivery.SdsSha256Snapshot,
+        delivery.DeliveryStatus,
+        delivery.ProviderMessageId ?? string.Empty,
+        delivery.ErrorMessage ?? string.Empty,
+    ];
+
     private async Task<SafetySheetFile> HandleCoreAsync(ExportSdsDeliveriesQuery request, CancellationToken cancellationToken)
     {
         var rows = (await ledger.ReadAsync(request.Filter, cancellationToken).ConfigureAwait(false)).Take(5000).ToList();
@@ -47,24 +63,7 @@ public sealed class ExportSdsDeliveriesQueryHandler(
         var productIds = rows.Select(r => r.ProductId).Distinct().ToList();
         var customers = (await contacts.ListAsync(c => customerIds.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id, CustomerNames.Of);
         var names = (await products.ListAsync(p => productIds.Contains(p.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.Id, p => p.Name);
-        IReadOnlyList<IReadOnlyList<string>> table =
-        [
-            .. rows.Select(r =>
-                (IReadOnlyList<string>)[
-                (r.SentAt ?? r.CreatedAt)?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty,
-                customers.GetValueOrDefault(r.CustomerId) ?? string.Empty,
-                names.GetValueOrDefault(r.ProductId) ?? string.Empty,
-                r.RevisionVersion ?? string.Empty,
-                r.LanguageSent,
-                r.TriggerType,
-                r.DispatchChannel,
-                r.RecipientPec ?? r.RecipientEmail ?? string.Empty,
-                r.SdsSha256Snapshot,
-                r.DeliveryStatus,
-                r.ProviderMessageId ?? string.Empty,
-                r.ErrorMessage ?? string.Empty,
-            ]),
-        ];
+        IReadOnlyList<IReadOnlyList<string>> table = [.. rows.Select(r => Cells(r, customers.GetValueOrDefault(r.CustomerId), names.GetValueOrDefault(r.ProductId)))];
         string[] columns = ["sent_at", "customer", "product", "revision", "language", "trigger", "channel", "recipient", "sha256", "status", "message_id", "error"];
         var stamp = "sds-ledger-" + clock.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         if (!string.Equals(request.Format, "pdf", StringComparison.Ordinal))

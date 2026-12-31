@@ -5,6 +5,7 @@
 using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.DangerousGoods;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 
@@ -31,6 +32,7 @@ public sealed class DeliveryNoteAdrService(
     /// <param name="id">The note.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The delivery note.</returns>
+    /// <exception cref="EntityNotFoundException">The delivery note does not exist.</exception>
     public async Task<DeliveryNote> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await notes.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw DangerousGoodsErrors.NotFound("dg_delivery_note_not_found");
 

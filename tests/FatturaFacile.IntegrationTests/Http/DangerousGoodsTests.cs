@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Net;
-using System.Text.Json;
 using FatturaFacile.Api.DangerousGoods;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Sales;
@@ -219,6 +218,19 @@ public sealed class DangerousGoodsTests(DangerousGoodsFactory factory) : IClassF
         quantity_basis = "l",
     };
 
+    private static async Task<Guid> UploadAsync(HttpClient client, Guid product)
+    {
+        using var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent("%PDF-1.4 test"u8.ToArray()) { Headers = { ContentType = new("application/pdf") } }, "file", "sds.pdf" },
+            { new StringContent("it"), "language" },
+            { new StringContent("2026-01-10"), "revision_date" },
+            { new StringContent("1"), "reach_compliant" },
+        };
+        using var uploaded = await client.PostAsync(new Uri($"/api/v1/products/{product}/sds-revisions", UriKind.Relative), form);
+        return (await uploaded.DataAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
+    }
+
     private async Task<Guid> DangerousProductAsync(HttpClient client, Guid tenant, string sku)
     {
         var product = await factory.AddProductAsync(tenant, sku, "Petrol");
@@ -232,24 +244,11 @@ public sealed class DangerousGoodsTests(DangerousGoodsFactory factory) : IClassF
             content_unit = "l",
             ufi_code = "N1QS-U5A2-9009-2U5H",
         });
-        JsonElement data = await saved.DataAsync();
+        var data = await saved.DataAsync();
         Assert.True(data.GetProperty("is_dangerous_good").GetBoolean());
         using var shown = await client.GetAtAsync($"/api/v1/products/{product}/dangerous-profile");
         Assert.Equal("1203", (await shown.DataAsync()).GetProperty("catalog_entry").GetProperty("un_number").GetString());
         return product;
-    }
-
-    private static async Task<Guid> UploadAsync(HttpClient client, Guid product)
-    {
-        using var form = new MultipartFormDataContent
-        {
-            { new ByteArrayContent("%PDF-1.4 test"u8.ToArray()) { Headers = { ContentType = new("application/pdf") } }, "file", "sds.pdf" },
-            { new StringContent("it"), "language" },
-            { new StringContent("2026-01-10"), "revision_date" },
-            { new StringContent("1"), "reach_compliant" },
-        };
-        using var uploaded = await client.PostAsync(new Uri($"/api/v1/products/{product}/sds-revisions", UriKind.Relative), form);
-        return (await uploaded.DataAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
     }
 
     private Task<int> RunDispatchAsync() => factory.Services.GetRequiredService<SdsDispatchRunner>().RunAsync(CancellationToken.None);

@@ -25,8 +25,9 @@ public sealed class ListAdrDriversQueryHandler(
     {
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var found = await drivers.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
-        return [.. mapper.Map<IReadOnlyList<AdrDriverCertificateDto>>(found.OrderBy(d => d.DriverName, StringComparer.OrdinalIgnoreCase).ToList())
-            .Select(d => Flag(d, today))];
+        var ordered = found.OrderBy(d => d.DriverName, StringComparer.OrdinalIgnoreCase).ToList();
+        var views = mapper.Map<IReadOnlyList<AdrDriverCertificateDto>>(ordered);
+        return [.. views.Select(d => Flag(d, today))];
     }
 
     private static AdrDriverCertificateDto Flag(AdrDriverCertificateDto driver, DateOnly today) => driver with { IsExpired = driver.CfpAdrExpiryDate < today };

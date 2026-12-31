@@ -11,6 +11,11 @@ public sealed class ExportSdsDeliveriesQueryValidator : SdsLedgerFilterValidator
 {
     /// <summary>Initializes a new instance of the <see cref="ExportSdsDeliveriesQueryValidator"/> class.</summary>
     public ExportSdsDeliveriesQueryValidator()
-        : base(q => q.Filter) =>
-        _ = RuleFor(q => q.Format).Must(f => f is "csv" or "pdf").OverridePropertyName("format").WithMessage("The selected format is invalid.");
+        : base(q => q.Filter)
+    {
+        _ = RuleFor(q => q.Format)
+            .Must(f => string.Equals(f, "csv", StringComparison.Ordinal) || string.Equals(f, "pdf", StringComparison.Ordinal))
+            .OverridePropertyName("format")
+            .WithMessage("The selected format is invalid.");
+    }
 }

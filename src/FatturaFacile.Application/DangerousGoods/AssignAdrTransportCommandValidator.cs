@@ -10,6 +10,8 @@ namespace FatturaFacile.Application.DangerousGoods;
 public sealed class AssignAdrTransportCommandValidator : AbstractValidator<AssignAdrTransportCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="AssignAdrTransportCommandValidator"/> class.</summary>
-    public AssignAdrTransportCommandValidator() =>
+    public AssignAdrTransportCommandValidator()
+    {
         _ = RuleFor(c => c.DeliveryNoteId).NotEmpty().OverridePropertyName("delivery_note_id");
+    }
 }

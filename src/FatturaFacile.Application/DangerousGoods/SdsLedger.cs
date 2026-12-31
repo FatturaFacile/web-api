@@ -24,18 +24,6 @@ public sealed class SdsLedger(IRepository<CustomerSdsDelivery> deliveries, IRepo
         return ReadCoreAsync(filter, cancellationToken);
     }
 
-    private async Task<IReadOnlyList<SdsDeliveryDto>> ReadCoreAsync(SdsLedgerFilter filter, CancellationToken cancellationToken)
-    {
-        var all = await deliveries.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
-        var found = all
-            .Where(d => IsOfParties(d, filter) && IsOfKind(d, filter) && IsInPeriod(d, filter))
-            .OrderByDescending(d => d.CreatedAt)
-            .ToList();
-        var revisionIds = found.Select(d => d.SdsDocumentRevisionId).Distinct().ToList();
-        var versions = (await revisions.ListAsync(r => revisionIds.Contains(r.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id, r => r.VersionNumber);
-        return [.. found.Select(d => mapper.Map<SdsDeliveryDto>(d) with { RevisionVersion = versions.GetValueOrDefault(d.SdsDocumentRevisionId) })];
-    }
-
     private static bool IsOfParties(CustomerSdsDelivery delivery, SdsLedgerFilter filter) =>
         delivery.CustomerId == (filter.CustomerId ?? delivery.CustomerId) && delivery.ProductId == (filter.ProductId ?? delivery.ProductId);
 
@@ -47,5 +35,17 @@ public sealed class SdsLedger(IRepository<CustomerSdsDelivery> deliveries, IRepo
     {
         var day = DateOnly.FromDateTime(delivery.CreatedAt ?? default);
         return day >= (filter.From ?? DateOnly.MinValue) && day <= (filter.To ?? DateOnly.MaxValue);
+    }
+
+    private async Task<IReadOnlyList<SdsDeliveryDto>> ReadCoreAsync(SdsLedgerFilter filter, CancellationToken cancellationToken)
+    {
+        var all = await deliveries.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
+        var found = all
+            .Where(d => IsOfParties(d, filter) && IsOfKind(d, filter) && IsInPeriod(d, filter))
+            .OrderByDescending(d => d.CreatedAt)
+            .ToList();
+        var revisionIds = found.Select(d => d.SdsDocumentRevisionId).Distinct().ToList();
+        var versions = (await revisions.ListAsync(r => revisionIds.Contains(r.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id, r => r.VersionNumber);
+        return [.. found.Select(d => mapper.Map<SdsDeliveryDto>(d) with { RevisionVersion = versions.GetValueOrDefault(d.SdsDocumentRevisionId) })];
     }
 }

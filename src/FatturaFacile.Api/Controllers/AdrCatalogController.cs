@@ -100,7 +100,7 @@ public sealed class AdrCatalogController(ISender mediator, ResourceMessages mess
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Destroy(Guid id, CancellationToken cancellationToken)
     {
-        _ = await mediator.Send(new DeleteAdrUnCatalogEntryCommand(id), cancellationToken).ConfigureAwait(false);
+        _ = await mediator.Send(new DeleteAdrUnCatalogEntryCommand { Id = id }, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.catalog_deleted", "Record deleted.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success<object>(data: null, message));
     }
@@ -117,5 +117,4 @@ public sealed class AdrCatalogController(ISender mediator, ResourceMessages mess
         var message = await messages.TranslateAsync("ADR.MSG.listed", "Records retrieved.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
-
 }

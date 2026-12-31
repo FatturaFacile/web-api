@@ -14,6 +14,8 @@ namespace FatturaFacile.Api.DangerousGoods;
 /// <summary>Reads the request bodies, forms and filters of the dangerous goods module.</summary>
 public static class DangerousGoodsPayload
 {
+    private static readonly HashSet<string> FlagFields = new(["reach_compliant", "opchim_compliant", "is_extended_sds"], StringComparer.Ordinal);
+
     /// <summary>Reads a catalogue entry.</summary>
     /// <param name="id">The id.</param>
     /// <param name="body">The body.</param>
@@ -189,6 +191,8 @@ public static class DangerousGoodsPayload
     /// <summary>Reads a transport assignment.</summary>
     /// <param name="noteId">The delivery note.</param>
     /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The command.</returns>
     public static Task<AssignAdrTransportCommand> AssignmentAsync(Guid noteId, JsonElement body, IValidator<AssignAdrTransportCommand> validator, CancellationToken cancellationToken)
     {
@@ -215,8 +219,8 @@ public static class DangerousGoodsPayload
         ArgumentNullException.ThrowIfNull(form);
         var fields = form.ToDictionary(
             f => f.Key,
-            f => f.Key is "reach_compliant" or "opchim_compliant" or "is_extended_sds"
-                ? JsonSerializer.SerializeToElement(f.Value.ToString() is "1" or "true")
+            f => FlagFields.Contains(f.Key)
+                ? JsonSerializer.SerializeToElement(IsSet(f.Value.ToString()))
                 : JsonSerializer.SerializeToElement(f.Value.ToString()),
             StringComparer.Ordinal);
         var body = JsonSerializer.SerializeToElement(fields);
@@ -257,6 +261,8 @@ public static class DangerousGoodsPayload
             reader.ReadDate("from"),
             reader.ReadDate("to"));
     }
+
+    private static bool IsSet(string value) => string.Equals(value, "1", StringComparison.Ordinal) || string.Equals(value, "true", StringComparison.Ordinal);
 
     private static AdrLoadRow Row(JsonFieldReader reader, JsonElement item, string key) => new(
         Key: null,

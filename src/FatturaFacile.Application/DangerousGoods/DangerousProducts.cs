@@ -5,6 +5,7 @@
 using AutoMapper;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.DangerousGoods;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.DangerousGoods;
@@ -19,6 +20,7 @@ public sealed class DangerousProducts(IRepository<CatalogProduct> products, IRep
     /// <param name="id">The product.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The catalogue product.</returns>
+    /// <exception cref="EntityNotFoundException">The product does not exist.</exception>
     public async Task<CatalogProduct> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await products.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw DangerousGoodsErrors.NotFound("dg_product_not_found");
 

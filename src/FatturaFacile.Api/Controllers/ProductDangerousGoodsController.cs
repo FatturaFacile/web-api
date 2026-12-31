@@ -79,6 +79,7 @@ public sealed class ProductDangerousGoodsController(ISender mediator, ResourceMe
     /// <summary>Uploads a draft revision (multipart, a PDF of at most 20 MB). Send an "Idempotency-Key" header to make retries safe.</summary>
     /// <param name="id">The product.</param>
     /// <param name="upload">The PDF.</param>
+    /// <param name="idempotencyKey">The optional key that makes a retry safe.</param>
     /// <param name="validator">The validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The revision.</returns>
@@ -87,14 +88,18 @@ public sealed class ProductDangerousGoodsController(ISender mediator, ResourceMe
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
-    public async Task<IActionResult> Upload(Guid id, [FromForm(Name = "file")] IFormFile? upload, [FromServices] IValidator<UploadSdsRevisionCommand> validator, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadRevision(
+        Guid id,
+        [FromForm(Name = "file")] IFormFile? upload,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        [FromServices] IValidator<UploadSdsRevisionCommand> validator,
+        CancellationToken cancellationToken)
     {
         var file = await SafetySheetPayload.ReadFileAsync(upload, cancellationToken).ConfigureAwait(false);
         var form = await Request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
-        var command = await DangerousGoodsPayload.RevisionAsync(id, file, form, Request.Headers["Idempotency-Key"], validator, cancellationToken).ConfigureAwait(false);
+        var command = await DangerousGoodsPayload.RevisionAsync(id, file, form, idempotencyKey, validator, cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("ADR.MSG.revision_saved", "Revision uploaded.", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
     }
-
 }

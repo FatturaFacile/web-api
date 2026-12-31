@@ -73,7 +73,7 @@ public static class MixedLoadingValidator
     }
 
     private static IEnumerable<string> Tokens(AdrLine line) =>
-        string.Equals(line.HazardClass, "1", StringComparison.Ordinal) && line.ClassificationCode?.ToUpperInvariant().EndsWith('S') == true
+        string.Equals(line.HazardClass, "1", StringComparison.Ordinal) && line.ClassificationCode is [.., 'S' or 's']
             ? []
             : new[] { line.HazardClass }.Concat(line.Labels).Select(NormalizeClass).OfType<string>().Distinct(StringComparer.Ordinal);
 }
