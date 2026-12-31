@@ -22,7 +22,7 @@ public sealed class DataSubjectRequests(IRepository<AssociationDataSubjectReques
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stored request.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
     public async Task<AssociationDataSubjectRequest> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await requests.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
             ?? throw AssociationErrors.NotFound("Data subject request not found.");
@@ -31,7 +31,7 @@ public sealed class DataSubjectRequests(IRepository<AssociationDataSubjectReques
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stored request.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The request is closed.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The request is closed.</exception>
     public async Task<AssociationDataSubjectRequest> RequireOpenAsync(Guid id, CancellationToken cancellationToken)
     {
         var request = await RequireAsync(id, cancellationToken).ConfigureAwait(false);
