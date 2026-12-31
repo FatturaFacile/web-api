@@ -71,6 +71,11 @@ public static class FiscalCalendarRules
     public static IReadOnlyList<string> SubledgerModules { get; } = ["GL", "AR", "AP", "INVENTORY", "PAYROLL", "FIXED_ASSETS", "PROJECTS"];
 
     /// <summary>
+    /// Gets the subledgers that must be closed before the general ledger of a period or year.
+    /// </summary>
+    public static IReadOnlyList<string> ControlledSubledgers { get; } = ["AR", "AP", "INVENTORY", "FIXED_ASSETS"];
+
+    /// <summary>
     /// Gets the stages of the year-end workflow by number (1 to 4).
     /// </summary>
     public static IReadOnlyList<string> YearEndStages { get; } = ["period_lock", "net_result", "closing", "opening"];

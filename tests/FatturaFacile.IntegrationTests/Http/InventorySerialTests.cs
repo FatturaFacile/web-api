@@ -32,7 +32,7 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
             stock_lot_id = stock.Lot,
             current_warehouse_id = stock.Warehouse,
             current_location_id = stock.Bin,
-            warranty_start_date = start.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+            warranty_start_date = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             warranty_terms = "Return to base",
             customer_id = customer,
             purchase_date = "2026-01-02",
@@ -51,7 +51,7 @@ public sealed class InventorySerialTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(stock.Bin.ToString(), data.GetProperty("current_warehouse_bin_id").GetString());
         Assert.Equal(stock.Bin.ToString(), data.GetProperty("current_location_id").GetString());
         Assert.Equal(24, data.GetProperty("warranty_months").GetInt32());
-        Assert.Equal(start.AddMonths(24).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), data.GetProperty("warranty_end_date").GetString());
+        Assert.Equal(start.AddMonths(24).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), data.GetProperty("warranty_end_date").GetString());
         Assert.True(data.GetProperty("warranty_active").GetBoolean());
         Assert.True(data.GetProperty("warranty_days_remaining").GetInt32() > 0);
         Assert.Equal("CHF", data.GetProperty("purchase_currency").GetString());

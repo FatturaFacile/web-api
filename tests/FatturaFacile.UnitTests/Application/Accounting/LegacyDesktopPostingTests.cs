@@ -237,7 +237,7 @@ public sealed class LegacyDesktopPostingTests : IDisposable
         _ = _store.Posting.Ledger.AddCalendarYear(2024, closed: true);
         var closed = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
-        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _store.Writer.PostAsync(new LedgerEntryRequest(JournalTypes.VatReturnSource, Guid.NewGuid(), closed, "Closed", [new LedgerEntryLine(bank, 5m, 0m), new LedgerEntryLine(payables, 0m, 5m)])));
+        _ = await Assert.ThrowsAsync<PeriodLockedException>(() => _store.Writer.PostAsync(new LedgerEntryRequest(JournalTypes.VatReturnSource, Guid.NewGuid(), closed, "Closed", [new LedgerEntryLine(bank, 5m, 0m), new LedgerEntryLine(payables, 0m, 5m)])));
         Assert.Empty(_store.Posting.Journals.Entries.Items);
     }
 

@@ -32,6 +32,11 @@ public sealed class FiscalPeriodConfiguration : IEntityTypeConfiguration<FiscalP
         _ = builder.Property(p => p.FiduciaryLockedAt);
         _ = builder.Property(p => p.FiduciaryLockedBy).HasMaxLength(FiscalCalendarRules.PeriodNameMaxLength);
         _ = builder.Property(p => p.FiduciaryLockReason).HasMaxLength(FiscalCalendarRules.TaskNoteMaxLength);
+        _ = builder.Property(p => p.LedgerType).HasMaxLength(JournalTypes.ClassifierMaxLength).HasDefaultValue(JournalTypes.StatutoryLedger).IsRequired();
+        _ = builder.Property(p => p.RowVersion).IsConcurrencyToken().HasDefaultValue(0L);
+        _ = builder.Property(p => p.PostingSequence).HasDefaultValue(0L);
+        _ = builder.Ignore(p => p.IsSpecial);
+        _ = builder.Ignore(p => p.IsSoftClosed);
         _ = builder.Ignore(p => p.IsClosed);
         _ = builder.Ignore(p => p.IsFiduciaryLocked);
 
@@ -39,5 +44,11 @@ public sealed class FiscalPeriodConfiguration : IEntityTypeConfiguration<FiscalP
         _ = builder.HasOne<FiscalYear>().WithMany().HasForeignKey(p => p.FiscalYearId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(p => new { p.TenantId, p.FiscalYearId, p.PeriodNumber });
         _ = builder.HasIndex(p => p.CompanyId);
+
+        // One period of a number per fiscal year. A year belongs to one company and ledger, so this also keeps (company, ledger, year,
+        // number) unique, including the rows without a company that a company-first index would let through
+        _ = builder.HasIndex(p => new { p.FiscalYearId, p.PeriodNumber })
+            .IsUnique()
+            .HasFilter("deleted_at IS NULL");
     }
 }

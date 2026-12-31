@@ -40,7 +40,7 @@ public static class ProblemMapper
         ArgumentNullException.ThrowIfNull(exception);
 
         // Endpoints that run a validator themselves answer as the validation of the pipeline does
-        if (exception is FluentValidation.ValidationException fluent)
+        if (exception is ValidationException fluent)
         {
             exception = new RequestValidationException(fluent.Errors
                 .GroupBy(failure => FieldNames.ToSnakeCase(failure.PropertyName), StringComparer.Ordinal)
@@ -52,6 +52,7 @@ public static class ProblemMapper
 
         return exception switch
         {
+            PeriodLockedException locked => FromDomain(locked, StatusCodes.Status409Conflict) with { Errors = locked.Errors },
             RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
             ValidationException thrown => FromException(FromFluentValidation(thrown)),
             FieldRuleViolationException rule => FromDomain(rule, StatusCodes.Status422UnprocessableEntity) with
@@ -106,6 +107,17 @@ public static class ProblemMapper
             .GroupBy(f => FieldNames.ToSnakeCase(f.PropertyName), StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(f => f.ErrorMessage)], StringComparer.Ordinal));
 
+    /// <summary>
+    /// Describes a domain exception. The codes of the accounting periods are their own translation keys; the others are keys
+    /// under "problems".
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="status">The HTTP status.</param>
+    /// <returns>The problem.</returns>
     private static ProblemDescriptor FromDomain(DomainException exception, int status) =>
-        new(status, exception.Code, exception.Message) { Parameters = exception.Parameters };
+        new(status, exception.Code, exception.Message)
+        {
+            Parameters = exception.Parameters,
+            DetailKey = exception.Code.StartsWith("period.", StringComparison.Ordinal) ? exception.Code : null,
+        };
 }

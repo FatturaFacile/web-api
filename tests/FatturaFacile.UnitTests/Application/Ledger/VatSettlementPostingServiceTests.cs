@@ -151,7 +151,7 @@ public sealed class VatSettlementPostingServiceTests
         var settlement = await _harness.Calculation.CalculateAsync(VatSettlementHarness.Month(3), CancellationToken.None);
         _harness.Ledger.FiscalPeriods.Items.First(p => p.PeriodNumber == 3).Close();
 
-        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PostAsync(settlement, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<PeriodLockedException>(() => _harness.Posting.PostAsync(settlement, CancellationToken.None));
 
         Assert.Equal(VatSettlementStatuses.Calculated, settlement.Status);
     }

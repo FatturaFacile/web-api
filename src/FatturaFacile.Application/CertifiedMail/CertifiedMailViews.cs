@@ -52,7 +52,7 @@ public sealed class CertifiedMailViews(
     /// <param name="id">The message.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The view.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The message does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The message does not exist.</exception>
     public async Task<MessageDetailDto> DetailAsync(Guid id, CancellationToken cancellationToken)
     {
         var message = await messages.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CertifiedMailErrors.MessageNotFound();
