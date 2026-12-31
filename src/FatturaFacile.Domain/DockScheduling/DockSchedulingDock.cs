@@ -7,8 +7,11 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.DockScheduling;
 
 /// <summary>The scheduling attributes of a WMS dock door (a "loading dock" of the dock scheduling module).</summary>
-public sealed class DockSchedulingDock : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+public sealed class DockSchedulingDock : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IOptimisticallyLocked
 {
+    /// <summary>Gets or sets the version that serialises the slot bookings of the dock.</summary>
+    public int LockVersion { get; set; }
+
     /// <summary>Gets or sets the tenant id.</summary>
     public Guid? TenantId { get; set; }
 

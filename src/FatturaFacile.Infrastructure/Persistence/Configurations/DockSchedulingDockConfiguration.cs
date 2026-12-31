@@ -27,7 +27,8 @@ public sealed class DockSchedulingDockConfiguration : IEntityTypeConfiguration<D
         _ = builder.Property(e => e.OperatingHours);
         _ = builder.Property(e => e.SlotRules);
         _ = builder.Property(e => e.MaxVehicleLengthM).HasPrecision(6, 2);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
-        _ = builder.HasIndex(e => new { e.TenantId, e.DockDoorId });
+        _ = builder.HasIndex(e => new { e.TenantId, e.DockDoorId }).IsUnique();
     }
 }

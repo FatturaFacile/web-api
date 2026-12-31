@@ -13,6 +13,7 @@ public sealed class CallTruckToDockCommandValidator : AbstractValidator<CallTruc
     /// <summary>Initializes a new instance of the <see cref="CallTruckToDockCommandValidator"/> class.</summary>
     public CallTruckToDockCommandValidator()
     {
+        _ = RuleFor(c => c.Channels).Must(channels => channels is null || channels.Count <= DockStatuses.Channels.Count).OverridePropertyName("channels");
         _ = RuleForEach(c => c.Channels).Must(DockStatuses.Channels.Contains).OverridePropertyName("channels");
     }
 }

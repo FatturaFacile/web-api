@@ -16,7 +16,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="clock">The clock.</param>
 public sealed class DockSlotPlanner(IRepository<DockAppointment> calendar, IRepository<DockBooking> bookings, IDateTimeProvider clock)
 {
-    /// <summary>Open windows.</summary>
+    /// <summary>Returns the opening windows of a dock on a day, breaks removed.</summary>
     /// <param name="dock">The dock.</param>
     /// <param name="day">The day.</param>
     /// <returns>The result.</returns>
@@ -40,7 +40,7 @@ public sealed class DockSlotPlanner(IRepository<DockAppointment> calendar, IRepo
         return [.. windows.Where(w => w.End > w.Start)];
     }
 
-    /// <summary>Blocks async.</summary>
+    /// <summary>Reads the busy blocks of a dock on a day.</summary>
     /// <param name="doorId">The door id.</param>
     /// <param name="day">The day.</param>
     /// <param name="excludedBooking">The excluded booking.</param>
@@ -51,22 +51,23 @@ public sealed class DockSlotPlanner(IRepository<DockAppointment> calendar, IRepo
         var from = DockTime.At(day, "00:00");
         var to = from.AddDays(1);
         var rows = await calendar.ListAsync(
-            a => a.DockDoorId == doorId && (a.Status == WmsDockAppointmentStatuses.Scheduled || a.Status == WmsDockAppointmentStatuses.CheckedIn) && a.StartsAt < to && a.EndsAt > from,
+            a => a.DockDoorId == doorId && a.StartsAt < to && a.EndsAt > from,
             cancellationToken).ConfigureAwait(false);
-        var ids = rows.Select(r => (Guid?)r.Id).ToList();
+        var busy = rows.Where(r => string.Equals(r.Status, WmsDockAppointmentStatuses.Scheduled, StringComparison.Ordinal)
+            || string.Equals(r.Status, WmsDockAppointmentStatuses.CheckedIn, StringComparison.Ordinal)).ToList();
+        var ids = busy.ConvertAll(r => (Guid?)r.Id);
         var mirrored = (await bookings.ListAsync(b => ids.Contains(b.WmsAppointmentId), cancellationToken).ConfigureAwait(false))
             .ToDictionary(b => b.WmsAppointmentId!.Value);
-        return [.. rows
-            .Select(r =>
-            {
-                var booking = mirrored.GetValueOrDefault(r.Id);
-                return new DockBlockDto(booking?.Id ?? r.Id, DockTime.Utc(r.StartsAt), DockTime.Utc(r.EndsAt), booking?.Status ?? DockStatuses.Confirmed);
-            })
-            .Where(b => b.Id != excludedBooking)
-            .OrderBy(b => b.Start)];
+        DockBlockDto Block(DockAppointment row)
+        {
+            var booking = mirrored.GetValueOrDefault(row.Id);
+            return new DockBlockDto(booking?.Id ?? row.Id, DockTime.Utc(row.StartsAt), DockTime.Utc(row.EndsAt), booking?.Status ?? DockStatuses.Confirmed);
+        }
+
+        return [.. busy.Select(Block).Where(b => b.Id != excludedBooking).OrderBy(b => b.Start)];
     }
 
-    /// <summary>Slots async.</summary>
+    /// <summary>Returns the free slots of a dock on a day.</summary>
     /// <param name="dock">The dock.</param>
     /// <param name="day">The day.</param>
     /// <param name="duration">The duration.</param>
@@ -79,7 +80,7 @@ public sealed class DockSlotPlanner(IRepository<DockAppointment> calendar, IRepo
         return SlotsCoreAsync(dock, day, duration, excludedBooking, cancellationToken);
     }
 
-    /// <summary>Ensure free async.</summary>
+    /// <summary>Refuses a slot outside the opening hours or colliding with another one.</summary>
     /// <param name="dock">The dock.</param>
     /// <param name="start">The start.</param>
     /// <param name="end">The end.</param>
@@ -140,13 +141,13 @@ public sealed class DockSlotPlanner(IRepository<DockAppointment> calendar, IRepo
         var day = DockTime.Day(start);
         if (!OpenWindows(dock, day).Any(w => start >= w.Start && end <= w.End))
         {
-            throw DockErrors.Rule("outside_operating_hours", "The slot is outside the operating hours of the dock.", ("dock", dock.Door.Code));
+            throw DockErrors.Rule("outside_operating_hours", "The slot is outside the operating hours of the dock.", (nameof(dock), dock.Door.Code));
         }
 
         var blocks = await BlocksAsync(dock.Door.Id, day, excludedBooking, cancellationToken).ConfigureAwait(false);
         if (Collides(blocks, start, end, dock.BufferMinutes))
         {
-            throw DockErrors.Conflict("slot_unavailable", "The slot has just been taken.", ("dock", dock.Door.Code));
+            throw DockErrors.Conflict("slot_unavailable", "The slot has just been taken.", (nameof(dock), dock.Door.Code));
         }
     }
 }

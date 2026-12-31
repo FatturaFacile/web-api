@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="settings">The settings.</param>
 public sealed class DockSettingsReader(IRepository<DockSchedulingSetting> settings)
 {
-    /// <summary>Get async.</summary>
+    /// <summary>Reads the settings of the company.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     public async Task<DockSettingsDto> GetAsync(CancellationToken cancellationToken)

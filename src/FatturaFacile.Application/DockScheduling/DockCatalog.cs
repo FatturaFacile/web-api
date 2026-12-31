@@ -15,7 +15,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="warehouses">The warehouses.</param>
 public sealed class DockCatalog(IRepository<DockDoor> doors, IRepository<DockSchedulingDock> profiles, IRepository<Warehouse> warehouses)
 {
-    /// <summary>List async.</summary>
+    /// <summary>Reads the loading docks, optionally of one warehouse or activity state.</summary>
     /// <param name="warehouseId">The warehouse id.</param>
     /// <param name="isActive">The is active.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -31,7 +31,7 @@ public sealed class DockCatalog(IRepository<DockDoor> doors, IRepository<DockSch
         return [.. rows.OrderBy(d => d.WarehouseId).ThenBy(d => d.Code, StringComparer.Ordinal).Select(d => new DockUnit(d, extra.GetValueOrDefault(d.Id)))];
     }
 
-    /// <summary>Find async.</summary>
+    /// <summary>Reads a loading dock, or nothing when the dock door does not exist.</summary>
     /// <param name="doorId">The door id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -47,7 +47,7 @@ public sealed class DockCatalog(IRepository<DockDoor> doors, IRepository<DockSch
         return new DockUnit(door, extra.Count > 0 ? extra[0] : null);
     }
 
-    /// <summary>Require async.</summary>
+    /// <summary>Reads a record, refusing with 404 when it does not exist.</summary>
     /// <param name="doorId">The door id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -55,7 +55,7 @@ public sealed class DockCatalog(IRepository<DockDoor> doors, IRepository<DockSch
     public async Task<DockUnit> RequireAsync(Guid doorId, CancellationToken cancellationToken) =>
         await FindAsync(doorId, cancellationToken).ConfigureAwait(false) ?? throw DockErrors.NotFound("dock_not_found", "The dock does not exist.");
 
-    /// <summary>Warehouses async.</summary>
+    /// <summary>Reads the warehouses a dock can belong to.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     public async Task<IReadOnlyList<DockWarehouseDto>> WarehousesAsync(CancellationToken cancellationToken) =>

@@ -19,6 +19,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="doors">The doors.</param>
 /// <param name="profiles">The profiles.</param>
 /// <param name="calendar">The calendar.</param>
+/// <param name="crossDocks">The cross-docking orders.</param>
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="tenants">The tenants.</param>
 /// <param name="clock">The clock.</param>
@@ -31,6 +32,7 @@ public sealed class DockConfigurationHandlers(
     IRepository<DockDoor> doors,
     IRepository<DockSchedulingDock> profiles,
     IRepository<DockAppointment> calendar,
+    IRepository<CrossDockOrder> crossDocks,
     IRepository<Warehouse> warehouses,
     ITenantProvider tenants,
     IDateTimeProvider clock,
@@ -145,6 +147,10 @@ public sealed class DockConfigurationHandlers(
         {
             await settingRows.AddAsync(row, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            settingRows.Update(row);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new DockSettingsDto(row.GracePeriodMinutes, row.LateArrivalToleranceMinutes, row.BookingLinkTtlHours);
@@ -157,10 +163,8 @@ public sealed class DockConfigurationHandlers(
         return [.. units.Select(u => Map(u, names.GetValueOrDefault(u.Door.WarehouseId)))];
     }
 
-    private async Task<LoadingDockDto> HandleCoreAsync(GetLoadingDockQuery request, CancellationToken cancellationToken)
-    {
-        return await PresentAsync(await catalog.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-    }
+    private async Task<LoadingDockDto> HandleCoreAsync(GetLoadingDockQuery request, CancellationToken cancellationToken) =>
+        await PresentAsync(await catalog.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     private async Task<LoadingDockDto> HandleCoreAsync(SaveLoadingDockCommand request, CancellationToken cancellationToken)
     {
@@ -173,7 +177,7 @@ public sealed class DockConfigurationHandlers(
         }
 
         var warehouse = await warehouses.GetByIdAsync(warehouseId, cancellationToken).ConfigureAwait(false)
-            ?? throw DockErrors.Rule("warehouse_required", "A warehouse or a dock is required.");
+            ?? throw DockErrors.Rule("dock_warehouse_required", "A warehouse or a dock is required.");
         var code = input.Code?.Trim() ?? unit!.Door.Code;
         var excluded = unit?.Door.Id ?? Guid.Empty;
         if (await doors.AnyAsync(d => d.WarehouseId == warehouseId && d.Code == code && d.Id != excluded, cancellationToken).ConfigureAwait(false))
@@ -200,6 +204,10 @@ public sealed class DockConfigurationHandlers(
             profile = new DockSchedulingDock { TenantId = tenants.TenantId, CompanyId = door.CompanyId, DockDoorId = door.Id };
             await profiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            profiles.Update(profile);
+        }
 
         profile.DockType = input.DockType ?? profile.DockType;
         profile.HourlyCapacityPallets = input.HourlyCapacityPallets ?? profile.HourlyCapacityPallets;
@@ -218,6 +226,13 @@ public sealed class DockConfigurationHandlers(
         var doorId = unit.Door.Id;
         if (await calendar.AnyAsync(
             a => a.DockDoorId == doorId && (a.Status == WmsDockAppointmentStatuses.Scheduled || a.Status == WmsDockAppointmentStatuses.CheckedIn) && a.EndsAt >= now,
+            cancellationToken).ConfigureAwait(false))
+        {
+            throw DockErrors.Conflict("dock_has_open_appointments", "The dock has appointments that are not completed yet.", ("code", unit.Door.Code));
+        }
+
+        if (await crossDocks.AnyAsync(
+            o => (o.Status == WmsCrossDockStatuses.Planned || o.Status == WmsCrossDockStatuses.Received) && (o.InboundDoorId == doorId || o.OutboundDoorId == doorId),
             cancellationToken).ConfigureAwait(false))
         {
             throw DockErrors.Conflict("dock_has_open_appointments", "The dock has appointments that are not completed yet.", ("code", unit.Door.Code));
@@ -243,7 +258,7 @@ public sealed class DockConfigurationHandlers(
 
     private async Task<DockAvailabilityDto> HandleCoreAsync(GetDockAvailabilityQuery request, CancellationToken cancellationToken)
     {
-        var day = DockTime.ParseDay(request.Date) ?? throw new Domain.Exceptions.FieldRuleViolationException("date_required", "date", "The date is required (yyyy-MM-dd).");
+        var day = DockTime.ParseDay(request.Date)!.Value;
         var pallets = request.PalletCount ?? 0;
         var parcels = request.ParcelCount ?? 0;
         var units = (await catalog.ListAsync(request.WarehouseId, isActive: true, cancellationToken).ConfigureAwait(false))

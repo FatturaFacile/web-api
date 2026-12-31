@@ -15,6 +15,9 @@ public sealed class CheckInKioskCommandValidator : AbstractValidator<CheckInKios
     {
         _ = RuleFor(c => c.Input.QrCode).NotEmpty().When(c => string.IsNullOrEmpty(c.Input.Reference)).OverridePropertyName("qr_code");
         _ = RuleFor(c => c.Input.Plate).NotEmpty().When(c => !string.IsNullOrEmpty(c.Input.Reference)).OverridePropertyName("plate");
+        _ = RuleFor(c => c.Input.QrCode).MaximumLength(80).OverridePropertyName("qr_code");
+        _ = RuleFor(c => c.Input.Reference).MaximumLength(20).OverridePropertyName("reference");
+        _ = RuleFor(c => c.Input.Plate).MaximumLength(20).OverridePropertyName("plate");
         _ = RuleFor(c => c.Input.Locale).NotEmpty().Must(l => l == null || DockStatuses.Languages.Contains(l, StringComparer.Ordinal)).OverridePropertyName("locale");
         _ = RuleFor(c => c.Input.SafetyRulesVersion).NotEmpty().MaximumLength(40).OverridePropertyName("safety_rules_version");
         _ = RuleFor(c => c.Input.SignatureData).NotEmpty().MaximumLength(400_000).OverridePropertyName("signature_data");

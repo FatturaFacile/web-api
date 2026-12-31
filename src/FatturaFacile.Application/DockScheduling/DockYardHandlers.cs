@@ -50,8 +50,8 @@ public sealed class DockYardHandlers(
             DockYardOperations.Card(b, (b.CalledDockDoorId ?? b.DockDoorId) is { } id ? docks.GetValueOrDefault(id) : null, current, now);
         var ordered = rows.OrderBy(b => b.ScheduledStartAt).ToList();
         var inYard = ordered.Where(b => b.GateCheckInAt is not null).ToList();
-        var queued = inYard.Where(b => b.Status is DockStatuses.InYardQueue or DockStatuses.CheckedIn).Select(Card).ToList();
-        var atDock = inYard.Where(b => b.Status is not (DockStatuses.InYardQueue or DockStatuses.CheckedIn)).Select(Card).ToList();
+        var queued = inYard.Where(IsWaiting).Select(Card).ToList();
+        var atDock = inYard.Where(b => !IsWaiting(b)).Select(Card).ToList();
         var today = DockTime.Day(now);
         var notArrived = ordered
             .Where(b => b.GateCheckInAt is null && b.ScheduledStartAt is { } s && DockTime.Day(s) == today)
@@ -77,11 +77,13 @@ public sealed class DockYardHandlers(
             b => b.CalledToDockAt != null && b.GateExitAt == null && (b.Status == DockStatuses.CalledToDock || b.Status == DockStatuses.LoadingUnloading),
             cancellationToken).ConfigureAwait(false);
         var docks = (await catalog.ListAsync(warehouseId: null, isActive: null, cancellationToken).ConfigureAwait(false)).ToDictionary(d => d.Door.Id);
-        return new DockDisplayDto(clock.UtcNow, [.. rows.OrderByDescending(b => b.CalledToDockAt).Take(24).Select(b =>
+        DockDisplayCallDto Call(DockBooking booking)
         {
-            var dock = b.CalledDockDoorId is { } id ? docks.GetValueOrDefault(id) : null;
-            return new DockDisplayCallDto(b.Id, b.TractorPlate, b.TrailerPlate, dock?.Door.Code, dock?.Name, DockTime.Utc(b.CalledToDockAt), b.Status);
-        })]);
+            var dock = booking.CalledDockDoorId is { } id ? docks.GetValueOrDefault(id) : null;
+            return new DockDisplayCallDto(booking.Id, booking.TractorPlate, booking.TrailerPlate, dock?.Door.Code, dock?.Name, DockTime.Utc(booking.CalledToDockAt), booking.Status);
+        }
+
+        return new DockDisplayDto(clock.UtcNow, [.. rows.OrderByDescending(b => b.CalledToDockAt).Take(24).Select(Call)]);
     }
 
     /// <inheritdoc/>
@@ -105,11 +107,14 @@ public sealed class DockYardHandlers(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool IsWaiting(DockBooking booking) =>
+        string.Equals(booking.Status, DockStatuses.InYardQueue, StringComparison.Ordinal) || string.Equals(booking.Status, DockStatuses.CheckedIn, StringComparison.Ordinal);
+
     private static void Require(DockBooking booking, string status, string code, string message)
     {
         if (!string.Equals(booking.Status, status, StringComparison.Ordinal))
         {
-            throw DockErrors.Conflict(code, message, ("status", booking.Status));
+            throw DockErrors.Conflict(code, message, (nameof(status), booking.Status));
         }
     }
 
@@ -151,21 +156,22 @@ public sealed class DockYardHandlers(
     private async Task<DockYardCardDto> HandleCoreAsync(CallTruckToDockCommand request, CancellationToken cancellationToken)
     {
         var booking = await workflow.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (booking.GateCheckInAt is null || booking.Status is not (DockStatuses.InYardQueue or DockStatuses.CheckedIn))
+        if (booking.GateCheckInAt is null || !IsWaiting(booking))
         {
             throw DockErrors.Conflict("not_waiting_in_yard", "Only a truck waiting in the yard can be called to a dock.", ("status", booking.Status));
         }
 
         var dockId = request.DockId ?? booking.DockDoorId;
         var dock = dockId is { } id ? await catalog.FindAsync(id, cancellationToken).ConfigureAwait(false) : null;
-        if (dock is null || !dock.Door.IsActive)
+        if (dock?.Door.IsActive != true)
         {
             throw DockErrors.Rule("dock_required", "Choose an active dock to call the truck to.");
         }
 
+        // The truck being called is still waiting in the store, so it never counts as the one occupying the dock.
         var doorId = dock.Door.Id;
         if (await bookings.AnyAsync(
-            b => b.CalledDockDoorId == doorId && b.Id != booking.Id && b.GateExitAt == null && (b.Status == DockStatuses.CalledToDock || b.Status == DockStatuses.LoadingUnloading),
+            b => b.CalledDockDoorId == doorId && b.GateExitAt == null && (b.Status == DockStatuses.CalledToDock || b.Status == DockStatuses.LoadingUnloading),
             cancellationToken).ConfigureAwait(false))
         {
             throw DockErrors.Conflict("dock_busy", "Another truck is already called to or working at this dock.", ("dock", dock.Door.Code));
@@ -205,11 +211,13 @@ public sealed class DockYardHandlers(
 
                 milestone = "OPERATIONS_COMPLETED";
                 break;
-            default:
+            case DockVisitStep.GateExit:
                 Require(booking, DockStatuses.Completed, "operations_not_completed", "The operations have to be completed before the truck leaves.");
                 booking.GateExitAt ??= now;
                 milestone = "EXITED_GATE";
                 break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(request));
         }
 
         await ledger.RecordAsync(booking, milestone, context: null, cancellationToken).ConfigureAwait(false);

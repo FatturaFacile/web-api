@@ -137,6 +137,17 @@ public sealed class DockBookingHandlers(
         booking.DriverEmail = Has("driver_email", input.DriverEmail) ? input.DriverEmail : booking.DriverEmail;
     }
 
+    private async Task SendLinkAsync(DockBooking booking, DockBookingLinkDto link, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(booking.DriverPhone))
+        {
+            return;
+        }
+
+        var text = await dictionary.TextAsync(booking.DriverLanguage, "NOTIFY.BOOKING_LINK", cancellationToken, ("reference", booking.BookingReference), ("link", link.Path)).ConfigureAwait(false);
+        await sms.SendAsync(booking.DriverPhone, text, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task DescribeCargoAsync(DockBooking booking, CancellationToken cancellationToken)
     {
         if (string.Equals(booking.ReferenceType, DockStatuses.PurchaseOrder, StringComparison.Ordinal) && booking.ReferenceId is { } id && string.IsNullOrWhiteSpace(booking.ReferenceNumber))
@@ -197,9 +208,9 @@ public sealed class DockBookingHandlers(
 
         var dock = input.LoadingDockId is { } dockId ? await catalog.RequireAsync(dockId, cancellationToken).ConfigureAwait(false) : null;
         var warehouseId = dock?.Door.WarehouseId ?? input.WarehouseId
-            ?? throw DockErrors.Rule("warehouse_required", "A warehouse or a dock is required.");
+            ?? throw DockErrors.Rule("dock_warehouse_required", "A warehouse or a dock is required.");
         var warehouse = await warehouses.GetByIdAsync(warehouseId, cancellationToken).ConfigureAwait(false)
-            ?? throw DockErrors.Rule("warehouse_required", "A warehouse or a dock is required.");
+            ?? throw DockErrors.Rule("dock_warehouse_required", "A warehouse or a dock is required.");
         var start = DockTime.Utc(input.ScheduledStartAt);
         if (start is not null && dock is null)
         {
@@ -232,10 +243,9 @@ public sealed class DockBookingHandlers(
 
         var link = await workflow.IssueLinkAsync(booking, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        if (input.SendLink == true && !string.IsNullOrWhiteSpace(booking.DriverPhone))
+        if (input.SendLink == true)
         {
-            var text = await dictionary.TextAsync(booking.DriverLanguage, "NOTIFY.BOOKING_LINK", cancellationToken, ("reference", booking.BookingReference), ("link", link.Path)).ConfigureAwait(false);
-            await sms.SendAsync(booking.DriverPhone, text, cancellationToken).ConfigureAwait(false);
+            await SendLinkAsync(booking, link, cancellationToken).ConfigureAwait(false);
         }
 
         return await presenter.PresentAsync(booking, link, cancellationToken).ConfigureAwait(false);
@@ -275,7 +285,7 @@ public sealed class DockBookingHandlers(
         var booking = await workflow.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         if (!DockStatuses.Editable.Contains(booking.Status, StringComparer.Ordinal))
         {
-            throw DockErrors.Conflict("cannot_cancel", "Only an appointment that has not reached the gate can be cancelled.", ("status", booking.Status));
+            throw DockErrors.Conflict("dock_cannot_cancel", "Only an appointment that has not reached the gate can be cancelled.", ("status", booking.Status));
         }
 
         booking.Status = DockStatuses.Cancelled;
@@ -296,6 +306,11 @@ public sealed class DockBookingHandlers(
         var booking = await EditableAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var link = await workflow.IssueLinkAsync(booking, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (request.Send)
+        {
+            await SendLinkAsync(booking, link, cancellationToken).ConfigureAwait(false);
+        }
+
         return link;
     }
 }

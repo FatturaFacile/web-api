@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Application.Iam.Factors;
 using FatturaFacile.Domain.DockScheduling;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Wms;
@@ -25,35 +24,12 @@ public sealed class DockYardOperations(
     DockSettingsReader settings,
     IDateTimeProvider clock)
 {
-    private const int WaitingBays = 12;
-
-    /// <summary>The safety rules version value.</summary>
+    /// <summary>The version of the safety rules the driver has to accept.</summary>
     public const string SafetyRulesVersion = "DLGS81-SUVA-2026.1";
 
-    /// <summary>Check in async.</summary>
-    /// <param name="booking">The booking.</param>
-    /// <param name="input">The input.</param>
-    /// <param name="ip">The ip.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes with the operation.</returns>
-    public Task CheckInAsync(DockBooking booking, KioskCheckInInput input, string? ip, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(booking);
-        ArgumentNullException.ThrowIfNull(input);
-        return CheckInCoreAsync(booking, input, ip, cancellationToken);
-    }
+    private const int WaitingBays = 12;
 
-    /// <summary>Card async.</summary>
-    /// <param name="booking">The booking.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
-    public Task<DockYardCardDto> CardAsync(DockBooking booking, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(booking);
-        return CardCoreAsync(booking, cancellationToken);
-    }
-
-    /// <summary>Card.</summary>
+    /// <summary>Computes the yard card of a truck from its booking, dock and settings.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="dock">The dock.</param>
     /// <param name="current">The current.</param>
@@ -101,6 +77,29 @@ public sealed class DockYardOperations(
             metrics.LiabilityClassification);
     }
 
+    /// <summary>Checks a truck in at the gate after the safety acceptance.</summary>
+    /// <param name="booking">The booking.</param>
+    /// <param name="input">The input.</param>
+    /// <param name="ip">The ip.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes with the operation.</returns>
+    public Task CheckInAsync(DockBooking booking, KioskCheckInInput input, string? ip, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        ArgumentNullException.ThrowIfNull(input);
+        return CheckInCoreAsync(booking, input, ip, cancellationToken);
+    }
+
+    /// <summary>Builds the yard card of a truck.</summary>
+    /// <param name="booking">The booking.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    public Task<DockYardCardDto> CardAsync(DockBooking booking, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        return CardCoreAsync(booking, cancellationToken);
+    }
+
     private static void EnsureCheckInAllowed(string status)
     {
         if (string.Equals(status, DockStatuses.Confirmed, StringComparison.Ordinal))
@@ -110,17 +109,17 @@ public sealed class DockYardOperations(
 
         var code = status switch
         {
-            DockStatuses.PendingCarrier => "booking_not_confirmed",
+            DockStatuses.PendingCarrier => "dock_booking_not_confirmed",
             DockStatuses.Cancelled or DockStatuses.NoShow => "booking_cancelled",
             _ => "already_checked_in",
         };
-        throw DockErrors.Conflict(code, "This booking cannot check in.", ("status", status));
+        throw DockErrors.Conflict(code, "This booking cannot check in.", (nameof(status), status));
     }
 
     private async Task<string> NextBayAsync(Guid warehouseId, CancellationToken cancellationToken)
     {
         var taken = (await bookings.ListAsync(
-            b => b.WarehouseId == warehouseId && b.WaitingBay != null && b.CalledToDockAt == null && b.GateExitAt == null && b.Status == DockStatuses.InYardQueue,
+            b => b.WarehouseId == warehouseId && b.WaitingBay != null && b.Status == DockStatuses.InYardQueue,
             cancellationToken).ConfigureAwait(false)).Select(b => b.WaitingBay).ToHashSet(StringComparer.Ordinal);
         var number = 1;
         while (number <= WaitingBays && taken.Contains(Bay(number)))

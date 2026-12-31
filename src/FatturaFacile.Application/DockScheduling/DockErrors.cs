@@ -10,27 +10,27 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <summary>The refusals of the dock scheduling module; the codes are those of the Laravel module.</summary>
 public static class DockErrors
 {
-    /// <summary>Conflict.</summary>
+    /// <summary>Builds a refusal answered with 409.</summary>
     /// <param name="code">The code.</param>
     /// <param name="message">The message.</param>
     /// <param name="context">The context.</param>
     /// <returns>The result.</returns>
     public static ConflictException Conflict(string code, string message, params (string Name, object? Value)[] context) => new(code, message, Parameters(context));
 
-    /// <summary>Rule.</summary>
+    /// <summary>Builds a refusal answered with 422.</summary>
     /// <param name="code">The code.</param>
     /// <param name="message">The message.</param>
     /// <param name="context">The context.</param>
     /// <returns>The result.</returns>
     public static FieldRuleViolationException Rule(string code, string message, params (string Name, object? Value)[] context) => new(code, code, message, Parameters(context));
 
-    /// <summary>Not found.</summary>
+    /// <summary>Builds a refusal answered with 404.</summary>
     /// <param name="code">The code.</param>
     /// <param name="message">The message.</param>
     /// <returns>The result.</returns>
     public static EntityNotFoundException NotFound(string code, string message) => new(code, message, parameters: null);
 
-    /// <summary>Gone.</summary>
+    /// <summary>Builds a refusal answered with 410.</summary>
     /// <param name="code">The code.</param>
     /// <param name="message">The message.</param>
     /// <returns>The result.</returns>

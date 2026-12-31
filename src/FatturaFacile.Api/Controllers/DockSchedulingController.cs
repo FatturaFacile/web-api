@@ -6,9 +6,11 @@ using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.DockScheduling;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.DockScheduling;
+using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.Exceptions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -257,9 +259,10 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <returns>The result.</returns>
     [HttpPost("appointments/{id:guid}/booking-link", Name = "dock-scheduling.appointments.booking-link")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
-    public async Task<IActionResult> BookingLink(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> BookingLink(Guid id, [FromQuery] string? send, [FromBody] JsonElement? body, CancellationToken cancellationToken)
     {
-        var data = await mediator.Send(new CreateDockBookingLinkCommand(id), cancellationToken).ConfigureAwait(false);
+        var wanted = Flag(send) == true || (body is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("send", out var flag) && flag.ValueKind == JsonValueKind.True);
+        var data = await mediator.Send(new CreateDockBookingLinkCommand(id, wanted), cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(data, await MessageAsync("LINK_CREATED", cancellationToken).ConfigureAwait(false)));
     }
 
@@ -284,7 +287,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    [HttpPost("yard/{id:guid}/call-to-dock", Name = "dock-scheduling.yard.call")]
+    [HttpPost("yard/{id:guid}/call-to-dock", Name = "dock-scheduling.yard.call-to-dock")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> CallToDock(Guid id, [FromBody] JsonElement? body, CancellationToken cancellationToken)
     {
@@ -303,7 +306,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    [HttpPost("yard/{id:guid}/start-operations", Name = "dock-scheduling.yard.start")]
+    [HttpPost("yard/{id:guid}/start-operations", Name = "dock-scheduling.yard.start-operations")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public Task<IActionResult> Start(Guid id, CancellationToken cancellationToken) => AdvanceAsync(id, DockVisitStep.Start, "OPERATIONS_STARTED", cancellationToken);
 
@@ -311,7 +314,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    [HttpPost("yard/{id:guid}/complete-operations", Name = "dock-scheduling.yard.complete")]
+    [HttpPost("yard/{id:guid}/complete-operations", Name = "dock-scheduling.yard.complete-operations")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public Task<IActionResult> Complete(Guid id, CancellationToken cancellationToken) => AdvanceAsync(id, DockVisitStep.Complete, "OPERATIONS_COMPLETED", cancellationToken);
 
@@ -319,7 +322,7 @@ public sealed class DockSchedulingController(ISender mediator, ResourceMessages 
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    [HttpPost("yard/{id:guid}/gate-exit", Name = "dock-scheduling.yard.exit")]
+    [HttpPost("yard/{id:guid}/gate-exit", Name = "dock-scheduling.yard.gate-exit")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public Task<IActionResult> GateExit(Guid id, CancellationToken cancellationToken) => AdvanceAsync(id, DockVisitStep.GateExit, "GATE_EXIT", cancellationToken);
 

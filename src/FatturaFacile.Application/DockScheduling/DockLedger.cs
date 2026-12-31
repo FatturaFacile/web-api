@@ -15,7 +15,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="clock">The clock.</param>
 public sealed class DockLedger(IRepository<DockMilestone> milestones, DockSettingsReader settings, IDateTimeProvider clock)
 {
-    /// <summary>Metrics.</summary>
+    /// <summary>Computes the dwell figures of a booking.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="current">The current.</param>
     /// <param name="now">The now.</param>
@@ -39,26 +39,7 @@ public sealed class DockLedger(IRepository<DockMilestone> milestones, DockSettin
             now);
     }
 
-    /// <summary>Entries async.</summary>
-    /// <param name="bookingId">The booking id.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<DockMilestone>> EntriesAsync(Guid bookingId, CancellationToken cancellationToken) =>
-        [.. (await milestones.ListAsync(m => m.BookingId == bookingId, cancellationToken).ConfigureAwait(false)).OrderBy(m => m.Sequence)];
-
-    /// <summary>Record async.</summary>
-    /// <param name="booking">The booking.</param>
-    /// <param name="milestone">The milestone.</param>
-    /// <param name="context">The context.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes with the operation.</returns>
-    public Task RecordAsync(DockBooking booking, string milestone, IReadOnlyDictionary<string, string>? context, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(booking);
-        return RecordCoreAsync(booking, milestone, context, cancellationToken);
-    }
-
-    /// <summary>Verify.</summary>
+    /// <summary>Tells whether the hash chain of the milestones is intact.</summary>
     /// <param name="entries">The entries.</param>
     /// <returns>The result.</returns>
     public static bool Verify(IReadOnlyList<DockMilestone> entries)
@@ -76,6 +57,25 @@ public sealed class DockLedger(IRepository<DockMilestone> milestones, DockSettin
         }
 
         return true;
+    }
+
+    /// <summary>Reads the milestones of a booking in chain order.</summary>
+    /// <param name="bookingId">The booking id.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    public async Task<IReadOnlyList<DockMilestone>> EntriesAsync(Guid bookingId, CancellationToken cancellationToken) =>
+        [.. (await milestones.ListAsync(m => m.BookingId == bookingId, cancellationToken).ConfigureAwait(false)).OrderBy(m => m.Sequence)];
+
+    /// <summary>Appends a milestone to the chain of a booking, once per kind.</summary>
+    /// <param name="booking">The booking.</param>
+    /// <param name="milestone">The milestone.</param>
+    /// <param name="context">The context.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes with the operation.</returns>
+    public Task RecordAsync(DockBooking booking, string milestone, IReadOnlyDictionary<string, string>? context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        return RecordCoreAsync(booking, milestone, context, cancellationToken);
     }
 
     private static string Digest(DockMilestone entry) => DockTokens.Hash(string.Join(

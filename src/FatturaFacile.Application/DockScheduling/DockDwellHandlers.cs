@@ -84,11 +84,19 @@ public sealed class DockDwellHandlers(
         var to = DockTime.ParseDay(dateTo);
         var current = await settings.GetAsync(cancellationToken).ConfigureAwait(false);
         var now = clock.UtcNow;
-        return [.. rows
-            .Where(b => (from is null || DockTime.Day(b.GateCheckInAt!.Value) >= from) && (to is null || DockTime.Day(b.GateCheckInAt!.Value) <= to))
-            .Where(b => string.IsNullOrEmpty(carrier) || b.CarrierCompanyName?.Contains(carrier, StringComparison.OrdinalIgnoreCase) == true)
-            .Where(b => string.IsNullOrEmpty(liability) || string.Equals(DockLedger.Metrics(b, current, now).LiabilityClassification, liability, StringComparison.Ordinal))
-            .OrderByDescending(b => b.GateCheckInAt)];
+        bool Arrived(DockBooking booking)
+        {
+            var day = DockTime.Day(booking.GateCheckInAt!.Value);
+            return (from is null || day >= from) && (to is null || day <= to);
+        }
+
+        bool Carried(DockBooking booking) =>
+            string.IsNullOrEmpty(carrier) || booking.CarrierCompanyName?.Contains(carrier, StringComparison.OrdinalIgnoreCase) == true;
+
+        bool Liable(DockBooking booking) =>
+            string.IsNullOrEmpty(liability) || string.Equals(DockLedger.Metrics(booking, current, now).LiabilityClassification, liability, StringComparison.Ordinal);
+
+        return [.. rows.Where(b => Arrived(b) && Carried(b) && Liable(b)).OrderByDescending(b => b.GateCheckInAt)];
     }
 
     private async Task<GridPagedResult<DockDwellRecordDto>> HandleCoreAsync(ListDwellRecordsQuery request, CancellationToken cancellationToken)
@@ -116,8 +124,8 @@ public sealed class DockDwellHandlers(
         var total = metrics.Count;
         return new DockDwellKpisDto(
             total,
-            total == 0 ? 100 : Math.Round(metrics.Count(m => !m.IsCarrierOutOfWindow) * 100m / total, 1),
-            total == 0 ? 0 : Math.Round(metrics.Sum(m => (decimal)m.TotalYardDwellMinutes) / total, 1),
+            total == 0 ? 100 : Math.Round(metrics.Count(m => !m.IsCarrierOutOfWindow) * 100m / total, 1, MidpointRounding.AwayFromZero),
+            total == 0 ? 0 : Math.Round(metrics.Sum(m => (decimal)m.TotalYardDwellMinutes) / total, 1, MidpointRounding.AwayFromZero),
             metrics.Count(m => m.ExcessDwellMinutes > 0),
             metrics.Count(m => m.ExcessDwellMinutes > 0 && string.Equals(m.LiabilityClassification, DockStatuses.CarrierLateArrivalExcluded, StringComparison.Ordinal)),
             metrics.Count(m => string.Equals(m.LiabilityClassification, DockStatuses.FacilityDelayDemurrageRisk, StringComparison.Ordinal)));

@@ -14,5 +14,8 @@ public sealed class LookupKioskBookingQueryValidator : AbstractValidator<LookupK
     {
         _ = RuleFor(c => c.QrCode).NotEmpty().When(c => string.IsNullOrEmpty(c.Reference)).OverridePropertyName("qr_code");
         _ = RuleFor(c => c.Plate).NotEmpty().When(c => !string.IsNullOrEmpty(c.Reference)).OverridePropertyName("plate");
+        _ = RuleFor(c => c.QrCode).MaximumLength(80).OverridePropertyName("qr_code");
+        _ = RuleFor(c => c.Reference).MaximumLength(20).OverridePropertyName("reference");
+        _ = RuleFor(c => c.Plate).MaximumLength(20).OverridePropertyName("plate");
     }
 }

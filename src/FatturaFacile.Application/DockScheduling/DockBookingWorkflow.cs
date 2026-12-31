@@ -12,17 +12,19 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <summary>Slot assignment, the mirror on the WMS dock calendar and the carrier booking link.</summary>
 /// <param name="bookings">The bookings.</param>
 /// <param name="calendar">The calendar.</param>
+/// <param name="profiles">The scheduling attributes of the docks.</param>
 /// <param name="planner">The planner.</param>
 /// <param name="settings">The settings.</param>
 /// <param name="clock">The clock.</param>
 public sealed class DockBookingWorkflow(
     IRepository<DockBooking> bookings,
     IRepository<DockAppointment> calendar,
+    IRepository<DockSchedulingDock> profiles,
     DockSlotPlanner planner,
     DockSettingsReader settings,
     IDateTimeProvider clock)
 {
-    /// <summary>Require async.</summary>
+    /// <summary>Reads a record, refusing with 404 when it does not exist.</summary>
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -30,7 +32,7 @@ public sealed class DockBookingWorkflow(
     public async Task<DockBooking> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await bookings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw DockErrors.NotFound("booking_not_found", "The appointment does not exist.");
 
-    /// <summary>Assign slot async.</summary>
+    /// <summary>Books a slot of a dock for an appointment and mirrors it on the WMS dock calendar.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="dock">The dock.</param>
     /// <param name="start">The start.</param>
@@ -44,7 +46,7 @@ public sealed class DockBookingWorkflow(
         return AssignSlotCoreAsync(booking, dock, start, cancellationToken);
     }
 
-    /// <summary>Calendar entry async.</summary>
+    /// <summary>Reads the WMS dock calendar entry that mirrors an appointment, if any.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -54,7 +56,7 @@ public sealed class DockBookingWorkflow(
         return CalendarEntryCoreAsync(booking, cancellationToken);
     }
 
-    /// <summary>Issue link async.</summary>
+    /// <summary>Issues a new carrier booking link, which replaces the previous one.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -116,12 +118,30 @@ public sealed class DockBookingWorkflow(
 
         booking.QrAccessCode ??= DockTokens.NewGateCode(booking.BookingReference);
         await MirrorAsync(booking, dock, cancellationToken).ConfigureAwait(false);
+        await SerialiseAsync(dock, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<DockAppointment?> CalendarEntryCoreAsync(DockBooking booking, CancellationToken cancellationToken)
+    /// <summary>
+    /// Raises the version of the dock, so two concurrent bookings of it collide and the second save is refused with 409 (Laravel locked the dock).
+    /// </summary>
+    /// <param name="dock">The dock being booked.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes with the operation.</returns>
+    private async Task SerialiseAsync(DockUnit dock, CancellationToken cancellationToken)
     {
-        return booking.WmsAppointmentId is { } id ? await calendar.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        if (dock.Profile is { } profile)
+        {
+            profiles.Update(profile);
+            return;
+        }
+
+        await profiles.AddAsync(
+            new DockSchedulingDock { TenantId = dock.Door.TenantId, CompanyId = dock.Door.CompanyId, DockDoorId = dock.Door.Id },
+            cancellationToken).ConfigureAwait(false);
     }
+
+    private async Task<DockAppointment?> CalendarEntryCoreAsync(DockBooking booking, CancellationToken cancellationToken) =>
+        booking.WmsAppointmentId is { } id ? await calendar.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
 
     private async Task<DockBookingLinkDto> IssueLinkCoreAsync(DockBooking booking, CancellationToken cancellationToken)
     {

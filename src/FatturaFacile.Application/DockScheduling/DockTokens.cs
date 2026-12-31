@@ -12,25 +12,25 @@ public static class DockTokens
 {
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-    /// <summary>New reference.</summary>
+    /// <summary>Creates a random booking reference.</summary>
     /// <returns>The result.</returns>
     public static string NewReference() => $"DK-{RandomNumberGenerator.GetString(Alphabet, 4)}-{RandomNumberGenerator.GetString(Alphabet, 4)}";
 
-    /// <summary>New token.</summary>
+    /// <summary>Creates a random booking link token.</summary>
     /// <returns>The result.</returns>
     public static string NewToken() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(24));
 
-    /// <summary>Hash.</summary>
+    /// <summary>Returns the lower case SHA-256 digest of a text.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The result.</returns>
     public static string Hash(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-    /// <summary>New gate code.</summary>
+    /// <summary>Creates the random gate code of a booking.</summary>
     /// <param name="reference">The reference.</param>
     /// <returns>The result.</returns>
     public static string NewGateCode(string reference) => $"{reference}.{Convert.ToHexString(RandomNumberGenerator.GetBytes(8))}";
 
-    /// <summary>Normalize plate.</summary>
+    /// <summary>Keeps the upper case letters and digits of a plate, for comparison.</summary>
     /// <param name="plate">The plate.</param>
     /// <returns>The result.</returns>
     public static string NormalizePlate(string? plate) => new([.. (plate ?? string.Empty).Where(char.IsAsciiLetterOrDigit).Select(char.ToUpperInvariant)]);

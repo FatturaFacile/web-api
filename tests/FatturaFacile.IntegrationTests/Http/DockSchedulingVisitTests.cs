@@ -20,7 +20,7 @@ public sealed class DockSchedulingVisitTests(DockSchedulingFactory factory) : IC
         var booking = await owner.BookAsync(dock, start: null);
         var link = $"{Public}/dock-booking/{booking.GetProperty("booking_link").GetProperty("token").GetString()}";
 
-        Assert.Equal("booking_not_confirmed", await anonymous.RefusalAsync(HttpMethod.Get, link + "/pass", HttpStatusCode.Conflict));
+        Assert.Equal("dock_booking_not_confirmed", await anonymous.RefusalAsync(HttpMethod.Get, link + "/pass", HttpStatusCode.Conflict));
         var page = await anonymous.SendOkAsync(HttpMethod.Get, link);
         var slot = page.GetProperty("slots")[0];
         var body = new { slot_start = slot.GetProperty("start").GetString(), tractor_plate = "TI 999", driver_name = "Anna", driver_phone = "+41", driver_language = "pl" };

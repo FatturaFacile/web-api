@@ -167,5 +167,6 @@ The root README no longer carries this list. Entries written before the README r
   - Opening hours and calendar days are read in the `Europe/Zurich` time zone (Laravel used the application time zone, UTC).
   - Booking links and calls are sent by SMS only through `ISmsSender`; e-mail is not sent, WhatsApp is only queued in the notification log of the appointment, and there is no scheduled no-show marking.
   - The gate code is a random code stored on the appointment (Laravel signed it with the application key); Polish and Romanian driver texts are an embedded resource, not database translations.
+  - Slot bookings of a dock are serialised by the version of the dock (409 `concurrent_update`), not by a lock; appointments made directly on the WMS calendar do not raise it.
   - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
   - The unit and HTTP tests are written but have not been run (CI only).

@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <summary>Registers the services of the dock scheduling module.</summary>
 public static class DockSchedulingRegistration
 {
-    /// <summary>Add dock scheduling.</summary>
+    /// <summary>Registers the collaborators shared by the dock scheduling handlers.</summary>
     /// <param name="services">The services.</param>
     /// <returns>The result.</returns>
     public static IServiceCollection AddDockScheduling(this IServiceCollection services)

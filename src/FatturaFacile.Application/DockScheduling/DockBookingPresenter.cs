@@ -12,7 +12,7 @@ namespace FatturaFacile.Application.DockScheduling;
 /// <param name="catalog">The catalog.</param>
 public sealed class DockBookingPresenter(DockCatalog catalog)
 {
-    /// <summary>Map.</summary>
+    /// <summary>Maps a booking and its dock to the appointment contract.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="dock">The dock.</param>
     /// <param name="link">The link.</param>
@@ -61,7 +61,7 @@ public sealed class DockBookingPresenter(DockCatalog catalog)
             link);
     }
 
-    /// <summary>Present async.</summary>
+    /// <summary>Presents bookings in their contract shape.</summary>
     /// <param name="rows">The rows.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -71,7 +71,7 @@ public sealed class DockBookingPresenter(DockCatalog catalog)
         return PresentCoreAsync(rows, cancellationToken);
     }
 
-    /// <summary>Present async.</summary>
+    /// <summary>Presents bookings in their contract shape.</summary>
     /// <param name="booking">The booking.</param>
     /// <param name="link">The link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

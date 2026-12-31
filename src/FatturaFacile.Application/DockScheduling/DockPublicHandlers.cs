@@ -4,11 +4,11 @@
 
 using System.Text;
 using FatturaFacile.Application.Abstractions;
-using IQrCodeEncoder = FatturaFacile.Application.Common.Interfaces.IQrCodeEncoder;
 using FatturaFacile.Domain.DockScheduling;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
+using IQrCodeEncoder = FatturaFacile.Application.Common.Interfaces.IQrCodeEncoder;
 
 namespace FatturaFacile.Application.DockScheduling;
 
@@ -95,9 +95,9 @@ public sealed class DockPublicHandlers(
 
     private static void EnsureOpen(DockBooking booking)
     {
-        if (booking.Status is DockStatuses.Cancelled or DockStatuses.NoShow)
+        if (string.Equals(booking.Status, DockStatuses.Cancelled, StringComparison.Ordinal) || string.Equals(booking.Status, DockStatuses.NoShow, StringComparison.Ordinal))
         {
-            throw DockErrors.Gone("booking_cancelled", "This booking has been cancelled.");
+            throw DockErrors.Gone("booking_cancelled", "The appointment has been cancelled.");
         }
 
         if (!DockStatuses.Editable.Contains(booking.Status, StringComparer.Ordinal))
@@ -136,12 +136,9 @@ public sealed class DockPublicHandlers(
         var hash = DockTokens.Hash(token);
         var found = (await everyBooking.ListAsync(b => b.TokenHash == hash && b.DeletedAt == null, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
             ?? throw DockErrors.NotFound("link_invalid", "The booking link is not valid.");
-        if (found.TokenExpiresAt is { } expires && DockTime.Utc(expires) < clock.UtcNow)
-        {
-            throw DockErrors.Gone("link_expired", "The booking link has expired.");
-        }
-
-        return await InTenantAsync(found, cancellationToken).ConfigureAwait(false);
+        return found.TokenExpiresAt is { } expires && DockTime.Utc(expires) < clock.UtcNow
+            ? throw DockErrors.Gone("link_expired", "The booking link has expired.")
+            : await InTenantAsync(found, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<DockBooking> OpenByGateAsync(string? qrCode, string? reference, string? plate, CancellationToken cancellationToken)
@@ -181,7 +178,7 @@ public sealed class DockPublicHandlers(
     {
         if (string.Equals(booking.Status, DockStatuses.PendingCarrier, StringComparison.Ordinal) || booking.QrAccessCode is null)
         {
-            throw DockErrors.Conflict("booking_not_confirmed", "Confirm the slot to get the pass.");
+            throw DockErrors.Conflict("dock_booking_not_confirmed", "Confirm the slot to get the pass.");
         }
 
         var svg = Svg(qr.Encode(booking.QrAccessCode));

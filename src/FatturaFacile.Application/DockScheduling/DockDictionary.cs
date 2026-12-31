@@ -24,7 +24,7 @@ public sealed class DockDictionary(ITranslator translator)
         return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(stream)!;
     });
 
-    /// <summary>Language.</summary>
+    /// <summary>Maps a locale to one of the driver languages, English by default.</summary>
     /// <param name="locale">The locale.</param>
     /// <returns>The result.</returns>
     public static string Language(string? locale)
@@ -33,7 +33,7 @@ public sealed class DockDictionary(ITranslator translator)
         return DockStatuses.Languages.FirstOrDefault(l => string.Equals(l, language, StringComparison.OrdinalIgnoreCase)) ?? "en";
     }
 
-    /// <summary>Texts async.</summary>
+    /// <summary>Returns the dock scheduling texts of a driver language.</summary>
     /// <param name="locale">The locale.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
@@ -59,13 +59,19 @@ public sealed class DockDictionary(ITranslator translator)
         return texts;
     }
 
-    /// <summary>Text async.</summary>
+    /// <summary>Returns one text of the driver language with its placeholders replaced.</summary>
     /// <param name="locale">The locale.</param>
     /// <param name="key">The key.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="replace">The replace.</param>
     /// <returns>The result.</returns>
-    public async Task<string> TextAsync(string? locale, string key, CancellationToken cancellationToken, params (string Name, string? Value)[] replace)
+    public Task<string> TextAsync(string? locale, string key, CancellationToken cancellationToken, params (string Name, string? Value)[] replace)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return TextCoreAsync(locale, key, replace, cancellationToken);
+    }
+
+    private async Task<string> TextCoreAsync(string? locale, string key, (string Name, string? Value)[]? replace, CancellationToken cancellationToken)
     {
         var texts = await TextsAsync(locale, cancellationToken).ConfigureAwait(false);
         var text = texts.GetValueOrDefault("DOCK_SCHEDULING." + key) ?? key;
