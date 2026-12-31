@@ -12,6 +12,17 @@ The root README no longer carries this list. Entries written before the README r
   - The member area receipt PDF now shares the translated layout of the staff one (plain text, Latin-1); the discipline line of the full Laravel receipt is not printed.
   - Schema: migration `CatchUpThroughAssociationsPart16` for SQLite and PostgreSQL (`assoc_data_subject_requests`, `assoc_members.processing_restricted_at` and `erased_at`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
 
+## T2-72 / T2-73 dangerous-goods
+
+- Dangerous goods (T2-72, T2-73; all 27 routes):
+  - The delivery note PDF has no ADR annex (Laravel appended one): the print engine has no extension point for it. The same data is in `adr-summary` and in the instructions in writing.
+  - The instructions in writing and the ledger PDF are plain text layouts (Latin-1: other characters print as `?`).
+  - Safety data sheets leave through the company's email channel, PEC addresses included (no certified mail transport is used). With the default simulated `mail` driver a row ends `failed` with `MAIL_CHANNEL_SIMULATED`: configure SMTP to send. A failed row is not retried by itself; the next first supply or a manual resend queues it again. Nothing sets `delivered` or `bounced`.
+  - The sending worker runs every 30 seconds (`DangerousGoods:SdsDispatch:Worker:Enabled`); two instances of the API could send the same queued row twice.
+  - Contacts carry no anonymisation or processing restriction flag, so the audience of a publication cannot leave such customers out (Laravel did).
+  - The first supply on an invoice follows the invoicing module's sales invoices only.
+  - The reference catalogue and mixed loading rules are a starting set: the dangerous goods safety adviser must check them against the ADR edition in force. Tests written, not run; the PostgreSQL migration has not been applied to a live server.
+
 ## T2-21 associations
 
 - Associations (T2-21, `associations 15/20`, 15 routes: member directory, household, processing activities in versions with their notice, consents, processing register):

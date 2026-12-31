@@ -16,7 +16,9 @@ namespace FatturaFacile.Application.Sales.DeliveryNotes;
 /// </summary>
 /// <param name="calendar">The calendar of the active tenant.</param>
 /// <param name="clock">The clock.</param>
-public sealed class DeliveryNoteDispatcher(ITenantCalendar calendar, IDateTimeProvider clock)
+/// <param name="guards">The checks other modules run before the note leaves.</param>
+/// <param name="observers">What other modules do once the note has left.</param>
+public sealed class DeliveryNoteDispatcher(ITenantCalendar calendar, IDateTimeProvider clock, IEnumerable<IDeliveryNoteDispatchGuard>? guards = null, IEnumerable<IDeliveryNoteDispatchObserver>? observers = null)
 {
     /// <summary>
     /// Issues a note; nothing is saved.
@@ -32,7 +34,17 @@ public sealed class DeliveryNoteDispatcher(ITenantCalendar calendar, IDateTimePr
 
     private async Task DispatchCoreAsync(DeliveryNote note, CancellationToken cancellationToken)
     {
+        foreach (var guard in guards ?? [])
+        {
+            await guard.EnsureDispatchableAsync(note, cancellationToken).ConfigureAwait(false);
+        }
+
         var localNow = await calendar.NowAsync(cancellationToken).ConfigureAwait(false);
         note.Issue(clock.UtcNow, localNow);
+
+        foreach (var observer in observers ?? [])
+        {
+            await observer.DispatchedAsync(note, cancellationToken).ConfigureAwait(false);
+        }
     }
 }

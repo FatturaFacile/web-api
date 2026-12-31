@@ -407,6 +407,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, EsterometroClassificationRuleSeeder>();
         _ = services.AddScoped<IDataSeeder, TaxEngineReferenceSeeder>();
         _ = services.AddScoped<IDataSeeder, MultiCountryTaxReferenceSeeder>();
+        _ = services.AddScoped<IDataSeeder, AdrReferenceSeeder>();
         _ = services.AddOptions<PortfolioScanStorageOptions>().Bind(configuration.GetSection(PortfolioScanStorageOptions.SectionName));
         services.TryAddScoped<IPortfolioScanStore, FileSystemPortfolioScanStore>();
         _ = services.AddScoped<IDataSeeder, AcademyContentSeeder>();
