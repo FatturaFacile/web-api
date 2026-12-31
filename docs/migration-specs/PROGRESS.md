@@ -533,8 +533,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-69: `dairy-cheese-manufacturing 2/4`
 - [ ] T2-70: `dairy-cheese-manufacturing 3/4`
 - [ ] T2-71: `dairy-cheese-manufacturing 4/4`
-- [ ] T2-72: `dangerous-goods 1/2`
-- [ ] T2-73: `dangerous-goods 2/2`
+- [x] T2-72: `dangerous-goods 1/2` (UN catalogue, mixed loading rules and reference seed, ADR 1,000-point evaluation, simulation, delivery note summary, assignment and instructions, drivers, vehicles, product profile with UFI; dispatch guard for ADR 7.5.2; 8 tables, migration `AddDangerousGoods`; tests written, not run)
+- [x] T2-73: `dangerous-goods 2/2` (SDS revisions, audience, publication, manual resend, ledger with CSV/PDF export; first supply on delivery note and invoice; sending worker through the company email channel; all 27 routes of the module exist; tests written, not run)
 - [ ] T2-74: `data-residency`
 - [ ] T2-75: `debt-and-leasing 1/4`
 - [ ] T2-76: `debt-and-leasing 2/4`
