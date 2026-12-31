@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace FatturaFacile.Infrastructure.Persistence.Migrations;
+namespace FatturaFacile.Migrations.PostgreSql.Migrations;
 
 /// <inheritdoc />
-public partial class _20261231134307_CatchUpThroughAssociationsPart16 : Migration
+public partial class _20261231222331_CatchUpThroughAssociationsPart16 : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,41 +15,41 @@ public partial class _20261231134307_CatchUpThroughAssociationsPart16 : Migratio
         migrationBuilder.AddColumn<DateTime>(
             name: "erased_at",
             table: "assoc_members",
-            type: "TEXT",
+            type: "timestamp with time zone",
             nullable: true);
 
         migrationBuilder.AddColumn<DateTime>(
             name: "processing_restricted_at",
             table: "assoc_members",
-            type: "TEXT",
+            type: "timestamp with time zone",
             nullable: true);
 
         migrationBuilder.CreateTable(
             name: "assoc_data_subject_requests",
             columns: table => new
             {
-                id = table.Column<Guid>(type: "TEXT", nullable: false),
-                tenant_id = table.Column<Guid>(type: "TEXT", nullable: true),
-                kind = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                status = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                member_id = table.Column<Guid>(type: "TEXT", nullable: true),
-                requester_name_protected = table.Column<string>(type: "TEXT", nullable: false),
-                requester_contact_protected = table.Column<string>(type: "TEXT", nullable: true),
-                details_protected = table.Column<string>(type: "TEXT", nullable: true),
-                outcome_protected = table.Column<string>(type: "TEXT", nullable: true),
-                received_at = table.Column<DateTime>(type: "TEXT", nullable: false),
-                due_on = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                extended_due_on = table.Column<DateOnly>(type: "TEXT", nullable: true),
-                extension_reason = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
-                erasure_report = table.Column<string>(type: "TEXT", nullable: true),
-                handled_by = table.Column<Guid>(type: "TEXT", nullable: true),
-                completed_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                created_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                created_by = table.Column<Guid>(type: "TEXT", nullable: true),
-                updated_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                updated_by = table.Column<Guid>(type: "TEXT", nullable: true),
-                deleted_at = table.Column<DateTime>(type: "TEXT", nullable: true),
-                deleted_by = table.Column<Guid>(type: "TEXT", nullable: true)
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                tenant_id = table.Column<Guid>(type: "uuid", nullable: true),
+                kind = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                member_id = table.Column<Guid>(type: "uuid", nullable: true),
+                requester_name_protected = table.Column<string>(type: "text", nullable: false),
+                requester_contact_protected = table.Column<string>(type: "text", nullable: true),
+                details_protected = table.Column<string>(type: "text", nullable: true),
+                outcome_protected = table.Column<string>(type: "text", nullable: true),
+                received_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                due_on = table.Column<DateOnly>(type: "date", nullable: false),
+                extended_due_on = table.Column<DateOnly>(type: "date", nullable: true),
+                extension_reason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                erasure_report = table.Column<string>(type: "text", nullable: true),
+                handled_by = table.Column<Guid>(type: "uuid", nullable: true),
+                completed_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                created_by = table.Column<Guid>(type: "uuid", nullable: true),
+                updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                deleted_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                deleted_by = table.Column<Guid>(type: "uuid", nullable: true)
             },
             constraints: table =>
             {

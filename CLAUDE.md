@@ -7,7 +7,8 @@ Shared engineering and workflow rules for **Claude Code** on **FatturaFacile** (
 ## 1. Architecture & Patterns (`web-api` — .NET latest)
 - **Principles:** Clean Architecture (`Domain <- Application <- Infrastructure / Api`), Clean Code, SOLID principles.
 - **Core Stack:** CQRS with MediatR, Repository pattern, FluentValidation, AutoMapper, Serilog, RFC `ProblemDetails`, `HealthChecks`, API Versioning, Entity Framework Core.
-- **No DDD:** Never introduce Aggregates (`AggregateRoot`), Domain Events, Outbox workers, `ValueObject` base classes, or DDD boilerplate. Keep entities as clean POCOs.
+- **No DDD:** Never introduce Aggregates (`AggregateRoot`), `ValueObject` base classes, event collections on entities, or DDD boilerplate. Keep entities as clean POCOs.
+- **Event platform (`#721`):** the transactional outbox and versioned domain events are part of the architecture. Use `IDomainEventCollector` and the contracts in [schemas/events](schemas/events/README.md); do not add a second outbox, relay or dispatcher.
 - **Database:** **SQLite** for local offline development and tests; **PostgreSQL** for CI, Docker, and production. Keep all EF Core queries and migrations provider-agnostic.
 
 ## 2. Paired Frontend (`web-frontend` — Angular latest)

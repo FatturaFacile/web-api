@@ -27,6 +27,7 @@ using FatturaFacile.Domain.MasterData;
 using FatturaFacile.Domain.MultiBranch;
 using FatturaFacile.Domain.OmnichannelMessaging;
 using FatturaFacile.Domain.Operations;
+using FatturaFacile.Domain.Outbox;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Portal;
@@ -1890,6 +1891,21 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the KPI threshold breaches.</summary>
     public DbSet<KpiThresholdAlert> KpiThresholdAlerts => Set<KpiThresholdAlert>();
+
+    /// <summary>Gets the events waiting in, or delivered from, the outbox.</summary>
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    /// <summary>Gets the events already processed by each consumer.</summary>
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+
+    /// <summary>Gets the published event contracts.</summary>
+    public DbSet<EventSchema> EventSchemas => Set<EventSchema>();
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a save writes the events collected in the scope to the outbox. Only the
+    /// context of the scope does; contexts created by the factory serve side tasks.
+    /// </summary>
+    public bool CollectsDomainEvents { get; set; }
 
     /// <summary>Gets the AdrUnCatalogEntries set.</summary>
     public DbSet<AdrUnCatalogEntry> AdrUnCatalogEntries => Set<AdrUnCatalogEntry>();

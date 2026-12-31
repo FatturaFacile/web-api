@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Exceptions;
 using FluentValidation;
+using FluentValidation.Results;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -30,6 +31,9 @@ public sealed class RequestValidationBehavior<TRequest, TResponse>(
         return HandleCoreAsync(request, next, cancellationToken);
     }
 
+    private static Dictionary<string, IReadOnlyList<string>> ByField(Dictionary<string, List<ValidationFailure>> fields, Func<ValidationFailure, string> value) =>
+        fields.ToDictionary(f => f.Key, f => (IReadOnlyList<string>)[.. f.Value.Select(value)], StringComparer.Ordinal);
+
     private async Task<TResponse> HandleCoreAsync(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         var all = validators.ToList();
@@ -40,14 +44,14 @@ public sealed class RequestValidationBehavior<TRequest, TResponse>(
 
         var context = new ValidationContext<TRequest>(request);
         var results = await Task.WhenAll(all.Select(v => v.ValidateAsync(context, cancellationToken))).ConfigureAwait(false);
-        var errors = results
+        var failures = results
             .SelectMany(r => r.Errors)
             .Where(f => f is not null)
+            .ToList();
+        var fields = failures
             .GroupBy(f => FieldNames.ToSnakeCase(f.PropertyName), StringComparer.Ordinal)
-            .ToDictionary(
-                g => g.Key,
-                g => (IReadOnlyList<string>)g.Select(f => f.ErrorMessage).Distinct(StringComparer.Ordinal).ToList().AsReadOnly(),
-                StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => g.DistinctBy(f => f.ErrorMessage, StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
+        var errors = ByField(fields, f => f.ErrorMessage);
 
         if (errors.Count == 0)
         {
@@ -55,6 +59,11 @@ public sealed class RequestValidationBehavior<TRequest, TResponse>(
         }
 
         BehaviorLog.ValidationFailed(logger, typeof(TRequest).Name, errors.Count);
-        throw new RequestValidationException(errors);
+        // A field names its keys only when every message has one, so the two lists match position by position.
+        var keyed = fields.Where(f => f.Value.TrueForAll(failure => failure.CustomState is ValidationMessageKey)).ToDictionary(StringComparer.Ordinal);
+        throw new RequestValidationException(errors)
+        {
+            MessageKeys = ByField(keyed, f => ((ValidationMessageKey)f.CustomState).Key),
+        };
     }
 }

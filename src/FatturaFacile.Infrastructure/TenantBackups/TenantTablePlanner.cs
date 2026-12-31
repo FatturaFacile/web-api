@@ -27,6 +27,8 @@ public static class TenantTablePlanner
         "tenant_access_requests",
         "idempotency_keys",
         "role_assignments",
+        "outbox_messages",
+        "inbox_messages",
     };
 
     private static readonly string[] SecretColumns = ["credentials", "password", "password_hash", "password_protected", "remember_token", "token", "token_hash", "secret", "api_key", "api_key_protected", "organization_certificate_protected", "webhook_secret"];
