@@ -291,8 +291,8 @@ public sealed class ProjectExpenseReportTests(ApiFactory factory) : IClassFixtur
 
     private static async Task OpenJanuaryAsync(HttpClient client)
     {
-        var year = await client.CreateFiscalYearAsync(2026);
-        _ = await client.CreateFiscalPeriodAsync(year.Id(), 2026, 1);
+        var year = await client.EnsureFiscalYearAsync(2026);
+        _ = await client.EnsureFiscalPeriodAsync(year.Id(), 2026, 1);
     }
 
     private static async Task<JsonElement> DataAsync(HttpResponseMessage response)

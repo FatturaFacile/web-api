@@ -13,6 +13,7 @@ WORKDIR /src
 # Shared build settings first, so the restore layer is cached until a project or package version changes.
 COPY ["global.json", "Directory.Build.props", "Directory.Packages.props", ".editorconfig", "README.md", "./"]
 COPY ["assets/", "assets/"]
+COPY ["schemas/", "schemas/"]
 COPY ["src/FatturaFacile.Domain/FatturaFacile.Domain.csproj", "src/FatturaFacile.Domain/"]
 COPY ["src/FatturaFacile.Application/FatturaFacile.Application.csproj", "src/FatturaFacile.Application/"]
 COPY ["src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj", "src/FatturaFacile.Infrastructure/"]

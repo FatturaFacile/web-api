@@ -101,6 +101,7 @@ using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.OmnichannelMessaging;
 using FatturaFacile.Application.OpenApiInvoice;
 using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PagoPa;
 using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Payables;
@@ -207,8 +208,10 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Currencies.Revaluations",
         "FatturaFacile.Application.Currencies.Settings",
         "FatturaFacile.Application.Currencies.Sync",
+        "FatturaFacile.Application.DangerousGoods",
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.DataExport",
+        "FatturaFacile.Application.Outbox",
         "FatturaFacile.Application.PlatformScalability",
         "FatturaFacile.Application.Communication",
         "FatturaFacile.Application.Tools",
@@ -353,7 +356,7 @@ public static class ApplicationLayerRegistration
     ];
 
     /// <summary>
-    /// Registers MediatR (handlers and the logging, validation, idempotency and unit-of-work behaviors, in this order),
+    /// Registers MediatR (handlers and the logging, validation, idempotency, unit-of-work and outbox behaviors, in this order),
     /// FluentValidation, AutoMapper, the grid engine and the tenancy and RBAC services.
     /// </summary>
     /// <param name="services">The service collection.</param>
@@ -497,6 +500,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<WmsShipmentMappingProfile>();
             cfg.AddProfile<SiemMappingProfile>();
             cfg.AddProfile<ObservabilityMappingProfile>();
+            cfg.AddProfile<OutboxMappingProfile>();
             cfg.AddProfile<PeriodMappingProfile>();
         });
 
@@ -514,9 +518,11 @@ public static class ApplicationLayerRegistration
             _ = cfg.AddBehavior<IPipelineBehavior<ShipPickListCommand, ShipPickListResultDto>, PreShipmentReleaseBehavior>();
             _ = cfg.AddOpenBehavior(typeof(IntercompanyMirroringBehavior<,>));
             _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(OutboxBehavior<,>));
         });
 
         _ = services.AddOptions<TenancyOptions>();
+        _ = services.AddOutbox();
         _ = services.AddScoped<IGridQuery, GridQuery>();
         _ = services.AddScoped<AlertWriter>();
         _ = services.AddCatalog();

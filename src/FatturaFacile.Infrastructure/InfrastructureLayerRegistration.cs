@@ -54,6 +54,7 @@ using FatturaFacile.Application.LiquidityPlanning.Alerts;
 using FatturaFacile.Application.MasterData;
 using FatturaFacile.Application.OcrExtraction;
 using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.PagoPaEbillHub;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
@@ -138,6 +139,7 @@ using FatturaFacile.Infrastructure.Observability;
 using FatturaFacile.Infrastructure.OmnichannelMessaging;
 using FatturaFacile.Infrastructure.OpenApiInvoice;
 using FatturaFacile.Infrastructure.Operations;
+using FatturaFacile.Infrastructure.Outbox;
 using FatturaFacile.Infrastructure.PagoPa;
 using FatturaFacile.Infrastructure.Payables;
 using FatturaFacile.Infrastructure.Persistence;
@@ -227,11 +229,19 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<TenantStampingInterceptor>();
         _ = services.AddSingleton<PosFiscalImmutabilityInterceptor>();
         _ = services.AddScoped<AuditableEntityInterceptor>();
+        _ = services.AddOutbox();
+        _ = services.AddScoped<OutboxSaveChangesInterceptor>();
+        _ = services.AddScoped<IOutboxStore, EfOutboxStore>();
 
         _ = services.AddDbContextFactory<ApplicationDbContext>(
             (provider, options) => ConfigureDbContext(provider, options, configureDbContext),
             ServiceLifetime.Scoped);
-        _ = services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
+        _ = services.AddScoped(provider =>
+        {
+            var context = provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext();
+            context.CollectsDomainEvents = true;
+            return context;
+        });
 
         _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         _ = services.AddScoped<IPpeSerialRegistry, EfPpeSerialRegistry>();
@@ -446,6 +456,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IReportDeliveryGateway, UnavailableReportDeliveryGateway>();
         _ = services.AddOptions<PrintAssetStorageOptions>().Bind(configuration.GetSection(PrintAssetStorageOptions.SectionName));
         services.TryAddScoped<IPrintAssetStore, FileSystemPrintAssetStore>();
+        _ = services.AddScoped<IDataSeeder, EventSchemaSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;
@@ -501,6 +512,8 @@ public static class InfrastructureLayerRegistration
         _ = options
             .UseInvariantCaseTranslation()
             .AddInterceptors(
+                // First, so that the rows it adds are checked and stamped like any other.
+                provider.GetRequiredService<OutboxSaveChangesInterceptor>(),
                 provider.GetRequiredService<UuidV7Interceptor>(),
                 provider.GetRequiredService<TenantStampingInterceptor>(),
                 provider.GetRequiredService<PosFiscalImmutabilityInterceptor>(),

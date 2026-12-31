@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fatturafacile:event:invoicing.invoice.issued:1",
+  "title": "Invoice issued",
+  "description": "An invoice received its number and was issued.",
+  "x-event-type": "invoicing.invoice.issued",
+  "x-event-version": 1,
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "aggregate_id",
+    "tenant_id",
+    "occurred_at",
+    "version",
+    "event_type",
+    "invoice_number",
+    "customer_id",
+    "currency",
+    "total_amount"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7 of the event; consumers deduplicate on it."
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The invoice."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The owning tenant."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the fact happened (UTC)."
+    },
+    "version": {
+      "const": 1
+    },
+    "event_type": {
+      "const": "invoicing.invoice.issued"
+    },
+    "invoice_number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "customer_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "total_amount": {
+      "type": "number",
+      "description": "Gross total; negative for a credit note."
+    },
+    "due_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    }
+  }
+}

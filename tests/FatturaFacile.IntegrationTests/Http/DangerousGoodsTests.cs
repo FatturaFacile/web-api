@@ -150,6 +150,7 @@ public sealed class DangerousGoodsTests(DangerousGoodsFactory factory) : IClassF
     {
         var world = await factory.SeedSdiWorldAsync("AdrFirst");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        _ = await client.EnsureFiscalYearAsync(2026);
         await GiveEmailAsync(world.Customer, "buyer@adr-first.test");
         var onNote = await DangerousProductAsync(client, world.Tenant, "ADR-NOTE");
         var onInvoice = await DangerousProductAsync(client, world.Tenant, "ADR-INVOICE");
@@ -167,7 +168,7 @@ public sealed class DangerousGoodsTests(DangerousGoodsFactory factory) : IClassF
             new { product_id = onNote, description = "Petrol", quantity = 1m, unit_price = 10m, tax_rate = 22m },
             new { product_id = onInvoice, description = "Petrol", quantity = 1m, unit_price = 10m, tax_rate = 22m },
         };
-        using var created = await client.PostJsonAsync("/api/v1/invoicing/invoices", new { contact_id = world.Customer, date = "2026-03-01", currency = "EUR", items });
+        using var created = await client.PostJsonAsync("/api/v1/invoicing/invoices", new { contact_id = world.Customer, invoice_type = "standard", jurisdiction = "IT", date = "2026-03-01", currency = "EUR", items });
         var invoice = (await created.DataAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
         using var posted = await client.PostJsonAsync($"/api/v1/invoicing/invoices/{invoice}/post", new { });
         using var ledger = await client.GetAtAsync($"{Ledger}?customer_id={world.Customer}");
@@ -256,7 +257,7 @@ public sealed class DangerousGoodsTests(DangerousGoodsFactory factory) : IClassF
     private Task<bool> GiveEmailAsync(Guid contact, string email) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var customer = await ctx.Set<Contact>().SingleAsync(c => c.Id == contact);
+            var customer = await ctx.Set<Contact>().IgnoreQueryFilters().SingleAsync(c => c.Id == contact);
             customer.SetChannels(email, phone: null);
             _ = await ctx.SaveChangesAsync();
             return true;

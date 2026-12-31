@@ -14,6 +14,7 @@ using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Branches;
 using FatturaFacile.Application.Platform.Companies;
@@ -132,7 +133,7 @@ public sealed class ApplicationLayerRegistrationTests
             .ToList();
 
         Assert.Equal(
-            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>)],
+            [typeof(LoggingBehavior<,>), typeof(RequestValidationBehavior<,>), typeof(IdempotencyBehavior<,>), typeof(PostingDateGuardBehavior<,>), typeof(IntercompanyMirroringBehavior<,>), typeof(UnitOfWorkBehavior<,>), typeof(OutboxBehavior<,>)],
             behaviors);
     }
 

@@ -214,8 +214,8 @@ public sealed class IndustrialCostingTests(ApiFactory factory) : IClassFixture<A
 
         public async Task BookAsync(ApiFactory factory, decimal amount)
         {
-            var year = await Client.CreateFiscalYearAsync(2026);
-            var period = Guid.Parse((await Client.CreateFiscalPeriodAsync(year.Id(), 2026, 1)).Id(), CultureInfo.InvariantCulture);
+            var year = await Client.EnsureFiscalYearAsync(2026);
+            var period = Guid.Parse((await Client.EnsureFiscalPeriodAsync(year.Id(), 2026, 1)).Id(), CultureInfo.InvariantCulture);
             var date = new DateOnly(2026, 1, 15);
             _ = await factory.InGlobalScopeAsync(async context =>
             {

@@ -11,7 +11,7 @@ Please read this document carefully before opening pull requests or contributing
 1. **Strict Clean Architecture:**
    Dependencies point inward: `Domain <- Application <- Infrastructure / Wpf`. Never bypass a layer.
 2. **ZERO Tactical DDD Mandate:**
-   Tactical Domain-Driven Design (AggregateRoots, Domain Events, Outbox patterns, reflection-based ValueObjects) is **PROHIBITED**. Entities are clean, pragmatic POCOs with public parameterless constructors and direct property accessors (`{ get; set; }`).
+   Tactical Domain-Driven Design (AggregateRoots, event collections on entities, reflection-based ValueObjects) is **PROHIBITED**. The transactional outbox and versioned domain events of `#721` are the one event platform ([schemas/events](schemas/events/README.md)). Entities are clean, pragmatic POCOs with public parameterless constructors and direct property accessors (`{ get; set; }`).
 3. **Pure MVVM with Zero Code-Behind:**
    The presentation layer strictly utilizes `CommunityToolkit.Mvvm`. View code-behind files (`*.xaml.cs`) must contain only `InitializeComponent()`. All business logic resides in Application CQRS handlers.
 4. **Strict Analyzer Enforcement:**
@@ -81,7 +81,7 @@ When adding or updating domain models in `FatturaFacile.Domain`:
 - Always provide a public parameterless constructor (or default auto-property initializers).
 - Use auto-properties with `{ get; set; }`.
 - Do **not** inherit from `Entity<T>` or `AggregateRoot<T>`.
-- Do **not** implement domain events, event dispatchers, or transactional outbox records.
+- Do **not** add event dispatchers or outbox records of your own: raise the events of `#721` through `IDomainEventCollector`.
 - Implement the appropriate multi-tenancy interface:
   - `ITenantScopedEntity` for tenant-private records (mandatory `Guid TenantId { get; set; }`).
   - `IOptionalTenantEntity` for shared/global defaults (nullable `Guid? TenantId { get; set; }`).

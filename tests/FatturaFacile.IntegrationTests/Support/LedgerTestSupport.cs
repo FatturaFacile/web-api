@@ -182,6 +182,33 @@ public static class LedgerTestSupport
     }
 
     /// <summary>
+    /// Returns the calendar year of the number, creating it through the API only when the company has none yet: a ledger that
+    /// is open for posting has its years already, and a second year over the same days is refused.
+    /// </summary>
+    /// <param name="client">The authenticated client.</param>
+    /// <param name="year">The calendar year.</param>
+    /// <returns>The fiscal year.</returns>
+    public static Task<JsonElement> EnsureFiscalYearAsync(this HttpClient client, int year)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return EnsureFiscalYearCoreAsync(client, year);
+    }
+
+    /// <summary>
+    /// Returns the period of the number of a fiscal year, creating it through the API only when the year has none yet.
+    /// </summary>
+    /// <param name="client">The authenticated client.</param>
+    /// <param name="yearId">The fiscal year.</param>
+    /// <param name="year">The calendar year.</param>
+    /// <param name="number">The period number.</param>
+    /// <returns>The fiscal period.</returns>
+    public static Task<JsonElement> EnsureFiscalPeriodAsync(this HttpClient client, string yearId, int year, int number)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return EnsureFiscalPeriodCoreAsync(client, yearId, year, number);
+    }
+
+    /// <summary>
     /// Creates a fiscal period through the API: the month of the number of the year, or the last two days of the year for 13.
     /// </summary>
     /// <param name="client">The authenticated client.</param>
@@ -407,6 +434,38 @@ public static class LedgerTestSupport
         using var response = await client.PostAsJsonAsync(new Uri(FiscalYearsRoot, UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+    }
+
+    private static async Task<JsonElement> EnsureFiscalYearCoreAsync(HttpClient client, int year)
+    {
+        var code = "FY" + year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        using var response = await client.GetAsync(new Uri(FiscalYearsRoot + "?per_page=100", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        foreach (var existing in (await response.ReadJsonAsync()).GetProperty("data").EnumerateArray())
+        {
+            if (string.Equals(existing.GetProperty("year_code").GetString(), code, StringComparison.Ordinal))
+            {
+                return existing.Clone();
+            }
+        }
+
+        return await CreateFiscalYearCoreAsync(client, year);
+    }
+
+    private static async Task<JsonElement> EnsureFiscalPeriodCoreAsync(HttpClient client, string yearId, int year, int number)
+    {
+        using var response = await client.GetAsync(new Uri(FiscalYearsRoot + "/" + yearId, UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var shown = (await response.ReadJsonAsync()).GetProperty("data");
+        foreach (var existing in shown.GetProperty("periods").EnumerateArray())
+        {
+            if (existing.GetProperty("period_number").GetInt32() == number)
+            {
+                return existing.Clone();
+            }
+        }
+
+        return await CreateFiscalPeriodCoreAsync(client, yearId, year, number);
     }
 
     private static async Task<JsonElement> CreateFiscalPeriodCoreAsync(HttpClient client, string yearId, int year, int number)

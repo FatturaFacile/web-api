@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fatturafacile:event:crm.lead.created:1",
+  "title": "CRM lead created",
+  "description": "A sales lead was created.",
+  "x-event-type": "crm.lead.created",
+  "x-event-version": 1,
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "aggregate_id",
+    "tenant_id",
+    "occurred_at",
+    "version",
+    "event_type",
+    "company_name",
+    "source"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7 of the event; consumers deduplicate on it."
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The lead."
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The owning tenant."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the fact happened (UTC)."
+    },
+    "version": {
+      "const": 1
+    },
+    "event_type": {
+      "const": "crm.lead.created"
+    },
+    "company_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "web",
+        "referral",
+        "campaign",
+        "manual",
+        "other"
+      ]
+    },
+    "contact_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "email"
+    }
+  }
+}

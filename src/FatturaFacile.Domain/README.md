@@ -5,7 +5,7 @@ Core enterprise domain layer for the FatturaFacile desktop ERP solution.
 ## 🎯 Architectural Purpose & Rules
 - **Layer Index:** Layer 1 (innermost clean layer).
 - **External Dependencies:** **ZERO**. This project does not reference Entity Framework, MediatR, ASP.NET Core, or WPF.
-- **Tactical DDD Mandate:** **STRICTLY PROHIBITED**. Entities are clean, pragmatic POCOs with public parameterless constructors and direct property accessors (`{ get; set; }`). No aggregate roots, no domain event raising, no reflection-based value objects.
+- **Tactical DDD Mandate:** **STRICTLY PROHIBITED**. Entities are clean, pragmatic POCOs with public parameterless constructors and direct property accessors (`{ get; set; }`). No aggregate roots, no event collections on entities, no reflection-based value objects. The one exception to "no events" is the platform of `#721`: plain event records (`Outbox/`) that handlers raise and the outbox delivers.
 
 ---
 
