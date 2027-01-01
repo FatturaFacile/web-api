@@ -666,10 +666,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-202: `product-catalog 1/2`
 - [ ] T2-203: `product-catalog 2/2`
 - [ ] T2-204: `public-administration`
-- [x] T2-205: `returnable-transport-items 1/4` (container types, serialized units, demurrage free-days rules; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migration not applied to PostgreSQL; see KNOWN_GAPS.md)
-- [x] T2-206: `returnable-transport-items 2/4` (custody movements, balances, statements, Art. 15 deposit ledger; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migration not applied to PostgreSQL; see KNOWN_GAPS.md)
-- [x] T2-207: `returnable-transport-items 3/4` (demurrage billing and lost-asset buyout; billing runs are started by hand; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migration not applied to PostgreSQL; see KNOWN_GAPS.md)
-- [x] T2-208: `returnable-transport-items 4/4` (sanitation, pickup requests, account-less portal, dashboard; no mail transport, no scheduled jobs, no CONAI/TAR-vRG; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migration not applied to PostgreSQL; see KNOWN_GAPS.md)
+- [x] T2-205: `returnable-transport-items 1/4` (container types, serialized units, demurrage free-days rules; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migrations not applied to any database; see KNOWN_GAPS.md)
+- [x] T2-206: `returnable-transport-items 2/4` (custody movements, balances, statements, Art. 15 deposit ledger; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migrations not applied to any database; see KNOWN_GAPS.md)
+- [x] T2-207: `returnable-transport-items 3/4` (demurrage billing and lost-asset buyout; billing runs are started by hand; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migrations not applied to any database; see KNOWN_GAPS.md)
+- [x] T2-208: `returnable-transport-items 4/4` (sanitation, pickup requests, account-less portal, dashboard; no mail transport, no scheduled jobs, no CONAI/TAR-vRG; both provider migrations; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migrations not applied to any database; see KNOWN_GAPS.md)
 - [ ] T2-209: `sandbox-provisioning`
 - [ ] T2-210: `scrap-metal-trading 1/2`
 - [ ] T2-211: `scrap-metal-trading 2/2`
