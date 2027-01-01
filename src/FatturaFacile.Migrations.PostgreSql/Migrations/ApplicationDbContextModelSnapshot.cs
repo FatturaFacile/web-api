@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101034123_AddConsignmentStock";
+    public override string LastMigrationId => "20270101054945_AddMultiEchelonInventory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -75342,6 +75342,994 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "LicensePlate");
 
                 b.ToTable("weighbridge_vehicles");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.AbcXyzClassification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AbcClass")
+                    .IsRequired()
+                    .HasMaxLength(1)
+                    .HasColumnType("character varying(1)")
+                    .HasColumnName("abc_class");
+
+                b.Property<double>("CoefficientOfVariation")
+                    .HasColumnType("double precision")
+                    .HasColumnName("coefficient_of_variation");
+
+                b.Property<string>("CombinedQuadrant")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("combined_quadrant");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<double?>("CrostonDemandRate")
+                    .HasColumnType("double precision")
+                    .HasColumnName("croston_demand_rate");
+
+                b.Property<double>("CumulativeSharePct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("cumulative_share_pct");
+
+                b.Property<bool>("IsIntermittentCroston")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_intermittent_croston");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("item_name");
+
+                b.Property<string>("ItemSku")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<double>("MeanDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("mean_demand");
+
+                b.Property<decimal>("MetricValue")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("metric_value");
+
+                b.Property<int>("PeriodMonth")
+                    .HasColumnType("integer")
+                    .HasColumnName("period_month");
+
+                b.Property<int>("PeriodYear")
+                    .HasColumnType("integer")
+                    .HasColumnName("period_year");
+
+                b.Property<double>("StdDevDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("std_dev_demand");
+
+                b.Property<Guid>("StockItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stock_item_id");
+
+                b.Property<decimal>("StockValue")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("stock_value");
+
+                b.Property<double>("TargetServiceLevelPct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("target_service_level_pct");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<Guid?>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.Property<string>("XyzClass")
+                    .IsRequired()
+                    .HasMaxLength(1)
+                    .HasColumnType("character varying(1)")
+                    .HasColumnName("xyz_class");
+
+                b.Property<double>("ZScore")
+                    .HasColumnType("double precision")
+                    .HasColumnName("z_score");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "StockItemId", "WarehouseId", "PeriodYear", "PeriodMonth");
+
+                b.ToTable("inventory_abc_xyz_classifications");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumAllocation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("amount");
+
+                b.Property<decimal>("BaseAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("base_amount");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<decimal>("DemandQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("demand_quantity");
+
+                b.Property<Guid>("MemberTenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("member_tenant_id");
+
+                b.Property<Guid>("RunId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("run_id");
+
+                b.Property<Guid>("RunLineId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("run_line_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MemberTenantId");
+
+                b.HasIndex("RunId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("purchasing_consortium_allocations");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumMember", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("ConsentedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("consented_at");
+
+                b.Property<Guid?>("ConsentedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consented_by");
+
+                b.Property<Guid>("ConsortiumId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consortium_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<DateTime?>("InvitedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("invited_at");
+
+                b.Property<Guid?>("InvitedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("invited_by");
+
+                b.Property<bool>("IsCoordinator")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_coordinator");
+
+                b.Property<Guid>("MemberTenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("member_tenant_id");
+
+                b.Property<decimal?>("SharePct")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("share_pct");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("WithdrawnAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("withdrawn_at");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MemberTenantId");
+
+                b.HasIndex("TenantId");
+
+                b.HasIndex("ConsortiumId", "MemberTenantId")
+                    .IsUnique();
+
+                b.ToTable("purchasing_consortium_members");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumPriceBreak", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ConsortiumId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consortium_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("ItemSku")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<decimal>("MinQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("min_quantity");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("unit_price");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConsortiumId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("purchasing_consortium_price_breaks");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumRun", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AllocationMethod")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("allocation_method");
+
+                b.Property<DateTime?>("ApprovedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("approved_at");
+
+                b.Property<Guid?>("ApprovedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("approved_by");
+
+                b.Property<decimal>("BaseAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("base_amount");
+
+                b.Property<Guid>("ConsortiumId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("consortium_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)")
+                    .HasColumnName("currency");
+
+                b.Property<int>("ItemsCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("items_count");
+
+                b.Property<int>("MembersCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("members_count");
+
+                b.Property<DateTime?>("OrderedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("ordered_at");
+
+                b.Property<Guid?>("PurchaseRequisitionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("purchase_requisition_id");
+
+                b.Property<string>("PurchaseRequisitionNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("purchase_requisition_number");
+
+                b.Property<DateOnly>("RunDate")
+                    .HasColumnType("date")
+                    .HasColumnName("run_date");
+
+                b.Property<decimal>("SavingsAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("savings_amount");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("total_amount");
+
+                b.Property<decimal>("TotalQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("total_quantity");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ConsortiumId", "RunDate");
+
+                b.ToTable("purchasing_consortium_runs");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumRunLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("BaseAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("base_amount");
+
+                b.Property<decimal>("BaseUnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("base_unit_price");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("item_name");
+
+                b.Property<string>("ItemSku")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<decimal?>("PriceBreakMinQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("price_break_min_quantity");
+
+                b.Property<Guid>("RunId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("run_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("total_amount");
+
+                b.Property<decimal>("TotalQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("total_quantity");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("unit_price");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RunId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("purchasing_consortium_run_lines");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.OptimizationPolicy", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<double>("AbcAPct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("abc_a_pct");
+
+                b.Property<double>("AbcBPct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("abc_b_pct");
+
+                b.Property<double>("AbcCPct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("abc_c_pct");
+
+                b.Property<string>("AbcCriterion")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("abc_criterion");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<double>("CrostonAlpha")
+                    .HasColumnType("double precision")
+                    .HasColumnName("croston_alpha");
+
+                b.Property<int>("DefaultLeadTimeDays")
+                    .HasColumnType("integer")
+                    .HasColumnName("default_lead_time_days");
+
+                b.Property<int>("ExcessStockDays")
+                    .HasColumnType("integer")
+                    .HasColumnName("excess_stock_days");
+
+                b.Property<decimal>("HoldingCostRatePct")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("holding_cost_rate_pct");
+
+                b.Property<double>("IntermittentZeroRatio")
+                    .HasColumnType("double precision")
+                    .HasColumnName("intermittent_zero_ratio");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<int>("LookbackMonths")
+                    .HasColumnType("integer")
+                    .HasColumnName("lookback_months");
+
+                b.Property<decimal>("OrderingCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("ordering_cost");
+
+                b.Property<int>("ReviewPeriodDays")
+                    .HasColumnType("integer")
+                    .HasColumnName("review_period_days");
+
+                b.Property<string>("ServiceLevels")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("service_levels");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<Guid?>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.Property<double>("XyzXMaxCv")
+                    .HasColumnType("double precision")
+                    .HasColumnName("xyz_x_max_cv");
+
+                b.Property<double>("XyzYMaxCv")
+                    .HasColumnType("double precision")
+                    .HasColumnName("xyz_y_max_cv");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "WarehouseId");
+
+                b.ToTable("inventory_optimization_policies");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.PurchaseDraftExecution", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<decimal>("EstimatedUnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("estimated_unit_price");
+
+                b.Property<Guid?>("ExecutedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("executed_by");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("item_name");
+
+                b.Property<string>("ItemSku")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<Guid>("PurchaseRequisitionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("purchase_requisition_id");
+
+                b.Property<string>("PurchaseRequisitionNumber")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("purchase_requisition_number");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("quantity");
+
+                b.Property<Guid>("SafetyStockCalculationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("safety_stock_calculation_id");
+
+                b.Property<Guid>("StockItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stock_item_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SafetyStockCalculationId")
+                    .IsUnique();
+
+                b.ToTable("inventory_purchase_draft_executions");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.PurchasingConsortium", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AllocationMethod")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("allocation_method");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("code");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)")
+                    .HasColumnName("currency");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)")
+                    .HasColumnName("name");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("notes");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code")
+                    .IsUnique();
+
+                b.ToTable("purchasing_consortia");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.SafetyStockCalculation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("AnnualDemand")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("annual_demand");
+
+                b.Property<decimal>("AvailableStockQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("available_stock_qty");
+
+                b.Property<double>("AvgDailyDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("avg_daily_demand");
+
+                b.Property<double>("AvgLeadTimeDays")
+                    .HasColumnType("double precision")
+                    .HasColumnName("avg_lead_time_days");
+
+                b.Property<DateOnly>("CalculationDate")
+                    .HasColumnType("date")
+                    .HasColumnName("calculation_date");
+
+                b.Property<string>("CombinedQuadrant")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("combined_quadrant");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<decimal>("CurrentStockQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("current_stock_qty");
+
+                b.Property<double>("DemandStdDev")
+                    .HasColumnType("double precision")
+                    .HasColumnName("demand_std_dev");
+
+                b.Property<decimal>("EconomicOrderQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("economic_order_quantity");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("item_name");
+
+                b.Property<string>("ItemSku")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<int>("LeadTimeSampleSize")
+                    .HasColumnType("integer")
+                    .HasColumnName("lead_time_sample_size");
+
+                b.Property<string>("LeadTimeSource")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("lead_time_source");
+
+                b.Property<double>("LeadTimeStdDevDays")
+                    .HasColumnType("double precision")
+                    .HasColumnName("lead_time_std_dev_days");
+
+                b.Property<decimal>("NeededQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("needed_qty");
+
+                b.Property<decimal>("OrderingCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("ordering_cost");
+
+                b.Property<decimal>("ReorderPointQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("reorder_point_qty");
+
+                b.Property<decimal>("SafetyStockQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("safety_stock_qty");
+
+                b.Property<double>("SeasonalDailyDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("seasonal_daily_demand");
+
+                b.Property<Guid>("StockItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stock_item_id");
+
+                b.Property<string>("SuggestedAction")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("suggested_action");
+
+                b.Property<decimal>("SuggestedPoQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("suggested_po_qty");
+
+                b.Property<double>("TargetServiceLevelPct")
+                    .HasColumnType("double precision")
+                    .HasColumnName("target_service_level_pct");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("UnitCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("unit_cost");
+
+                b.Property<decimal>("UnitHoldingCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("unit_holding_cost");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.Property<double>("ZScore")
+                    .HasColumnType("double precision")
+                    .HasColumnName("z_score");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "StockItemId");
+
+                b.HasIndex("TenantId", "WarehouseId", "CalculationDate");
+
+                b.ToTable("inventory_safety_stock_calculations");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.SeasonalIndex", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("category_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<double>("DeSeasonalizedDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("de_seasonalized_demand");
+
+                b.Property<double>("HistoricalAvgDemand")
+                    .HasColumnType("double precision")
+                    .HasColumnName("historical_avg_demand");
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_default");
+
+                b.Property<int>("Month")
+                    .HasColumnType("integer")
+                    .HasColumnName("month");
+
+                b.Property<double>("SeasonalityIndex")
+                    .HasColumnType("double precision")
+                    .HasColumnName("seasonality_index");
+
+                b.Property<Guid>("StockItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stock_item_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "StockItemId", "WarehouseId", "Month");
+
+                b.ToTable("inventory_seasonal_indices");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.TransferSuggestion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("ApprovedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("approved_at");
+
+                b.Property<Guid?>("ApprovedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("approved_by");
+
+                b.Property<DateOnly>("CalculationDate")
+                    .HasColumnType("date")
+                    .HasColumnName("calculation_date");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<decimal>("DestinationCurrentQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("destination_current_qty");
+
+                b.Property<decimal>("DestinationRop")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("destination_rop");
+
+                b.Property<Guid>("DestinationWarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("destination_warehouse_id");
+
+                b.Property<decimal>("EstimatedPoSavings")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("estimated_po_savings");
+
+                b.Property<decimal>("EstimatedTransferCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("estimated_transfer_cost");
+
+                b.Property<string>("GeneratedTransferNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("generated_transfer_number");
+
+                b.Property<Guid?>("GeneratedTransferOrderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("generated_transfer_order_id");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("item_name");
+
+                b.Property<string>("ItemSku")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("item_sku");
+
+                b.Property<DateTime?>("RejectedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("rejected_at");
+
+                b.Property<Guid?>("RejectedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("rejected_by");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("rejection_reason");
+
+                b.Property<decimal>("SourceAvailableQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("source_available_qty");
+
+                b.Property<decimal>("SourceExcessQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("source_excess_qty");
+
+                b.Property<Guid>("SourceWarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("source_warehouse_id");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("StockItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stock_item_id");
+
+                b.Property<decimal>("SuggestedQty")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)")
+                    .HasColumnName("suggested_qty");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Status");
+
+                b.ToTable("inventory_transfer_suggestions");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.ItalianPayroll.ItalianPayrollAccountingImport", b =>
@@ -163879,6 +164867,102 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Inventory.WeighbridgeVehicle", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.AbcXyzClassification", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumAllocation", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumMember", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumPriceBreak", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumRun", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.ConsortiumRunLine", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.OptimizationPolicy", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.PurchaseDraftExecution", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.PurchasingConsortium", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.SafetyStockCalculation", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.SeasonalIndex", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.InventoryOptimization.TransferSuggestion", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
