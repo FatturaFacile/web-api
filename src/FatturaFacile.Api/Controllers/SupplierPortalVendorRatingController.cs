@@ -1,4 +1,4 @@
-// <copyright file="SupplierPortalVendorRatingController.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierPortalVendorRatingController.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -24,34 +24,17 @@ namespace FatturaFacile.Api.Controllers;
 public sealed class SupplierPortalVendorRatingController(ISender mediator) : ControllerBase
 {
     /// <summary>Every supplier with its current rating.</summary>
-    /// <param name="search">Part of the name or code.</param>
-    /// <param name="tier">A, B, C, BLOCKED or UNRATED.</param>
-    /// <param name="minScore">Lowest score.</param>
-    /// <param name="maxScore">Highest score.</param>
-    /// <param name="sort">score, name, tier, delta or computed_at.</param>
-    /// <param name="direction">asc or desc.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="perPage">The page size.</param>
+    /// <param name="filter">The filters, sort and page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("dashboard", Name = "supplier-portal.vendor-rating.dashboard")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Dashboard(
-        [FromQuery] string? search,
-        [FromQuery] string? tier,
-        [FromQuery(Name = "min_score")] string? minScore,
-        [FromQuery(Name = "max_score")] string? maxScore,
-        [FromQuery] string? sort,
-        [FromQuery] string? direction,
-        [FromQuery] int? page,
-        [FromQuery(Name = "per_page")] int? perPage,
-        CancellationToken cancellationToken)
+    public Task<IActionResult> Dashboard([FromQuery] VendorRatingDashboardFilter filter, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListVendorRatingDashboardQuery(search, tier, Number(minScore), Number(maxScore), sort, direction, page, perPage), cancellationToken).ConfigureAwait(false);
-        var envelope = ApiResponse.Paged(result.Page);
-        return Ok(new VendorRatingDashboardResponse(Success: true, result.Page.Items, envelope.Meta, result.Distribution));
+        ArgumentNullException.ThrowIfNull(filter);
+        return DashboardAsync(filter, cancellationToken);
     }
 
     /// <summary>Rates every supplier now.</summary>
@@ -132,4 +115,12 @@ public sealed class SupplierPortalVendorRatingController(ISender mediator) : Con
 
     private static decimal? Number(string? value) =>
         decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    private async Task<IActionResult> DashboardAsync(VendorRatingDashboardFilter filter, CancellationToken cancellationToken)
+    {
+        var query = new ListVendorRatingDashboardQuery(filter.Search, filter.Tier, Number(filter.MinScore), Number(filter.MaxScore), filter.Sort, filter.Direction, filter.Page, filter.PerPage);
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var envelope = ApiResponse.Paged(result.Page);
+        return Ok(new VendorRatingDashboardResponse(Success: true, result.Page.Items, envelope.Meta, result.Distribution));
+    }
 }
