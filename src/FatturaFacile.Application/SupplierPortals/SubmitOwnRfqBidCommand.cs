@@ -2,7 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Procurement.Rfqs;
 
 namespace FatturaFacile.Application.SupplierPortals;

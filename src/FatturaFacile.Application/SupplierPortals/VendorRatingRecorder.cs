@@ -2,8 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.SupplierPortals;
 
