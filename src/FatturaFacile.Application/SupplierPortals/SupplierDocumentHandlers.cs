@@ -1,0 +1,109 @@
+// <copyright file="SupplierDocumentHandlers.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Portal.Common;
+using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.SupplierPortals;
+using MediatR;
+
+namespace FatturaFacile.Application.SupplierPortals;
+
+/// <summary>The buyer side of supplier documents.</summary>
+/// <param name="submissions">The documents.</param>
+/// <param name="requirements">The requirements.</param>
+/// <param name="suppliers">The suppliers.</param>
+/// <param name="intake">The intake.</param>
+/// <param name="reader">The reader.</param>
+/// <param name="activity">The activity recorder.</param>
+/// <param name="files">The file store.</param>
+/// <param name="context">The acting user, clock and paging.</param>
+public sealed class SupplierDocumentHandlers(
+    IRepository<SupplierDocumentSubmission> submissions,
+    IRepository<SupplierDocumentRequirement> requirements,
+    IRepository<Supplier> suppliers,
+    SupplierDocumentIntake intake,
+    SupplierOnboardingReader reader,
+    SupplierActivityRecorder activity,
+    IPortalAttachmentStore files,
+    SupplierPortalContext context)
+    : IRequestHandler<ListDocumentSubmissionsQuery, GridPagedResult<DocumentSubmissionDto>>,
+      IRequestHandler<StoreSupplierDocumentCommand, DocumentSubmissionDto>,
+      IRequestHandler<ReviewSupplierDocumentCommand, DocumentSubmissionDto>,
+      IRequestHandler<GetSupplierDocumentFileQuery, SupplierDocumentFile>
+{
+    /// <inheritdoc/>
+    public Task<GridPagedResult<DocumentSubmissionDto>> Handle(ListDocumentSubmissionsQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = submissions.Query();
+        if (request.SupplierId is { } supplierId)
+        {
+            query = query.Where(s => s.SupplierId == supplierId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Status))
+        {
+            query = query.Where(s => s.Status == request.Status);
+        }
+
+        return context.Paging.PageAsync<SupplierDocumentSubmission, DocumentSubmissionDto>(
+            query.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id),
+            request.Page,
+            request.PerPage,
+            async rows =>
+            {
+                var known = (await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id);
+                return [.. rows.Select(s => reader.ToDto(s, known.GetValueOrDefault(s.RequirementId)))];
+            },
+            cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task<DocumentSubmissionDto> Handle(StoreSupplierDocumentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var supplier = await suppliers.GetByIdAsync(request.SupplierId, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("supplier");
+        var (submission, requirement) = await intake.AddAsync(supplier, request.Document, "buyer", cancellationToken).ConfigureAwait(false);
+        await activity.BuyerAsync(supplier.Id, "DOCUMENT_STORED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return reader.ToDto(submission, requirement);
+    }
+
+    /// <inheritdoc/>
+    public async Task<DocumentSubmissionDto> Handle(ReviewSupplierDocumentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var submission = await SubmissionAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        if (submission.Status != SupplierPortalVocabulary.Pending)
+        {
+            throw SupplierPortalErrors.Invalid("already_decided", "status", "The document has already been decided.");
+        }
+
+        submission.Status = request.Accept ? SupplierPortalVocabulary.Accepted : SupplierPortalVocabulary.Rejected;
+        submission.RejectionReason = request.Accept ? null : request.Reason;
+        submission.ReviewedAt = context.Now;
+        submission.ReviewedBy = context.UserId;
+        submissions.Update(submission);
+        await activity.BuyerAsync(submission.SupplierId, request.Accept ? "DOCUMENT_ACCEPTED" : "DOCUMENT_REJECTED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var requirement = await requirements.GetByIdAsync(submission.RequirementId, cancellationToken).ConfigureAwait(false);
+        return reader.ToDto(submission, requirement);
+    }
+
+    /// <inheritdoc/>
+    public async Task<SupplierDocumentFile> Handle(GetSupplierDocumentFileQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var submission = await SubmissionAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        var content = submission.FilePath is null ? null : await files.ReadAsync(submission.FilePath, cancellationToken).ConfigureAwait(false);
+        return content is null
+            ? throw SupplierPortalErrors.Missing("document_file")
+            : new SupplierDocumentFile(content, submission.MimeType ?? "application/octet-stream", submission.OriginalName ?? "document");
+    }
+
+    private async Task<SupplierDocumentSubmission> SubmissionAsync(Guid id, CancellationToken cancellationToken) =>
+        await submissions.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("document");
+}

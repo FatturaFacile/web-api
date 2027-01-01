@@ -1,0 +1,144 @@
+// <copyright file="SupplierSelfServiceHandlers.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.SupplierPortals;
+using MediatR;
+
+namespace FatturaFacile.Application.SupplierPortals;
+
+/// <summary>What a signed-in supplier does about itself; every read and write is limited to its own records.</summary>
+/// <param name="sessions">The sessions.</param>
+/// <param name="store">The repositories.</param>
+/// <param name="intake">The document intake.</param>
+/// <param name="reader">The reader.</param>
+/// <param name="activity">The activity recorder.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class SupplierSelfServiceHandlers(
+    SupplierPortalSessions sessions,
+    SupplierSelfServiceStore store,
+    SupplierDocumentIntake intake,
+    SupplierOnboardingReader reader,
+    SupplierActivityRecorder activity,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetSupplierProfileViewQuery, SupplierPortalProfileDto>,
+      IRequestHandler<SubmitPortalDocumentCommand, DocumentSubmissionDto>,
+      IRequestHandler<ListOwnProfileChangesQuery, IReadOnlyList<ProfileChangeDto>>,
+      IRequestHandler<RequestProfileChangeCommand, ProfileChangeDto>,
+      IRequestHandler<SubmitForReviewCommand, SupplierPortalOnboardingDto>
+{
+    /// <inheritdoc/>
+    public async Task<SupplierPortalProfileDto> Handle(GetSupplierProfileViewQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var supplier = (await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false)).Supplier;
+        var contact = supplier.ContactId is { } contactId ? await store.Contacts.GetByIdAsync(contactId, cancellationToken).ConfigureAwait(false) : null;
+        var onboarding = await OnboardingAsync(supplier.Id, cancellationToken).ConfigureAwait(false);
+        var requirements = onboarding is null ? [] : await reader.RequirementsAsync(supplier, onboarding.Country, cancellationToken).ConfigureAwait(false);
+        var documents = await store.Documents.ListAsync(d => d.SupplierId == supplier.Id, cancellationToken).ConfigureAwait(false);
+        var known = requirements.ToDictionary(r => r.Id);
+        var showReason = onboarding?.Status is SupplierPortalVocabulary.DocumentsRequired or SupplierPortalVocabulary.Rejected;
+        return new SupplierPortalProfileDto(
+            supplier.Id,
+            supplier.CompanyName,
+            supplier.VatNumber,
+            supplier.QualificationStatus,
+            contact?.Email,
+            contact?.Phone,
+            contact?.Pec,
+            contact?.SdiCode,
+            onboarding?.Status,
+            showReason ? onboarding!.StatusReason : null,
+            onboarding is not null && AcceptsInput(onboarding.Status),
+            [.. requirements.Select(SupplierOnboardingReader.ToDto)],
+            [.. documents.OrderByDescending(d => d.CreatedAt).Select(d => reader.ToDto(d, known.GetValueOrDefault(d.RequirementId)))]);
+    }
+
+    /// <inheritdoc/>
+    public async Task<DocumentSubmissionDto> Handle(SubmitPortalDocumentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
+        var (submission, requirement) = await intake.AddAsync(identity.Supplier, request.Document, "portal", cancellationToken).ConfigureAwait(false);
+        await activity.SupplierAsync(identity, "DOCUMENT_SUBMITTED", "document", submission.Id, request.Client, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return reader.ToDto(submission, requirement);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<ProfileChangeDto>> Handle(ListOwnProfileChangesQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var supplierId = (await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false)).Supplier.Id;
+        var rows = await store.Changes.ListAsync(c => c.SupplierId == supplierId, cancellationToken).ConfigureAwait(false);
+        return [.. rows.OrderByDescending(c => c.CreatedAt).Select(SupplierProfileChangeHandlers.ToDto)];
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProfileChangeDto> Handle(RequestProfileChangeCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
+        var input = request.Input;
+        string?[] values = [input.CompanyName, input.Email, input.Phone, input.Pec, input.SdiCode];
+        if (values.All(string.IsNullOrWhiteSpace))
+        {
+            throw SupplierPortalErrors.Invalid("nothing_to_change", "company_name", "Nothing to change was given.");
+        }
+
+        var change = new SupplierProfileChange
+        {
+            SupplierId = identity.Supplier.Id,
+            RequestedByUserId = identity.User?.Id,
+            CompanyName = input.CompanyName,
+            Email = input.Email,
+            Phone = input.Phone,
+            Pec = input.Pec,
+            SdiCode = input.SdiCode,
+            Reason = input.Reason,
+            Status = SupplierPortalVocabulary.Pending,
+        };
+        change.AssignTenant(identity.Supplier.TenantId);
+        await store.Changes.AddAsync(change, cancellationToken).ConfigureAwait(false);
+        await activity.SupplierAsync(identity, "PROFILE_CHANGE_REQUESTED", "profile_change", change.Id, request.Client, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return SupplierProfileChangeHandlers.ToDto(change);
+    }
+
+    /// <inheritdoc/>
+    public async Task<SupplierPortalOnboardingDto> Handle(SubmitForReviewCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
+        var supplier = identity.Supplier;
+        var onboarding = await OnboardingAsync(supplier.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("onboarding");
+        if (!AcceptsInput(onboarding.Status))
+        {
+            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "The onboarding cannot change to this status.");
+        }
+
+        var missing = await reader.MissingAsync(supplier, onboarding.Country, acceptedOnly: false, cancellationToken).ConfigureAwait(false);
+        if (missing.Count > 0)
+        {
+            throw SupplierPortalErrors.Invalid("documents_missing", "status", "Mandatory documents are missing.");
+        }
+
+        onboarding.Status = SupplierPortalVocabulary.UnderReview;
+        onboarding.StatusReason = null;
+        store.Onboardings.Update(onboarding);
+        await activity.SupplierAsync(identity, "ONBOARDING_SUBMITTED", "onboarding", onboarding.Id, request.Client, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static bool AcceptsInput(string status) =>
+        status is SupplierPortalVocabulary.Invited or SupplierPortalVocabulary.RegistrationSubmitted or SupplierPortalVocabulary.DocumentsRequired;
+
+    private async Task<SupplierPortalOnboarding?> OnboardingAsync(Guid supplierId, CancellationToken cancellationToken)
+    {
+        var rows = await store.Onboardings.ListAsync(o => o.SupplierId == supplierId, cancellationToken).ConfigureAwait(false);
+        return rows.Count > 0 ? rows[0] : null;
+    }
+}
