@@ -41,7 +41,12 @@
     "supplier_portal.errors.contact_missing": "Il fornitore non ha un’anagrafica su cui registrare il conto.",
     "supplier_portal.errors.callback_required": "Confermare la modifica telefonando al fornitore prima di approvarla.",
     "supplier_portal.errors.bank_change_own_request": "Chi ha inserito la richiesta non può deciderla.",
-    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta."
+    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta.",
+    "supplier_portal.errors.override_not_found": "La deroga non è stata trovata.",
+    "supplier_portal.errors.override_expiry_in_past": "La deroga deve scadere nel futuro.",
+    "supplier_portal.errors.override_expiry_too_far": "Una deroga dura al massimo 90 giorni.",
+    "problems.supplier_override_already_revoked": "La deroga è già stata revocata.",
+    "problems.supplier_documents_blocked": "Il fornitore :supplier non può essere pagato: documenti mancanti, respinti o scaduti (:documents)."
   },
   "de-CH": {
     "supplier_portal.messages.saved": "Gespeichert.",
@@ -85,7 +90,12 @@
     "supplier_portal.errors.contact_missing": "Der Lieferant hat keinen Kontaktdatensatz für das Konto.",
     "supplier_portal.errors.callback_required": "Bestätigen Sie die Änderung vor der Genehmigung telefonisch beim Lieferanten.",
     "supplier_portal.errors.bank_change_own_request": "Wer den Antrag erfasst hat, darf nicht darüber entscheiden.",
-    "supplier_portal.errors.bank_change_decided_by_you": "Sie haben über diesen Antrag bereits entschieden."
+    "supplier_portal.errors.bank_change_decided_by_you": "Sie haben über diesen Antrag bereits entschieden.",
+    "supplier_portal.errors.override_not_found": "Die Ausnahme wurde nicht gefunden.",
+    "supplier_portal.errors.override_expiry_in_past": "Die Ausnahme muss in der Zukunft enden.",
+    "supplier_portal.errors.override_expiry_too_far": "Eine Ausnahme gilt höchstens 90 Tage.",
+    "problems.supplier_override_already_revoked": "Die Ausnahme wurde bereits widerrufen.",
+    "problems.supplier_documents_blocked": "Der Lieferant :supplier kann nicht bezahlt werden: Dokumente fehlen, sind abgelehnt oder abgelaufen (:documents)."
   },
   "fr-CH": {
     "supplier_portal.messages.saved": "Enregistré.",
@@ -129,7 +139,12 @@
     "supplier_portal.errors.contact_missing": "Le fournisseur n’a pas de fiche contact pour enregistrer le compte.",
     "supplier_portal.errors.callback_required": "Confirmez le changement par téléphone avec le fournisseur avant de l’approuver.",
     "supplier_portal.errors.bank_change_own_request": "La personne ayant saisi la demande ne peut pas la trancher.",
-    "supplier_portal.errors.bank_change_decided_by_you": "Vous avez déjà statué sur cette demande."
+    "supplier_portal.errors.bank_change_decided_by_you": "Vous avez déjà statué sur cette demande.",
+    "supplier_portal.errors.override_not_found": "La dérogation est introuvable.",
+    "supplier_portal.errors.override_expiry_in_past": "La dérogation doit expirer dans le futur.",
+    "supplier_portal.errors.override_expiry_too_far": "Une dérogation dure au maximum 90 jours.",
+    "problems.supplier_override_already_revoked": "La dérogation a déjà été révoquée.",
+    "problems.supplier_documents_blocked": "Le fournisseur :supplier ne peut pas être payé : documents manquants, refusés ou expirés (:documents)."
   },
   "en": {
     "supplier_portal.messages.saved": "Saved.",
@@ -173,7 +188,12 @@
     "supplier_portal.errors.contact_missing": "The supplier has no contact record to hold the account.",
     "supplier_portal.errors.callback_required": "Verify the change by calling the supplier before approving it.",
     "supplier_portal.errors.bank_change_own_request": "The requester cannot decide on their own request.",
-    "supplier_portal.errors.bank_change_decided_by_you": "You have already decided on this request."
+    "supplier_portal.errors.bank_change_decided_by_you": "You have already decided on this request.",
+    "supplier_portal.errors.override_not_found": "The override was not found.",
+    "supplier_portal.errors.override_expiry_in_past": "The override must end in the future.",
+    "supplier_portal.errors.override_expiry_too_far": "An override lasts at most 90 days.",
+    "problems.supplier_override_already_revoked": "The override has already been revoked.",
+    "problems.supplier_documents_blocked": "The supplier :supplier cannot be paid: documents missing, rejected or expired (:documents)."
   },
   "it-IT": {
     "supplier_portal.messages.saved": "Salvato.",
@@ -217,6 +237,11 @@
     "supplier_portal.errors.contact_missing": "Il fornitore non ha un’anagrafica su cui registrare il conto.",
     "supplier_portal.errors.callback_required": "Confermare la modifica telefonando al fornitore prima di approvarla.",
     "supplier_portal.errors.bank_change_own_request": "Chi ha inserito la richiesta non può deciderla.",
-    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta."
+    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta.",
+    "supplier_portal.errors.override_not_found": "La deroga non è stata trovata.",
+    "supplier_portal.errors.override_expiry_in_past": "La deroga deve scadere nel futuro.",
+    "supplier_portal.errors.override_expiry_too_far": "Una deroga dura al massimo 90 giorni.",
+    "problems.supplier_override_already_revoked": "La deroga è già stata revocata.",
+    "problems.supplier_documents_blocked": "Il fornitore :supplier non può essere pagato: documenti mancanti, respinti o scaduti (:documents)."
   }
 }

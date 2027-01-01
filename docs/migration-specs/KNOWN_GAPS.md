@@ -284,10 +284,9 @@ The Mod044 budget check reads the budgeting versions, controlling plans and gene
 
 The module (177 routes) is cut by topic, not in specification order. Done (45 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding, registration and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Paths and field names follow the web-frontend clients. Open:
 
-- `GET onboardings/{id}` returns no `assessment` or `risk`, and the only blocker is `document_not_accepted`: qualification assessments, checks and risk profiles belong to later slices, so an approval always gives `qualified`.
 - No two-factor authentication (`auth/second-factor`, `auth/2fa/*`, the `two_factor_*` fields of portal users).
 - `profile` also carries the requirements and documents; activity rows carry no `diff`.
-- The frontend also calls `dashboard`, `compliance`, `dossier`, `org/users`, `invoices` and the order, RFQ, ASN, rating and self-billing routes, which belong to later slices.
+- The frontend also calls `dashboard`, `org/users`, `invoices` and the order, RFQ, ASN, rating and self-billing routes, which belong to later slices.
 - Registration has no screen in the supplier area: only the older `SupplierSelfServiceApiService` of the frontend calls it and `submit-for-review`, and it sends `X-Supplier-Token`, while this API takes the bearer session.
 - The sign-in mail of `auth/login-request` carries the code only, no link. The request is answered after at least 1.2 seconds, so a slower mail server can still tell known addresses apart.
 - Each new code gives five more attempts; only the sign-in rate limit bounds how many codes are requested.
@@ -295,6 +294,17 @@ The module (177 routes) is cut by topic, not in specification order. Done (45 ro
 - A signed-in GET updates the last access time of the session token; no other GET writes.
 - The supplier certificate vault of the supplier master is separate from the portal documents.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
+## T2-252 to T2-254 supplier-portal (slices 4-6 of 12)
+
+Done (35 routes): qualification criteria, assessments, checks and risk profiles (T2-252); bank detail changes of staff and supplier with the portal summary (T2-253); compliance dossiers, standard document catalogue, emergency overrides and the supplier's dossier and compliance matrix (T2-254). Open:
+
+- `GET supplier-self-service/dashboard` is not ported: it counts RFQs, orders, change proposals, ASNs and invoices of slices that are not done.
+- A bank detail change needs no re-authentication of the supplier and sends no notification (Laravel did neither). The protection is the callback and two approvers other than the requester.
+- No check of a tax identifier or register runs by itself: supplier checks are recorded by hand.
+- A requirement of criticality `high` or `critical` is shown as `BLOCKING` and stops purchase orders and payments; `low` and `medium` only warn. Requirements seeded by the earlier default list keep their codes and stay `high`.
+- The longest override is fixed at 90 days; no reminder is sent before a document or an override expires.
+- The unit and HTTP tests are written and compiled, but have not been run. The migrations have not been applied to a database.
 
 ## Installation mail server (SMTP)
 

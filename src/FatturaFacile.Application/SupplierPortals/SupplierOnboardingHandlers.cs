@@ -217,7 +217,7 @@ public sealed class SupplierOnboardingHandlers(
             if (readiness.Blockers.Count > 0)
             {
                 var codes = string.Join(", ", readiness.Blockers.Select(b => b.Detail is null ? b.Code : $"{b.Code} ({b.Detail})"));
-                throw SupplierPortalErrors.Invalid("approval_blocked", "status", $"The supplier cannot be approved yet: {codes}.");
+                throw SupplierPortalErrors.Invalid("approval_blocked", "status", $"Approval is not possible yet: {codes}.");
             }
 
             var status = string.Equals(readiness.Assessment?.Outcome, SupplierPortalVocabulary.Conditional, StringComparison.Ordinal)

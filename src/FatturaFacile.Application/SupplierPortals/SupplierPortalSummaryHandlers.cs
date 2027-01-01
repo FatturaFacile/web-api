@@ -34,9 +34,14 @@ public sealed class SupplierPortalSummaryHandlers(
     ];
 
     /// <inheritdoc/>
-    public async Task<SupplierPortalSummaryDto> Handle(GetSupplierPortalSummaryQuery request, CancellationToken cancellationToken)
+    public Task<SupplierPortalSummaryDto> Handle(GetSupplierPortalSummaryQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return SummariseAsync(cancellationToken);
+    }
+
+    private async Task<SupplierPortalSummaryDto> SummariseAsync(CancellationToken cancellationToken)
+    {
         var rows = await onboardings.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var risks = await profiles.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var horizon = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(30);

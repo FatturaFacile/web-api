@@ -29,6 +29,9 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<SupplierPortalGate>();
         _ = services.AddScoped<SupplierBankChangeStore>();
         _ = services.AddScoped<SupplierBankChangeDesk>();
+        _ = services.AddScoped<SupplierComplianceStore>();
+        _ = services.AddScoped<SupplierDossierBuilder>();
+        _ = services.AddScoped<SupplierDossierGate>();
         return services;
     }
 }

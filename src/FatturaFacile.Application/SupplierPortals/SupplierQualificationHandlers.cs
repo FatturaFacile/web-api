@@ -31,11 +31,10 @@ public sealed class SupplierQualificationHandlers(
       IRequestHandler<CompleteQualificationAssessmentCommand, QualificationAssessmentDto>
 {
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<QualificationCriterionDto>> Handle(ListQualificationCriteriaQuery request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<QualificationCriterionDto>> Handle(ListQualificationCriteriaQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var rows = await store.Criteria.ListAsync(request.ActiveOnly ? c => c.IsActive : null, cancellationToken).ConfigureAwait(false);
-        return [.. rows.OrderBy(c => c.SortOrder).ThenBy(c => c.Code, StringComparer.Ordinal).Select(SupplierQualificationScoring.ToDto)];
+        return ListAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -96,18 +95,26 @@ public sealed class SupplierQualificationHandlers(
         return CompleteAsync(request.Id, cancellationToken);
     }
 
+    private static void RequireDraft(SupplierQualificationAssessment assessment)
+    {
+        if (!string.Equals(assessment.Status, SupplierPortalVocabulary.Draft, StringComparison.Ordinal))
+        {
+            throw SupplierPortalErrors.Invalid("assessment_completed", "status", "It has been completed and cannot be changed.");
+        }
+    }
+
+    private async Task<IReadOnlyList<QualificationCriterionDto>> ListAsync(ListQualificationCriteriaQuery request, CancellationToken cancellationToken)
+    {
+        var rows = await store.Criteria.ListAsync(request.ActiveOnly ? c => c.IsActive : null, cancellationToken).ConfigureAwait(false);
+        return [.. rows.OrderBy(c => c.SortOrder).ThenBy(c => c.Code, StringComparer.Ordinal).Select(SupplierQualificationScoring.ToDto)];
+    }
+
     private async Task<QualificationCriterionDto> SaveAsync(SaveQualificationCriterionCommand request, CancellationToken cancellationToken)
     {
         var input = request.Input;
-        SupplierQualificationCriterion criterion;
-        if (request.Id is { } id)
-        {
-            criterion = await store.Criteria.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("criterion");
-        }
-        else
-        {
-            criterion = new SupplierQualificationCriterion { MaxScore = 5, IsActive = true };
-        }
+        var criterion = request.Id is { } id
+            ? await store.Criteria.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("criterion")
+            : new SupplierQualificationCriterion { MaxScore = 5, IsActive = true };
 
         var code = input.Code ?? criterion.Code;
         var criterionId = criterion.Id;
@@ -184,14 +191,6 @@ public sealed class SupplierQualificationHandlers(
         await ApplyScoresAsync(assessment, request.Input.Scores ?? [], cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await GetAsync(assessment.Id, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static void RequireDraft(SupplierQualificationAssessment assessment)
-    {
-        if (!string.Equals(assessment.Status, SupplierPortalVocabulary.Draft, StringComparison.Ordinal))
-        {
-            throw SupplierPortalErrors.Invalid("assessment_completed", "status", "A completed assessment cannot be changed.");
-        }
     }
 
     private async Task ApplyScoresAsync(SupplierQualificationAssessment assessment, IReadOnlyList<QualificationScoreInput> inputs, CancellationToken cancellationToken)

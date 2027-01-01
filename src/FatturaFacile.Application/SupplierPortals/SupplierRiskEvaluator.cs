@@ -167,7 +167,7 @@ public sealed class SupplierRiskEvaluator(
         var covered = accepted.Where(d => d.ExpiresAt is not { } end || end >= today).Select(d => d.RequirementId).ToHashSet();
 
         var expired = applicable
-            .Where(r => r.IsMandatory && !covered.Contains(r.Id) && accepted.Any(d => d.RequirementId == r.Id))
+            .Where(r => r.IsMandatory && !covered.Contains(r.Id) && accepted.Exists(d => d.RequirementId == r.Id))
             .ToList();
         reasons.AddRange(expired.Take(2).Select(r => new SupplierRiskReasonDto("document_expired", 40, r.Code)));
 

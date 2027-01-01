@@ -11,4 +11,8 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="Accept">Whether accepted.</param>
 /// <param name="Reason">The rejection reason.</param>
 /// <param name="Details">Corrections of the reviewer.</param>
-public sealed record ReviewSupplierDocumentCommand(Guid Id, bool Accept, string? Reason, AcceptDocumentInput? Details = null) : IRequest<DocumentSubmissionDto>;
+public sealed record ReviewSupplierDocumentCommand(Guid Id, bool Accept, string? Reason, AcceptDocumentInput? Details = null) : IRequest<DocumentSubmissionDto>
+{
+    /// <summary>Gets notes only the buyer sees.</summary>
+    public string? ReviewerNotes { get; init; }
+}

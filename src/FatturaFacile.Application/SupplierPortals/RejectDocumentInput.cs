@@ -6,4 +6,5 @@ namespace FatturaFacile.Application.SupplierPortals;
 
 /// <summary>The body of a rejection.</summary>
 /// <param name="Reason">The reason.</param>
-public sealed record RejectDocumentInput(string? Reason);
+/// <param name="ReviewerNotes">Notes only the buyer sees.</param>
+public sealed record RejectDocumentInput(string? Reason, string? ReviewerNotes = null);

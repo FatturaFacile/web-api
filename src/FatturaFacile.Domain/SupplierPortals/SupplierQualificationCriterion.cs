@@ -27,7 +27,7 @@ public sealed class SupplierQualificationCriterion : BaseEnterpriseEntity, ITena
     /// <summary>Gets or sets the highest score.</summary>
     public int MaxScore { get; set; }
 
-    /// <summary>Gets or sets whether it is part of new assessments.</summary>
+    /// <summary>Gets or sets a value indicating whether it is part of new assessments.</summary>
     public bool IsActive { get; set; }
 
     /// <summary>Gets or sets the position in the checklist.</summary>

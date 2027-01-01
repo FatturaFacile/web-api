@@ -99,7 +99,7 @@ public sealed class SupplierBankChangeHandlers(
             await gate.RequireBankDecisionAsync(cancellationToken).ConfigureAwait(false);
             if (change.RequestedBy == userId)
             {
-                throw new ForbiddenAccessException("supplier_portal.errors.bank_change_own_request", "The requester cannot decide on their own request.");
+                throw new ForbiddenAccessException("supplier_portal.errors.bank_change_own_request", "Nobody can decide on what they asked for.");
             }
         }
 
@@ -137,11 +137,11 @@ public sealed class SupplierBankChangeHandlers(
         return "SUPPLIER_BANK_CHANGE_CANCELLED";
     }
 
-    private async Task RecordAsync(SupplierBankChange change, string decision, string? comment, Guid userId, CancellationToken cancellationToken)
+    private Task RecordAsync(SupplierBankChange change, string decision, string? comment, Guid userId, CancellationToken cancellationToken)
     {
         var approval = new SupplierBankChangeApproval { RequestId = change.Id, UserId = userId, Decision = decision, Comment = comment, DecidedAt = context.Now };
         approval.AssignTenant(change.TenantId);
-        await store.Approvals.AddAsync(approval, cancellationToken).ConfigureAwait(false);
+        return store.Approvals.AddAsync(approval, cancellationToken);
     }
 
     private async Task<IReadOnlyList<SupplierBankChangeApproval>> DecisionsAsync(SupplierBankChange change, Guid userId, CancellationToken cancellationToken)
@@ -156,7 +156,7 @@ public sealed class SupplierBankChangeHandlers(
     {
         if (change.CallbackVerifiedAt is null)
         {
-            throw SupplierPortalErrors.Invalid("callback_required", "status", "Verify the change by calling the supplier before approving it.");
+            throw SupplierPortalErrors.Invalid("callback_required", "status", "Call the supplier to verify the new account before approving.");
         }
 
         var previous = await DecisionsAsync(change, userId, cancellationToken).ConfigureAwait(false);

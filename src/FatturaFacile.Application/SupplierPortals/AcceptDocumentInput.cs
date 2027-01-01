@@ -8,4 +8,5 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="Reference">The reference.</param>
 /// <param name="IssuedAt">The issue date.</param>
 /// <param name="ExpiresAt">The expiry date.</param>
-public sealed record AcceptDocumentInput(string? Reference, DateOnly? IssuedAt, DateOnly? ExpiresAt);
+/// <param name="ReviewerNotes">Notes only the buyer sees.</param>
+public sealed record AcceptDocumentInput(string? Reference, DateOnly? IssuedAt, DateOnly? ExpiresAt, string? ReviewerNotes = null);

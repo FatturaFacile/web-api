@@ -30,9 +30,14 @@ public sealed record SupplierQualificationStore(
     /// <param name="assessments">The assessments.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The views.</returns>
-    public async Task<IReadOnlyList<QualificationAssessmentDto>> PresentAsync(IReadOnlyList<SupplierQualificationAssessment> assessments, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<QualificationAssessmentDto>> PresentAsync(IReadOnlyList<SupplierQualificationAssessment> assessments, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(assessments);
+        return PresentCoreAsync(assessments, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<QualificationAssessmentDto>> PresentCoreAsync(IReadOnlyList<SupplierQualificationAssessment> assessments, CancellationToken cancellationToken)
+    {
         var ids = assessments.Select(a => a.Id).ToList();
         var scores = await Scores.ListAsync(s => ids.Contains(s.AssessmentId), cancellationToken).ConfigureAwait(false);
         var criteria = await Criteria.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);

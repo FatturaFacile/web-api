@@ -60,9 +60,24 @@ public sealed class SupplierBankChangeDesk(SupplierBankChangeStore store, Suppli
     /// <param name="changes">The requests.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The views.</returns>
-    public async Task<IReadOnlyList<SupplierBankChangeDto>> PresentAsync(IReadOnlyList<SupplierBankChange> changes, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SupplierBankChangeDto>> PresentAsync(IReadOnlyList<SupplierBankChange> changes, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(changes);
+        return PresentCoreAsync(changes, cancellationToken);
+    }
+
+    /// <summary>Changes the account of the supplier; the caller saves.</summary>
+    /// <param name="change">The fully approved request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task ApplyAsync(SupplierBankChange change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return ApplyCoreAsync(change, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<SupplierBankChangeDto>> PresentCoreAsync(IReadOnlyList<SupplierBankChange> changes, CancellationToken cancellationToken)
+    {
         var ids = changes.Select(c => c.Id).ToList();
         var supplierIds = changes.Select(c => c.SupplierId).ToList();
         var approvals = await store.Approvals.ListAsync(a => ids.Contains(a.RequestId), cancellationToken).ConfigureAwait(false);
@@ -94,16 +109,6 @@ public sealed class SupplierBankChangeDesk(SupplierBankChangeStore store, Suppli
         ];
     }
 
-    /// <summary>Changes the account of the supplier; the caller saves.</summary>
-    /// <param name="change">The fully approved request.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task.</returns>
-    public Task ApplyAsync(SupplierBankChange change, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        return ApplyCoreAsync(change, cancellationToken);
-    }
-
     private async Task<SupplierBankChange> OpenCoreAsync(Supplier supplier, SupplierBankChangeInput input, string source, Guid? requestedBy, CancellationToken cancellationToken)
     {
         var iban = IbanValidator.Normalize(input.Iban);
@@ -122,7 +127,7 @@ public sealed class SupplierBankChangeDesk(SupplierBankChangeStore store, Suppli
         var supplierId = supplier.Id;
         if (await store.Changes.AnyAsync(c => c.SupplierId == supplierId && c.Status == SupplierPortalVocabulary.Pending, cancellationToken).ConfigureAwait(false))
         {
-            throw SupplierPortalErrors.Invalid("bank_change_open", "iban", "A bank detail change of this supplier is already open.");
+            throw SupplierPortalErrors.Invalid("bank_change_open", "iban", "A bank detail request is already open.");
         }
 
         var change = new SupplierBankChange
