@@ -10,7 +10,9 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <summary>Rules of <see cref="SaveDiscountMatrixCommand"/>.</summary>
 public sealed class SaveDiscountMatrixCommandValidator : AbstractValidator<SaveDiscountMatrixCommand>
 {
-    /// <summary>Creates the save discount matrix command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SaveDiscountMatrixCommandValidator"/> class.
+    /// </summary>
     public SaveDiscountMatrixCommandValidator()
     {
         _ = RuleFor(c => c.Input.SupplierId).NotNull().When(c => c.Id is null).OverridePropertyName("supplier_id");

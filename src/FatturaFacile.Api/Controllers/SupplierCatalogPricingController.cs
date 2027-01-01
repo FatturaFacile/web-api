@@ -41,7 +41,7 @@ public sealed class SupplierCatalogPricingController(ISender mediator, ResourceM
         [FromQuery] int? page,
         [FromQuery(Name = "per_page")] int? perPage,
         CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Paged(await mediator.Send(new ListPriceDiffsQuery(supplierId, Flag(onlyAlerts) == true, page, perPage), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Paged(await mediator.Send(new ListPriceDiffsQuery(supplierId, SupplierCatalogHttp.Flag(onlyAlerts) == true, page, perPage), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>A report with its changes.</summary>
     /// <param name="reportId">The report identifier.</param>
@@ -67,7 +67,7 @@ public sealed class SupplierCatalogPricingController(ISender mediator, ResourceM
         [FromQuery(Name = "per_page")] int? perPage,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new GetPriceDiffQuery(reportId, Flag(onlyAlerts) == true, Flag(promoted), minDelta, search, page, perPage), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new GetPriceDiffQuery(reportId, SupplierCatalogHttp.Flag(onlyAlerts) == true, SupplierCatalogHttp.Flag(promoted), minDelta, search, page, perPage), cancellationToken).ConfigureAwait(false);
         var data = new { report = result.Report, items = result.Items.Items };
         var message = await messages.TranslateAsync("supplier_catalog.messages.loaded", "Data loaded", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(data, message, result.Items.ToMeta()));
@@ -119,11 +119,4 @@ public sealed class SupplierCatalogPricingController(ISender mediator, ResourceM
         var message = await messages.TranslateAsync("supplier_catalog.messages.purchase_orders_created", "Purchase orders created", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
-
-    private static bool? Flag(string? value) => value?.ToUpperInvariant() switch
-    {
-        "1" or "TRUE" => true,
-        "0" or "FALSE" => false,
-        _ => null,
-    };
 }

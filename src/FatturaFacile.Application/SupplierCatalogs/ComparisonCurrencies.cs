@@ -35,7 +35,7 @@ public static class ComparisonCurrencies
             .OrderByDescending(r => r.EffectiveDate)
             .ToList();
         var direct = rows.Find(r => string.Equals(r.Source, from, StringComparison.Ordinal));
-        var rate = direct?.Rate ?? (rows.Count > 0 ? 1m / rows[0].Rate : (decimal?)null);
+        var rate = direct?.Rate ?? (rows.Count > 0 ? 1m / rows[0].Rate : null);
         return rate is { } value ? Math.Round(value, 6, MidpointRounding.AwayFromZero) : null;
     }
 }

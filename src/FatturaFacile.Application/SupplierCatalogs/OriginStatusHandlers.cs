@@ -82,8 +82,19 @@ public sealed class OriginStatusHandlers(
     }
 
     private static OriginStatusDto Map(SupplierOriginStatus s) => new(
-        s.Id, s.SupplierId, s.ItemId, s.OriginCountry, s.PreferentialStatus, s.AgreementCode, s.HsCode,
-        s.DutyRatePercent, s.PreferentialDutyRatePercent, s.ValidFrom, s.ValidUntil, s.Notes, s.CreatedAt);
+        s.Id,
+        s.SupplierId,
+        s.ItemId,
+        s.OriginCountry,
+        s.PreferentialStatus,
+        s.AgreementCode,
+        s.HsCode,
+        s.DutyRatePercent,
+        s.PreferentialDutyRatePercent,
+        s.ValidFrom,
+        s.ValidUntil,
+        s.Notes,
+        s.CreatedAt);
 
     private async Task<SupplierOriginStatus> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await statuses.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CatalogErrors.Missing("origin_status");

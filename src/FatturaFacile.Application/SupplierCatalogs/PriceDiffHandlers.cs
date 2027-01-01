@@ -68,12 +68,30 @@ public sealed class PriceDiffHandlers(
     }
 
     private static PriceDiffItemDto Map(CatalogPriceDiffItem i) => new(
-        i.Id, i.ReportId, i.ExternalItemId, i.SupplierId, i.SupplierSku, i.ManufacturerCode, i.EanGtin, i.Description, i.Currency,
-        i.OldListPrice, i.NewListPrice, i.OldNetPrice, i.NewNetPrice, i.DeltaPercent, i.ExceedsThreshold, i.IsPromotedProduct,
-        i.PromotedProductId, i.ProductCostPrice, i.ProductSalePrice,
+        i.Id,
+        i.ReportId,
+        i.ExternalItemId,
+        i.SupplierId,
+        i.SupplierSku,
+        i.ManufacturerCode,
+        i.EanGtin,
+        i.Description,
+        i.Currency,
+        i.OldListPrice,
+        i.NewListPrice,
+        i.OldNetPrice,
+        i.NewNetPrice,
+        i.DeltaPercent,
+        i.ExceedsThreshold,
+        i.IsPromotedProduct,
+        i.PromotedProductId,
+        i.ProductCostPrice,
+        i.ProductSalePrice,
         i.IsPromotedProduct ? CatalogMath.MarginPercent(i.ProductCostPrice, i.ProductSalePrice) : null,
         i.IsPromotedProduct ? CatalogMath.MarginPercent(i.NewNetPrice, i.ProductSalePrice) : null,
-        i.ImpactedQuotesCount, i.ImpactedBomsCount, i.RecalculatedAt);
+        i.ImpactedQuotesCount,
+        i.ImpactedBomsCount,
+        i.RecalculatedAt);
 
     private async Task<IReadOnlyList<PriceDiffReportDto>> MapAsync(IReadOnlyList<CatalogPriceDiffReport> rows, CancellationToken cancellationToken)
     {
@@ -83,8 +101,20 @@ public sealed class PriceDiffHandlers(
         return
         [
             .. rows.Select(r => new PriceDiffReportDto(
-                r.Id, r.ImportId, files.GetValueOrDefault(r.ImportId), r.SupplierId, names.GetValueOrDefault(r.SupplierId), r.ThresholdPercent,
-                r.ItemsCompared, r.ItemsChanged, r.ItemsAboveThreshold, r.ItemsNew, r.PromotedImpacted, r.Status, r.GeneratedAt, r.CreatedAt)),
+                r.Id,
+                r.ImportId,
+                files.GetValueOrDefault(r.ImportId),
+                r.SupplierId,
+                names.GetValueOrDefault(r.SupplierId),
+                r.ThresholdPercent,
+                r.ItemsCompared,
+                r.ItemsChanged,
+                r.ItemsAboveThreshold,
+                r.ItemsNew,
+                r.PromotedImpacted,
+                r.Status,
+                r.GeneratedAt,
+                r.CreatedAt)),
         ];
     }
 
@@ -121,7 +151,7 @@ public sealed class PriceDiffHandlers(
         }
 
         var items = await paging.PageAsync<CatalogPriceDiffItem, PriceDiffItemDto>(
-            query.OrderByDescending(d => d.DeltaPercent).ThenBy(d => d.Id),
+            query.OrderByDescending(d => (double)d.DeltaPercent).ThenBy(d => d.Id),
             request.Page,
             request.PerPage,
             rows => Task.FromResult<IReadOnlyList<PriceDiffItemDto>>([.. rows.Select(Map)]),

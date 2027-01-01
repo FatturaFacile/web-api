@@ -16,7 +16,6 @@ public static class CatalogMath
     /// <summary>Runs the cascade operation.</summary>
     /// <param name="unitList">The unit list.</param>
     /// <param name="discounts">The discounts.</param>
-    /// <param name="decimaldiscounts">The decimaldiscounts.</param>
     /// <returns>The result of the cascade operation.</returns>
     public static decimal Cascade(decimal unitList, params decimal[] discounts)
     {
@@ -53,7 +52,7 @@ public static class CatalogMath
     /// <returns>The result of the delta percent operation.</returns>
     public static decimal DeltaPercent(decimal oldPrice, decimal newPrice)
     {
-        decimal fromNothing = newPrice > 0m ? 100m : 0m;
+        var fromNothing = newPrice > 0m ? 100m : 0m;
         return oldPrice <= 0m ? fromNothing : Math.Round((newPrice - oldPrice) / oldPrice * 100m, 3, MidpointRounding.AwayFromZero);
     }
 

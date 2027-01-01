@@ -9,7 +9,9 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <summary>Rules of <see cref="SaveEtimMappingCommand"/>.</summary>
 public sealed class SaveEtimMappingCommandValidator : AbstractValidator<SaveEtimMappingCommand>
 {
-    /// <summary>Creates the save etim mapping command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SaveEtimMappingCommandValidator"/> class.
+    /// </summary>
     public SaveEtimMappingCommandValidator()
     {
         _ = RuleFor(c => c.Input.EtimClassCode).NotEmpty().When(c => c.Id is null).OverridePropertyName("etim_class_code");

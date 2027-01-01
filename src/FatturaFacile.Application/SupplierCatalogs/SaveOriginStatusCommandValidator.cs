@@ -10,7 +10,9 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <summary>Rules of <see cref="SaveOriginStatusCommand"/>.</summary>
 public sealed class SaveOriginStatusCommandValidator : AbstractValidator<SaveOriginStatusCommand>
 {
-    /// <summary>Creates the save origin status command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SaveOriginStatusCommandValidator"/> class.
+    /// </summary>
     public SaveOriginStatusCommandValidator()
     {
         _ = RuleFor(c => c.Input.SupplierId).NotNull().When(c => c.Id is null).OverridePropertyName("supplier_id");
@@ -21,7 +23,7 @@ public sealed class SaveOriginStatusCommandValidator : AbstractValidator<SaveOri
         _ = RuleFor(c => c.Input.PreferentialStatus).NotEmpty().When(c => c.Id is null).OverridePropertyName("preferential_status");
         _ = RuleFor(c => c.Input.PreferentialStatus).Must(v => v is null || CatalogVocabulary.PreferentialStatuses.Contains(v, StringComparer.Ordinal)).OverridePropertyName("preferential_status");
         _ = RuleFor(c => c.Input.AgreementCode).MaximumLength(60).OverridePropertyName("agreement_code");
-        _ = RuleFor(c => c.Input.HsCode).MaximumLength(12).Must(v => v is null || v.All(ch => char.IsAsciiDigit(ch) || ch is '.' or ' ')).OverridePropertyName("hs_code");
+        _ = RuleFor(c => c.Input.HsCode).MaximumLength(12).Must(v => v?.All(ch => char.IsAsciiDigit(ch) || ch is '.' or ' ') != false).OverridePropertyName("hs_code");
         _ = RuleFor(c => c.Input.DutyRatePercent).InclusiveBetween(0m, 100m).OverridePropertyName("duty_rate_percent");
         _ = RuleFor(c => c.Input.PreferentialDutyRatePercent).InclusiveBetween(0m, 100m).OverridePropertyName("preferential_duty_rate_percent");
         _ = RuleFor(c => c.Input.ValidUntil).Must((c, until) => until is null || c.Input.ValidFrom is null || until >= c.Input.ValidFrom).OverridePropertyName("valid_until");

@@ -10,7 +10,9 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <summary>Rules of <see cref="StartCatalogImportCommand"/>.</summary>
 public sealed class StartCatalogImportCommandValidator : AbstractValidator<StartCatalogImportCommand>
 {
-    /// <summary>Creates the start catalog import command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="StartCatalogImportCommandValidator"/> class.
+    /// </summary>
     public StartCatalogImportCommandValidator()
     {
         _ = RuleFor(c => c.Input.SupplierId).NotNull().OverridePropertyName("supplier_id");

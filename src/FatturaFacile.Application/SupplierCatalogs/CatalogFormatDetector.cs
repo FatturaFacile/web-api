@@ -45,13 +45,11 @@ public static class CatalogFormatDetector
 
     private static string Markup(string head)
     {
-        if (head.Contains("ELDAS", StringComparison.OrdinalIgnoreCase))
+        return head switch
         {
-            return CatalogVocabulary.FormatEldas;
-        }
-
-        return head.Contains("2005", StringComparison.Ordinal) && head.Contains("BMECAT", StringComparison.OrdinalIgnoreCase)
-            ? CatalogVocabulary.FormatBmeCat2005
-            : CatalogVocabulary.FormatBmeCat12;
+            _ when head.Contains("ELDAS", StringComparison.OrdinalIgnoreCase) => CatalogVocabulary.FormatEldas,
+            _ when head.Contains("2005", StringComparison.Ordinal) && head.Contains("BMECAT", StringComparison.OrdinalIgnoreCase) => CatalogVocabulary.FormatBmeCat2005,
+            _ => CatalogVocabulary.FormatBmeCat12,
+        };
     }
 }

@@ -9,7 +9,9 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <summary>Rules of <see cref="PromoteCatalogItemCommand"/>.</summary>
 public sealed class PromoteCatalogItemCommandValidator : AbstractValidator<PromoteCatalogItemCommand>
 {
-    /// <summary>Creates the promote catalog item command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PromoteCatalogItemCommandValidator"/> class.
+    /// </summary>
     public PromoteCatalogItemCommandValidator()
     {
         _ = RuleFor(c => c.Input.MarkupPercent).InclusiveBetween(0m, 1000m).OverridePropertyName("markup_percent");

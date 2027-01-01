@@ -15,7 +15,6 @@ public static class CatalogTextReader
     /// <summary>Runs the decode operation.</summary>
     /// <param name="content">The content.</param>
     /// <param name="charset">The charset.</param>
-    /// <param name="bytecontent">The bytecontent.</param>
     /// <returns>The result of the decode operation.</returns>
     public static string Decode(byte[] content, string? charset)
     {

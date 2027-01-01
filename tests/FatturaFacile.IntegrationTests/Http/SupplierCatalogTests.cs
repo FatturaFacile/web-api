@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.ConsignmentStockTestSupport;
 
@@ -25,7 +26,7 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
         var world = await factory.SeedInvoicingWorldAsync("ScFlow");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SC-1");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var rule = new { supplier_id = supplier, rule_type = "discount_family", code = "CAB", discount_1 = 20m };
+        var rule = new { supplier_id = supplier, rule_type = "family", code = "CAB", discount_1 = 20m };
         _ = await PostCreatedAsync(client, $"{Root}/discount-matrices", rule);
 
         var import = await ImportAsync(client, supplier, "sku;description;price;discount_family\nA1;Cable;10;CAB\n");
@@ -67,9 +68,9 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
         var reports = await DataAsync(client, $"{Root}/price-diffs?supplier_id={supplier}&only_alerts=1");
         var report = reports[0].Id();
         _ = await DataAsync(client, $"{Root}/price-diffs/{report}?only_alerts=1&promoted=true&min_delta=1&search=B1");
-        using var recalculated = await client.PostJsonAsync($"{Root}/price-diffs/{report}/recalculate-margins", new { mode = "preserve_margin" });
+        using var recalculated = await client.PostJsonAsync($"{Root}/price-diffs/{report}/recalculate-margins", new { mode = "margin" });
         _ = await recalculated.ReadJsonExpectingAsync(HttpStatusCode.OK);
-        using var refused = await client.PostJsonAsync($"{Root}/price-diffs/{report}/recalculate-margins", new { mode = "preserve_margin", update_draft_quotes = true });
+        using var refused = await client.PostJsonAsync($"{Root}/price-diffs/{report}/recalculate-margins", new { mode = "margin", update_draft_quotes = true });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
         _ = await DataAsync(client, $"{Root}/imports/{second.Id()}");
         _ = await DataAsync(client, $"{Root}/imports?supplier_id={supplier}");
@@ -88,14 +89,22 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var stranger = await factory.CreateBearerClientAsync(other.OwnerEmail);
 
-        var mapping = await PostCreatedAsync(client, $"{Root}/etim-mappings", new { etim_class_code = "EC000001", etim_version = "9.0" });
-        using var duplicate = await client.PostJsonAsync($"{Root}/etim-mappings", new { etim_class_code = "EC000001" });
+        var category = await factory.InGlobalScopeAsync(async context =>
+        {
+            var row = new ProductCategory("Cables");
+            row.AssignTenant(world.Tenant);
+            _ = context.Add(row);
+            _ = await context.SaveChangesAsync();
+            return row.Id;
+        });
+        var mapping = await PostCreatedAsync(client, $"{Root}/etim-mappings", new { etim_class_code = "EC000001", etim_version = "9.0", product_category_id = category });
+        using var duplicate = await client.PostJsonAsync($"{Root}/etim-mappings", new { etim_class_code = "EC000001", product_category_id = category });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, duplicate.StatusCode);
         using var applied = await client.PostJsonAsync($"{Root}/etim-mappings/apply", new { });
         _ = await applied.ReadJsonExpectingAsync(HttpStatusCode.OK);
         Assert.Equal(1, (await DataAsync(client, $"{Root}/etim-mappings?search=EC0000")).GetArrayLength());
 
-        var status = await PostCreatedAsync(client, $"{Root}/origin-statuses", new { supplier_id = supplier, origin_country = "IT", preferential_status = "preferential" });
+        var status = await PostCreatedAsync(client, $"{Root}/origin-statuses", new { supplier_id = supplier, origin_country = "IT", preferential_status = "certified" });
         _ = await DataAsync(client, $"{Root}/origin-statuses/{status.Id()}");
         Assert.Equal(0, (await DataAsync(stranger, $"{Root}/origin-statuses")).GetArrayLength());
         using var hidden = await stranger.GetAsync(new Uri($"{Root}/origin-statuses/{status.Id()}", UriKind.Relative));
@@ -104,8 +113,8 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
         var expires = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         using var form = new MultipartFormDataContent();
         Add(form, "supplier_id", supplier.ToString());
-        Add(form, "document_type", "supplier_declaration");
-        Add(form, "number", "LTSD-1");
+        Add(form, "document_type", "eur1");
+        Add(form, "number", "EUR1-1");
         Add(form, "issue_date", "2027-01-01");
         Add(form, "valid_until", expires);
         AddFile(form, "file", "proof.pdf", "%PDF-1.4 proof");
@@ -136,7 +145,7 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
     {
         using var form = new MultipartFormDataContent();
         Add(form, "supplier_id", supplier.ToString());
-        Add(form, "format", "csv");
+        Add(form, "format", "csv_custom");
         AddFile(form, "file", "list.csv", csv);
         using var response = await client.PostAsync(new Uri($"{Root}/imports", UriKind.Relative), form);
         return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").Clone();

@@ -5,7 +5,6 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
-using FatturaFacile.Domain.SupplierCatalogs;
 using MediatR;
 
 namespace FatturaFacile.Application.SupplierCatalogs;

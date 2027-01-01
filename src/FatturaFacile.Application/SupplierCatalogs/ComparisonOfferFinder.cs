@@ -28,13 +28,26 @@ public sealed class ComparisonOfferFinder(ComparisonRepositories data, CatalogSu
         return FindCoreAsync(material, baseCurrency, warnings, cancellationToken);
     }
 
+    private static bool SameMaker(string? wanted, string? actual) => (wanted, actual) switch
+    {
+        (null, _) or (_, null) => true,
+        _ => actual.Contains(wanted, StringComparison.OrdinalIgnoreCase) || wanted.Contains(actual, StringComparison.OrdinalIgnoreCase),
+    };
+
+    private static bool Sellable(ExternalCatalogItem item, DateOnly today)
+    {
+        var started = item.ValidFrom is null || item.ValidFrom <= today;
+        var running = item.ValidUntil is null || item.ValidUntil >= today;
+        return started && running && !string.Equals(item.AvailabilityStatus, CatalogVocabulary.Discontinued, StringComparison.Ordinal);
+    }
+
     private async Task<IReadOnlyList<ComparisonOffer>> FindCoreAsync(ComparisonMaterial material, string baseCurrency, ICollection<string> warnings, CancellationToken cancellationToken)
     {
         var seed = material.ItemId is { } itemId ? await data.Items.GetByIdAsync(itemId, cancellationToken).ConfigureAwait(false) : null;
         var variants = Gtin.Variants(material.EanGtin ?? seed?.EanGtin).ToList();
         var key = Gtin.ManufacturerKey(material.ManufacturerCode ?? seed?.ManufacturerCode);
         var rows = variants.Count == 0
-            ? (IReadOnlyList<ExternalCatalogItem>)[]
+            ? []
             : await data.Items.ListAsync(i => i.EanGtin != null && variants.Contains(i.EanGtin), cancellationToken).ConfigureAwait(false);
         if (rows.Count == 0 && key is not null)
         {
@@ -50,8 +63,7 @@ public sealed class ComparisonOfferFinder(ComparisonRepositories data, CatalogSu
 
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var usable = rows
-            .Where(i => (i.ValidFrom is null || i.ValidFrom <= today) && (i.ValidUntil is null || i.ValidUntil >= today))
-            .Where(i => !string.Equals(i.AvailabilityStatus, CatalogVocabulary.Discontinued, StringComparison.Ordinal))
+            .Where(i => Sellable(i, today))
             .Take(MaxOffers)
             .ToList();
         var names = await suppliers.NamesAsync(usable.Select(i => i.SupplierId), cancellationToken).ConfigureAwait(false);
@@ -84,10 +96,4 @@ public sealed class ComparisonOfferFinder(ComparisonRepositories data, CatalogSu
 
         return [.. offers.GroupBy(o => o.SupplierId).Select(g => g.OrderBy(o => o.NetUnit).First()).OrderBy(o => o.NetUnit)];
     }
-
-    private static bool SameMaker(string? wanted, string? actual) =>
-        wanted is null
-        || actual is null
-        || actual.Contains(wanted, StringComparison.OrdinalIgnoreCase)
-        || wanted.Contains(actual, StringComparison.OrdinalIgnoreCase);
 }

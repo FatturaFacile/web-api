@@ -50,7 +50,11 @@ public sealed class EvaluateComparisonQueryHandler(
             var fastest = BestBuyEngine.Pick(selectable.Where(o => o.LeadTimeDays is not null), Domain.SupplierCatalogs.CatalogVocabulary.StrategyFastest)?.ItemId;
             var landed = BestBuyEngine.Pick(selectable, Domain.SupplierCatalogs.CatalogVocabulary.StrategyLowestLandedCost)?.ItemId;
             lines.Add(new ComparisonLineDto(
-                material.Key, material.Description, material.Quantity, material.MaxLeadTimeDays, material.Source,
+                material.Key,
+                material.Description,
+                material.Quantity,
+                material.MaxLeadTimeDays,
+                material.Source,
                 [.. offers.Select(o => o with { BestPrice = o.ItemId == cheapest, Fastest = o.ItemId == fastest, BestLanded = o.ItemId == landed })]));
         }
 

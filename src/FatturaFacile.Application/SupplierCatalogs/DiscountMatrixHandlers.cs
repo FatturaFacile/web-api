@@ -82,8 +82,21 @@ public sealed class DiscountMatrixHandlers(
     }
 
     private static DiscountMatrixDto Map(SupplierDiscountMatrix m) => new(
-        m.Id, m.SupplierId, m.RuleType, m.Code, m.Description, m.Discount1, m.Discount2, m.Discount3,
-        m.NetOverridePrice, m.MultiplierOverride, m.ValidFrom, m.ValidUntil, m.Source, m.IsActive, m.CreatedAt);
+        m.Id,
+        m.SupplierId,
+        m.RuleType,
+        m.Code,
+        m.Description,
+        m.Discount1,
+        m.Discount2,
+        m.Discount3,
+        m.NetOverridePrice,
+        m.MultiplierOverride,
+        m.ValidFrom,
+        m.ValidUntil,
+        m.Source,
+        m.IsActive,
+        m.CreatedAt);
 
     private async Task<SupplierDiscountMatrix> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await matrices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CatalogErrors.Missing("rule");

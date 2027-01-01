@@ -12,7 +12,9 @@ public sealed class SaveOriginDocumentCommandValidator : AbstractValidator<SaveO
 {
     private const int MaxFileBytes = 10 * 1024 * 1024;
 
-    /// <summary>Creates the save origin document command validator.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SaveOriginDocumentCommandValidator"/> class.
+    /// </summary>
     public SaveOriginDocumentCommandValidator()
     {
         _ = RuleFor(c => c.Input.SupplierId).NotNull().When(c => c.Id is null).OverridePropertyName("supplier_id");
@@ -25,7 +27,7 @@ public sealed class SaveOriginDocumentCommandValidator : AbstractValidator<SaveO
         _ = RuleFor(c => c.Input.ValidUntil).Must((c, until) => until is null || c.Input.IssueDate is null || until >= c.Input.IssueDate).OverridePropertyName("valid_until");
         _ = RuleFor(c => c.Input.IssuingAuthority).MaximumLength(160).OverridePropertyName("issuing_authority");
         _ = RuleFor(c => c.Input.AgreementCode).MaximumLength(60).OverridePropertyName("agreement_code");
-        _ = RuleFor(c => c.Input.Status).Must(v => v is null or CatalogVocabulary.DocumentActive or CatalogVocabulary.DocumentRevoked).OverridePropertyName("status");
+        _ = RuleFor(c => c.Input.Status).Must(v => v is null || string.Equals(v, CatalogVocabulary.DocumentActive, StringComparison.Ordinal) || string.Equals(v, CatalogVocabulary.DocumentRevoked, StringComparison.Ordinal)).OverridePropertyName("status");
         _ = RuleFor(c => c.Input.Notes).MaximumLength(2000).OverridePropertyName("notes");
         _ = RuleFor(c => c.Input.ItemIds).Must(v => v is null || v.Count <= 500).OverridePropertyName("item_ids");
         _ = RuleFor(c => c.Input.File).Must(f => f is null || (f.Content.Length is > 0 and <= MaxFileBytes && OriginDocumentHandlers.ContentType(f.FileName) is not null)).OverridePropertyName("file");

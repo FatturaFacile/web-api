@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierCatalogs;
 

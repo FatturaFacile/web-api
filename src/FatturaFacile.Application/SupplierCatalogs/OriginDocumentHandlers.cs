@@ -143,8 +143,22 @@ public sealed class OriginDocumentHandlers(
                     _ => "valid",
                 };
                 return new OriginDocumentDto(
-                    d.Id, d.SupplierId, d.DocumentType, d.Number, d.IssueDate, d.ValidUntil, d.IssuingAuthority, d.AgreementCode, d.Status,
-                    validity, left, d.FilePath is not null, d.FileName, d.Notes, [.. covered[d.Id]], d.CreatedAt);
+                    d.Id,
+                    d.SupplierId,
+                    d.DocumentType,
+                    d.Number,
+                    d.IssueDate,
+                    d.ValidUntil,
+                    d.IssuingAuthority,
+                    d.AgreementCode,
+                    d.Status,
+                    validity,
+                    left,
+                    d.FilePath is not null,
+                    d.FileName,
+                    d.Notes,
+                    [.. covered[d.Id]],
+                    d.CreatedAt);
             }),
         ];
     }
@@ -208,7 +222,7 @@ public sealed class OriginDocumentHandlers(
 
         if (input.File is { } file)
         {
-            var path = "supplier-origin-documents/" + tenants.TenantId?.ToString("N") + "/" + Guid.NewGuid().ToString("N") + Path.GetExtension(file.FileName).ToLowerInvariant();
+            var path = string.Join('/', "supplier-origin-documents", tenants.TenantId?.ToString("N"), Guid.NewGuid().ToString("N") + Path.GetExtension(file.FileName).ToLowerInvariant());
             await files.SaveAsync(path, file.Content, cancellationToken).ConfigureAwait(false);
             document.FilePath = path;
             document.FileName = CatalogTextReader.Text(Path.GetFileName(file.FileName), 255);

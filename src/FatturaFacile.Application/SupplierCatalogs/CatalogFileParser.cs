@@ -22,9 +22,9 @@ public static class CatalogFileParser
         ("brand_code", 3), ("family", 10), ("description", 40), ("discount_1", 6), ("discount_2", 6), ("discount_3", 6), ("valid_from", 8),
     ];
 
-    private static readonly HashSet<string> ArticleElements = new(StringComparer.Ordinal) { "ARTICLE", "PRODUCT" };
+    private static readonly string[] ArticleElements = ["ARTICLE", "PRODUCT"];
 
-    private static readonly HashSet<string> PriceElements = new(StringComparer.Ordinal) { "ARTICLE_PRICE", "PRODUCT_PRICE" };
+    private static readonly string[] PriceElements = ["ARTICLE_PRICE", "PRODUCT_PRICE"];
 
     private static readonly Dictionary<string, string[]> Aliases = new(StringComparer.Ordinal)
     {
@@ -337,7 +337,7 @@ public static class CatalogFileParser
         }
 
         var position = 0;
-        foreach (var article in document.Descendants().Where(e => ArticleElements.Contains(e.Name.LocalName)))
+        foreach (var article in document.Descendants().Where(e => ArticleElements.Contains(e.Name.LocalName, StringComparer.Ordinal)))
         {
             position++;
             string? Value(params string[] names) => article.Descendants().FirstOrDefault(e => names.Contains(e.Name.LocalName, StringComparer.Ordinal))?.Value;
@@ -350,7 +350,7 @@ public static class CatalogFileParser
             }
 
             var net = article.Descendants()
-                .Any(e => PriceElements.Contains(e.Name.LocalName) && ((string?)e.Attribute("price_type"))?.StartsWith("net", StringComparison.Ordinal) == true);
+                .Any(e => PriceElements.Contains(e.Name.LocalName, StringComparer.Ordinal) && ((string?)e.Attribute("price_type"))?.StartsWith("net", StringComparison.Ordinal) == true);
             records.Add(new CatalogRecord
             {
                 Sku = sku,

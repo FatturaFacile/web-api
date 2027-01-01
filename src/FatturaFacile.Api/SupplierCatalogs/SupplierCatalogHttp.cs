@@ -31,16 +31,20 @@ public static class SupplierCatalogHttp
             .Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty)
             .Where(id => id != Guid.Empty)
             .ToList();
-        var promoted = Text("promoted")?.ToUpperInvariant() switch
-        {
-            "1" or "TRUE" => true,
-            "0" or "FALSE" => (bool?)false,
-            _ => null,
-        };
         return new CatalogItemFilter(
             Text("q"), Text("ean_gtin"), Text("manufacturer_code"), suppliers, Text("etim_class"), Text("merchandise_group"),
-            Text("availability_status"), promoted, Number("price_min"), Number("price_max"));
+            Text("availability_status"), Flag(Text("promoted")), Number("price_min"), Number("price_max"));
     }
+
+    /// <summary>Reads a boolean of the query string.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns>The flag, or nothing.</returns>
+    public static bool? Flag(string? value) => value?.ToUpperInvariant() switch
+    {
+        "1" or "TRUE" => true,
+        "0" or "FALSE" => false,
+        _ => null,
+    };
 
     /// <summary>Runs the read import async operation.</summary>
     /// <param name="form">The form.</param>
