@@ -17,7 +17,8 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// Handles <see cref="DecideRequisitionCommand"/> (Laravel "ProcessRequisitionApprovalHandler"): the requester, the creator and
 /// whoever already approved an earlier tier cannot approve or reject (four-eyes rule); the caller needs the role (or is the
 /// user) of the current tier. An
-/// approval advances to the next tier or approves the requisition, a rejection rejects it.
+/// approval advances to the next tier (whose approvers get their one-click links) or approves the requisition, a rejection
+/// rejects it.
 /// </summary>
 /// <param name="requisitions">The requisition repository.</param>
 /// <param name="logRows">The history repository.</param>
@@ -26,6 +27,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="budgetControl">The spend lock and commitment sync.</param>
+/// <param name="notifier">Sends the approvers of the next level their links.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DecideRequisitionCommandHandler(
     IRepository<PurchaseRequisition> requisitions,
@@ -35,6 +37,7 @@ public sealed class DecideRequisitionCommandHandler(
     RequisitionAssembler assembler,
     IDateTimeProvider clock,
     IPurchaseBudgetControl budgetControl,
+    RequisitionApprovalNotifier notifier,
     IUnitOfWork unitOfWork)
     : IRequestHandler<DecideRequisitionCommand, RequisitionDto>
 {
@@ -71,14 +74,15 @@ public sealed class DecideRequisitionCommandHandler(
         }
 
         var now = clock.UtcNow;
-        var channel = command.Channel ?? "web";
+        var channel = command.OneClickChannel ?? command.Channel ?? "web";
         var action = command.Approve ? RequisitionApprovalLog.Approved : RequisitionApprovalLog.Rejected;
         await logs.AppendAsync(requisition, new RequisitionLogEntry(tier.Level, actor, action, channel, command.Comment, command.IpAddress, command.UserAgent), cancellationToken).ConfigureAwait(false);
+        var next = command.Approve ? chain.FirstOrDefault(t => t.Level > tier.Level) : null;
         if (!command.Approve)
         {
             requisition.Reject(now, command.Comment);
         }
-        else if (chain.FirstOrDefault(t => t.Level > tier.Level) is { } next)
+        else if (next is not null)
         {
             requisition.AdvanceTo(next.Level);
         }
@@ -91,6 +95,12 @@ public sealed class DecideRequisitionCommandHandler(
         requisitions.Update(requisition);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await budgetControl.SyncAsync(requisition, cancellationToken).ConfigureAwait(false);
+        if (next is not null && !command.Legacy)
+        {
+            var approvers = history.Where(l => StatusMatch.Is(l.Action, RequisitionApprovalLog.Approved) || StatusMatch.Is(l.Action, RequisitionApprovalLog.Submitted));
+            await notifier.NotifyAsync(requisition, next, [actor, .. approvers.Select(l => l.ApproverUserId).OfType<Guid>()], cancellationToken).ConfigureAwait(false);
+        }
+
         return await assembler.AssembleAsync(requisition, withSteps: false, cancellationToken).ConfigureAwait(false);
     }
 }

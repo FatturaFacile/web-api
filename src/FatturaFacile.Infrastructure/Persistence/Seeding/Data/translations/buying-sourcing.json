@@ -12,7 +12,9 @@
     "buying.messages.requisition_converted": "Purchase requisition converted",
     "buying.messages.budget_previewed": "Budget preview computed",
     "buying.messages.budget_blocked": "The budget does not allow this requisition",
-    "buying.messages.one_click_expired": "This approval link is invalid or has expired"
+    "buying.messages.one_click_expired": "This approval link is invalid or has expired",
+    "buying.notifications.approval_title": "Purchase requisition :number awaits your approval",
+    "buying.notifications.approval_body": ":amount :currency, approval level :level. Approve or reject it."
   },
   "it-IT": {
     "buying.messages.requisitions_listed": "Richieste d'acquisto recuperate con successo",
@@ -27,7 +29,9 @@
     "buying.messages.requisition_converted": "Richiesta d'acquisto convertita",
     "buying.messages.budget_previewed": "Anteprima del budget calcolata",
     "buying.messages.budget_blocked": "Il budget non consente questa richiesta",
-    "buying.messages.one_click_expired": "Questo link di approvazione non è valido o è scaduto"
+    "buying.messages.one_click_expired": "Questo link di approvazione non è valido o è scaduto",
+    "buying.notifications.approval_title": "La richiesta di acquisto :number attende la tua approvazione",
+    "buying.notifications.approval_body": ":amount :currency, livello di approvazione :level. Approvala o rifiutala."
   },
   "it-CH": {
     "buying.messages.requisitions_listed": "Richieste d'acquisto recuperate con successo",
@@ -42,7 +46,9 @@
     "buying.messages.requisition_converted": "Richiesta d'acquisto convertita",
     "buying.messages.budget_previewed": "Anteprima del budget calcolata",
     "buying.messages.budget_blocked": "Il budget non consente questa richiesta",
-    "buying.messages.one_click_expired": "Questo link di approvazione non è valido o è scaduto"
+    "buying.messages.one_click_expired": "Questo link di approvazione non è valido o è scaduto",
+    "buying.notifications.approval_title": "La richiesta di acquisto :number attende la tua approvazione",
+    "buying.notifications.approval_body": ":amount :currency, livello di approvazione :level. Approvala o rifiutala."
   },
   "de-CH": {
     "buying.messages.requisitions_listed": "Bestellanforderungen erfolgreich abgerufen",
@@ -57,7 +63,9 @@
     "buying.messages.requisition_converted": "Einkaufsanforderung umgewandelt",
     "buying.messages.budget_previewed": "Budgetvorschau berechnet",
     "buying.messages.budget_blocked": "Das Budget erlaubt diese Bestellanforderung nicht",
-    "buying.messages.one_click_expired": "Dieser Genehmigungslink ist ungültig oder abgelaufen"
+    "buying.messages.one_click_expired": "Dieser Genehmigungslink ist ungültig oder abgelaufen",
+    "buying.notifications.approval_title": "Bestellanforderung :number wartet auf Ihre Genehmigung",
+    "buying.notifications.approval_body": ":amount :currency, Genehmigungsstufe :level. Bitte genehmigen oder ablehnen."
   },
   "fr-CH": {
     "buying.messages.requisitions_listed": "Demandes d'achat récupérées avec succès",
@@ -72,6 +80,8 @@
     "buying.messages.requisition_converted": "Demande d'achat convertie",
     "buying.messages.budget_previewed": "Aperçu du budget calculé",
     "buying.messages.budget_blocked": "Le budget n'autorise pas cette demande",
-    "buying.messages.one_click_expired": "Ce lien d'approbation est invalide ou a expiré"
+    "buying.messages.one_click_expired": "Ce lien d'approbation est invalide ou a expiré",
+    "buying.notifications.approval_title": "La demande d’achat :number attend votre approbation",
+    "buying.notifications.approval_body": ":amount :currency, niveau d’approbation :level. Approuvez-la ou refusez-la."
   }
 }
