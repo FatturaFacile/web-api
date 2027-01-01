@@ -32,8 +32,16 @@ public static class SupplierCatalogHttp
             .Where(id => id != Guid.Empty)
             .ToList();
         return new CatalogItemFilter(
-            Text("q"), Text("ean_gtin"), Text("manufacturer_code"), suppliers, Text("etim_class"), Text("merchandise_group"),
-            Text("availability_status"), Flag(Text("promoted")), Number("price_min"), Number("price_max"));
+            Text("q"),
+            Text("ean_gtin"),
+            Text("manufacturer_code"),
+            suppliers,
+            Text("etim_class"),
+            Text("merchandise_group"),
+            Text("availability_status"),
+            Flag(Text("promoted")),
+            Number("price_min"),
+            Number("price_max"));
     }
 
     /// <summary>Reads a boolean of the query string.</summary>
@@ -50,13 +58,10 @@ public static class SupplierCatalogHttp
     /// <param name="form">The form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result of the read import async operation.</returns>
-    public static async Task<CatalogImportInput> ReadImportAsync(ImportForm form, CancellationToken cancellationToken)
+    public static Task<CatalogImportInput> ReadImportAsync(ImportForm form, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
-        var options = ReadJson<CatalogParseOptions>(form.Options, "options") ?? new CatalogParseOptions();
-        options.Columns = ReadJson<CatalogParseOptions>(form.Mapping, "mapping")?.Columns ?? options.Columns;
-        var content = await ReadBytesAsync(form.File, cancellationToken).ConfigureAwait(false);
-        return new CatalogImportInput(form.SupplierId, form.File?.FileName ?? string.Empty, content, form.Format, form.Currency, form.DiffThreshold, options);
+        return ReadImportCoreAsync(form, cancellationToken);
     }
 
     /// <summary>Runs the read bytes async operation.</summary>
@@ -70,9 +75,22 @@ public static class SupplierCatalogHttp
             return [];
         }
 
-        using var buffer = new MemoryStream();
-        await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
-        return buffer.ToArray();
+        var content = new byte[file.Length];
+        var stream = file.OpenReadStream();
+        await using (stream.ConfigureAwait(false))
+        {
+            await stream.ReadExactlyAsync(content, cancellationToken).ConfigureAwait(false);
+        }
+
+        return content;
+    }
+
+    private static async Task<CatalogImportInput> ReadImportCoreAsync(ImportForm form, CancellationToken cancellationToken)
+    {
+        var options = ReadJson<CatalogParseOptions>(form.Options, "options") ?? new CatalogParseOptions();
+        options.Columns = ReadJson<CatalogParseOptions>(form.Mapping, "mapping")?.Columns ?? options.Columns;
+        var content = await ReadBytesAsync(form.File, cancellationToken).ConfigureAwait(false);
+        return new CatalogImportInput(form.SupplierId, form.File?.FileName ?? string.Empty, content, form.Format, form.Currency, form.DiffThreshold, options);
     }
 
     private static T? ReadJson<T>(string? json, string field)

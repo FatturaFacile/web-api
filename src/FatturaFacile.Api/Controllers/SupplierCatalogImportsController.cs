@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
@@ -60,6 +61,7 @@ public sealed class SupplierCatalogImportsController(ISender mediator, ResourceM
     /// <param name="form">The multipart form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     [HttpPost("imports", Name = "supplier-catalog.imports.store")]
     [ModuleAccess(SupplierCatalogHttp.Module, ModuleAccessLevel.Write)]
     [Consumes("multipart/form-data")]
@@ -79,6 +81,7 @@ public sealed class SupplierCatalogImportsController(ISender mediator, ResourceM
     /// <param name="form">The multipart form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     [HttpPost("discount-matrices/import-metel", Name = "supplier-catalog.discounts.import-metel")]
     [ModuleAccess(SupplierCatalogHttp.Module, ModuleAccessLevel.Write)]
     [Consumes("multipart/form-data")]

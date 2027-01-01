@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
@@ -53,6 +54,7 @@ public sealed class SupplierCatalogPricingController(ISender mediator, ResourceM
     /// <param name="perPage">The page size.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The parameters are the query string of the route.")]
     [HttpGet("price-diffs/{reportId:guid}", Name = "supplier-catalog.diffs.show")]
     [ModuleAccess(SupplierCatalogHttp.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
@@ -86,18 +87,16 @@ public sealed class SupplierCatalogOriginDocumentsController(ISender mediator, R
     /// <param name="form">The multipart form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     [HttpPost("", Name = "supplier-catalog.origin-documents.store")]
     [ModuleAccess(SupplierCatalogHttp.Module, ModuleAccessLevel.Write)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Store([FromForm] OriginDocumentForm form, CancellationToken cancellationToken)
+    public Task<IActionResult> Store([FromForm] OriginDocumentForm form, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
-        var input = await form.ToInputAsync(cancellationToken).ConfigureAwait(false);
-        var result = await mediator.Send(new SaveOriginDocumentCommand(Id: null, input), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("supplier_catalog.messages.origin_document_saved", "Proof of origin saved", cancellationToken).ConfigureAwait(false);
-        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
+        return StoreCoreAsync(form, cancellationToken);
     }
 
     /// <summary>Changes a proof; a multipart POST, as the file may be replaced.</summary>
@@ -105,19 +104,17 @@ public sealed class SupplierCatalogOriginDocumentsController(ISender mediator, R
     /// <param name="form">The multipart form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     [HttpPost("{id:guid}", Name = "supplier-catalog.origin-documents.update")]
     [ModuleAccess(SupplierCatalogHttp.Module, ModuleAccessLevel.Write)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(Guid id, [FromForm] OriginDocumentForm form, CancellationToken cancellationToken)
+    public Task<IActionResult> Update(Guid id, [FromForm] OriginDocumentForm form, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
-        var input = await form.ToInputAsync(cancellationToken).ConfigureAwait(false);
-        var result = await mediator.Send(new SaveOriginDocumentCommand(id, input), cancellationToken).ConfigureAwait(false);
-        var message = await messages.TranslateAsync("supplier_catalog.messages.origin_document_saved", "Proof of origin saved", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result, message));
+        return UpdateCoreAsync(id, form, cancellationToken);
     }
 
     /// <summary>Deletes a proof.</summary>
@@ -133,5 +130,21 @@ public sealed class SupplierCatalogOriginDocumentsController(ISender mediator, R
         _ = await mediator.Send(new DeleteOriginDocumentCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("supplier_catalog.messages.origin_document_deleted", "Proof of origin deleted", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success<object>(data: null, message));
+    }
+
+    private async Task<IActionResult> StoreCoreAsync(OriginDocumentForm form, CancellationToken cancellationToken)
+    {
+        var input = await form.ToInputAsync(cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new SaveOriginDocumentCommand(Id: null, input), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("supplier_catalog.messages.origin_document_saved", "Proof of origin saved", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
+    }
+
+    private async Task<IActionResult> UpdateCoreAsync(Guid id, OriginDocumentForm form, CancellationToken cancellationToken)
+    {
+        var input = await form.ToInputAsync(cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new SaveOriginDocumentCommand(id, input), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("supplier_catalog.messages.origin_document_saved", "Proof of origin saved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 }
