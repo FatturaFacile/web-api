@@ -53505,6 +53505,8 @@
   "buying.messages.requisition_submitted": "Bestellanforderung eingereicht",
   "buying.messages.requisition_updated": "Bestellanforderung aktualisiert",
   "buying.messages.requisitions_listed": "Bestellanforderungen erfolgreich abgerufen",
+  "buying.notifications.approval_body": ":amount :currency, Genehmigungsstufe :level. Bitte genehmigen oder ablehnen.",
+  "buying.notifications.approval_title": "Bestellanforderung :number wartet auf Ihre Genehmigung",
   "careers.allTypes": "Alle Arten",
   "careers.apply.consent": "Ich habe den Datenschutzhinweis gelesen und willige in die Bearbeitung meiner Daten für diese Bewerbung ein.",
   "careers.apply.consentRequired": "Für die Bewerbung müssen Sie den Datenschutzhinweis akzeptieren.",
