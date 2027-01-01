@@ -24,7 +24,16 @@
     "supplier_portal.errors.expiry_before_issue": "La data di scadenza precede quella di emissione.",
     "supplier_portal.errors.file_type": "Sono ammessi solo file PDF, PNG e JPEG.",
     "supplier_portal.errors.file_too_large": "Il file è troppo grande.",
-    "supplier_portal.errors.nothing_to_change": "Non è stata indicata alcuna modifica."
+    "supplier_portal.errors.nothing_to_change": "Non è stata indicata alcuna modifica.",
+    "supplier_portal.errors.criterion_not_found": "Criterio di qualifica non trovato.",
+    "supplier_portal.errors.assessment_not_found": "Valutazione di qualifica non trovata.",
+    "supplier_portal.errors.assessment_completed": "Una valutazione completata non può essere modificata.",
+    "supplier_portal.errors.criterion_unknown": "Un punteggio indica un criterio inesistente o non attivo.",
+    "supplier_portal.errors.score_out_of_range": "Un punteggio supera il massimo del criterio.",
+    "supplier_portal.errors.criteria_missing": "Definire prima i criteri di qualifica.",
+    "supplier_portal.errors.scores_missing": "Valutare tutti i criteri prima di completare.",
+    "supplier_portal.errors.approval_blocked": "Il fornitore non può ancora essere approvato.",
+    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione."
   },
   "de-CH": {
     "supplier_portal.messages.saved": "Gespeichert.",
@@ -51,7 +60,16 @@
     "supplier_portal.errors.expiry_before_issue": "Das Ablaufdatum liegt vor dem Ausstellungsdatum.",
     "supplier_portal.errors.file_type": "Nur PDF-, PNG- und JPEG-Dateien sind zulässig.",
     "supplier_portal.errors.file_too_large": "Die Datei ist zu gross.",
-    "supplier_portal.errors.nothing_to_change": "Es wurde keine Änderung angegeben."
+    "supplier_portal.errors.nothing_to_change": "Es wurde keine Änderung angegeben.",
+    "supplier_portal.errors.criterion_not_found": "Qualifikationskriterium nicht gefunden.",
+    "supplier_portal.errors.assessment_not_found": "Qualifikationsbewertung nicht gefunden.",
+    "supplier_portal.errors.assessment_completed": "Eine abgeschlossene Bewertung kann nicht geändert werden.",
+    "supplier_portal.errors.criterion_unknown": "Eine Punktzahl nennt ein unbekanntes oder inaktives Kriterium.",
+    "supplier_portal.errors.score_out_of_range": "Eine Punktzahl liegt über dem Höchstwert des Kriteriums.",
+    "supplier_portal.errors.criteria_missing": "Definieren Sie zuerst die Qualifikationskriterien.",
+    "supplier_portal.errors.scores_missing": "Bewerten Sie vor dem Abschluss jedes Kriterium.",
+    "supplier_portal.errors.approval_blocked": "Der Lieferant kann noch nicht genehmigt werden.",
+    "supplier_portal.errors.decision_forbidden": "Ihre Rolle erlaubt diese Entscheidung nicht."
   },
   "fr-CH": {
     "supplier_portal.messages.saved": "Enregistré.",
@@ -78,7 +96,16 @@
     "supplier_portal.errors.expiry_before_issue": "La date d'expiration précède la date d'émission.",
     "supplier_portal.errors.file_type": "Seuls les fichiers PDF, PNG et JPEG sont acceptés.",
     "supplier_portal.errors.file_too_large": "Le fichier est trop volumineux.",
-    "supplier_portal.errors.nothing_to_change": "Aucune modification n'a été indiquée."
+    "supplier_portal.errors.nothing_to_change": "Aucune modification n'a été indiquée.",
+    "supplier_portal.errors.criterion_not_found": "Critère de qualification introuvable.",
+    "supplier_portal.errors.assessment_not_found": "Évaluation de qualification introuvable.",
+    "supplier_portal.errors.assessment_completed": "Une évaluation terminée ne peut pas être modifiée.",
+    "supplier_portal.errors.criterion_unknown": "Une note désigne un critère inexistant ou inactif.",
+    "supplier_portal.errors.score_out_of_range": "Une note dépasse le maximum du critère.",
+    "supplier_portal.errors.criteria_missing": "Définissez d’abord les critères de qualification.",
+    "supplier_portal.errors.scores_missing": "Notez tous les critères avant de terminer.",
+    "supplier_portal.errors.approval_blocked": "Le fournisseur ne peut pas encore être approuvé.",
+    "supplier_portal.errors.decision_forbidden": "Votre rôle ne permet pas cette décision."
   },
   "en": {
     "supplier_portal.messages.saved": "Saved.",
@@ -105,7 +132,16 @@
     "supplier_portal.errors.expiry_before_issue": "The expiry date precedes the issue date.",
     "supplier_portal.errors.file_type": "Only PDF, PNG and JPEG files are accepted.",
     "supplier_portal.errors.file_too_large": "The file is too large.",
-    "supplier_portal.errors.nothing_to_change": "Nothing to change was given."
+    "supplier_portal.errors.nothing_to_change": "Nothing to change was given.",
+    "supplier_portal.errors.criterion_not_found": "Qualification criterion not found.",
+    "supplier_portal.errors.assessment_not_found": "Qualification assessment not found.",
+    "supplier_portal.errors.assessment_completed": "A completed assessment cannot be changed.",
+    "supplier_portal.errors.criterion_unknown": "A score names a criterion that does not exist or is not active.",
+    "supplier_portal.errors.score_out_of_range": "A score is above the highest score of its criterion.",
+    "supplier_portal.errors.criteria_missing": "Define the qualification criteria first.",
+    "supplier_portal.errors.scores_missing": "Score every criterion before completing.",
+    "supplier_portal.errors.approval_blocked": "The supplier cannot be approved yet.",
+    "supplier_portal.errors.decision_forbidden": "Your role does not allow this decision."
   },
   "it-IT": {
     "supplier_portal.messages.saved": "Salvato.",
@@ -132,6 +168,15 @@
     "supplier_portal.errors.expiry_before_issue": "La data di scadenza precede quella di emissione.",
     "supplier_portal.errors.file_type": "Sono ammessi solo file PDF, PNG e JPEG.",
     "supplier_portal.errors.file_too_large": "Il file è troppo grande.",
-    "supplier_portal.errors.nothing_to_change": "Non è stata indicata alcuna modifica."
+    "supplier_portal.errors.nothing_to_change": "Non è stata indicata alcuna modifica.",
+    "supplier_portal.errors.criterion_not_found": "Criterio di qualifica non trovato.",
+    "supplier_portal.errors.assessment_not_found": "Valutazione di qualifica non trovata.",
+    "supplier_portal.errors.assessment_completed": "Una valutazione completata non può essere modificata.",
+    "supplier_portal.errors.criterion_unknown": "Un punteggio indica un criterio inesistente o non attivo.",
+    "supplier_portal.errors.score_out_of_range": "Un punteggio supera il massimo del criterio.",
+    "supplier_portal.errors.criteria_missing": "Definire prima i criteri di qualifica.",
+    "supplier_portal.errors.scores_missing": "Valutare tutti i criteri prima di completare.",
+    "supplier_portal.errors.approval_blocked": "Il fornitore non può ancora essere approvato.",
+    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione."
   }
 }

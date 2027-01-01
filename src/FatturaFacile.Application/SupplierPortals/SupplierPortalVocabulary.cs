@@ -103,6 +103,33 @@ public static class SupplierPortalVocabulary
     /// <param name="from">The current status.</param>
     /// <param name="to">The target status.</param>
     /// <returns>Whether the move is allowed.</returns>
+    /// <summary>A draft assessment.</summary>
+    public const string Draft = "draft";
+
+    /// <summary>A completed assessment.</summary>
+    public const string Completed = "completed";
+
+    /// <summary>The qualification outcome of band A.</summary>
+    public const string Qualified = "qualified";
+
+    /// <summary>The qualification outcome of band B.</summary>
+    public const string Conditional = "conditional";
+
+    /// <summary>The qualification outcome of band C.</summary>
+    public const string NotQualified = "not_qualified";
+
+    /// <summary>A failed check.</summary>
+    public const string Failed = "failed";
+
+    /// <summary>Gets the kinds of supplier check.</summary>
+    public static IReadOnlyList<string> CheckTypes { get; } = ["vies_vat", "vat_status", "antimafia", "sanctions", "business_register", "durc_online", "other"];
+
+    /// <summary>Gets the results of a supplier check.</summary>
+    public static IReadOnlyList<string> CheckResults { get; } = [Pending, "passed", Failed];
+
+    /// <summary>Gets the risk levels, from none to critical.</summary>
+    public static IReadOnlyList<string> RiskLevels { get; } = ["none", "low", "medium", "high", "critical"];
+
     public static bool CanMove(string from, string to) => Moves.TryGetValue(from, out var next) && IsOneOf(to, next);
 
     /// <summary>Tells whether a code is one of some codes.</summary>

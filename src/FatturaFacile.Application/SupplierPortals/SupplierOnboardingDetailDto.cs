@@ -11,4 +11,11 @@ namespace FatturaFacile.Application.SupplierPortals;
 public sealed record SupplierOnboardingDetailDto(
     SupplierPortalOnboardingDto Onboarding,
     IReadOnlyList<DocumentRequirementDto> Requirements,
-    IReadOnlyList<SupplierOnboardingBlockerDto> Blockers);
+    IReadOnlyList<SupplierOnboardingBlockerDto> Blockers)
+{
+    /// <summary>Gets the newest completed qualification assessment.</summary>
+    public QualificationAssessmentDto? Assessment { get; init; }
+
+    /// <summary>Gets the risk flag of the supplier.</summary>
+    public SupplierRiskProfileDto? Risk { get; init; }
+}

@@ -83,6 +83,9 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         Assert.Equal(documents.Count, (await DataAsync(client, $"{Staff}/documents?supplier_id={supplier}&status=accepted")).GetArrayLength());
 
+        using var unassessed = await client.PostJsonAsync($"{Staff}/onboardings/{onboarding.Id()}/approve", new { });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unassessed.StatusCode);
+        await SupplierPortalTestSupport.QualifyAsync(client, supplier, score: 9);
         var approved = await PostAsync(client, $"{Staff}/onboardings/{onboarding.Id()}/approve", new { notes = "ok" });
         Assert.Equal("approved", approved.GetProperty("status").GetString());
         _ = await DataAsync(client, $"{Staff}/onboardings?status=approved");

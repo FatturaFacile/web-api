@@ -23,6 +23,10 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<SupplierPortalContext>();
         _ = services.AddScoped<SupplierDocumentIntake>();
         _ = services.AddScoped<SupplierSelfServiceStore>();
+        _ = services.AddScoped<SupplierQualificationStore>();
+        _ = services.AddScoped<SupplierRiskEvaluator>();
+        _ = services.AddScoped<SupplierApprovalGate>();
+        _ = services.AddScoped<SupplierPortalGate>();
         return services;
     }
 }
