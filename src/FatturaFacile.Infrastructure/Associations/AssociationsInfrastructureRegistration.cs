@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Associations.Common;
+using FatturaFacile.Infrastructure.Mail;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -25,7 +26,7 @@ public static class AssociationsInfrastructureRegistration
         _ = services.AddOptions<AssociationOptions>().Bind(configuration.GetSection(OptionsSection));
         _ = services.AddOptions<AssociationStorageOptions>().Bind(configuration.GetSection(AssociationStorageOptions.SectionName));
         services.TryAddScoped<IAssociationFileStore, FileSystemAssociationFileStore>();
-        services.TryAddScoped<IAssociationMailer, LoggingAssociationMailer>();
+        services.TryAddMailer<IAssociationMailer, SmtpAssociationMailer, LoggingAssociationMailer>();
         return services;
     }
 }

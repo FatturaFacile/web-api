@@ -233,7 +233,7 @@ Purchase orders, supplier invoices and three-way match discrepancies are decided
 
 Container types, serialized units, demurrage rules, custody movements, balances, statements, the Art. 15 deposit ledger, billing, sanitation, pickup requests, the account-less portal and the dashboard are under `/api/v1/rti` and `/api/v1/public/rti-portal`. Open:
 
-- No mail transport exists: `POST /api/v1/rti/statements/{type}/{id}/send` creates the portal link and answers `sent: false` with the link, to be forwarded by hand; `last_statement_sent_at` stays empty.
+- Without a mail server (`Mail:Host`), `POST /api/v1/rti/statements/{type}/{id}/send` creates the portal link and answers `sent: false` with the link, to be forwarded by hand; `last_statement_sent_at` stays empty.
 - The scheduled jobs of the Laravel module (monthly demurrage run, automatic buyout past the threshold, periodic statements, compliance status refresh) are not migrated: billing runs and losses are started by hand, and accrued or overdue figures of the balances change only when a movement or billing of that balance is posted.
 - CONAI and TAR-vRG contributions belong to the Laravel packaging compliance module, which is not migrated here; only the Art. 15 regime of the deposits is covered (nature N1 for Italian companies, ordinary VAT on a forfeited deposit).
 - Delivery notes and consignment stock do not post custody movements automatically; a movement can reference a document through `linked_document_type` and `linked_document_id`.
@@ -261,7 +261,7 @@ Price list imports, discount matrices, the article search and promotion, ETIM ma
 The Mod044 budget check reads the budgeting versions, controlling plans and general ledger budgets; an approval on the `procurement/requisitions` routes creates one draft order per suggested supplier; the `procurement/purchase-requisitions` routes issue signed one-click links. Open:
 
 - The fourth Laravel budget source, the annual budget of an HR cost center, does not exist in the .NET model.
-- No mail transport exists: `LoggingRequisitionApprovalMailer` discards the approval mails, so approvers get the links only through push notifications.
+- Without a mail server (`Mail:Host`), `LoggingRequisitionApprovalMailer` discards the approval mails, so approvers get the links only through push notifications.
 - The notifications to the requester (budget blocked or warning, approved, rejected) are not ported.
 - Laravel replaces a `department_manager` default level with the manager of the requester; .NET keeps the role.
 - On the `procurement/requisitions` routes Laravel approves at once when no matrix or workflow definition matches; .NET applies the default levels (unchanged here). The Laravel workflow definition `PURCHASE_REQUISITION_APPROVAL` is not used.
@@ -295,3 +295,14 @@ The module (177 routes) is cut by topic, not in specification order. Done (45 ro
 - A signed-in GET updates the last access time of the session token; no other GET writes.
 - The supplier certificate vault of the supplier master is separate from the portal documents.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
+## Installation mail server (SMTP)
+
+Every mailer of the platform sends through the server of the `Mail` configuration section when `Mail:Host` is set. Open:
+
+- `POST /api/v1/sales/.../statements` (customer statement dispatch) and payment reminders of invoices still only store a `queued` record: no delivery step exists for them.
+- No retry and no queue: a mail is tried once, after the operation is saved; its links and codes are deliberately not written to the outbox.
+- Password reset sends within the request, so its response time differs for a known and an unknown address (Laravel queued the mail).
+- An invitation mail that fails is only logged (the invitation stays and can be resent); it is written in Italian, the language the invitation flow passes.
+- Dunning over SMS, WhatsApp and PEC and report delivery over Telegram, webhook and SFTP still have no transport.
+- Bounces and delivery receipts are not read back.
