@@ -503,7 +503,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-39: `configurator 1/2`
 - [ ] T2-40: `configurator 2/2`
 - [x] T2-41: `consignment-stock 1/2` (agreements, dispatch, returns, restock, lot positions with the 365 day tracker and the daily deadline run; see KNOWN_GAPS.md)
-- [x] T2-42: `consignment-stock 2/2` (consumption declarations with invoice or purchase order, Art. 50 register with CSV/PDF export, dashboard, valuation, restock suggestions; tests written, not built or run)
+- [x] T2-42: `consignment-stock 2/2` (consumption declarations with invoice or purchase order, Art. 50 register with CSV/PDF export, dashboard, valuation, restock suggestions; Release build of sources and both test projects with 0 warnings, tests not run)
 - [ ] T2-43: `construction-trades 1/4`
 - [ ] T2-44: `construction-trades 2/4`
 - [ ] T2-45: `construction-trades 3/4`

@@ -201,4 +201,4 @@ The root README no longer carries this list. Entries written before the README r
   - The register entry number is the highest plus one, protected by a unique index: two movements posted at the same instant make one of them fail and be retried by the caller.
   - The purchase order of an inbound consumption passes the supplier compliance gate: with the create stage set to `block`, a non-compliant supplier refuses the declaration (the daily run logs it and retries).
   - No XLSX export of the register (CSV and PDF, as the legacy one).
-  - Tests written, not built or run.
+  - Unit and HTTP tests are written and build with no warnings, but have not been run.
