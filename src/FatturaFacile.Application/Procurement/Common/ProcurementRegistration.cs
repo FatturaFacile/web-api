@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Procurement.ApprovalMatrices;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Procurement.Catalogs;
 using FatturaFacile.Application.Procurement.Dropshipments;
 using FatturaFacile.Application.Procurement.Fulfilment;
@@ -14,7 +15,9 @@ using FatturaFacile.Application.Procurement.PurchaseOrders;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Procurement.Settings;
 using FatturaFacile.Application.Procurement.SupplierContracts;
+using FatturaFacile.Application.Procurement.SupplierInvoiceApprovals;
 using FatturaFacile.Application.Procurement.Suppliers;
+using FatturaFacile.Application.Workflows.Engine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -53,6 +56,15 @@ public static class ProcurementRegistration
         _ = services.AddScoped<PurchaseOrderLineWriter>();
         _ = services.AddScoped<PurchaseOrderWriter>();
         _ = services.AddScoped<PurchaseOrderApprovalPlanner>();
+        _ = services.AddScoped<ProcurementApprovers>();
+        _ = services.AddScoped<ProcurementApprovalStarter>();
+        _ = services.AddScoped<SupplierInvoiceApprovalReader>();
+        _ = services.AddScoped<ThreeWayMatchEscalator>();
+        _ = services.AddScoped<SupplierInvoiceApprovalFlagger>();
+        _ = services.AddScoped<IWorkflowTierSource, ProcurementTierSource>();
+        _ = services.AddScoped<IWorkflowOutcomeHandler, PurchaseOrderWorkflowOutcome>();
+        _ = services.AddScoped<IWorkflowOutcomeHandler, SupplierInvoiceWorkflowOutcome>();
+        _ = services.AddScoped<IWorkflowOutcomeHandler, ThreeWayMatchWorkflowOutcome>();
         _ = services.AddScoped<PurchaseOrderEncumbrancePoster>();
         _ = services.AddScoped<PurchaseOrderJournal>();
         _ = services.AddScoped<SupplierOrderEligibility>();

@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
@@ -24,6 +26,8 @@ namespace FatturaFacile.Application.Intercompany;
 /// <param name="rates">The exchange rates.</param>
 /// <param name="calendar">The calendar of the tenant.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="approvals">Sets the approval state of a new mirror.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the mirror documents.")]
 public sealed class IntercompanyMirrorDocuments(
     PassiveInvoiceRepositories passives,
     IRepository<Contact> contacts,
@@ -31,7 +35,8 @@ public sealed class IntercompanyMirrorDocuments(
     AccountingCurrency accounting,
     InvoiceExchangeRateFreezer rates,
     ITenantCalendar calendar,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    SupplierInvoiceApprovalFlagger approvals)
 {
     private const string DebitNoteDocumentType = "TD05";
     private const string ReversalPrefix = "REV-";
@@ -106,6 +111,7 @@ public sealed class IntercompanyMirrorDocuments(
         var tax = Math.Abs(invoice.TotalTax);
         passive.SetAmounts(gross, net, tax, splitPaymentTax: 0m, stampDuty: Math.Max(0m, gross - net - tax), withholdingTax: 0m);
         passive.SetSource(hash, sdiFileName: null, xmlPayload: null, qrRawPayload: null);
+        await approvals.FlagAsync(passive, cancellationToken).ConfigureAwait(false);
         await passives.Invoices.AddAsync(passive, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return passive;

@@ -4,7 +4,10 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Budgeting.SpendControl;
+using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
@@ -14,8 +17,8 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 
 /// <summary>
 /// Submits a draft purchase order for approval (Laravel "ProcurementApprovalService::submit"): an order without lines is
-/// refused; when an approval matrix applies the order is locked and waits in "pending_approval" for the manual decision,
-/// else it is approved at once by the submitter.
+/// refused; when an approval matrix applies the order is locked, waits in "pending_approval" and its approval workflow runs
+/// the levels of the matrix, else it is approved at once by the submitter.
 /// </summary>
 /// <param name="access">The order access.</param>
 /// <param name="lines">The lines of the purchase orders.</param>
@@ -27,6 +30,8 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 /// <param name="budgetControl">The spend lock and commitment sync.</param>
+/// <param name="approvals">Starts the approval workflow.</param>
+/// <param name="outcomes">What follows an approval that ends at once.</param>
 public sealed class SubmitProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
@@ -37,7 +42,9 @@ public sealed class SubmitProcurementOrderCommandHandler(
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
     PurchaseOrderEncumbrancePoster encumbrance,
-    IPurchaseBudgetControl budgetControl)
+    IPurchaseBudgetControl budgetControl,
+    ProcurementApprovalStarter approvals,
+    WorkflowOutcomeDispatcher outcomes)
     : IRequestHandler<SubmitProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -59,11 +66,15 @@ public sealed class SubmitProcurementOrderCommandHandler(
         await budgetControl.CheckAsync(order, BudgetSpendStages.Submit, cancellationToken).ConfigureAwait(false);
 
         var now = clock.UtcNow;
+        var levels = await planner.PlanAsync(order, cancellationToken).ConfigureAwait(false);
         order.MarkSubmitted(now);
-        if (await planner.RequiresApprovalAsync(order, cancellationToken).ConfigureAwait(false))
+        if (levels.Count > 0)
         {
+            var submitter = currentUser.UserId ?? throw new UnauthenticatedException();
+            var definition = await approvals.PrepareAsync(levels, submitter, order, cancellationToken).ConfigureAwait(false);
             order.AwaitApproval();
             await journal.RecordAsync(order.Id, "submitted", payload: null, cancellationToken).ConfigureAwait(false);
+            await approvals.StartAsync(definition, order, submitter, cancellationToken).ConfigureAwait(false);
         }
         else
         {
@@ -75,6 +86,7 @@ public sealed class SubmitProcurementOrderCommandHandler(
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
+        await outcomes.CompleteAsync(cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

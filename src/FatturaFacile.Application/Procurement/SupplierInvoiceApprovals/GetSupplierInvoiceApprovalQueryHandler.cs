@@ -13,8 +13,8 @@ namespace FatturaFacile.Application.Procurement.SupplierInvoiceApprovals;
 /// Handles <see cref="GetSupplierInvoiceApprovalQuery"/>.
 /// </summary>
 /// <param name="invoices">The supplier invoices.</param>
-/// <param name="planner">The approval planner.</param>
-public sealed class GetSupplierInvoiceApprovalQueryHandler(IRepository<PassiveInvoice> invoices, InvoiceApprovalPlanner planner)
+/// <param name="reader">The approval reader.</param>
+public sealed class GetSupplierInvoiceApprovalQueryHandler(IRepository<PassiveInvoice> invoices, SupplierInvoiceApprovalReader reader)
     : IRequestHandler<GetSupplierInvoiceApprovalQuery, SupplierInvoiceApprovalDto>
 {
     /// <inheritdoc/>
@@ -28,8 +28,6 @@ public sealed class GetSupplierInvoiceApprovalQueryHandler(IRepository<PassiveIn
     {
         var invoice = await invoices.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false)
             ?? throw EntityNotFoundException.For(nameof(PassiveInvoice), request.Id);
-        var running = string.Equals(invoice.ApprovalStatus, PassiveInvoiceStatuses.ApprovalInApproval, StringComparison.Ordinal);
-        var steps = running ? await planner.PlanAsync(invoice, invoice.CostCenterId, cancellationToken).ConfigureAwait(false) : [];
-        return SupplierInvoiceApprovalPresenter.Map(invoice, steps);
+        return await reader.ReadAsync(invoice, cancellationToken).ConfigureAwait(false);
     }
 }

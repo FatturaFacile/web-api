@@ -43,6 +43,7 @@ public sealed class ProcurementPurchaseOrdersLifecycleTests(ApiFactory factory) 
         var world = await factory.SeedProcurementWorldAsync("PoSubmitMatrix");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         _ = await factory.AddMatrixAsync(world.Tenant, "Purchase spend");
+        _ = await factory.AddApproverAsync(world.Tenant);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = await http.CreateProcurementOrderAsync(ValidOrderBody(supplier));
 
@@ -243,6 +244,7 @@ public sealed class ProcurementPurchaseOrdersLifecycleTests(ApiFactory factory) 
         var world = await factory.SeedProcurementWorldAsync("PoReject");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         _ = await factory.AddMatrixAsync(world.Tenant, "Purchase spend");
+        _ = await factory.AddApproverAsync(world.Tenant);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = await http.CreateProcurementOrderAsync(ValidOrderBody(supplier));
         using var submit = await http.PostAsJsonAsync($"{OrdersRoot}/{id}/submit-approval", new { });

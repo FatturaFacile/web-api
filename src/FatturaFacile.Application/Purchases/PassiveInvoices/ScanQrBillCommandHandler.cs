@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
@@ -26,6 +27,7 @@ namespace FatturaFacile.Application.Purchases.PassiveInvoices;
 /// <param name="tenants">The tenant provider.</param>
 /// <param name="journal">The ledger entry of the document.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="approvals">Sets the approval state of the new document.</param>
 public sealed class ScanQrBillCommandHandler(
     IRepository<PassiveInvoice> invoices,
     IRepository<Contact> contacts,
@@ -33,7 +35,8 @@ public sealed class ScanQrBillCommandHandler(
     ITenantCalendar calendar,
     ITenantProvider tenants,
     IPassiveInvoiceJournalPoster journal,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    SupplierInvoiceApprovalFlagger approvals)
     : IRequestHandler<ScanQrBillCommand, QrBillScanResult>
 {
     private const string DefaultCreditorCountry = "CH";
@@ -105,6 +108,7 @@ public sealed class ScanQrBillCommandHandler(
         invoice.SetTerms(dueDate: null, command.ExchangeRate);
         invoice.SetAmounts(amount, Math.Round(amount - totalTax, 2, MidpointRounding.AwayFromZero), totalTax, splitPaymentTax: 0m, stampDuty: 0m, withholdingTax: 0m);
         invoice.SetSource(hash, sdiFileName: null, xmlPayload: null, command.QrPayload);
+        await approvals.FlagAsync(invoice, cancellationToken).ConfigureAwait(false);
         await invoices.AddAsync(invoice, cancellationToken).ConfigureAwait(false);
         if (await journal.PostAsync(invoice, [], cancellationToken).ConfigureAwait(false) is { } entryId)
         {
