@@ -100,7 +100,7 @@ public static class OptimizationVocabulary
     /// <summary>The allocation methods.</summary>
     public static readonly IReadOnlyList<string> AllocationMethods = [ByQuantity, ByValue, ByFixedShare];
 
-    /// <summary>The double>.</summary>
+    /// <summary>The default service level percentage of each quadrant.</summary>
     public static readonly IReadOnlyDictionary<string, double> DefaultServiceLevels = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["AX"] = 99,
