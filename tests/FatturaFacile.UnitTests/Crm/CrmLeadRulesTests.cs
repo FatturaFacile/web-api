@@ -28,7 +28,7 @@ public sealed class CrmLeadRulesTests
     {
         Assert.Equal("anna@neri.test", CrmLeadNormalizer.Email("  ANNA@Neri.test "));
         Assert.Null(CrmLeadNormalizer.Email(" "));
-        Assert.Null(CrmLeadNormalizer.Phone(phone: null, "IT"));
+        Assert.Null(CrmLeadNormalizer.Phone(number: null, "IT"));
         var (distance, similarity) = CrmLeadNormalizer.Compare("neri", "nero");
         Assert.Equal(1, distance);
         Assert.Equal(0.75m, similarity);
