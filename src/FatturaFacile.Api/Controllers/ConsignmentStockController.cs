@@ -6,7 +6,10 @@ using System.Globalization;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.ConsignmentStock;
+using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -84,6 +87,7 @@ public sealed class ConsignmentStockController(ISender mediator, ResourceMessage
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ConsignmentRegisterEntryDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     public async Task<IActionResult> Register(
         [FromQuery(Name = "agreement_id")] Guid? agreementId,
         [FromQuery(Name = "partner_id")] Guid? partnerId,
@@ -113,6 +117,7 @@ public sealed class ConsignmentStockController(ISender mediator, ResourceMessage
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     public async Task<IActionResult> Export(
         [FromQuery(Name = "agreement_id")] Guid? agreementId,
         [FromQuery(Name = "partner_id")] Guid? partnerId,
@@ -142,6 +147,7 @@ public sealed class ConsignmentStockController(ISender mediator, ResourceMessage
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ConsignmentLotDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     public async Task<IActionResult> Lots(
         [FromQuery(Name = "agreement_id")] Guid? agreementId,
         [FromQuery(Name = "product_id")] Guid? productId,
