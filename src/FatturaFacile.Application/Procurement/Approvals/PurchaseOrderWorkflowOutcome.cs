@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Purchases;
@@ -24,13 +25,15 @@ namespace FatturaFacile.Application.Procurement.Approvals;
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 /// <param name="budgetControl">The spend lock and commitment sync.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
+/// <param name="compliance">The supplier compliance gate.</param>
 public sealed class PurchaseOrderWorkflowOutcome(
     IRepository<PurchaseOrder> orders,
     IDateTimeProvider clock,
     PurchaseOrderJournal journal,
     PurchaseOrderEncumbrancePoster encumbrance,
     IPurchaseBudgetControl budgetControl,
-    IAcademyErpEventPublisher academy) : IWorkflowOutcomeHandler
+    IAcademyErpEventPublisher academy,
+    SupplierPurchaseGate compliance) : IWorkflowOutcomeHandler
 {
     /// <inheritdoc/>
     public string SubjectType => ProcurementWorkflows.OrderSubject;
@@ -61,6 +64,7 @@ public sealed class PurchaseOrderWorkflowOutcome(
 
         if (string.Equals(instance.Status, WorkflowInstanceStatuses.Approved, StringComparison.Ordinal))
         {
+            await compliance.EnsureAsync(order.SupplierId, SupplierMasterRules.ApproveStage, order.Id, cancellationToken).ConfigureAwait(false);
             await budgetControl.CheckAsync(order, BudgetSpendStages.Approve, cancellationToken).ConfigureAwait(false);
             order.Approve(clock.UtcNow, actorId);
             await journal.RecordAsync(order.Id, "approved", payload: null, cancellationToken).ConfigureAwait(false);

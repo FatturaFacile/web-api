@@ -61,6 +61,11 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
     public const string OutboundSale = "outbound_sale";
 
     /// <summary>
+    /// The type of a consignment delivery or return note.
+    /// </summary>
+    public const string Consignment = "consignment";
+
+    /// <summary>
     /// The party that transports the goods is the sender.
     /// </summary>
     public const string TransportBySender = "sender";
@@ -204,7 +209,7 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
     /// <summary>
     /// Gets the type of the note.
     /// </summary>
-    public string Type { get; } = OutboundSale;
+    public string Type { get; private set; } = OutboundSale;
 
     /// <summary>
     /// Gets a value indicating whether the goods left with the note (it was issued, and maybe invoiced since).
@@ -220,6 +225,11 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
         string.Equals(value, TransportBySender, StringComparison.Ordinal)
         || string.Equals(value, TransportByRecipient, StringComparison.Ordinal)
         || string.Equals(value, TransportByCarrier, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Marks the note as moving goods without transfer of ownership (consignment dispatch or return): such a note is never billed.
+    /// </summary>
+    public void MarkAsConsignment() => Type = Consignment;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

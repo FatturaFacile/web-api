@@ -62,6 +62,11 @@ public sealed class DeliveryNoteInvoicer(
     {
         var note = await notes.GetByIdAsync(noteId, cancellationToken).ConfigureAwait(false)
             ?? throw EntityNotFoundException.For(nameof(DeliveryNote), noteId);
+        if (string.Equals(note.Type, DeliveryNote.Consignment, StringComparison.Ordinal))
+        {
+            throw RequestValidationException.ForField(NoteField, "Consignment goods are billed by the consumption declaration.");
+        }
+
         IReadOnlyList<DeliveryNoteItem> lines = [.. (await noteItems.ListAsync(i => i.DeliveryNoteId == noteId, cancellationToken).ConfigureAwait(false)).OrderBy(i => i.Position).ThenBy(i => i.Id)];
         if (string.Equals(note.Status, DeliveryNoteStatus.Invoiced, StringComparison.Ordinal)
             || await billing.DeliveryNoteBilledAsync(note, lines, cancellationToken).ConfigureAwait(false))

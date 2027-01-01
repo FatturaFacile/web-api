@@ -2,6 +2,16 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-247 / T2-248 supplier-master
+
+- Supplier master (T2-247, T2-248; all 28 routes under `/api/v1/procurement/supplier-master`, module `procurement`):
+  - The daily certificate expiry alerts (Laravel console command and notifications) are not ported: `alert_days` is stored but nothing sends alerts. The scheduled re-rating runs only through `POST ratings/recalculate`.
+  - The ESG questionnaire is a built-in catalogue (`EsgCatalog`), not tenant tables.
+  - Zefix needs `SupplierMaster:Registries:ZefixUsername` and `ZefixPassword`, otherwise lookups answer `unavailable`; registry answers are not cached.
+  - The block modes default to `warn`, so orders and payments are refused only after the policy is set to `block`.
+  - Evidence and certificate attachment identifiers are stored as sent, without checking that the file exists. The XLSX export has no rating history sheet.
+  - Schema: migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL (8 tables and the certificate columns of `supplier_documents`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-22 associations
 
 - Associations (T2-22, `associations 16/20`, 14 routes: data subject requests, letter of appointment, protocol register, staff receipts):
@@ -180,6 +190,18 @@ The root README no longer carries this list. Entries written before the README r
   - Slot bookings of a dock are serialised by the version of the dock (409 `concurrent_update`), not by a lock; appointments made directly on the WMS calendar do not raise it.
   - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
   - The unit and HTTP tests are written but have not been run (CI only).
+
+## T2-41 / T2-42 consignment-stock
+
+- Consignment stock (all 18 legacy routes):
+  - A product without a stock item moves no stock: the lot positions and the register are still written.
+  - The consignment transport reasons (`ddt_reason` lookup items of the legacy reference seeder) are not seeded.
+  - The consignment delivery notes have type `consignment` and are never billed or counted as credit exposure: the consumption declaration is the only billing path.
+  - The deadline alerts go to the in-app notification centre only (no e-mail). The run is every six hours (`ConsignmentStock:Deadlines:Worker:Enabled`); there is no on-demand command.
+  - The register entry number is the highest plus one, protected by a unique index: two movements posted at the same instant make one of them fail and be retried by the caller.
+  - The purchase order of an inbound consumption passes the supplier compliance gate: with the create stage set to `block`, a non-compliant supplier refuses the declaration (the daily run logs it and retries).
+  - No XLSX export of the register (CSV and PDF, as the legacy one).
+  - Unit and HTTP tests are written and build with no warnings, but have not been run.
 
 ## Epic #146 procurement approvals
 

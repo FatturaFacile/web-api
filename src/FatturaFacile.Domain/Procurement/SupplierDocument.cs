@@ -40,7 +40,7 @@ public sealed class SupplierDocument(Guid supplierId, string documentType) : Bas
     /// <summary>
     /// Gets the type of the document.
     /// </summary>
-    public string DocumentType { get; } = CatalogText.Required(documentType, TypeMaxLength, nameof(documentType));
+    public string DocumentType { get; private set; } = CatalogText.Required(documentType, TypeMaxLength, nameof(documentType));
 
     /// <summary>
     /// Gets the reference (a certificate number).
@@ -72,6 +72,24 @@ public sealed class SupplierDocument(Guid supplierId, string documentType) : Bas
     /// </summary>
     public string? Notes { get; private set; }
 
+    /// <summary>Gets the country the certificate was issued in.</summary>
+    public string? CountryCode { get; private set; }
+
+    /// <summary>Gets the authority that issued the certificate.</summary>
+    public string? IssuingAuthority { get; private set; }
+
+    /// <summary>Gets a value indicating whether an invalid copy blocks orders and payments.</summary>
+    public bool IsBlocking { get; private set; }
+
+    /// <summary>Gets the verification status (pending, verified or rejected).</summary>
+    public string VerificationStatus { get; private set; } = "pending";
+
+    /// <summary>Gets who verified the document.</summary>
+    public Guid? VerifiedBy { get; private set; }
+
+    /// <summary>Gets when the document was verified.</summary>
+    public DateTime? VerifiedAt { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -92,6 +110,32 @@ public sealed class SupplierDocument(Guid supplierId, string documentType) : Bas
         IsMandatory = isMandatory;
         AttachmentId = attachmentId;
         Notes = CatalogText.Optional(notes, NotesMaxLength, nameof(notes));
+    }
+
+    /// <summary>Changes the type of the document.</summary>
+    /// <param name="documentType">The type.</param>
+    public void Retype(string documentType) => DocumentType = CatalogText.Required(documentType, TypeMaxLength, nameof(documentType));
+
+    /// <summary>Records the certificate data of the supplier master.</summary>
+    /// <param name="countryCode">The country, or <see langword="null"/>.</param>
+    /// <param name="issuingAuthority">The authority, or <see langword="null"/>.</param>
+    /// <param name="isBlocking">Whether an invalid copy blocks orders and payments.</param>
+    public void Certify(string? countryCode, string? issuingAuthority, bool isBlocking)
+    {
+        CountryCode = countryCode;
+        IssuingAuthority = issuingAuthority;
+        IsBlocking = isBlocking;
+    }
+
+    /// <summary>Records the verification by the company; "pending" clears it.</summary>
+    /// <param name="status">The status.</param>
+    /// <param name="by">Who verified it.</param>
+    /// <param name="at">When.</param>
+    public void Verify(string status, Guid? by, DateTime? at)
+    {
+        VerificationStatus = status;
+        VerifiedBy = by;
+        VerifiedAt = at;
     }
 
     /// <summary>

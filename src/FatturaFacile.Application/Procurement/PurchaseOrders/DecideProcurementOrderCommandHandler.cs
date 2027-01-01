@@ -7,6 +7,7 @@ using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Budgeting.SpendControl;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Procurement.Approvals;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.Workflows.Engine;
 using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Budgeting;
@@ -35,6 +36,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="voter">The running approval of the order.</param>
 /// <param name="closer">Closes a withdrawn approval.</param>
 /// <param name="outcomes">What follows a closed approval.</param>
+/// <param name="compliance">The supplier compliance gate.</param>
 public sealed class DecideProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     ICurrentUserService currentUser,
@@ -47,7 +49,8 @@ public sealed class DecideProcurementOrderCommandHandler(
     IPurchaseBudgetControl budgetControl,
     WorkflowSubjectVoter voter,
     WorkflowInstanceCloser closer,
-    WorkflowOutcomeDispatcher outcomes)
+    WorkflowOutcomeDispatcher outcomes,
+    SupplierPurchaseGate compliance)
     : IRequestHandler<DecideProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -64,6 +67,7 @@ public sealed class DecideProcurementOrderCommandHandler(
         if (request.Approve)
         {
             PurchaseOrderGuard.RequireApprovable(order, user);
+            await compliance.EnsureAsync(order.SupplierId, SupplierMasterRules.ApproveStage, order.Id, cancellationToken).ConfigureAwait(false);
         }
         else
         {

@@ -30,6 +30,12 @@ public sealed class SupplierDocumentConfiguration : IEntityTypeConfiguration<Sup
         _ = builder.Property(d => d.IsMandatory);
         _ = builder.Property(d => d.AttachmentId);
         _ = builder.Property(d => d.Notes);
+        _ = builder.Property(d => d.CountryCode).HasMaxLength(2);
+        _ = builder.Property(d => d.IssuingAuthority).HasMaxLength(150);
+        _ = builder.Property(d => d.IsBlocking);
+        _ = builder.Property(d => d.VerificationStatus).HasMaxLength(20).IsRequired();
+        _ = builder.Property(d => d.VerifiedBy);
+        _ = builder.Property(d => d.VerifiedAt);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(d => d.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Supplier>().WithMany().HasForeignKey(d => d.SupplierId).OnDelete(DeleteBehavior.Cascade);

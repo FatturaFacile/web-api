@@ -36,6 +36,7 @@ using FatturaFacile.Application.Collaboration;
 using FatturaFacile.Application.CollaborationWorkspace;
 using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.Communication;
+using FatturaFacile.Application.ConsignmentStock;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
@@ -146,6 +147,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
@@ -282,6 +284,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.ArtisanalGelato",
         "FatturaFacile.Application.Beekeeping",
         "FatturaFacile.Application.BondedWarehouses",
+        "FatturaFacile.Application.ConsignmentStock",
         "FatturaFacile.Application.CertifiedMail",
         "FatturaFacile.Application.Childcare",
         "FatturaFacile.Application.HumanResources",
@@ -299,6 +302,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.Returns",
         "FatturaFacile.Application.RmaEngine",
+        "FatturaFacile.Application.SupplierMaster",
         "FatturaFacile.Application.SupportBootstrap",
         "FatturaFacile.Application.TenantBackups",
         "FatturaFacile.Application.Sales.BillingPlans",
@@ -528,6 +532,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddScoped<IGridQuery, GridQuery>();
         _ = services.AddScoped<AlertWriter>();
         _ = services.AddCatalog();
+        _ = services.AddConsignmentStock();
         _ = services.AddCrm();
         _ = services.AddSales();
         _ = services.AddPurchases();
@@ -640,6 +645,7 @@ public static class ApplicationLayerRegistration
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
         _ = services.AddDangerousGoods();
+        _ = services.AddSupplierMaster();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();

@@ -38,6 +38,16 @@ public sealed class TranslatorTests
         Assert.Throws<ArgumentNullException>(() => EfTranslator.ReplacePlaceholders(null!, parameters));
     }
 
+    /// <summary>Single brace placeholders are filled; double brace ones are left to the caller.</summary>
+    [Fact]
+    public void ReplacePlaceholders_FillsSingleBracesOnly()
+    {
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = "A" };
+
+        Assert.Equal("A/A", EfTranslator.ReplacePlaceholders("{code}/:code", parameters));
+        Assert.Equal("{{code}}", EfTranslator.ReplacePlaceholders("{{code}}", parameters));
+    }
+
     [Fact]
     public async Task Translate_UsesTenantOverridesFallbacksAndPlaceholders()
     {

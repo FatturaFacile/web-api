@@ -502,8 +502,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-38: `childcare 4/4` (9 family portal routes under `childcare-family`: children, attendance, daily report, invoices, documents, download, signature, messages; `X-Family-Token` header, own children only, rate limited per address; billing skip reasons translated; no new tables; tests written, not run)
 - [ ] T2-39: `configurator 1/2`
 - [ ] T2-40: `configurator 2/2`
-- [ ] T2-41: `consignment-stock 1/2`
-- [ ] T2-42: `consignment-stock 2/2`
+- [x] T2-41: `consignment-stock 1/2` (agreements, dispatch, returns, restock, lot positions with the 365 day tracker and the daily deadline run; see KNOWN_GAPS.md)
+- [x] T2-42: `consignment-stock 2/2` (consumption declarations with invoice or purchase order, Art. 50 register with CSV/PDF export, dashboard, valuation, restock suggestions; Release build of sources and both test projects with 0 warnings, tests not run)
 - [ ] T2-43: `construction-trades 1/4`
 - [ ] T2-44: `construction-trades 2/4`
 - [ ] T2-45: `construction-trades 3/4`
@@ -708,8 +708,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-244: `supplier-catalog 1/3`
 - [ ] T2-245: `supplier-catalog 2/3`
 - [ ] T2-246: `supplier-catalog 3/3`
-- [ ] T2-247: `supplier-master 1/2`
-- [ ] T2-248: `supplier-master 2/2`
+- [x] T2-247: `supplier-master 1/2` (with T2-248: all 28 routes of the module under `/api/v1/procurement/supplier-master`: settings, export, certificate vault, lookups, registry and CH/IT master data; 8 new tables and the certificate columns of `supplier_documents`, migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL; certificate and status gate wired into order create/approve/issue and the payment gate `ISupplierComplianceGate`; translations in 5 locales; tests written, not run)
+- [x] T2-248: `supplier-master 2/2` (onboarding questionnaire, vendor rating and history, PO eligibility and overrides)
 - [ ] T2-249: `supplier-portal 1/12`
 - [ ] T2-250: `supplier-portal 2/12`
 - [ ] T2-251: `supplier-portal 3/12`

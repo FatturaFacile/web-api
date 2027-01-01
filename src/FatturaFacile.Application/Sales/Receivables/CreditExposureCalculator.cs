@@ -69,7 +69,7 @@ public sealed class CreditExposureCalculator(
 
     private async Task<decimal> UnbilledDeliveryNotesAsync(Guid customerId, CancellationToken cancellationToken)
     {
-        var issued = (await notes.ListAsync(n => n.ContactId == customerId && n.Status == DeliveryNoteStatus.Issued, cancellationToken).ConfigureAwait(false))
+        var issued = (await notes.ListAsync(n => n.ContactId == customerId && n.Status == DeliveryNoteStatus.Issued && n.Type != DeliveryNote.Consignment, cancellationToken).ConfigureAwait(false))
             .Select(n => n.Id)
             .ToList();
         if (issued.Count == 0)
