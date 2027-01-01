@@ -76,16 +76,30 @@ public static class CrmIntakeMapper
         }
 
         string? external = null;
-        foreach (var name in new[] { "externalid", "submissionid", "entryid", "leadgenid", "leadid", "id" })
+        foreach (var name in new[] { "externalid", "submissionid", "entryid" })
         {
-            external ??= flat.FirstOrDefault(p => string.Equals(Key(p.Key), name, StringComparison.Ordinal)).Value;
+            external ??= Find(flat, name);
         }
 
-        var type = flat.FirstOrDefault(p => string.Equals(Key(p.Key), "event", StringComparison.Ordinal)).Value;
+        // Entry numbers restart with every form (WordPress), so the form is part of the identity of the delivery.
+        if (external is not null && Find(flat, "formid") is { } form)
+        {
+            external = $"{form}:{external}";
+        }
+
+        foreach (var name in new[] { "leadgenid", "leadid", "id" })
+        {
+            external ??= Find(flat, name);
+        }
+
+        var type = Find(flat, "event");
         return new CrmIntakeLead(lead, external is { Length: > 191 } ? external[..191] : external, type);
     }
 
     private static string Key(string name) => new([.. name.Where(char.IsAsciiLetterOrDigit).Select(char.ToLowerInvariant)]);
+
+    private static string? Find(Dictionary<string, string> flat, string key) =>
+        flat.FirstOrDefault(p => string.Equals(Key(p.Key), key, StringComparison.Ordinal)).Value;
 
     private static string Cut(string value, int length) => value.Length <= length ? value : value[..length];
 

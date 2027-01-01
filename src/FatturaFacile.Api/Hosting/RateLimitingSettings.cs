@@ -300,6 +300,11 @@ public sealed class RateLimitingSettings
     public int CrmLeadWebhookPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
+    /// Gets or sets the permits per minute a client address has on the web-to-lead addresses.
+    /// </summary>
+    public int CrmWebToLeadPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
     /// Gets or sets the payment terminal callbacks a client may send per minute.
     /// </summary>
     public int FiscalTerminalCallbackPermitsPerMinute { get; set; } = 120;

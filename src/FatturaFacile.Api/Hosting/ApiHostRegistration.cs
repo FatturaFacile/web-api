@@ -359,8 +359,14 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ArubaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("aruba-webhook:" + ClientAddress(context), _ => Window(settings.ArubaWebhookPermitsPerMinute)));
 
+            // A source has its own allowance per client; the web-to-lead addresses share one, so that guessed tokens
+            // do not open a new allowance each.
             _ = options.AddPolicy(RateLimitingSettings.CrmLeadWebhookPolicy, context =>
-                RateLimitPartition.GetFixedWindowLimiter("crm-lead-webhook:" + context.Request.Path.Value + ":" + ClientAddress(context), _ => Window(settings.CrmLeadWebhookPermitsPerMinute)));
+                context.Request.RouteValues.TryGetValue("sourceId", out var source)
+                    ? RateLimitPartition.GetFixedWindowLimiter(
+                        $"crm-lead-webhook:{Convert.ToString(source, CultureInfo.InvariantCulture)?.ToUpperInvariant()}:{ClientAddress(context)}",
+                        _ => Window(settings.CrmLeadWebhookPermitsPerMinute))
+                    : RateLimitPartition.GetFixedWindowLimiter("crm-web-to-lead:" + ClientAddress(context), _ => Window(settings.CrmWebToLeadPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.SiemTelemetryPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("siem-telemetry:" + PartitionKey(context), _ => Window(settings.SiemTelemetryPermitsPerMinute)));

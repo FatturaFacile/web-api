@@ -72,6 +72,8 @@ public sealed class CrmLeadsReportsTests(ApiFactory factory) : IClassFixture<Api
         var leadId = created.GetProperty("data").GetProperty("lead_id").GetString();
         using var replayed = await SendSignedAsync(anonymous, $"{Hooks}/crm/leads/{id}", secret, Body, sentAt);
         Assert.Equal(HttpStatusCode.Conflict, replayed.StatusCode);
+        using var disguised = await SendSignedAsync(anonymous, $"{Hooks}/crm/leads/{id}", secret, Body, sentAt, prefix: string.Empty);
+        Assert.Equal(HttpStatusCode.Conflict, disguised.StatusCode);
         using var forged = await SendSignedAsync(anonymous, $"{Hooks}/crm/leads/{id}", "wrong", Body);
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
 
@@ -209,12 +211,12 @@ public sealed class CrmLeadsReportsTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
-    private static async Task<HttpResponseMessage> SendSignedAsync(HttpClient client, string path, string secret, string body, long? sentAt = null)
+    private static async Task<HttpResponseMessage> SendSignedAsync(HttpClient client, string path, string secret, string body, long? sentAt = null, string prefix = "sha256=")
     {
         var timestamp = (sentAt ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds()).ToString(CultureInfo.InvariantCulture);
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         request.Headers.Add("X-Timestamp", timestamp);
-        request.Headers.Add("X-Signature", "sha256=" + CrmIntakeSignature.Sign(secret, $"{timestamp}.{body}"));
+        request.Headers.Add("X-Signature", prefix + CrmIntakeSignature.Sign(secret, $"{timestamp}.{body}"));
         return await client.SendAsync(request);
     }
 

@@ -90,19 +90,21 @@ public sealed class CrmIntakeAuthenticator(
             if (call.Header("X-Signature") is { } signature)
             {
                 var timestamp = call.Header("X-Timestamp");
-                var fresh = long.TryParse(timestamp, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds)
-                    && Math.Abs(new DateTimeOffset(DateTime.SpecifyKind(clock.UtcNow, DateTimeKind.Utc)).ToUnixTimeSeconds() - seconds) <= ToleranceSeconds;
-                return fresh && CrmIntakeSignature.Valid(secret, $"{timestamp}.{call.Body}", signature, "sha256=") ? signature : throw Refused();
+                var now = new DateTimeOffset(DateTime.SpecifyKind(clock.UtcNow, DateTimeKind.Utc)).ToUnixTimeSeconds();
+                var fresh = long.TryParse(timestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+                    && seconds >= now - ToleranceSeconds
+                    && seconds <= now + ToleranceSeconds;
+                return fresh ? Verified(secret, $"{timestamp}.{call.Body}", signature, "sha256=") : throw Refused();
             }
 
             if (string.Equals(source.Type, CrmLeadSourceTypes.MetaLeadAds, StringComparison.Ordinal) && call.Header("X-Hub-Signature-256") is { } meta)
             {
-                return CrmIntakeSignature.Valid(secret, call.Body, meta, "sha256=") ? meta : throw Refused();
+                return Verified(secret, call.Body, meta, "sha256=");
             }
 
             if (string.Equals(source.Type, CrmLeadSourceTypes.LinkedInLeadGen, StringComparison.Ordinal) && call.Header("X-LI-Signature") is { } linked)
             {
-                return CrmIntakeSignature.Valid(secret, call.Body, linked, "hmacsha256=") ? linked : throw Refused();
+                return Verified(secret, call.Body, linked, "hmacsha256=");
             }
         }
 
@@ -121,7 +123,7 @@ public sealed class CrmIntakeAuthenticator(
         var secret = protector.Unprotect(endpoint.Secret);
         if ((call.Header("X-Webhook-Signature") ?? call.Header("X-Hub-Signature-256")) is { } signature)
         {
-            return CrmIntakeSignature.Valid(secret, call.Body, signature, "sha256=") ? signature : throw Refused();
+            return Verified(secret, call.Body, signature, "sha256=");
         }
 
         var bearer = call.Header("Authorization") is { } header && header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? header[7..] : null;
@@ -157,6 +159,16 @@ public sealed class CrmIntakeAuthenticator(
         accepted && string.Equals(check.Mode, "subscribe", StringComparison.Ordinal) && !string.IsNullOrEmpty(check.Challenge)
             ? check.Challenge
             : throw Refused();
+
+    /// <summary>Checks a signature and gives its canonical form, which the replay claim uses.</summary>
+    /// <param name="secret">The secret.</param>
+    /// <param name="text">The signed text.</param>
+    /// <param name="header">The signature as sent: its casing and prefix may vary.</param>
+    /// <param name="prefix">The prefix of the header.</param>
+    /// <returns>The canonical signature.</returns>
+    /// <exception cref="UnauthenticatedException">The signature does not match.</exception>
+    private static string Verified(string secret, string text, string header, string prefix) =>
+        CrmIntakeSignature.Valid(secret, text, header, prefix) ? CrmIntakeSignature.Sign(secret, text) : throw Refused();
 
     private static UnauthenticatedException Refused() => new("crm_webhook_unauthorized", "Invalid webhook credentials.");
 

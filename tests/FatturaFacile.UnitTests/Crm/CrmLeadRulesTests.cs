@@ -96,6 +96,16 @@ public sealed class CrmLeadRulesTests
     }
 
     [Fact]
+    public void Intake_KeepsEntriesOfDifferentFormsApart()
+    {
+        var call = new CrmIntakeCall("""{"form_id":"7","entry_id":"12","email":"a@b.test"}""", "application/json", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+
+        var intake = CrmIntakeMapper.Map(CrmIntakeBody.Parse(call), new Dictionary<string, string>(StringComparer.Ordinal));
+
+        Assert.Equal("7:12", intake.ExternalId);
+    }
+
+    [Fact]
     public void Intake_ReadsFormsAndRefusesBadBodies()
     {
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
