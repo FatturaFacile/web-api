@@ -36,6 +36,44 @@ public sealed class CrmCampaignAudience(
         return AddCoreAsync(campaignId, contactIds, leadIds, cancellationToken);
     }
 
+    /// <summary>Describes members with the name and address of their contact or lead.</summary>
+    /// <param name="rows">The members.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The answers, in the same order.</returns>
+    public Task<IReadOnlyList<CrmCampaignMemberDto>> PresentAsync(IReadOnlyList<CrmCampaignMember> rows, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return PresentCoreAsync(rows, cancellationToken);
+    }
+
+    private static CrmCampaignMemberDto Present(CrmCampaignMember member, Dictionary<Guid, Contact> people, Dictionary<Guid, CrmLead> prospects)
+    {
+        string? name = null;
+        string? email = null;
+        if (member.ContactId is { } contactId && people.TryGetValue(contactId, out var contact))
+        {
+            name = contact.DisplayName;
+            email = contact.Email;
+        }
+        else if (member.LeadId is { } leadId && prospects.TryGetValue(leadId, out var lead))
+        {
+            name = string.IsNullOrWhiteSpace(lead.CompanyName) ? $"{lead.FirstName} {lead.LastName}".Trim() : lead.CompanyName;
+            email = lead.Email;
+        }
+
+        return new CrmCampaignMemberDto(
+            member.Id,
+            member.CampaignId,
+            member.ContactId,
+            member.LeadId,
+            string.IsNullOrEmpty(name) ? null : name,
+            email,
+            member.Status,
+            member.SuppressionReason,
+            member.SentAt,
+            member.FirstAssociatedAt);
+    }
+
     private async Task<(int Added, IReadOnlyList<CrmCampaignMember> Members)> AddCoreAsync(
         Guid campaignId,
         IReadOnlyCollection<Guid> contactIds,
@@ -66,16 +104,6 @@ public sealed class CrmCampaignAudience(
         return (added, result);
     }
 
-    /// <summary>Describes members with the name and address of their contact or lead.</summary>
-    /// <param name="rows">The members.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The answers, in the same order.</returns>
-    public Task<IReadOnlyList<CrmCampaignMemberDto>> PresentAsync(IReadOnlyList<CrmCampaignMember> rows, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-        return PresentCoreAsync(rows, cancellationToken);
-    }
-
     private async Task<IReadOnlyList<CrmCampaignMemberDto>> PresentCoreAsync(IReadOnlyList<CrmCampaignMember> rows, CancellationToken cancellationToken)
     {
         var contactIds = rows.Where(m => m.ContactId is not null).Select(m => m.ContactId!.Value).ToList();
@@ -83,33 +111,5 @@ public sealed class CrmCampaignAudience(
         var people = (await contacts.ListAsync(c => contactIds.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id);
         var prospects = (await leads.ListAsync(l => leadIds.Contains(l.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(l => l.Id);
         return [.. rows.Select(m => Present(m, people, prospects))];
-    }
-
-    private static CrmCampaignMemberDto Present(CrmCampaignMember member, Dictionary<Guid, Contact> people, Dictionary<Guid, CrmLead> prospects)
-    {
-        string? name = null;
-        string? email = null;
-        if (member.ContactId is { } contactId && people.TryGetValue(contactId, out var contact))
-        {
-            name = contact.DisplayName;
-            email = contact.Email;
-        }
-        else if (member.LeadId is { } leadId && prospects.TryGetValue(leadId, out var lead))
-        {
-            name = string.IsNullOrWhiteSpace(lead.CompanyName) ? $"{lead.FirstName} {lead.LastName}".Trim() : lead.CompanyName;
-            email = lead.Email;
-        }
-
-        return new CrmCampaignMemberDto(
-            member.Id,
-            member.CampaignId,
-            member.ContactId,
-            member.LeadId,
-            string.IsNullOrEmpty(name) ? null : name,
-            email,
-            member.Status,
-            member.SuppressionReason,
-            member.SentAt,
-            member.FirstAssociatedAt);
     }
 }

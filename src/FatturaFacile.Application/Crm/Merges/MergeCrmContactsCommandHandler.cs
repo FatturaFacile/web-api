@@ -84,7 +84,20 @@ public sealed class MergeCrmContactsCommandHandler(
         return filled;
     }
 
+    // One transaction: the consent carried over, the references moved, the deletion and the record stand or fall together.
     private async Task<CrmContactMergeDto> HandleCoreAsync(MergeCrmContactsCommand request, CancellationToken cancellationToken)
+    {
+        var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
+        {
+            var merge = await MergeAsync(request, cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return merge;
+        }
+    }
+
+    // A merged or deleted contact is soft deleted, so neither side can be one.
+    private async Task<CrmContactMergeDto> MergeAsync(MergeCrmContactsCommand request, CancellationToken cancellationToken)
     {
         var survivor = await contacts.GetByIdAsync(request.SurvivorId!.Value, cancellationToken).ConfigureAwait(false)
             ?? throw CrmReferences.Unknown("survivor_id");

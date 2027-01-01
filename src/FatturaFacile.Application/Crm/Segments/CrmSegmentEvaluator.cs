@@ -83,6 +83,36 @@ public sealed class CrmSegmentEvaluator(IRepository<Contact> contacts, IReposito
         return MembersCoreAsync(segment, cancellationToken);
     }
 
+    /// <summary>Gets the identifiers of the current members of a segment.</summary>
+    /// <param name="segment">The segment.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifiers.</returns>
+    public async Task<IReadOnlyList<Guid>> MemberIdsAsync(CrmSegment segment, CancellationToken cancellationToken)
+    {
+        var members = await MembersAsync(segment, cancellationToken).ConfigureAwait(false);
+        return [.. members.Select(m => m.Id)];
+    }
+
+    private static string Name(CrmLead lead) =>
+        string.IsNullOrWhiteSpace(lead.CompanyName) ? $"{lead.FirstName} {lead.LastName}".Trim() : lead.CompanyName;
+
+    private static bool IsConsent(SegmentFilter filter) => string.Equals(filter.Field, SegmentFilters.Consent, StringComparison.Ordinal);
+
+    private static bool SupportedConsent(SegmentFilter filter) =>
+        CrmConsentValues.Channels.Contains(filter.Channel ?? "email", StringComparer.Ordinal)
+        && CrmConsentValues.Purposes.Contains(filter.Purpose ?? "marketing", StringComparer.Ordinal);
+
+    private static bool KnownField(string? field, bool leadSegment) =>
+        field is not null && (leadSegment ? LeadFields.ContainsKey(field) : ContactFields.ContainsKey(field));
+
+    private static bool Supported(SegmentFilter filter, bool leadSegment) =>
+        IsConsent(filter)
+            ? SupportedConsent(filter)
+            : KnownField(filter.Field, leadSegment) && Operators.Contains(filter.Operator, StringComparer.Ordinal);
+
+    private static FieldRuleViolationException Invalid() =>
+        new("crm_segment_invalid", "filters", "A condition uses a field or an operator that is not supported.");
+
     private async Task<IReadOnlyList<CrmSegmentMemberDto>> MembersCoreAsync(CrmSegment segment, CancellationToken cancellationToken)
     {
         var filters = Read(segment.Entity, segment.Filters);
@@ -115,35 +145,4 @@ public sealed class CrmSegmentEvaluator(IRepository<Contact> contacts, IReposito
 
         return members;
     }
-
-    /// <summary>Gets the identifiers of the current members of a segment.</summary>
-    /// <param name="segment">The segment.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The identifiers.</returns>
-    public async Task<IReadOnlyList<Guid>> MemberIdsAsync(CrmSegment segment, CancellationToken cancellationToken)
-    {
-        var members = await MembersAsync(segment, cancellationToken).ConfigureAwait(false);
-        return [.. members.Select(m => m.Id)];
-    }
-
-    private static string Name(CrmLead lead) =>
-        string.IsNullOrWhiteSpace(lead.CompanyName) ? $"{lead.FirstName} {lead.LastName}".Trim() : lead.CompanyName;
-
-    private static bool IsConsent(SegmentFilter filter) => string.Equals(filter.Field, SegmentFilters.Consent, StringComparison.Ordinal);
-
-    private static bool SupportedConsent(SegmentFilter filter) =>
-        CrmConsentValues.Channels.Contains(filter.Channel ?? "email", StringComparer.Ordinal)
-        && CrmConsentValues.Purposes.Contains(filter.Purpose ?? "marketing", StringComparer.Ordinal);
-
-    private static bool Supported(SegmentFilter filter, bool leadSegment)
-    {
-        return IsConsent(filter)
-            ? SupportedConsent(filter)
-            : filter.Field is not null
-                && (leadSegment ? LeadFields.ContainsKey(filter.Field) : ContactFields.ContainsKey(filter.Field))
-                && Operators.Contains(filter.Operator, StringComparer.Ordinal);
-    }
-
-    private static FieldRuleViolationException Invalid() =>
-        new("crm_segment_invalid", "filters", "A condition uses a field or an operator that is not supported.");
 }

@@ -57,31 +57,6 @@ public sealed class CrmConsentService(
         return RecordCoreAsync(consent, identifier, ipAddress, cancellationToken);
     }
 
-    private async Task<CrmConsentDto> RecordCoreAsync(CrmConsentDto consent, string? identifier, string? ipAddress, CancellationToken cancellationToken)
-    {
-        var latest = await executor.ToListAsync(entries.Query().OrderByDescending(e => e.Sequence).Take(1), cancellationToken).ConfigureAwait(false);
-        var last = latest.FirstOrDefault();
-        var subject = (consent.ContactId ?? consent.LeadId ?? Guid.Empty).ToString();
-        var entry = new ConsentLedgerEntry(
-            (last?.Sequence ?? 0) + 1,
-            consent.ContactId is null ? DsarSubjectTypes.Lead : DsarSubjectTypes.CustomerContact,
-            subject,
-            hasher.Hash(references.TenantId, string.IsNullOrWhiteSpace(identifier) ? subject : identifier),
-            CrmConsentValues.Code(consent.Channel, consent.Purpose),
-            string.Equals(consent.Status, CrmConsentValues.Granted, StringComparison.Ordinal),
-            PolicyVersion,
-            consent.CapturedAt == default ? clock.UtcNow : consent.CapturedAt,
-            ipAddress,
-            userAgent: null,
-            Proof(consent.Source),
-            last?.EntryHash ?? ConsentLedgerEntry.GenesisHash);
-        await entries.AddAsync(entry, cancellationToken).ConfigureAwait(false);
-        var detail = new CrmConsentRecord { LedgerEntryId = entry.Id, Source = consent.Source, Evidence = consent.Evidence, RecordedByUserId = references.ActorId };
-        await details.AddAsync(detail, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return Present(entry, detail, consent.ContactId, consent.LeadId, consent.Channel, consent.Purpose);
-    }
-
     /// <summary>Gets every consent of a contact or lead, newest first.</summary>
     /// <param name="contactId">The contact.</param>
     /// <param name="leadId">The lead.</param>
@@ -184,4 +159,29 @@ public sealed class CrmConsentService(
             detail?.Evidence,
             detail?.RecordedByUserId,
             entry.CreatedAt);
+
+    private async Task<CrmConsentDto> RecordCoreAsync(CrmConsentDto consent, string? identifier, string? ipAddress, CancellationToken cancellationToken)
+    {
+        var latest = await executor.ToListAsync(entries.Query().OrderByDescending(e => e.Sequence).Take(1), cancellationToken).ConfigureAwait(false);
+        var last = latest.FirstOrDefault();
+        var subject = (consent.ContactId ?? consent.LeadId ?? Guid.Empty).ToString();
+        var entry = new ConsentLedgerEntry(
+            (last?.Sequence ?? 0) + 1,
+            consent.ContactId is null ? DsarSubjectTypes.Lead : DsarSubjectTypes.CustomerContact,
+            subject,
+            hasher.Hash(references.TenantId, string.IsNullOrWhiteSpace(identifier) ? subject : identifier),
+            CrmConsentValues.Code(consent.Channel, consent.Purpose),
+            string.Equals(consent.Status, CrmConsentValues.Granted, StringComparison.Ordinal),
+            PolicyVersion,
+            consent.CapturedAt == default ? clock.UtcNow : consent.CapturedAt,
+            ipAddress,
+            userAgent: null,
+            Proof(consent.Source),
+            last?.EntryHash ?? ConsentLedgerEntry.GenesisHash);
+        await entries.AddAsync(entry, cancellationToken).ConfigureAwait(false);
+        var detail = new CrmConsentRecord { LedgerEntryId = entry.Id, Source = consent.Source, Evidence = consent.Evidence, RecordedByUserId = references.ActorId };
+        await details.AddAsync(detail, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Present(entry, detail, consent.ContactId, consent.LeadId, consent.Channel, consent.Purpose);
+    }
 }

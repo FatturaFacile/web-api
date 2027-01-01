@@ -22,13 +22,17 @@ public sealed class ListCrmDealRegistrationsQueryHandler(IRepository<CrmDealRegi
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Matches(CrmDealRegistration deal, ListCrmDealRegistrationsQuery request)
+    {
+        var identified = (request.Id is null || deal.Id == request.Id) && (request.PartnerId is null || deal.PartnerId == request.PartnerId);
+        return identified && (string.IsNullOrEmpty(request.Status) || string.Equals(deal.Status, request.Status, StringComparison.Ordinal));
+    }
+
     private async Task<IReadOnlyList<CrmDealRegistrationDto>> HandleCoreAsync(ListCrmDealRegistrationsQuery request, CancellationToken cancellationToken)
     {
         var rows = await deals.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var wanted = rows
-            .Where(d => request.Id is null || d.Id == request.Id)
-            .Where(d => request.PartnerId is null || d.PartnerId == request.PartnerId)
-            .Where(d => string.IsNullOrEmpty(request.Status) || string.Equals(d.Status, request.Status, StringComparison.Ordinal))
+            .Where(d => Matches(d, request))
             .OrderByDescending(d => d.RegisteredOn)
             .ThenByDescending(d => d.Id)
             .ToList();

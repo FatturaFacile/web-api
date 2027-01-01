@@ -22,6 +22,10 @@ public sealed class ListCrmMdfClaimsQueryHandler(IRepository<CrmMdfClaim> claims
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Matches(CrmMdfClaim claim, ListCrmMdfClaimsQuery request) =>
+        (request.FundId is null || claim.FundId == request.FundId)
+        && (string.IsNullOrEmpty(request.Status) || string.Equals(claim.Status, request.Status, StringComparison.Ordinal));
+
     private async Task<IReadOnlyList<CrmMdfClaimDto>> HandleCoreAsync(ListCrmMdfClaimsQuery request, CancellationToken cancellationToken)
     {
         if (request.FundId is { } fundId && !await funds.AnyAsync(f => f.Id == fundId, cancellationToken).ConfigureAwait(false))
@@ -31,8 +35,7 @@ public sealed class ListCrmMdfClaimsQueryHandler(IRepository<CrmMdfClaim> claims
 
         var rows = await claims.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var wanted = rows
-            .Where(c => request.FundId is null || c.FundId == request.FundId)
-            .Where(c => string.IsNullOrEmpty(request.Status) || string.Equals(c.Status, request.Status, StringComparison.Ordinal))
+            .Where(c => Matches(c, request))
             .OrderByDescending(c => c.CreatedAt)
             .ThenByDescending(c => c.Id)
             .Select(CrmMdfClaimDto.From);

@@ -23,13 +23,17 @@ public sealed class ListCrmMdfFundsQueryHandler(IRepository<CrmMdfFund> funds, I
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Matches(CrmMdfFund fund, ListCrmMdfFundsQuery request)
+    {
+        var identified = (request.Id is null || fund.Id == request.Id) && (request.PartnerId is null || fund.PartnerId == request.PartnerId);
+        return identified && (request.FiscalYear is null || fund.FiscalYear == request.FiscalYear);
+    }
+
     private async Task<IReadOnlyList<CrmMdfFundDto>> HandleCoreAsync(ListCrmMdfFundsQuery request, CancellationToken cancellationToken)
     {
         var rows = await funds.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var wanted = rows
-            .Where(f => request.Id is null || f.Id == request.Id)
-            .Where(f => request.PartnerId is null || f.PartnerId == request.PartnerId)
-            .Where(f => request.FiscalYear is null || f.FiscalYear == request.FiscalYear)
+            .Where(f => Matches(f, request))
             .OrderByDescending(f => f.FiscalYear)
             .ThenBy(f => f.Id)
             .ToList();
@@ -38,7 +42,7 @@ public sealed class ListCrmMdfFundsQueryHandler(IRepository<CrmMdfFund> funds, I
             throw EntityNotFoundException.For(nameof(CrmMdfFund), id);
         }
 
-        var ids = wanted.Select(f => f.Id).ToList();
+        var ids = wanted.ConvertAll(f => f.Id);
         var own = (await claims.ListAsync(c => ids.Contains(c.FundId), cancellationToken).ConfigureAwait(false)).ToLookup(c => c.FundId);
         var byId = (await partners.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.Id);
         return [.. wanted.Select(f => CrmMdfFundDto.From(f, [.. own[f.Id]], byId.GetValueOrDefault(f.PartnerId)))];
