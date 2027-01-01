@@ -21,8 +21,9 @@ public static class CrmRuleValue
     /// <returns><see langword="true"/> unless missing or of a free provider.</returns>
     public static bool IsBusinessEmail(string? email)
     {
-        var at = email is null ? -1 : email.AsSpan().LastIndexOf('@');
-        return at >= 0 && at < email!.Length - 1 && !FreeEmailProviders.Contains(email[(at + 1)..]);
+        var address = email ?? string.Empty;
+        var at = address.AsSpan().LastIndexOf('@');
+        return at >= 0 && at < address.Length - 1 && !FreeEmailProviders.Contains(address[(at + 1)..]);
     }
 
     /// <summary>Applies a comparison.</summary>

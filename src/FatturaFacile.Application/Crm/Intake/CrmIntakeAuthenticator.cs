@@ -32,6 +32,22 @@ public sealed class CrmIntakeAuthenticator(
 {
     private const int ToleranceSeconds = 300;
 
+    /// <summary>Answers the subscription check of an advertising platform.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="check">The check, whose token must be the API key of the source.</param>
+    /// <returns>The value to echo.</returns>
+    /// <exception cref="UnauthenticatedException">The check is not accepted.</exception>
+    public static string Subscribe(CrmLeadSource source, CrmSubscriptionCheck check)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(check);
+        var accepted = string.Equals(source.Type, CrmLeadSourceTypes.MetaLeadAds, StringComparison.Ordinal)
+            && source.ApiKeyHash is not null
+            && check.Token is not null
+            && CrmIntakeSignature.Same(source.ApiKeyHash, CrmSecretFactory.Hash(check.Token));
+        return Echo(check, accepted);
+    }
+
     /// <summary>Finds an active source and activates its company.</summary>
     /// <param name="sourceId">The source.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -123,22 +139,6 @@ public sealed class CrmIntakeAuthenticator(
         {
             throw new ConflictException("crm_webhook_replayed", "This delivery has already been received.");
         }
-    }
-
-    /// <summary>Answers the subscription check of an advertising platform.</summary>
-    /// <param name="source">The source.</param>
-    /// <param name="check">The check, whose token must be the API key of the source.</param>
-    /// <returns>The value to echo.</returns>
-    /// <exception cref="UnauthenticatedException">The check is not accepted.</exception>
-    public static string Subscribe(CrmLeadSource source, CrmSubscriptionCheck check)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(check);
-        var accepted = string.Equals(source.Type, CrmLeadSourceTypes.MetaLeadAds, StringComparison.Ordinal)
-            && source.ApiKeyHash is not null
-            && check.Token is not null
-            && CrmIntakeSignature.Same(source.ApiKeyHash, CrmSecretFactory.Hash(check.Token));
-        return Echo(check, accepted);
     }
 
     /// <summary>Answers the subscription check of a web-to-lead address.</summary>

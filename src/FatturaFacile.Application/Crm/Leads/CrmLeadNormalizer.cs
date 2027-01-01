@@ -94,18 +94,13 @@ public static class CrmLeadNormalizer
     /// <returns>The spellings.</returns>
     public static IReadOnlyList<string> VatVariants(string? vat)
     {
-        var value = Vat(vat);
-        if (value is null)
+        return Vat(vat) switch
         {
-            return [];
-        }
-
-        return value switch
-        {
-            { Length: 13 } when value.StartsWith("IT", StringComparison.Ordinal) && value[2..].All(char.IsAsciiDigit) => [value, value[2..]],
-            { Length: 11 } when value.All(char.IsAsciiDigit) => [value, "IT" + value],
-            { Length: 12 } when value.StartsWith("CHE", StringComparison.Ordinal) => [value, value + "MWST", value + "TVA", value + "IVA"],
-            _ => [value],
+            null => [],
+            { Length: 13 } value when value.StartsWith("IT", StringComparison.Ordinal) && value[2..].All(char.IsAsciiDigit) => [value, value[2..]],
+            { Length: 11 } value when value.All(char.IsAsciiDigit) => [value, "IT" + value],
+            { Length: 12 } value when value.StartsWith("CHE", StringComparison.Ordinal) => [value, value + "MWST", value + "TVA", value + "IVA"],
+            { } value => [value],
         };
     }
 

@@ -18,7 +18,7 @@ public sealed class SaveCrmTerritoryCommandValidator : AbstractValidator<SaveCrm
         _ = RuleFor(c => c.Name).MaximumLength(150).OverridePropertyName("name");
         _ = RuleFor(c => c.Priority).InclusiveBetween(1, 9999).OverridePropertyName("priority");
         _ = RuleFor(c => c.Criteria.Value)
-            .Must(v => Valid(v))
+            .Must(Valid)
             .OverridePropertyName("criteria")
             .WithMessage("The criteria are not valid.");
     }

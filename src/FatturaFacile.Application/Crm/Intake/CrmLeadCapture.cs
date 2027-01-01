@@ -58,18 +58,9 @@ public sealed class CrmLeadCapture(
 
     private static void CountBehaviour(CrmLead lead, string? type)
     {
-        switch (type)
-        {
-            case "email_open":
-                lead.EmailOpens++;
-                break;
-            case "catalog_download":
-                lead.CatalogDownloads++;
-                break;
-            case "site_visit":
-                lead.SiteVisits++;
-                break;
-        }
+        lead.EmailOpens += string.Equals(type, "email_open", StringComparison.Ordinal) ? 1 : 0;
+        lead.CatalogDownloads += string.Equals(type, "catalog_download", StringComparison.Ordinal) ? 1 : 0;
+        lead.SiteVisits += string.Equals(type, "site_visit", StringComparison.Ordinal) ? 1 : 0;
     }
 
     private async Task<CrmCaptureOutcome> EnrichAsync(

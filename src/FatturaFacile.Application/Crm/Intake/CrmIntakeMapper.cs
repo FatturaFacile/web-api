@@ -98,6 +98,9 @@ public static class CrmIntakeMapper
     }
 
     /// <summary>Flattens the nested envelopes "fields", "field_data", "answers", "formResponse.answers" and "lead".</summary>
+    /// <param name="flat">The flattened values.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="value">The value.</param>
     private static void Flatten(Dictionary<string, string> flat, string name, JsonElement value)
     {
         if (!Envelopes.Contains(Key(name)))
@@ -200,6 +203,8 @@ public static class CrmIntakeMapper
     }
 
     /// <summary>Reads an amount: the last separator is the decimal one when one or two digits follow it.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns>The amount, or null.</returns>
     private static decimal? Number(string? value)
     {
         if (value is null)
@@ -211,14 +216,19 @@ public static class CrmIntakeMapper
         var last = text.LastIndexOfAny(['.', ',']);
         var decimals = last >= 0 && text.Length - last - 1 is 1 or 2;
         var digits = new string([.. text.Where(char.IsAsciiDigit)]);
-        if (digits.Length is 0 or > 13)
-        {
-            return null;
-        }
+        return digits.Length is 0 or > 13 ? null : Scaled(digits, decimals ? text.Length - last - 1 : 0);
+    }
 
+    private static decimal Scaled(string digits, int decimalPlaces)
+    {
         var number = decimal.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
-        var scale = text.Length - last - 1 == 1 ? 10m : 100m;
-        return decimals ? number / scale : number;
+        var scale = decimalPlaces switch
+        {
+            1 => 10m,
+            2 => 100m,
+            _ => 1m,
+        };
+        return number / scale;
     }
 
     private static Dictionary<string, string> BuildAliases()

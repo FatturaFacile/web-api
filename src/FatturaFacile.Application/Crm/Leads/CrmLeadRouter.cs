@@ -29,13 +29,9 @@ public sealed class CrmLeadRouter(
     {
         ArgumentNullException.ThrowIfNull(lead);
         ArgumentNullException.ThrowIfNull(conditions);
-        if (!Accepts(conditions.Countries, lead.Country) || !Accepts(conditions.Regions, lead.Region)
-            || !Accepts(conditions.ProductLines, lead.ProductLine) || !Accepts(conditions.Ratings, lead.Rating))
-        {
-            return false;
-        }
-
-        return conditions is { EmployeeMin: null, EmployeeMax: null } || Sized(lead.CompanySize, conditions);
+        var accepted = Accepts(conditions.Countries, lead.Country) && Accepts(conditions.Regions, lead.Region)
+            && Accepts(conditions.ProductLines, lead.ProductLine) && Accepts(conditions.Ratings, lead.Rating);
+        return accepted && (conditions is { EmployeeMin: null, EmployeeMax: null } || Sized(lead.CompanySize, conditions));
     }
 
     /// <summary>Assigns a lead; the caller saves it.</summary>

@@ -55,20 +55,12 @@ public sealed class GenerateCrmForecastCommandHandler(
             return;
         }
 
-        switch (deal.ForecastCategory)
-        {
-            case CrmForecastCategories.Pipeline:
-                forecast.PipelineAmount += deal.Amount;
-                forecast.BestCaseAmount += deal.Amount;
-                break;
-            case CrmForecastCategories.BestCase:
-                forecast.BestCaseAmount += deal.Amount;
-                break;
-            case CrmForecastCategories.Commit:
-                forecast.CommitAmount += deal.Amount;
-                forecast.BestCaseAmount += deal.Amount;
-                break;
-        }
+        var category = deal.ForecastCategory;
+        var committed = Is(category, CrmForecastCategories.Commit);
+        var best = committed || Is(category, CrmForecastCategories.BestCase) || Is(category, CrmForecastCategories.Pipeline);
+        forecast.PipelineAmount += Is(category, CrmForecastCategories.Pipeline) ? deal.Amount : 0m;
+        forecast.CommitAmount += committed ? deal.Amount : 0m;
+        forecast.BestCaseAmount += best ? deal.Amount : 0m;
     }
 
     private async Task<CrmForecastDto> HandleCoreAsync(GenerateCrmForecastCommand request, CancellationToken cancellationToken)

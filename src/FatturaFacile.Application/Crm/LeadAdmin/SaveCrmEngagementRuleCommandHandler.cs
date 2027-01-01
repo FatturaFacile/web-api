@@ -26,7 +26,7 @@ public sealed class SaveCrmEngagementRuleCommandHandler(IRepository<CrmLeadScori
     private async Task<CrmEngagementRuleDto> HandleCoreAsync(SaveCrmEngagementRuleCommand request, CancellationToken cancellationToken)
     {
         var rule = request.Id is { } id
-            ? await rules.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is { Category: null } found ? found : throw EntityNotFoundException.For(nameof(CrmLeadScoringRule), id)
+            ? await ExistingAsync(id, cancellationToken).ConfigureAwait(false)
             : new CrmLeadScoringRule();
 
         rule.Name = request.Name ?? rule.Name;
@@ -66,4 +66,9 @@ public sealed class SaveCrmEngagementRuleCommandHandler(IRepository<CrmLeadScori
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return CrmEngagementRuleDto.From(rule);
     }
+
+    private async Task<CrmLeadScoringRule> ExistingAsync(Guid id, CancellationToken cancellationToken) =>
+        await rules.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is { Category: null } found
+            ? found
+            : throw EntityNotFoundException.For(nameof(CrmLeadScoringRule), id);
 }
