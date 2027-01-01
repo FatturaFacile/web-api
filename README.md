@@ -87,6 +87,27 @@ ASP.NET Core configuration can be supplied through `appsettings*.json`, environm
 - Set `ASPNETCORE_ENVIRONMENT=Development` for local SQLite development or `Production` for production settings.
 - Deployment-specific environment templates are available at [`deploy/dev/env.example`](deploy/dev/env.example) and [`deploy/prod/env.example`](deploy/prod/env.example). Copy these templates outside the repository on a deployment host, fill them locally, and keep real secrets out of source control.
 
+### Mail
+
+One SMTP server serves every mail of the installation. It is configured in the `Mail` section (environment variables use `Mail__`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Mail:Host` | empty | SMTP host. Empty means no mail is sent: messages are only noted in the log, and operations that exist to send a mail answer that it is unavailable. |
+| `Mail:Port` | `587` | Port. |
+| `Mail:Security` | `StartTls` | `StartTls` (required), `SslOnConnect` (port 465), `Auto` (STARTTLS when offered) or `None` (local relay only). |
+| `Mail:Username`, `Mail:Password` | empty | Credentials; without a user name no authentication is attempted. Keep the password in user secrets or the host environment, never in Git. It is never logged. |
+| `Mail:FromAddress`, `Mail:FromName` | empty, `Fattura Facile` | Sender. The address is required with a host; startup fails without it. |
+| `Mail:TimeoutSeconds` | `15` | Limit of one delivery. |
+| `Mail:FrontendUrl` | `App:FrontendUrl`, then `Reports:FrontendUrl` | Web application the links point to. |
+
+Messages are sent once, after the operation is saved, and are not retried: they carry one-time links and codes, which are deliberately not stored in the outbox. The texts are seeded translations (group `mail`). For local development:
+
+```bash
+dotnet user-secrets set Mail:Host smtp.example.com --project src/FatturaFacile.Api
+dotnet user-secrets set Mail:FromAddress noreply@example.com --project src/FatturaFacile.Api
+```
+
 ### Docker
 
 Build the API image from the repository root:
