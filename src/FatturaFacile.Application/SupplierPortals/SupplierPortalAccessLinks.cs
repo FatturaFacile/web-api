@@ -39,9 +39,14 @@ public sealed class SupplierPortalAccessLinks(
     /// <param name="email">The recipient; the contact address of the supplier when empty.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The link.</returns>
-    public async Task<SupplierMagicLink> IssueAsync(Supplier supplier, string purpose, Guid? subjectId, string? email, CancellationToken cancellationToken)
+    public Task<SupplierMagicLink> IssueAsync(Supplier supplier, string purpose, Guid? subjectId, string? email, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(supplier);
+        return IssueCoreAsync(supplier, purpose, subjectId, email, cancellationToken);
+    }
+
+    private async Task<SupplierMagicLink> IssueCoreAsync(Supplier supplier, string purpose, Guid? subjectId, string? email, CancellationToken cancellationToken)
+    {
         var recipient = email;
         if (string.IsNullOrWhiteSpace(recipient) && supplier.ContactId is { } contactId)
         {
@@ -50,7 +55,7 @@ public sealed class SupplierPortalAccessLinks(
 
         if (string.IsNullOrWhiteSpace(recipient))
         {
-            throw SupplierPortalErrors.Invalid("recipient_required", "email", "The supplier has no email address.");
+            throw SupplierPortalErrors.Invalid("recipient_required", nameof(email), "No address is on file.");
         }
 
         var plaintext = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));

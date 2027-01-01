@@ -39,9 +39,13 @@ public sealed class SupplierDocumentForm
     public IFormFile? File { get; set; }
 
     /// <summary>Reads the document, stopping above the size limit.</summary>
+    /// <param name="form">The form.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The document.</returns>
-    public async Task<DocumentContent> ReadAsync(CancellationToken cancellationToken)
+    public static Task<DocumentContent> ReadAsync(SupplierDocumentForm? form, CancellationToken cancellationToken) =>
+        (form ?? new SupplierDocumentForm()).ReadCoreAsync(cancellationToken);
+
+    private async Task<DocumentContent> ReadCoreAsync(CancellationToken cancellationToken)
     {
         byte[] bytes = [];
         if (File is { Length: > 0 and <= SupplierDocumentIntake.MaxBytes })

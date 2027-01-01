@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;

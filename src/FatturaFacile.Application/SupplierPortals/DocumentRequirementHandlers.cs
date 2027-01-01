@@ -19,21 +19,60 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
       IRequestHandler<SeedDocumentRequirementsCommand, IReadOnlyList<DocumentRequirementDto>>
 {
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<DocumentRequirementDto>> Handle(ListDocumentRequirementsQuery request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<DocumentRequirementDto>> Handle(ListDocumentRequirementsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var rows = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        return [.. rows
-            .Where(r => request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(r => r.SortOrder)
-            .ThenBy(r => r.Code, StringComparer.Ordinal)
-            .Select(SupplierOnboardingReader.ToDto)];
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<DocumentRequirementDto> Handle(SaveDocumentRequirementCommand request, CancellationToken cancellationToken)
+    public Task<DocumentRequirementDto> Handle(SaveDocumentRequirementCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<DocumentRequirementDto>> Handle(SeedDocumentRequirementsCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static IReadOnlyList<(string Code, string Name, bool Expires)> Defaults(string country) =>
+        string.Equals(country, "CH", StringComparison.Ordinal)
+            ? [("CH_COMMERCIAL_REGISTER", "Commercial register extract", false), ("CH_SOCIAL_INSURANCE", "Social insurance compliance certificate", true), ("CH_LIABILITY_INSURANCE", "Public liability insurance", true)]
+            : [("IT_CHAMBER_EXTRACT", "Chamber of commerce extract", true), ("IT_DURC", "DURC social security clearance", true), ("IT_LIABILITY_INSURANCE", "Public liability insurance", true)];
+
+    private static void Apply(SupplierDocumentRequirement requirement, DocumentRequirementInput input)
+    {
+        requirement.Name = input.Name ?? requirement.Name;
+        requirement.Country = input.Country ?? requirement.Country;
+        requirement.IsMandatory = input.IsMandatory ?? requirement.IsMandatory;
+        requirement.RequiresExpiry = input.RequiresExpiry ?? requirement.RequiresExpiry;
+        requirement.ValidityDays = input.ValidityDays ?? requirement.ValidityDays;
+        requirement.AlertDays = input.AlertDays ?? requirement.AlertDays;
+        requirement.IsActive = input.IsActive ?? requirement.IsActive;
+        requirement.SortOrder = input.SortOrder ?? requirement.SortOrder;
+        requirement.Criticality = input.Criticality ?? requirement.Criticality;
+        requirement.SupplierCategoryId = input.SupplierCategoryId ?? requirement.SupplierCategoryId;
+        requirement.LegalReference = input.LegalReference ?? requirement.LegalReference;
+        requirement.IssuingAuthority = input.IssuingAuthority ?? requirement.IssuingAuthority;
+    }
+
+    private async Task<IReadOnlyList<DocumentRequirementDto>> HandleCoreAsync(ListDocumentRequirementsQuery request, CancellationToken cancellationToken)
+    {
+        var rows = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+        var selected = rows
+            .Where(r => request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(r => r.SortOrder)
+            .ThenBy(r => r.Code, StringComparer.Ordinal)
+            .Select(SupplierOnboardingReader.ToRequirementDto);
+        return [.. selected];
+    }
+
+    private async Task<DocumentRequirementDto> HandleCoreAsync(SaveDocumentRequirementCommand request, CancellationToken cancellationToken)
+    {
         var input = request.Input;
         SupplierDocumentRequirement requirement;
         if (request.Id is { } id)
@@ -65,13 +104,11 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return SupplierOnboardingReader.ToDto(requirement);
+        return SupplierOnboardingReader.ToRequirementDto(requirement);
     }
 
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<DocumentRequirementDto>> Handle(SeedDocumentRequirementsCommand request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<DocumentRequirementDto>> HandleCoreAsync(SeedDocumentRequirementsCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var existing = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var codes = existing.Select(r => r.Code).ToHashSet(StringComparer.Ordinal);
         var added = new List<DocumentRequirementDto>();
@@ -98,31 +135,10 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
             };
             requirement.AssignTenant(tenants.TenantId);
             await requirements.AddAsync(requirement, cancellationToken).ConfigureAwait(false);
-            added.Add(SupplierOnboardingReader.ToDto(requirement));
+            added.Add(SupplierOnboardingReader.ToRequirementDto(requirement));
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return added;
-    }
-
-    private static IReadOnlyList<(string Code, string Name, bool Expires)> Defaults(string country) =>
-        string.Equals(country, "CH", StringComparison.Ordinal)
-            ? [("CH_COMMERCIAL_REGISTER", "Commercial register extract", false), ("CH_SOCIAL_INSURANCE", "Social insurance compliance certificate", true), ("CH_LIABILITY_INSURANCE", "Public liability insurance", true)]
-            : [("IT_CHAMBER_EXTRACT", "Chamber of commerce extract", true), ("IT_DURC", "DURC social security clearance", true), ("IT_LIABILITY_INSURANCE", "Public liability insurance", true)];
-
-    private static void Apply(SupplierDocumentRequirement requirement, DocumentRequirementInput input)
-    {
-        requirement.Name = input.Name ?? requirement.Name;
-        requirement.Country = input.Country ?? requirement.Country;
-        requirement.IsMandatory = input.IsMandatory ?? requirement.IsMandatory;
-        requirement.RequiresExpiry = input.RequiresExpiry ?? requirement.RequiresExpiry;
-        requirement.ValidityDays = input.ValidityDays ?? requirement.ValidityDays;
-        requirement.AlertDays = input.AlertDays ?? requirement.AlertDays;
-        requirement.IsActive = input.IsActive ?? requirement.IsActive;
-        requirement.SortOrder = input.SortOrder ?? requirement.SortOrder;
-        requirement.Criticality = input.Criticality ?? requirement.Criticality;
-        requirement.SupplierCategoryId = input.SupplierCategoryId ?? requirement.SupplierCategoryId;
-        requirement.LegalReference = input.LegalReference ?? requirement.LegalReference;
-        requirement.IssuingAuthority = input.IssuingAuthority ?? requirement.IssuingAuthority;
     }
 }

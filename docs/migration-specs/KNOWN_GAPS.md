@@ -255,3 +255,17 @@ Price list imports, discount matrices, the article search and promotion, ETIM ma
 - The catalog data is scoped to the tenant, not to the company.
 - The unit and HTTP tests of this change are written and compiled, but have not been run.
 - The migrations have not been applied to a database, and no frontend pages were checked against the routes; the 37 routes were compared with the module specification by method and path only.
+
+## T2-249 to T2-251 supplier-portal (slices 1-3 of 12)
+
+The module (177 routes) is cut by topic, not in specification order. Done (43 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Open:
+
+- Response shapes are not the Laravel resources: `me` and `profile` return the same view (profile, requirements, documents), `auth/exchange` and `auth/verify` return the session with its bearer token, and `verify` with a token behaves like `exchange`.
+- The sign-in mail of `auth/login-request` carries the code only, no link. Links mailed by a buyer open `<frontend>/supplier-portal/access?token=...` (`ReportLinks:FrontendUrl`); that page does not exist yet.
+- No two-factor authentication (`auth/second-factor`, `auth/2fa/*`) and no `registration` route, so the `registration_submitted` status is never set and `submit-for-review` goes from `invited` or `documents_required` to `under_review`.
+- Approval needs an accepted, unexpired document for every mandatory requirement; the qualification assessments and risk profiles are not migrated yet, so the outcome is always `qualified`.
+- No expiry alerts of documents, no notifications to buyers or suppliers, and no domain events.
+- Redeeming a link or code has no concurrency token: two parallel requests could both open a session. The answer time of `login-request` differs between known and unknown addresses.
+- A signed-in GET updates the last access time of the session token; no other GET writes.
+- The supplier certificate vault of the supplier master is separate from the portal documents.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.

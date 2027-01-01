@@ -45,7 +45,7 @@ public sealed class SupplierPortalAccessController(ISender mediator, ResourceMes
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Issue([FromBody] IssueMagicLinkInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new IssueMagicLinkCommand(input.SupplierId, input.Purpose ?? string.Empty, input.SubjectId, input.Email), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new IssueMagicLinkCommand(input?.SupplierId ?? Guid.Empty, input?.Purpose ?? string.Empty, input?.SubjectId, input?.Email), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
     /// <summary>Revokes an access link.</summary>
     /// <param name="id">The identifier.</param>
@@ -80,7 +80,7 @@ public sealed class SupplierPortalAccessController(ISender mediator, ResourceMes
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Invite(Guid supplierId, [FromBody] PortalUserInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new InvitePortalUserCommand(supplierId, input.Name ?? string.Empty, input.Email ?? string.Empty, input.OrgRole ?? string.Empty, input.Locale), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new InvitePortalUserCommand(supplierId, input?.Name ?? string.Empty, input?.Email ?? string.Empty, input?.OrgRole ?? string.Empty, input?.Locale), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
     /// <summary>Suspends a portal user.</summary>
     /// <param name="id">The identifier.</param>

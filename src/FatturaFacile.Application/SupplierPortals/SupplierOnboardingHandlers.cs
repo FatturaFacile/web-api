@@ -2,9 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
-using FatturaFacile.Application.SupplierCatalogs;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -61,18 +59,35 @@ public sealed class SupplierOnboardingHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<SupplierPortalOnboardingDto> Handle(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
+    public Task<SupplierPortalOnboardingDto> Handle(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierPortalOnboardingDto> Handle(InviteSupplierOnboardingCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierPortalOnboardingDto> Handle(MoveSupplierOnboardingCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
+    {
         var onboarding = await OnboardingAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var supplier = await SupplierAsync(onboarding.SupplierId, cancellationToken).ConfigureAwait(false);
         return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<SupplierPortalOnboardingDto> Handle(InviteSupplierOnboardingCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(InviteSupplierOnboardingCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var supplier = await SupplierAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
         if (await onboardings.AnyAsync(o => o.SupplierId == supplier.Id, cancellationToken).ConfigureAwait(false))
         {
@@ -119,10 +134,8 @@ public sealed class SupplierOnboardingHandlers(
         return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<SupplierPortalOnboardingDto> Handle(MoveSupplierOnboardingCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(MoveSupplierOnboardingCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var onboarding = await OnboardingAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var supplier = await SupplierAsync(onboarding.SupplierId, cancellationToken).ConfigureAwait(false);
 
@@ -153,10 +166,10 @@ public sealed class SupplierOnboardingHandlers(
         };
         if (!SupplierPortalVocabulary.CanMove(onboarding.Status, target))
         {
-            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "The onboarding cannot change to this status.");
+            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "This status change is not possible.");
         }
 
-        if (target == SupplierPortalVocabulary.Approved)
+        if (string.Equals(target, SupplierPortalVocabulary.Approved, StringComparison.Ordinal))
         {
             var missing = await reader.MissingAsync(supplier, onboarding.Country, acceptedOnly: true, cancellationToken).ConfigureAwait(false);
             if (missing.Count > 0)
@@ -168,20 +181,20 @@ public sealed class SupplierOnboardingHandlers(
             supplier.SetApprovedVendor(approved: true);
             onboarding.DecisionNotes = request.Notes;
         }
-        else if (target is SupplierPortalVocabulary.Rejected or SupplierPortalVocabulary.Blocked)
+        else if (SupplierPortalVocabulary.IsOneOf(target, SupplierPortalVocabulary.Rejected, SupplierPortalVocabulary.Blocked))
         {
             Qualify(supplier, SupplierQualificationStatuses.Disqualified, reviewDate: null);
             supplier.SetApprovedVendor(approved: false);
         }
-        else if (target == SupplierPortalVocabulary.UnderReview)
+        else if (string.Equals(target, SupplierPortalVocabulary.UnderReview, StringComparison.Ordinal))
         {
             Qualify(supplier, SupplierQualificationStatuses.InQualification, reviewDate: null);
             onboarding.ReviewStartedAt = context.Now;
         }
 
         onboarding.Status = target;
-        onboarding.StatusReason = request.Reason ?? (target == SupplierPortalVocabulary.DocumentsRequired ? request.Notes : null);
-        if (target is SupplierPortalVocabulary.Approved or SupplierPortalVocabulary.Rejected or SupplierPortalVocabulary.Blocked)
+        onboarding.StatusReason = request.Reason ?? (string.Equals(target, SupplierPortalVocabulary.DocumentsRequired, StringComparison.Ordinal) ? request.Notes : null);
+        if (SupplierPortalVocabulary.IsOneOf(target, SupplierPortalVocabulary.Approved, SupplierPortalVocabulary.Rejected, SupplierPortalVocabulary.Blocked))
         {
             onboarding.DecidedAt = context.Now;
             onboarding.DecidedBy = context.UserId;

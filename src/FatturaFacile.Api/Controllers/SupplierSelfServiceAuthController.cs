@@ -36,7 +36,7 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Exchange([FromBody] RedeemLinkInput input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new RedeemSupplierLinkCommand(input.Token ?? string.Empty, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new RedeemSupplierLinkCommand(input?.Token ?? string.Empty, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Mails a one-time code.</summary>
     /// <param name="input">The request body.</param>
@@ -47,7 +47,7 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> LoginRequest([FromBody] LoginRequestInput input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new RequestSupplierLoginCommand(input.Email ?? string.Empty, input.TenantId), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new RequestSupplierLoginCommand(input?.Email ?? string.Empty, input?.TenantId), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Signs in with a code or a link token.</summary>
     /// <param name="input">The request body.</param>
@@ -59,7 +59,7 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Verify([FromBody] VerifyLoginInput input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new VerifySupplierLoginCommand(input.Email, input.Code, input.Token, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new VerifySupplierLoginCommand(input?.Email, input?.Code, input?.Token, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>The current session.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -30,15 +30,13 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         var seeded = await PostAsync(client, $"{Staff}/document-requirements/seed-defaults", new { country = "CH" });
         Assert.Equal(3, seeded.GetArrayLength());
         var custom = await PostCreatedAsync(client, $"{Staff}/document-requirements", new { code = "NDA", name = "NDA", is_mandatory = false });
-        using var changed = await client.PutAsync(
-            new Uri($"{Staff}/document-requirements/{custom.Id()}", UriKind.Relative),
-            new StringContent("{\"name\":\"Non disclosure\"}", Encoding.UTF8, "application/json"));
+        using var changed = await client.PutJsonAsync($"{Staff}/document-requirements/{custom.Id()}", new { name = "Non disclosure" });
         _ = await changed.ReadJsonExpectingAsync(HttpStatusCode.OK);
         Assert.Equal(4, (await DataAsync(client, $"{Staff}/document-requirements?country=CH")).GetArrayLength());
 
         var email = $"owner-{Guid.NewGuid():N}@supplier.test";
         var onboarding = await PostCreatedAsync(client, $"{Staff}/onboardings", new { supplier_id = supplier, invitation_email = email, country = "CH" });
-        var link = Assert.Single(factory.Mailer.MagicLinks, m => m.RecipientEmail == email).Url;
+        var link = Assert.Single(factory.Mailer.MagicLinks, m => string.Equals(m.RecipientEmail, email, StringComparison.Ordinal)).Url;
         var token = link[(link.IndexOf("token=", StringComparison.Ordinal) + 6)..];
 
         using var portal = factory.CreateHttpsClient();
@@ -117,8 +115,8 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
 
         using var portal = factory.CreateHttpsClient();
         _ = await PostAsync(portal, $"{Self}/auth/login-request", new { email });
-        var code = Assert.Single(factory.Mailer.Otps, o => o.RecipientEmail == email).Code;
-        using var wrong = await portal.PostJsonAsync($"{Self}/auth/verify", new { email, code = code == "000000" ? "111111" : "000000" });
+        var code = Assert.Single(factory.Mailer.Otps, o => string.Equals(o.RecipientEmail, email, StringComparison.Ordinal)).Code;
+        using var wrong = await portal.PostJsonAsync($"{Self}/auth/verify", new { email, code = string.Equals(code, "000000", StringComparison.Ordinal) ? "111111" : "000000" });
         Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
         var session = await PostAsync(portal, $"{Self}/auth/verify", new { email, code });
         portal.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.GetProperty("token").GetString());

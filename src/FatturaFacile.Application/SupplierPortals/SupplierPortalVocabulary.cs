@@ -67,6 +67,17 @@ public static class SupplierPortalVocabulary
     /// <summary>Submission accepted.</summary>
     public const string Accepted = "accepted";
 
+    private static readonly Dictionary<string, string[]> Moves = new(StringComparer.Ordinal)
+    {
+        [Invited] = [RegistrationSubmitted, Rejected],
+        [RegistrationSubmitted] = [DocumentsRequired, UnderReview, Rejected],
+        [DocumentsRequired] = [UnderReview, Rejected],
+        [UnderReview] = [DocumentsRequired, Approved, Rejected],
+        [Approved] = [Blocked],
+        [Rejected] = [UnderReview],
+        [Blocked] = [UnderReview],
+    };
+
     /// <summary>Gets the organization roles of portal users.</summary>
     public static IReadOnlyList<string> OrgRoles { get; } = [OwnerRole, "ADMIN", "ACCOUNTING", "LOGISTICS", "QUALITY"];
 
@@ -83,16 +94,13 @@ public static class SupplierPortalVocabulary
     /// <param name="from">The current status.</param>
     /// <param name="to">The target status.</param>
     /// <returns>Whether the move is allowed.</returns>
-    public static bool CanMove(string from, string to) => from switch
-    {
-        Invited => to is RegistrationSubmitted or Rejected,
-        RegistrationSubmitted => to is DocumentsRequired or UnderReview or Rejected,
-        DocumentsRequired => to is UnderReview or Rejected,
-        UnderReview => to is DocumentsRequired or Approved or Rejected,
-        Approved => to is Blocked,
-        Rejected or Blocked => to is UnderReview,
-        _ => false,
-    };
+    public static bool CanMove(string from, string to) => Moves.TryGetValue(from, out var next) && IsOneOf(to, next);
+
+    /// <summary>Tells whether a code is one of some codes.</summary>
+    /// <param name="value">The code.</param>
+    /// <param name="options">The codes.</param>
+    /// <returns>Whether it is.</returns>
+    public static bool IsOneOf(string? value, params string[] options) => options.Contains(value, StringComparer.Ordinal);
 
     /// <summary>Normalizes an address for lookups.</summary>
     /// <param name="email">The address.</param>

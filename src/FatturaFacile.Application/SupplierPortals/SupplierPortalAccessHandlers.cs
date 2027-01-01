@@ -2,10 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.SupplierCatalogs;
-using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -56,9 +54,48 @@ public sealed class SupplierPortalAccessHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<MagicLinkDto> Handle(IssueMagicLinkCommand request, CancellationToken cancellationToken)
+    public Task<MagicLinkDto> Handle(IssueMagicLinkCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<MagicLinkDto> Handle(RevokeMagicLinkCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<PortalUserDto>> Handle(ListPortalUsersQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<PortalUserDto> Handle(InvitePortalUserCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<PortalUserDto> Handle(ChangePortalUserCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static PortalUserDto ToDto(SupplierPortalUser u) =>
+        new(u.Id, u.SupplierId, u.Name, u.Email, u.OrgRole, u.Status, u.Locale, u.InvitedAt, u.SuspendedAt, u.LastLoginAt, u.LastLoginIp);
+
+    private static MagicLinkDto ToDto(SupplierMagicLink l, DateTime now) =>
+        new(l.Id, l.SupplierId, l.Purpose, l.SubjectId, l.SentTo, l.ExpiresAt, l.RedeemedAt, l.RevokedAt, l.RedeemedAt is null && l.RevokedAt is null && l.ExpiresAt > now, l.CreatedAt);
+
+    private async Task<MagicLinkDto> HandleCoreAsync(IssueMagicLinkCommand request, CancellationToken cancellationToken)
+    {
         var supplier = await SupplierAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
         var link = await accessLinks.IssueAsync(supplier, request.Purpose, request.SubjectId, request.Email, cancellationToken).ConfigureAwait(false);
         await activity.BuyerAsync(supplier.Id, "MAGIC_LINK_ISSUED", "magic_link", link.Id, cancellationToken).ConfigureAwait(false);
@@ -66,10 +103,8 @@ public sealed class SupplierPortalAccessHandlers(
         return ToDto(link, DateTime.UtcNow);
     }
 
-    /// <inheritdoc/>
-    public async Task<MagicLinkDto> Handle(RevokeMagicLinkCommand request, CancellationToken cancellationToken)
+    private async Task<MagicLinkDto> HandleCoreAsync(RevokeMagicLinkCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var link = await links.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("magic_link");
         link.RevokedAt ??= DateTime.UtcNow;
         links.Update(link);
@@ -78,19 +113,15 @@ public sealed class SupplierPortalAccessHandlers(
         return ToDto(link, DateTime.UtcNow);
     }
 
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<PortalUserDto>> Handle(ListPortalUsersQuery request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<PortalUserDto>> HandleCoreAsync(ListPortalUsersQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var supplier = await SupplierAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
         var rows = await users.ListAsync(u => u.SupplierId == supplier.Id, cancellationToken).ConfigureAwait(false);
         return [.. rows.OrderBy(u => u.Name, StringComparer.OrdinalIgnoreCase).Select(ToDto)];
     }
 
-    /// <inheritdoc/>
-    public async Task<PortalUserDto> Handle(InvitePortalUserCommand request, CancellationToken cancellationToken)
+    private async Task<PortalUserDto> HandleCoreAsync(InvitePortalUserCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var supplier = await SupplierAsync(request.SupplierId, cancellationToken).ConfigureAwait(false);
         var normalized = SupplierPortalVocabulary.NormalizeEmail(request.Email);
         if (await users.AnyAsync(u => u.SupplierId == supplier.Id && u.NormalizedEmail == normalized, cancellationToken).ConfigureAwait(false))
@@ -117,10 +148,8 @@ public sealed class SupplierPortalAccessHandlers(
         return ToDto(user);
     }
 
-    /// <inheritdoc/>
-    public async Task<PortalUserDto> Handle(ChangePortalUserCommand request, CancellationToken cancellationToken)
+    private async Task<PortalUserDto> HandleCoreAsync(ChangePortalUserCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var user = await users.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("portal_user");
         var supplier = await SupplierAsync(user.SupplierId, cancellationToken).ConfigureAwait(false);
         switch (request.Action)
@@ -129,11 +158,11 @@ public sealed class SupplierPortalAccessHandlers(
                 user.Status = SupplierPortalVocabulary.UserSuspended;
                 user.SuspendedAt = DateTime.UtcNow;
                 break;
-            case "reactivate" when user.Status == SupplierPortalVocabulary.UserSuspended:
+            case "reactivate" when string.Equals(user.Status, SupplierPortalVocabulary.UserSuspended, StringComparison.Ordinal):
                 user.Status = user.LastLoginAt is null ? SupplierPortalVocabulary.UserInvited : SupplierPortalVocabulary.UserActive;
                 user.SuspendedAt = null;
                 break;
-            case "resend-invitation" when user.Status != SupplierPortalVocabulary.UserSuspended:
+            case "resend-invitation" when !string.Equals(user.Status, SupplierPortalVocabulary.UserSuspended, StringComparison.Ordinal):
                 user.InvitedAt = DateTime.UtcNow;
                 _ = await accessLinks.IssueAsync(supplier, SupplierPortalVocabulary.LoginPurpose, subjectId: null, user.Email, cancellationToken).ConfigureAwait(false);
                 break;
@@ -146,12 +175,6 @@ public sealed class SupplierPortalAccessHandlers(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ToDto(user);
     }
-
-    private static PortalUserDto ToDto(SupplierPortalUser u) =>
-        new(u.Id, u.SupplierId, u.Name, u.Email, u.OrgRole, u.Status, u.Locale, u.InvitedAt, u.SuspendedAt, u.LastLoginAt, u.LastLoginIp);
-
-    private static MagicLinkDto ToDto(SupplierMagicLink l, DateTime now) =>
-        new(l.Id, l.SupplierId, l.Purpose, l.SubjectId, l.SentTo, l.ExpiresAt, l.RedeemedAt, l.RevokedAt, l.RedeemedAt is null && l.RevokedAt is null && l.ExpiresAt > now, l.CreatedAt);
 
     private async Task<Supplier> SupplierAsync(Guid id, CancellationToken cancellationToken) =>
         await suppliers.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("supplier");

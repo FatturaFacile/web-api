@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
 using MediatR;
@@ -30,16 +29,52 @@ public sealed class SupplierSelfServiceHandlers(
       IRequestHandler<SubmitForReviewCommand, SupplierPortalOnboardingDto>
 {
     /// <inheritdoc/>
-    public async Task<SupplierPortalProfileDto> Handle(GetSupplierProfileViewQuery request, CancellationToken cancellationToken)
+    public Task<SupplierPortalProfileDto> Handle(GetSupplierProfileViewQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<DocumentSubmissionDto> Handle(SubmitPortalDocumentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ProfileChangeDto>> Handle(ListOwnProfileChangesQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<ProfileChangeDto> Handle(RequestProfileChangeCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierPortalOnboardingDto> Handle(SubmitForReviewCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static bool AcceptsInput(string status) =>
+        SupplierPortalVocabulary.IsOneOf(status, SupplierPortalVocabulary.Invited, SupplierPortalVocabulary.RegistrationSubmitted, SupplierPortalVocabulary.DocumentsRequired);
+
+    private async Task<SupplierPortalProfileDto> HandleCoreAsync(GetSupplierProfileViewQuery request, CancellationToken cancellationToken)
+    {
         var supplier = (await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false)).Supplier;
         var contact = supplier.ContactId is { } contactId ? await store.Contacts.GetByIdAsync(contactId, cancellationToken).ConfigureAwait(false) : null;
         var onboarding = await OnboardingAsync(supplier.Id, cancellationToken).ConfigureAwait(false);
         var requirements = onboarding is null ? [] : await reader.RequirementsAsync(supplier, onboarding.Country, cancellationToken).ConfigureAwait(false);
         var documents = await store.Documents.ListAsync(d => d.SupplierId == supplier.Id, cancellationToken).ConfigureAwait(false);
         var known = requirements.ToDictionary(r => r.Id);
-        var showReason = onboarding?.Status is SupplierPortalVocabulary.DocumentsRequired or SupplierPortalVocabulary.Rejected;
+        var showReason = SupplierPortalVocabulary.IsOneOf(onboarding?.Status, SupplierPortalVocabulary.DocumentsRequired, SupplierPortalVocabulary.Rejected);
         return new SupplierPortalProfileDto(
             supplier.Id,
             supplier.CompanyName,
@@ -52,14 +87,12 @@ public sealed class SupplierSelfServiceHandlers(
             onboarding?.Status,
             showReason ? onboarding!.StatusReason : null,
             onboarding is not null && AcceptsInput(onboarding.Status),
-            [.. requirements.Select(SupplierOnboardingReader.ToDto)],
+            [.. requirements.Select(SupplierOnboardingReader.ToRequirementDto)],
             [.. documents.OrderByDescending(d => d.CreatedAt).Select(d => reader.ToDto(d, known.GetValueOrDefault(d.RequirementId)))]);
     }
 
-    /// <inheritdoc/>
-    public async Task<DocumentSubmissionDto> Handle(SubmitPortalDocumentCommand request, CancellationToken cancellationToken)
+    private async Task<DocumentSubmissionDto> HandleCoreAsync(SubmitPortalDocumentCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
         var (submission, requirement) = await intake.AddAsync(identity.Supplier, request.Document, "portal", cancellationToken).ConfigureAwait(false);
         await activity.SupplierAsync(identity, "DOCUMENT_SUBMITTED", "document", submission.Id, request.Client, cancellationToken).ConfigureAwait(false);
@@ -67,19 +100,15 @@ public sealed class SupplierSelfServiceHandlers(
         return reader.ToDto(submission, requirement);
     }
 
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<ProfileChangeDto>> Handle(ListOwnProfileChangesQuery request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ProfileChangeDto>> HandleCoreAsync(ListOwnProfileChangesQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var supplierId = (await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false)).Supplier.Id;
         var rows = await store.Changes.ListAsync(c => c.SupplierId == supplierId, cancellationToken).ConfigureAwait(false);
         return [.. rows.OrderByDescending(c => c.CreatedAt).Select(SupplierProfileChangeHandlers.ToDto)];
     }
 
-    /// <inheritdoc/>
-    public async Task<ProfileChangeDto> Handle(RequestProfileChangeCommand request, CancellationToken cancellationToken)
+    private async Task<ProfileChangeDto> HandleCoreAsync(RequestProfileChangeCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
         var input = request.Input;
         string?[] values = [input.CompanyName, input.Email, input.Phone, input.Pec, input.SdiCode];
@@ -107,16 +136,14 @@ public sealed class SupplierSelfServiceHandlers(
         return SupplierProfileChangeHandlers.ToDto(change);
     }
 
-    /// <inheritdoc/>
-    public async Task<SupplierPortalOnboardingDto> Handle(SubmitForReviewCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(SubmitForReviewCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
         var supplier = identity.Supplier;
         var onboarding = await OnboardingAsync(supplier.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("onboarding");
         if (!AcceptsInput(onboarding.Status))
         {
-            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "The onboarding cannot change to this status.");
+            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "This status change is not possible.");
         }
 
         var missing = await reader.MissingAsync(supplier, onboarding.Country, acceptedOnly: false, cancellationToken).ConfigureAwait(false);
@@ -132,9 +159,6 @@ public sealed class SupplierSelfServiceHandlers(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
     }
-
-    private static bool AcceptsInput(string status) =>
-        status is SupplierPortalVocabulary.Invited or SupplierPortalVocabulary.RegistrationSubmitted or SupplierPortalVocabulary.DocumentsRequired;
 
     private async Task<SupplierPortalOnboarding?> OnboardingAsync(Guid supplierId, CancellationToken cancellationToken)
     {

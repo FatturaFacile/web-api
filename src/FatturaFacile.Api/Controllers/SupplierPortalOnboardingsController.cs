@@ -47,7 +47,7 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Store([FromBody] InviteSupplierInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new InviteSupplierOnboardingCommand(input.SupplierId, input.InvitationEmail, input.Country ?? string.Empty), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new InviteSupplierOnboardingCommand(input?.SupplierId ?? Guid.Empty, input?.InvitationEmail, input?.Country ?? string.Empty), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
     /// <summary>One onboarding.</summary>
     /// <param name="id">The identifier.</param>
@@ -181,7 +181,7 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SeedDefaults([FromBody] SeedRequirementsInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new SeedDocumentRequirementsCommand(input.Country ?? string.Empty), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new SeedDocumentRequirementsCommand(input?.Country ?? string.Empty), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     private async Task<IActionResult> SavedAsync<T>(T result, int status)
     {

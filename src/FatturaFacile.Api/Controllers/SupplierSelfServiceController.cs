@@ -78,7 +78,7 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Submit([FromForm] SupplierDocumentForm form, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new SubmitPortalDocumentCommand(PortalHttpRequest.BearerToken(Request), await form.ReadAsync(cancellationToken).ConfigureAwait(false), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new SubmitPortalDocumentCommand(PortalHttpRequest.BearerToken(Request), await SupplierDocumentForm.ReadAsync(form, cancellationToken).ConfigureAwait(false), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
     /// <summary>Hands the onboarding to the buyer.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -9,7 +9,6 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Crm;
-using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -55,9 +54,43 @@ public sealed class SupplierPortalAuthHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<LoginRequestedDto> Handle(RequestSupplierLoginCommand request, CancellationToken cancellationToken)
+    public Task<LoginRequestedDto> Handle(RequestSupplierLoginCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierPortalSessionDto> Handle(VerifySupplierLoginCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return string.IsNullOrEmpty(request.Token)
+            ? VerifyCodeAsync(request.Email!, request.Code!, request.Client, cancellationToken)
+            : RedeemAsync(request.Token, request.Client, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierPortalSessionDto> Handle(GetSupplierSessionQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> Handle(LogoutSupplierCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static UnauthenticatedException Rejected() =>
+        new("supplier_portal.errors.credentials_rejected", "The link or code is invalid or has expired.");
+
+    private static string HashCode(Guid challengeId, string code) =>
+        Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes($"{challengeId:N}|supplier-portal-code-v1"), Encoding.UTF8.GetBytes(code)));
+
+    private async Task<LoginRequestedDto> HandleCoreAsync(RequestSupplierLoginCommand request, CancellationToken cancellationToken)
+    {
         var normalized = SupplierPortalVocabulary.NormalizeEmail(request.Email);
         var accounts = await store.AccountsAsync(normalized, request.TenantId, MaxAccounts, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow().UtcDateTime;
@@ -99,27 +132,14 @@ public sealed class SupplierPortalAuthHandlers(
         return new LoginRequestedDto("CODE_SENT_IF_ACCOUNT_EXISTS", CodeMinutes * 60);
     }
 
-    /// <inheritdoc/>
-    public Task<SupplierPortalSessionDto> Handle(VerifySupplierLoginCommand request, CancellationToken cancellationToken)
+    private async Task<SupplierPortalSessionDto> HandleCoreAsync(GetSupplierSessionQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        return string.IsNullOrEmpty(request.Token)
-            ? VerifyCodeAsync(request.Email!, request.Code!, request.Client, cancellationToken)
-            : RedeemAsync(request.Token, request.Client, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public async Task<SupplierPortalSessionDto> Handle(GetSupplierSessionQuery request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
         var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
         return SupplierPortalSessions.ToDto(plaintext: null, identity);
     }
 
-    /// <inheritdoc/>
-    public async Task<bool> Handle(LogoutSupplierCommand request, CancellationToken cancellationToken)
+    private async Task<bool> HandleCoreAsync(LogoutSupplierCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
         identity.Token.Revoke(clock.GetUtcNow().UtcDateTime);
         store.Tokens.Update(identity.Token);
@@ -127,9 +147,6 @@ public sealed class SupplierPortalAuthHandlers(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
-
-    private static string HashCode(Guid challengeId, string code) =>
-        Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes($"{challengeId:N}|supplier-portal-code-v1"), Encoding.UTF8.GetBytes(code)));
 
     private async Task<SupplierPortalSessionDto> RedeemAsync(string token, SupplierPortalClient client, CancellationToken cancellationToken)
     {
@@ -207,7 +224,4 @@ public sealed class SupplierPortalAuthHandlers(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return session;
     }
-
-    private static UnauthenticatedException Rejected() =>
-        new("supplier_portal.errors.credentials_rejected", "The link or code is invalid or has expired.");
 }

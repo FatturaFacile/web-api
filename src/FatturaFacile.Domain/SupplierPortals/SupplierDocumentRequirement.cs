@@ -21,10 +21,10 @@ public sealed class SupplierDocumentRequirement : BaseEnterpriseEntity, ITenantE
     /// <summary>Gets or sets the IT or CH, or every country.</summary>
     public string? Country { get; set; }
 
-    /// <summary>Gets or sets the whether approval needs it.</summary>
+    /// <summary>Gets or sets a value indicating whether approval needs it.</summary>
     public bool IsMandatory { get; set; }
 
-    /// <summary>Gets or sets the whether an expiry date is needed.</summary>
+    /// <summary>Gets or sets a value indicating whether an expiry date is needed.</summary>
     public bool RequiresExpiry { get; set; }
 
     /// <summary>Gets or sets the usual validity.</summary>
@@ -33,7 +33,7 @@ public sealed class SupplierDocumentRequirement : BaseEnterpriseEntity, ITenantE
     /// <summary>Gets or sets the days before expiry to alert.</summary>
     public int AlertDays { get; set; }
 
-    /// <summary>Gets or sets the whether it applies.</summary>
+    /// <summary>Gets or sets a value indicating whether it applies.</summary>
     public bool IsActive { get; set; }
 
     /// <summary>Gets or sets the position.</summary>

@@ -54,13 +54,18 @@ public sealed class SupplierProfileChangeHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<ProfileChangeDto> Handle(ReviewProfileChangeCommand request, CancellationToken cancellationToken)
+    public Task<ProfileChangeDto> Handle(ReviewProfileChangeCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<ProfileChangeDto> HandleCoreAsync(ReviewProfileChangeCommand request, CancellationToken cancellationToken)
+    {
         var change = await changes.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("profile_change");
-        if (change.Status != SupplierPortalVocabulary.Pending)
+        if (!string.Equals(change.Status, SupplierPortalVocabulary.Pending, StringComparison.Ordinal))
         {
-            throw SupplierPortalErrors.Invalid("already_decided", "status", "The request has already been decided.");
+            throw SupplierPortalErrors.Invalid("already_decided", "status", "It has already been decided.");
         }
 
         if (request.Approve)

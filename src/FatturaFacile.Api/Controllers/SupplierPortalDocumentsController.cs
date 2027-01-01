@@ -48,7 +48,7 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Store([FromForm] SupplierDocumentForm form, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new StoreSupplierDocumentCommand(form.SupplierId, await form.ReadAsync(cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new StoreSupplierDocumentCommand(form?.SupplierId ?? Guid.Empty, await SupplierDocumentForm.ReadAsync(form, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
     /// <summary>Accepts a document.</summary>
     /// <param name="id">The identifier.</param>
@@ -73,7 +73,7 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Reject(Guid id, [FromBody] RejectDocumentInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new ReviewSupplierDocumentCommand(id, Accept: false, input.Reason), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new ReviewSupplierDocumentCommand(id, Accept: false, input?.Reason), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     /// <summary>Downloads a document.</summary>
     /// <param name="id">The identifier.</param>
@@ -140,7 +140,7 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> RejectChange(Guid id, [FromBody] RejectDocumentInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: false, input.Reason), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: false, input?.Reason), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     private async Task<IActionResult> SavedAsync<T>(T result, int status)
     {

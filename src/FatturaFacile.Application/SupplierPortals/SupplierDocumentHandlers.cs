@@ -62,9 +62,28 @@ public sealed class SupplierDocumentHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<DocumentSubmissionDto> Handle(StoreSupplierDocumentCommand request, CancellationToken cancellationToken)
+    public Task<DocumentSubmissionDto> Handle(StoreSupplierDocumentCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<DocumentSubmissionDto> Handle(ReviewSupplierDocumentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<SupplierDocumentFile> Handle(GetSupplierDocumentFileQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<DocumentSubmissionDto> HandleCoreAsync(StoreSupplierDocumentCommand request, CancellationToken cancellationToken)
+    {
         var supplier = await suppliers.GetByIdAsync(request.SupplierId, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("supplier");
         var (submission, requirement) = await intake.AddAsync(supplier, request.Document, "buyer", cancellationToken).ConfigureAwait(false);
         await activity.BuyerAsync(supplier.Id, "DOCUMENT_STORED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
@@ -72,12 +91,10 @@ public sealed class SupplierDocumentHandlers(
         return reader.ToDto(submission, requirement);
     }
 
-    /// <inheritdoc/>
-    public async Task<DocumentSubmissionDto> Handle(ReviewSupplierDocumentCommand request, CancellationToken cancellationToken)
+    private async Task<DocumentSubmissionDto> HandleCoreAsync(ReviewSupplierDocumentCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var submission = await SubmissionAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (submission.Status != SupplierPortalVocabulary.Pending)
+        if (!string.Equals(submission.Status, SupplierPortalVocabulary.Pending, StringComparison.Ordinal))
         {
             throw SupplierPortalErrors.Invalid("already_decided", "status", "The document has already been decided.");
         }
@@ -93,10 +110,8 @@ public sealed class SupplierDocumentHandlers(
         return reader.ToDto(submission, requirement);
     }
 
-    /// <inheritdoc/>
-    public async Task<SupplierDocumentFile> Handle(GetSupplierDocumentFileQuery request, CancellationToken cancellationToken)
+    private async Task<SupplierDocumentFile> HandleCoreAsync(GetSupplierDocumentFileQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var submission = await SubmissionAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var content = submission.FilePath is null ? null : await files.ReadAsync(submission.FilePath, cancellationToken).ConfigureAwait(false);
         return content is null
