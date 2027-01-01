@@ -33,7 +33,7 @@ public sealed class PortalAccessTokenConfiguration : IEntityTypeConfiguration<Po
         _ = builder.Property(e => e.RevokedAt);
         _ = builder.Property(e => e.OtpHash).HasMaxLength(64);
         _ = builder.Property(e => e.OtpExpiresAt);
-        _ = builder.Property(e => e.OtpAttempts);
+        _ = builder.Property(e => e.OtpAttempts).IsConcurrencyToken();
         _ = builder.Ignore(e => e.OpensCustomerPortal);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.TokenHash).IsUnique();

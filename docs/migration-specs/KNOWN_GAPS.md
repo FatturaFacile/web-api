@@ -271,3 +271,19 @@ The Mod044 budget check reads the budgeting versions, controlling plans and gene
 - Frontend: no screen calls submit or approve on the `procurement/requisitions` routes, so the auto-order is not reachable from the SPA; the SPA does not know the status `ordered` (it shows it as `draft`); the budget card shows only the first entry of `cost_centers` and not its `source`.
 - Two simultaneous posts of one token are not serialized (a requisition has no concurrency token; Laravel locks the rows), as for the signed-in approval.
 - The unit and HTTP tests of this change are written but have not been run.
+
+## T2-249 to T2-251 supplier-portal (slices 1-3 of 12)
+
+The module (177 routes) is cut by topic, not in specification order. Done (45 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding, registration and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Paths and field names follow the web-frontend clients. Open:
+
+- `GET onboardings/{id}` returns no `assessment` or `risk`, and the only blocker is `document_not_accepted`: qualification assessments, checks and risk profiles belong to later slices, so an approval always gives `qualified`.
+- No two-factor authentication (`auth/second-factor`, `auth/2fa/*`, the `two_factor_*` fields of portal users).
+- `profile` also carries the requirements and documents; activity rows carry no `diff`.
+- The frontend also calls `dashboard`, `compliance`, `dossier`, `org/users`, `invoices` and the order, RFQ, ASN, rating and self-billing routes, which belong to later slices.
+- Registration has no screen in the supplier area: only the older `SupplierSelfServiceApiService` of the frontend calls it and `submit-for-review`, and it sends `X-Supplier-Token`, while this API takes the bearer session.
+- The sign-in mail of `auth/login-request` carries the code only, no link. The request is answered after at least 1.2 seconds, so a slower mail server can still tell known addresses apart.
+- Each new code gives five more attempts; only the sign-in rate limit bounds how many codes are requested.
+- No expiry alerts of documents, no notifications to buyers or suppliers, and no domain events.
+- A signed-in GET updates the last access time of the session token; no other GET writes.
+- The supplier certificate vault of the supplier master is separate from the portal documents.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
