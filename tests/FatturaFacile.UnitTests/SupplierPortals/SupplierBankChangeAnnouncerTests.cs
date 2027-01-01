@@ -9,7 +9,6 @@ using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.SupplierPortals;
 using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 
 namespace FatturaFacile.UnitTests.SupplierPortals;
 
