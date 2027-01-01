@@ -544,7 +544,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-80: `distribution 2/4`
 - [ ] T2-81: `distribution 3/4`
 - [ ] T2-82: `distribution 4/4`
-- [x] T2-83: `dock-scheduling 1/3` -- docks, availability, slot estimate, lookups, settings (11 routes): a loading dock is a WMS dock door plus `dock_scheduling_docks`; managing needs the new module `dock_scheduling_manage`
+- [x] T2-83: `dock-scheduling 1/3` -- docks, availability, slot estimate, lookups, settings (10 routes): a loading dock is a WMS dock door plus `dock_scheduling_docks`; managing needs the new module `dock_scheduling_manage`
 - [x] T2-84: `dock-scheduling 2/3` -- appointments, booking link, carrier portal and gate kiosk (13 routes + public dictionary): `dock_scheduling_bookings` mirrors a booked slot on the WMS dock calendar
 - [x] T2-85: `dock-scheduling 3/3` -- yard board and movements, dwell records, KPIs and certificate (10 routes): hash chained `dock_scheduling_milestones`; 34 of 34 routes; tests written, not run; see `docs/migration-specs/KNOWN_GAPS.md`
 - [ ] T2-86: `dynamic-multi-currency-pricing 1/3`

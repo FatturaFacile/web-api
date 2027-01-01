@@ -76,7 +76,7 @@ public sealed class DockSchedulingAppointmentTests(DockSchedulingFactory factory
         Assert.Equal(day.At(12), moved.GetProperty("scheduled_start_at").GetDateTime().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
         _ = await owner.SendOkAsync(HttpMethod.Post, path + "/booking-link?send=1");
 
-        var availability = await owner.SendOkAsync(HttpMethod.Get, $"{Root}/availability?date={day:yyyy-MM-dd}&warehouse_id={world.WarehouseId}&pallet_count=5");
+        var availability = await owner.SendOkAsync(HttpMethod.Get, $"{Root}/availability?date={day.Iso()}&warehouse_id={world.WarehouseId}&pallet_count=5");
         Assert.Equal(1, availability.GetProperty("docks")[0].GetProperty("bookings").GetArrayLength());
         Assert.NotEqual(0, availability.GetProperty("docks")[0].GetProperty("slots").GetArrayLength());
         _ = await owner.RefusalAsync(HttpMethod.Get, Root + "/availability", HttpStatusCode.UnprocessableEntity);
@@ -84,7 +84,7 @@ public sealed class DockSchedulingAppointmentTests(DockSchedulingFactory factory
         _ = await owner.RefusalAsync(HttpMethod.Get, $"{Root}/appointments?status=gone&per_page=500", HttpStatusCode.UnprocessableEntity);
         _ = await owner.RefusalAsync(HttpMethod.Get, $"{Root}/slot-estimate?pallet_count=-1", HttpStatusCode.UnprocessableEntity);
 
-        var listed = await owner.SendOkAsync(HttpMethod.Get, $"{Root}/appointments?search=rossi&status=confirmed&date_from={day:yyyy-MM-dd}&date_to={day:yyyy-MM-dd}&loading_dock_id={dock}");
+        var listed = await owner.SendOkAsync(HttpMethod.Get, $"{Root}/appointments?search=rossi&status=confirmed&date_from={day.Iso()}&date_to={day.Iso()}&loading_dock_id={dock}");
         Assert.Equal(1, listed.GetArrayLength());
         var cancelled = await owner.SendOkAsync(HttpMethod.Post, path + "/cancel", new { reason = "Customer request" });
         Assert.Equal("cancelled", cancelled.GetProperty("status").GetString());

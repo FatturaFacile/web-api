@@ -29,7 +29,7 @@ public sealed class DockSchedulingVisitTests(DockSchedulingFactory factory) : IC
         Assert.StartsWith("<svg", pass.GetProperty("qr_svg").GetString(), StringComparison.Ordinal);
         Assert.Equal(3, pass.GetProperty("instructions").GetArrayLength());
         Assert.Equal("confirmed", (await anonymous.SendOkAsync(HttpMethod.Get, link + "/pass")).GetProperty("status").GetString());
-        Assert.True((await anonymous.SendOkAsync(HttpMethod.Get, $"{link}?date={WorkingDay():yyyy-MM-dd}")).GetProperty("confirmed").GetBoolean());
+        Assert.True((await anonymous.SendOkAsync(HttpMethod.Get, $"{link}?date={WorkingDay().Iso()}")).GetProperty("confirmed").GetBoolean());
         _ = await anonymous.RefusalAsync(HttpMethod.Post, link + "/confirm", HttpStatusCode.UnprocessableEntity, new { });
         Assert.Equal("slot_unavailable", await anonymous.RefusalAsync(HttpMethod.Post, link + "/confirm", HttpStatusCode.Conflict, new { slot_start = WorkingDay().At(1), tractor_plate = "X", driver_name = "A", driver_phone = "1", driver_language = "en" }));
         _ = await owner.SendOkAsync(HttpMethod.Post, $"{Root}/appointments/{booking.Id()}/cancel", new { });
