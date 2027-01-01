@@ -49,13 +49,16 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
         _ => 0m,
     };
 
-    private static string RiskLevel(decimal health, decimal risk) => health switch
+    private static string RiskLevel(decimal health, decimal risk)
     {
-        _ when health < 40m || risk >= 75m => CrmRiskLevels.Critical,
-        _ when health < 60m || risk >= 50m => CrmRiskLevels.High,
-        _ when health < 80m || risk >= 30m => CrmRiskLevels.Medium,
-        _ => CrmRiskLevels.Low,
-    };
+        return (health, risk) switch
+        {
+            ( < 40m, _) or (_, >= 75m) => CrmRiskLevels.Critical,
+            ( < 60m, _) or (_, >= 50m) => CrmRiskLevels.High,
+            ( < 80m, _) or (_, >= 30m) => CrmRiskLevels.Medium,
+            _ => CrmRiskLevels.Low,
+        };
+    }
 
     private async Task<CrmAccountHealthDto> HandleCoreAsync(EvaluateCrmAccountHealthCommand request, CancellationToken cancellationToken)
     {
