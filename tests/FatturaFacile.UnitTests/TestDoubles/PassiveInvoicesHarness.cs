@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Linq.Expressions;
+using System.Reflection;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Purchases.CostRules;
@@ -15,8 +17,6 @@ using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sdi;
-using System.Linq.Expressions;
-using System.Reflection;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
 
@@ -188,5 +188,5 @@ public sealed class PassiveInvoicesHarness
     public ImportSdiPassiveInvoiceCommandHandler ImportHandler() => new(Receiver, Contacts, UnitOfWork.Object);
 
     public ScanQrBillCommandHandler ScanHandler() =>
-        new(Invoices, Contacts, Hashes.Object, Calendar.Object, TenantProvider.Object, Journal.Object, UnitOfWork.Object);
+        new(Invoices, Contacts, Hashes.Object, Calendar.Object, TenantProvider.Object, Journal.Object, UnitOfWork.Object, new SupplierInvoiceApprovalFlagger(ApprovalMatrices));
 }

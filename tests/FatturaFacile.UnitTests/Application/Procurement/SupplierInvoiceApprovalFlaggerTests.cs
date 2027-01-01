@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Procurement.ApprovalMatrices;
 using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;

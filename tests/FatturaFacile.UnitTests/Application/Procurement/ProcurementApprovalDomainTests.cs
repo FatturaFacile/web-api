@@ -10,7 +10,7 @@ namespace FatturaFacile.UnitTests.Application.Procurement;
 
 public sealed class ProcurementApprovalDomainTests
 {
-    private static readonly DateTime s_now = new(2027, 1, 1, 8, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Now = new(2027, 1, 1, 8, 0, 0, DateTimeKind.Utc);
 
     [Theory]
     [InlineData(true, PassiveInvoiceStatuses.ApprovalApproved)]
@@ -19,9 +19,9 @@ public sealed class ProcurementApprovalDomainTests
     {
         var invoice = InApproval();
 
-        invoice.DecideApproval(approved, s_now);
+        invoice.DecideApproval(approved, Now);
 
-        Assert.Equal((expected, s_now), (invoice.ApprovalStatus, invoice.ApprovalDecidedAt));
+        Assert.Equal((expected, Now), (invoice.ApprovalStatus, invoice.ApprovalDecidedAt));
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public sealed class ProcurementApprovalDomainTests
     {
         var invoice = new PassiveInvoice(Guid.NewGuid(), "INV-1", new DateOnly(2027, 1, 1));
 
-        invoice.DecideApproval(approved: false, s_now);
+        invoice.DecideApproval(approved: false, Now);
 
         Assert.Equal(PassiveInvoiceStatuses.ApprovalNotRequired, invoice.ApprovalStatus);
     }
