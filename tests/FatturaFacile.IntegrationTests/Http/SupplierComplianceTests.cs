@@ -37,8 +37,8 @@ public sealed class SupplierComplianceTests(CustomerPortalTests.PortalApiFactory
         _ = await PostCreatedAsync(client, $"{Staff}/onboardings", new { supplier_id = supplier, invitation_email = email, country = "CH" });
 
         var catalogue = await DataAsync(client, $"{Staff}/compliance/catalogue");
-        Assert.Contains(catalogue.EnumerateArray(), t => t.GetProperty("code").GetString() == "UID_EXTRACT" && t.GetProperty("exists").GetBoolean());
-        Assert.Contains(catalogue.EnumerateArray(), t => t.GetProperty("code").GetString() == "DURC" && !t.GetProperty("exists").GetBoolean());
+        Assert.Contains(catalogue.EnumerateArray(), t => string.Equals(t.GetProperty("code").GetString(), "UID_EXTRACT", StringComparison.Ordinal) && t.GetProperty("exists").GetBoolean());
+        Assert.Contains(catalogue.EnumerateArray(), t => string.Equals(t.GetProperty("code").GetString(), "DURC", StringComparison.Ordinal) && !t.GetProperty("exists").GetBoolean());
 
         var path = $"{Staff}/suppliers/{supplier}/compliance";
         var dossier = await DataAsync(client, path);
