@@ -181,12 +181,9 @@ public static class CrmIntakeMapper
             lead.LastName = Cut(parts[^1], 100);
         }
 
-        if (lead.Email is { } email && (!email.Contains('@', StringComparison.Ordinal) || email.Contains(' ', StringComparison.Ordinal)))
-        {
-            throw new FieldRuleViolationException("crm_webhook_email", "email", "The email address is not valid.");
-        }
-
-        return lead;
+        return lead.Email is { } email && (!email.Contains('@', StringComparison.Ordinal) || email.Contains(' ', StringComparison.Ordinal))
+            ? throw new FieldRuleViolationException("crm_webhook_email", "email", "The email address is not valid.")
+            : lead;
 
         string? Get(string name, int length) => values.TryGetValue(name, out var value) ? Cut(value, length) : null;
     }
@@ -216,7 +213,8 @@ public static class CrmIntakeMapper
         var last = text.LastIndexOfAny(['.', ',']);
         var decimals = last >= 0 && text.Length - last - 1 is 1 or 2;
         var digits = new string([.. text.Where(char.IsAsciiDigit)]);
-        return digits.Length is 0 or > 13 ? null : Scaled(digits, decimals ? text.Length - last - 1 : 0);
+        var places = decimals ? text.Length - last - 1 : 0;
+        return digits.Length is 0 or > 13 ? null : Scaled(digits, places);
     }
 
     private static decimal Scaled(string digits, int decimalPlaces)
