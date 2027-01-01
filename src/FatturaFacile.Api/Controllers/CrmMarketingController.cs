@@ -51,7 +51,7 @@ public sealed class CrmMarketingController(ISender mediator, ResourceMessages me
     /// <summary>Reads a campaign.</summary>
     /// <param name="id">The campaign.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The campaign.</returns>
+    /// <returns>The stored campaign.</returns>
     [HttpGet("campaigns/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -151,7 +151,7 @@ public sealed class CrmMarketingController(ISender mediator, ResourceMessages me
     /// <summary>Reads a segment with its member count.</summary>
     /// <param name="id">The segment.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The segment.</returns>
+    /// <returns>The stored segment.</returns>
     [HttpGet("segments/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -176,7 +176,7 @@ public sealed class CrmMarketingController(ISender mediator, ResourceMessages me
     /// <param name="id">The segment.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The segment.</returns>
+    /// <returns>The changed segment.</returns>
     [HttpPut("segments/{id:guid}")]
     [HttpPatch("segments/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
