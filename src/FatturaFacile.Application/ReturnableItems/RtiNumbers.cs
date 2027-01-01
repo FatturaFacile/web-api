@@ -8,6 +8,8 @@ using FatturaFacile.Application.Sales.Documents;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The progressive numbers of the module.</summary>
+/// <param name="sequence">The sequence.</param>
+/// <param name="clock">The clock.</param>
 public sealed class RtiNumbers(IDocumentSequence sequence, IDateTimeProvider clock)
 {
     /// <summary>The next number of a series ("rtm" movements, "rtd" deposits, "rtb" billings, "rtp" pickups).</summary>

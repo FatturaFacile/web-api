@@ -14,6 +14,17 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Pickup requests of the counterparties, from the office or the portal.</summary>
+/// <param name="requests">The requests.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="units">The units.</param>
+/// <param name="memberships">The memberships.</param>
+/// <param name="notifications">The notifications.</param>
+/// <param name="tenantProvider">The tenant provider.</param>
+/// <param name="views">The views.</param>
+/// <param name="texts">The texts.</param>
+/// <param name="numbers">The numbers.</param>
+/// <param name="calendar">The calendar.</param>
+[method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiPickupService(
     IRepository<RtiPickupRequest> requests,
     IRepository<RtiCustodyBalance> balances,
@@ -48,41 +59,10 @@ public sealed class RtiPickupService(
     /// <param name="via">The via.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<RtiPickupDto> CreateAsync(string counterpartyType, Guid counterpartyId, RtiPickupInput input, string via, CancellationToken cancellationToken)
+    public Task<RtiPickupDto> CreateAsync(string counterpartyType, Guid counterpartyId, RtiPickupInput input, string via, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var contact = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
-        var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
-        if (input.RequestedPickupDate is not { } date || date < today)
-        {
-            throw RequestValidationException.ForField("requested_pickup_date", "The requested pickup date must be today or later.");
-        }
-
-        if (input.Items is not { Count: > 0 and <= 100 })
-        {
-            throw RtiViolations.Rule("NO_ITEMS");
-        }
-
-        var items = new List<RtiPickupItemDto>();
-        foreach (var item in input.Items)
-        {
-            items.Add(await ItemAsync(counterpartyType, counterpartyId, item, cancellationToken).ConfigureAwait(false));
-        }
-
-        var request = new RtiPickupRequest
-        {
-            RequestNumber = await numbers.NextAsync("rtp", cancellationToken).ConfigureAwait(false),
-            CounterpartyType = counterpartyType,
-            CounterpartyId = counterpartyId,
-            RequestedPickupDate = date,
-            PreferredTimeWindow = input.PreferredTimeWindow,
-            ItemsJson = JsonSerializer.Serialize(items, Json),
-            Notes = input.Notes,
-            RequestedVia = via,
-        };
-        await requests.AddAsync(request, cancellationToken).ConfigureAwait(false);
-        await NotifyAsync(request, contact?.DisplayName, items.Sum(i => i.Quantity), cancellationToken).ConfigureAwait(false);
-        return View(request, contact?.DisplayName);
+        return CreateCoreAsync(counterpartyType, counterpartyId, input, via, cancellationToken);
     }
 
     private async Task<RtiPickupItemDto> ItemAsync(string counterpartyType, Guid counterpartyId, RtiPickupItemInput item, CancellationToken cancellationToken)
@@ -151,5 +131,41 @@ public sealed class RtiPickupService(
             notification.AssignTenant(tenantId);
             await notifications.AddAsync(notification, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private async Task<RtiPickupDto> CreateCoreAsync(string counterpartyType, Guid counterpartyId, RtiPickupInput input, string via, CancellationToken cancellationToken)
+    {
+        var contact = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
+        var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
+        if (input.RequestedPickupDate is not { } date || date < today)
+        {
+            throw RequestValidationException.ForField("requested_pickup_date", "The requested pickup date must be today or later.");
+        }
+
+        if (input.Items is not { Count: > 0 and <= 100 })
+        {
+            throw RtiViolations.Rule("NO_ITEMS");
+        }
+
+        var items = new List<RtiPickupItemDto>();
+        foreach (var item in input.Items)
+        {
+            items.Add(await ItemAsync(counterpartyType, counterpartyId, item, cancellationToken).ConfigureAwait(false));
+        }
+
+        var request = new RtiPickupRequest
+        {
+            RequestNumber = await numbers.NextAsync("rtp", cancellationToken).ConfigureAwait(false),
+            CounterpartyType = counterpartyType,
+            CounterpartyId = counterpartyId,
+            RequestedPickupDate = date,
+            PreferredTimeWindow = input.PreferredTimeWindow,
+            ItemsJson = JsonSerializer.Serialize(items, Json),
+            Notes = input.Notes,
+            RequestedVia = via,
+        };
+        await requests.AddAsync(request, cancellationToken).ConfigureAwait(false);
+        await NotifyAsync(request, contact?.DisplayName, items.Sum(i => i.Quantity), cancellationToken).ConfigureAwait(false);
+        return View(request, contact?.DisplayName);
     }
 }

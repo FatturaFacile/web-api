@@ -12,6 +12,15 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The account-less portal: the token of the mailed link is the credential and selects the company.</summary>
+/// <param name="everyLink">The every link.</param>
+/// <param name="requests">The requests.</param>
+/// <param name="statements">The statements.</param>
+/// <param name="pickups">The pickups.</param>
+/// <param name="views">The views.</param>
+/// <param name="texts">The texts.</param>
+/// <param name="tenants">The tenants.</param>
+/// <param name="clock">The clock.</param>
+[method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiPortalHandlers(
     ICrossTenantReader<RtiPortalLink> everyLink,
     IRepository<RtiPickupRequest> requests,
@@ -34,30 +43,24 @@ public sealed class RtiPortalHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<RtiStatementDto> Handle(GetRtiPortalStatementQuery request, CancellationToken cancellationToken)
+    public Task<RtiStatementDto> Handle(GetRtiPortalStatementQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
-        return await statements.BuildAsync(link.CounterpartyType, link.CounterpartyId, cancellationToken).ConfigureAwait(false);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<GridPagedResult<RtiPickupDto>> Handle(ListRtiPortalPickupsQuery request, CancellationToken cancellationToken)
+    public Task<GridPagedResult<RtiPickupDto>> Handle(ListRtiPortalPickupsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
-        var query = requests.Query()
-            .Where(r => r.CounterpartyType == link.CounterpartyType && r.CounterpartyId == link.CounterpartyId)
-            .OrderByDescending(r => r.RequestedPickupDate).ThenByDescending(r => r.RequestNumber);
-        return await views.PageAsync(query, request.Page, request.PerPage, r => RtiPickupService.View(r, null), cancellationToken).ConfigureAwait(false);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<RtiPickupDto> Handle(CreateRtiPortalPickupCommand request, CancellationToken cancellationToken)
+    public Task<RtiPickupDto> Handle(CreateRtiPortalPickupCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
-        return await pickups.CreateAsync(link.CounterpartyType, link.CounterpartyId, request.Input, "portal", cancellationToken).ConfigureAwait(false);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     private async Task<RtiPortalLink> OpenAsync(string token, CancellationToken cancellationToken)
@@ -77,5 +80,26 @@ public sealed class RtiPortalHandlers(
 
         tenants.SetTenant(link.TenantId);
         return link;
+    }
+
+    private async Task<RtiStatementDto> HandleCoreAsync(GetRtiPortalStatementQuery request, CancellationToken cancellationToken)
+    {
+        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
+        return await statements.BuildAsync(link.CounterpartyType, link.CounterpartyId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<GridPagedResult<RtiPickupDto>> HandleCoreAsync(ListRtiPortalPickupsQuery request, CancellationToken cancellationToken)
+    {
+        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
+        var query = requests.Query()
+            .Where(r => r.CounterpartyType == link.CounterpartyType && r.CounterpartyId == link.CounterpartyId)
+            .OrderByDescending(r => r.RequestedPickupDate).ThenByDescending(r => r.RequestNumber);
+        return await views.PageAsync(query, request.Page, request.PerPage, r => RtiPickupService.View(r, null), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<RtiPickupDto> HandleCoreAsync(CreateRtiPortalPickupCommand request, CancellationToken cancellationToken)
+    {
+        var link = await OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
+        return await pickups.CreateAsync(link.CounterpartyType, link.CounterpartyId, request.Input, "portal", cancellationToken).ConfigureAwait(false);
     }
 }

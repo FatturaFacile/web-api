@@ -8,6 +8,7 @@ using FatturaFacile.Domain.ValueObjects;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The seeded "RTI." texts of documents, statements and notifications.</summary>
+/// <param name="translator">The translator.</param>
 public sealed class RtiTexts(ITranslator translator)
 {
     /// <summary>The text of a key below "RTI.", or the key when it is not seeded.</summary>

@@ -11,6 +11,9 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Demurrage and buyout billings.</summary>
+/// <param name="billings">The billings.</param>
+/// <param name="service">The service.</param>
+/// <param name="executor">The executor.</param>
 public sealed class RtiBillingHandlers(IRepository<RtiDemurrageBilling> billings, RtiBillingService service, IQueryExecutor executor)
     : IRequestHandler<ListRtiBillingsQuery, GridPagedResult<RtiBillingDto>>,
     IRequestHandler<GetRtiBillingQuery, RtiBillingDto>,
@@ -21,9 +24,56 @@ public sealed class RtiBillingHandlers(IRepository<RtiDemurrageBilling> billings
     IRequestHandler<InvoiceRtiBillingCommand, RtiBillingDto>
 {
     /// <inheritdoc/>
-    public async Task<GridPagedResult<RtiBillingDto>> Handle(ListRtiBillingsQuery request, CancellationToken cancellationToken)
+    public Task<GridPagedResult<RtiBillingDto>> Handle(ListRtiBillingsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiBillingDto> Handle(GetRtiBillingQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<RtiBillingPreviewDto>> Handle(PreviewRtiBillingQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<RtiBillingDto>> Handle(GenerateRtiBillingsCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return service.GenerateAsync(request.Input, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiBillingDto> Handle(ApproveRtiBillingCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return service.ApproveAsync(request.Id, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiBillingDto> Handle(CancelRtiBillingCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return service.CancelAsync(request.Id, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiBillingDto> Handle(InvoiceRtiBillingCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return service.InvoiceAsync(request.Id, cancellationToken);
+    }
+
+    private async Task<GridPagedResult<RtiBillingDto>> HandleCoreAsync(ListRtiBillingsQuery request, CancellationToken cancellationToken)
+    {
         var filter = request.Filter;
         var query = billings.Query();
         if (!string.IsNullOrEmpty(filter.Status))
@@ -61,47 +111,15 @@ public sealed class RtiBillingHandlers(IRepository<RtiDemurrageBilling> billings
         return new GridPagedResult<RtiBillingDto>(items, total, page, size);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiBillingDto> Handle(GetRtiBillingQuery request, CancellationToken cancellationToken)
+    private async Task<RtiBillingDto> HandleCoreAsync(GetRtiBillingQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var billing = await service.FindAsync(request.Id, cancellationToken).ConfigureAwait(false);
         return await service.ViewAsync(billing, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<RtiBillingPreviewDto>> Handle(PreviewRtiBillingQuery request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<RtiBillingPreviewDto>> HandleCoreAsync(PreviewRtiBillingQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var groups = await service.CalculateAsync(request.Input, cancellationToken).ConfigureAwait(false);
         return [.. groups.Select(g => new RtiBillingPreviewDto(g.CounterpartyType, g.CounterpartyId, g.Currency, g.Lines.Sum(l => l.LineTotal), [.. g.Lines.Select(RtiBillingLineDto.From)]))];
-    }
-
-    /// <inheritdoc/>
-    public Task<IReadOnlyList<RtiBillingDto>> Handle(GenerateRtiBillingsCommand request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return service.GenerateAsync(request.Input, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public Task<RtiBillingDto> Handle(ApproveRtiBillingCommand request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return service.ApproveAsync(request.Id, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public Task<RtiBillingDto> Handle(CancelRtiBillingCommand request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return service.CancelAsync(request.Id, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public Task<RtiBillingDto> Handle(InvoiceRtiBillingCommand request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return service.InvoiceAsync(request.Id, cancellationToken);
     }
 }

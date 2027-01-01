@@ -15,6 +15,6 @@ public sealed class GenerateRtiBillingsCommandValidator : AbstractValidator<Gene
     {
         _ = RuleFor(c => c.Input.PeriodStart).NotNull().OverridePropertyName("period_start");
         _ = RuleFor(c => c.Input.PeriodEnd).NotNull().GreaterThanOrEqualTo(c => c.Input.PeriodStart).OverridePropertyName("period_end");
-        _ = RuleFor(c => c.Input.CounterpartyType).Must(v => v is null || RtiVocabulary.CounterpartyTypes.Contains(v)).OverridePropertyName("counterparty_type");
+        _ = RuleFor(c => c.Input.CounterpartyType).Must(v => v is null || RtiVocabulary.CounterpartyTypes.Contains(v, StringComparer.Ordinal)).OverridePropertyName("counterparty_type");
     }
 }

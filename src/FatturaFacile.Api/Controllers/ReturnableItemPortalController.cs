@@ -23,6 +23,8 @@ namespace FatturaFacile.Api.Controllers;
 [Produces("application/json")]
 [AllowAnonymous]
 [EnableRateLimiting(RateLimitingSettings.RfqPortalPolicy)]
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemPortalController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     /// <summary>The texts of the portal.</summary>

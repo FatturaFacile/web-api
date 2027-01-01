@@ -10,6 +10,12 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The deposit ledger: charged on shipment outside the VAT base (art. 15), refunded on return, forfeited on loss.</summary>
+/// <param name="entries">The entries.</param>
+/// <param name="tenants">The tenants.</param>
+/// <param name="tenantProvider">The tenant provider.</param>
+/// <param name="numbers">The numbers.</param>
+/// <param name="views">The views.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class RtiDepositService(
     IRepository<RtiDepositEntry> entries,
     IRepository<Tenant> tenants,
@@ -27,32 +33,10 @@ public sealed class RtiDepositService(
     /// <param name="movements">The movements.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task ApplyAsync(IReadOnlyList<RtiCustodyMovement> movements, CancellationToken cancellationToken)
+    public Task ApplyAsync(IReadOnlyList<RtiCustodyMovement> movements, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(movements);
-        var tenant = await tenants.GetByIdAsync(tenantProvider.TenantId.GetValueOrDefault(), cancellationToken).ConfigureAwait(false);
-        var italian = string.Equals(tenant?.Country, "IT", StringComparison.Ordinal);
-        foreach (var movement in movements)
-        {
-            if (movement.CounterpartyId is null)
-            {
-                continue;
-            }
-
-            if (movement.MovementType == RtiVocabulary.OutboundToCustomer)
-            {
-                var type = await views.TypeAsync(movement.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                if (type.DepositAmount > 0m)
-                {
-                    await PostAsync(RtiVocabulary.Charge, movement, movement.Quantity, type.DepositAmount, movement.Currency, null, italian, cancellationToken).ConfigureAwait(false);
-                }
-            }
-            else if (movement.MovementType is RtiVocabulary.ReturnFromCustomer or RtiVocabulary.DeclaredLostBuyout)
-            {
-                var kind = movement.MovementType == RtiVocabulary.ReturnFromCustomer ? RtiVocabulary.Refund : RtiVocabulary.Forfeit;
-                await SettleAsync(kind, movement, italian, cancellationToken).ConfigureAwait(false);
-            }
-        }
+        return ApplyCoreAsync(movements, cancellationToken);
     }
 
     private async Task SettleAsync(string kind, RtiCustodyMovement movement, bool italian, CancellationToken cancellationToken)
@@ -61,7 +45,7 @@ public sealed class RtiDepositService(
             e => e.CounterpartyId == movement.CounterpartyId && e.CounterpartyType == movement.CounterpartyType && e.ContainerTypeId == movement.ContainerTypeId,
             cancellationToken).ConfigureAwait(false);
         var remaining = movement.Quantity;
-        foreach (var charge in ledger.Where(e => e.EntryType == RtiVocabulary.Charge).OrderBy(e => e.EntryDate).ThenBy(e => e.EntryNumber, StringComparer.Ordinal))
+        foreach (var charge in ledger.Where(e => string.Equals(e.EntryType, RtiVocabulary.Charge, StringComparison.Ordinal)).OrderBy(e => e.EntryDate).ThenBy(e => e.EntryNumber, StringComparer.Ordinal))
         {
             var open = charge.Quantity - ledger.Where(e => e.SettlesEntryId == charge.Id).Sum(e => e.Quantity);
             var quantity = Math.Min(open, remaining);
@@ -85,7 +69,7 @@ public sealed class RtiDepositService(
         bool italian,
         CancellationToken cancellationToken)
     {
-        var forfeit = kind == RtiVocabulary.Forfeit;
+        var forfeit = string.Equals(kind, RtiVocabulary.Forfeit, StringComparison.Ordinal);
         var amount = Math.Round(quantity * unitAmount, 2, MidpointRounding.AwayFromZero);
         var rate = forfeit ? OrdinaryRate(currency) : 0m;
         await entries.AddAsync(
@@ -109,5 +93,32 @@ public sealed class RtiDepositService(
             },
             cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task ApplyCoreAsync(IReadOnlyList<RtiCustodyMovement> movements, CancellationToken cancellationToken)
+    {
+        var tenant = await tenants.GetByIdAsync(tenantProvider.TenantId.GetValueOrDefault(), cancellationToken).ConfigureAwait(false);
+        var italian = string.Equals(tenant?.Country, "IT", StringComparison.Ordinal);
+        foreach (var movement in movements)
+        {
+            if (movement.CounterpartyId is null)
+            {
+                continue;
+            }
+
+            if (string.Equals(movement.MovementType, RtiVocabulary.OutboundToCustomer, StringComparison.Ordinal))
+            {
+                var type = await views.TypeAsync(movement.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                if (type.DepositAmount > 0m)
+                {
+                    await PostAsync(RtiVocabulary.Charge, movement, movement.Quantity, type.DepositAmount, movement.Currency, null, italian, cancellationToken).ConfigureAwait(false);
+                }
+            }
+            else if (RtiVocabulary.Among(movement.MovementType, RtiVocabulary.ReturnFromCustomer, RtiVocabulary.DeclaredLostBuyout))
+            {
+                var kind = string.Equals(movement.MovementType, RtiVocabulary.ReturnFromCustomer, StringComparison.Ordinal) ? RtiVocabulary.Refund : RtiVocabulary.Forfeit;
+                await SettleAsync(kind, movement, italian, cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 }

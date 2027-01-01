@@ -12,6 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Sanitation queue and cycles.</summary>
+/// <param name="units">The units.</param>
+/// <param name="cycles">The cycles.</param>
+/// <param name="sanitation">The sanitation.</param>
+/// <param name="views">The views.</param>
+/// <param name="calendar">The calendar.</param>
+/// <param name="clock">The clock.</param>
 public sealed class RtiSanitationHandlers(
     IRepository<RtiSerializedUnit> units,
     IRepository<RtiSanitationCycle> cycles,
@@ -26,27 +32,10 @@ public sealed class RtiSanitationHandlers(
     IRequestHandler<CompleteRtiCycleCommand, RtiCycleDto>
 {
     /// <inheritdoc/>
-    public async Task<GridPagedResult<RtiUnitDto>> Handle(ListRtiSanitationQueueQuery request, CancellationToken cancellationToken)
+    public Task<GridPagedResult<RtiUnitDto>> Handle(ListRtiSanitationQueueQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var horizon = (await calendar.TodayAsync(cancellationToken).ConfigureAwait(false)).AddDays(Math.Clamp(request.DueWithinDays ?? 30, 0, 3650));
-        var query = units.Query().Where(u =>
-            u.Status == RtiVocabulary.ReturnedPendingSanitation
-            || u.Status == RtiVocabulary.InSanitation
-            || u.Status == RtiVocabulary.QuarantinedIncompatible
-            || u.Status == RtiVocabulary.InspectionExpired
-            || (u.NextInspectionDueOn != null && u.NextInspectionDueOn <= horizon && u.Status != RtiVocabulary.LostBilled && u.Status != RtiVocabulary.Scrapped));
-        if (!string.IsNullOrEmpty(request.Status))
-        {
-            query = query.Where(u => u.Status == request.Status);
-        }
-
-        if (request.ContainerTypeId is { } typeId)
-        {
-            query = query.Where(u => u.ContainerTypeId == typeId);
-        }
-
-        return await views.PageAsync(query.OrderBy(u => u.LastMovementOn).ThenBy(u => u.SerialNumber), request.Page, request.PerPage, RtiUnitDto.From, cancellationToken).ConfigureAwait(false);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -68,9 +57,56 @@ public sealed class RtiSanitationHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<RtiCycleDto> Handle(OpenRtiCycleCommand request, CancellationToken cancellationToken)
+    public Task<RtiCycleDto> Handle(OpenRtiCycleCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiCycleDto> Handle(StartRtiCycleCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiCycleDto> Handle(CompleteRtiCycleCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<RtiSerializedUnit> UnitAsync(Guid id, CancellationToken cancellationToken) =>
+        await units.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("UNIT_NOT_FOUND");
+
+    private async Task<RtiSanitationCycle> CycleAsync(Guid id, CancellationToken cancellationToken) =>
+        await cycles.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("CYCLE_NOT_FOUND");
+
+    private async Task<GridPagedResult<RtiUnitDto>> HandleCoreAsync(ListRtiSanitationQueueQuery request, CancellationToken cancellationToken)
+    {
+        var horizon = (await calendar.TodayAsync(cancellationToken).ConfigureAwait(false)).AddDays(Math.Clamp(request.DueWithinDays ?? 30, 0, 3650));
+        var query = units.Query().Where(u =>
+            u.Status == RtiVocabulary.ReturnedPendingSanitation
+            || u.Status == RtiVocabulary.InSanitation
+            || u.Status == RtiVocabulary.QuarantinedIncompatible
+            || u.Status == RtiVocabulary.InspectionExpired
+            || (u.NextInspectionDueOn != null && u.NextInspectionDueOn <= horizon && u.Status != RtiVocabulary.LostBilled && u.Status != RtiVocabulary.Scrapped));
+        if (!string.IsNullOrEmpty(request.Status))
+        {
+            query = query.Where(u => u.Status == request.Status);
+        }
+
+        if (request.ContainerTypeId is { } typeId)
+        {
+            query = query.Where(u => u.ContainerTypeId == typeId);
+        }
+
+        return await views.PageAsync(query.OrderBy(u => u.LastMovementOn).ThenBy(u => u.SerialNumber), request.Page, request.PerPage, RtiUnitDto.From, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<RtiCycleDto> HandleCoreAsync(OpenRtiCycleCommand request, CancellationToken cancellationToken)
+    {
         var input = request.Input;
         var unit = await UnitAsync(input.RtiSerializedUnitId.GetValueOrDefault(), cancellationToken).ConfigureAwait(false);
         if (RtiVocabulary.IsOutside(unit.Status))
@@ -106,12 +142,10 @@ public sealed class RtiSanitationHandlers(
         return RtiCycleDto.From(cycle);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiCycleDto> Handle(StartRtiCycleCommand request, CancellationToken cancellationToken)
+    private async Task<RtiCycleDto> HandleCoreAsync(StartRtiCycleCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var cycle = await CycleAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (cycle.Status != RtiVocabulary.Scheduled)
+        if (!string.Equals(cycle.Status, RtiVocabulary.Scheduled, StringComparison.Ordinal))
         {
             throw RtiViolations.Rule("CYCLE_NOT_OPEN", ("status", cycle.Status));
         }
@@ -125,18 +159,16 @@ public sealed class RtiSanitationHandlers(
         return RtiCycleDto.From(cycle);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiCycleDto> Handle(CompleteRtiCycleCommand request, CancellationToken cancellationToken)
+    private async Task<RtiCycleDto> HandleCoreAsync(CompleteRtiCycleCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var input = request.Input;
         var cycle = await CycleAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (cycle.Status is not (RtiVocabulary.Scheduled or RtiVocabulary.InProgress))
+        if (!RtiVocabulary.Among(cycle.Status, RtiVocabulary.Scheduled, RtiVocabulary.InProgress))
         {
             throw RtiViolations.Rule("CYCLE_NOT_OPEN", ("status", cycle.Status));
         }
 
-        var passed = input.Outcome == RtiVocabulary.Passed;
+        var passed = string.Equals(input.Outcome, RtiVocabulary.Passed, StringComparison.Ordinal);
         if (passed && RtiVocabulary.IsInspection(cycle.CycleType) && string.IsNullOrWhiteSpace(input.CertificateNumber))
         {
             throw RtiViolations.Rule("CERTIFICATE_REQUIRED");
@@ -155,10 +187,4 @@ public sealed class RtiSanitationHandlers(
         cycles.Update(cycle);
         return RtiCycleDto.From(cycle);
     }
-
-    private async Task<RtiSerializedUnit> UnitAsync(Guid id, CancellationToken cancellationToken) =>
-        await units.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("UNIT_NOT_FOUND");
-
-    private async Task<RtiSanitationCycle> CycleAsync(Guid id, CancellationToken cancellationToken) =>
-        await cycles.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("CYCLE_NOT_FOUND");
 }

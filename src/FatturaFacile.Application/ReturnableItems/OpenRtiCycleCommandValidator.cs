@@ -14,7 +14,7 @@ public sealed class OpenRtiCycleCommandValidator : AbstractValidator<OpenRtiCycl
     public OpenRtiCycleCommandValidator()
     {
         _ = RuleFor(c => c.Input.RtiSerializedUnitId).NotNull().OverridePropertyName("rti_serialized_unit_id");
-        _ = RuleFor(c => c.Input.CycleType).NotEmpty().Must(v => RtiVocabulary.CycleTypes.Contains(v!)).OverridePropertyName("cycle_type");
+        _ = RuleFor(c => c.Input.CycleType).NotEmpty().Must(v => RtiVocabulary.CycleTypes.Contains(v, StringComparer.Ordinal)).OverridePropertyName("cycle_type");
         _ = RuleFor(c => c.Input.PreviousHazardOrAllergen).MaximumLength(160).OverridePropertyName("previous_hazard_or_allergen");
         _ = RuleFor(c => c.Input.PerformedBy).MaximumLength(160).OverridePropertyName("performed_by");
         _ = RuleFor(c => c.Input.Notes).MaximumLength(2000).OverridePropertyName("notes");

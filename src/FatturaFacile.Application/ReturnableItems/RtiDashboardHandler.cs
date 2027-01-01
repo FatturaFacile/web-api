@@ -9,6 +9,11 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Handles <see cref="GetRtiDashboardQuery"/>.</summary>
+/// <param name="units">The units.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="billings">The billings.</param>
+/// <param name="pickups">The pickups.</param>
+/// <param name="views">The views.</param>
 public sealed class RtiDashboardHandler(
     IRepository<RtiSerializedUnit> units,
     IRepository<RtiCustodyBalance> balances,

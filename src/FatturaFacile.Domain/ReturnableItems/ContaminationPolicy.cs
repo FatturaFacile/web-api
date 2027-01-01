@@ -25,25 +25,13 @@ public static class ContaminationPolicy
             return null;
         }
 
-        string? reason;
-        if (residue is not null && newIsFoodContact && !string.Equals(residue, "FOOD", StringComparison.Ordinal))
-        {
-            reason = "FOOD_AFTER_NON_FOOD";
-        }
-        else if (residue is not null && !string.Equals(next, residue, StringComparison.Ordinal))
-        {
-            reason = "HAZARD_CLASS_INCOMPATIBLE";
-        }
-        else if (residueAllergens.Any(a => !newAllergens.Contains(a, StringComparer.OrdinalIgnoreCase)))
-        {
-            reason = "ALLERGEN_RESIDUE";
-        }
-        else
-        {
-            reason = null;
-        }
-
-        return reason;
+        (bool Broken, string? Reason)[] checks =
+        [
+            (residue is not null && newIsFoodContact && !string.Equals(residue, "FOOD", StringComparison.Ordinal), "FOOD_AFTER_NON_FOOD"),
+            (residue is not null && !string.Equals(next, residue, StringComparison.Ordinal), "HAZARD_CLASS_INCOMPATIBLE"),
+            (residueAllergens.Any(a => !newAllergens.Contains(a, StringComparer.OrdinalIgnoreCase)), "ALLERGEN_RESIDUE"),
+        ];
+        return Array.Find(checks, c => c.Broken).Reason;
     }
 
     /// <summary>The upper case form of a code; null when blank.</summary>

@@ -11,7 +11,7 @@ public interface IRtiStatementMailer
     /// <param name="recipient">The recipient.</param>
     /// <param name="subject">The subject.</param>
     /// <param name="body">The body.</param>
-    /// <param name="bytepdf">The bytepdf.</param>
+    /// <param name="pdf">The pdf.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     public Task<bool> SendAsync(string recipient, string subject, string body, byte[] pdf, CancellationToken cancellationToken);

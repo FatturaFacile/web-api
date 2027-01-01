@@ -13,6 +13,10 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Shared lookups: paging, references and names.</summary>
+/// <param name="executor">The executor.</param>
+/// <param name="contacts">The contacts.</param>
+/// <param name="warehouses">The warehouses.</param>
+/// <param name="types">The types.</param>
 public sealed class RtiViews(
     IQueryExecutor executor,
     IRepository<Contact> contacts,

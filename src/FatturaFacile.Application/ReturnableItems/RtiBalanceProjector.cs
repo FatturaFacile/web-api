@@ -9,6 +9,11 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Recomputes what a counterparty holds of a container type.</summary>
+/// <param name="movements">The movements.</param>
+/// <param name="allocations">The allocations.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="calendar">The calendar.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class RtiBalanceProjector(
     IRepository<RtiCustodyMovement> movements,
     IRepository<RtiMovementAllocation> allocations,

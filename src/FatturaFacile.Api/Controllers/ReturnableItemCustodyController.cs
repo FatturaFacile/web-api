@@ -21,6 +21,8 @@ namespace FatturaFacile.Api.Controllers;
 [Route("api/v{version:apiVersion}/rti")]
 [Produces("application/json")]
 [RequireTenantContext]
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = ReturnableItemsController.Module;

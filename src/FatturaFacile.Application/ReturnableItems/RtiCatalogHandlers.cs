@@ -12,6 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Container types and demurrage rules.</summary>
+/// <param name="types">The types.</param>
+/// <param name="rules">The rules.</param>
+/// <param name="units">The units.</param>
+/// <param name="movements">The movements.</param>
+/// <param name="views">The views.</param>
+/// <param name="calendar">The calendar.</param>
 public sealed class RtiCatalogHandlers(
     IRepository<RtiContainerType> types,
     IRepository<RtiDemurrageRule> rules,
@@ -58,16 +64,96 @@ public sealed class RtiCatalogHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<RtiContainerTypeDto> Handle(GetRtiContainerTypeQuery request, CancellationToken cancellationToken)
+    public Task<RtiContainerTypeDto> Handle(GetRtiContainerTypeQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return RtiContainerTypeDto.From(await views.TypeAsync(request.Id, cancellationToken).ConfigureAwait(false));
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<RtiContainerTypeDto> Handle(SaveRtiContainerTypeCommand request, CancellationToken cancellationToken)
+    public Task<RtiContainerTypeDto> Handle(SaveRtiContainerTypeCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> Handle(DeleteRtiContainerTypeCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<GridPagedResult<RtiRuleDto>> Handle(ListRtiRulesQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = rules.Query();
+        if (request.ContainerTypeId is { } typeId)
+        {
+            query = query.Where(r => r.ContainerTypeId == typeId);
+        }
+
+        if (!string.IsNullOrEmpty(request.CounterpartyType))
+        {
+            query = query.Where(r => r.CounterpartyType == request.CounterpartyType);
+        }
+
+        if (request.CounterpartyId is { } party)
+        {
+            query = query.Where(r => r.CounterpartyId == party);
+        }
+
+        if (request.IsActive is { } active)
+        {
+            query = query.Where(r => r.IsActive == active);
+        }
+
+        return views.PageAsync(query.OrderBy(r => r.CounterpartyType).ThenByDescending(r => r.ValidFrom), request.Page, request.PerPage, RtiRuleDto.From, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiRuleDto> Handle(GetRtiRuleQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<DemurrageTerms> Handle(ResolveRtiTermsQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiRuleDto> Handle(SaveRtiRuleCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> Handle(DeleteRtiRuleCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<RtiDemurrageRule> RuleAsync(Guid id, CancellationToken cancellationToken) =>
+        await rules.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("RULE_NOT_FOUND");
+
+    private async Task<bool> InUseAsync(Guid typeId, CancellationToken cancellationToken) =>
+        await units.AnyAsync(u => u.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false)
+        || await movements.AnyAsync(m => m.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false);
+
+    private async Task<RtiContainerTypeDto> HandleCoreAsync(GetRtiContainerTypeQuery request, CancellationToken cancellationToken)
+    {
+        return RtiContainerTypeDto.From(await views.TypeAsync(request.Id, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<RtiContainerTypeDto> HandleCoreAsync(SaveRtiContainerTypeCommand request, CancellationToken cancellationToken)
+    {
         var input = request.Input;
         var type = request.Id is { } id ? await views.TypeAsync(id, cancellationToken).ConfigureAwait(false) : new RtiContainerType();
         var code = input.Code ?? type.Code;
@@ -123,10 +209,8 @@ public sealed class RtiCatalogHandlers(
         return RtiContainerTypeDto.From(type);
     }
 
-    /// <inheritdoc/>
-    public async Task<bool> Handle(DeleteRtiContainerTypeCommand request, CancellationToken cancellationToken)
+    private async Task<bool> HandleCoreAsync(DeleteRtiContainerTypeCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var type = await views.TypeAsync(request.Id, cancellationToken).ConfigureAwait(false);
         if (await InUseAsync(type.Id, cancellationToken).ConfigureAwait(false))
         {
@@ -142,55 +226,21 @@ public sealed class RtiCatalogHandlers(
         return true;
     }
 
-    /// <inheritdoc/>
-    public Task<GridPagedResult<RtiRuleDto>> Handle(ListRtiRulesQuery request, CancellationToken cancellationToken)
+    private async Task<RtiRuleDto> HandleCoreAsync(GetRtiRuleQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var query = rules.Query();
-        if (request.ContainerTypeId is { } typeId)
-        {
-            query = query.Where(r => r.ContainerTypeId == typeId);
-        }
-
-        if (!string.IsNullOrEmpty(request.CounterpartyType))
-        {
-            query = query.Where(r => r.CounterpartyType == request.CounterpartyType);
-        }
-
-        if (request.CounterpartyId is { } party)
-        {
-            query = query.Where(r => r.CounterpartyId == party);
-        }
-
-        if (request.IsActive is { } active)
-        {
-            query = query.Where(r => r.IsActive == active);
-        }
-
-        return views.PageAsync(query.OrderBy(r => r.CounterpartyType).ThenByDescending(r => r.ValidFrom), request.Page, request.PerPage, RtiRuleDto.From, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public async Task<RtiRuleDto> Handle(GetRtiRuleQuery request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
         return RtiRuleDto.From(await RuleAsync(request.Id, cancellationToken).ConfigureAwait(false));
     }
 
-    /// <inheritdoc/>
-    public async Task<DemurrageTerms> Handle(ResolveRtiTermsQuery request, CancellationToken cancellationToken)
+    private async Task<DemurrageTerms> HandleCoreAsync(ResolveRtiTermsQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var type = await views.TypeAsync(request.ContainerTypeId, cancellationToken).ConfigureAwait(false);
         var on = request.On ?? await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var set = await rules.ListAsync(r => r.CounterpartyType == request.CounterpartyType && r.IsActive, cancellationToken).ConfigureAwait(false);
         return DemurrageRuleResolver.Resolve(set, type, request.CounterpartyType, request.CounterpartyId, on);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiRuleDto> Handle(SaveRtiRuleCommand request, CancellationToken cancellationToken)
+    private async Task<RtiRuleDto> HandleCoreAsync(SaveRtiRuleCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var input = request.Input;
         var rule = request.Id is { } id ? await RuleAsync(id, cancellationToken).ConfigureAwait(false) : new RtiDemurrageRule();
         if (input.RtiContainerTypeId is { } typeId)
@@ -233,18 +283,9 @@ public sealed class RtiCatalogHandlers(
         return RtiRuleDto.From(rule);
     }
 
-    /// <inheritdoc/>
-    public async Task<bool> Handle(DeleteRtiRuleCommand request, CancellationToken cancellationToken)
+    private async Task<bool> HandleCoreAsync(DeleteRtiRuleCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         rules.Remove(await RuleAsync(request.Id, cancellationToken).ConfigureAwait(false));
         return true;
     }
-
-    private async Task<RtiDemurrageRule> RuleAsync(Guid id, CancellationToken cancellationToken) =>
-        await rules.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("RULE_NOT_FOUND");
-
-    private async Task<bool> InUseAsync(Guid typeId, CancellationToken cancellationToken) =>
-        await units.AnyAsync(u => u.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false)
-        || await movements.AnyAsync(m => m.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false);
 }

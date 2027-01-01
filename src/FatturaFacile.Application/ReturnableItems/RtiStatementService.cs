@@ -18,6 +18,20 @@ using ITabularPdfRenderer = FatturaFacile.Application.Common.Interfaces.ITabular
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Builds, prints and sends the custody statement.</summary>
+/// <param name="movements">The movements.</param>
+/// <param name="allocations">The allocations.</param>
+/// <param name="units">The units.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="links">The links.</param>
+/// <param name="contacts">The contacts.</param>
+/// <param name="views">The views.</param>
+/// <param name="texts">The texts.</param>
+/// <param name="calendar">The calendar.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="renderer">The renderer.</param>
+/// <param name="mailer">The mailer.</param>
+/// <param name="options">The options.</param>
+[method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiStatementService(
     IRepository<RtiCustodyMovement> movements,
     IRepository<RtiMovementAllocation> allocations,
@@ -133,30 +147,10 @@ public sealed class RtiStatementService(
     /// <param name="statement">The statement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<byte[]> PdfAsync(RtiStatementDto statement, CancellationToken cancellationToken)
+    public Task<byte[]> PdfAsync(RtiStatementDto statement, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(statement);
-        var headers = new List<string>();
-        foreach (var key in new[] { "COL_MOVEMENT", "COL_TYPE", "COL_SERIAL", "COL_QUANTITY", "COL_SINCE", "COL_FREE_UNTIL", "COL_DAYS_LEFT", "COL_ACCRUED" })
-        {
-            headers.Add(await texts.TextAsync("STATEMENT." + key, cancellationToken).ConfigureAwait(false));
-        }
-
-        var rows = statement.Lines.Select(l => (IReadOnlyList<string>)
-        [
-            l.MovementNumber,
-            l.ContainerTypeName,
-            l.SerialNumber ?? string.Empty,
-            l.Quantity.ToString("0.###", CultureInfo.InvariantCulture),
-            l.Since.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
-            l.FreeUntil?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty,
-            l.DaysRemaining.ToString(CultureInfo.InvariantCulture),
-            l.Accrued.ToString("0.00", CultureInfo.InvariantCulture) + " " + l.Currency,
-        ]).ToList();
-        var title = await texts.TextAsync("STATEMENT.TITLE", cancellationToken).ConfigureAwait(false);
-        var asOf = await texts.TextAsync("STATEMENT.AS_OF", cancellationToken, ("date", statement.AsOf.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture))).ConfigureAwait(false);
-        var note = await texts.TextAsync("STATEMENT.NOTE", cancellationToken).ConfigureAwait(false);
-        return await renderer.RenderAsync(new TabularPdfDocument(title, statement.CounterpartyName + " - " + asOf, headers, rows, [note]), 1, cancellationToken).ConfigureAwait(false);
+        return PdfCoreAsync(statement, cancellationToken);
     }
 
     /// <summary>Creates a portal link and mails it with the statement.</summary>
@@ -194,5 +188,30 @@ public sealed class RtiStatementService(
         }
 
         return new RtiStatementSentDto(sent, email, url);
+    }
+
+    private async Task<byte[]> PdfCoreAsync(RtiStatementDto statement, CancellationToken cancellationToken)
+    {
+        var headers = new List<string>();
+        foreach (var key in new[] { "COL_MOVEMENT", "COL_TYPE", "COL_SERIAL", "COL_QUANTITY", "COL_SINCE", "COL_FREE_UNTIL", "COL_DAYS_LEFT", "COL_ACCRUED" })
+        {
+            headers.Add(await texts.TextAsync("STATEMENT." + key, cancellationToken).ConfigureAwait(false));
+        }
+
+        var rows = statement.Lines.Select(l => (IReadOnlyList<string>)
+        [
+            l.MovementNumber,
+            l.ContainerTypeName,
+            l.SerialNumber ?? string.Empty,
+            l.Quantity.ToString("0.###", CultureInfo.InvariantCulture),
+            l.Since.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+            l.FreeUntil?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty,
+            l.DaysRemaining.ToString(CultureInfo.InvariantCulture),
+            l.Accrued.ToString("0.00", CultureInfo.InvariantCulture) + " " + l.Currency,
+        ]).ToList();
+        var title = await texts.TextAsync("STATEMENT.TITLE", cancellationToken).ConfigureAwait(false);
+        var asOf = await texts.TextAsync("STATEMENT.AS_OF", cancellationToken, ("date", statement.AsOf.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture))).ConfigureAwait(false);
+        var note = await texts.TextAsync("STATEMENT.NOTE", cancellationToken).ConfigureAwait(false);
+        return await renderer.RenderAsync(new TabularPdfDocument(title, statement.CounterpartyName + " - " + asOf, headers, rows, [note]), 1, cancellationToken).ConfigureAwait(false);
     }
 }

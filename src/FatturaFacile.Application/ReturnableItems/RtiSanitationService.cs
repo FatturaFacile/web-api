@@ -9,6 +9,7 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Compliance of a serialized unit: dispatch blocks, return handling and cleaning cycles.</summary>
+/// <param name="clock">The clock.</param>
 public sealed class RtiSanitationService(IDateTimeProvider clock)
 {
     /// <summary>Whether the periodic inspection is missing or expired.</summary>
@@ -39,7 +40,7 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         ArgumentNullException.ThrowIfNull(type);
         if (RtiVocabulary.BlocksDispatch(unit.Status))
         {
-            var key = unit.Status is RtiVocabulary.LostBilled or RtiVocabulary.Scrapped ? "RETIRED" : unit.Status.ToUpperInvariant();
+            var key = RtiVocabulary.Among(unit.Status, RtiVocabulary.LostBilled, RtiVocabulary.Scrapped) ? "RETIRED" : unit.Status.ToUpperInvariant();
             throw Blocked(unit, "BLOCKED_" + key, unit.Status);
         }
 
@@ -115,8 +116,8 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         unit.LastSanitizedOn = on;
         unit.NextSanitationDueOn = null;
         var benign = ContaminationPolicy.Normalize(unit.LastHazardClass) is null or "FOOD" && unit.Allergens().Count == 0;
-        var clears = cycle.CycleType is RtiVocabulary.ChemicalNeutralization or RtiVocabulary.AllergenDecontamination or RtiVocabulary.HighTempSanitization;
-        if (clears || (cycle.CycleType == RtiVocabulary.StandardWash && benign))
+        var clears = RtiVocabulary.Among(cycle.CycleType, RtiVocabulary.ChemicalNeutralization, RtiVocabulary.AllergenDecontamination, RtiVocabulary.HighTempSanitization);
+        if (clears || (string.Equals(cycle.CycleType, RtiVocabulary.StandardWash, StringComparison.Ordinal) && benign))
         {
             unit.LastHazardClass = null;
             unit.AllergenFlags = null;
@@ -124,7 +125,7 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
 
         if (RtiVocabulary.IsInspection(cycle.CycleType))
         {
-            var months = type.InspectionIntervalMonths ?? (cycle.CycleType == RtiVocabulary.AdrInspection5Years ? 60 : 30);
+            var months = type.InspectionIntervalMonths ?? (string.Equals(cycle.CycleType, RtiVocabulary.AdrInspection5Years, StringComparison.Ordinal) ? 60 : 30);
             unit.LastInspectionOn = on;
             unit.NextInspectionDueOn = validUntil ?? on.AddMonths(months);
             cycle.NextInspectionValidUntil = unit.NextInspectionDueOn;

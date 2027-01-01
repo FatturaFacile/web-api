@@ -168,6 +168,12 @@ public static class RtiVocabulary
     /// <summary>Gets the movement types that open a custody.</summary>
     public static IReadOnlyList<string> OpeningMovements { get; } = [OutboundToCustomer, OutboundToSupplier, PoolAdjustment];
 
+    /// <summary>Whether a value is one of the codes, compared ordinally.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="codes">The codes.</param>
+    /// <returns>The result.</returns>
+    public static bool Among(string? value, params string[] codes) => codes.Contains(value, StringComparer.Ordinal);
+
     /// <summary>Whether the unit is with a counterparty.</summary>
     /// <param name="status">The status.</param>
     /// <returns>The result.</returns>
@@ -184,5 +190,4 @@ public static class RtiVocabulary
     /// <returns>The result.</returns>
     public static bool IsInspection(string cycleType) => Among(cycleType, AdrInspection25Years, AdrInspection5Years);
 
-    private static bool Among(string value, params string[] codes) => codes.Contains(value, StringComparer.Ordinal);
 }

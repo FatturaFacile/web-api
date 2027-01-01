@@ -10,6 +10,18 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Posts custody movements; closes pool custody first in, first out. Must run inside a transaction.</summary>
+/// <param name="movements">The movements.</param>
+/// <param name="allocations">The allocations.</param>
+/// <param name="units">The units.</param>
+/// <param name="rules">The rules.</param>
+/// <param name="views">The views.</param>
+/// <param name="numbers">The numbers.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="deposits">The deposits.</param>
+/// <param name="calendar">The calendar.</param>
+/// <param name="currentUser">The current user.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+[method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiCustodyService(
     IRepository<RtiCustodyMovement> movements,
     IRepository<RtiMovementAllocation> allocations,
@@ -27,269 +39,64 @@ public sealed class RtiCustodyService(
     /// <param name="input">The input.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<RtiCustodyMovement>> DispatchAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiCustodyMovement>> DispatchAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var items = Items(input);
-        var counterparty = input.CounterpartyType!;
-        var counterpartyId = input.CounterpartyId!.Value;
-        _ = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
-        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
-        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
-        var ruleSet = await rules.ListAsync(r => r.CounterpartyType == counterparty && r.IsActive, cancellationToken).ConfigureAwait(false);
-        var outbound = counterparty == RtiVocabulary.Supplier ? RtiVocabulary.OutboundToSupplier : RtiVocabulary.OutboundToCustomer;
-        var posted = new List<RtiCustodyMovement>();
-        foreach (var item in items)
-        {
-            var hazard = ContaminationPolicy.Normalize(item.HazardClass ?? input.HazardClass);
-            var allergens = (item.AllergenFlags ?? input.AllergenFlags ?? [])
-                .Select(a => ContaminationPolicy.Normalize(a)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-            RtiSerializedUnit? unit = null;
-            RtiContainerType type;
-            if (!string.IsNullOrWhiteSpace(item.Unit))
-            {
-                unit = await UnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
-                if (RtiVocabulary.IsOutside(unit.Status))
-                {
-                    throw RtiViolations.Rule("UNIT_ALREADY_OUT", ("unit_id", unit.Id), ("serial_number", unit.SerialNumber), ("status", unit.Status), ("holder_type", unit.HolderType), ("holder_id", unit.HolderId));
-                }
-
-                type = await views.TypeAsync(unit.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                RtiSanitationService.EnsureDispatchable(unit, type, hazard, allergens, item.FoodContact ?? input.FoodContact ?? false, on);
-            }
-            else
-            {
-                type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-            }
-
-            var movement = await NewAsync(outbound, type.Id, unit is null ? Quantity(item.Quantity) : 1m, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
-            movement.UnitId = unit?.Id;
-            movement.ContainedProductId = item.ContainedProductId ?? input.ContainedProductId;
-            movement.HazardClass = hazard;
-            movement.AllergenFlags = allergens.Count == 0 ? null : string.Join(',', allergens);
-            Open(movement, DemurrageRuleResolver.Resolve(ruleSet, type, counterparty, counterpartyId, on));
-            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-            if (unit is not null)
-            {
-                UnitLifecycle.MoveTo(unit, counterparty == RtiVocabulary.Supplier ? RtiVocabulary.AtSupplier : RtiVocabulary.AtCustomer);
-                unit.HolderType = counterparty;
-                unit.HolderId = counterpartyId;
-                unit.WarehouseId = null;
-                unit.LastProductId = movement.ContainedProductId;
-                unit.LastHazardClass = hazard;
-                unit.AllergenFlags = movement.AllergenFlags;
-                unit.LastMovementOn = on;
-                units.Update(unit);
-            }
-
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            posted.Add(movement);
-        }
-
-        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
-        return posted;
+        return DispatchCoreAsync(input, cancellationToken);
     }
 
     /// <summary>Takes containers back.</summary>
     /// <param name="input">The input.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<RtiCustodyMovement>> ReturnAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiCustodyMovement>> ReturnAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var items = Items(input);
-        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
-        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
-        var posted = new List<RtiCustodyMovement>();
-        foreach (var item in items)
-        {
-            RtiCustodyMovement movement;
-            if (!string.IsNullOrWhiteSpace(item.Unit))
-            {
-                var unit = await OutUnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
-                var counterparty = unit.HolderType;
-                var counterpartyId = unit.HolderId.GetValueOrDefault();
-                if (input.CounterpartyId is { } stated && stated != counterpartyId)
-                {
-                    throw RtiViolations.Rule("UNIT_NOT_HELD_BY_COUNTERPARTY", ("serial_number", unit.SerialNumber), ("holder_id", counterpartyId));
-                }
-
-                var type = await views.TypeAsync(unit.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                movement = await NewAsync(ReturnType(counterparty), type.Id, 1m, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
-                movement.UnitId = unit.Id;
-                movement.IsFullyClosed = true;
-                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-                _ = await CloseUnitAsync(unit, on, movement.Id, cancellationToken).ConfigureAwait(false);
-                RtiSanitationService.ApplyReturn(unit, type, on, item.Quarantine ?? false);
-                unit.HolderType = RtiVocabulary.Warehouse;
-                unit.HolderId = null;
-                unit.WarehouseId = input.WarehouseId;
-                unit.LastMovementOn = on;
-                units.Update(unit);
-            }
-            else
-            {
-                var (counterparty, counterpartyId) = Counterparty(input);
-                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                var quantity = Quantity(item.Quantity);
-                movement = await NewAsync(ReturnType(counterparty), type.Id, quantity, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
-                movement.IsFullyClosed = true;
-                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-                _ = await CloseFifoAsync(counterparty, counterpartyId, type, quantity, on, movement.Id, waive: false, cancellationToken).ConfigureAwait(false);
-            }
-
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            posted.Add(movement);
-        }
-
-        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
-        return posted;
+        return ReturnCoreAsync(input, cancellationToken);
     }
 
     /// <summary>Declares containers lost: custody closes and a buyout movement is posted at the frozen replacement price.</summary>
     /// <param name="input">The input.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<RtiCustodyMovement>> DeclareLostAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiCustodyMovement>> DeclareLostAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var items = Items(input);
-        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
-        var posted = new List<RtiCustodyMovement>();
-        foreach (var item in items)
-        {
-            RtiCustodyMovement movement;
-            if (!string.IsNullOrWhiteSpace(item.Unit))
-            {
-                var unit = await OutUnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
-                var counterparty = unit.HolderType;
-                movement = await NewAsync(RtiVocabulary.DeclaredLostBuyout, unit.ContainerTypeId, 1m, on, counterparty, unit.HolderId, input, item.Notes, cancellationToken).ConfigureAwait(false);
-                movement.UnitId = unit.Id;
-                movement.IsFullyClosed = true;
-                var source = await CloseUnitAsync(unit, on, movement.Id, cancellationToken).ConfigureAwait(false);
-                CopyTerms(source, movement);
-                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-                UnitLifecycle.MoveTo(unit, RtiVocabulary.LostBilled);
-                unit.LastMovementOn = on;
-                units.Update(unit);
-            }
-            else
-            {
-                var (counterparty, counterpartyId) = Counterparty(input);
-                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                var quantity = Quantity(item.Quantity);
-                movement = await NewAsync(RtiVocabulary.DeclaredLostBuyout, type.Id, quantity, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
-                movement.IsFullyClosed = true;
-                var source = await CloseFifoAsync(counterparty, counterpartyId, type, quantity, on, movement.Id, waive: false, cancellationToken).ConfigureAwait(false);
-                CopyTerms(source, movement);
-                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-            }
-
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            posted.Add(movement);
-        }
-
-        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
-        return posted;
+        return DeclareLostCoreAsync(input, cancellationToken);
     }
 
     /// <summary>Moves containers between warehouses; no custody effect.</summary>
     /// <param name="input">The input.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<RtiCustodyMovement>> TransferAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiCustodyMovement>> TransferAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var items = Items(input);
-        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
-        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
-        var posted = new List<RtiCustodyMovement>();
-        foreach (var item in items)
-        {
-            RtiCustodyMovement movement;
-            if (!string.IsNullOrWhiteSpace(item.Unit))
-            {
-                var unit = await UnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
-                if (RtiVocabulary.IsOutside(unit.Status))
-                {
-                    throw RtiViolations.Rule("UNIT_NOT_IN_HOUSE", ("serial_number", unit.SerialNumber), ("status", unit.Status));
-                }
-
-                unit.WarehouseId = input.WarehouseId;
-                unit.LastMovementOn = on;
-                units.Update(unit);
-                movement = await NewAsync(RtiVocabulary.InternalTransfer, unit.ContainerTypeId, 1m, on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
-                movement.UnitId = unit.Id;
-            }
-            else
-            {
-                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                movement = await NewAsync(RtiVocabulary.InternalTransfer, type.Id, Quantity(item.Quantity), on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
-            }
-
-            movement.IsFullyClosed = true;
-            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            posted.Add(movement);
-        }
-
-        return posted;
+        return TransferCoreAsync(input, cancellationToken);
     }
 
     /// <summary>Reconciles a pool balance: a positive delta adds custody, a negative one removes it.</summary>
     /// <param name="input">The input.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<RtiCustodyMovement> AdjustAsync(RtiAdjustInput input, CancellationToken cancellationToken)
+    public Task<RtiCustodyMovement> AdjustAsync(RtiAdjustInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var counterparty = input.CounterpartyType!;
-        var counterpartyId = input.CounterpartyId!.Value;
-        _ = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
-        var type = await PoolTypeAsync(input.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
-        var delta = input.Delta.GetValueOrDefault();
-        if (delta == 0m)
-        {
-            throw RtiViolations.Rule("QUANTITY_POSITIVE");
-        }
-
-        var header = new RtiMovementInput(Notes: input.Notes);
-        var movement = await NewAsync(RtiVocabulary.PoolAdjustment, type.Id, delta, on, counterparty, counterpartyId, header, null, cancellationToken).ConfigureAwait(false);
-        if (delta > 0m)
-        {
-            var ruleSet = await rules.ListAsync(r => r.CounterpartyType == counterparty && r.IsActive, cancellationToken).ConfigureAwait(false);
-            Open(movement, DemurrageRuleResolver.Resolve(ruleSet, type, counterparty, counterpartyId, on));
-            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-        }
-        else
-        {
-            movement.IsFullyClosed = true;
-            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
-            _ = await CloseFifoAsync(counterparty, counterpartyId, type, -delta, on, movement.Id, input.WaiveDemurrage ?? false, cancellationToken).ConfigureAwait(false);
-        }
-
-        await balances.RefreshAsync(counterparty, counterpartyId, type.Id, cancellationToken).ConfigureAwait(false);
-        return movement;
+        return AdjustCoreAsync(input, cancellationToken);
     }
 
     /// <summary>The unit scanned by serial number, QR code or RFID EPC.</summary>
     /// <param name="code">The code.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<RtiSerializedUnit> UnitAsync(string code, CancellationToken cancellationToken)
+    public Task<RtiSerializedUnit> UnitAsync(string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(code);
-        var wanted = code.Trim();
-        var epc = wanted.ToUpperInvariant();
-        var found = await units.ListAsync(u => u.SerialNumber == wanted || u.QrCode == wanted || u.RfidEpc == epc, cancellationToken).ConfigureAwait(false);
-        return found.Count > 0
-            ? await units.GetByIdAsync(found[0].Id, cancellationToken).ConfigureAwait(false) ?? found[0]
-            : throw RtiViolations.NotFound("UNIT_NOT_FOUND");
+        return UnitCoreAsync(code, cancellationToken);
     }
 
     private static string ReturnType(string counterparty) =>
-        counterparty == RtiVocabulary.Supplier ? RtiVocabulary.ReturnFromSupplier : RtiVocabulary.ReturnFromCustomer;
+        string.Equals(counterparty, RtiVocabulary.Supplier, StringComparison.Ordinal) ? RtiVocabulary.ReturnFromSupplier : RtiVocabulary.ReturnFromCustomer;
 
     private static IReadOnlyList<RtiMovementItemInput> Items(RtiMovementInput input) =>
         input.Items is { Count: > 0 } items ? items : throw RtiViolations.Rule("NO_ITEMS");
@@ -371,7 +178,7 @@ public sealed class RtiCustodyService(
     private async Task<RtiContainerType> PoolTypeAsync(Guid? id, CancellationToken cancellationToken)
     {
         var type = await views.TypeAsync(id.GetValueOrDefault(), cancellationToken).ConfigureAwait(false);
-        if (type.TrackingMode != RtiVocabulary.PoolQuantitative)
+        if (!string.Equals(type.TrackingMode, RtiVocabulary.PoolQuantitative, StringComparison.Ordinal))
         {
             throw RtiViolations.Rule("TYPE_IS_SERIALIZED", ("container_type", type.Code));
         }
@@ -458,5 +265,240 @@ public sealed class RtiCustodyService(
         lot.RemainingOpenQuantity -= quantity;
         lot.IsFullyClosed = lot.RemainingOpenQuantity <= 0m;
         movements.Update(lot);
+    }
+
+    private async Task<IReadOnlyList<RtiCustodyMovement>> DispatchCoreAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    {
+        var items = Items(input);
+        var counterparty = input.CounterpartyType!;
+        var counterpartyId = input.CounterpartyId!.Value;
+        _ = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
+        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
+        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
+        var ruleSet = await rules.ListAsync(r => r.CounterpartyType == counterparty && r.IsActive, cancellationToken).ConfigureAwait(false);
+        var outbound = string.Equals(counterparty, RtiVocabulary.Supplier, StringComparison.Ordinal) ? RtiVocabulary.OutboundToSupplier : RtiVocabulary.OutboundToCustomer;
+        var posted = new List<RtiCustodyMovement>();
+        foreach (var item in items)
+        {
+            var hazard = ContaminationPolicy.Normalize(item.HazardClass ?? input.HazardClass);
+            var allergens = (item.AllergenFlags ?? input.AllergenFlags ?? [])
+                .Select(a => ContaminationPolicy.Normalize(a)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+            RtiSerializedUnit? unit = null;
+            RtiContainerType type;
+            if (!string.IsNullOrWhiteSpace(item.Unit))
+            {
+                unit = await UnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
+                if (RtiVocabulary.IsOutside(unit.Status))
+                {
+                    throw RtiViolations.Rule("UNIT_ALREADY_OUT", ("unit_id", unit.Id), ("serial_number", unit.SerialNumber), ("status", unit.Status), ("holder_type", unit.HolderType), ("holder_id", unit.HolderId));
+                }
+
+                type = await views.TypeAsync(unit.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                RtiSanitationService.EnsureDispatchable(unit, type, hazard, allergens, item.FoodContact ?? input.FoodContact ?? false, on);
+            }
+            else
+            {
+                type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+            }
+
+            var movement = await NewAsync(outbound, type.Id, unit is null ? Quantity(item.Quantity) : 1m, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
+            movement.UnitId = unit?.Id;
+            movement.ContainedProductId = item.ContainedProductId ?? input.ContainedProductId;
+            movement.HazardClass = hazard;
+            movement.AllergenFlags = allergens.Count == 0 ? null : string.Join(',', allergens);
+            Open(movement, DemurrageRuleResolver.Resolve(ruleSet, type, counterparty, counterpartyId, on));
+            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+            if (unit is not null)
+            {
+                UnitLifecycle.MoveTo(unit, string.Equals(counterparty, RtiVocabulary.Supplier, StringComparison.Ordinal) ? RtiVocabulary.AtSupplier : RtiVocabulary.AtCustomer);
+                unit.HolderType = counterparty;
+                unit.HolderId = counterpartyId;
+                unit.WarehouseId = null;
+                unit.LastProductId = movement.ContainedProductId;
+                unit.LastHazardClass = hazard;
+                unit.AllergenFlags = movement.AllergenFlags;
+                unit.LastMovementOn = on;
+                units.Update(unit);
+            }
+
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            posted.Add(movement);
+        }
+
+        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
+        return posted;
+    }
+
+    private async Task<IReadOnlyList<RtiCustodyMovement>> ReturnCoreAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    {
+        var items = Items(input);
+        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
+        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
+        var posted = new List<RtiCustodyMovement>();
+        foreach (var item in items)
+        {
+            RtiCustodyMovement movement;
+            if (!string.IsNullOrWhiteSpace(item.Unit))
+            {
+                var unit = await OutUnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
+                var counterparty = unit.HolderType;
+                var counterpartyId = unit.HolderId.GetValueOrDefault();
+                if (input.CounterpartyId is { } stated && stated != counterpartyId)
+                {
+                    throw RtiViolations.Rule("UNIT_NOT_HELD_BY_COUNTERPARTY", ("serial_number", unit.SerialNumber), ("holder_id", counterpartyId));
+                }
+
+                var type = await views.TypeAsync(unit.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                movement = await NewAsync(ReturnType(counterparty), type.Id, 1m, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement.UnitId = unit.Id;
+                movement.IsFullyClosed = true;
+                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+                _ = await CloseUnitAsync(unit, on, movement.Id, cancellationToken).ConfigureAwait(false);
+                RtiSanitationService.ApplyReturn(unit, type, on, item.Quarantine ?? false);
+                unit.HolderType = RtiVocabulary.Warehouse;
+                unit.HolderId = null;
+                unit.WarehouseId = input.WarehouseId;
+                unit.LastMovementOn = on;
+                units.Update(unit);
+            }
+            else
+            {
+                var (counterparty, counterpartyId) = Counterparty(input);
+                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                var quantity = Quantity(item.Quantity);
+                movement = await NewAsync(ReturnType(counterparty), type.Id, quantity, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement.IsFullyClosed = true;
+                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+                _ = await CloseFifoAsync(counterparty, counterpartyId, type, quantity, on, movement.Id, waive: false, cancellationToken).ConfigureAwait(false);
+            }
+
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            posted.Add(movement);
+        }
+
+        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
+        return posted;
+    }
+
+    private async Task<IReadOnlyList<RtiCustodyMovement>> DeclareLostCoreAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    {
+        var items = Items(input);
+        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
+        var posted = new List<RtiCustodyMovement>();
+        foreach (var item in items)
+        {
+            RtiCustodyMovement movement;
+            if (!string.IsNullOrWhiteSpace(item.Unit))
+            {
+                var unit = await OutUnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
+                var counterparty = unit.HolderType;
+                movement = await NewAsync(RtiVocabulary.DeclaredLostBuyout, unit.ContainerTypeId, 1m, on, counterparty, unit.HolderId, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement.UnitId = unit.Id;
+                movement.IsFullyClosed = true;
+                var source = await CloseUnitAsync(unit, on, movement.Id, cancellationToken).ConfigureAwait(false);
+                CopyTerms(source, movement);
+                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+                UnitLifecycle.MoveTo(unit, RtiVocabulary.LostBilled);
+                unit.LastMovementOn = on;
+                units.Update(unit);
+            }
+            else
+            {
+                var (counterparty, counterpartyId) = Counterparty(input);
+                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                var quantity = Quantity(item.Quantity);
+                movement = await NewAsync(RtiVocabulary.DeclaredLostBuyout, type.Id, quantity, on, counterparty, counterpartyId, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement.IsFullyClosed = true;
+                var source = await CloseFifoAsync(counterparty, counterpartyId, type, quantity, on, movement.Id, waive: false, cancellationToken).ConfigureAwait(false);
+                CopyTerms(source, movement);
+                await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+            }
+
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            posted.Add(movement);
+        }
+
+        await SettleAsync(posted, cancellationToken).ConfigureAwait(false);
+        return posted;
+    }
+
+    private async Task<IReadOnlyList<RtiCustodyMovement>> TransferCoreAsync(RtiMovementInput input, CancellationToken cancellationToken)
+    {
+        var items = Items(input);
+        await views.EnsureWarehouseAsync(input.WarehouseId, cancellationToken).ConfigureAwait(false);
+        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
+        var posted = new List<RtiCustodyMovement>();
+        foreach (var item in items)
+        {
+            RtiCustodyMovement movement;
+            if (!string.IsNullOrWhiteSpace(item.Unit))
+            {
+                var unit = await UnitAsync(item.Unit, cancellationToken).ConfigureAwait(false);
+                if (RtiVocabulary.IsOutside(unit.Status))
+                {
+                    throw RtiViolations.Rule("UNIT_NOT_IN_HOUSE", ("serial_number", unit.SerialNumber), ("status", unit.Status));
+                }
+
+                unit.WarehouseId = input.WarehouseId;
+                unit.LastMovementOn = on;
+                units.Update(unit);
+                movement = await NewAsync(RtiVocabulary.InternalTransfer, unit.ContainerTypeId, 1m, on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement.UnitId = unit.Id;
+            }
+            else
+            {
+                var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+                movement = await NewAsync(RtiVocabulary.InternalTransfer, type.Id, Quantity(item.Quantity), on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
+            }
+
+            movement.IsFullyClosed = true;
+            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            posted.Add(movement);
+        }
+
+        return posted;
+    }
+
+    private async Task<RtiCustodyMovement> AdjustCoreAsync(RtiAdjustInput input, CancellationToken cancellationToken)
+    {
+        var counterparty = input.CounterpartyType!;
+        var counterpartyId = input.CounterpartyId!.Value;
+        _ = await views.ContactAsync(counterpartyId, "counterparty_id", cancellationToken).ConfigureAwait(false);
+        var type = await PoolTypeAsync(input.ContainerTypeId, cancellationToken).ConfigureAwait(false);
+        var on = await DayAsync(input.MovementDate, cancellationToken).ConfigureAwait(false);
+        var delta = input.Delta.GetValueOrDefault();
+        if (delta == 0m)
+        {
+            throw RtiViolations.Rule("QUANTITY_POSITIVE");
+        }
+
+        var header = new RtiMovementInput(Notes: input.Notes);
+        var movement = await NewAsync(RtiVocabulary.PoolAdjustment, type.Id, delta, on, counterparty, counterpartyId, header, null, cancellationToken).ConfigureAwait(false);
+        if (delta > 0m)
+        {
+            var ruleSet = await rules.ListAsync(r => r.CounterpartyType == counterparty && r.IsActive, cancellationToken).ConfigureAwait(false);
+            Open(movement, DemurrageRuleResolver.Resolve(ruleSet, type, counterparty, counterpartyId, on));
+            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            movement.IsFullyClosed = true;
+            await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+            _ = await CloseFifoAsync(counterparty, counterpartyId, type, -delta, on, movement.Id, input.WaiveDemurrage ?? false, cancellationToken).ConfigureAwait(false);
+        }
+
+        await balances.RefreshAsync(counterparty, counterpartyId, type.Id, cancellationToken).ConfigureAwait(false);
+        return movement;
+    }
+
+    private async Task<RtiSerializedUnit> UnitCoreAsync(string code, CancellationToken cancellationToken)
+    {
+        var wanted = code.Trim();
+        var epc = wanted.ToUpperInvariant();
+        var found = await units.ListAsync(u => u.SerialNumber == wanted || u.QrCode == wanted || u.RfidEpc == epc, cancellationToken).ConfigureAwait(false);
+        return found.Count > 0
+            ? await units.GetByIdAsync(found[0].Id, cancellationToken).ConfigureAwait(false) ?? found[0]
+            : throw RtiViolations.NotFound("UNIT_NOT_FOUND");
     }
 }

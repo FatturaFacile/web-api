@@ -11,6 +11,15 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Custody movements, balances, statements and deposits.</summary>
+/// <param name="movements">The movements.</param>
+/// <param name="balances">The balances.</param>
+/// <param name="deposits">The deposits.</param>
+/// <param name="executor">The executor.</param>
+/// <param name="custody">The custody.</param>
+/// <param name="billing">The billing.</param>
+/// <param name="statements">The statements.</param>
+/// <param name="views">The views.</param>
+[method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiCustodyHandlers(
     IRepository<RtiCustodyMovement> movements,
     IRepository<RtiCustodyBalance> balances,
@@ -34,40 +43,38 @@ public sealed class RtiCustodyHandlers(
     IRequestHandler<GetRtiDepositBalancesQuery, IReadOnlyList<RtiDepositBalanceDto>>
 {
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RtiMovementDto>> Handle(DispatchRtiCommand request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiMovementDto>> Handle(DispatchRtiCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RtiMovementDto>> Handle(ReturnRtiCommand request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiMovementDto>> Handle(ReturnRtiCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return Views(await custody.ReturnAsync(request.Input, cancellationToken).ConfigureAwait(false));
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RtiMovementDto>> Handle(TransferRtiCommand request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiMovementDto>> Handle(TransferRtiCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return Views(await custody.TransferAsync(request.Input, cancellationToken).ConfigureAwait(false));
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<RtiLostResultDto> Handle(DeclareRtiLostCommand request, CancellationToken cancellationToken)
+    public Task<RtiLostResultDto> Handle(DeclareRtiLostCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var lost = await custody.DeclareLostAsync(request.Input, cancellationToken).ConfigureAwait(false);
-        var billings = await billing.BuyoutAsync(lost, cancellationToken).ConfigureAwait(false);
-        return new RtiLostResultDto(Views(lost), billings);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<RtiMovementDto> Handle(AdjustRtiPoolCommand request, CancellationToken cancellationToken)
+    public Task<RtiMovementDto> Handle(AdjustRtiPoolCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return RtiMovementDto.From(await custody.AdjustAsync(request.Input, cancellationToken).ConfigureAwait(false));
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -119,11 +126,10 @@ public sealed class RtiCustodyHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<RtiMovementDto> Handle(GetRtiMovementQuery request, CancellationToken cancellationToken)
+    public Task<RtiMovementDto> Handle(GetRtiMovementQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var movement = await movements.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("MOVEMENT_NOT_FOUND");
-        return RtiMovementDto.From(movement);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -150,12 +156,10 @@ public sealed class RtiCustodyHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<RtiStatementResultDto> Handle(GetRtiStatementQuery request, CancellationToken cancellationToken)
+    public Task<RtiStatementResultDto> Handle(GetRtiStatementQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var statement = await statements.BuildAsync(request.CounterpartyType, request.CounterpartyId, cancellationToken).ConfigureAwait(false);
-        var pdf = request.AsPdf ? await statements.PdfAsync(statement, cancellationToken).ConfigureAwait(false) : null;
-        return new RtiStatementResultDto(statement, pdf);
+        return HandleCoreAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -204,9 +208,56 @@ public sealed class RtiCustodyHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RtiDepositBalanceDto>> Handle(GetRtiDepositBalancesQuery request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RtiDepositBalanceDto>> Handle(GetRtiDepositBalancesQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static List<RtiMovementDto> Views(IReadOnlyList<RtiCustodyMovement> rows) => [.. rows.Select(RtiMovementDto.From)];
+
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(DispatchRtiCommand request, CancellationToken cancellationToken)
+    {
+        return Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(ReturnRtiCommand request, CancellationToken cancellationToken)
+    {
+        return Views(await custody.ReturnAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(TransferRtiCommand request, CancellationToken cancellationToken)
+    {
+        return Views(await custody.TransferAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<RtiLostResultDto> HandleCoreAsync(DeclareRtiLostCommand request, CancellationToken cancellationToken)
+    {
+        var lost = await custody.DeclareLostAsync(request.Input, cancellationToken).ConfigureAwait(false);
+        var billings = await billing.BuyoutAsync(lost, cancellationToken).ConfigureAwait(false);
+        return new RtiLostResultDto(Views(lost), billings);
+    }
+
+    private async Task<RtiMovementDto> HandleCoreAsync(AdjustRtiPoolCommand request, CancellationToken cancellationToken)
+    {
+        return RtiMovementDto.From(await custody.AdjustAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<RtiMovementDto> HandleCoreAsync(GetRtiMovementQuery request, CancellationToken cancellationToken)
+    {
+        var movement = await movements.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("MOVEMENT_NOT_FOUND");
+        return RtiMovementDto.From(movement);
+    }
+
+    private async Task<RtiStatementResultDto> HandleCoreAsync(GetRtiStatementQuery request, CancellationToken cancellationToken)
+    {
+        var statement = await statements.BuildAsync(request.CounterpartyType, request.CounterpartyId, cancellationToken).ConfigureAwait(false);
+        var pdf = request.AsPdf ? await statements.PdfAsync(statement, cancellationToken).ConfigureAwait(false) : null;
+        return new RtiStatementResultDto(statement, pdf);
+    }
+
+    private async Task<IReadOnlyList<RtiDepositBalanceDto>> HandleCoreAsync(GetRtiDepositBalancesQuery request, CancellationToken cancellationToken)
+    {
         var query = deposits.Query();
         if (!string.IsNullOrEmpty(request.CounterpartyType))
         {
@@ -223,8 +274,8 @@ public sealed class RtiCustodyHandlers(
             .GroupBy(e => (e.CounterpartyType, e.CounterpartyId, e.ContainerTypeId, e.Currency))
             .Select(g =>
             {
-                decimal Quantity(string kind) => g.Where(e => e.EntryType == kind).Sum(e => e.Quantity);
-                decimal Amount(string kind) => g.Where(e => e.EntryType == kind).Sum(e => e.Amount);
+                decimal Quantity(string kind) => g.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).Sum(e => e.Quantity);
+                decimal Amount(string kind) => g.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).Sum(e => e.Amount);
                 return new RtiDepositBalanceDto(
                     g.Key.CounterpartyType,
                     g.Key.CounterpartyId,
@@ -241,6 +292,4 @@ public sealed class RtiCustodyHandlers(
             })
             .OrderBy(b => b.CounterpartyId).ThenBy(b => b.RtiContainerTypeId)];
     }
-
-    private static List<RtiMovementDto> Views(IReadOnlyList<RtiCustodyMovement> rows) => [.. rows.Select(RtiMovementDto.From)];
 }

@@ -13,6 +13,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The pickup requests seen by the office.</summary>
+/// <param name="requests">The requests.</param>
+/// <param name="service">The service.</param>
+/// <param name="views">The views.</param>
+/// <param name="executor">The executor.</param>
+/// <param name="calendar">The calendar.</param>
+/// <param name="clock">The clock.</param>
 public sealed class RtiPickupHandlers(
     IRepository<RtiPickupRequest> requests,
     RtiPickupService service,
@@ -28,9 +34,67 @@ public sealed class RtiPickupHandlers(
     IRequestHandler<CancelRtiPickupCommand, RtiPickupDto>
 {
     /// <inheritdoc/>
-    public async Task<GridPagedResult<RtiPickupDto>> Handle(ListRtiPickupsQuery request, CancellationToken cancellationToken)
+    public Task<GridPagedResult<RtiPickupDto>> Handle(ListRtiPickupsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiPickupDto> Handle(GetRtiPickupQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiPickupDto> Handle(CreateRtiPickupCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var input = request.Input;
+        return service.CreateAsync(input.CounterpartyType!, input.CounterpartyId!.Value, input, "internal", cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiPickupDto> Handle(ScheduleRtiPickupCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiPickupDto> Handle(CompleteRtiPickupCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiPickupDto> Handle(CancelRtiPickupCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<RtiPickupRequest> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        await requests.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("PICKUP_NOT_FOUND");
+
+    private async Task<RtiPickupRequest> OpenAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pickup = await FindAsync(id, cancellationToken).ConfigureAwait(false);
+        return RtiVocabulary.Among(pickup.Status, RtiVocabulary.Pending, RtiVocabulary.ScheduledOnRoute)
+            ? pickup
+            : throw RtiViolations.Rule("PICKUP_NOT_OPEN", ("status", pickup.Status));
+    }
+
+    private async Task<RtiPickupDto> ViewAsync(RtiPickupRequest pickup, CancellationToken cancellationToken)
+    {
+        var names = await views.NamesAsync([pickup.CounterpartyId], cancellationToken).ConfigureAwait(false);
+        return RtiPickupService.View(pickup, names.GetValueOrDefault(pickup.CounterpartyId));
+    }
+
+    private async Task<GridPagedResult<RtiPickupDto>> HandleCoreAsync(ListRtiPickupsQuery request, CancellationToken cancellationToken)
+    {
         var query = requests.Query();
         if (!string.IsNullOrEmpty(request.Status))
         {
@@ -62,25 +126,13 @@ public sealed class RtiPickupHandlers(
             cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiPickupDto> Handle(GetRtiPickupQuery request, CancellationToken cancellationToken)
+    private async Task<RtiPickupDto> HandleCoreAsync(GetRtiPickupQuery request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         return await ViewAsync(await FindAsync(request.Id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public Task<RtiPickupDto> Handle(CreateRtiPickupCommand request, CancellationToken cancellationToken)
+    private async Task<RtiPickupDto> HandleCoreAsync(ScheduleRtiPickupCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var input = request.Input;
-        return service.CreateAsync(input.CounterpartyType!, input.CounterpartyId!.Value, input, "internal", cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public async Task<RtiPickupDto> Handle(ScheduleRtiPickupCommand request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
         if (request.Input.ScheduledFor < await calendar.TodayAsync(cancellationToken).ConfigureAwait(false))
         {
             throw RequestValidationException.ForField("scheduled_for", "The date must be today or later.");
@@ -94,10 +146,8 @@ public sealed class RtiPickupHandlers(
         return await ViewAsync(pickup, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiPickupDto> Handle(CompleteRtiPickupCommand request, CancellationToken cancellationToken)
+    private async Task<RtiPickupDto> HandleCoreAsync(CompleteRtiPickupCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var pickup = await OpenAsync(request.Id, cancellationToken).ConfigureAwait(false);
         pickup.Status = RtiVocabulary.Completed;
         pickup.CompletedAt = clock.UtcNow;
@@ -105,30 +155,11 @@ public sealed class RtiPickupHandlers(
         return await ViewAsync(pickup, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async Task<RtiPickupDto> Handle(CancelRtiPickupCommand request, CancellationToken cancellationToken)
+    private async Task<RtiPickupDto> HandleCoreAsync(CancelRtiPickupCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var pickup = await OpenAsync(request.Id, cancellationToken).ConfigureAwait(false);
         pickup.Status = RtiVocabulary.Cancelled;
         requests.Update(pickup);
         return await ViewAsync(pickup, cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task<RtiPickupRequest> FindAsync(Guid id, CancellationToken cancellationToken) =>
-        await requests.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("PICKUP_NOT_FOUND");
-
-    private async Task<RtiPickupRequest> OpenAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var pickup = await FindAsync(id, cancellationToken).ConfigureAwait(false);
-        return pickup.Status is RtiVocabulary.Pending or RtiVocabulary.ScheduledOnRoute
-            ? pickup
-            : throw RtiViolations.Rule("PICKUP_NOT_OPEN", ("status", pickup.Status));
-    }
-
-    private async Task<RtiPickupDto> ViewAsync(RtiPickupRequest pickup, CancellationToken cancellationToken)
-    {
-        var names = await views.NamesAsync([pickup.CounterpartyId], cancellationToken).ConfigureAwait(false);
-        return RtiPickupService.View(pickup, names.GetValueOrDefault(pickup.CounterpartyId));
     }
 }

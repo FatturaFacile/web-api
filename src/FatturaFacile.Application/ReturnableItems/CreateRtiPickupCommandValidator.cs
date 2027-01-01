@@ -13,7 +13,7 @@ public sealed class CreateRtiPickupCommandValidator : AbstractValidator<CreateRt
     /// <summary>Initializes a new instance of the <see cref="CreateRtiPickupCommandValidator"/> class.</summary>
     public CreateRtiPickupCommandValidator()
     {
-        _ = RuleFor(c => c.Input.CounterpartyType).NotEmpty().Must(v => RtiVocabulary.CounterpartyTypes.Contains(v!)).OverridePropertyName("counterparty_type");
+        _ = RuleFor(c => c.Input.CounterpartyType).NotEmpty().Must(v => RtiVocabulary.CounterpartyTypes.Contains(v, StringComparer.Ordinal)).OverridePropertyName("counterparty_type");
         _ = RuleFor(c => c.Input.CounterpartyId).NotNull().OverridePropertyName("counterparty_id");
         _ = RuleFor(c => c.Input.RequestedPickupDate).NotNull().OverridePropertyName("requested_pickup_date");
         _ = RuleFor(c => c.Input.PreferredTimeWindow).MaximumLength(40).OverridePropertyName("preferred_time_window");

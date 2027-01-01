@@ -2,11 +2,13 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ReturnableItems;
 using Microsoft.Extensions.Logging;
 
 namespace FatturaFacile.Infrastructure.ReturnableItems;
 
 /// <summary>Stands in for a mail transport: nothing is delivered, and the caller is told so.</summary>
+/// <param name="logger">The logger.</param>
 public sealed partial class LoggingRtiStatementMailer(ILogger<LoggingRtiStatementMailer> logger) : IRtiStatementMailer
 {
     /// <inheritdoc/>
