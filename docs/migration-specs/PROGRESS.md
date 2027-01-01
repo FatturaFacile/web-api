@@ -764,3 +764,25 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 
 ## Phase D - Angular 22 frontend alignment (`C:\dev\fattura-facile\web-frontend`)
 - [x] D1 Cookie auth (`POST /login?useCookies=true`, `withCredentials`, `X-XSRF-TOKEN`, drop localStorage/sessionStorage tokens); align services, DTOs, pagination, ProblemDetails with `/api/v1/...`
+
+## Completeness gaps (found 2027-01-01, see [COMPLETENESS_GAPS.md](COMPLETENESS_GAPS.md))
+
+- [ ] GAP-01: `crm` 1/6 (15 endpoints, API and screen)
+- [ ] GAP-02: `crm` 2/6 (15 endpoints, API and screen)
+- [ ] GAP-03: `crm` 3/6 (15 endpoints, API and screen)
+- [ ] GAP-04: `crm` 4/6 (15 endpoints, API and screen)
+- [ ] GAP-05: `crm` 5/6 (15 endpoints, API and screen)
+- [ ] GAP-06: `crm` 6/6 (12 endpoints, API and screen)
+- [ ] GAP-07: `app-v1-core` 1/4 (15 endpoints, API and screen)
+- [ ] GAP-08: `app-v1-core` 2/4 (15 endpoints, API and screen)
+- [ ] GAP-09: `app-v1-core` 3/4 (15 endpoints, API and screen)
+- [ ] GAP-10: `app-v1-core` 4/4 (11 endpoints, API and screen)
+- [ ] GAP-11: `customs` 1/1 (13 endpoints, API and screen)
+- [ ] GAP-12: `app-v1-settings` 1/1 (11 endpoints, API and screen)
+- [ ] GAP-13: `contracts` 1/1 (9 endpoints, API and screen)
+- [ ] GAP-14: `app-v1-audit` 1/1 (6 endpoints, API and screen)
+- [ ] GAP-15: `app-v1-auth-and-security` 1/1 (6 endpoints, API and screen)
+- [ ] GAP-16: `open-api-invoice` 1/1 (6 endpoints, API and screen)
+- [ ] GAP-17: `core-system` 1/1 (5 endpoints, API and screen)
+- [ ] GAP-18: `platform` 1/1 (5 endpoints, API and screen)
+- [ ] GAP-19: small modules 1/1 (10 endpoints, API and screen)
