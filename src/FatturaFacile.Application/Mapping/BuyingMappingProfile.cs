@@ -18,7 +18,10 @@ public sealed class BuyingMappingProfile : Profile
     /// </summary>
     public BuyingMappingProfile()
     {
-        _ = CreateMap<PurchaseRequisitionLine, RequisitionLineDto>();
+        _ = CreateMap<PurchaseRequisitionLine, RequisitionLineDto>()
+            .ForMember(d => d.CostCenterCode, o => o.Ignore())
+            .ForMember(d => d.CostCenterName, o => o.Ignore())
+            .ForMember(d => d.ProjectName, o => o.Ignore());
         _ = CreateMap<RequisitionApprovalLog, RequisitionApprovalLogDto>();
         _ = CreateMap<RequisitionDocumentLink, RequisitionDocumentLinkDto>();
     }
