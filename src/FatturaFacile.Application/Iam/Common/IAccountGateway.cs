@@ -26,6 +26,14 @@ public interface IAccountGateway
     public Task<AccountInfo?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Clears the failed sign-in attempts and the lock of an account.
+    /// </summary>
+    /// <param name="userId">The account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the account is unlocked.</returns>
+    public Task UnlockAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Checks the password of an account.
     /// </summary>
     /// <param name="userId">The account.</param>

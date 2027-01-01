@@ -34,6 +34,17 @@ public sealed class AccountGateway(UserManager<ApplicationUser> users, Applicati
         return user is null ? null : ToInfo(user);
     }
 
+    /// <inheritdoc />
+    public async Task UnlockAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (await users.FindByIdAsync(userId.ToString()).ConfigureAwait(false) is { } user)
+        {
+            _ = await users.ResetAccessFailedCountAsync(user).ConfigureAwait(false);
+            _ = await users.SetLockoutEndDateAsync(user, lockoutEnd: null).ConfigureAwait(false);
+        }
+    }
+
     /// <inheritdoc/>
     public Task<bool> CheckPasswordAsync(Guid userId, string password, CancellationToken cancellationToken)
     {

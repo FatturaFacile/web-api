@@ -32,6 +32,9 @@ public sealed class OrderApprovedRequisitionCommandHandlerTests : IDisposable
         var orders = _harness.Repository<PurchaseOrder>().Items;
         Assert.Equal(2, orders.Count);
         Assert.All(orders, o => Assert.Equal(((Guid?)requisition.Id, PurchaseOrderStatus.Draft), (o.PurchaseRequisitionId, o.Status)));
+        var links = _harness.Repository<RequisitionDocumentLink>().Items;
+        Assert.Equal(orders.Select(o => o.Id).Order(), links.Select(l => l.TargetDocumentId).Order());
+        Assert.All(links, l => Assert.Equal(RequisitionDocumentLink.OrderTarget, l.TargetDocumentType));
         Assert.Equal([creator], _harness.ActedAs);
         _harness.Transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

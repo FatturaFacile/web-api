@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
+
 namespace FatturaFacile.Application.Buying.Requisitions;
 
 /// <summary>
@@ -43,6 +45,8 @@ public sealed record RequisitionBudgetCheck(
     /// <summary>The hard block policy.</summary>
     public const string HardBlock = "hard_block";
 
+    private static readonly JsonSerializerOptions SnapshotJson = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
     /// <summary>
     /// Gets a value indicating whether the submission must stop.
     /// </summary>
@@ -52,5 +56,5 @@ public sealed record RequisitionBudgetCheck(
     /// Serializes the check as the snapshot stored on the requisition.
     /// </summary>
     /// <returns>The JSON snapshot.</returns>
-    public string ToSnapshot() => System.Text.Json.JsonSerializer.Serialize(this);
+    public string ToSnapshot() => JsonSerializer.Serialize(this, SnapshotJson);
 }

@@ -208,6 +208,33 @@ public static class SecurityAuditEvents
     /// <summary>An owner stopped impersonating a member.</summary>
     public const string ImpersonationEnded = "access.impersonation_ended";
 
+    /// <summary>A member was added.</summary>
+    public const string MemberAdded = "access.member.added";
+
+    /// <summary>A member was changed.</summary>
+    public const string MemberUpdated = "access.member.updated";
+
+    /// <summary>A member was removed.</summary>
+    public const string MemberRemoved = "access.member.removed";
+
+    /// <summary>A member was suspended.</summary>
+    public const string MemberSuspended = "access.member.suspended";
+
+    /// <summary>A member was reactivated.</summary>
+    public const string MemberReactivated = "access.member.reactivated";
+
+    /// <summary>An administrator unlocked a member.</summary>
+    public const string MemberUnlocked = "auth.account.unlocked";
+
+    /// <summary>An invitation was sent.</summary>
+    public const string InvitationSent = "access.invitation.sent";
+
+    /// <summary>An invitation was sent again.</summary>
+    public const string InvitationResent = "access.invitation.resent";
+
+    /// <summary>An invitation was revoked.</summary>
+    public const string InvitationRevoked = "access.invitation.revoked";
+
     /// <summary>
     /// Gets every known event type.
     /// </summary>
@@ -260,6 +287,15 @@ public static class SecurityAuditEvents
         SessionsRevokedByAdministrator,
         ImpersonationStarted,
         ImpersonationEnded,
+        MemberAdded,
+        MemberUpdated,
+        MemberRemoved,
+        MemberSuspended,
+        MemberReactivated,
+        MemberUnlocked,
+        InvitationSent,
+        InvitationResent,
+        InvitationRevoked,
     ];
 
     /// <summary>

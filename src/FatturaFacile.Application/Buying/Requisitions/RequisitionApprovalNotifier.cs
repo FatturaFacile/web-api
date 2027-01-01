@@ -43,7 +43,7 @@ public sealed class RequisitionApprovalNotifier(
 {
     private const int LinkHours = 48;
 
-    private const string LinkPath = "/procurement/purchase-requisitions/one-click-action";
+    private const string LinkPath = "/procurement/requisitions/one-click";
 
     private const string ApproveAction = "approve";
 
