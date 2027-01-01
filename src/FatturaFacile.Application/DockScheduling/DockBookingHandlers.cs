@@ -156,7 +156,7 @@ public sealed class DockBookingHandlers(
         }
 
         var items = (DockTime.Read<List<DockAdrItem>>(booking.AdrItems) ?? []).ConvertAll(i => new AdrLoadItem(i.ProductId, i.Quantity));
-        var assessment = items.Count == 0 ? Wms.CrossDocks.AdrAssessment.None : await assessor.AssessAsync(items, cancellationToken).ConfigureAwait(false);
+        var assessment = items.Count == 0 ? AdrAssessment.None : await assessor.AssessAsync(items, cancellationToken).ConfigureAwait(false);
         booking.AdrAssessment = DockTime.Write(assessment);
         booking.AdrCheckedAt = items.Count == 0 ? null : clock.UtcNow;
     }
