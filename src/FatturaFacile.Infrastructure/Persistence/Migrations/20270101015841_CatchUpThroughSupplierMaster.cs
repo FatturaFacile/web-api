@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FatturaFacile.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20270101000742_CatchUpThroughSupplierMaster : Migration
+public partial class _20270101015841_CatchUpThroughSupplierMaster : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

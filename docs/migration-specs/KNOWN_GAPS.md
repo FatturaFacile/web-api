@@ -179,3 +179,14 @@ The root README no longer carries this list. Entries written before the README r
   - Employees are matched by their work or personal email, not by the user email.
   - The IMAP/SMTP connector is a minimal own client and was not run against a real provider; signature verification does not check revocation and uses the system trust store.
   - The certified mail tables are in no EF migration yet; tests written, not run.
+
+## T2-83 / T2-84 / T2-85 dock-scheduling
+
+- Dock scheduling (34 routes under `/api/v1/dock-scheduling` and `/api/v1/public`):
+  - Changes made directly on the WMS dock calendar (`/api/v1/wms`) are not synchronised back to the dock scheduling appointment.
+  - Opening hours and calendar days are read in the `Europe/Zurich` time zone (Laravel used the application time zone, UTC).
+  - Booking links and calls are sent by SMS only through `ISmsSender`; e-mail is not sent, WhatsApp is only queued in the notification log of the appointment, and there is no scheduled no-show marking.
+  - The gate code is a random code stored on the appointment (Laravel signed it with the application key); Polish and Romanian driver texts are an embedded resource, not database translations.
+  - Slot bookings of a dock are serialised by the version of the dock (409 `concurrent_update`), not by a lock; appointments made directly on the WMS calendar do not raise it.
+  - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
+  - The unit and HTTP tests are written but have not been run (CI only).
