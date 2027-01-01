@@ -62,7 +62,6 @@ public sealed class CrmApprovalTrigger(
             : ClosureException(deal, stageCode);
     }
 
-
     private async Task StartCoreAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
     {
         if (string.Equals(deal.ApprovalStatus, "approved", StringComparison.Ordinal)
