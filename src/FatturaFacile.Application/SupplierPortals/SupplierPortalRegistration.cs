@@ -1,0 +1,28 @@
+// <copyright file="SupplierPortalRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.SupplierPortals;
+
+/// <summary>Registers the services of the supplier portal.</summary>
+public static class SupplierPortalRegistration
+{
+    /// <summary>Adds the services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same services.</returns>
+    public static IServiceCollection AddSupplierPortals(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<SupplierActivityRecorder>();
+        _ = services.AddScoped<SupplierPortalSessions>();
+        _ = services.AddScoped<SupplierPortalAccessLinks>();
+        _ = services.AddScoped<SupplierPortalAuthStore>();
+        _ = services.AddScoped<SupplierOnboardingReader>();
+        _ = services.AddScoped<SupplierPortalContext>();
+        _ = services.AddScoped<SupplierDocumentIntake>();
+        _ = services.AddScoped<SupplierSelfServiceStore>();
+        return services;
+    }
+}
