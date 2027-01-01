@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.SupplierPortals;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 
@@ -16,11 +17,13 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="evaluator">The evaluator.</param>
 /// <param name="audit">The audit ledger.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="dossier">The compliance dossier of the supplier portal.</param>
 public sealed class SupplierPurchaseGate(
     IRepository<Supplier> suppliers,
     SupplierComplianceEvaluator evaluator,
     SupplierComplianceAudit audit,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    SupplierDossierGate dossier)
 {
     /// <summary>Checks a stage of a purchase order; call it before the order changes.</summary>
     /// <param name="supplierId">The supplier.</param>
@@ -35,6 +38,17 @@ public sealed class SupplierPurchaseGate(
         if (supplier is null)
         {
             return;
+        }
+
+        var documents = await dossier.BlockersAsync(supplier, ComplianceScopes.PurchaseOrder, cancellationToken).ConfigureAwait(false);
+        if (documents.Count > 0)
+        {
+            var refused = new Dictionary<string, object?>(StringComparer.Ordinal) { ["stage"] = stage, ["documents"] = documents, ["purchase_order_id"] = orderId };
+            await audit.RecordAsync("PO_BLOCKED_BY_SUPPLIER_COMPLIANCE", nameof(Supplier), supplier.Id, refused, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            throw ProcurementErrors.RuleViolation(
+                "supplier_id",
+                $"The supplier is blocked by its compliance documents ({string.Join(", ", documents)}).");
         }
 
         var evaluation = await evaluator.EvaluateAsync(supplier, stage, cancellationToken).ConfigureAwait(false);

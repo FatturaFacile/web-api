@@ -57,6 +57,9 @@ public sealed class SupplierDocumentSubmission : BaseEnterpriseEntity, ITenantEn
     /// <summary>Gets or sets the rejection reason.</summary>
     public string? RejectionReason { get; set; }
 
+    /// <summary>Gets or sets what the reviewer noted for the buyer.</summary>
+    public string? ReviewerNotes { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -713,9 +713,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-249: `supplier-portal 1/12` (cut by topic: access links, portal users, activity log, supplier sign-in; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
 - [x] T2-250: `supplier-portal 2/12` (cut by topic: onboarding, registration, document requirements; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
 - [x] T2-251: `supplier-portal 3/12` (cut by topic: supplier documents, profile changes, self-service; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
-- [ ] T2-252: `supplier-portal 4/12`
-- [ ] T2-253: `supplier-portal 5/12`
-- [ ] T2-254: `supplier-portal 6/12`
+- [x] T2-252: `supplier-portal 4/12` (cut by topic: qualification criteria and assessments, supplier checks, risk profiles, approval blockers; migration AddSupplierQualificationBankCompliance; src and unit tests build in Release, integration tests build in Release with analyzers, whitespace format check clean; tests written, not run; see KNOWN_GAPS.md)
+- [x] T2-253: `supplier-portal 5/12` (cut by topic: bank detail changes with callback and two approvals, mail notices to the supplier, portal summary; migration AddSupplierQualificationBankCompliance; src and unit tests build in Release, integration tests build in Release with analyzers, whitespace format check clean; tests written, not run; see KNOWN_GAPS.md)
+- [x] T2-254: `supplier-portal 6/12` (cut by topic: compliance dossiers, standard document catalogue, emergency overrides, block on purchase orders and payments, self-service dossier and compliance; migration AddSupplierQualificationBankCompliance; src and unit tests build in Release, integration tests build in Release with analyzers, whitespace format check clean; tests written, not run; see KNOWN_GAPS.md)
 - [ ] T2-255: `supplier-portal 7/12`
 - [ ] T2-256: `supplier-portal 8/12`
 - [ ] T2-257: `supplier-portal 9/12`

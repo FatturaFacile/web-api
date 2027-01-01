@@ -51,7 +51,13 @@
         "mail.quote_code_body": "Il tuo codice per firmare l’offerta :number: :code",
         "mail.report_subject": "Report :name",
         "mail.report_body": "In allegato il report :name.",
-        "mail.open_link": "Apri: :link"
+        "mail.open_link": "Apri: :link",
+        "mail.supplier_bank_requested_subject": "Richiesta di modifica delle sue coordinate bancarie presso :company",
+        "mail.supplier_bank_requested_body": "Ciao :name,\n\nè stata richiesta la modifica del conto su cui :company la paga. Nuovo conto: :iban\n\nNon viene applicata finché non è stata verificata e approvata. Se non l’ha richiesta, contatti subito :company.\n:link",
+        "mail.supplier_bank_approved_subject": "Le sue coordinate bancarie presso :company sono state modificate",
+        "mail.supplier_bank_approved_body": "Ciao :name,\n\nla modifica è stata approvata. D’ora in poi :company la paga sul conto: :iban\n\nSe non l’ha richiesta, contatti subito :company.\n:link",
+        "mail.supplier_bank_rejected_subject": "Modifica delle coordinate bancarie rifiutata da :company",
+        "mail.supplier_bank_rejected_body": "Ciao :name,\n\nla modifica richiesta verso il conto :iban è stata rifiutata. Il conto registrato resta invariato.\n:link"
     },
     "de-CH": {
         "mail.invitation_subject": "Einladung zu Fattura Facile",
@@ -105,7 +111,13 @@
         "mail.quote_code_body": "Ihr Code zur Unterzeichnung der Offerte :number: :code",
         "mail.report_subject": "Bericht :name",
         "mail.report_body": "Im Anhang finden Sie den Bericht :name.",
-        "mail.open_link": "Öffnen: :link"
+        "mail.open_link": "Öffnen: :link",
+        "mail.supplier_bank_requested_subject": "Änderung Ihrer Bankverbindung bei :company beantragt",
+        "mail.supplier_bank_requested_body": "Hallo :name,\n\nfür das Konto, auf das :company Sie bezahlt, wurde eine Änderung beantragt. Neues Konto: :iban\n\nSie wird erst nach Prüfung und Freigabe übernommen. Falls Sie das nicht veranlasst haben, melden Sie sich sofort bei :company.\n:link",
+        "mail.supplier_bank_approved_subject": "Ihre Bankverbindung bei :company wurde geändert",
+        "mail.supplier_bank_approved_body": "Hallo :name,\n\ndie Änderung wurde freigegeben. Ab sofort bezahlt :company Sie auf dieses Konto: :iban\n\nFalls Sie das nicht veranlasst haben, melden Sie sich sofort bei :company.\n:link",
+        "mail.supplier_bank_rejected_subject": "Änderung der Bankverbindung von :company abgelehnt",
+        "mail.supplier_bank_rejected_body": "Hallo :name,\n\ndie beantragte Änderung auf das Konto :iban wurde abgelehnt. Das hinterlegte Konto bleibt unverändert.\n:link"
     },
     "fr-CH": {
         "mail.invitation_subject": "Vous êtes invité sur Fattura Facile",
@@ -159,7 +171,13 @@
         "mail.quote_code_body": "Votre code pour signer l’offre :number : :code",
         "mail.report_subject": "Rapport :name",
         "mail.report_body": "Vous trouverez en pièce jointe le rapport :name.",
-        "mail.open_link": "Ouvrir : :link"
+        "mail.open_link": "Ouvrir : :link",
+        "mail.supplier_bank_requested_subject": "Changement de vos coordonnées bancaires demandé chez :company",
+        "mail.supplier_bank_requested_body": "Bonjour :name,\n\nun changement du compte sur lequel :company vous paie a été demandé. Nouveau compte : :iban\n\nIl n’est appliqué qu’après vérification et approbation. Si vous ne l’avez pas demandé, contactez immédiatement :company.\n:link",
+        "mail.supplier_bank_approved_subject": "Vos coordonnées bancaires chez :company ont été modifiées",
+        "mail.supplier_bank_approved_body": "Bonjour :name,\n\nle changement a été approuvé. Désormais :company vous paie sur ce compte : :iban\n\nSi vous ne l’avez pas demandé, contactez immédiatement :company.\n:link",
+        "mail.supplier_bank_rejected_subject": "Changement de coordonnées bancaires refusé par :company",
+        "mail.supplier_bank_rejected_body": "Bonjour :name,\n\nle changement demandé vers le compte :iban a été refusé. Le compte enregistré reste inchangé.\n:link"
     },
     "en": {
         "mail.invitation_subject": "You are invited to Fattura Facile",
@@ -213,7 +231,13 @@
         "mail.quote_code_body": "Your code to sign the proposal :number: :code",
         "mail.report_subject": "Report :name",
         "mail.report_body": "Attached is the report :name.",
-        "mail.open_link": "Open: :link"
+        "mail.open_link": "Open: :link",
+        "mail.supplier_bank_requested_subject": "Change of your bank details requested at :company",
+        "mail.supplier_bank_requested_body": "Hello :name,\n\na change of the bank account :company pays you on was requested. New account: :iban\n\nIt is not applied until it has been verified and approved. If you did not ask for it, contact :company at once.\n:link",
+        "mail.supplier_bank_approved_subject": "Your bank details at :company were changed",
+        "mail.supplier_bank_approved_body": "Hello :name,\n\nthe change was approved. From now on :company pays you on: :iban\n\nIf you did not ask for it, contact :company at once.\n:link",
+        "mail.supplier_bank_rejected_subject": "Change of your bank details refused by :company",
+        "mail.supplier_bank_rejected_body": "Hello :name,\n\nthe requested change to the account :iban was refused. The account on file stays as it was.\n:link"
     },
     "it-IT": {
         "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
@@ -267,6 +291,12 @@
         "mail.quote_code_body": "Il tuo codice per firmare l’offerta :number: :code",
         "mail.report_subject": "Report :name",
         "mail.report_body": "In allegato il report :name.",
-        "mail.open_link": "Apri: :link"
+        "mail.open_link": "Apri: :link",
+        "mail.supplier_bank_requested_subject": "Richiesta di modifica delle sue coordinate bancarie presso :company",
+        "mail.supplier_bank_requested_body": "Ciao :name,\n\nè stata richiesta la modifica del conto su cui :company la paga. Nuovo conto: :iban\n\nNon viene applicata finché non è stata verificata e approvata. Se non l’ha richiesta, contatti subito :company.\n:link",
+        "mail.supplier_bank_approved_subject": "Le sue coordinate bancarie presso :company sono state modificate",
+        "mail.supplier_bank_approved_body": "Ciao :name,\n\nla modifica è stata approvata. D’ora in poi :company la paga sul conto: :iban\n\nSe non l’ha richiesta, contatti subito :company.\n:link",
+        "mail.supplier_bank_rejected_subject": "Modifica delle coordinate bancarie rifiutata da :company",
+        "mail.supplier_bank_rejected_body": "Ciao :name,\n\nla modifica richiesta verso il conto :iban è stata rifiutata. Il conto registrato resta invariato.\n:link"
     }
 }

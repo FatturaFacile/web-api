@@ -14,5 +14,6 @@ public sealed class ReviewSupplierDocumentCommandValidator : AbstractValidator<R
     {
         _ = RuleFor(c => c.Reason).NotEmpty().When(c => !c.Accept);
         _ = RuleFor(c => c.Reason).MaximumLength(2000);
+        _ = RuleFor(c => c.ReviewerNotes).MaximumLength(2000);
     }
 }

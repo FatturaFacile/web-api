@@ -1,0 +1,11 @@
+// <copyright file="GetSupplierDossierQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using MediatR;
+
+namespace FatturaFacile.Application.SupplierPortals;
+
+/// <summary>The compliance dossier of a supplier.</summary>
+/// <param name="SupplierId">The supplier.</param>
+public sealed record GetSupplierDossierQuery(Guid SupplierId) : IRequest<ComplianceDossierDto>;

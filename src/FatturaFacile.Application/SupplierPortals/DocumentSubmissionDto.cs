@@ -41,5 +41,18 @@ public sealed record DocumentSubmissionDto(Guid Id, Guid SupplierId, Guid Requir
     public string? Notes { get; init; }
 
     /// <summary>Gets the status, under the name the supplier area reads.</summary>
-    public string VerificationStatus => Status;
+    public string VerificationStatus => Status switch
+    {
+        SupplierPortalVocabulary.Submitted => "PENDING_REVIEW",
+        SupplierPortalVocabulary.Accepted => IsExpired ? "EXPIRED" : "APPROVED",
+        SupplierPortalVocabulary.Rejected => "REJECTED",
+        "expired" => "EXPIRED",
+        _ => "SUPERSEDED",
+    };
+
+    /// <summary>Gets what the reviewer noted; only the buyer sees it.</summary>
+    public string? ReviewerNotes { get; init; }
+
+    /// <summary>Gets the criticality of the requirement.</summary>
+    public string? Criticality { get; init; }
 }

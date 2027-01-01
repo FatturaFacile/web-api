@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101175601_AddCrmLeadsReports";
+    public override string LastMigrationId => "20270101172743_AddSupplierQualificationBankCompliance";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -38386,19 +38386,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("tenant_id");
 
-                b.Property<DateTime?>("TerritoryAssignedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("territory_assigned_at");
-
-                b.Property<Guid?>("TerritoryId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("territory_id");
-
-                b.Property<string>("TerritorySource")
-                    .HasMaxLength(10)
-                    .HasColumnType("character varying(10)")
-                    .HasColumnName("territory_source");
-
                 b.Property<string>("Tier")
                     .IsRequired()
                     .HasMaxLength(30)
@@ -38424,8 +38411,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ParentAccountId");
 
-                b.HasIndex("TerritoryId");
-
                 b.HasIndex("TenantId", "AccountNumber")
                     .IsUnique()
                     .HasFilter("deleted_at IS NULL");
@@ -38435,8 +38420,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Name");
 
                 b.HasIndex("TenantId", "Status");
-
-                b.HasIndex("TenantId", "TerritoryId");
 
                 b.ToTable("crm_accounts");
             });
@@ -38753,11 +38736,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(200)")
                     .HasColumnName("company_name");
 
-                b.Property<string>("CompanyNormalized")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)")
-                    .HasColumnName("company_normalized");
-
                 b.Property<int?>("CompanySize")
                     .HasColumnType("integer")
                     .HasColumnName("company_size");
@@ -38791,11 +38769,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid")
                     .HasColumnName("created_by");
-
-                b.Property<string>("CustomFields")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("custom_fields");
 
                 b.Property<DateTime?>("DeletedAt")
                     .HasColumnType("timestamp with time zone")
@@ -38833,11 +38806,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("numeric(18,2)")
                     .HasColumnName("estimated_revenue");
 
-                b.Property<string>("ExternalId")
-                    .HasMaxLength(191)
-                    .HasColumnType("character varying(191)")
-                    .HasColumnName("external_id");
-
                 b.Property<string>("FirstName")
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
@@ -38861,19 +38829,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("lead_source_id");
 
-                b.Property<Guid?>("MergedIntoLeadId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("merged_into_lead_id");
-
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)")
                     .HasColumnName("phone");
-
-                b.Property<string>("PhoneE164")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("phone_e164");
 
                 b.Property<string>("ProductLine")
                     .HasMaxLength(100)
@@ -38903,11 +38862,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ScoreCalculatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("score_calculated_at");
-
-                b.Property<string>("ScoreModel")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("score_model");
 
                 b.Property<int>("SiteVisits")
                     .HasColumnType("integer")
@@ -38963,442 +38917,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("TenantId", "Email");
 
-                b.HasIndex("TenantId", "LeadSourceId", "ExternalId")
-                    .IsUnique()
-                    .HasFilter("external_id IS NOT NULL AND deleted_at IS NULL");
-
                 b.HasIndex("TenantId", "Status", "Score");
 
                 b.ToTable("crm_leads");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadActivityEvent", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<string>("ExternalId")
-                    .HasMaxLength(191)
-                    .HasColumnType("character varying(191)")
-                    .HasColumnName("external_id");
-
-                b.Property<Guid>("LeadId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("lead_id");
-
-                b.Property<string>("Metadata")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("metadata");
-
-                b.Property<DateTime>("OccurredAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("occurred_at");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("type");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("Id");
-
-                b.HasIndex("LeadId");
-
-                b.HasIndex("TenantId", "LeadId", "ExternalId")
-                    .IsUnique()
-                    .HasFilter("external_id IS NOT NULL AND deleted_at IS NULL");
-
-                b.HasIndex("TenantId", "LeadId", "OccurredAt");
-
-                b.ToTable("crm_lead_activity_events");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadDuplicateCandidate", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<Guid?>("AccountId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("account_id");
-
-                b.Property<Guid?>("CandidateLeadId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("candidate_lead_id");
-
-                b.Property<decimal>("Confidence")
-                    .HasPrecision(5, 4)
-                    .HasColumnType("numeric(5,4)")
-                    .HasColumnName("confidence");
-
-                b.Property<Guid?>("ContactId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("contact_id");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<Guid>("LeadId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("lead_id");
-
-                b.Property<string>("MatchType")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("match_type");
-
-                b.Property<DateTime?>("ResolvedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("resolved_at");
-
-                b.Property<Guid?>("ResolvedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("resolved_by");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("status");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("Id");
-
-                b.HasIndex("LeadId");
-
-                b.HasIndex("TenantId", "Status", "LeadId");
-
-                b.ToTable("crm_lead_duplicate_candidates");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadRoutingRule", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("AssigneeUserIds")
-                    .IsRequired()
-                    .HasMaxLength(4000)
-                    .HasColumnType("character varying(4000)")
-                    .HasColumnName("assignee_user_ids");
-
-                b.Property<string>("Conditions")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("conditions");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_active");
-
-                b.Property<bool>("IsDefault")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_default");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(150)
-                    .HasColumnType("character varying(150)")
-                    .HasColumnName("name");
-
-                b.Property<int>("Priority")
-                    .HasColumnType("integer")
-                    .HasColumnName("priority");
-
-                b.Property<int>("RoundRobinCursor")
-                    .HasColumnType("integer")
-                    .HasColumnName("round_robin_cursor");
-
-                b.Property<string>("Strategy")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("strategy");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId", "Priority");
-
-                b.ToTable("crm_lead_routing_rules");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadScoringRule", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("ActivityStatus")
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("activity_status");
-
-                b.Property<string>("ActivityType")
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("activity_type");
-
-                b.Property<string>("Category")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("category");
-
-                b.Property<string>("Code")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("code");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<int?>("DecayDays")
-                    .HasColumnType("integer")
-                    .HasColumnName("decay_days");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<string>("EventType")
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("event_type");
-
-                b.Property<string>("Field")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)")
-                    .HasColumnName("field");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_active");
-
-                b.Property<int?>("MaxApplications")
-                    .HasColumnType("integer")
-                    .HasColumnName("max_applications");
-
-                b.Property<int?>("MaxPoints")
-                    .HasColumnType("integer")
-                    .HasColumnName("max_points");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(150)
-                    .HasColumnType("character varying(150)")
-                    .HasColumnName("name");
-
-                b.Property<string>("Operator")
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("operator");
-
-                b.Property<int>("Points")
-                    .HasColumnType("integer")
-                    .HasColumnName("points");
-
-                b.Property<string>("RuleType")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("rule_type");
-
-                b.Property<int>("Sequence")
-                    .HasColumnType("integer")
-                    .HasColumnName("sequence");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.Property<string>("Value")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)")
-                    .HasColumnName("value");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId", "Code")
-                    .IsUnique()
-                    .HasFilter("code IS NOT NULL AND deleted_at IS NULL");
-
-                b.ToTable("crm_lead_scoring_rules");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadSetting", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("AutoQualifyThreshold")
-                    .HasColumnType("integer")
-                    .HasColumnName("auto_qualify_threshold");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<int>("DedupLevenshteinMax")
-                    .HasColumnType("integer")
-                    .HasColumnName("dedup_levenshtein_max");
-
-                b.Property<string>("DedupMode")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("dedup_mode");
-
-                b.Property<decimal>("DedupSimilarityMin")
-                    .HasPrecision(4, 2)
-                    .HasColumnType("numeric(4,2)")
-                    .HasColumnName("dedup_similarity_min");
-
-                b.Property<string>("DefaultCountry")
-                    .IsRequired()
-                    .HasMaxLength(2)
-                    .HasColumnType("character varying(2)")
-                    .HasColumnName("default_country");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<int>("HotThreshold")
-                    .HasColumnType("integer")
-                    .HasColumnName("hot_threshold");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.Property<int>("WarmThreshold")
-                    .HasColumnType("integer")
-                    .HasColumnName("warm_threshold");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId")
-                    .IsUnique()
-                    .HasFilter("deleted_at IS NULL");
-
-                b.ToTable("crm_lead_settings");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadSource", b =>
@@ -39407,21 +38928,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
-                b.Property<string>("AllowedOrigins")
-                    .HasMaxLength(6000)
-                    .HasColumnType("character varying(6000)")
-                    .HasColumnName("allowed_origins");
-
-                b.Property<string>("ApiKeyHash")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("api_key_hash");
-
-                b.Property<string>("ApiKeyPrefix")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("api_key_prefix");
-
                 b.Property<string>("Code")
                     .IsRequired()
                     .HasMaxLength(50)
@@ -39436,11 +38942,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("created_by");
 
-                b.Property<string>("DefaultProductLine")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)")
-                    .HasColumnName("default_product_line");
-
                 b.Property<DateTime?>("DeletedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("deleted_at");
@@ -39449,18 +38950,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("deleted_by");
 
-                b.Property<string>("FieldMapping")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("field_mapping");
-
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean")
                     .HasColumnName("is_active");
-
-                b.Property<DateTime?>("LastReceivedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("last_received_at");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -39472,14 +38964,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("tenant_id");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .ValueGeneratedOnAdd()
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasDefaultValue("web_form")
-                    .HasColumnName("type");
-
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("updated_at");
@@ -39487,11 +38971,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid")
                     .HasColumnName("updated_by");
-
-                b.Property<string>("WebhookSecret")
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)")
-                    .HasColumnName("webhook_secret");
 
                 b.HasKey("Id");
 
@@ -39500,103 +38979,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("deleted_at IS NULL");
 
                 b.ToTable("crm_lead_sources");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadWebhookEndpoint", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<string>("DuplicateStrategy")
-                    .IsRequired()
-                    .HasMaxLength(10)
-                    .HasColumnType("character varying(10)")
-                    .HasColumnName("duplicate_strategy");
-
-                b.Property<string>("FieldMap")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("field_map");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_active");
-
-                b.Property<DateTime?>("LastReceivedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("last_received_at");
-
-                b.Property<Guid?>("LeadSourceId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("lead_source_id");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(150)
-                    .HasColumnType("character varying(150)")
-                    .HasColumnName("name");
-
-                b.Property<string>("Provider")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("provider");
-
-                b.Property<int>("ReceivedCount")
-                    .HasColumnType("integer")
-                    .HasColumnName("received_count");
-
-                b.Property<string>("Secret")
-                    .IsRequired()
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)")
-                    .HasColumnName("secret");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<string>("Token")
-                    .IsRequired()
-                    .HasMaxLength(36)
-                    .HasColumnType("character varying(36)")
-                    .HasColumnName("token");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("Id");
-
-                b.HasIndex("LeadSourceId");
-
-                b.HasIndex("TenantId");
-
-                b.HasIndex("Token")
-                    .IsUnique();
-
-                b.ToTable("crm_lead_webhook_endpoints");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLossReason", b =>
@@ -40304,251 +39686,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "PipelineId", "Sequence");
 
                 b.ToTable("crm_opportunity_stages");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesForecast", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<decimal>("AttainmentPercent")
-                    .HasPrecision(9, 2)
-                    .HasColumnType("numeric(9,2)")
-                    .HasColumnName("attainment_percent");
-
-                b.Property<decimal>("BestCaseAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("best_case_amount");
-
-                b.Property<decimal>("ClosedAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("closed_amount");
-
-                b.Property<decimal>("CommitAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("commit_amount");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<string>("Currency")
-                    .IsRequired()
-                    .HasMaxLength(3)
-                    .HasColumnType("character varying(3)")
-                    .HasColumnName("currency");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<string>("Period")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("period");
-
-                b.Property<decimal>("PipelineAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("pipeline_amount");
-
-                b.Property<decimal>("QuotaAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("quota_amount");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
-                    .HasColumnName("status");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.Property<decimal>("WeightedAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("weighted_amount");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId", "Period", "UserId");
-
-                b.ToTable("crm_sales_forecasts");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesQuota", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<string>("Currency")
-                    .IsRequired()
-                    .HasMaxLength(3)
-                    .HasColumnType("character varying(3)")
-                    .HasColumnName("currency");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<string>("Notes")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)")
-                    .HasColumnName("notes");
-
-                b.Property<DateOnly>("PeriodEnd")
-                    .HasColumnType("date")
-                    .HasColumnName("period_end");
-
-                b.Property<DateOnly>("PeriodStart")
-                    .HasColumnType("date")
-                    .HasColumnName("period_start");
-
-                b.Property<decimal>("TargetAmount")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)")
-                    .HasColumnName("target_amount");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<Guid?>("TerritoryId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("territory_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TerritoryId");
-
-                b.HasIndex("TenantId", "UserId", "PeriodStart");
-
-                b.ToTable("crm_sales_quotas");
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesTerritory", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("Code")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)")
-                    .HasColumnName("code");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("created_by");
-
-                b.Property<string>("Criteria")
-                    .HasMaxLength(8000)
-                    .HasColumnType("character varying(8000)")
-                    .HasColumnName("criteria");
-
-                b.Property<DateTime?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("deleted_at");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("deleted_by");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_active");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(150)
-                    .HasColumnType("character varying(150)")
-                    .HasColumnName("name");
-
-                b.Property<Guid?>("OwnerUserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("owner_user_id");
-
-                b.Property<int>("Priority")
-                    .HasColumnType("integer")
-                    .HasColumnName("priority");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("tenant_id");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId", "Code")
-                    .IsUnique()
-                    .HasFilter("deleted_at IS NULL");
-
-                b.ToTable("crm_sales_territories");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSegment", b =>
@@ -146092,6 +145229,363 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("sp_activity_logs");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierBankChange", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AccountHolder")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("account_holder");
+
+                b.Property<DateTime?>("AppliedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("applied_at");
+
+                b.Property<string>("BankName")
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("bank_name");
+
+                b.Property<string>("Bic")
+                    .HasMaxLength(11)
+                    .HasColumnType("character varying(11)")
+                    .HasColumnName("bic");
+
+                b.Property<string>("CallbackNote")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("callback_note");
+
+                b.Property<DateTime?>("CallbackVerifiedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("callback_verified_at");
+
+                b.Property<Guid?>("CallbackVerifiedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("callback_verified_by");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Iban")
+                    .IsRequired()
+                    .HasMaxLength(34)
+                    .HasColumnType("character varying(34)")
+                    .HasColumnName("iban");
+
+                b.Property<string>("PreviousIban")
+                    .HasMaxLength(34)
+                    .HasColumnType("character varying(34)")
+                    .HasColumnName("previous_iban");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("reason");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("rejection_reason");
+
+                b.Property<Guid?>("RequestedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("requested_by");
+
+                b.Property<int>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("revision");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("source");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId")
+                    .IsUnique()
+                    .HasFilter("status = 'pending' AND deleted_at IS NULL");
+
+                b.ToTable("sp_bank_change_requests");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierBankChangeApproval", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Comment")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("comment");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<string>("Decision")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("decision");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("request_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RequestId");
+
+                b.HasIndex("TenantId", "RequestId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("sp_bank_change_approvals");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierCheck", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("CheckType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("check_type");
+
+                b.Property<DateOnly?>("CheckedAt")
+                    .HasColumnType("date")
+                    .HasColumnName("checked_at");
+
+                b.Property<Guid?>("CheckedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("checked_by");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("notes");
+
+                b.Property<string>("Result")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("result");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_until");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sp_supplier_checks");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierComplianceOverride", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<DateTime>("GrantedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("granted_at");
+
+                b.Property<Guid>("GrantedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("granted_by");
+
+                b.Property<DateTime?>("LastUsedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_used_at");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("reason");
+
+                b.Property<string>("RevokeReason")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("revoke_reason");
+
+                b.Property<DateTime?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("revoked_at");
+
+                b.Property<Guid?>("RevokedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("revoked_by");
+
+                b.Property<string>("Scope")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("scope");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<int>("UseCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("use_count");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sp_compliance_overrides");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierDocumentRequirement", b =>
             {
                 b.Property<Guid>("Id")
@@ -146269,6 +145763,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ReviewedBy")
                     .HasColumnType("uuid")
                     .HasColumnName("reviewed_by");
+
+                b.Property<string>("ReviewerNotes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("reviewer_notes");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -146714,6 +146213,297 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "SupplierId");
 
                 b.ToTable("sp_profile_changes");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationAssessment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AssessedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("assessed_by");
+
+                b.Property<string>("Band")
+                    .HasMaxLength(1)
+                    .HasColumnType("character varying(1)")
+                    .HasColumnName("band");
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("completed_at");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("notes");
+
+                b.Property<Guid?>("OnboardingId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("onboarding_id");
+
+                b.Property<string>("Outcome")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("outcome");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal?>("TotalScore")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)")
+                    .HasColumnName("total_score");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sp_qualification_assessments");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationCriterion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("description");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<int>("MaxScore")
+                    .HasColumnType("integer")
+                    .HasColumnName("max_score");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("name");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer")
+                    .HasColumnName("sort_order");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<decimal>("Weight")
+                    .HasPrecision(7, 2)
+                    .HasColumnType("numeric(7,2)")
+                    .HasColumnName("weight");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
+
+                b.ToTable("sp_qualification_criteria");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationScore", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AssessmentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("assessment_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CriterionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("criterion_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasColumnName("notes");
+
+                b.Property<decimal>("Score")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)")
+                    .HasColumnName("score");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AssessmentId");
+
+                b.HasIndex("CriterionId");
+
+                b.HasIndex("TenantId", "AssessmentId", "CriterionId")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
+
+                b.ToTable("sp_qualification_scores");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierRiskProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime>("EvaluatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("evaluated_at");
+
+                b.Property<string>("Level")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("level");
+
+                b.Property<string>("Reasons")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("reasons");
+
+                b.Property<int>("Score")
+                    .HasColumnType("integer")
+                    .HasColumnName("score");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId")
+                    .IsUnique()
+                    .HasFilter("deleted_at IS NULL");
+
+                b.ToTable("sp_risk_profiles");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.SwissEbill.EbillParticipantLookup", b =>
@@ -167131,11 +166921,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade);
-
-                b.HasOne("FatturaFacile.Domain.Crm.CrmSalesTerritory", null)
-                    .WithMany()
-                    .HasForeignKey("TerritoryId")
-                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmAccountHealthProfile", b =>
@@ -167203,73 +166988,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadActivityEvent", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Crm.CrmLead", null)
-                    .WithMany()
-                    .HasForeignKey("LeadId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadDuplicateCandidate", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Crm.CrmLead", null)
-                    .WithMany()
-                    .HasForeignKey("LeadId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadRoutingRule", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadScoringRule", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadSetting", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
         modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadSource", b =>
             {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmLeadWebhookEndpoint", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Crm.CrmLeadSource", null)
-                    .WithMany()
-                    .HasForeignKey("LeadSourceId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -167387,35 +167107,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PipelineId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesForecast", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesQuota", b =>
-            {
-                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId")
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                b.HasOne("FatturaFacile.Domain.Crm.CrmSalesTerritory", null)
-                    .WithMany()
-                    .HasForeignKey("TerritoryId")
-                    .OnDelete(DeleteBehavior.SetNull);
-            });
-
-        modelBuilder.Entity("FatturaFacile.Domain.Crm.CrmSalesTerritory", b =>
-            {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
@@ -175575,6 +175266,44 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierBankChange", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierBankChangeApproval", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.SupplierPortals.SupplierBankChange", null)
+                    .WithMany()
+                    .HasForeignKey("RequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierCheck", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierComplianceOverride", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierDocumentRequirement", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
@@ -175616,6 +175345,50 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierProfileChange", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationAssessment", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationCriterion", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierQualificationScore", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.SupplierPortals.SupplierQualificationAssessment", null)
+                    .WithMany()
+                    .HasForeignKey("AssessmentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.SupplierPortals.SupplierQualificationCriterion", null)
+                    .WithMany()
+                    .HasForeignKey("CriterionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierRiskProfile", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()

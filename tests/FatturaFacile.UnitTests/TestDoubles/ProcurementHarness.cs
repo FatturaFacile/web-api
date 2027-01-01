@@ -124,6 +124,12 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddProcurement();
         _ = services.AddBuying();
         _ = services.AddSupplierMaster();
+
+        // The purchase and payment gates also read the compliance dossier of the supplier portal.
+        _ = services.AddSingleton(TimeProvider.System);
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierOnboardingReader>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierDossierBuilder>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierDossierGate>();
         _ = services.AddSingleton(Mock.Of<IAuditLedger>());
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);
