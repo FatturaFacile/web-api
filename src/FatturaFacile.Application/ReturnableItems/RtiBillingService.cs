@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Sales.Invoices;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.ReturnableItems;
 using FatturaFacile.Domain.Sales;
@@ -87,6 +88,7 @@ public sealed class RtiBillingService(
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="EntityNotFoundException">Thrown when the operation is refused.</exception>
     public async Task<RtiDemurrageBilling> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await billings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("BILLING_NOT_FOUND");
 
@@ -94,6 +96,7 @@ public sealed class RtiBillingService(
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> ApproveAsync(Guid id, CancellationToken cancellationToken)
     {
         var billing = await FindAsync(id, cancellationToken).ConfigureAwait(false);
@@ -113,6 +116,7 @@ public sealed class RtiBillingService(
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> CancelAsync(Guid id, CancellationToken cancellationToken)
     {
         var billing = await FindAsync(id, cancellationToken).ConfigureAwait(false);
@@ -158,6 +162,7 @@ public sealed class RtiBillingService(
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> InvoiceAsync(Guid id, CancellationToken cancellationToken)
     {
         var billing = await FindAsync(id, cancellationToken).ConfigureAwait(false);
@@ -234,20 +239,22 @@ public sealed class RtiBillingService(
         var free = movement.FreeDaysApplied + movement.GraceDaysApplied;
         var billable = DemurrageMath.BillableDays(held, movement.FreeDaysApplied, movement.GraceDaysApplied, alreadyBilled);
         var total = DemurrageMath.Amount(quantity, billable, movement.DailyRateApplied);
-        return total <= 0m ? null : new RtiDemurrageBillingLine
-        {
-            MovementId = movement.Id,
-            AllocationId = allocationId,
-            UnitId = movement.UnitId,
-            ContainerTypeId = type.Id,
-            Description = await texts.TextAsync(key, cancellationToken, ("type", type.Name), ("movement", movement.MovementNumber), ("days", held), ("free", free), ("billable", billable)).ConfigureAwait(false),
-            DaysHeld = held,
-            FreeDaysDeducted = free,
-            BillableDays = billable,
-            DailyRate = movement.DailyRateApplied,
-            Quantity = quantity,
-            LineTotal = total,
-        };
+        return total <= 0m
+            ? null
+            : new RtiDemurrageBillingLine
+            {
+                MovementId = movement.Id,
+                AllocationId = allocationId,
+                UnitId = movement.UnitId,
+                ContainerTypeId = type.Id,
+                Description = await texts.TextAsync(key, cancellationToken, ("type", type.Name), ("movement", movement.MovementNumber), ("days", held), ("free", free), ("billable", billable)).ConfigureAwait(false),
+                DaysHeld = held,
+                FreeDaysDeducted = free,
+                BillableDays = billable,
+                DailyRate = movement.DailyRateApplied,
+                Quantity = quantity,
+                LineTotal = total,
+            };
     }
 
     private async Task<IReadOnlyList<RtiBillingGroup>> CalculateCoreAsync(RtiBillingRunInput input, CancellationToken cancellationToken)
@@ -257,7 +264,7 @@ public sealed class RtiBillingService(
         var all = await movements.ListAsync(m => m.CounterpartyId != null, cancellationToken).ConfigureAwait(false);
         var wanted = all.Where(m => (input.CounterpartyType is null || string.Equals(m.CounterpartyType, input.CounterpartyType, StringComparison.Ordinal)) && (input.CounterpartyId is null || m.CounterpartyId == input.CounterpartyId)).ToList();
         var lines = new List<(RtiCustodyMovement Source, RtiDemurrageBillingLine Line)>();
-        foreach (var m in wanted.Where(m => !m.IsFullyClosed && m.RemainingOpenQuantity > 0m && m.MovementDate <= end && RtiVocabulary.OpeningMovements.Contains(m.MovementType)).OrderBy(m => m.MovementDate))
+        foreach (var m in wanted.Where(m => !m.IsFullyClosed && m.RemainingOpenQuantity > 0m && m.MovementDate <= end && RtiVocabulary.OpeningMovements.Contains(m.MovementType, StringComparer.Ordinal)).OrderBy(m => m.MovementDate))
         {
             var type = types[m.ContainerTypeId];
             if (string.Equals(type.BillingCycle, RtiVocabulary.OnReturn, StringComparison.Ordinal))
@@ -289,10 +296,11 @@ public sealed class RtiBillingService(
             }
         }
 
-        return [.. lines
+        var groups = lines
             .GroupBy(l => (Type: l.Source.CounterpartyType!, Id: l.Source.CounterpartyId!.Value, l.Source.Currency))
-            .OrderBy(g => g.Key.Id).ThenBy(g => g.Key.Currency, StringComparer.Ordinal)
-            .Select(g => new RtiBillingGroup(g.Key.Type, g.Key.Id, g.Key.Currency, [.. g.Select(l => l.Line)]))];
+            .OrderBy(g => g.Key.Id)
+            .ThenBy(g => g.Key.Currency, StringComparer.Ordinal);
+        return [.. groups.Select(g => new RtiBillingGroup(g.Key.Type, g.Key.Id, g.Key.Currency, [.. g.Select(l => l.Line)]))];
     }
 
     private async Task<IReadOnlyList<RtiBillingDto>> GenerateCoreAsync(RtiBillingRunInput input, CancellationToken cancellationToken)

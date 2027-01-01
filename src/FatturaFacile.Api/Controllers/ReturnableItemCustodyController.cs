@@ -16,13 +16,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>Movements, balances, statements and deposits, module "rti". Send an "Idempotency-Key" header with movements.</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/rti")]
 [Produces("application/json")]
 [RequireTenantContext]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = ReturnableItemsController.Module;
@@ -41,7 +41,9 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="perPage">The per page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     [HttpGet("movements", Name = "rti.movements.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Movements(
         [FromQuery(Name = "movement_type")] string? movementType,
@@ -62,6 +64,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("movements/{id:guid}", Name = "rti.movements.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Movement(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiMovementQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -71,6 +74,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("movements/dispatch", Name = "rti.movements.dispatch")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Dispatch([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
         await CreatedAsync(await mediator.Send(new DispatchRtiCommand(input), cancellationToken).ConfigureAwait(false), "dispatched", cancellationToken).ConfigureAwait(false);
@@ -80,6 +84,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("movements/return", Name = "rti.movements.return")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Receive([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
         await CreatedAsync(await mediator.Send(new ReturnRtiCommand(input), cancellationToken).ConfigureAwait(false), "returned", cancellationToken).ConfigureAwait(false);
@@ -89,6 +94,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("movements/transfer", Name = "rti.movements.transfer")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Transfer([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
         await CreatedAsync(await mediator.Send(new TransferRtiCommand(input), cancellationToken).ConfigureAwait(false), "transferred", cancellationToken).ConfigureAwait(false);
@@ -98,6 +104,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("movements/adjust", Name = "rti.movements.adjust")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Adjust([FromBody] RtiAdjustInput input, CancellationToken cancellationToken) =>
         await CreatedAsync(await mediator.Send(new AdjustRtiPoolCommand(input), cancellationToken).ConfigureAwait(false), "adjusted", cancellationToken).ConfigureAwait(false);
@@ -107,6 +114,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("movements/lost", Name = "rti.movements.lost")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Lost([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
         await CreatedAsync(await mediator.Send(new DeclareRtiLostCommand(input), cancellationToken).ConfigureAwait(false), "buyout_prepared", cancellationToken).ConfigureAwait(false);
@@ -120,6 +128,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("balances", Name = "rti.balances.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Balances(
         [FromQuery(Name = "counterparty_type")] string? counterpartyType,
@@ -137,13 +146,14 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet(PartyRoute, Name = "rti.statements.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Statement(string counterpartyType, Guid counterpartyId, [FromQuery] string? format, CancellationToken cancellationToken)
     {
         var asPdf = string.Equals(format, "pdf", StringComparison.OrdinalIgnoreCase);
         var result = await mediator.Send(new GetRtiStatementQuery(counterpartyType, counterpartyId, asPdf), cancellationToken).ConfigureAwait(false);
         return result.Pdf is { } pdf
-            ? File(pdf, "application/pdf", "rti-statement.pdf")
+            ? File(pdf.ToArray(), "application/pdf", "rti-statement.pdf")
             : Ok(ApiResponse.Success(result.Statement));
     }
 
@@ -153,6 +163,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost(PartyRoute + "/send", Name = "rti.statements.send")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Send(string counterpartyType, Guid counterpartyId, CancellationToken cancellationToken)
     {
@@ -172,7 +183,9 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="perPage">The per page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     [HttpGet("deposits", Name = "rti.deposits.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Deposits(
         [FromQuery(Name = "counterparty_type")] string? counterpartyType,
@@ -192,6 +205,7 @@ public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMe
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("deposits/balances", Name = "rti.deposits.balances")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> DepositBalances(
         [FromQuery(Name = "counterparty_type")] string? counterpartyType,

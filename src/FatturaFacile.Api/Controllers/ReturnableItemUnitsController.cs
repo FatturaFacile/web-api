@@ -16,13 +16,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>The serialized units, module "rti".</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/rti/units")]
 [Produces("application/json")]
 [RequireTenantContext]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = ReturnableItemsController.Module;
@@ -38,7 +38,9 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="perPage">The per page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     [HttpGet("", Name = "rti.units.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Index(
         [FromQuery] string? status,
@@ -57,6 +59,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("scan/{code}", Name = "rti.units.scan")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Scan(string code, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new ScanRtiUnitQuery(code), cancellationToken).ConfigureAwait(false)));
@@ -66,6 +69,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("{id:guid}", Name = "rti.units.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiUnitQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -75,6 +79,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("{id:guid}/timeline", Name = "rti.units.timeline")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Timeline(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiUnitTimelineQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -84,6 +89,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("", Name = "rti.units.store")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Store([FromBody] RtiUnitInput input, CancellationToken cancellationToken)
     {
@@ -96,6 +102,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("generate", Name = "rti.units.generate")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Generate([FromBody] RtiGenerateUnitsInput input, CancellationToken cancellationToken)
     {
@@ -109,6 +116,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPut("{id:guid}", Name = "rti.units.update")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Update(Guid id, [FromBody] RtiUnitInput input, CancellationToken cancellationToken)
     {
@@ -121,6 +129,7 @@ public sealed class ReturnableItemUnitsController(ISender mediator, ResourceMess
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpDelete("{id:guid}", Name = "rti.units.destroy")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Destroy(Guid id, CancellationToken cancellationToken)
     {

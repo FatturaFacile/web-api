@@ -86,12 +86,9 @@ public sealed class RtiSanitationHandlers(
     private async Task<GridPagedResult<RtiUnitDto>> HandleCoreAsync(ListRtiSanitationQueueQuery request, CancellationToken cancellationToken)
     {
         var horizon = (await calendar.TodayAsync(cancellationToken).ConfigureAwait(false)).AddDays(Math.Clamp(request.DueWithinDays ?? 30, 0, 3650));
-        var query = units.Query().Where(u =>
-            u.Status == RtiVocabulary.ReturnedPendingSanitation
-            || u.Status == RtiVocabulary.InSanitation
-            || u.Status == RtiVocabulary.QuarantinedIncompatible
-            || u.Status == RtiVocabulary.InspectionExpired
-            || (u.NextInspectionDueOn != null && u.NextInspectionDueOn <= horizon && u.Status != RtiVocabulary.LostBilled && u.Status != RtiVocabulary.Scrapped));
+        string[] waiting = [RtiVocabulary.ReturnedPendingSanitation, RtiVocabulary.InSanitation, RtiVocabulary.QuarantinedIncompatible, RtiVocabulary.InspectionExpired];
+        string[] retired = [RtiVocabulary.LostBilled, RtiVocabulary.Scrapped];
+        var query = units.Query().Where(u => waiting.Contains(u.Status) || (u.NextInspectionDueOn <= horizon && !retired.Contains(u.Status)));
         if (!string.IsNullOrEmpty(request.Status))
         {
             query = query.Where(u => u.Status == request.Status);

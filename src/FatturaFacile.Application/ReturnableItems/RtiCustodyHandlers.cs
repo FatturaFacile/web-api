@@ -216,20 +216,14 @@ public sealed class RtiCustodyHandlers(
 
     private static List<RtiMovementDto> Views(IReadOnlyList<RtiCustodyMovement> rows) => [.. rows.Select(RtiMovementDto.From)];
 
-    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(DispatchRtiCommand request, CancellationToken cancellationToken)
-    {
-        return Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(DispatchRtiCommand request, CancellationToken cancellationToken) =>
+        Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
 
-    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(ReturnRtiCommand request, CancellationToken cancellationToken)
-    {
-        return Views(await custody.ReturnAsync(request.Input, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(ReturnRtiCommand request, CancellationToken cancellationToken) =>
+        Views(await custody.ReturnAsync(request.Input, cancellationToken).ConfigureAwait(false));
 
-    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(TransferRtiCommand request, CancellationToken cancellationToken)
-    {
-        return Views(await custody.TransferAsync(request.Input, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(TransferRtiCommand request, CancellationToken cancellationToken) =>
+        Views(await custody.TransferAsync(request.Input, cancellationToken).ConfigureAwait(false));
 
     private async Task<RtiLostResultDto> HandleCoreAsync(DeclareRtiLostCommand request, CancellationToken cancellationToken)
     {
@@ -238,10 +232,8 @@ public sealed class RtiCustodyHandlers(
         return new RtiLostResultDto(Views(lost), billings);
     }
 
-    private async Task<RtiMovementDto> HandleCoreAsync(AdjustRtiPoolCommand request, CancellationToken cancellationToken)
-    {
-        return RtiMovementDto.From(await custody.AdjustAsync(request.Input, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<RtiMovementDto> HandleCoreAsync(AdjustRtiPoolCommand request, CancellationToken cancellationToken) =>
+        RtiMovementDto.From(await custody.AdjustAsync(request.Input, cancellationToken).ConfigureAwait(false));
 
     private async Task<RtiMovementDto> HandleCoreAsync(GetRtiMovementQuery request, CancellationToken cancellationToken)
     {
@@ -252,7 +244,7 @@ public sealed class RtiCustodyHandlers(
     private async Task<RtiStatementResultDto> HandleCoreAsync(GetRtiStatementQuery request, CancellationToken cancellationToken)
     {
         var statement = await statements.BuildAsync(request.CounterpartyType, request.CounterpartyId, cancellationToken).ConfigureAwait(false);
-        var pdf = request.AsPdf ? await statements.PdfAsync(statement, cancellationToken).ConfigureAwait(false) : null;
+        var pdf = request.AsPdf ? (ReadOnlyMemory<byte>?)await statements.PdfAsync(statement, cancellationToken).ConfigureAwait(false) : null;
         return new RtiStatementResultDto(statement, pdf);
     }
 
@@ -270,26 +262,34 @@ public sealed class RtiCustodyHandlers(
         }
 
         var rows = await executor.ToListAsync(query, cancellationToken).ConfigureAwait(false);
-        return [.. rows
-            .GroupBy(e => (e.CounterpartyType, e.CounterpartyId, e.ContainerTypeId, e.Currency))
-            .Select(g =>
-            {
-                decimal Quantity(string kind) => g.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).Sum(e => e.Quantity);
-                decimal Amount(string kind) => g.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).Sum(e => e.Amount);
-                return new RtiDepositBalanceDto(
-                    g.Key.CounterpartyType,
-                    g.Key.CounterpartyId,
-                    g.Key.ContainerTypeId,
-                    g.Key.Currency,
-                    Quantity(RtiVocabulary.Charge),
-                    Amount(RtiVocabulary.Charge),
-                    Quantity(RtiVocabulary.Refund),
-                    Amount(RtiVocabulary.Refund),
-                    Quantity(RtiVocabulary.Forfeit),
-                    Amount(RtiVocabulary.Forfeit),
-                    Quantity(RtiVocabulary.Charge) - Quantity(RtiVocabulary.Refund) - Quantity(RtiVocabulary.Forfeit),
-                    Amount(RtiVocabulary.Charge) - Amount(RtiVocabulary.Refund) - Amount(RtiVocabulary.Forfeit));
-            })
-            .OrderBy(b => b.CounterpartyId).ThenBy(b => b.RtiContainerTypeId)];
+        var open = rows.GroupBy(e => (e.CounterpartyType, e.CounterpartyId, e.ContainerTypeId, e.Currency)).Select(g => Balance([.. g]));
+        return [.. open.OrderBy(b => b.CounterpartyId).ThenBy(b => b.RtiContainerTypeId)];
+    }
+
+    private static RtiDepositBalanceDto Balance(List<RtiDepositEntry> entries)
+    {
+        var first = entries[0];
+        var charged = Totals(entries, RtiVocabulary.Charge);
+        var refunded = Totals(entries, RtiVocabulary.Refund);
+        var forfeited = Totals(entries, RtiVocabulary.Forfeit);
+        return new RtiDepositBalanceDto(
+            first.CounterpartyType,
+            first.CounterpartyId,
+            first.ContainerTypeId,
+            first.Currency,
+            charged.Quantity,
+            charged.Amount,
+            refunded.Quantity,
+            refunded.Amount,
+            forfeited.Quantity,
+            forfeited.Amount,
+            charged.Quantity - refunded.Quantity - forfeited.Quantity,
+            charged.Amount - refunded.Amount - forfeited.Amount);
+    }
+
+    private static (decimal Quantity, decimal Amount) Totals(List<RtiDepositEntry> entries, string kind)
+    {
+        var matching = entries.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).ToList();
+        return (matching.Sum(e => e.Quantity), matching.Sum(e => e.Amount));
     }
 }

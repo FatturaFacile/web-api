@@ -24,9 +24,6 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         return type.RequiresPeriodicInspection && (unit.NextInspectionDueOn is null || unit.NextInspectionDueOn < on);
     }
 
-    private static bool UseLimitReached(RtiSerializedUnit unit, RtiContainerType type) =>
-        type.MaxUsesBeforeSanitation > 0 && unit.CyclesSinceLastSanitation >= type.MaxUsesBeforeSanitation;
-
     /// <summary>Refuses the dispatch of a unit that is not fit for the load.</summary>
     /// <param name="unit">The unit.</param>
     /// <param name="type">The type.</param>
@@ -34,6 +31,7 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
     /// <param name="allergens">The allergens.</param>
     /// <param name="foodContact">The food contact.</param>
     /// <param name="on">The on.</param>
+    /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public static void EnsureDispatchable(RtiSerializedUnit unit, RtiContainerType type, string? hazardClass, IReadOnlyList<string> allergens, bool foodContact, DateOnly on)
     {
         ArgumentNullException.ThrowIfNull(unit);
@@ -77,21 +75,9 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         ArgumentNullException.ThrowIfNull(type);
         unit.TotalCyclesCount++;
         unit.CyclesSinceLastSanitation++;
-        string target;
-        if (quarantine)
-        {
-            target = RtiVocabulary.QuarantinedIncompatible;
-        }
-        else if (type.RequiresSanitationOnReturn || UseLimitReached(unit, type))
-        {
-            target = RtiVocabulary.ReturnedPendingSanitation;
-        }
-        else
-        {
-            target = InspectionOverdue(unit, type, on) ? RtiVocabulary.InspectionExpired : RtiVocabulary.AvailableClean;
-        }
-
-        UnitLifecycle.MoveTo(unit, target);
+        var usable = InspectionOverdue(unit, type, on) ? RtiVocabulary.InspectionExpired : RtiVocabulary.AvailableClean;
+        var target = type.RequiresSanitationOnReturn || UseLimitReached(unit, type) ? RtiVocabulary.ReturnedPendingSanitation : usable;
+        UnitLifecycle.MoveTo(unit, quarantine ? RtiVocabulary.QuarantinedIncompatible : target);
     }
 
     /// <summary>Applies the outcome of a cycle to its unit.</summary>
@@ -115,7 +101,8 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         unit.CyclesSinceLastSanitation = 0;
         unit.LastSanitizedOn = on;
         unit.NextSanitationDueOn = null;
-        var benign = ContaminationPolicy.Normalize(unit.LastHazardClass) is null or "FOOD" && unit.Allergens().Count == 0;
+        var residue = ContaminationPolicy.Normalize(unit.LastHazardClass);
+        var benign = (residue is null || string.Equals(residue, "FOOD", StringComparison.Ordinal)) && unit.Allergens().Count == 0;
         var clears = RtiVocabulary.Among(cycle.CycleType, RtiVocabulary.ChemicalNeutralization, RtiVocabulary.AllergenDecontamination, RtiVocabulary.HighTempSanitization);
         if (clears || (string.Equals(cycle.CycleType, RtiVocabulary.StandardWash, StringComparison.Ordinal) && benign))
         {
@@ -134,6 +121,9 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
         var released = InspectionOverdue(unit, type, on) ? RtiVocabulary.InspectionExpired : RtiVocabulary.AvailableClean;
         UnitLifecycle.MoveTo(unit, released);
     }
+
+    private static bool UseLimitReached(RtiSerializedUnit unit, RtiContainerType type) =>
+        type.MaxUsesBeforeSanitation > 0 && unit.CyclesSinceLastSanitation >= type.MaxUsesBeforeSanitation;
 
     private static BusinessRuleViolationException Blocked(RtiSerializedUnit unit, string key, string reason) =>
         RtiViolations.Rule(key, ("unit_id", unit.Id), ("serial_number", unit.SerialNumber), ("status", unit.Status), ("reason", reason));

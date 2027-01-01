@@ -147,10 +147,8 @@ public sealed class RtiCatalogHandlers(
         await units.AnyAsync(u => u.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false)
         || await movements.AnyAsync(m => m.ContainerTypeId == typeId, cancellationToken).ConfigureAwait(false);
 
-    private async Task<RtiContainerTypeDto> HandleCoreAsync(GetRtiContainerTypeQuery request, CancellationToken cancellationToken)
-    {
-        return RtiContainerTypeDto.From(await views.TypeAsync(request.Id, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<RtiContainerTypeDto> HandleCoreAsync(GetRtiContainerTypeQuery request, CancellationToken cancellationToken) =>
+        RtiContainerTypeDto.From(await views.TypeAsync(request.Id, cancellationToken).ConfigureAwait(false));
 
     private async Task<RtiContainerTypeDto> HandleCoreAsync(SaveRtiContainerTypeCommand request, CancellationToken cancellationToken)
     {
@@ -162,7 +160,7 @@ public sealed class RtiCatalogHandlers(
             throw RequestValidationException.ForField("code", "The code has already been taken.");
         }
 
-        if (request.Id is not null && input.TrackingMode is { } mode && mode != type.TrackingMode && await InUseAsync(type.Id, cancellationToken).ConfigureAwait(false))
+        if (request.Id is not null && input.TrackingMode is { } mode && !string.Equals(mode, type.TrackingMode, StringComparison.Ordinal) && await InUseAsync(type.Id, cancellationToken).ConfigureAwait(false))
         {
             throw RtiViolations.Rule("TYPE_IN_USE", ("container_type", type.Code));
         }
@@ -226,10 +224,8 @@ public sealed class RtiCatalogHandlers(
         return true;
     }
 
-    private async Task<RtiRuleDto> HandleCoreAsync(GetRtiRuleQuery request, CancellationToken cancellationToken)
-    {
-        return RtiRuleDto.From(await RuleAsync(request.Id, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<RtiRuleDto> HandleCoreAsync(GetRtiRuleQuery request, CancellationToken cancellationToken) =>
+        RtiRuleDto.From(await RuleAsync(request.Id, cancellationToken).ConfigureAwait(false));
 
     private async Task<DemurrageTerms> HandleCoreAsync(ResolveRtiTermsQuery request, CancellationToken cancellationToken)
     {

@@ -145,6 +145,7 @@ public sealed class RtiCustodyService(
     private async Task<DateOnly> DayAsync(DateOnly? stated, CancellationToken cancellationToken) =>
         stated ?? await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The values of one record.")]
     private async Task<RtiCustodyMovement> NewAsync(
         string movementType,
         Guid typeId,
@@ -197,13 +198,13 @@ public sealed class RtiCustodyService(
     private async Task<RtiCustodyMovement> CloseUnitAsync(RtiSerializedUnit unit, DateOnly on, Guid returnMovementId, CancellationToken cancellationToken)
     {
         var rows = await movements.ListAsync(m => m.UnitId == unit.Id && !m.IsFullyClosed, cancellationToken).ConfigureAwait(false);
-        var open = rows.Where(m => RtiVocabulary.OpeningMovements.Contains(m.MovementType)).OrderByDescending(m => m.MovementDate).FirstOrDefault()
+        var open = rows.Where(m => RtiVocabulary.OpeningMovements.Contains(m.MovementType, StringComparer.Ordinal)).OrderByDescending(m => m.MovementDate).FirstOrDefault()
             ?? throw RtiViolations.Rule("NO_OPEN_CUSTODY", ("serial_number", unit.SerialNumber));
         await AllocateAsync(open, 1m, on, returnMovementId, waive: false, cancellationToken).ConfigureAwait(false);
         return open;
     }
 
-    // Closes the oldest open outbound movements, quantity by quantity; returns the oldest one.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The values of one record.")]
     private async Task<RtiCustodyMovement> CloseFifoAsync(
         string counterparty,
         Guid counterpartyId,
@@ -217,7 +218,7 @@ public sealed class RtiCustodyService(
         var rows = await movements.ListAsync(
             m => m.CounterpartyType == counterparty && m.CounterpartyId == counterpartyId && m.ContainerTypeId == type.Id && !m.IsFullyClosed,
             cancellationToken).ConfigureAwait(false);
-        var lots = rows.Where(m => m.RemainingOpenQuantity > 0m && RtiVocabulary.OpeningMovements.Contains(m.MovementType))
+        var lots = rows.Where(m => m.RemainingOpenQuantity > 0m && RtiVocabulary.OpeningMovements.Contains(m.MovementType, StringComparer.Ordinal))
             .OrderBy(m => m.MovementDate).ThenBy(m => m.MovementNumber, StringComparer.Ordinal).ToList();
         var held = lots.Sum(m => m.RemainingOpenQuantity);
         if (quantity > held)
@@ -442,13 +443,13 @@ public sealed class RtiCustodyService(
                 unit.WarehouseId = input.WarehouseId;
                 unit.LastMovementOn = on;
                 units.Update(unit);
-                movement = await NewAsync(RtiVocabulary.InternalTransfer, unit.ContainerTypeId, 1m, on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement = await NewAsync(RtiVocabulary.InternalTransfer, unit.ContainerTypeId, 1m, on, counterparty: null, counterpartyId: null, input, item.Notes, cancellationToken).ConfigureAwait(false);
                 movement.UnitId = unit.Id;
             }
             else
             {
                 var type = await PoolTypeAsync(item.ContainerTypeId, cancellationToken).ConfigureAwait(false);
-                movement = await NewAsync(RtiVocabulary.InternalTransfer, type.Id, Quantity(item.Quantity), on, null, null, input, item.Notes, cancellationToken).ConfigureAwait(false);
+                movement = await NewAsync(RtiVocabulary.InternalTransfer, type.Id, Quantity(item.Quantity), on, counterparty: null, counterpartyId: null, input, item.Notes, cancellationToken).ConfigureAwait(false);
             }
 
             movement.IsFullyClosed = true;
@@ -474,7 +475,7 @@ public sealed class RtiCustodyService(
         }
 
         var header = new RtiMovementInput(Notes: input.Notes);
-        var movement = await NewAsync(RtiVocabulary.PoolAdjustment, type.Id, delta, on, counterparty, counterpartyId, header, null, cancellationToken).ConfigureAwait(false);
+        var movement = await NewAsync(RtiVocabulary.PoolAdjustment, type.Id, delta, on, counterparty, counterpartyId, header, itemNotes: null, cancellationToken).ConfigureAwait(false);
         if (delta > 0m)
         {
             var ruleSet = await rules.ListAsync(r => r.CounterpartyType == counterparty && r.IsActive, cancellationToken).ConfigureAwait(false);

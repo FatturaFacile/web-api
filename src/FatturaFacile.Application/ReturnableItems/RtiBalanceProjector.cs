@@ -34,7 +34,7 @@ public sealed class RtiBalanceProjector(
         var all = await movements.ListAsync(
             m => m.CounterpartyType == counterpartyType && m.CounterpartyId == counterpartyId && m.ContainerTypeId == typeId,
             cancellationToken).ConfigureAwait(false);
-        var open = all.Where(m => !m.IsFullyClosed && m.RemainingOpenQuantity > 0m && RtiVocabulary.OpeningMovements.Contains(m.MovementType)).ToList();
+        var open = all.Where(m => !m.IsFullyClosed && m.RemainingOpenQuantity > 0m && RtiVocabulary.OpeningMovements.Contains(m.MovementType, StringComparer.Ordinal)).ToList();
         var accrued = open.Sum(m => DemurrageMath.Amount(
             m.RemainingOpenQuantity,
             DemurrageMath.BillableDays(DemurrageMath.DaysHeld(m.MovementDate, today), m.FreeDaysApplied, m.GraceDaysApplied, m.DemurrageBilledDays),

@@ -17,14 +17,14 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>The account-less statement portal of customers and carriers, rate limited per address.</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/public/rti-portal")]
 [Produces("application/json")]
 [AllowAnonymous]
 [EnableRateLimiting(RateLimitingSettings.RfqPortalPolicy)]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemPortalController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     /// <summary>The texts of the portal.</summary>
@@ -32,6 +32,7 @@ public sealed class ReturnableItemPortalController(ISender mediator, ResourceMes
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("dictionary", Name = "rti.portal.dictionary")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Dictionary([FromQuery] string? locale, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalDictionaryQuery(locale ?? System.Globalization.CultureInfo.CurrentUICulture.Name), cancellationToken).ConfigureAwait(false)));
 
@@ -40,6 +41,7 @@ public sealed class ReturnableItemPortalController(ISender mediator, ResourceMes
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("{token}", Name = "rti.portal.statement")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Statement(string token, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalStatementQuery(token), cancellationToken).ConfigureAwait(false)));
 
@@ -50,6 +52,7 @@ public sealed class ReturnableItemPortalController(ISender mediator, ResourceMes
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("{token}/pickup-requests", Name = "rti.portal.pickups")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Pickups(string token, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Paged(await mediator.Send(new ListRtiPortalPickupsQuery(token, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
 
@@ -59,6 +62,7 @@ public sealed class ReturnableItemPortalController(ISender mediator, ResourceMes
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("{token}/pickup-requests", Name = "rti.portal.pickups.store")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> RequestPickup(string token, [FromBody] RtiPickupInput input, CancellationToken cancellationToken)
     {
         var data = await mediator.Send(new CreateRtiPortalPickupCommand(token, input), cancellationToken).ConfigureAwait(false);

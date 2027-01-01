@@ -16,13 +16,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>Sanitation cycles and pickup requests, module "rti".</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/rti")]
 [Produces("application/json")]
 [RequireTenantContext]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemOperationsController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = ReturnableItemsController.Module;
@@ -36,6 +36,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("sanitation/queue", Name = "rti.sanitation.queue")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Queue(
         [FromQuery] string? status,
@@ -54,6 +55,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("sanitation/cycles", Name = "rti.sanitation.cycles.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Cycles(
         [FromQuery] string? status,
@@ -68,6 +70,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("sanitation/cycles", Name = "rti.sanitation.cycles.open")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Open([FromBody] RtiOpenCycleInput input, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status201Created, await mediator.Send(new OpenRtiCycleCommand(input), cancellationToken).ConfigureAwait(false), "cycle_opened", cancellationToken).ConfigureAwait(false);
@@ -77,6 +80,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("sanitation/cycles/{id:guid}/start", Name = "rti.sanitation.cycles.start")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Start(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status200OK, await mediator.Send(new StartRtiCycleCommand(id), cancellationToken).ConfigureAwait(false), "cycle_started", cancellationToken).ConfigureAwait(false);
@@ -87,6 +91,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("sanitation/cycles/{id:guid}/complete", Name = "rti.sanitation.cycles.complete")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Complete(Guid id, [FromBody] RtiCompleteCycleInput input, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status200OK, await mediator.Send(new CompleteRtiCycleCommand(id, input), cancellationToken).ConfigureAwait(false), "cycle_completed", cancellationToken).ConfigureAwait(false);
@@ -101,6 +106,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("pickup-requests", Name = "rti.pickup-requests.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Pickups(
         [FromQuery] string? status,
@@ -117,6 +123,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("pickup-requests/{id:guid}", Name = "rti.pickup-requests.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Pickup(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiPickupQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -126,6 +133,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("pickup-requests", Name = "rti.pickup-requests.store")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> StorePickup([FromBody] RtiPickupInput input, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status201Created, await mediator.Send(new CreateRtiPickupCommand(input), cancellationToken).ConfigureAwait(false), "pickup_saved", cancellationToken).ConfigureAwait(false);
@@ -136,6 +144,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("pickup-requests/{id:guid}/schedule", Name = "rti.pickup-requests.schedule")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Schedule(Guid id, [FromBody] RtiScheduleInput input, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status200OK, await mediator.Send(new ScheduleRtiPickupCommand(id, input), cancellationToken).ConfigureAwait(false), "pickup_scheduled", cancellationToken).ConfigureAwait(false);
@@ -145,6 +154,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("pickup-requests/{id:guid}/complete", Name = "rti.pickup-requests.complete")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> CompletePickup(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status200OK, await mediator.Send(new CompleteRtiPickupCommand(id), cancellationToken).ConfigureAwait(false), "pickup_completed", cancellationToken).ConfigureAwait(false);
@@ -154,6 +164,7 @@ public sealed class ReturnableItemOperationsController(ISender mediator, Resourc
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("pickup-requests/{id:guid}/cancel", Name = "rti.pickup-requests.cancel")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> CancelPickup(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(StatusCodes.Status200OK, await mediator.Send(new CancelRtiPickupCommand(id), cancellationToken).ConfigureAwait(false), "pickup_cancelled", cancellationToken).ConfigureAwait(false);

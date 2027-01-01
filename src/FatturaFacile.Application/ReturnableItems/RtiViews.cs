@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.ReturnableItems;
@@ -30,6 +31,8 @@ public sealed class RtiViews(
     /// <param name="map">The map.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <typeparam name="TSource">The stored row.</typeparam>
+    /// <typeparam name="TResult">The view.</typeparam>
     public async Task<GridPagedResult<TResult>> PageAsync<TSource, TResult>(
         IQueryable<TSource> query,
         int page,
@@ -49,21 +52,18 @@ public sealed class RtiViews(
     /// <param name="field">The field.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<Contact?> ContactAsync(Guid? id, string field, CancellationToken cancellationToken)
+    /// <exception cref="RequestValidationException">Thrown when the operation is refused.</exception>
+    public Task<Contact?> ContactAsync(Guid? id, string field, CancellationToken cancellationToken)
     {
-        if (id is not { } contactId)
-        {
-            return null;
-        }
-
-        return await contacts.GetByIdAsync(contactId, cancellationToken).ConfigureAwait(false)
-            ?? throw RequestValidationException.ForField(field, "The selected " + field.Replace('_', ' ') + " is invalid.");
+        ArgumentNullException.ThrowIfNull(field);
+        return ContactCoreAsync(id, field, cancellationToken);
     }
 
     /// <summary>Refuses a warehouse that is not in the active company.</summary>
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="RequestValidationException">Thrown when the operation is refused.</exception>
     public async Task EnsureWarehouseAsync(Guid? id, CancellationToken cancellationToken)
     {
         if (id is { } warehouseId && await warehouses.GetByIdAsync(warehouseId, cancellationToken).ConfigureAwait(false) is null)
@@ -76,23 +76,32 @@ public sealed class RtiViews(
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="EntityNotFoundException">Thrown when the operation is refused.</exception>
     public async Task<RtiContainerType> TypeAsync(Guid id, CancellationToken cancellationToken) =>
         await types.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("TYPE_NOT_FOUND");
 
     /// <summary>Every container type by id.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<Dictionary<Guid, RtiContainerType>> TypesAsync(CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyDictionary<Guid, RtiContainerType>> TypesAsync(CancellationToken cancellationToken) =>
         (await types.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).ToDictionary(t => t.Id);
 
     /// <summary>The display names of some contacts.</summary>
     /// <param name="ids">The ids.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<Dictionary<Guid, string>> NamesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var wanted = ids.Distinct().ToList();
         var rows = await contacts.ListAsync(c => wanted.Contains(c.Id), cancellationToken).ConfigureAwait(false);
         return rows.ToDictionary(c => c.Id, c => c.DisplayName);
+    }
+
+    private async Task<Contact?> ContactCoreAsync(Guid? id, string field, CancellationToken cancellationToken)
+    {
+        var contact = id is { } contactId ? await contacts.GetByIdAsync(contactId, cancellationToken).ConfigureAwait(false) : null;
+        return contact is null && id is not null
+            ? throw RequestValidationException.ForField(field, "The selected " + field.Replace('_', ' ') + " is invalid.")
+            : contact;
     }
 }

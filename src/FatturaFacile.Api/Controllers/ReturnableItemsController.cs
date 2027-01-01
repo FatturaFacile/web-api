@@ -16,13 +16,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>Dashboard, container types and demurrage rules of the returnable transport items, module "rti".</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/rti")]
 [Produces("application/json")]
 [RequireTenantContext]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemsController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     /// <summary>The module of the endpoints.</summary>
@@ -32,6 +32,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("dashboard", Name = "rti.dashboard")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Dashboard(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiDashboardQuery(), cancellationToken).ConfigureAwait(false)));
@@ -46,6 +47,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("container-types", Name = "rti.container-types.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Types(
         [FromQuery] string? category,
@@ -62,6 +64,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("container-types/{id:guid}", Name = "rti.container-types.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Type(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiContainerTypeQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -71,6 +74,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("container-types", Name = "rti.container-types.store")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> StoreType([FromBody] RtiContainerTypeInput input, CancellationToken cancellationToken)
     {
@@ -84,6 +88,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPut("container-types/{id:guid}", Name = "rti.container-types.update")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> UpdateType(Guid id, [FromBody] RtiContainerTypeInput input, CancellationToken cancellationToken)
     {
@@ -96,6 +101,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpDelete("container-types/{id:guid}", Name = "rti.container-types.destroy")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> DestroyType(Guid id, CancellationToken cancellationToken)
     {
@@ -113,6 +119,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("rules", Name = "rti.rules.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Rules(
         [FromQuery(Name = "rti_container_type_id")] Guid? typeId,
@@ -132,6 +139,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("rules/resolve", Name = "rti.rules.resolve")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Resolve(
         [FromQuery(Name = "rti_container_type_id")] Guid typeId,
@@ -146,6 +154,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("rules/{id:guid}", Name = "rti.rules.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Rule(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiRuleQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -155,6 +164,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("rules", Name = "rti.rules.store")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> StoreRule([FromBody] RtiRuleInput input, CancellationToken cancellationToken)
     {
@@ -168,6 +178,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPut("rules/{id:guid}", Name = "rti.rules.update")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> UpdateRule(Guid id, [FromBody] RtiRuleInput input, CancellationToken cancellationToken)
     {
@@ -180,6 +191,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpDelete("rules/{id:guid}", Name = "rti.rules.destroy")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> DestroyRule(Guid id, CancellationToken cancellationToken)
     {

@@ -170,10 +170,8 @@ public sealed class RtiUnitHandlers(
         return unit;
     }
 
-    private async Task<RtiUnitDto> HandleCoreAsync(GetRtiUnitQuery request, CancellationToken cancellationToken)
-    {
-        return RtiUnitDto.From(await UnitAsync(request.Id, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task<RtiUnitDto> HandleCoreAsync(GetRtiUnitQuery request, CancellationToken cancellationToken) =>
+        RtiUnitDto.From(await UnitAsync(request.Id, cancellationToken).ConfigureAwait(false));
 
     private async Task<RtiScanDto> HandleCoreAsync(ScanRtiUnitQuery request, CancellationToken cancellationToken)
     {
@@ -202,7 +200,7 @@ public sealed class RtiUnitHandlers(
         var moves = await movements.ListAsync(m => m.UnitId == unit.Id, cancellationToken).ConfigureAwait(false);
         var washes = await cycles.ListAsync(c => c.UnitId == unit.Id, cancellationToken).ConfigureAwait(false);
         var events = moves
-            .Select(m => new RtiTimelineEventDto("movement", m.MovementDate, m.Id, m.MovementType, m.MovementNumber, null, m.Notes))
+            .Select(m => new RtiTimelineEventDto("movement", m.MovementDate, m.Id, m.MovementType, m.MovementNumber, Status: null, m.Notes))
             .Concat(washes.Select(c => new RtiTimelineEventDto(
                 "cycle",
                 (c.CompletedAt ?? c.StartedAt ?? c.CreatedAt) is { } at ? DateOnly.FromDateTime(at) : null,
@@ -213,7 +211,7 @@ public sealed class RtiUnitHandlers(
                 c.Notes)))
             .OrderBy(e => e.At)
             .ToList();
-        var open = moves.FirstOrDefault(m => !m.IsFullyClosed && RtiVocabulary.OpeningMovements.Contains(m.MovementType));
+        var open = moves.FirstOrDefault(m => !m.IsFullyClosed && RtiVocabulary.OpeningMovements.Contains(m.MovementType, StringComparer.Ordinal));
         RtiUnitDemurrageDto? demurrage = null;
         if (open is not null)
         {
@@ -250,7 +248,7 @@ public sealed class RtiUnitHandlers(
 
         var unit = await UnitAsync(id, cancellationToken).ConfigureAwait(false);
         await EnsureFreeAsync(unit.Id, input.SerialNumber ?? unit.SerialNumber, input.QrCode, input.RfidEpc, cancellationToken).ConfigureAwait(false);
-        if (input.Status is { } status && status != unit.Status)
+        if (input.Status is { } status && !string.Equals(status, unit.Status, StringComparison.Ordinal))
         {
             if (RtiVocabulary.IsOutside(status) || RtiVocabulary.IsOutside(unit.Status))
             {

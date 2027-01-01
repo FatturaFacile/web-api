@@ -16,13 +16,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>Demurrage and buyout billings, module "rti".</summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/rti/billings")]
 [Produces("application/json")]
 [RequireTenantContext]
-/// <param name="mediator">The mediator.</param>
-/// <param name="messages">The messages.</param>
 public sealed class ReturnableItemBillingsController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = ReturnableItemsController.Module;
@@ -37,6 +37,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("", Name = "rti.billings.index")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Index(
         [FromQuery] string? status,
@@ -53,6 +54,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("{id:guid}", Name = "rti.billings.show")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiBillingQuery(id), cancellationToken).ConfigureAwait(false)));
@@ -62,6 +64,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("preview", Name = "rti.billings.preview")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
     public async Task<IActionResult> Preview([FromBody] RtiBillingRunInput input, CancellationToken cancellationToken) =>
         await AnswerAsync(await mediator.Send(new PreviewRtiBillingQuery(input), cancellationToken).ConfigureAwait(false), "billing_previewed", cancellationToken).ConfigureAwait(false);
@@ -71,6 +74,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("generate", Name = "rti.billings.generate")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Generate([FromBody] RtiBillingRunInput input, CancellationToken cancellationToken)
     {
@@ -84,6 +88,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("{id:guid}/approve", Name = "rti.billings.approve")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(await mediator.Send(new ApproveRtiBillingCommand(id), cancellationToken).ConfigureAwait(false), "billing_approved", cancellationToken).ConfigureAwait(false);
@@ -93,6 +98,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("{id:guid}/cancel", Name = "rti.billings.cancel")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(await mediator.Send(new CancelRtiBillingCommand(id), cancellationToken).ConfigureAwait(false), "billing_cancelled", cancellationToken).ConfigureAwait(false);
@@ -102,6 +108,7 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpPost("{id:guid}/invoice", Name = "rti.billings.invoice")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> Invoice(Guid id, CancellationToken cancellationToken) =>
         await AnswerAsync(await mediator.Send(new InvoiceRtiBillingCommand(id), cancellationToken).ConfigureAwait(false), "billing_invoiced", cancellationToken).ConfigureAwait(false);

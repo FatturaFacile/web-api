@@ -94,7 +94,7 @@ public sealed class RtiPortalHandlers(
         var query = requests.Query()
             .Where(r => r.CounterpartyType == link.CounterpartyType && r.CounterpartyId == link.CounterpartyId)
             .OrderByDescending(r => r.RequestedPickupDate).ThenByDescending(r => r.RequestNumber);
-        return await views.PageAsync(query, request.Page, request.PerPage, r => RtiPickupService.View(r, null), cancellationToken).ConfigureAwait(false);
+        return await views.PageAsync(query, request.Page, request.PerPage, r => RtiPickupService.View(r, name: null), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<RtiPickupDto> HandleCoreAsync(CreateRtiPortalPickupCommand request, CancellationToken cancellationToken)

@@ -126,10 +126,8 @@ public sealed class RtiPickupHandlers(
             cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<RtiPickupDto> HandleCoreAsync(GetRtiPickupQuery request, CancellationToken cancellationToken)
-    {
-        return await ViewAsync(await FindAsync(request.Id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-    }
+    private async Task<RtiPickupDto> HandleCoreAsync(GetRtiPickupQuery request, CancellationToken cancellationToken) =>
+        await ViewAsync(await FindAsync(request.Id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     private async Task<RtiPickupDto> HandleCoreAsync(ScheduleRtiPickupCommand request, CancellationToken cancellationToken)
     {
