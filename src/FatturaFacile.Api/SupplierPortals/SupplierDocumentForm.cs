@@ -12,11 +12,11 @@ public sealed class SupplierDocumentForm
 {
     /// <summary>Gets or sets the supplier, ignored for a supplier session.</summary>
     [FromForm(Name = "supplier_id")]
-    public Guid SupplierId { get; set; }
+    public Guid? SupplierId { get; set; }
 
     /// <summary>Gets or sets the requirement.</summary>
     [FromForm(Name = "requirement_id")]
-    public Guid RequirementId { get; set; }
+    public Guid? RequirementId { get; set; }
 
     /// <summary>Gets or sets the reference.</summary>
     [FromForm(Name = "reference")]
@@ -59,6 +59,6 @@ public sealed class SupplierDocumentForm
             throw SupplierPortalErrors.Invalid("file_too_large", "file", "The file is too large.");
         }
 
-        return new DocumentContent(RequirementId, Reference, IssuedAt, ExpiresAt, Notes, bytes, File?.FileName);
+        return new DocumentContent(RequirementId ?? Guid.Empty, Reference, IssuedAt, ExpiresAt, Notes, bytes, File?.FileName);
     }
 }

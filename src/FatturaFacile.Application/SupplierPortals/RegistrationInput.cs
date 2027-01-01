@@ -16,13 +16,13 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="ContactEmail">The address of the contact person.</param>
 /// <param name="ContactPhone">The phone of the contact person.</param>
 public sealed record RegistrationInput(
-    string? LegalName,
-    string? Country,
-    string? VatNumber,
-    string? TaxCode,
-    string? AddressLine,
-    string? PostalCode,
-    string? City,
-    string? ContactName,
-    string? ContactEmail,
-    string? ContactPhone);
+    string? LegalName = null,
+    string? Country = null,
+    string? VatNumber = null,
+    string? TaxCode = null,
+    string? AddressLine = null,
+    string? PostalCode = null,
+    string? City = null,
+    string? ContactName = null,
+    string? ContactEmail = null,
+    string? ContactPhone = null);

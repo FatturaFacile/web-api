@@ -74,7 +74,7 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Register([FromBody] RegistrationInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new SubmitRegistrationCommand(PortalHttpRequest.BearerToken(Request), input ?? new RegistrationInput(null, null, null, null, null, null, null, null, null, null), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+        await SavedAsync(await mediator.Send(new SubmitRegistrationCommand(PortalHttpRequest.BearerToken(Request), input ?? new RegistrationInput(), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     /// <summary>Asks for a change.</summary>
     /// <param name="input">The request body.</param>

@@ -149,7 +149,7 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Requirements([FromQuery] string? country, [FromQuery] string? active, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new ListDocumentRequirementsQuery(country, active is "1" or "true"), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new ListDocumentRequirementsQuery(country, string.Equals(active, "1", StringComparison.Ordinal) || string.Equals(active, "true", StringComparison.Ordinal)), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Creates a requirement.</summary>
     /// <param name="input">The request body.</param>

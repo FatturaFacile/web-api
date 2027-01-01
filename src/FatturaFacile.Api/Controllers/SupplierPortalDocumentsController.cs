@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Operations;
@@ -50,6 +51,7 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     public async Task<IActionResult> Store([FromForm] SupplierDocumentForm form, CancellationToken cancellationToken) =>
         await SavedAsync(await mediator.Send(new StoreSupplierDocumentCommand(form?.SupplierId ?? Guid.Empty, await SupplierDocumentForm.ReadAsync(form, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
 
@@ -110,10 +112,10 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     }
 
     /// <summary>The change requests.</summary>
+    /// <param name="supplierId">The supplier.</param>
     /// <param name="status">The status.</param>
     /// <param name="page">The page.</param>
     /// <param name="perPage">The page size.</param>
-    /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("profile-changes", Name = "supplier-portal.profile-changes.index")]
