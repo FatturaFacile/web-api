@@ -146,6 +146,12 @@ public static class ProblemMapper
             return "RTI.ERR." + code["rti.".Length..];
         }
 
+        // The inventory optimization texts are the seeded "INVENTORY_OPTIMIZATION.ERR." entries.
+        if (code.StartsWith("inventory_optimization.", StringComparison.Ordinal))
+        {
+            return "INVENTORY_OPTIMIZATION.ERR." + code["inventory_optimization.".Length..];
+        }
+
         // The consignment stock texts are the seeded "CONSIGNMENT.ERR." entries.
         return code.StartsWith("consignment.", StringComparison.Ordinal) ? "CONSIGNMENT.ERR." + code["consignment.".Length..] : null;
     }

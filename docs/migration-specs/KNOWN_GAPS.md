@@ -217,6 +217,18 @@ Purchase orders, supplier invoices and three-way match discrepancies are decided
 - The Angular SPA has no approve/reject action for a supplier invoice (`POST /api/v1/procurement/supplier-invoices/{id}/approve|reject`); until then approvers use the approval inbox.
 - The unit and HTTP tests of this change are written but have not been run.
 
+## T2-164 / T2-165 / T2-166 multi-echelon-inventory
+
+- Multi-echelon inventory optimization (the 35 legacy `inventory-optimization` routes):
+  - There is no scheduled recalculation: `POST /recalculate` is the only trigger.
+  - A calculation already turned into a purchase requisition draft can reappear after a recalculation, because an open requisition does not count as incoming stock.
+  - Demand is the outbound stock movements of the bins; the calculation loads the movements, quants and purchase orders of the window in memory, without batching.
+  - The default policy is not written until someone saves it.
+  - Consortium demand is matched across companies by item SKU.
+  - The requisition draft has no cost center, project or catalogue item, and its lines use the unit "PCS".
+  - The frontend pages were not checked against the new routes.
+  - Unit and HTTP tests are written and compiled, but have not been run.
+
 ## T2-205 to T2-208 returnable-transport-items
 
 Container types, serialized units, demurrage rules, custody movements, balances, statements, the Art. 15 deposit ledger, billing, sanitation, pickup requests, the account-less portal and the dashboard are under `/api/v1/rti` and `/api/v1/public/rti-portal`. Open:

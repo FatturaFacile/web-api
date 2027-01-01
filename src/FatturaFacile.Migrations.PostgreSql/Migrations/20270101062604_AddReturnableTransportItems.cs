@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FatturaFacile.Migrations.PostgreSql.Migrations;
 
 /// <inheritdoc />
-public partial class _20270101055731_AddReturnableTransportItems : Migration
+public partial class _20270101062604_AddReturnableTransportItems : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

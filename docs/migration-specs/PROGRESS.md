@@ -625,9 +625,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-161: `marketplace 1/2`
 - [ ] T2-162: `marketplace 2/2`
 - [ ] T2-163: `mcp-server`
-- [ ] T2-164: `multi-echelon-inventory 1/3`
-- [ ] T2-165: `multi-echelon-inventory 2/3`
-- [ ] T2-166: `multi-echelon-inventory 3/3`
+- [x] T2-164: `multi-echelon-inventory 1/3` (policies, ABC/XYZ classification, Croston, seasonal indices; both provider migrations; tests written and compiled, not run; see KNOWN_GAPS.md)
+- [x] T2-165: `multi-echelon-inventory 2/3` (safety stock, reorder point, EOQ, inter-branch transfer suggestions creating transfer orders, purchase requisition drafts, analytics and service level simulation; tests not run)
+- [x] T2-166: `multi-echelon-inventory 3/3` (purchasing consortia with consented members, price breaks, demand runs, cost allocation and statements; 35 routes in total, frontend not checked; tests not run)
 - [ ] T2-167: `notary-vertical 1/3`
 - [ ] T2-168: `notary-vertical 2/3`
 - [ ] T2-169: `notary-vertical 3/3`
