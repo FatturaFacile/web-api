@@ -1762,6 +1762,45 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the CRM segments.</summary>
     public DbSet<CrmSegment> CrmSegments => Set<CrmSegment>();
 
+    /// <summary>Gets the crm accounts set.</summary>
+    public DbSet<CrmAccount> CrmAccounts => Set<CrmAccount>();
+
+    /// <summary>Gets the crm contact roles set.</summary>
+    public DbSet<CrmContactRole> CrmContactRoles => Set<CrmContactRole>();
+
+    /// <summary>Gets the crm party links set.</summary>
+    public DbSet<CrmPartyLink> CrmPartyLinks => Set<CrmPartyLink>();
+
+    /// <summary>Gets the crm account health profiles set.</summary>
+    public DbSet<CrmAccountHealthProfile> CrmAccountHealthProfiles => Set<CrmAccountHealthProfile>();
+
+    /// <summary>Gets the crm lead sources set.</summary>
+    public DbSet<CrmLeadSource> CrmLeadSources => Set<CrmLeadSource>();
+
+    /// <summary>Gets the crm leads set.</summary>
+    public DbSet<CrmLead> CrmLeads => Set<CrmLead>();
+
+    /// <summary>Gets the crm pipelines set.</summary>
+    public DbSet<CrmPipeline> CrmPipelines => Set<CrmPipeline>();
+
+    /// <summary>Gets the crm pipeline stages set.</summary>
+    public DbSet<CrmPipelineStage> CrmPipelineStages => Set<CrmPipelineStage>();
+
+    /// <summary>Gets the crm loss reasons set.</summary>
+    public DbSet<CrmLossReason> CrmLossReasons => Set<CrmLossReason>();
+
+    /// <summary>Gets the crm opportunities set.</summary>
+    public DbSet<CrmOpportunity> CrmOpportunities => Set<CrmOpportunity>();
+
+    /// <summary>Gets the crm opportunity line items set.</summary>
+    public DbSet<CrmOpportunityLineItem> CrmOpportunityLineItems => Set<CrmOpportunityLineItem>();
+
+    /// <summary>Gets the crm opportunity stage history set.</summary>
+    public DbSet<CrmOpportunityStageHistory> CrmOpportunityStageHistory => Set<CrmOpportunityStageHistory>();
+
+    /// <summary>Gets the crm activities set.</summary>
+    public DbSet<CrmActivity> CrmActivities => Set<CrmActivity>();
+
     /// <summary>Gets the delivery log.</summary>
     public DbSet<DeliveryLog> DeliveryLogs => Set<DeliveryLog>();
 
