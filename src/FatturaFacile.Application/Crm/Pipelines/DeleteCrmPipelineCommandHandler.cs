@@ -10,6 +10,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="DeleteCrmPipelineCommand"/>.</summary>
+/// <param name="pipelines">The pipelines.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteCrmPipelineCommandHandler(
     IRepository<CrmPipeline> pipelines,
     IRepository<CrmPipelineStage> stages,

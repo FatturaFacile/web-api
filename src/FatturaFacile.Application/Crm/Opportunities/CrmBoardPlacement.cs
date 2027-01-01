@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Keeps the order of the deals inside a board column.</summary>
+/// <param name="opportunities">The opportunities.</param>
 public sealed class CrmBoardPlacement(IRepository<CrmOpportunity> opportunities)
 {
     /// <summary>Returns the position after the last deal of a stage.</summary>
@@ -25,9 +26,14 @@ public sealed class CrmBoardPlacement(IRepository<CrmOpportunity> opportunities)
     /// <param name="position">The position from zero, or null for the end.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task PlaceAsync(CrmOpportunity deal, int? position, CancellationToken cancellationToken)
+    public Task PlaceAsync(CrmOpportunity deal, int? position, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(deal);
+        return PlaceCoreAsync(deal, position, cancellationToken);
+    }
+
+    private async Task PlaceCoreAsync(CrmOpportunity deal, int? position, CancellationToken cancellationToken)
+    {
         var stageId = deal.StageId;
         var id = deal.Id;
         var column = (await opportunities.ListAsync(o => o.StageId == stageId && o.Id != id, cancellationToken).ConfigureAwait(false))

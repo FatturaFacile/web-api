@@ -12,6 +12,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="GetCrmOpportunityHistoryQuery"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="history">The history.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class GetCrmOpportunityHistoryQueryHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmOpportunityStageHistory> history,

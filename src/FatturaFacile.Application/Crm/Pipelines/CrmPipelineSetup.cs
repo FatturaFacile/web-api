@@ -8,6 +8,11 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Creates the default pipeline and installs the standard sales catalog. Changes are saved by the caller unless said otherwise.</summary>
+/// <param name="pipelines">The pipelines.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="lossReasons">The loss reasons.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class CrmPipelineSetup(
     IRepository<CrmPipeline> pipelines,
     IRepository<CrmPipelineStage> stages,
@@ -81,10 +86,8 @@ public sealed class CrmPipelineSetup(
                 }
             }
 
-            if (pipeline.Translations is null)
-            {
-                pipeline.Translations = definition.Translations;
-            }
+            pipeline.Translations ??= definition.Translations;
+            pipelines.Update(pipeline);
 
             counts.Stages += await InstallStagesAsync(pipeline.Id, definition.StagePrefix, cancellationToken).ConfigureAwait(false);
         }

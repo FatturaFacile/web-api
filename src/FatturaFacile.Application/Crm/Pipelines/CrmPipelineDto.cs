@@ -26,7 +26,7 @@ public sealed class CrmPipelineDto
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the translations.</summary>
-    public IReadOnlyDictionary<string, string>? Translations { get; set; } = null;
+    public IReadOnlyDictionary<string, string>? Translations { get; set; }
 
     /// <summary>Gets or sets the sequence.</summary>
     public int Sequence { get; set; }
@@ -41,5 +41,5 @@ public sealed class CrmPipelineDto
     public int OpportunitiesCount { get; set; }
 
     /// <summary>Gets or sets the stages.</summary>
-    public IReadOnlyList<CrmStageDto>? Stages { get; set; } = null;
+    public IReadOnlyList<CrmStageDto>? Stages { get; set; }
 }

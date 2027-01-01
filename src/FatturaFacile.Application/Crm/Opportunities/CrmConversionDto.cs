@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Crm.Accounts;
-using FatturaFacile.Domain.Crm;
 
 namespace FatturaFacile.Application.Crm.Opportunities;
 
@@ -17,11 +16,11 @@ public sealed class CrmConversionDto
     public Guid ContactId { get; set; }
 
     /// <summary>Gets or sets the contact.</summary>
-    public CrmAccountContactDto? Contact { get; set; } = null;
+    public CrmAccountContactDto? Contact { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the record has the "contact linked" flag.</summary>
     public bool ContactLinked { get; set; }
 
     /// <summary>Gets or sets the opportunity.</summary>
-    public CrmOpportunityDto? Opportunity { get; set; } = null;
+    public CrmOpportunityDto? Opportunity { get; set; }
 }

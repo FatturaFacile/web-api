@@ -306,3 +306,16 @@ Every mailer of the platform sends through the server of the `Mail` configuratio
 - An invitation mail that fails is only logged (the invitation stays and can be resent); it is written in Italian, the language the invitation flow passes.
 - Dunning over SMS, WhatsApp and PEC and report delivery over Telegram, webhook and SFTP still have no transport.
 - Bounces and delivery receipts are not read back.
+
+## CRM sales core (GAP-01..GAP-05, partial)
+
+Pipelines and stages, accounts, leads, opportunities, activities and loss reasons are ported. Still open:
+
+- Not built yet: lead scoring, routing, deduplication and merges, behaviour events, lead sources and capture webhooks, campaigns (a non-null `campaign_id` is rejected until they exist), automation sequences, partners and MDF, CPQ, territories, forecasts and quotas, consents.
+- Customer 360 (`GET customers/{id}/360` and `/timeline`) has no endpoint.
+- Activity reminders are stored (`reminder_at`) but no job sends them.
+- The Laravel audit ledger entries of accounts and opportunities are not written.
+- The account health does not count the SLA breaches of the customer's tickets in the risk score; open and overdue receivables stay 0, the Laravel default of the request.
+- The approval of a large deal starts only when a published workflow definition has the Laravel code (for example `HIGH_VALUE_OPPORTUNITY_APPROVAL`) and the subject `crm_opportunity`; none is seeded.
+- Disqualifying a lead no longer requires a reason, because the screen contract makes it optional.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.

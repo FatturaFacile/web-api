@@ -43,7 +43,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Reads a pipeline.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("pipelines/{id:guid}")]
@@ -70,7 +70,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Updates a pipeline.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -84,7 +84,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Deletes a pipeline.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("pipelines/{id:guid}")]
@@ -109,19 +109,19 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Reads the sales board of a pipeline or of the default one.</summary>
-    /// <param name="id">The id.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="id">The identifier.</param>
+    /// <param name="ownerUserId">The owner user id.</param>
     /// <param name="from">The from.</param>
     /// <param name="to">The to.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="forecastCategory">The forecast category.</param>
     /// <param name="search">The search.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="perColumn">The per column.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("pipelines/{id}/board")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Board(string id, [FromQuery(Name = "owner_user_id")] Guid? ownerUserId = null, [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, [FromQuery(Name = "forecast_category")] string? forecastCategory = null, [FromQuery] string? search = null, [FromQuery(Name = "per_column")] int? perColumn = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> Board(string id, [FromQuery(Name = "owner_user_id")] Guid? ownerUserId, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, [FromQuery(Name = "forecast_category")] string? forecastCategory, [FromQuery] string? search, [FromQuery(Name = "per_column")] int? perColumn, CancellationToken cancellationToken)
     {
         Guid? pipelineId = null;
         if (!string.Equals(id, "default", StringComparison.Ordinal))
@@ -150,13 +150,13 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Lists the stages.</summary>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="pipelineId">The pipeline id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("pipeline-stages")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListStages([FromQuery(Name = "pipeline_id")] Guid? pipelineId = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListStages([FromQuery(Name = "pipeline_id")] Guid? pipelineId, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmStagesQuery(pipelineId), cancellationToken).ConfigureAwait(false);
         var message = await messages.ForResourceAsync("retrieved", "stage", cancellationToken).ConfigureAwait(false);
@@ -189,7 +189,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Updates a stage.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -203,7 +203,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Deletes a stage.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("pipeline-stages/{id:guid}")]
@@ -242,7 +242,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Updates a loss reason.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -256,7 +256,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Deletes a loss reason.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("loss-reasons/{id:guid}")]
@@ -269,7 +269,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     }
 
     /// <summary>Analyses the lost deals.</summary>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="pipelineId">The pipeline id.</param>
     /// <param name="from">The from.</param>
     /// <param name="to">The to.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -277,7 +277,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     [HttpGet("reports/loss-analysis")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> LossAnalysis([FromQuery(Name = "pipeline_id")] Guid? pipelineId = null, [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> LossAnalysis([FromQuery(Name = "pipeline_id")] Guid? pipelineId, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new GetCrmLossAnalysisQuery(pipelineId, from, to), cancellationToken).ConfigureAwait(false);
         return Ok(result);

@@ -10,6 +10,7 @@ using FatturaFacile.Domain.Workflows;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Records the decision of an approval workflow on its deal.</summary>
+/// <param name="opportunities">The opportunities.</param>
 public sealed class CrmOpportunityWorkflowOutcome(IRepository<CrmOpportunity> opportunities) : IWorkflowOutcomeHandler
 {
     /// <inheritdoc/>

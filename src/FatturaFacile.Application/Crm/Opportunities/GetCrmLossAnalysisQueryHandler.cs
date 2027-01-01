@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="GetCrmLossAnalysisQuery"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="reasons">The reasons.</param>
 public sealed class GetCrmLossAnalysisQueryHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmLossReason> reasons)
@@ -24,11 +26,23 @@ public sealed class GetCrmLossAnalysisQueryHandler(
 
     private async Task<CrmLossAnalysisDto> HandleCoreAsync(GetCrmLossAnalysisQuery request, CancellationToken cancellationToken)
     {
-        var lost = (await opportunities.ListAsync(o => o.Status == CrmOpportunityStatuses.Lost, cancellationToken).ConfigureAwait(false))
-            .Where(o => (request.PipelineId is not { } pipeline || o.PipelineId == pipeline)
-                && (request.From is not { } from || o.ActualCloseDate >= from)
-                && (request.To is not { } to || o.ActualCloseDate <= to))
-            .ToList();
+        IEnumerable<CrmOpportunity> rows = await opportunities.ListAsync(o => o.Status == CrmOpportunityStatuses.Lost, cancellationToken).ConfigureAwait(false);
+        if (request.PipelineId is { } pipeline)
+        {
+            rows = rows.Where(o => o.PipelineId == pipeline);
+        }
+
+        if (request.From is { } from)
+        {
+            rows = rows.Where(o => o.ActualCloseDate >= from);
+        }
+
+        if (request.To is { } to)
+        {
+            rows = rows.Where(o => o.ActualCloseDate <= to);
+        }
+
+        var lost = rows.ToList();
         var catalog = await reasons.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var labels = catalog.ToDictionary(r => r.Code, r => CrmText.Label(r.Translations, r.Name), StringComparer.Ordinal);
         return new CrmLossAnalysisDto

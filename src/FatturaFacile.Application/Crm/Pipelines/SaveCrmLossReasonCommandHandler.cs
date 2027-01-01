@@ -12,6 +12,9 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="SaveCrmLossReasonCommand"/>.</summary>
+/// <param name="reasons">The reasons.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class SaveCrmLossReasonCommandHandler(
     IRepository<CrmLossReason> reasons,
     IUnitOfWork unitOfWork,

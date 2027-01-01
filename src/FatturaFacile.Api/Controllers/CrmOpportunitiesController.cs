@@ -31,25 +31,25 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     private const string Module = "crm";
 
     /// <summary>Lists the deals.</summary>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="pipelineId">The pipeline id.</param>
+    /// <param name="ownerUserId">The owner user id.</param>
     /// <param name="status">The status.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="forecastCategory">The forecast category.</param>
+    /// <param name="stageCode">The stage code.</param>
     /// <param name="search">The search.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("opportunities")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListOpportunities([FromQuery(Name = "pipeline_id")] Guid? pipelineId = null, [FromQuery(Name = "owner_user_id")] Guid? ownerUserId = null, [FromQuery] string? status = null, [FromQuery(Name = "forecast_category")] string? forecastCategory = null, [FromQuery(Name = "stage_code")] string? stageCode = null, [FromQuery] string? search = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListOpportunities([FromQuery(Name = "pipeline_id")] Guid? pipelineId, [FromQuery(Name = "owner_user_id")] Guid? ownerUserId, [FromQuery] string? status, [FromQuery(Name = "forecast_category")] string? forecastCategory, [FromQuery(Name = "stage_code")] string? stageCode, [FromQuery] string? search, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmOpportunitiesQuery(GridRequestReader.Read(Request.Query), pipelineId, ownerUserId, status, forecastCategory, stageCode, search), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "opportunity", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reads a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("opportunities/{id:guid}")]
@@ -77,7 +77,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Deletes a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("opportunities/{id:guid}")]
@@ -90,7 +90,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Moves a deal to a stage by code.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -105,7 +105,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Moves a deal on the board.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -119,7 +119,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Writes the notes of a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -133,7 +133,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Reads the stage history of a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("opportunities/{id:guid}/history")]
@@ -147,7 +147,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Creates the sales quote of a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpPost("opportunities/{id:guid}/quote")]
@@ -161,7 +161,7 @@ public sealed class CrmOpportunitiesController(ISender mediator, ResourceMessage
     }
 
     /// <summary>Creates the project of a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpPost("opportunities/{id:guid}/project")]

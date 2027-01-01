@@ -10,6 +10,8 @@ namespace FatturaFacile.Application.Crm.Leads;
 /// <summary>Validates <see cref="SaveCrmLeadCommand"/>.</summary>
 public sealed class SaveCrmLeadCommandValidator : AbstractValidator<SaveCrmLeadCommand>
 {
+    private static readonly string[] Allowed = [CrmLeadStatuses.New, CrmLeadStatuses.Contacting, CrmLeadStatuses.Engaged, CrmLeadStatuses.Archived];
+
     /// <summary>Initializes a new instance of the <see cref="SaveCrmLeadCommandValidator"/> class.</summary>
     public SaveCrmLeadCommandValidator()
     {
@@ -21,7 +23,7 @@ public sealed class SaveCrmLeadCommandValidator : AbstractValidator<SaveCrmLeadC
         _ = RuleFor(c => c.Phone.Value).MaximumLength(50).OverridePropertyName("phone");
         _ = RuleFor(c => c.Website.Value).MaximumLength(255).OverridePropertyName("website");
         _ = RuleFor(c => c.Country.Value).Length(2).OverridePropertyName("country").When(c => c.Country.Value is not null);
-        _ = RuleFor(c => c.Status.Value).Must(v => v is null or CrmLeadStatuses.New or CrmLeadStatuses.Contacting or CrmLeadStatuses.Engaged or CrmLeadStatuses.Archived).OverridePropertyName("status").WithMessage("The status is not valid.").When(c => c.Id is not null);
+        _ = RuleFor(c => c.Status.Value).Must(v => v is null || Allowed.Contains(v, StringComparer.Ordinal)).OverridePropertyName("status").WithMessage("The status is not valid.").When(c => c.Id is not null);
         _ = RuleFor(c => c.EstimatedBudget.Value).GreaterThanOrEqualTo(0m).OverridePropertyName("estimated_budget").When(c => c.EstimatedBudget.Value is not null);
         _ = RuleFor(c => c.EstimatedRevenue.Value).GreaterThanOrEqualTo(0m).OverridePropertyName("estimated_revenue").When(c => c.EstimatedRevenue.Value is not null);
         _ = RuleFor(c => c.CompanySize.Value).GreaterThanOrEqualTo(0).OverridePropertyName("company_size").When(c => c.CompanySize.Value is not null);

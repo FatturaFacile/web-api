@@ -49,8 +49,8 @@ public sealed record CreateCrmOpportunityCommand : ICommand<CrmOpportunityDto>, 
     public decimal? DiscountPercentage { get; init; }
 
     /// <summary>Gets the line items.</summary>
-    public List<CrmLineInput>? LineItems { get; init; }
+    public IReadOnlyList<CrmLineInput>? LineItems { get; init; }
 
     /// <summary>Gets the tags.</summary>
-    public List<string>? Tags { get; init; }
+    public IReadOnlyList<string>? Tags { get; init; }
 }

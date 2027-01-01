@@ -11,6 +11,11 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="CreateCrmActivityCommand"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="references">The references.</param>
+/// <param name="touch">The touch.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class CreateCrmActivityCommandHandler(
     IRepository<CrmActivity> activities,
     CrmReferences references,

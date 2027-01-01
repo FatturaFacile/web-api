@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="ListCrmStagesQuery"/>.</summary>
+/// <param name="stages">The stages.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class ListCrmStagesQueryHandler(
     IRepository<CrmPipelineStage> stages,
     IMapper mapper)

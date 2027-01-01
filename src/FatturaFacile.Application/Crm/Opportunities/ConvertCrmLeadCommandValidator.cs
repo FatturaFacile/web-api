@@ -14,8 +14,8 @@ public sealed class ConvertCrmLeadCommandValidator : AbstractValidator<ConvertCr
     public ConvertCrmLeadCommandValidator()
     {
         _ = RuleFor(c => c.NewAccountName).MaximumLength(200);
-        _ = RuleFor(c => c.AccountTier).Must(v => v is null || CrmAccountTiers.All.Contains(v)).WithMessage("The tier is not valid.");
-        _ = RuleFor(c => c.ContactRole).Must(v => v is null || CrmContactRoles.All.Contains(v)).WithMessage("The contact role is not valid.");
+        _ = RuleFor(c => c.AccountTier).Must(v => v is null || CrmAccountTiers.All.Contains(v, StringComparer.Ordinal)).WithMessage("The tier is not valid.");
+        _ = RuleFor(c => c.ContactRole).Must(v => v is null || CrmContactRoles.All.Contains(v, StringComparer.Ordinal)).WithMessage("The contact role is not valid.");
         _ = RuleFor(c => c.OpportunityName).MaximumLength(200);
         _ = RuleFor(c => c.OpportunityAmount).GreaterThanOrEqualTo(0m).When(c => c.OpportunityAmount is not null);
     }

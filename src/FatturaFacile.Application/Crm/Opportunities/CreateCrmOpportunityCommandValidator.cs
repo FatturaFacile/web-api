@@ -17,7 +17,7 @@ public sealed class CreateCrmOpportunityCommandValidator : AbstractValidator<Cre
         _ = RuleFor(c => c.Name).NotEmpty().MaximumLength(200);
         _ = RuleFor(c => c.Amount).NotNull().GreaterThanOrEqualTo(0m);
         _ = RuleFor(c => c.Currency).Length(3).When(c => c.Currency is not null);
-        _ = RuleFor(c => c.ForecastCategory).Must(v => v is null || CrmForecastCategories.All.Contains(v)).WithMessage("The forecast category is not valid.");
+        _ = RuleFor(c => c.ForecastCategory).Must(v => v is null || CrmForecastCategories.All.Contains(v, StringComparer.Ordinal)).WithMessage("The forecast category is not valid.");
         _ = RuleFor(c => c.DiscountPercentage).InclusiveBetween(0m, 100m).When(c => c.DiscountPercentage is not null);
         _ = RuleForEach(c => c.LineItems).ChildRules(line =>
         {

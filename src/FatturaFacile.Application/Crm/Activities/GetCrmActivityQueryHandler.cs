@@ -11,6 +11,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="GetCrmActivityQuery"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class GetCrmActivityQueryHandler(
     IRepository<CrmActivity> activities,
     IMapper mapper)

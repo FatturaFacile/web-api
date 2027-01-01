@@ -116,7 +116,7 @@ public sealed class CrmLeadDto
     public int SiteVisits { get; set; }
 
     /// <summary>Gets or sets the lead source.</summary>
-    public CrmLeadSourceDto? LeadSource { get; set; } = null;
+    public CrmLeadSourceDto? LeadSource { get; set; }
 
     /// <summary>Gets or sets the converted at.</summary>
     public DateTime? ConvertedAt { get; set; }
@@ -131,7 +131,7 @@ public sealed class CrmLeadDto
     public Guid? ConvertedOpportunityId { get; set; }
 
     /// <summary>Gets or sets the tags.</summary>
-    public IReadOnlyList<string>? Tags { get; set; } = null;
+    public IReadOnlyList<string>? Tags { get; set; }
 
     /// <summary>Gets or sets the created at.</summary>
     public DateTime? CreatedAt { get; set; }

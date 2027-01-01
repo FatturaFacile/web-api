@@ -11,5 +11,5 @@ public sealed class CrmMoveResultDto
     public CrmOpportunityDto Opportunity { get; set; } = new();
 
     /// <summary>Gets or sets the stage totals.</summary>
-    public IReadOnlyDictionary<string, CrmColumnTotalsDto> StageTotals { get; set; }
+    public IReadOnlyDictionary<string, CrmColumnTotalsDto> StageTotals { get; set; } = new Dictionary<string, CrmColumnTotalsDto>(StringComparer.Ordinal);
 }

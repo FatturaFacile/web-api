@@ -12,6 +12,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="ListCrmInteractionsQuery"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="contacts">The contacts.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class ListCrmInteractionsQueryHandler(
     IRepository<CrmActivity> activities,
     IRepository<Contact> contacts,
@@ -34,13 +38,13 @@ public sealed class ListCrmInteractionsQueryHandler(
             throw EntityNotFoundException.For(nameof(Contact), contactId);
         }
 
-        var found = await activities.ListAsync(
-            a => a.RelatedType == CrmRelatedTypes.Contact && a.RelatedId == contactId
-                && (a.Type == CrmActivityTypes.Call || a.Type == CrmActivityTypes.Email || a.Type == CrmActivityTypes.Note || a.Type == CrmActivityTypes.Meeting),
-            cancellationToken).ConfigureAwait(false);
+        var found = await activities.ListAsync(a => a.RelatedType == CrmRelatedTypes.Contact && a.RelatedId == contactId, cancellationToken).ConfigureAwait(false);
+        string[] kinds = string.IsNullOrEmpty(request.Type)
+            ? [CrmActivityTypes.Call, CrmActivityTypes.Email, CrmActivityTypes.Note, CrmActivityTypes.Meeting]
+            : [request.Type];
+        var since = request.UpdatedSince ?? DateTime.MinValue;
         var filtered = found
-            .Where(a => string.IsNullOrEmpty(request.Type) || string.Equals(a.Type, request.Type, StringComparison.Ordinal))
-            .Where(a => request.UpdatedSince is not { } since || a.UpdatedAt > since)
+            .Where(a => kinds.Contains(a.Type, StringComparer.Ordinal) && (a.UpdatedAt ?? DateTime.MaxValue) > since)
             .OrderByDescending(a => a.CreatedAt)
             .ToList();
         var perPage = Math.Clamp(request.PerPage, 1, 100);

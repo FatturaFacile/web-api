@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.Crm.Common;
 /// <summary>Reads CRM request bodies: snake_case names, trimmed texts, empty texts as null and partial updates.</summary>
 public static class CrmBody
 {
-    private static readonly JsonSerializerOptions s_options = new()
+    private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
@@ -21,7 +21,8 @@ public static class CrmBody
     /// <summary>Reads a body as a command.</summary>
     /// <typeparam name="T">The command.</typeparam>
     /// <param name="body">The request body.</param>
-    /// <returns>The command.</returns>
+    /// <returns>The command read from the body.</returns>
+    /// <exception cref="FieldRuleViolationException">The request is not valid.</exception>
     public static T Read<T>(JsonElement body)
         where T : new()
     {
@@ -32,7 +33,7 @@ public static class CrmBody
 
         try
         {
-            return body.Deserialize<T>(s_options) ?? new T();
+            return body.Deserialize<T>(Options) ?? new T();
         }
         catch (JsonException exception)
         {

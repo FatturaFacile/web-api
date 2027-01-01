@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Accounts;
 
 /// <summary>Handles <see cref="DeleteCrmAccountCommand"/>.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteCrmAccountCommandHandler(
     IRepository<CrmAccount> accounts,
     IUnitOfWork unitOfWork)

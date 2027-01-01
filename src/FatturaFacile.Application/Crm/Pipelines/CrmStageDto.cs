@@ -20,7 +20,7 @@ public sealed class CrmStageDto
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the translations.</summary>
-    public IReadOnlyDictionary<string, string>? Translations { get; set; } = null;
+    public IReadOnlyDictionary<string, string>? Translations { get; set; }
 
     /// <summary>Gets or sets the sequence.</summary>
     public int Sequence { get; set; }

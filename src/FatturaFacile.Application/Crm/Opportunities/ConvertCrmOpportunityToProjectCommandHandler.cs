@@ -15,6 +15,14 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="ConvertCrmOpportunityToProjectCommand"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="accounts">The accounts.</param>
+/// <param name="projects">The projects.</param>
+/// <param name="nodes">The nodes.</param>
+/// <param name="quoteItems">The quote items.</param>
+/// <param name="references">The references.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class ConvertCrmOpportunityToProjectCommandHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmAccount> accounts,
@@ -37,7 +45,7 @@ public sealed class ConvertCrmOpportunityToProjectCommandHandler(
     {
         var items = await quoteItems.ListAsync(i => i.QuoteId == quoteId, cancellationToken).ConfigureAwait(false);
         var order = 0;
-        foreach (var item in items.OrderBy(i => i.Position).Where(i => !i.IsOptional && i.IsSelected))
+        foreach (var item in items.Where(i => !i.IsOptional && i.IsSelected).OrderBy(i => i.Position))
         {
             order++;
             await nodes.AddAsync(

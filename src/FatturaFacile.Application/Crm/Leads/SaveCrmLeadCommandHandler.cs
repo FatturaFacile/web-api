@@ -14,6 +14,13 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Handles <see cref="SaveCrmLeadCommand"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="sources">The sources.</param>
+/// <param name="references">The references.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="events">The events.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
     IRepository<CrmLeadSource> sources,

@@ -14,10 +14,10 @@ public sealed class CreateCrmActivityCommandValidator : AbstractValidator<Create
     public CreateCrmActivityCommandValidator()
     {
         _ = RuleFor(c => c.Subject).NotEmpty().MaximumLength(200);
-        _ = RuleFor(c => c.Type).Must(v => v is not null && CrmActivityTypes.All.Contains(v)).WithMessage("The activity type is not valid.");
-        _ = RuleFor(c => c.Priority).Must(v => v is null || CrmActivityPriorities.All.Contains(v)).WithMessage("The priority is not valid.");
+        _ = RuleFor(c => c.Type).Must(v => v is not null && CrmActivityTypes.All.Contains(v, StringComparer.Ordinal)).WithMessage("The activity type is not valid.");
+        _ = RuleFor(c => c.Priority).Must(v => v is null || CrmActivityPriorities.All.Contains(v, StringComparer.Ordinal)).WithMessage("The priority is not valid.");
         _ = RuleFor(c => c.RelatedType).NotEmpty().When(c => c.RelatedId is not null);
-        _ = RuleFor(c => c.RelatedType).Must(v => v is null || CrmRelatedTypes.All.Contains(v)).WithMessage("The related type is not valid.");
+        _ = RuleFor(c => c.RelatedType).Must(v => v is null || CrmRelatedTypes.All.Contains(v, StringComparer.Ordinal)).WithMessage("The related type is not valid.");
         _ = RuleFor(c => c.RelatedId).NotNull().When(c => c.RelatedType is not null);
         _ = RuleFor(c => c.DurationMinutes).GreaterThanOrEqualTo(1).When(c => c.DurationMinutes is not null);
         _ = RuleFor(c => c.Location).MaximumLength(255);

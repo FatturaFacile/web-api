@@ -41,7 +41,7 @@ public sealed class CrmAccountHealthDto
     public decimal OverdueReceivableAmount { get; set; }
 
     /// <summary>Gets or sets the evaluation metrics.</summary>
-    public IReadOnlyDictionary<string, object?>? EvaluationMetrics { get; set; } = null;
+    public IReadOnlyDictionary<string, object?>? EvaluationMetrics { get; set; }
 
     /// <summary>Gets or sets the updated at.</summary>
     public DateTime? UpdatedAt { get; set; }

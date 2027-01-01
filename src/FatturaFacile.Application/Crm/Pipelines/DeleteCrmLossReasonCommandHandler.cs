@@ -10,6 +10,9 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="DeleteCrmLossReasonCommand"/>.</summary>
+/// <param name="reasons">The reasons.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteCrmLossReasonCommandHandler(
     IRepository<CrmLossReason> reasons,
     IRepository<CrmOpportunity> opportunities,

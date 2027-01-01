@@ -17,7 +17,7 @@ public sealed class CrmLossReasonDto
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the translations.</summary>
-    public IReadOnlyDictionary<string, string>? Translations { get; set; } = null;
+    public IReadOnlyDictionary<string, string>? Translations { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the record has the "requires competitor" flag.</summary>
     public bool RequiresCompetitor { get; set; }

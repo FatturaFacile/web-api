@@ -10,6 +10,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="ListCrmOpportunitiesQuery"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="grid">The grid.</param>
+/// <param name="presenter">The presenter.</param>
 public sealed class ListCrmOpportunitiesQueryHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmPipelineStage> stages,

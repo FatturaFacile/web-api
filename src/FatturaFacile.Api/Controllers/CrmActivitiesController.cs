@@ -33,31 +33,31 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     /// <summary>Lists the activities.</summary>
     /// <param name="type">The type.</param>
     /// <param name="status">The status.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="assignedUserId">The assigned user id.</param>
+    /// <param name="relatedType">The related type.</param>
+    /// <param name="relatedId">The related id.</param>
     /// <param name="overdue">The overdue.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("activities")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListActivities([FromQuery] string? type = null, [FromQuery] string? status = null, [FromQuery(Name = "assigned_user_id")] string? assignedUserId = null, [FromQuery(Name = "related_type")] string? relatedType = null, [FromQuery(Name = "related_id")] Guid? relatedId = null, [FromQuery] string? overdue = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListActivities([FromQuery] string? type, [FromQuery] string? status, [FromQuery(Name = "assigned_user_id")] string? assignedUserId, [FromQuery(Name = "related_type")] string? relatedType, [FromQuery(Name = "related_id")] Guid? relatedId, [FromQuery] string? overdue, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmActivitiesQuery(GridRequestReader.Read(Request.Query, 25), type, status, assignedUserId, relatedType, relatedId, overdue is "1" or "true"), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "activity", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reads the timeline of a record.</summary>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="relatedType">The related type.</param>
+    /// <param name="relatedId">The related id.</param>
+    /// <param name="includeRelated">The include related.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("activities/timeline")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Timeline([FromQuery(Name = "related_type")] string? relatedType = null, [FromQuery(Name = "related_id")] Guid? relatedId = null, [FromQuery(Name = "include_related")] string? includeRelated = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> Timeline([FromQuery(Name = "related_type")] string? relatedType, [FromQuery(Name = "related_id")] Guid? relatedId, [FromQuery(Name = "include_related")] string? includeRelated, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new GetCrmTimelineQuery(relatedType, relatedId, includeRelated is "1" or "true"), cancellationToken).ConfigureAwait(false);
         var message = await messages.ForResourceAsync("retrieved", "activity", cancellationToken).ConfigureAwait(false);
@@ -65,7 +65,7 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     }
 
     /// <summary>Reads an activity.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("activities/{id:guid}")]
@@ -93,7 +93,7 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     }
 
     /// <summary>Updates an open activity.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -108,7 +108,7 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     }
 
     /// <summary>Completes an activity.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -123,24 +123,24 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     }
 
     /// <summary>Lists the interactions of a contact.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="type">The type.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="updatedSince">The updated since.</param>
     /// <param name="page">The page.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="perPage">The per page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("contacts/{id:guid}/interactions")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListInteractions(Guid id, [FromQuery] string? type = null, [FromQuery(Name = "updated_since")] DateTime? updatedSince = null, [FromQuery] int page = 1, [FromQuery(Name = "per_page")] int perPage = 25, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListInteractions(Guid id, [FromQuery] string? type, [FromQuery(Name = "updated_since")] DateTime? updatedSince, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListCrmInteractionsQuery(id, type, updatedSince, page, perPage), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListCrmInteractionsQuery(id, type, updatedSince, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false);
         return Ok(result);
     }
 
     /// <summary>Records an interaction with a contact.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>

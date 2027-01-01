@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Handles <see cref="DeleteCrmLeadCommand"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
     IUnitOfWork unitOfWork)

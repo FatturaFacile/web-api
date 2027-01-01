@@ -14,6 +14,13 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="CreateCrmOpportunityQuoteCommand"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="accounts">The accounts.</param>
+/// <param name="lines">The lines.</param>
+/// <param name="quotes">The quotes.</param>
+/// <param name="sender">The sender.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class CreateCrmOpportunityQuoteCommandHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmAccount> accounts,

@@ -11,6 +11,11 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="GetCrmTimelineQuery"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="accounts">The accounts.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="leads">The leads.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class GetCrmTimelineQueryHandler(
     IRepository<CrmActivity> activities,
     IRepository<CrmAccount> accounts,
@@ -70,7 +75,7 @@ public sealed class GetCrmTimelineQueryHandler(
         }
 
         var type = request.RelatedType;
-        if (!request.IncludeRelated || !CrmRelatedTypes.All.Contains(type))
+        if (!request.IncludeRelated || !CrmRelatedTypes.All.Contains(type, StringComparer.Ordinal))
         {
             var own = await activities.ListAsync(a => a.RelatedType == type && a.RelatedId == id, cancellationToken).ConfigureAwait(false);
             return [.. own.OrderByDescending(a => a.DueDate).ThenByDescending(a => a.CreatedAt).Select(mapper.Map<CrmActivityDto>)];

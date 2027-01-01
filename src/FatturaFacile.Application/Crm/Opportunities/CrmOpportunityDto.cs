@@ -92,13 +92,13 @@ public sealed class CrmOpportunityDto
     public Guid? OwnerUserId { get; set; }
 
     /// <summary>Gets or sets the owner.</summary>
-    public CrmNamedRef? Owner { get; set; } = null;
+    public CrmNamedRef? Owner { get; set; }
 
     /// <summary>Gets or sets the account.</summary>
-    public CrmAccountRef? Account { get; set; } = null;
+    public CrmAccountRef? Account { get; set; }
 
     /// <summary>Gets or sets the stage.</summary>
-    public CrmStageRef? Stage { get; set; } = null;
+    public CrmStageRef? Stage { get; set; }
 
     /// <summary>Gets or sets the sales quote id.</summary>
     public Guid? SalesQuoteId { get; set; }
@@ -107,10 +107,10 @@ public sealed class CrmOpportunityDto
     public Guid? ProjectId { get; set; }
 
     /// <summary>Gets or sets the tags.</summary>
-    public IReadOnlyList<string>? Tags { get; set; } = null;
+    public IReadOnlyList<string>? Tags { get; set; }
 
     /// <summary>Gets or sets the line items.</summary>
-    public IReadOnlyList<CrmOpportunityLineDto>? LineItems { get; set; } = null;
+    public IReadOnlyList<CrmOpportunityLineDto>? LineItems { get; set; }
 
     /// <summary>Gets or sets the created at.</summary>
     public DateTime? CreatedAt { get; set; }

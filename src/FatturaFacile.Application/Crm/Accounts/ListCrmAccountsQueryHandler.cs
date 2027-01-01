@@ -10,6 +10,9 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Accounts;
 
 /// <summary>Handles <see cref="ListCrmAccountsQuery"/>.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="grid">The grid.</param>
+/// <param name="presenter">The presenter.</param>
 public sealed class ListCrmAccountsQueryHandler(
     IRepository<CrmAccount> accounts,
     IGridQuery grid,

@@ -12,6 +12,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="CompleteCrmActivityCommand"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class CompleteCrmActivityCommandHandler(
     IRepository<CrmActivity> activities,
     IDateTimeProvider clock,

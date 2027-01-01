@@ -7,4 +7,4 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Lists the loss reasons.</summary>
-public sealed record ListCrmLossReasonsQuery() : IQuery<IReadOnlyList<CrmLossReasonDto>>;
+public sealed record ListCrmLossReasonsQuery : IQuery<IReadOnlyList<CrmLossReasonDto>>;

@@ -11,6 +11,11 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Creates a deal with its number, board position and first history row.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="placement">The placement.</param>
+/// <param name="mover">The mover.</param>
+/// <param name="approvals">The approvals.</param>
+/// <param name="clock">The clock.</param>
 public sealed class CrmOpportunityFactory(
     IRepository<CrmOpportunity> opportunities,
     CrmBoardPlacement placement,
@@ -23,10 +28,15 @@ public sealed class CrmOpportunityFactory(
     /// <param name="stage">The first stage.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task AddAsync(CrmOpportunity deal, CrmPipelineStage stage, CancellationToken cancellationToken)
+    public Task AddAsync(CrmOpportunity deal, CrmPipelineStage stage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(deal);
         ArgumentNullException.ThrowIfNull(stage);
+        return AddCoreAsync(deal, stage, cancellationToken);
+    }
+
+    private async Task AddCoreAsync(CrmOpportunity deal, CrmPipelineStage stage, CancellationToken cancellationToken)
+    {
         var now = clock.UtcNow;
         deal.OpportunityNumber = string.Create(CultureInfo.InvariantCulture, $"OPP-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..4].ToUpperInvariant()}");
         deal.StageId = stage.Id;
@@ -36,7 +46,7 @@ public sealed class CrmOpportunityFactory(
         deal.Status = CrmOpportunityStatuses.Open;
         if (string.IsNullOrEmpty(deal.ForecastCategory))
         {
-            deal.ForecastCategory = stage.ForecastCategory is CrmForecastCategories.BestCase or CrmForecastCategories.Commit
+            deal.ForecastCategory = (string.Equals(stage.ForecastCategory, CrmForecastCategories.BestCase, StringComparison.Ordinal) || string.Equals(stage.ForecastCategory, CrmForecastCategories.Commit, StringComparison.Ordinal))
                 ? stage.ForecastCategory
                 : CrmForecastCategories.Pipeline;
         }

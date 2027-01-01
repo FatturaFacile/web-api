@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Responses;
-using FatturaFacile.Domain.Crm;
 
 namespace FatturaFacile.Application.Crm.Accounts;
 
@@ -23,7 +22,7 @@ public sealed class CrmAccountDto
     public Guid? ContactId { get; set; }
 
     /// <summary>Gets or sets the contact.</summary>
-    public CrmAccountContactDto? Contact { get; set; } = null;
+    public CrmAccountContactDto? Contact { get; set; }
 
     /// <summary>Gets or sets the parent account id.</summary>
     public Guid? ParentAccountId { get; set; }
@@ -63,7 +62,7 @@ public sealed class CrmAccountDto
     public DateTime? LastActivityAt { get; set; }
 
     /// <summary>Gets or sets the tags.</summary>
-    public IReadOnlyList<string>? Tags { get; set; } = null;
+    public IReadOnlyList<string>? Tags { get; set; }
 
     /// <summary>Gets or sets the created at.</summary>
     public DateTime? CreatedAt { get; set; }

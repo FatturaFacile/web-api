@@ -32,15 +32,15 @@ public sealed class CrmAccountsController(ISender mediator, ResourceMessages mes
 
     /// <summary>Lists the accounts.</summary>
     /// <param name="tier">The tier.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="churnRisk">The churn risk.</param>
+    /// <param name="contactId">The contact id.</param>
     /// <param name="search">The search.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("accounts")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListAccounts([FromQuery] string? tier = null, [FromQuery(Name = "churn_risk")] string? churnRisk = null, [FromQuery(Name = "contact_id")] Guid? contactId = null, [FromQuery] string? search = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListAccounts([FromQuery] string? tier, [FromQuery(Name = "churn_risk")] string? churnRisk, [FromQuery(Name = "contact_id")] Guid? contactId, [FromQuery] string? search, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmAccountsQuery(GridRequestReader.Read(Request.Query), tier, churnRisk, contactId, search), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "account", cancellationToken).ConfigureAwait(false);
@@ -53,14 +53,14 @@ public sealed class CrmAccountsController(ISender mediator, ResourceMessages mes
     [HttpGet("accounts/party-links")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> PartyLinks([FromQuery] string? outcome = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> PartyLinks([FromQuery] string? outcome, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmPartyLinksQuery(GridRequestReader.Read(Request.Query, 50), outcome), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "account", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reads an account.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("accounts/{id:guid}")]
@@ -74,7 +74,7 @@ public sealed class CrmAccountsController(ISender mediator, ResourceMessages mes
     }
 
     /// <summary>Evaluates the health of an account.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("accounts/{id:guid}/health")]
@@ -102,7 +102,7 @@ public sealed class CrmAccountsController(ISender mediator, ResourceMessages mes
     }
 
     /// <summary>Updates an account.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -117,7 +117,7 @@ public sealed class CrmAccountsController(ISender mediator, ResourceMessages mes
     }
 
     /// <summary>Deletes an account.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("accounts/{id:guid}")]

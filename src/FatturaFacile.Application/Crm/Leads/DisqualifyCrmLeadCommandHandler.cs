@@ -10,6 +10,9 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Handles <see cref="DisqualifyCrmLeadCommand"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DisqualifyCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
     CrmLeadPresenter presenter,

@@ -12,6 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="GetCrmSalesBoardCommand"/>.</summary>
+/// <param name="setup">The setup.</param>
+/// <param name="pipelines">The pipelines.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class GetCrmSalesBoardCommandHandler(
     CrmPipelineSetup setup,
     IRepository<CrmPipeline> pipelines,
@@ -40,13 +46,32 @@ public sealed class GetCrmSalesBoardCommandHandler(
             .ThenBy(s => s.Code, StringComparer.Ordinal)
             .ToList();
         IEnumerable<CrmOpportunity> deals = await opportunities.ListAsync(o => o.PipelineId == pipelineId, cancellationToken).ConfigureAwait(false);
-        deals = deals.Where(d => (request.OwnerUserId is not { } owner || d.OwnerUserId == owner)
-            && (request.From is not { } from || d.ExpectedCloseDate >= from)
-            && (request.To is not { } to || d.ExpectedCloseDate <= to)
-            && (string.IsNullOrEmpty(request.ForecastCategory) || string.Equals(d.ForecastCategory, request.ForecastCategory, StringComparison.Ordinal))
-            && (string.IsNullOrWhiteSpace(request.Search)
-                || d.Name.Contains(request.Search.Trim(), StringComparison.OrdinalIgnoreCase)
-                || d.OpportunityNumber.Contains(request.Search.Trim(), StringComparison.OrdinalIgnoreCase)));
+        if (request.OwnerUserId is { } owner)
+        {
+            deals = deals.Where(d => d.OwnerUserId == owner);
+        }
+
+        if (request.From is { } from)
+        {
+            deals = deals.Where(d => d.ExpectedCloseDate >= from);
+        }
+
+        if (request.To is { } to)
+        {
+            deals = deals.Where(d => d.ExpectedCloseDate <= to);
+        }
+
+        if (!string.IsNullOrEmpty(request.ForecastCategory))
+        {
+            deals = deals.Where(d => string.Equals(d.ForecastCategory, request.ForecastCategory, StringComparison.Ordinal));
+        }
+
+        var search = request.Search?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            deals = deals.Where(d => $"{d.Name} {d.OpportunityNumber}".Contains(search, StringComparison.OrdinalIgnoreCase));
+        }
+
         var filtered = deals.ToList();
         var perColumn = Math.Clamp(request.PerColumn ?? 100, 1, 500);
         var columns = new List<CrmBoardColumnDto>();

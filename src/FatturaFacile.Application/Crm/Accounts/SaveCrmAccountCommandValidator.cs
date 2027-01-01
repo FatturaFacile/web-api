@@ -15,8 +15,8 @@ public sealed class SaveCrmAccountCommandValidator : AbstractValidator<SaveCrmAc
     {
         _ = RuleFor(c => c.Name.Value).NotEmpty().OverridePropertyName("name").When(c => c.Id is null && c.ContactId.Value is null);
         _ = RuleFor(c => c.Name.Value).MaximumLength(200).OverridePropertyName("name");
-        _ = RuleFor(c => c.Tier.Value).Must(v => v is null || CrmAccountTiers.All.Contains(v)).OverridePropertyName("tier").WithMessage("The tier is not valid.");
-        _ = RuleFor(c => c.Status.Value).Must(v => v is null || CrmAccountStatuses.All.Contains(v)).OverridePropertyName("status").WithMessage("The status is not valid.");
+        _ = RuleFor(c => c.Tier.Value).Must(v => v is null || CrmAccountTiers.All.Contains(v, StringComparer.Ordinal)).OverridePropertyName("tier").WithMessage("The tier is not valid.");
+        _ = RuleFor(c => c.Status.Value).Must(v => v is null || CrmAccountStatuses.All.Contains(v, StringComparer.Ordinal)).OverridePropertyName("status").WithMessage("The status is not valid.");
         _ = RuleFor(c => c.Industry.Value).MaximumLength(100).OverridePropertyName("industry");
         _ = RuleFor(c => c.Website.Value).MaximumLength(255).OverridePropertyName("website");
         _ = RuleFor(c => c.AnnualRevenue.Value).GreaterThanOrEqualTo(0m).OverridePropertyName("annual_revenue").When(c => c.AnnualRevenue.Value is not null);

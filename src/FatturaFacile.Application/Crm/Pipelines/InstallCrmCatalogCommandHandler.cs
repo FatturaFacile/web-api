@@ -7,6 +7,7 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="InstallCrmCatalogCommand"/>.</summary>
+/// <param name="setup">The setup.</param>
 public sealed class InstallCrmCatalogCommandHandler(
     CrmPipelineSetup setup)
     : IRequestHandler<InstallCrmCatalogCommand, CrmCatalogResult>
@@ -15,11 +16,9 @@ public sealed class InstallCrmCatalogCommandHandler(
     public Task<CrmCatalogResult> Handle(InstallCrmCatalogCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
-    private async Task<CrmCatalogResult> HandleCoreAsync(InstallCrmCatalogCommand request, CancellationToken cancellationToken)
-    {
-        return new CrmCatalogResult { Created = await setup.InstallCatalogAsync(cancellationToken).ConfigureAwait(false) };
-    }
+    private async Task<CrmCatalogResult> HandleCoreAsync(CancellationToken cancellationToken) =>
+        new() { Created = await setup.InstallCatalogAsync(cancellationToken).ConfigureAwait(false) };
 }

@@ -13,31 +13,31 @@ public static class CrmPipelinePresenter
 {
     /// <summary>Presents a stage.</summary>
     /// <param name="mapper">The mapper.</param>
-    /// <param name="stage">The stage.</param>
+    /// <param name="source">The stage.</param>
     /// <returns>The answer.</returns>
-    public static CrmStageDto Stage(IMapper mapper, CrmPipelineStage stage)
+    public static CrmStageDto Stage(IMapper mapper, CrmPipelineStage source)
     {
         ArgumentNullException.ThrowIfNull(mapper);
-        ArgumentNullException.ThrowIfNull(stage);
-        var dto = mapper.Map<CrmStageDto>(stage);
-        dto.Name = CrmText.Label(stage.Translations, stage.Name);
-        dto.Translations = CrmText.Map(stage.Translations);
+        ArgumentNullException.ThrowIfNull(source);
+        var dto = mapper.Map<CrmStageDto>(source);
+        dto.Name = CrmText.Label(source.Translations, source.Name);
+        dto.Translations = CrmText.Map(source.Translations);
         return dto;
     }
 
     /// <summary>Presents a pipeline.</summary>
     /// <param name="mapper">The mapper.</param>
-    /// <param name="pipeline">The pipeline.</param>
+    /// <param name="source">The source.</param>
     /// <param name="stages">The stages, or null to omit them.</param>
     /// <param name="opportunities">The number of opportunities.</param>
     /// <returns>The answer.</returns>
-    public static CrmPipelineDto Pipeline(IMapper mapper, CrmPipeline pipeline, IEnumerable<CrmPipelineStage>? stages, int opportunities)
+    public static CrmPipelineDto Pipeline(IMapper mapper, CrmPipeline source, IEnumerable<CrmPipelineStage>? stages, int opportunities)
     {
         ArgumentNullException.ThrowIfNull(mapper);
-        ArgumentNullException.ThrowIfNull(pipeline);
-        var dto = mapper.Map<CrmPipelineDto>(pipeline);
-        dto.Name = CrmText.Label(pipeline.Translations, pipeline.Name);
-        dto.Translations = CrmText.Map(pipeline.Translations);
+        ArgumentNullException.ThrowIfNull(source);
+        var dto = mapper.Map<CrmPipelineDto>(source);
+        dto.Name = CrmText.Label(source.Translations, source.Name);
+        dto.Translations = CrmText.Map(source.Translations);
         dto.OpportunitiesCount = opportunities;
         dto.Stages = stages?.OrderBy(s => s.Sequence).ThenBy(s => s.Code, StringComparer.Ordinal).Select(s => Stage(mapper, s)).ToList();
         return dto;

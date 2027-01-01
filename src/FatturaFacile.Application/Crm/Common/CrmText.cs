@@ -11,7 +11,7 @@ namespace FatturaFacile.Application.Crm.Common;
 public static class CrmText
 {
     /// <summary>The locales of the translated labels.</summary>
-    private static readonly string[] s_locales = ["it-CH", "de-CH", "fr-CH", "en", "it-IT"];
+    private static readonly string[] Locales = ["it-CH", "de-CH", "fr-CH", "en", "it-IT"];
 
     /// <summary>Picks the label of the request locale from a JSON map of translations.</summary>
     /// <param name="translations">The JSON map by locale.</param>
@@ -42,7 +42,7 @@ public static class CrmText
     /// <summary>Reads a JSON map of translations.</summary>
     /// <param name="translations">The JSON text.</param>
     /// <returns>The map, or null.</returns>
-    public static Dictionary<string, string>? Map(string? translations) =>
+    public static IReadOnlyDictionary<string, string>? Map(string? translations) =>
         string.IsNullOrEmpty(translations) ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(translations);
 
     /// <summary>Writes translations as JSON, keeping only the supported locales.</summary>
@@ -56,15 +56,15 @@ public static class CrmText
         }
 
         var kept = translations
-            .Where(pair => s_locales.Contains(pair.Key, StringComparer.Ordinal) && !string.IsNullOrWhiteSpace(pair.Value))
-            .ToDictionary(pair => pair.Key, pair => pair.Value!, StringComparer.Ordinal);
+            .Where(pair => Locales.Contains(pair.Key, StringComparer.Ordinal) && !string.IsNullOrWhiteSpace(pair.Value))
+            .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         return kept.Count == 0 ? null : JsonSerializer.Serialize(kept);
     }
 
     /// <summary>Writes a list of tags as JSON.</summary>
-    /// <param name="tags">The tags.</param>
+    /// <param name="values">The tags.</param>
     /// <returns>The JSON text, or null.</returns>
-    public static string? Tags(IReadOnlyList<string>? tags) => tags is null ? null : JsonSerializer.Serialize(tags);
+    public static string? Tags(IReadOnlyList<string>? values) => values is null ? null : JsonSerializer.Serialize(values);
 
     /// <summary>Reads the stored tags.</summary>
     /// <param name="tags">The JSON text.</param>

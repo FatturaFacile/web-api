@@ -11,6 +11,10 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Builds deal answers with their account, stage and owner.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="people">The people.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class CrmOpportunityPresenter(
     IRepository<CrmAccount> accounts,
     IRepository<CrmPipelineStage> stages,
@@ -21,9 +25,21 @@ public sealed class CrmOpportunityPresenter(
     /// <param name="deals">The deals.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The answers in the same order.</returns>
-    public async Task<IReadOnlyList<CrmOpportunityDto>> PresentAsync(IReadOnlyList<CrmOpportunity> deals, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<CrmOpportunityDto>> PresentAsync(IReadOnlyList<CrmOpportunity> deals, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(deals);
+        return PresentCoreAsync(deals, cancellationToken);
+    }
+
+    /// <summary>Presents one deal.</summary>
+    /// <param name="deal">The deal.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The answer.</returns>
+    public async Task<CrmOpportunityDto> PresentAsync(CrmOpportunity deal, CancellationToken cancellationToken) =>
+        (await PresentAsync([deal], cancellationToken).ConfigureAwait(false))[0];
+
+    private async Task<IReadOnlyList<CrmOpportunityDto>> PresentCoreAsync(IReadOnlyList<CrmOpportunity> deals, CancellationToken cancellationToken)
+    {
         var accountIds = deals.Select(d => d.AccountId).Distinct().ToList();
         var stageIds = deals.Select(d => d.StageId).Distinct().ToList();
         var ownerIds = deals.Where(d => d.OwnerUserId is not null).Select(d => d.OwnerUserId!.Value).Distinct().ToList();
@@ -60,11 +76,4 @@ public sealed class CrmOpportunityPresenter(
 
         return result;
     }
-
-    /// <summary>Presents one deal.</summary>
-    /// <param name="deal">The deal.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The answer.</returns>
-    public async Task<CrmOpportunityDto> PresentAsync(CrmOpportunity deal, CancellationToken cancellationToken) =>
-        (await PresentAsync([deal], cancellationToken).ConfigureAwait(false))[0];
 }

@@ -36,23 +36,23 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     /// <param name="rating">The rating.</param>
     /// <param name="country">The country.</param>
     /// <param name="search">The search.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="assignedUserId">The assigned user id.</param>
     /// <param name="source">The source.</param>
-    /// <param name="[FromQuery(Name">The from query name.</param>
+    /// <param name="minScore">The min score.</param>
     /// <param name="sort">The sort.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("leads")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListLeads([FromQuery] string? status = null, [FromQuery] string? rating = null, [FromQuery] string? country = null, [FromQuery] string? search = null, [FromQuery(Name = "assigned_user_id")] Guid? assignedUserId = null, [FromQuery] string? source = null, [FromQuery(Name = "min_score")] int? minScore = null, [FromQuery] string? sort = null, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListLeads([FromQuery] string? status, [FromQuery] string? rating, [FromQuery] string? country, [FromQuery] string? search, [FromQuery(Name = "assigned_user_id")] Guid? assignedUserId, [FromQuery] string? source, [FromQuery(Name = "min_score")] int? minScore, [FromQuery] string? sort, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new ListCrmLeadsQuery(GridRequestReader.Read(Request.Query), status, rating, country, search, assignedUserId, source, minScore, sort), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "lead", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reads a lead.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("leads/{id:guid}")]
@@ -80,7 +80,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     }
 
     /// <summary>Updates a lead.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -95,7 +95,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     }
 
     /// <summary>Deletes a lead.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpDelete("leads/{id:guid}")]
@@ -108,7 +108,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     }
 
     /// <summary>Qualifies a lead.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpPost("leads/{id:guid}/qualify")]
@@ -122,7 +122,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     }
 
     /// <summary>Disqualifies a lead.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
@@ -137,7 +137,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     }
 
     /// <summary>Converts a lead into a contact, an account and a deal.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The identifier.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>

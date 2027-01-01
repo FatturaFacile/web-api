@@ -12,15 +12,23 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Builds lead answers with their source and rating label.</summary>
+/// <param name="sources">The sources.</param>
+/// <param name="translator">The translator.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class CrmLeadPresenter(IRepository<CrmLeadSource> sources, ITranslator translator, IMapper mapper)
 {
     /// <summary>Presents leads.</summary>
     /// <param name="leads">The leads.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The answers in the same order.</returns>
-    public async Task<IReadOnlyList<CrmLeadDto>> PresentAsync(IReadOnlyList<CrmLead> leads, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<CrmLeadDto>> PresentAsync(IReadOnlyList<CrmLead> leads, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(leads);
+        return PresentCoreAsync(leads, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<CrmLeadDto>> PresentCoreAsync(IReadOnlyList<CrmLead> leads, CancellationToken cancellationToken)
+    {
         var ids = leads.Where(l => l.LeadSourceId is not null).Select(l => l.LeadSourceId!.Value).Distinct().ToList();
         var used = await sources.ListAsync(s => ids.Contains(s.Id), cancellationToken).ConfigureAwait(false);
         var labels = new Dictionary<string, string?>(StringComparer.Ordinal);

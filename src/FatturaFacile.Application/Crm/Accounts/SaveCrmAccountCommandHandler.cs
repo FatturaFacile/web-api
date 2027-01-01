@@ -11,6 +11,13 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Accounts;
 
 /// <summary>Handles <see cref="SaveCrmAccountCommand"/>.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="contacts">The contacts.</param>
+/// <param name="links">The links.</param>
+/// <param name="parties">The parties.</param>
+/// <param name="references">The references.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmAccountCommandHandler(
     IRepository<CrmAccount> accounts,
     IRepository<Contact> contacts,

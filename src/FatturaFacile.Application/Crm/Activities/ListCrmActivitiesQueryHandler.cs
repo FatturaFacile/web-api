@@ -13,6 +13,11 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Handles <see cref="ListCrmActivitiesQuery"/>.</summary>
+/// <param name="activities">The activities.</param>
+/// <param name="grid">The grid.</param>
+/// <param name="references">The references.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class ListCrmActivitiesQueryHandler(
     IRepository<CrmActivity> activities,
     IGridQuery grid,
@@ -46,6 +51,7 @@ public sealed class ListCrmActivitiesQueryHandler(
         {
             assignee = references.ActorId;
         }
+
         if (assignee is not null)
         {
             query = query.Where(a => a.AssignedUserId == assignee);

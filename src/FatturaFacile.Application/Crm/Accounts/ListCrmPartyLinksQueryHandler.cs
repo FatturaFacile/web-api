@@ -11,6 +11,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Accounts;
 
 /// <summary>Handles <see cref="ListCrmPartyLinksQuery"/>.</summary>
+/// <param name="links">The links.</param>
+/// <param name="grid">The grid.</param>
 public sealed class ListCrmPartyLinksQueryHandler(
     IRepository<CrmPartyLink> links,
     IGridQuery grid)

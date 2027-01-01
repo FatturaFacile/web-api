@@ -16,7 +16,7 @@ public sealed class MoveCrmOpportunityCommandValidator : AbstractValidator<MoveC
         _ = RuleFor(c => c.StageId).NotNull();
         _ = RuleFor(c => c.Position).GreaterThanOrEqualTo(0).When(c => c.Position is not null);
         _ = RuleFor(c => c.Probability).InclusiveBetween(0m, 100m).When(c => c.Probability is not null);
-        _ = RuleFor(c => c.ForecastCategory).Must(v => v is null || CrmForecastCategories.All.Contains(v)).WithMessage("The forecast category is not valid.");
+        _ = RuleFor(c => c.ForecastCategory).Must(v => v is null || CrmForecastCategories.All.Contains(v, StringComparer.Ordinal)).WithMessage("The forecast category is not valid.");
         _ = RuleFor(c => c.LossReasonCode).MaximumLength(50);
         _ = RuleFor(c => c.LossNotes).MaximumLength(2000);
         _ = RuleFor(c => c.Competitor).MaximumLength(150);

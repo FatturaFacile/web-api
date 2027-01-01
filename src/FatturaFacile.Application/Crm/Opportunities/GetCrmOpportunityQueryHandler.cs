@@ -11,6 +11,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="GetCrmOpportunityQuery"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="lines">The lines.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class GetCrmOpportunityQueryHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmOpportunityLineItem> lines,

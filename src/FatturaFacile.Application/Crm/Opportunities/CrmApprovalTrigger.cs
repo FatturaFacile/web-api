@@ -15,6 +15,10 @@ namespace FatturaFacile.Application.Crm.Opportunities;
 /// Starts the approval workflow of a large, discounted, strategic or expensively lost deal, when the tenant has
 /// published a definition with the matching code for the "crm_opportunity" subject.
 /// </summary>
+/// <param name="definitions">The definitions.</param>
+/// <param name="accounts">The accounts.</param>
+/// <param name="starter">The starter.</param>
+/// <param name="references">The references.</param>
 public sealed class CrmApprovalTrigger(
     IRepository<WorkflowDefinition> definitions,
     IRepository<CrmAccount> accounts,
@@ -29,10 +33,40 @@ public sealed class CrmApprovalTrigger(
     /// <param name="stageCode">The stage the deal is entering.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task StartAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
+    public Task StartAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(deal);
-        if (deal.ApprovalStatus is "approved" or "pending_approval" || references.ActorId is not { } actor)
+        return StartCoreAsync(deal, stageCode, cancellationToken);
+    }
+
+    private static string? ClosureException(CrmOpportunity deal, string stageCode) =>
+        stageCode.EndsWith("closed_lost", StringComparison.Ordinal) && deal.Amount >= 25000m
+            ? "OPPORTUNITY_CLOSURE_EXCEPTION_APPROVAL"
+            : null;
+
+    private async Task<string?> RequiredAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
+    {
+        if (deal.Amount >= 50000m)
+        {
+            return "HIGH_VALUE_OPPORTUNITY_APPROVAL";
+        }
+
+        if (deal.DiscountPercentage >= 20m)
+        {
+            return "LARGE_DISCOUNT_APPROVAL";
+        }
+
+        var accountId = deal.AccountId;
+        return await accounts.AnyAsync(a => a.Id == accountId && a.Tier == CrmAccountTiers.Strategic, cancellationToken).ConfigureAwait(false)
+            ? "STRATEGIC_ACCOUNT_APPROVAL"
+            : ClosureException(deal, stageCode);
+    }
+
+
+    private async Task StartCoreAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
+    {
+        if (string.Equals(deal.ApprovalStatus, "approved", StringComparison.Ordinal)
+            || string.Equals(deal.ApprovalStatus, "pending_approval", StringComparison.Ordinal) || references.ActorId is not { } actor)
         {
             return;
         }
@@ -66,28 +100,5 @@ public sealed class CrmApprovalTrigger(
             context,
             id => deal.WorkflowInstanceId = id,
             cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task<string?> RequiredAsync(CrmOpportunity deal, string stageCode, CancellationToken cancellationToken)
-    {
-        if (deal.Amount >= 50000m)
-        {
-            return "HIGH_VALUE_OPPORTUNITY_APPROVAL";
-        }
-
-        if (deal.DiscountPercentage >= 20m)
-        {
-            return "LARGE_DISCOUNT_APPROVAL";
-        }
-
-        var accountId = deal.AccountId;
-        if (await accounts.AnyAsync(a => a.Id == accountId && a.Tier == CrmAccountTiers.Strategic, cancellationToken).ConfigureAwait(false))
-        {
-            return "STRATEGIC_ACCOUNT_APPROVAL";
-        }
-
-        return stageCode.EndsWith("closed_lost", StringComparison.Ordinal) && deal.Amount >= 25000m
-            ? "OPPORTUNITY_CLOSURE_EXCEPTION_APPROVAL"
-            : null;
     }
 }

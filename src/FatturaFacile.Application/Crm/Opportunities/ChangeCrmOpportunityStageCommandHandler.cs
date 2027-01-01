@@ -12,6 +12,14 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="ChangeCrmOpportunityStageCommand"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="mover">The mover.</param>
+/// <param name="references">The references.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="realtime">The realtime.</param>
+/// <param name="sender">The sender.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class ChangeCrmOpportunityStageCommandHandler(
     IRepository<CrmOpportunity> opportunities,
     IRepository<CrmPipelineStage> stages,

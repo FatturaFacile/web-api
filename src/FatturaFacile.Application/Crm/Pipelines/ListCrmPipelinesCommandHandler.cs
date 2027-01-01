@@ -10,6 +10,11 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="ListCrmPipelinesCommand"/>.</summary>
+/// <param name="setup">The setup.</param>
+/// <param name="pipelines">The pipelines.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class ListCrmPipelinesCommandHandler(
     CrmPipelineSetup setup,
     IRepository<CrmPipeline> pipelines,
@@ -22,10 +27,10 @@ public sealed class ListCrmPipelinesCommandHandler(
     public Task<IReadOnlyList<CrmPipelineDto>> Handle(ListCrmPipelinesCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
-    private async Task<IReadOnlyList<CrmPipelineDto>> HandleCoreAsync(ListCrmPipelinesCommand request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<CrmPipelineDto>> HandleCoreAsync(CancellationToken cancellationToken)
     {
         _ = await setup.EnsureDefaultAsync(cancellationToken).ConfigureAwait(false);
         var all = await pipelines.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);

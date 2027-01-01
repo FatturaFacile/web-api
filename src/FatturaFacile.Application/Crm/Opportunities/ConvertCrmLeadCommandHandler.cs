@@ -14,6 +14,19 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="ConvertCrmLeadCommand"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="accounts">The accounts.</param>
+/// <param name="contacts">The contacts.</param>
+/// <param name="roles">The roles.</param>
+/// <param name="stages">The stages.</param>
+/// <param name="setup">The setup.</param>
+/// <param name="parties">The parties.</param>
+/// <param name="references">The references.</param>
+/// <param name="factory">The factory.</param>
+/// <param name="accountPresenter">The account presenter.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class ConvertCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
     IRepository<CrmAccount> accounts,
@@ -101,9 +114,9 @@ public sealed class ConvertCrmLeadCommandHandler(
             };
             await accounts.AddAsync(account, cancellationToken).ConfigureAwait(false);
         }
-        else if (account.ContactId is null)
+        else
         {
-            account.ContactId = contact.Id;
+            account.ContactId ??= contact.Id;
         }
 
         return account;

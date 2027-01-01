@@ -12,6 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Accounts;
 
 /// <summary>Handles <see cref="EvaluateCrmAccountHealthCommand"/>.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="activities">The activities.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="profiles">The profiles.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class EvaluateCrmAccountHealthCommandHandler(
     IRepository<CrmAccount> accounts,
     IRepository<CrmActivity> activities,
@@ -30,8 +36,8 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
 
     private static decimal RevenueScore(decimal won) => won switch
     {
-        >= 100000m => 100m,
-        >= 30000m => 80m,
+        >= 100_000m => 100m,
+        >= 30_000m => 80m,
         > 0m => 60m,
         _ => 40m,
     };
@@ -43,19 +49,15 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
         _ => 0m,
     };
 
-    private static string Risk(decimal health, decimal risk)
+    private static string RiskLevel(decimal health, decimal risk)
     {
-        if (health < 40m || risk >= 75m)
+        return (health, risk) switch
         {
-            return CrmRiskLevels.Critical;
-        }
-
-        if (health < 60m || risk >= 50m)
-        {
-            return CrmRiskLevels.High;
-        }
-
-        return health < 80m || risk >= 30m ? CrmRiskLevels.Medium : CrmRiskLevels.Low;
+            (< 40m, _) or (_, >= 75m) => CrmRiskLevels.Critical,
+            (< 60m, _) or (_, >= 50m) => CrmRiskLevels.High,
+            (< 80m, _) or (_, >= 30m) => CrmRiskLevels.Medium,
+            _ => CrmRiskLevels.Low,
+        };
     }
 
     private async Task<CrmAccountHealthDto> HandleCoreAsync(EvaluateCrmAccountHealthCommand request, CancellationToken cancellationToken)
@@ -98,7 +100,7 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
         profile.RevenueScore = revenueScore;
         profile.RiskScore = riskScore;
         profile.HealthIndex = healthIndex;
-        profile.ChurnRiskIndicator = Risk(healthIndex, riskScore);
+        profile.ChurnRiskIndicator = RiskLevel(healthIndex, riskScore);
         profile.LastInteractionAt = account.LastActivityAt;
         profile.EvaluationMetrics = JsonSerializer.Serialize(metrics);
         account.CustomerHealthIndex = healthIndex;

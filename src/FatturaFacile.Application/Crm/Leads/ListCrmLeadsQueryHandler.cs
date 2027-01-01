@@ -10,6 +10,10 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Handles <see cref="ListCrmLeadsQuery"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="sources">The sources.</param>
+/// <param name="grid">The grid.</param>
+/// <param name="presenter">The presenter.</param>
 public sealed class ListCrmLeadsQueryHandler(
     IRepository<CrmLead> leads,
     IRepository<CrmLeadSource> sources,
@@ -66,10 +70,9 @@ public sealed class ListCrmLeadsQueryHandler(
         if (!string.IsNullOrEmpty(search))
         {
 #pragma warning disable CA1304, CA1311, CA1862, MA0011, RCS1155 // The comparison is translated to SQL.
-            query = query.Where(l => (l.FirstName != null && l.FirstName.ToLower().Contains(search))
-                || (l.LastName != null && l.LastName.ToLower().Contains(search))
-                || (l.CompanyName != null && l.CompanyName.ToLower().Contains(search))
-                || (l.Email != null && l.Email.ToLower().Contains(search)));
+            query = query.Where(l => ((l.FirstName ?? string.Empty) + " " + (l.LastName ?? string.Empty) + " " + (l.CompanyName ?? string.Empty) + " " + (l.Email ?? string.Empty))
+                .ToLower()
+                .Contains(search));
 #pragma warning restore CA1304, CA1311, CA1862, MA0011, RCS1155
         }
 

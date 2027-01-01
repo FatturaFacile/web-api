@@ -14,6 +14,12 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="UpdateCrmOpportunityNotesCommand"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="references">The references.</param>
+/// <param name="presenter">The presenter.</param>
+/// <param name="realtime">The realtime.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class UpdateCrmOpportunityNotesCommandHandler(
     IRepository<CrmOpportunity> opportunities,
     CrmReferences references,

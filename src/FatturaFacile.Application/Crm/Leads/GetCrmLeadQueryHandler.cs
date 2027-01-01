@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Leads;
 
 /// <summary>Handles <see cref="GetCrmLeadQuery"/>.</summary>
+/// <param name="leads">The leads.</param>
+/// <param name="presenter">The presenter.</param>
 public sealed class GetCrmLeadQueryHandler(
     IRepository<CrmLead> leads,
     CrmLeadPresenter presenter)

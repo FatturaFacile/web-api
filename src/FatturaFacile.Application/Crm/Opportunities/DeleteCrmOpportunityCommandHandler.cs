@@ -10,6 +10,8 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>Handles <see cref="DeleteCrmOpportunityCommand"/>.</summary>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteCrmOpportunityCommandHandler(
     IRepository<CrmOpportunity> opportunities,
     IUnitOfWork unitOfWork)

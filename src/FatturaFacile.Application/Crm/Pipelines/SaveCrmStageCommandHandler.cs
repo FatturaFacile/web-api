@@ -12,6 +12,11 @@ using MediatR;
 namespace FatturaFacile.Application.Crm.Pipelines;
 
 /// <summary>Handles <see cref="SaveCrmStageCommand"/>.</summary>
+/// <param name="stages">The stages.</param>
+/// <param name="pipelines">The pipelines.</param>
+/// <param name="opportunities">The opportunities.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="mapper">The mapper.</param>
 public sealed class SaveCrmStageCommandHandler(
     IRepository<CrmPipelineStage> stages,
     IRepository<CrmPipeline> pipelines,

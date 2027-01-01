@@ -9,15 +9,23 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Crm.Activities;
 
 /// <summary>Stamps the last interaction on the account or lead an activity refers to.</summary>
+/// <param name="accounts">The accounts.</param>
+/// <param name="leads">The leads.</param>
+/// <param name="clock">The clock.</param>
 public sealed class CrmActivityTouch(IRepository<CrmAccount> accounts, IRepository<CrmLead> leads, IDateTimeProvider clock)
 {
     /// <summary>Stamps the related record; saved by the caller.</summary>
     /// <param name="activity">The activity.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task ApplyAsync(CrmActivity activity, CancellationToken cancellationToken)
+    public Task ApplyAsync(CrmActivity activity, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(activity);
+        return ApplyCoreAsync(activity, cancellationToken);
+    }
+
+    private async Task ApplyCoreAsync(CrmActivity activity, CancellationToken cancellationToken)
+    {
         if (activity.RelatedId is not { } id)
         {
             return;
