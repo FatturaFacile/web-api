@@ -58,7 +58,7 @@ public sealed class SupplierVendorRatingTests(CustomerPortalTests.PortalApiFacto
         Assert.Equal(12, (await DataAsync(owner, $"{Rating}/profile")).GetProperty("window_months").GetInt32());
         using var forbidden = await member.PutJsonAsync($"{Rating}/profile", valid);
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
-        using var invalid = await owner.PutJsonAsync($"{Rating}/profile", new { weights = new { delivery = 50, quality = 25, price = 25, compliance = 25 }, thresholds = valid.thresholds, window_months = 6 });
+        using var invalid = await owner.PutJsonAsync($"{Rating}/profile", new { weights = new { delivery = 50, quality = 25, price = 25, compliance = 25 }, valid.thresholds, window_months = 6 });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
         using var saved = await owner.PutJsonAsync($"{Rating}/profile", valid);
         _ = await saved.ReadJsonExpectingAsync(HttpStatusCode.OK);

@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Net.Http.Headers;
+using FatturaFacile.IntegrationTests.Http;
 using static FatturaFacile.IntegrationTests.Support.ConsignmentStockTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -16,10 +17,15 @@ public static class SupplierPortalSessionTestSupport
     /// <param name="world">The company.</param>
     /// <param name="supplier">The supplier.</param>
     /// <returns>A client carrying the supplier session.</returns>
-    public static async Task<HttpClient> SignInSupplierAsync(this CustomerPortalTests.PortalApiFactory factory, CatalogWorld world, Guid supplier)
+    public static Task<HttpClient> SignInSupplierAsync(this CustomerPortalTests.PortalApiFactory factory, CatalogWorld world, Guid supplier)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(world);
+        return SignInAsync(factory, world, supplier);
+    }
+
+    private static async Task<HttpClient> SignInAsync(CustomerPortalTests.PortalApiFactory factory, CatalogWorld world, Guid supplier)
+    {
         using var staff = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var email = $"portal-{Guid.NewGuid():N}@supplier.test";
         _ = await PostCreatedAsync(staff, $"/api/v1/supplier-portal/suppliers/{supplier}/portal-users", new { name = "Pia", email, org_role = "ACCOUNTING" });
