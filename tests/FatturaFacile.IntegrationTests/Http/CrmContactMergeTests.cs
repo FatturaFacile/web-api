@@ -17,7 +17,7 @@ public sealed class CrmContactMergeTests(ApiFactory factory) : IClassFixture<Api
 {
     private const string Root = CrmTestSupport.Root;
 
-    // References that do not hold a contact: CRM partners and supplier records.
+    /// <summary>References that do not hold a contact: CRM partners and supplier records.</summary>
     private static readonly string[] NotContacts =
     [
         "CrmContactMerge.SurvivorContactId",
@@ -62,9 +62,9 @@ public sealed class CrmContactMergeTests(ApiFactory factory) : IClassFixture<Api
                 from type in ctx.Model.GetEntityTypes()
                 where !type.IsOwned() && type.ClrType != typeof(Contact)
                 from property in type.GetProperties()
-                where property.ClrType == typeof(Guid) || property.ClrType == typeof(Guid?)
-                where property.GetContainingForeignKeys().Any(k => k.PrincipalEntityType.ClrType == typeof(Contact))
-                    || Array.Exists(Suffixes, s => property.Name.EndsWith(s, StringComparison.Ordinal))
+                where (property.ClrType == typeof(Guid) || property.ClrType == typeof(Guid?))
+                    && (property.GetContainingForeignKeys().Any(k => k.PrincipalEntityType.ClrType == typeof(Contact))
+                        || Array.Exists(Suffixes, s => property.Name.EndsWith(s, StringComparison.Ordinal)))
                 select $"{type.ClrType.Name}.{property.Name}";
             return Task.FromResult(found.Where(name => !known.Contains(name)).ToList());
         });
