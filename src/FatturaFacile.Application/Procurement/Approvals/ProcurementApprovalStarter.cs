@@ -39,17 +39,6 @@ public sealed class ProcurementApprovalStarter(
         return PrepareOrderAsync(levels, submitterId, order, cancellationToken);
     }
 
-    private async Task<WorkflowDefinition> PrepareOrderAsync(
-        IReadOnlyList<ApprovalLevel> levels,
-        Guid submitterId,
-        PurchaseOrder order,
-        CancellationToken cancellationToken)
-    {
-        await approvers.EnsureApprovableAsync(levels, submitterId, Makers(order, submitterId), cancellationToken).ConfigureAwait(false);
-        return await EnsureAsync(ProcurementWorkflows.OrderCode, "Purchase order approval by matrix", ProcurementWorkflows.OrderSubject, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
     /// <summary>Checks the levels and gives the definition of a supplier invoice.</summary>
     /// <param name="levels">The levels.</param>
     /// <param name="submitterId">Who submits.</param>
@@ -115,5 +104,16 @@ public sealed class ProcurementApprovalStarter(
         {
             throw WorkflowErrors.CannotStart(reason);
         }
+    }
+
+    private async Task<WorkflowDefinition> PrepareOrderAsync(
+        IReadOnlyList<ApprovalLevel> levels,
+        Guid submitterId,
+        PurchaseOrder order,
+        CancellationToken cancellationToken)
+    {
+        await approvers.EnsureApprovableAsync(levels, submitterId, Makers(order, submitterId), cancellationToken).ConfigureAwait(false);
+        return await EnsureAsync(ProcurementWorkflows.OrderCode, "Purchase order approval by matrix", ProcurementWorkflows.OrderSubject, cancellationToken)
+            .ConfigureAwait(false);
     }
 }

@@ -97,7 +97,7 @@ public sealed class WorkflowDefinitionProvisioner(
         return node.Id;
     }
 
-    private async Task AddTransitionAsync(WorkflowDefinition definition, Guid from, Guid to, string trigger, CancellationToken cancellationToken)
+    private Task AddTransitionAsync(WorkflowDefinition definition, Guid from, Guid to, string trigger, CancellationToken cancellationToken)
     {
         var transition = new WorkflowTransition
         {
@@ -108,6 +108,6 @@ public sealed class WorkflowDefinitionProvisioner(
         };
         transition.EnsureIdentity();
         transition.AssignTenant(definition.TenantId);
-        await transitions.AddAsync(transition, cancellationToken).ConfigureAwait(false);
+        return transitions.AddAsync(transition, cancellationToken);
     }
 }

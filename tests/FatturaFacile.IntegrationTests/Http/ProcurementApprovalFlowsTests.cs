@@ -182,7 +182,7 @@ public sealed class ProcurementApprovalFlowsTests(ApiFactory factory) : IClassFi
             .Where(s => s.WorkflowInstanceId == instance.Id)
             .Select(s => s.Id)
             .FirstAsync());
-        using var decided = await second.PostAsJsonBodyAsync($"{WorkflowsRoot}/steps/{step}/decide", new { decision });
+        using var decided = await second.PostAsJsonBodyAsync($"{WorkflowsRoot}/steps/{step}/decide", new { decision, comment = "Reviewed" });
         var status = await factory.InGlobalScopeAsync(ctx => ctx.Set<ThreeWayMatchLog>()
             .IgnoreQueryFilters([QueryFilterNames.Tenant])
             .Where(l => l.Id == logId)

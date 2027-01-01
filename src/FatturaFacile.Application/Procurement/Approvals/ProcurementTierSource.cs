@@ -33,11 +33,9 @@ public sealed class ProcurementTierSource(
     public bool Handles(string subjectType, WorkflowNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        return (string.Equals(node.NodeKey, ProcurementWorkflows.MatrixNodeKey, StringComparison.Ordinal)
-                && (string.Equals(subjectType, ProcurementWorkflows.OrderSubject, StringComparison.Ordinal)
-                    || string.Equals(subjectType, ProcurementWorkflows.InvoiceSubject, StringComparison.Ordinal)))
-            || (string.Equals(node.NodeKey, ProcurementWorkflows.MatchNodeKey, StringComparison.Ordinal)
-                && string.Equals(subjectType, ProcurementWorkflows.MatchSubject, StringComparison.Ordinal));
+        return string.Equals(node.NodeKey, ProcurementWorkflows.MatchNodeKey, StringComparison.Ordinal)
+            ? string.Equals(subjectType, ProcurementWorkflows.MatchSubject, StringComparison.Ordinal)
+            : string.Equals(node.NodeKey, ProcurementWorkflows.MatrixNodeKey, StringComparison.Ordinal) && IsDocument(subjectType);
     }
 
     /// <inheritdoc/>
@@ -46,6 +44,10 @@ public sealed class ProcurementTierSource(
         ArgumentNullException.ThrowIfNull(instance);
         return PlanCoreAsync(instance, cancellationToken);
     }
+
+    private static bool IsDocument(string subjectType) =>
+        string.Equals(subjectType, ProcurementWorkflows.OrderSubject, StringComparison.Ordinal)
+        || string.Equals(subjectType, ProcurementWorkflows.InvoiceSubject, StringComparison.Ordinal);
 
     private async Task<WorkflowMatrixResult> PlanCoreAsync(WorkflowInstance instance, CancellationToken cancellationToken)
     {

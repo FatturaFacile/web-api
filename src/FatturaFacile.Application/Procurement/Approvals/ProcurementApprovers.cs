@@ -36,34 +36,6 @@ public sealed class ProcurementApprovers(IWorkflowPeopleDirectory people, Workfl
         return TiersCoreAsync(levels, excluded, cancellationToken);
     }
 
-    private async Task<IReadOnlyList<WorkflowMatrixTier>> TiersCoreAsync(
-        IReadOnlyList<ApprovalLevel> levels,
-        IReadOnlyCollection<Guid> excluded,
-        CancellationToken cancellationToken)
-    {
-        List<WorkflowMatrixTier> tiers = [];
-        foreach (var level in levels.OrderBy(l => l.TierLevel))
-        {
-            var value = level.ApproverValue;
-            if (string.Equals(level.ApproverType, WorkflowMatrixApproverTypes.Role, StringComparison.Ordinal)
-                && string.Equals(value, TenantRoles.Admin, StringComparison.Ordinal)
-                && !await AnyOfAsync(value, excluded, cancellationToken).ConfigureAwait(false))
-            {
-                value = TenantRoles.Owner;
-            }
-
-            tiers.Add(new WorkflowMatrixTier
-            {
-                TierLevel = level.TierLevel,
-                ApproverType = level.ApproverType,
-                ApproverValue = value,
-                ApprovalType = WorkflowApprovalTypes.AndParallel,
-            });
-        }
-
-        return tiers;
-    }
-
     /// <summary>Refuses an approval that nobody could complete.</summary>
     /// <param name="levels">The levels.</param>
     /// <param name="initiatorId">Who asks for the approval.</param>
@@ -113,5 +85,33 @@ public sealed class ProcurementApprovers(IWorkflowPeopleDirectory people, Workfl
     {
         var holders = await people.MembersWithRoleAsync(role, cancellationToken).ConfigureAwait(false);
         return holders.Any(u => !excluded.Contains(u));
+    }
+
+    private async Task<IReadOnlyList<WorkflowMatrixTier>> TiersCoreAsync(
+        IReadOnlyList<ApprovalLevel> levels,
+        IReadOnlyCollection<Guid> excluded,
+        CancellationToken cancellationToken)
+    {
+        List<WorkflowMatrixTier> tiers = [];
+        foreach (var level in levels.OrderBy(l => l.TierLevel))
+        {
+            var value = level.ApproverValue;
+            if (string.Equals(level.ApproverType, WorkflowMatrixApproverTypes.Role, StringComparison.Ordinal)
+                && string.Equals(value, TenantRoles.Admin, StringComparison.Ordinal)
+                && !await AnyOfAsync(value, excluded, cancellationToken).ConfigureAwait(false))
+            {
+                value = TenantRoles.Owner;
+            }
+
+            tiers.Add(new WorkflowMatrixTier
+            {
+                TierLevel = level.TierLevel,
+                ApproverType = level.ApproverType,
+                ApproverValue = value,
+                ApprovalType = WorkflowApprovalTypes.AndParallel,
+            });
+        }
+
+        return tiers;
     }
 }

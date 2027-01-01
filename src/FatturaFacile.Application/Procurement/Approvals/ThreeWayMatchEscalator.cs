@@ -42,10 +42,9 @@ public sealed class ThreeWayMatchEscalator(
     public Task EscalateAsync(ThreeWayMatchLog log, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(log);
-        return string.Equals(log.MatchStatus, ThreeWayMatchStatuses.PriceVariance, StringComparison.Ordinal)
-            || string.Equals(log.MatchStatus, ThreeWayMatchStatuses.QuantityVariance, StringComparison.Ordinal)
-            ? EscalateCoreAsync(log, cancellationToken)
-            : Task.CompletedTask;
+        var variance = string.Equals(log.MatchStatus, ThreeWayMatchStatuses.PriceVariance, StringComparison.Ordinal)
+            || string.Equals(log.MatchStatus, ThreeWayMatchStatuses.QuantityVariance, StringComparison.Ordinal);
+        return variance ? EscalateCoreAsync(log, cancellationToken) : Task.CompletedTask;
     }
 
     private async Task EscalateCoreAsync(ThreeWayMatchLog log, CancellationToken cancellationToken)
