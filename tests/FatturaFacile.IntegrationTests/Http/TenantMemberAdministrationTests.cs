@@ -1,4 +1,4 @@
-﻿// <copyright file="TenantMemberAdministrationTests.cs" company="Fattura Facile">
+// <copyright file="TenantMemberAdministrationTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

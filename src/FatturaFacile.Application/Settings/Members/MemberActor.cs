@@ -1,4 +1,4 @@
-﻿// <copyright file="MemberActor.cs" company="Fattura Facile">
+// <copyright file="MemberActor.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 

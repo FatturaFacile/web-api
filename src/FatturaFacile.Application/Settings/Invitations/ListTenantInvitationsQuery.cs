@@ -1,4 +1,4 @@
-﻿// <copyright file="ListTenantInvitationsQuery.cs" company="Fattura Facile">
+// <copyright file="ListTenantInvitationsQuery.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
