@@ -8,6 +8,7 @@ using FatturaFacile.Application.Quoting.Documents;
 using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Signing;
 using FatturaFacile.Infrastructure.Hashing;
+using FatturaFacile.Infrastructure.Mail;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -32,7 +33,7 @@ public static class QuotingInfrastructureRegistration
         _ = services.AddMemoryCache();
         services.TryAddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.TryAddScoped<IProposalSessionStore, MemoryProposalSessionStore>();
-        services.TryAddScoped<IQuoteOtpSender, LoggingQuoteOtpSender>();
+        services.TryAddMailer<IQuoteOtpSender, SmtpQuoteOtpSender, LoggingQuoteOtpSender>();
         return services;
     }
 }
