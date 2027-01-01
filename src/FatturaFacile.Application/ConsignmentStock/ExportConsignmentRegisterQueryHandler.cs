@@ -2,14 +2,14 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Text;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Common.Export;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Ledger.Export;
 using FatturaFacile.Application.VatCompliance;
 using MediatR;
-using System.Globalization;
-using System.Text;
 
 namespace FatturaFacile.Application.ConsignmentStock;
 
@@ -27,13 +27,6 @@ public sealed class ExportConsignmentRegisterQueryHandler(
     IDateTimeProvider clock)
     : IRequestHandler<ExportConsignmentRegisterQuery, LedgerExportFile>
 {
-    /// <inheritdoc/>
-    public Task<LedgerExportFile> Handle(ExportConsignmentRegisterQuery request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
-    }
-
     private const int MaxRows = 10000;
 
     private static readonly string[] Columns =
@@ -41,6 +34,13 @@ public sealed class ExportConsignmentRegisterQueryHandler(
         "entry_number", "entry_date", "movement_type", "partner", "partner_vat_number", "partner_country", "ddt_number", "ddt_date", "product",
         "batch_or_serial_number", "quantity_loaded", "quantity_unloaded", "quantity_returned", "invoice_reference", "intrastat_section",
     ];
+
+    /// <inheritdoc/>
+    public Task<LedgerExportFile> Handle(ExportConsignmentRegisterQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
 
     private static IReadOnlyList<string> Cells(ConsignmentRegisterEntryDto entry) =>
     [
@@ -63,7 +63,9 @@ public sealed class ExportConsignmentRegisterQueryHandler(
 
     private static string Day(DateOnly value) => value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    // A spreadsheet must not execute a cell as a formula.
+    /// <summary>A spreadsheet must not execute a cell as a formula.</summary>
+    /// <param name="cell">The text.</param>
+    /// <returns>The safe text.</returns>
     private static string Safe(string? cell) => cell is { Length: > 0 } && cell[0] is '=' or '+' or '-' or '@' ? "'" + cell : cell ?? string.Empty;
 
     private async Task<LedgerExportFile> HandleCoreAsync(ExportConsignmentRegisterQuery request, CancellationToken cancellationToken)

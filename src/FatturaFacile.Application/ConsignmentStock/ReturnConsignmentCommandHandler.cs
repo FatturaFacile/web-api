@@ -87,11 +87,7 @@ public sealed class ReturnConsignmentCommandHandler(
 
     private async Task<Warehouse> DestinationAsync(Guid? warehouseId, CancellationToken cancellationToken)
     {
-        if (warehouseId is not { } id)
-        {
-            throw ConsignmentViolations.Rule("DESTINATION_WAREHOUSE_REQUIRED");
-        }
-
+        var id = warehouseId ?? throw ConsignmentViolations.Rule("DESTINATION_WAREHOUSE_REQUIRED");
         return await warehouses.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
             ?? throw ConsignmentStockErrors.UnknownReference("destination_warehouse_id");
     }

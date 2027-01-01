@@ -17,8 +17,8 @@ public sealed class ListConsignmentLotsQueryValidator : AbstractValidator<ListCo
     /// </summary>
     public ListConsignmentLotsQueryValidator()
     {
-        _ = RuleFor(q => q.Direction).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.Directions.Contains(v)).OverridePropertyName("direction").WithMessage("The selected direction is invalid.");
-        _ = RuleFor(q => q.Status).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.LotStatuses.Contains(v)).OverridePropertyName("status").WithMessage("The selected status is invalid.");
-        _ = RuleFor(q => q.TrafficLight).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.TrafficLights.Contains(v)).OverridePropertyName("traffic_light").WithMessage("The selected traffic light is invalid.");
+        _ = RuleFor(q => q.Direction).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.Directions.Contains(v, StringComparer.Ordinal)).OverridePropertyName("direction").WithMessage("The selected direction is invalid.");
+        _ = RuleFor(q => q.Status).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.LotStatuses.Contains(v, StringComparer.Ordinal)).OverridePropertyName("status").WithMessage("The selected status is invalid.");
+        _ = RuleFor(q => q.TrafficLight).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.TrafficLights.Contains(v, StringComparer.Ordinal)).OverridePropertyName("traffic_light").WithMessage("The selected traffic light is invalid.");
     }
 }

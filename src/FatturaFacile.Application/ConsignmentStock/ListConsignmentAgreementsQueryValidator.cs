@@ -17,7 +17,7 @@ public sealed class ListConsignmentAgreementsQueryValidator : AbstractValidator<
     /// </summary>
     public ListConsignmentAgreementsQueryValidator()
     {
-        _ = RuleFor(q => q.Direction).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.Directions.Contains(v)).OverridePropertyName("direction").WithMessage("The selected direction is invalid.");
-        _ = RuleFor(q => q.Status).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.AgreementStatuses.Contains(v)).OverridePropertyName("status").WithMessage("The selected status is invalid.");
+        _ = RuleFor(q => q.Direction).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.Directions.Contains(v, StringComparer.Ordinal)).OverridePropertyName("direction").WithMessage("The selected direction is invalid.");
+        _ = RuleFor(q => q.Status).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.AgreementStatuses.Contains(v, StringComparer.Ordinal)).OverridePropertyName("status").WithMessage("The selected status is invalid.");
     }
 }

@@ -17,6 +17,6 @@ public sealed class ListConsignmentDeclarationsQueryValidator : AbstractValidato
     /// </summary>
     public ListConsignmentDeclarationsQueryValidator()
     {
-        _ = RuleFor(q => q.DeclarationType).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.DeclarationTypes.Contains(v)).OverridePropertyName("declaration_type").WithMessage("The selected declaration type is invalid.");
+        _ = RuleFor(q => q.DeclarationType).Must(v => string.IsNullOrEmpty(v) || ConsignmentVocabulary.DeclarationTypes.Contains(v, StringComparer.Ordinal)).OverridePropertyName("declaration_type").WithMessage("The selected declaration type is invalid.");
     }
 }

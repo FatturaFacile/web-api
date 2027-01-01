@@ -54,15 +54,12 @@ public static class ConsignmentRules
     /// <summary>The traffic light of the days left.</summary>
     /// <param name="daysRemaining">The days left.</param>
     /// <returns>The light.</returns>
-    public static string TrafficLight(int daysRemaining)
+    public static string TrafficLight(int daysRemaining) => daysRemaining switch
     {
-        if (daysRemaining <= RedDays)
-        {
-            return ConsignmentVocabulary.Red;
-        }
-
-        return daysRemaining <= AmberDays ? ConsignmentVocabulary.Amber : ConsignmentVocabulary.Green;
-    }
+        <= RedDays => ConsignmentVocabulary.Red,
+        <= AmberDays => ConsignmentVocabulary.Amber,
+        _ => ConsignmentVocabulary.Green,
+    };
 
     /// <summary>The INTRA section of a movement: only an EU cross-border movement of the IT_EU rules has one.</summary>
     /// <param name="jurisdiction">The jurisdiction.</param>
@@ -72,12 +69,8 @@ public static class ConsignmentRules
     /// <returns>The section, or null.</returns>
     public static string? IntrastatSection(string jurisdiction, string direction, string? companyCountry, string? partnerCountry)
     {
-        if (IsSwiss(jurisdiction) || !IsCrossBorderEu(companyCountry, partnerCountry))
-        {
-            return null;
-        }
-
-        return IsOutbound(direction) ? ConsignmentVocabulary.Intra1Sexies : ConsignmentVocabulary.Intra2Quinquies;
+        var section = IsOutbound(direction) ? ConsignmentVocabulary.Intra1Sexies : ConsignmentVocabulary.Intra2Quinquies;
+        return IsSwiss(jurisdiction) || !IsCrossBorderEu(companyCountry, partnerCountry) ? null : section;
     }
 
     /// <summary>The key of the fiscal note of a register entry.</summary>
@@ -106,27 +99,18 @@ public static class ConsignmentRules
     /// <param name="openQuantity">The quantity on the books.</param>
     /// <param name="countedQuantity">The quantity counted.</param>
     /// <returns>The consumed quantity.</returns>
-    public static decimal ShelfDifference(decimal openQuantity, decimal countedQuantity)
+    /// <exception cref="Exceptions.BusinessRuleViolationException">The count is negative or above the open quantity.</exception>
+    public static decimal ShelfDifference(decimal openQuantity, decimal countedQuantity) => countedQuantity switch
     {
-        if (countedQuantity < 0m)
-        {
-            throw ConsignmentViolations.Rule("COUNT_NEGATIVE");
-        }
-
-        if (countedQuantity > openQuantity)
-        {
-            throw ConsignmentViolations.Rule("COUNT_EXCEEDS_OPEN_QUANTITY", ("counted", countedQuantity), ("open", openQuantity));
-        }
-
-        return openQuantity - countedQuantity;
-    }
+        < 0m => throw ConsignmentViolations.Rule("COUNT_NEGATIVE"),
+        _ when countedQuantity > openQuantity => throw ConsignmentViolations.Rule("COUNT_EXCEEDS_OPEN_QUANTITY", ("counted", countedQuantity), ("open", openQuantity)),
+        _ => openQuantity - countedQuantity,
+    };
 
     private static bool IsSwiss(string jurisdiction) => string.Equals(jurisdiction, ConsignmentVocabulary.Switzerland, StringComparison.Ordinal);
 
     private static bool IsCrossBorderEu(string? companyCountry, string? partnerCountry) =>
-        !string.IsNullOrWhiteSpace(companyCountry)
-        && !string.IsNullOrWhiteSpace(partnerCountry)
-        && DropshipVatSchemeResolver.IsEuMemberState(companyCountry)
-        && DropshipVatSchemeResolver.IsEuMemberState(partnerCountry)
-        && !string.Equals(companyCountry.Trim(), partnerCountry.Trim(), StringComparison.OrdinalIgnoreCase);
+        IsEu(companyCountry) && IsEu(partnerCountry) && !string.Equals(companyCountry?.Trim(), partnerCountry?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsEu(string? country) => !string.IsNullOrWhiteSpace(country) && DropshipVatSchemeResolver.IsEuMemberState(country);
 }

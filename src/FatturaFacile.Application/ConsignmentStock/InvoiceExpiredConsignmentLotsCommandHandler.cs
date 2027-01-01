@@ -46,9 +46,15 @@ public sealed class InvoiceExpiredConsignmentLotsCommandHandler(
             return 0;
         }
 
-        var allocations = expired
-            .Select(l => new LotAllocation(l.Id, l.ProductId, l.RemainingQuantity, l.UnitPrice, l.TaxRate, l.SourceDdtNumber, l.SourceDdtDate, l.BatchOrSerialNumber))
-            .ToList();
+        var allocations = expired.ConvertAll(l => new LotAllocation(
+            l.Id,
+            l.ProductId,
+            l.RemainingQuantity,
+            l.UnitPrice,
+            l.TaxRate,
+            l.SourceDdtNumber,
+            l.SourceDdtDate,
+            l.BatchOrSerialNumber));
         _ = await poster.PostAsync(agreement, allocations, ConsignmentVocabulary.ExpiryAutoInvoice, today, notes: null, userId: null, cancellationToken).ConfigureAwait(false);
         foreach (var lot in expired)
         {

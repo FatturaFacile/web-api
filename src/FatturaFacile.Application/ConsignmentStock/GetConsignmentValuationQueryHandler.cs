@@ -30,10 +30,10 @@ public sealed class GetConsignmentValuationQueryHandler(
     public Task<ConsignmentValuationDto> Handle(GetConsignmentValuationQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
-    private async Task<ConsignmentValuationDto> HandleCoreAsync(GetConsignmentValuationQuery request, CancellationToken cancellationToken)
+    private async Task<ConsignmentValuationDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
         var open = await valuer.OpenAsync(cancellationToken).ConfigureAwait(false);
         var items = await views.ProductsAsync(open.Select(o => o.Lot.ProductId), cancellationToken).ConfigureAwait(false);

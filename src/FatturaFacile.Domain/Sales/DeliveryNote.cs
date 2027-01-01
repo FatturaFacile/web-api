@@ -226,12 +226,12 @@ public sealed class DeliveryNote(Guid contactId, string ddtNumber, DateOnly date
         || string.Equals(value, TransportByRecipient, StringComparison.Ordinal)
         || string.Equals(value, TransportByCarrier, StringComparison.Ordinal);
 
-    /// <inheritdoc/>
     /// <summary>
     /// Marks the note as moving goods without transfer of ownership (consignment dispatch or return): such a note is never billed.
     /// </summary>
     public void MarkAsConsignment() => Type = Consignment;
 
+    /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <summary>Sets the print language of the document.</summary>

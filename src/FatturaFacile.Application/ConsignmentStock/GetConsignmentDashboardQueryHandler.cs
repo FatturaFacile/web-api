@@ -29,12 +29,12 @@ public sealed class GetConsignmentDashboardQueryHandler(
     public Task<ConsignmentDashboardDto> Handle(GetConsignmentDashboardQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
     private static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
-    private async Task<ConsignmentDashboardDto> HandleCoreAsync(GetConsignmentDashboardQuery request, CancellationToken cancellationToken)
+    private async Task<ConsignmentDashboardDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
         var open = await valuer.OpenAsync(cancellationToken).ConfigureAwait(false);
         var items = await views.ProductsAsync(open.Select(o => o.Lot.ProductId), cancellationToken).ConfigureAwait(false);
@@ -47,7 +47,7 @@ public sealed class GetConsignmentDashboardQueryHandler(
             Value: Money(o.Lot.RemainingQuantity * ConsignmentValuer.UnitValue(o.Lot, items.GetValueOrDefault(o.Lot.ProductId), o.Agreement.Direction)))).ToList();
         var ours = valued.Where(v => ConsignmentRules.IsOutbound(v.Agreement.Direction)).Sum(v => v.Value);
         var theirs = valued.Sum(v => v.Value) - ours;
-        var soon = valued.Where(v => v.Days > 0 && v.Days <= ConsignmentRules.AmberDays).ToList();
+        var soon = valued.Where(v => v.Days is > 0 and <= ConsignmentRules.AmberDays).ToList();
         var byAgreement = valued
             .GroupBy(v => v.Agreement.Id)
             .Select(g => new ConsignmentDashboardAgreementDto(

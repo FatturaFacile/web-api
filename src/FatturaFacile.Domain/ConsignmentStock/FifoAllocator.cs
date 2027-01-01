@@ -13,6 +13,7 @@ public static class FifoAllocator
     /// <param name="lots">The open lots, in the order that breaks the ties of the delivery date.</param>
     /// <param name="quantity">The quantity.</param>
     /// <returns>The allocations.</returns>
+    /// <exception cref="Exceptions.BusinessRuleViolationException">The quantity is not positive or more than what is open.</exception>
     public static IReadOnlyList<LotAllocation> Allocate(IReadOnlyList<LotBalance> lots, decimal quantity)
     {
         ArgumentNullException.ThrowIfNull(lots);

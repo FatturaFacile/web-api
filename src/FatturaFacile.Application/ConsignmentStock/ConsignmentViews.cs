@@ -34,38 +34,35 @@ public sealed class ConsignmentViews(
     /// <summary>The company name, otherwise the person name.</summary>
     /// <param name="contact">The contact.</param>
     /// <returns>The name.</returns>
-    public static string? NameOf(Contact? contact)
+    public static string? NameOf(Contact? contact) => contact switch
     {
-        if (contact is null)
-        {
-            return null;
-        }
-
-        return string.IsNullOrWhiteSpace(contact.CompanyName) ? (contact.FirstName + " " + contact.LastName).Trim() : contact.CompanyName;
-    }
+        null => null,
+        _ when string.IsNullOrWhiteSpace(contact.CompanyName) => (contact.FirstName + " " + contact.LastName).Trim(),
+        _ => contact.CompanyName,
+    };
 
     /// <summary>A declaration.</summary>
-    /// <param name="declaration">The declaration.</param>
+    /// <param name="entity">The declaration.</param>
     /// <returns>The DTO.</returns>
-    public static ConsignmentDeclarationDto Declaration(ConsignmentDeclaration declaration)
+    public static ConsignmentDeclarationDto Declaration(ConsignmentDeclaration entity)
     {
-        ArgumentNullException.ThrowIfNull(declaration);
-        using var lines = JsonDocument.Parse(declaration.ConsumedLinesJson);
+        ArgumentNullException.ThrowIfNull(entity);
+        using var lines = JsonDocument.Parse(entity.ConsumedLinesJson);
         return new ConsignmentDeclarationDto
         {
-            Id = declaration.Id,
-            AgreementId = declaration.AgreementId,
-            DeclarationType = declaration.DeclarationType,
-            PeriodDate = declaration.PeriodDate,
-            ReportedByUserId = declaration.ReportedByUserId,
+            Id = entity.Id,
+            AgreementId = entity.AgreementId,
+            DeclarationType = entity.DeclarationType,
+            PeriodDate = entity.PeriodDate,
+            ReportedByUserId = entity.ReportedByUserId,
             ConsumedLines = lines.RootElement.Clone(),
-            GeneratedDocumentType = declaration.GeneratedDocumentType,
-            GeneratedDocumentId = declaration.GeneratedDocumentId,
-            TotalNet = declaration.TotalNet,
-            TotalGross = declaration.TotalGross,
-            Status = declaration.Status,
-            Notes = declaration.Notes,
-            CreatedAt = declaration.CreatedAt,
+            GeneratedDocumentType = entity.GeneratedDocumentType,
+            GeneratedDocumentId = entity.GeneratedDocumentId,
+            TotalNet = entity.TotalNet,
+            TotalGross = entity.TotalGross,
+            Status = entity.Status,
+            Notes = entity.Notes,
+            CreatedAt = entity.CreatedAt,
         };
     }
 
@@ -95,17 +92,42 @@ public sealed class ConsignmentViews(
     /// <param name="rows">The agreements.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The DTOs.</returns>
-    public async Task<IReadOnlyList<ConsignmentAgreementDto>> AgreementsAsync(IReadOnlyList<ConsignmentAgreement> rows, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<ConsignmentAgreementDto>> AgreementsAsync(IReadOnlyList<ConsignmentAgreement> rows, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rows);
+        return BuildAgreementsAsync(rows, cancellationToken);
+    }
+
+    /// <summary>Lot positions with their traffic light.</summary>
+    /// <param name="rows">The lots.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The DTOs.</returns>
+    public Task<IReadOnlyList<ConsignmentLotDto>> LotsAsync(IReadOnlyList<ConsignmentLotPosition> rows, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return BuildLotsAsync(rows, cancellationToken);
+    }
+
+    /// <summary>Register entries with translated fiscal notes.</summary>
+    /// <param name="rows">The entries.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The DTOs.</returns>
+    public Task<IReadOnlyList<ConsignmentRegisterEntryDto>> EntriesAsync(IReadOnlyList<ConsignmentRegisterEntry> rows, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return BuildEntriesAsync(rows, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ConsignmentAgreementDto>> BuildAgreementsAsync(IReadOnlyList<ConsignmentAgreement> rows, CancellationToken cancellationToken)
+    {
         Guid[] ids = [.. rows.Select(a => a.Id)];
         var positions = await lots.ListAsync(l => ids.Contains(l.AgreementId), cancellationToken).ConfigureAwait(false);
         var partners = await PartnersAsync(rows.Select(a => a.PartnerId), cancellationToken).ConfigureAwait(false);
         Guid[] warehouseIds = [.. rows.Where(a => a.VirtualWarehouseId != null).Select(a => a.VirtualWarehouseId!.Value)];
         var names = (await warehouses.ListAsync(w => warehouseIds.Contains(w.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id, w => w.Name);
-        return [.. rows.Select(a =>
+        return rows.Select(a =>
         {
-            var open = positions.Where(l => l.AgreementId == a.Id && ConsignmentVocabulary.OpenLotStatuses.Contains(l.Status)).ToList();
+            var open = positions.Where(l => l.AgreementId == a.Id && ConsignmentVocabulary.OpenLotStatuses.Contains(l.Status, StringComparer.Ordinal)).ToList();
             return new ConsignmentAgreementDto
             {
                 Id = a.Id,
@@ -126,22 +148,17 @@ public sealed class ConsignmentViews(
                 OpenValue = Math.Round(open.Sum(l => l.RemainingQuantity * l.UnitPrice), 2, MidpointRounding.AwayFromZero),
                 CreatedAt = a.CreatedAt,
             };
-        })];
+        }).ToList();
     }
 
-    /// <summary>Lot positions with their traffic light.</summary>
-    /// <param name="rows">The lots.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The DTOs.</returns>
-    public async Task<IReadOnlyList<ConsignmentLotDto>> LotsAsync(IReadOnlyList<ConsignmentLotPosition> rows, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ConsignmentLotDto>> BuildLotsAsync(IReadOnlyList<ConsignmentLotPosition> rows, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(rows);
         Guid[] agreementIds = [.. rows.Select(l => l.AgreementId).Distinct()];
         var owners = (await agreements.ListAsync(a => agreementIds.Contains(a.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(a => a.Id);
         var partners = await PartnersAsync(owners.Values.Select(a => a.PartnerId), cancellationToken).ConfigureAwait(false);
         var items = await ProductsAsync(rows.Select(l => l.ProductId), cancellationToken).ConfigureAwait(false);
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
-        return [.. rows.Select(l =>
+        return rows.Select(l =>
         {
             var agreement = owners.GetValueOrDefault(l.AgreementId);
             var product = items.GetValueOrDefault(l.ProductId);
@@ -172,16 +189,11 @@ public sealed class ConsignmentViews(
                 TaxRate = l.TaxRate,
                 Status = l.Status,
             };
-        })];
+        }).ToList();
     }
 
-    /// <summary>Register entries with translated fiscal notes.</summary>
-    /// <param name="rows">The entries.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The DTOs.</returns>
-    public async Task<IReadOnlyList<ConsignmentRegisterEntryDto>> EntriesAsync(IReadOnlyList<ConsignmentRegisterEntry> rows, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ConsignmentRegisterEntryDto>> BuildEntriesAsync(IReadOnlyList<ConsignmentRegisterEntry> rows, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(rows);
         var partners = await PartnersAsync(rows.Select(e => e.PartnerId), cancellationToken).ConfigureAwait(false);
         var items = await ProductsAsync(rows.Select(e => e.ProductId), cancellationToken).ConfigureAwait(false);
         var notes = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -190,7 +202,7 @@ public sealed class ConsignmentViews(
             notes[key] = await texts.TextAsync("LEGAL." + key, cancellationToken).ConfigureAwait(false);
         }
 
-        return [.. rows.Select(e => new ConsignmentRegisterEntryDto
+        return rows.Select(e => new ConsignmentRegisterEntryDto
         {
             Id = e.Id,
             EntryNumber = e.EntryNumber,
@@ -213,6 +225,6 @@ public sealed class ConsignmentViews(
             InvoiceReference = e.InvoiceReference,
             IntrastatSection = e.IntrastatSection,
             FiscalNote = e.FiscalNote is null ? null : notes[e.FiscalNote],
-        })];
+        }).ToList();
     }
 }

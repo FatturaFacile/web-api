@@ -19,12 +19,12 @@ public sealed class DeclareConsumptionCommandValidator : AbstractValidator<Decla
     {
         _ = RuleFor(c => c.Lines).NotEmpty().OverridePropertyName("lines");
         _ = RuleFor(c => c.Mode)
-            .Must(m => m is not null && ConsignmentVocabulary.ConsumptionModes.Contains(m))
+            .Must(m => m is not null && ConsignmentVocabulary.ConsumptionModes.Contains(m, StringComparer.Ordinal))
             .OverridePropertyName("mode")
             .WithMessage("The selected mode is invalid.");
         _ = RuleFor(c => c.Notes).MaximumLength(2000).OverridePropertyName("notes");
         _ = RuleFor(c => c.Lines)
-            .Must(lines => lines.Select(l => l.ProductId).Distinct().Count() == lines.Count)
+            .Must(lines => lines.GroupBy(l => l.ProductId).All(g => !g.Skip(1).Any()))
             .OverridePropertyName("lines")
             .WithMessage("A product can appear on one line only.");
         _ = RuleForEach(c => c.Lines).ChildRules(l =>
@@ -35,7 +35,7 @@ public sealed class DeclareConsumptionCommandValidator : AbstractValidator<Decla
         }).OverridePropertyName("lines");
         _ = RuleFor(c => c.Lines)
             .Must(lines => lines.All(l => l.ConsumedQty is not null))
-            .When(c => c.Mode == ConsignmentVocabulary.DirectMode)
+            .When(c => string.Equals(c.Mode, ConsignmentVocabulary.DirectMode, StringComparison.Ordinal))
             .OverridePropertyName("lines")
             .WithMessage("The consumed quantity is required on every line.");
     }

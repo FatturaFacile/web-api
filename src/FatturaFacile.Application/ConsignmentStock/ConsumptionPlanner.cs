@@ -19,6 +19,7 @@ public sealed class ConsumptionPlanner(ConsignmentLedger ledger, ConsignmentView
     /// <param name="lines">The lines.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The plan.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The agreement is terminated.</exception>
     public Task<ConsumptionPlan> PlanAsync(
         ConsignmentAgreement agreement,
         string mode,
@@ -27,12 +28,9 @@ public sealed class ConsumptionPlanner(ConsignmentLedger ledger, ConsignmentView
     {
         ArgumentNullException.ThrowIfNull(agreement);
         ArgumentNullException.ThrowIfNull(lines);
-        if (string.Equals(agreement.Status, ConsignmentVocabulary.Terminated, StringComparison.Ordinal))
-        {
-            throw ConsignmentViolations.Rule("AGREEMENT_NOT_ACTIVE");
-        }
-
-        return PlanCoreAsync(agreement, mode, lines, cancellationToken);
+        return string.Equals(agreement.Status, ConsignmentVocabulary.Terminated, StringComparison.Ordinal)
+            ? throw ConsignmentViolations.Rule("AGREEMENT_NOT_ACTIVE")
+            : PlanCoreAsync(agreement, mode, lines, cancellationToken);
     }
 
     /// <summary>The products of the agreement at or below the restock threshold.</summary>
@@ -41,7 +39,7 @@ public sealed class ConsumptionPlanner(ConsignmentLedger ledger, ConsignmentView
     /// <param name="productIds">The products.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The alerts.</returns>
-    public async Task<IReadOnlyList<ConsignmentReplenishmentDto>> AlertsAsync(
+    public Task<IReadOnlyList<ConsignmentReplenishmentDto>> AlertsAsync(
         ConsignmentAgreement agreement,
         IReadOnlyList<LotAllocation> pending,
         IEnumerable<Guid> productIds,
@@ -49,6 +47,15 @@ public sealed class ConsumptionPlanner(ConsignmentLedger ledger, ConsignmentView
     {
         ArgumentNullException.ThrowIfNull(agreement);
         ArgumentNullException.ThrowIfNull(pending);
+        return BuildAlertsAsync(agreement, pending, productIds, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ConsignmentReplenishmentDto>> BuildAlertsAsync(
+        ConsignmentAgreement agreement,
+        IReadOnlyList<LotAllocation> pending,
+        IEnumerable<Guid> productIds,
+        CancellationToken cancellationToken)
+    {
         if (agreement.MinStockThreshold is not { } minimum)
         {
             return [];

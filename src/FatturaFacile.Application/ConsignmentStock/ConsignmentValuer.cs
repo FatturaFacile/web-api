@@ -35,10 +35,10 @@ public sealed class ConsignmentValuer(IRepository<ConsignmentLotPosition> lots, 
         string[] statuses = [.. ConsignmentVocabulary.OpenLotStatuses];
         var rows = await lots.ListAsync(l => statuses.Contains(l.Status), cancellationToken).ConfigureAwait(false);
         var owners = (await agreements.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).ToDictionary(a => a.Id);
-        return [.. rows
+        var held = rows
             .Where(l => l.RemainingQuantity > 0m && owners.ContainsKey(l.AgreementId))
             .OrderBy(l => l.DeliveryDate)
-            .ThenBy(l => l.Id)
-            .Select(l => (l, owners[l.AgreementId]))];
+            .ThenBy(l => l.Id);
+        return held.Select(l => (l, owners[l.AgreementId])).ToList();
     }
 }

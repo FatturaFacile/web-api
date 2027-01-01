@@ -12,6 +12,7 @@ using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.ConsignmentStock;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 
@@ -28,6 +29,7 @@ namespace FatturaFacile.Application.ConsignmentStock;
 /// <param name="calendar">The calendar of the company.</param>
 /// <param name="tenants">The companies.</param>
 /// <param name="tenantProvider">The active company.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one service, injected.")]
 public sealed class ConsignmentDocumentGenerator(
     InvoiceIssuer issuer,
     PurchaseOrderWriter orders,
@@ -72,6 +74,7 @@ public sealed class ConsignmentDocumentGenerator(
     /// <param name="notes">The notes.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The order.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The partner is not a supplier.</exception>
     public async Task<PurchaseOrder> CreateOrderAsync(
         Guid partnerId,
         IReadOnlyList<PurchaseOrderLineInput> lines,
@@ -99,7 +102,7 @@ public sealed class ConsignmentDocumentGenerator(
     private static string DdtList(IEnumerable<LotAllocation> allocations) => string.Join(
         ", ",
         allocations.Where(a => a.DdtNumber is not null)
-            .Select(a => a.DdtDate is null ? a.DdtNumber! : $"{a.DdtNumber} ({Day(a.DdtDate)})")
+            .Select(a => a.DdtDate is null ? a.DdtNumber : $"{a.DdtNumber} ({Day(a.DdtDate)})")
             .Distinct(StringComparer.Ordinal));
 
     private async Task<IReadOnlyList<(LotAllocation Allocation, CatalogProduct? Product, string Description)>> LinesAsync(

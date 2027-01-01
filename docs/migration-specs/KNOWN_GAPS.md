@@ -169,3 +169,14 @@ The root README no longer carries this list. Entries written before the README r
   - Employees are matched by their work or personal email, not by the user email.
   - The IMAP/SMTP connector is a minimal own client and was not run against a real provider; signature verification does not check revocation and uses the system trust store.
   - The certified mail tables are in no EF migration yet; tests written, not run.
+
+## T2-41 / T2-42 consignment-stock
+
+- Consignment stock (all 18 legacy routes):
+  - A product without a stock item moves no stock: the lot positions and the register are still written.
+  - The consignment transport reasons (`ddt_reason` lookup items of the legacy reference seeder) are not seeded.
+  - The consignment delivery notes have type `consignment` and are never billed or counted as credit exposure: the consumption declaration is the only billing path.
+  - The deadline alerts go to the in-app notification centre only (no e-mail). The run is every six hours (`ConsignmentStock:Deadlines:Worker:Enabled`); there is no on-demand command.
+  - The register entry number is the highest plus one, protected by a unique index: two movements posted at the same instant make one of them fail and be retried by the caller.
+  - No XLSX export of the register (CSV and PDF, as the legacy one).
+  - Tests written, not run.

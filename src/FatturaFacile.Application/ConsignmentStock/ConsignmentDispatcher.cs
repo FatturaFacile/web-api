@@ -49,6 +49,7 @@ public sealed class ConsignmentDispatcher(
     /// <param name="input">The dispatch.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The delivery note and the lots.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The agreement or the dispatch is not complete.</exception>
     public Task<ConsignmentMovementResultDto> DispatchAsync(
         ConsignmentAgreement agreement,
         ConsignmentDispatchInput input,
@@ -61,18 +62,15 @@ public sealed class ConsignmentDispatcher(
             throw ConsignmentViolations.Rule("AGREEMENT_NOT_ACTIVE");
         }
 
-        var outbound = ConsignmentRules.IsOutbound(agreement.Direction);
-        if (outbound && input.OriginWarehouseId is null)
-        {
-            throw ConsignmentViolations.Rule("ORIGIN_WAREHOUSE_REQUIRED");
-        }
+        var missing = MissingField(agreement.Direction, input);
+        return missing is null ? DispatchCoreAsync(agreement, input, cancellationToken) : throw ConsignmentViolations.Rule(missing);
+    }
 
-        if (!outbound && string.IsNullOrWhiteSpace(input.SupplierDdtNumber))
-        {
-            throw ConsignmentViolations.Rule("SUPPLIER_DDT_REQUIRED");
-        }
-
-        return DispatchCoreAsync(agreement, input, cancellationToken);
+    private static string? MissingField(string direction, ConsignmentDispatchInput input)
+    {
+        var origin = input.OriginWarehouseId is null ? "ORIGIN_WAREHOUSE_REQUIRED" : null;
+        var supplierNote = string.IsNullOrWhiteSpace(input.SupplierDdtNumber) ? "SUPPLIER_DDT_REQUIRED" : null;
+        return ConsignmentRules.IsOutbound(direction) ? origin : supplierNote;
     }
 
     private static string ReasonFor(string agreementType) => agreementType switch
@@ -81,6 +79,21 @@ public sealed class ConsignmentDispatcher(
         ConsignmentVocabulary.CallOffStock => "consignment_delivery",
         _ => "consignment",
     };
+
+    private static (DispatchLineInput Line, CatalogProduct Product) Priced(
+        DispatchLineInput line,
+        IReadOnlyDictionary<Guid, CatalogProduct> items,
+        bool outbound)
+    {
+        var product = items.GetValueOrDefault(line.ProductId.GetValueOrDefault())
+            ?? throw ConsignmentViolations.Rule("PRODUCT_NOT_FOUND", ("product", line.ProductId));
+        var priced = line with
+        {
+            UnitPrice = line.UnitPrice ?? (outbound ? product.SalePrice : product.CostPrice),
+            TaxRate = line.TaxRate ?? product.TaxRate,
+        };
+        return (priced, product);
+    }
 
     private async Task<ConsignmentMovementResultDto> DispatchCoreAsync(
         ConsignmentAgreement agreement,
@@ -153,21 +166,6 @@ public sealed class ConsignmentDispatcher(
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var result = await views.LotsAsync(created, cancellationToken).ConfigureAwait(false);
         return new ConsignmentMovementResultDto(note?.Id, ddtNumber, result);
-    }
-
-    private static (DispatchLineInput Line, CatalogProduct Product) Priced(
-        DispatchLineInput line,
-        IReadOnlyDictionary<Guid, CatalogProduct> items,
-        bool outbound)
-    {
-        var product = items.GetValueOrDefault(line.ProductId.GetValueOrDefault())
-            ?? throw ConsignmentViolations.Rule("PRODUCT_NOT_FOUND", ("product", line.ProductId));
-        var priced = line with
-        {
-            UnitPrice = line.UnitPrice ?? (outbound ? product.SalePrice : product.CostPrice),
-            TaxRate = line.TaxRate ?? product.TaxRate,
-        };
-        return (priced, product);
     }
 
     private async Task<DeliveryNote> IssueNoteAsync(

@@ -2,13 +2,13 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.ConsignmentStock;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
-using System.Globalization;
 
 namespace FatturaFacile.Application.ConsignmentStock;
 
@@ -41,11 +41,12 @@ public sealed class SaveConsignmentAgreementCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static bool StructureChanges(ConsignmentAgreement agreement, SaveConsignmentAgreementCommand request) =>
-        (request.PartnerId.Value is { } partner && partner != agreement.PartnerId)
-        || Differs(request.Direction.Value, agreement.Direction)
-        || Differs(request.AgreementType.Value, agreement.AgreementType)
-        || Differs(request.FiscalJurisdiction.Value, agreement.FiscalJurisdiction);
+    private static bool StructureChanges(ConsignmentAgreement agreement, SaveConsignmentAgreementCommand request)
+    {
+        var partnerChanges = request.PartnerId.Value is { } partner && partner != agreement.PartnerId;
+        var typeChanges = Differs(request.Direction.Value, agreement.Direction) || Differs(request.AgreementType.Value, agreement.AgreementType);
+        return partnerChanges || typeChanges || Differs(request.FiscalJurisdiction.Value, agreement.FiscalJurisdiction);
+    }
 
     private static bool Differs(string? wanted, string current) => wanted is not null && !string.Equals(wanted, current, StringComparison.Ordinal);
 
@@ -78,7 +79,7 @@ public sealed class SaveConsignmentAgreementCommandHandler(
     private async Task EnsureNothingOpenAsync(Guid agreementId, CancellationToken cancellationToken)
     {
         var rows = await lots.ListAsync(l => l.AgreementId == agreementId, cancellationToken).ConfigureAwait(false);
-        if (rows.Any(l => l.RemainingQuantity > 0m && ConsignmentVocabulary.OpenLotStatuses.Contains(l.Status)))
+        if (rows.Any(l => l.RemainingQuantity > 0m && ConsignmentVocabulary.OpenLotStatuses.Contains(l.Status, StringComparer.Ordinal)))
         {
             throw ConsignmentViolations.Rule("AGREEMENT_HAS_OPEN_LOTS");
         }

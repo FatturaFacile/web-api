@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Abstractions;
@@ -52,29 +53,10 @@ public sealed class ConsignmentStockMover(
     /// <param name="direction">The direction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The warehouse.</returns>
-    public async Task<Warehouse> ProvisionAsync(Contact partner, string direction, CancellationToken cancellationToken)
+    public Task<Warehouse> ProvisionAsync(Contact partner, string direction, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(partner);
-        var outbound = ConsignmentRules.IsOutbound(direction);
-        var type = outbound ? "customer_consignment" : "vendor_consignment";
-        Guid? partnerId = partner.Id;
-        var existing = await warehouses.ListAsync(w => w.WarehouseType == type && w.OwnerContactId == partnerId, cancellationToken).ConfigureAwait(false);
-        if (existing.Count > 0)
-        {
-            return existing[0];
-        }
-
-        var name = await texts.TextAsync(
-            outbound ? "WAREHOUSE.AT_CUSTOMER" : "WAREHOUSE.OF_SUPPLIER",
-            cancellationToken,
-            ("partner", ConsignmentViews.NameOf(partner))).ConfigureAwait(false);
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(partner.Id.ToString("N") + "|" + type)))[..8];
-        var warehouse = new Warehouse("CS-" + hash, name.Length > 100 ? name[..100] : name);
-        warehouse.AssignTenant(tenantProvider.TenantId);
-        warehouse.SetOperations(type, outbound ? Warehouse.CompanyOwner : "vendor", pickingStrategy: null, isVirtual: true, assignedUserId: null, partnerId);
-        await warehouses.AddAsync(warehouse, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return warehouse;
+        return ProvisionCoreAsync(partner, direction, cancellationToken);
     }
 
     /// <summary>Moves goods from a warehouse to another one.</summary>
@@ -85,23 +67,10 @@ public sealed class ConsignmentStockMover(
     /// <param name="agreementId">The agreement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task TransferAsync(Guid productId, Guid source, Warehouse destination, decimal quantity, Guid agreementId, CancellationToken cancellationToken)
+    public Task TransferAsync(Guid productId, Guid source, Warehouse destination, decimal quantity, Guid agreementId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(destination);
-        var item = await ItemOfAsync(productId, cancellationToken).ConfigureAwait(false);
-        if (item is null)
-        {
-            return;
-        }
-
-        var target = await resolver.DefaultAsync(destination, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var (bin, _, take) in await PickAsync(item, source, quantity, cancellationToken).ConfigureAwait(false))
-        {
-            var move = new StockTransfer(item, bin, target, source, take, LotId: null, UnitCost: 0m, StockMovement.InternalTransfer, Origin, agreementId, Notes: null);
-            _ = await transfers.ExecuteAsync(move, cancellationToken).ConfigureAwait(false);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
+        return TransferCoreAsync(productId, source, destination, quantity, agreementId, cancellationToken);
     }
 
     /// <summary>Loads the goods of a supplier into their virtual warehouse.</summary>
@@ -112,21 +81,10 @@ public sealed class ConsignmentStockMover(
     /// <param name="agreementId">The agreement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    public async Task ReceiveAsync(Guid productId, Warehouse warehouse, decimal quantity, decimal unitCost, Guid agreementId, CancellationToken cancellationToken)
+    public Task ReceiveAsync(Guid productId, Warehouse warehouse, decimal quantity, decimal unitCost, Guid agreementId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(warehouse);
-        var item = await ItemOfAsync(productId, cancellationToken).ConfigureAwait(false);
-        if (item is null)
-        {
-            return;
-        }
-
-        var bin = await resolver.DefaultAsync(warehouse, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await guard.EnsureAsync([bin], cancellationToken).ConfigureAwait(false);
-        var posting = new StockPosting(item, bin.Id, bin.Barcode, warehouse.Id, quantity, unitCost, LotId: null, Origin, agreementId, Notes: null, "consignment_receipt");
-        _ = await poster.PostAsync(posting, currentUser.UserId, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return ReceiveCoreAsync(productId, warehouse, quantity, unitCost, agreementId, cancellationToken);
     }
 
     /// <summary>Takes goods out of a virtual warehouse (consumption, or return to a supplier).</summary>
@@ -190,7 +148,65 @@ public sealed class ConsignmentStockMover(
         }
 
         return left > 0m
-            ? throw ConsignmentViolations.Rule("STOCK_MOVEMENT_REFUSED", ("reason", $"{item.Sku}: {quantity - left:0.####}/{quantity:0.####}"))
+            ? throw ConsignmentViolations.Rule("STOCK_MOVEMENT_REFUSED", ("reason", string.Create(CultureInfo.InvariantCulture, $"{item.Sku}: {quantity - left:0.####}/{quantity:0.####}")))
             : picks;
+    }
+
+    private async Task<Warehouse> ProvisionCoreAsync(Contact partner, string direction, CancellationToken cancellationToken)
+    {
+        var outbound = ConsignmentRules.IsOutbound(direction);
+        var type = outbound ? "customer_consignment" : "vendor_consignment";
+        Guid? partnerId = partner.Id;
+        var existing = await warehouses.ListAsync(w => w.WarehouseType == type && w.OwnerContactId == partnerId, cancellationToken).ConfigureAwait(false);
+        if (existing.Count > 0)
+        {
+            return existing[0];
+        }
+
+        var name = await texts.TextAsync(
+            outbound ? "WAREHOUSE.AT_CUSTOMER" : "WAREHOUSE.OF_SUPPLIER",
+            cancellationToken,
+            ("partner", ConsignmentViews.NameOf(partner))).ConfigureAwait(false);
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(partner.Id.ToString("N") + "|" + type)))[..8];
+        var warehouse = new Warehouse("CS-" + hash, name.Length > 100 ? name[..100] : name);
+        warehouse.AssignTenant(tenantProvider.TenantId);
+        warehouse.SetOperations(type, outbound ? Warehouse.CompanyOwner : "vendor", pickingStrategy: null, isVirtual: true, assignedUserId: null, partnerId);
+        await warehouses.AddAsync(warehouse, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return warehouse;
+    }
+
+    private async Task TransferCoreAsync(Guid productId, Guid source, Warehouse destination, decimal quantity, Guid agreementId, CancellationToken cancellationToken)
+    {
+        var item = await ItemOfAsync(productId, cancellationToken).ConfigureAwait(false);
+        if (item is null)
+        {
+            return;
+        }
+
+        var target = await resolver.DefaultAsync(destination, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var (bin, _, take) in await PickAsync(item, source, quantity, cancellationToken).ConfigureAwait(false))
+        {
+            var move = new StockTransfer(item, bin, target, source, take, LotId: null, UnitCost: 0m, StockMovement.InternalTransfer, Origin, agreementId, Notes: null);
+            _ = await transfers.ExecuteAsync(move, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task ReceiveCoreAsync(Guid productId, Warehouse warehouse, decimal quantity, decimal unitCost, Guid agreementId, CancellationToken cancellationToken)
+    {
+        var item = await ItemOfAsync(productId, cancellationToken).ConfigureAwait(false);
+        if (item is null)
+        {
+            return;
+        }
+
+        var bin = await resolver.DefaultAsync(warehouse, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await guard.EnsureAsync([bin], cancellationToken).ConfigureAwait(false);
+        var posting = new StockPosting(item, bin.Id, bin.Barcode, warehouse.Id, quantity, unitCost, LotId: null, Origin, agreementId, Notes: null, "consignment_receipt");
+        _ = await poster.PostAsync(posting, currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }

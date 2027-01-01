@@ -16,6 +16,6 @@ public sealed class ExportConsignmentRegisterQueryValidator : AbstractValidator<
     /// </summary>
     public ExportConsignmentRegisterQueryValidator()
     {
-        _ = RuleFor(q => q.Format).Must(v => string.IsNullOrEmpty(v) || v is "csv" or "pdf").OverridePropertyName("format").WithMessage("The selected format is invalid.");
+        _ = RuleFor(q => q.Format).Must(v => string.IsNullOrEmpty(v) || string.Equals(v, "csv", StringComparison.Ordinal) || string.Equals(v, "pdf", StringComparison.Ordinal)).OverridePropertyName("format").WithMessage("The selected format is invalid.");
     }
 }

@@ -20,6 +20,7 @@ namespace FatturaFacile.Application.ConsignmentStock;
 /// <param name="register">The register.</param>
 /// <param name="tenantProvider">The active company.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one service, injected.")]
 public sealed class ConsumptionPoster(
     IRepository<ConsignmentDeclaration> declarations,
     IRepository<ConsignmentLotPosition> lots,
@@ -41,6 +42,7 @@ public sealed class ConsumptionPoster(
     /// <param name="userId">The reporting user.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The declaration.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">Nothing was consumed.</exception>
     public Task<ConsignmentDeclaration> PostAsync(
         ConsignmentAgreement agreement,
         IReadOnlyList<LotAllocation> allocations,

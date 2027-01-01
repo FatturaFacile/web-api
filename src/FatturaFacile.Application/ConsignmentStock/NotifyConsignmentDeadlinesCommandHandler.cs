@@ -30,25 +30,21 @@ public sealed class NotifyConsignmentDeadlinesCommandHandler(
     public Task<IReadOnlyList<Guid>> Handle(NotifyConsignmentDeadlinesCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return HandleCoreAsync(request, cancellationToken);
+        return HandleCoreAsync(cancellationToken);
     }
 
     private static string? StageOf(int days, ConsignmentLotPosition lot)
     {
         if (days <= ConsignmentRules.RedDays)
         {
-            if (lot.Notified7At is not null)
-            {
-                return null;
-            }
-
-            return days <= 0 ? "EXPIRED" : "DAYS_7";
+            var urgent = days <= 0 ? "EXPIRED" : "DAYS_7";
+            return lot.Notified7At is null ? urgent : null;
         }
 
         return days <= ConsignmentRules.AmberDays && lot.Notified30At is null ? "DAYS_30" : null;
     }
 
-    private async Task<IReadOnlyList<Guid>> HandleCoreAsync(NotifyConsignmentDeadlinesCommand request, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Guid>> HandleCoreAsync(CancellationToken cancellationToken)
     {
         string[] statuses = [.. ConsignmentVocabulary.OpenLotStatuses];
         var open = (await lots.ListAsync(l => statuses.Contains(l.Status), cancellationToken).ConfigureAwait(false))

@@ -38,7 +38,7 @@ public sealed class ForceInvoiceLotCommandHandler(
     private async Task<ConsignmentForceInvoiceResultDto> HandleCoreAsync(ForceInvoiceLotCommand request, CancellationToken cancellationToken)
     {
         var lot = await lots.GetByIdAsync(request.LotId, cancellationToken).ConfigureAwait(false) ?? throw ConsignmentStockErrors.LotNotFound();
-        if (!ConsignmentVocabulary.OpenLotStatuses.Contains(lot.Status) || lot.RemainingQuantity <= 0m)
+        if (!ConsignmentVocabulary.OpenLotStatuses.Contains(lot.Status, StringComparer.Ordinal) || lot.RemainingQuantity <= 0m)
         {
             throw ConsignmentViolations.Rule("LOT_NOT_OPEN");
         }
