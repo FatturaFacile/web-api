@@ -9,11 +9,11 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Recomputes what a counterparty holds of a container type.</summary>
-/// <param name="movements">The movements.</param>
-/// <param name="allocations">The allocations.</param>
-/// <param name="balances">The balances.</param>
-/// <param name="calendar">The calendar.</param>
-/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="allocations">Links between returns and the dispatches they close.</param>
+/// <param name="balances">Custody balances of the company.</param>
+/// <param name="calendar">Calendar of the company.</param>
+/// <param name="unitOfWork">Saves the changes.</param>
 public sealed class RtiBalanceProjector(
     IRepository<RtiCustodyMovement> movements,
     IRepository<RtiMovementAllocation> allocations,
@@ -22,11 +22,11 @@ public sealed class RtiBalanceProjector(
     IUnitOfWork unitOfWork)
 {
     /// <summary>Refreshes one balance; pending changes are saved first.</summary>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="typeId">The type id.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Identifier of the counterparty contact.</param>
+    /// <param name="typeId">Identifier of the container type.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task that ends when the work is done.</returns>
     public async Task RefreshAsync(string counterpartyType, Guid counterpartyId, Guid typeId, CancellationToken cancellationToken)
     {
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

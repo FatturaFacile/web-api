@@ -55,7 +55,7 @@ public sealed record RtiMovementDto(
 {
     /// <summary>The view of a movement.</summary>
     /// <param name="m">The m.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The movement.</returns>
     public static RtiMovementDto From(RtiCustodyMovement m)
     {
         ArgumentNullException.ThrowIfNull(m);

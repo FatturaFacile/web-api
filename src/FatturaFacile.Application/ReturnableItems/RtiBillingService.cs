@@ -13,20 +13,20 @@ using FatturaFacile.Domain.Sales;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Demurrage runs, buyouts, approval and invoicing. Must run inside a transaction when it writes.</summary>
-/// <param name="billings">The billings.</param>
+/// <param name="billings">Demurrage billings of the company.</param>
 /// <param name="billingLines">The billing lines.</param>
-/// <param name="movements">The movements.</param>
-/// <param name="allocations">The allocations.</param>
-/// <param name="deposits">The deposits.</param>
-/// <param name="units">The units.</param>
-/// <param name="views">The views.</param>
-/// <param name="texts">The texts.</param>
-/// <param name="numbers">The numbers.</param>
-/// <param name="balances">The balances.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="allocations">Links between returns and the dispatches they close.</param>
+/// <param name="deposits">Deposit ledger of the company.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="texts">Reads the seeded texts.</param>
+/// <param name="numbers">Issues the document numbers.</param>
+/// <param name="balances">Custody balances of the company.</param>
 /// <param name="issuer">The issuer.</param>
-/// <param name="currentUser">The current user.</param>
-/// <param name="clock">The clock.</param>
-/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="currentUser">The signed-in user.</param>
+/// <param name="clock">Supplies the current time.</param>
+/// <param name="unitOfWork">Saves the changes.</param>
 [method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiBillingService(
     IRepository<RtiDemurrageBilling> billings,
@@ -45,9 +45,9 @@ public sealed class RtiBillingService(
     IUnitOfWork unitOfWork)
 {
     /// <summary>The day by day calculation of a run.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The lines per counterparty and currency.</returns>
+    /// <returns>A task with the lines per counterparty and currency.</returns>
     public Task<IReadOnlyList<RtiBillingGroup>> CalculateAsync(RtiBillingRunInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -55,9 +55,9 @@ public sealed class RtiBillingService(
     }
 
     /// <summary>Creates the draft billings of a run.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing rows.</returns>
     public Task<IReadOnlyList<RtiBillingDto>> GenerateAsync(RtiBillingRunInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -67,7 +67,7 @@ public sealed class RtiBillingService(
     /// <summary>Draft buyout billings of the containers declared lost; the deposit kept is deducted without VAT.</summary>
     /// <param name="lost">The lost.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing rows.</returns>
     public Task<IReadOnlyList<RtiBillingDto>> BuyoutAsync(IReadOnlyList<RtiCustodyMovement> lost, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lost);
@@ -75,9 +75,9 @@ public sealed class RtiBillingService(
     }
 
     /// <summary>The view of a billing with its lines.</summary>
-    /// <param name="billing">The billing.</param>
+    /// <param name="billing">Raises the billings.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing.</returns>
     public Task<RtiBillingDto> ViewAsync(RtiDemurrageBilling billing, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(billing);
@@ -85,17 +85,17 @@ public sealed class RtiBillingService(
     }
 
     /// <summary>One billing of the active company.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the demurrage billing.</returns>
     /// <exception cref="EntityNotFoundException">Thrown when the operation is refused.</exception>
     public async Task<RtiDemurrageBilling> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await billings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("BILLING_NOT_FOUND");
 
     /// <summary>Approves a draft.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing.</returns>
     /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> ApproveAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -113,9 +113,9 @@ public sealed class RtiBillingService(
     }
 
     /// <summary>Cancels an open billing and frees what it had taken.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing.</returns>
     /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> CancelAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -159,9 +159,9 @@ public sealed class RtiBillingService(
     }
 
     /// <summary>Issues the sales invoice of an approved billing.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the billing.</returns>
     /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiBillingDto> InvoiceAsync(Guid id, CancellationToken cancellationToken)
     {

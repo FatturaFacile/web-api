@@ -45,7 +45,7 @@ public sealed record RtiDepositEntryDto(
 {
     /// <summary>The view of an entry.</summary>
     /// <param name="e">The e.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The deposit entry.</returns>
     public static RtiDepositEntryDto From(RtiDepositEntry e)
     {
         ArgumentNullException.ThrowIfNull(e);

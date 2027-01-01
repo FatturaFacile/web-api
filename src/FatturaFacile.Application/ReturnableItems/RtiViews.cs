@@ -14,10 +14,10 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Shared lookups: paging, references and names.</summary>
-/// <param name="executor">The executor.</param>
-/// <param name="contacts">The contacts.</param>
+/// <param name="executor">Runs the queries.</param>
+/// <param name="contacts">Contacts of the company.</param>
 /// <param name="warehouses">The warehouses.</param>
-/// <param name="types">The types.</param>
+/// <param name="types">Container types of the company.</param>
 public sealed class RtiViews(
     IQueryExecutor executor,
     IRepository<Contact> contacts,
@@ -26,11 +26,11 @@ public sealed class RtiViews(
 {
     /// <summary>One page of an ordered query.</summary>
     /// <param name="query">The query.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="perPage">The per page.</param>
+    /// <param name="page">Page number, from 1.</param>
+    /// <param name="perPage">Rows per page.</param>
     /// <param name="map">The map.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with one page of rows.</returns>
     /// <typeparam name="TSource">The stored row.</typeparam>
     /// <typeparam name="TResult">The view.</typeparam>
     public async Task<GridPagedResult<TResult>> PageAsync<TSource, TResult>(
@@ -48,10 +48,10 @@ public sealed class RtiViews(
     }
 
     /// <summary>Refuses a contact that is not in the active company.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="field">The field.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the contact.</returns>
     /// <exception cref="RequestValidationException">Thrown when the operation is refused.</exception>
     public Task<Contact?> ContactAsync(Guid? id, string field, CancellationToken cancellationToken)
     {
@@ -60,9 +60,9 @@ public sealed class RtiViews(
     }
 
     /// <summary>Refuses a warehouse that is not in the active company.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task that ends when the work is done.</returns>
     /// <exception cref="RequestValidationException">Thrown when the operation is refused.</exception>
     public async Task EnsureWarehouseAsync(Guid? id, CancellationToken cancellationToken)
     {
@@ -73,23 +73,23 @@ public sealed class RtiViews(
     }
 
     /// <summary>A container type of the active company.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">Identifier of the record.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the container type.</returns>
     /// <exception cref="EntityNotFoundException">Thrown when the operation is refused.</exception>
     public async Task<RtiContainerType> TypeAsync(Guid id, CancellationToken cancellationToken) =>
         await types.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("TYPE_NOT_FOUND");
 
     /// <summary>Every container type by id.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the container types by identifier.</returns>
     public async Task<IReadOnlyDictionary<Guid, RtiContainerType>> TypesAsync(CancellationToken cancellationToken) =>
         (await types.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).ToDictionary(t => t.Id);
 
     /// <summary>The display names of some contacts.</summary>
     /// <param name="ids">The ids.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the counterparty names by identifier.</returns>
     public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var wanted = ids.Distinct().ToList();

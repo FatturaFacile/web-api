@@ -40,9 +40,9 @@ public sealed record RtiBillingDto(
     IReadOnlyList<RtiBillingLineDto> Lines)
 {
     /// <summary>The view of a billing.</summary>
-    /// <param name="b">The b.</param>
-    /// <param name="lines">The lines.</param>
-    /// <returns>The result.</returns>
+    /// <param name="b">Balance or billing row.</param>
+    /// <param name="lines">Lines of the document.</param>
+    /// <returns>The billing.</returns>
     public static RtiBillingDto From(RtiDemurrageBilling b, IEnumerable<RtiDemurrageBillingLine> lines)
     {
         ArgumentNullException.ThrowIfNull(b);

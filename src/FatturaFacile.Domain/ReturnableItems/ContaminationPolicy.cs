@@ -13,7 +13,7 @@ public static class ContaminationPolicy
     /// <param name="newHazard">The new hazard.</param>
     /// <param name="newAllergens">The new allergens.</param>
     /// <param name="newIsFoodContact">The new is food contact.</param>
-    /// <returns>The result.</returns>
+    /// <returns>Why the next load is not allowed without sanitation, or null when it is allowed.</returns>
     public static string? Incompatibility(string? residueHazard, IReadOnlyList<string> residueAllergens, string? newHazard, IReadOnlyList<string> newAllergens, bool newIsFoodContact)
     {
         ArgumentNullException.ThrowIfNull(residueAllergens);
@@ -35,7 +35,7 @@ public static class ContaminationPolicy
     }
 
     /// <summary>The upper case form of a code; null when blank.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <param name="value">Value to check.</param>
+    /// <returns>The value trimmed and upper-cased, or null when blank.</returns>
     public static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToUpperInvariant();
 }

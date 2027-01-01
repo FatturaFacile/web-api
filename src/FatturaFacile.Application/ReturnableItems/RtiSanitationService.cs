@@ -9,14 +9,14 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Compliance of a serialized unit: dispatch blocks, return handling and cleaning cycles.</summary>
-/// <param name="clock">The clock.</param>
+/// <param name="clock">Supplies the current time.</param>
 public sealed class RtiSanitationService(IDateTimeProvider clock)
 {
     /// <summary>Whether the periodic inspection is missing or expired.</summary>
     /// <param name="unit">The unit.</param>
     /// <param name="type">The type.</param>
-    /// <param name="on">The on.</param>
-    /// <returns>The result.</returns>
+    /// <param name="on">Day the rule is evaluated for.</param>
+    /// <returns>True when the periodic inspection the type requires has lapsed on the day.</returns>
     public static bool InspectionOverdue(RtiSerializedUnit unit, RtiContainerType type, DateOnly on)
     {
         ArgumentNullException.ThrowIfNull(unit);
@@ -30,7 +30,7 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
     /// <param name="hazardClass">The hazard class.</param>
     /// <param name="allergens">The allergens.</param>
     /// <param name="foodContact">The food contact.</param>
-    /// <param name="on">The on.</param>
+    /// <param name="on">Day the rule is evaluated for.</param>
     /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public static void EnsureDispatchable(RtiSerializedUnit unit, RtiContainerType type, string? hazardClass, IReadOnlyList<string> allergens, bool foodContact, DateOnly on)
     {
@@ -67,7 +67,7 @@ public sealed class RtiSanitationService(IDateTimeProvider clock)
     /// <summary>Counts the use of a returned unit and decides where it goes.</summary>
     /// <param name="unit">The unit.</param>
     /// <param name="type">The type.</param>
-    /// <param name="on">The on.</param>
+    /// <param name="on">Day the rule is evaluated for.</param>
     /// <param name="quarantine">The quarantine.</param>
     public static void ApplyReturn(RtiSerializedUnit unit, RtiContainerType type, DateOnly on, bool quarantine)
     {

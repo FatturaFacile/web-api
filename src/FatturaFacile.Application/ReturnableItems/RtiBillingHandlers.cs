@@ -11,9 +11,9 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Demurrage and buyout billings.</summary>
-/// <param name="billings">The billings.</param>
-/// <param name="service">The service.</param>
-/// <param name="executor">The executor.</param>
+/// <param name="billings">Demurrage billings of the company.</param>
+/// <param name="service">Service doing the work.</param>
+/// <param name="executor">Runs the queries.</param>
 public sealed class RtiBillingHandlers(IRepository<RtiDemurrageBilling> billings, RtiBillingService service, IQueryExecutor executor)
     : IRequestHandler<ListRtiBillingsQuery, GridPagedResult<RtiBillingDto>>,
     IRequestHandler<GetRtiBillingQuery, RtiBillingDto>,

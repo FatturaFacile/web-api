@@ -9,11 +9,11 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Handles <see cref="GetRtiDashboardQuery"/>.</summary>
-/// <param name="units">The units.</param>
-/// <param name="balances">The balances.</param>
-/// <param name="billings">The billings.</param>
-/// <param name="pickups">The pickups.</param>
-/// <param name="views">The views.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="balances">Custody balances of the company.</param>
+/// <param name="billings">Demurrage billings of the company.</param>
+/// <param name="pickups">Registers the pickup requests.</param>
+/// <param name="views">Builds the read models.</param>
 public sealed class RtiDashboardHandler(
     IRepository<RtiSerializedUnit> units,
     IRepository<RtiCustodyBalance> balances,

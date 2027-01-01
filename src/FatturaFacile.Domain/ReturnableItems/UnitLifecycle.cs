@@ -25,9 +25,9 @@ public static class UnitLifecycle
     };
 
     /// <summary>Whether the change is allowed.</summary>
-    /// <param name="from">The from.</param>
-    /// <param name="to">The to.</param>
-    /// <returns>The result.</returns>
+    /// <param name="from">Earliest date included.</param>
+    /// <param name="to">Latest date included.</param>
+    /// <returns>True when a unit may move from the first status to the second.</returns>
     public static bool CanTransition(string from, string to) =>
         string.Equals(from, to, StringComparison.Ordinal) || (Allowed.TryGetValue(from ?? string.Empty, out var next) && next.Contains(to, StringComparer.Ordinal));
 

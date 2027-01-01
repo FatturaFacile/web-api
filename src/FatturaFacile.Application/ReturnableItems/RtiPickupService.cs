@@ -14,16 +14,16 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Pickup requests of the counterparties, from the office or the portal.</summary>
-/// <param name="requests">The requests.</param>
-/// <param name="balances">The balances.</param>
-/// <param name="units">The units.</param>
+/// <param name="requests">Pickup requests of the company.</param>
+/// <param name="balances">Custody balances of the company.</param>
+/// <param name="units">Serialized units of the company.</param>
 /// <param name="memberships">The memberships.</param>
 /// <param name="notifications">The notifications.</param>
-/// <param name="tenantProvider">The tenant provider.</param>
-/// <param name="views">The views.</param>
-/// <param name="texts">The texts.</param>
-/// <param name="numbers">The numbers.</param>
-/// <param name="calendar">The calendar.</param>
+/// <param name="tenantProvider">Holds the company of the request.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="texts">Reads the seeded texts.</param>
+/// <param name="numbers">Issues the document numbers.</param>
+/// <param name="calendar">Calendar of the company.</param>
 [method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiPickupService(
     IRepository<RtiPickupRequest> requests,
@@ -42,9 +42,9 @@ public sealed class RtiPickupService(
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     /// <summary>The view of a request.</summary>
-    /// <param name="r">The r.</param>
+    /// <param name="r">Row to map.</param>
     /// <param name="name">The name.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The pickup.</returns>
     public static RtiPickupDto View(RtiPickupRequest r, string? name)
     {
         ArgumentNullException.ThrowIfNull(r);
@@ -53,12 +53,12 @@ public sealed class RtiPickupService(
     }
 
     /// <summary>Records a request and tells the logistics roles.</summary>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="input">The input.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Identifier of the counterparty contact.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="via">The via.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the pickup.</returns>
     public Task<RtiPickupDto> CreateAsync(string counterpartyType, Guid counterpartyId, RtiPickupInput input, string via, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);

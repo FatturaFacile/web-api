@@ -35,7 +35,7 @@ public sealed record RtiBillingLineDto(
 {
     /// <summary>The view of a line.</summary>
     /// <param name="l">The l.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The billing line.</returns>
     public static RtiBillingLineDto From(RtiDemurrageBillingLine l)
     {
         ArgumentNullException.ThrowIfNull(l);

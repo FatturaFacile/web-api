@@ -12,12 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Serialized units: register, scan and history.</summary>
-/// <param name="units">The units.</param>
-/// <param name="movements">The movements.</param>
-/// <param name="cycles">The cycles.</param>
-/// <param name="custody">The custody.</param>
-/// <param name="views">The views.</param>
-/// <param name="calendar">The calendar.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="cycles">Sanitation cycles of the company.</param>
+/// <param name="custody">Posts the custody movements.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="calendar">Calendar of the company.</param>
 public sealed class RtiUnitHandlers(
     IRepository<RtiSerializedUnit> units,
     IRepository<RtiCustodyMovement> movements,

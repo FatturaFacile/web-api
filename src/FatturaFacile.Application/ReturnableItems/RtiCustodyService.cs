@@ -10,17 +10,17 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Posts custody movements; closes pool custody first in, first out. Must run inside a transaction.</summary>
-/// <param name="movements">The movements.</param>
-/// <param name="allocations">The allocations.</param>
-/// <param name="units">The units.</param>
-/// <param name="rules">The rules.</param>
-/// <param name="views">The views.</param>
-/// <param name="numbers">The numbers.</param>
-/// <param name="balances">The balances.</param>
-/// <param name="deposits">The deposits.</param>
-/// <param name="calendar">The calendar.</param>
-/// <param name="currentUser">The current user.</param>
-/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="allocations">Links between returns and the dispatches they close.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="rules">Free-days rules to choose from.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="numbers">Issues the document numbers.</param>
+/// <param name="balances">Custody balances of the company.</param>
+/// <param name="deposits">Deposit ledger of the company.</param>
+/// <param name="calendar">Calendar of the company.</param>
+/// <param name="currentUser">The signed-in user.</param>
+/// <param name="unitOfWork">Saves the changes.</param>
 [method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiCustodyService(
     IRepository<RtiCustodyMovement> movements,
@@ -36,9 +36,9 @@ public sealed class RtiCustodyService(
     IUnitOfWork unitOfWork)
 {
     /// <summary>Sends containers out.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the custody movement rows.</returns>
     public Task<IReadOnlyList<RtiCustodyMovement>> DispatchAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -46,9 +46,9 @@ public sealed class RtiCustodyService(
     }
 
     /// <summary>Takes containers back.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the custody movement rows.</returns>
     public Task<IReadOnlyList<RtiCustodyMovement>> ReturnAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -56,9 +56,9 @@ public sealed class RtiCustodyService(
     }
 
     /// <summary>Declares containers lost: custody closes and a buyout movement is posted at the frozen replacement price.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the custody movement rows.</returns>
     public Task<IReadOnlyList<RtiCustodyMovement>> DeclareLostAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -66,9 +66,9 @@ public sealed class RtiCustodyService(
     }
 
     /// <summary>Moves containers between warehouses; no custody effect.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the custody movement rows.</returns>
     public Task<IReadOnlyList<RtiCustodyMovement>> TransferAsync(RtiMovementInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -76,9 +76,9 @@ public sealed class RtiCustodyService(
     }
 
     /// <summary>Reconciles a pool balance: a positive delta adds custody, a negative one removes it.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">Values sent by the caller.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the custody movement.</returns>
     public Task<RtiCustodyMovement> AdjustAsync(RtiAdjustInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -86,9 +86,9 @@ public sealed class RtiCustodyService(
     }
 
     /// <summary>The unit scanned by serial number, QR code or RFID EPC.</summary>
-    /// <param name="code">The code.</param>
+    /// <param name="code">Code looked up.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the serialized unit.</returns>
     public Task<RtiSerializedUnit> UnitAsync(string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(code);

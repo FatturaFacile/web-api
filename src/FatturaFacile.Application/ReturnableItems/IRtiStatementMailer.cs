@@ -13,6 +13,6 @@ public interface IRtiStatementMailer
     /// <param name="body">The body.</param>
     /// <param name="pdf">The pdf.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with true when the message was delivered.</returns>
     public Task<bool> SendAsync(string recipient, string subject, string body, byte[] pdf, CancellationToken cancellationToken);
 }

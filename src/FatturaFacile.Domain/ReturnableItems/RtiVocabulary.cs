@@ -169,25 +169,25 @@ public static class RtiVocabulary
     public static IReadOnlyList<string> OpeningMovements { get; } = [OutboundToCustomer, OutboundToSupplier, PoolAdjustment];
 
     /// <summary>Whether a value is one of the codes, compared ordinally.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">Value to check.</param>
     /// <param name="codes">The codes.</param>
-    /// <returns>The result.</returns>
+    /// <returns>True when the value is one of the codes.</returns>
     public static bool Among(string? value, params string[] codes) => codes.Contains(value, StringComparer.Ordinal);
 
     /// <summary>Whether the unit is with a counterparty.</summary>
-    /// <param name="status">The status.</param>
-    /// <returns>The result.</returns>
+    /// <param name="status">Status of the record.</param>
+    /// <returns>True when the unit is at a customer or at a supplier.</returns>
     public static bool IsOutside(string status) => Among(status, AtCustomer, AtSupplier);
 
     /// <summary>Whether the status forbids a dispatch.</summary>
-    /// <param name="status">The status.</param>
-    /// <returns>The result.</returns>
+    /// <param name="status">Status of the record.</param>
+    /// <returns>True when a unit in this status cannot be dispatched.</returns>
     public static bool BlocksDispatch(string status) =>
         Among(status, ReturnedPendingSanitation, InSanitation, QuarantinedIncompatible, InspectionExpired, Maintenance, LostBilled, Scrapped);
 
     /// <summary>Whether the cycle is an ADR periodic inspection.</summary>
     /// <param name="cycleType">The cycle type.</param>
-    /// <returns>The result.</returns>
+    /// <returns>True when the cycle type is a periodic ADR inspection.</returns>
     public static bool IsInspection(string cycleType) => Among(cycleType, AdrInspection25Years, AdrInspection5Years);
 
 }

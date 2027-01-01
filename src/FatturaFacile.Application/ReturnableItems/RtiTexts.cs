@@ -12,10 +12,10 @@ namespace FatturaFacile.Application.ReturnableItems;
 public sealed class RtiTexts(ITranslator translator)
 {
     /// <summary>The text of a key below "RTI.", or the key when it is not seeded.</summary>
-    /// <param name="key">The key.</param>
+    /// <param name="key">Key of the text.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>The result.</returns>
+    /// <param name="values">Values to apply.</param>
+    /// <returns>A task with the text in the current language.</returns>
     public async Task<string> TextAsync(string key, CancellationToken cancellationToken, params (string Name, object? Value)[] values)
     {
         var qualified = "RTI." + key;
@@ -24,9 +24,9 @@ public sealed class RtiTexts(ITranslator translator)
     }
 
     /// <summary>The texts of the portal in a locale.</summary>
-    /// <param name="locale">The locale.</param>
+    /// <param name="locale">Language of the texts.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the portal texts by key.</returns>
     public async Task<IReadOnlyDictionary<string, string>> PortalAsync(string? locale, CancellationToken cancellationToken)
     {
         var code = LocaleCode.TryParse(locale, out var parsed) && parsed is not null ? parsed : LocaleCode.Default;

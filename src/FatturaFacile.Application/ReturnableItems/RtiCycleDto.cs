@@ -33,7 +33,7 @@ public sealed record RtiCycleDto(
 {
     /// <summary>The view of a cycle.</summary>
     /// <param name="c">The c.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The cycle.</returns>
     public static RtiCycleDto From(RtiSanitationCycle c)
     {
         ArgumentNullException.ThrowIfNull(c);

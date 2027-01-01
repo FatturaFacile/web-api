@@ -11,11 +11,11 @@ namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The deposit ledger: charged on shipment outside the VAT base (art. 15), refunded on return, forfeited on loss.</summary>
 /// <param name="entries">The entries.</param>
-/// <param name="tenants">The tenants.</param>
-/// <param name="tenantProvider">The tenant provider.</param>
-/// <param name="numbers">The numbers.</param>
-/// <param name="views">The views.</param>
-/// <param name="unitOfWork">The unit of work.</param>
+/// <param name="tenants">Companies, to read the country of the active one.</param>
+/// <param name="tenantProvider">Holds the company of the request.</param>
+/// <param name="numbers">Issues the document numbers.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="unitOfWork">Saves the changes.</param>
 public sealed class RtiDepositService(
     IRepository<RtiDepositEntry> entries,
     IRepository<Tenant> tenants,
@@ -26,13 +26,13 @@ public sealed class RtiDepositService(
 {
     /// <summary>The ordinary VAT rate of a currency.</summary>
     /// <param name="currency">The currency.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The ordinary VAT rate in percent: 8.1 for CHF, 22 otherwise.</returns>
     public static decimal OrdinaryRate(string currency) => string.Equals(currency, "CHF", StringComparison.OrdinalIgnoreCase) ? 8.1m : 22m;
 
     /// <summary>Posts the charges, refunds and forfeits that a set of movements implies.</summary>
-    /// <param name="movements">The movements.</param>
+    /// <param name="movements">Custody movements of the company.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task that ends when the work is done.</returns>
     public Task ApplyAsync(IReadOnlyList<RtiCustodyMovement> movements, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(movements);

@@ -12,12 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Container types and demurrage rules.</summary>
-/// <param name="types">The types.</param>
-/// <param name="rules">The rules.</param>
-/// <param name="units">The units.</param>
-/// <param name="movements">The movements.</param>
-/// <param name="views">The views.</param>
-/// <param name="calendar">The calendar.</param>
+/// <param name="types">Container types of the company.</param>
+/// <param name="rules">Free-days rules to choose from.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="calendar">Calendar of the company.</param>
 public sealed class RtiCatalogHandlers(
     IRepository<RtiContainerType> types,
     IRepository<RtiDemurrageRule> rules,

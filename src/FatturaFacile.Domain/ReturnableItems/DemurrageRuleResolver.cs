@@ -8,12 +8,12 @@ namespace FatturaFacile.Domain.ReturnableItems;
 public static class DemurrageRuleResolver
 {
     /// <summary>The terms of a container type for a counterparty on a day.</summary>
-    /// <param name="rules">The rules.</param>
+    /// <param name="rules">Free-days rules to choose from.</param>
     /// <param name="type">The type.</param>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="on">The on.</param>
-    /// <returns>The result.</returns>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Identifier of the counterparty contact.</param>
+    /// <param name="on">Day the rule is evaluated for.</param>
+    /// <returns>The demurrage terms.</returns>
     public static DemurrageTerms Resolve(IEnumerable<RtiDemurrageRule> rules, RtiContainerType type, string counterpartyType, Guid? counterpartyId, DateOnly on)
     {
         ArgumentNullException.ThrowIfNull(rules);

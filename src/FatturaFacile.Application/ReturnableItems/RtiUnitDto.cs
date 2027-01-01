@@ -50,8 +50,8 @@ public sealed record RtiUnitDto(
     string? Notes)
 {
     /// <summary>The view of a unit.</summary>
-    /// <param name="u">The u.</param>
-    /// <returns>The result.</returns>
+    /// <param name="u">Serialized unit.</param>
+    /// <returns>The unit.</returns>
     public static RtiUnitDto From(RtiSerializedUnit u)
     {
         ArgumentNullException.ThrowIfNull(u);

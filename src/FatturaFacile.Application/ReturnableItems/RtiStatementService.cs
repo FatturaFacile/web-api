@@ -19,16 +19,16 @@ using ITabularPdfRenderer = FatturaFacile.Application.Common.Interfaces.ITabular
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Builds, prints and sends the custody statement.</summary>
-/// <param name="movements">The movements.</param>
-/// <param name="allocations">The allocations.</param>
-/// <param name="units">The units.</param>
-/// <param name="balances">The balances.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="allocations">Links between returns and the dispatches they close.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="balances">Custody balances of the company.</param>
 /// <param name="links">The links.</param>
-/// <param name="contacts">The contacts.</param>
-/// <param name="views">The views.</param>
-/// <param name="texts">The texts.</param>
-/// <param name="calendar">The calendar.</param>
-/// <param name="clock">The clock.</param>
+/// <param name="contacts">Contacts of the company.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="texts">Reads the seeded texts.</param>
+/// <param name="calendar">Calendar of the company.</param>
+/// <param name="clock">Supplies the current time.</param>
 /// <param name="renderer">The renderer.</param>
 /// <param name="mailer">The mailer.</param>
 /// <param name="options">The options.</param>
@@ -51,8 +51,8 @@ public sealed class RtiStatementService(
     private const int LinkTtlDays = 30;
 
     /// <summary>The hash under which a portal token is stored.</summary>
-    /// <param name="token">The token.</param>
-    /// <returns>The result.</returns>
+    /// <param name="token">Token of the portal link.</param>
+    /// <returns>The hash stored in place of the token.</returns>
     public static string Hash(string token)
     {
         ArgumentNullException.ThrowIfNull(token);
@@ -60,10 +60,10 @@ public sealed class RtiStatementService(
     }
 
     /// <summary>The statement of a counterparty today.</summary>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Identifier of the counterparty contact.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the statement.</returns>
     /// <exception cref="EntityNotFoundException">Thrown when the operation is refused.</exception>
     public async Task<RtiStatementDto> BuildAsync(string counterpartyType, Guid counterpartyId, CancellationToken cancellationToken)
     {
@@ -148,7 +148,7 @@ public sealed class RtiStatementService(
     /// <summary>The printable statement.</summary>
     /// <param name="statement">The statement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the bytes of the document.</returns>
     public Task<byte[]> PdfAsync(RtiStatementDto statement, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(statement);
@@ -156,10 +156,10 @@ public sealed class RtiStatementService(
     }
 
     /// <summary>Creates a portal link and mails it with the statement.</summary>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Identifier of the counterparty contact.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>A task with the statement sent.</returns>
     /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public async Task<RtiStatementSentDto> SendAsync(string counterpartyType, Guid counterpartyId, CancellationToken cancellationToken)
     {

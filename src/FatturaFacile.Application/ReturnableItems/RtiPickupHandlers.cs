@@ -13,12 +13,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The pickup requests seen by the office.</summary>
-/// <param name="requests">The requests.</param>
-/// <param name="service">The service.</param>
-/// <param name="views">The views.</param>
-/// <param name="executor">The executor.</param>
-/// <param name="calendar">The calendar.</param>
-/// <param name="clock">The clock.</param>
+/// <param name="requests">Pickup requests of the company.</param>
+/// <param name="service">Service doing the work.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="executor">Runs the queries.</param>
+/// <param name="calendar">Calendar of the company.</param>
+/// <param name="clock">Supplies the current time.</param>
 public sealed class RtiPickupHandlers(
     IRepository<RtiPickupRequest> requests,
     RtiPickupService service,

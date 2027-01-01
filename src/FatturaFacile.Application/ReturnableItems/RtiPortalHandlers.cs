@@ -13,13 +13,13 @@ namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The account-less portal: the token of the mailed link is the credential and selects the company.</summary>
 /// <param name="everyLink">The every link.</param>
-/// <param name="requests">The requests.</param>
-/// <param name="statements">The statements.</param>
-/// <param name="pickups">The pickups.</param>
-/// <param name="views">The views.</param>
-/// <param name="texts">The texts.</param>
-/// <param name="tenants">The tenants.</param>
-/// <param name="clock">The clock.</param>
+/// <param name="requests">Pickup requests of the company.</param>
+/// <param name="statements">Builds the statements.</param>
+/// <param name="pickups">Registers the pickup requests.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="texts">Reads the seeded texts.</param>
+/// <param name="tenants">Holds the company of the request.</param>
+/// <param name="clock">Supplies the current time.</param>
 [method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiPortalHandlers(
     ICrossTenantReader<RtiPortalLink> everyLink,

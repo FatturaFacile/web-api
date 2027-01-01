@@ -36,8 +36,8 @@ public sealed record RtiRuleDto(
     bool IsActive)
 {
     /// <summary>The view of a rule.</summary>
-    /// <param name="r">The r.</param>
-    /// <returns>The result.</returns>
+    /// <param name="r">Row to map.</param>
+    /// <returns>The rule.</returns>
     public static RtiRuleDto From(RtiDemurrageRule r)
     {
         ArgumentNullException.ThrowIfNull(r);

@@ -11,14 +11,14 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Custody movements, balances, statements and deposits.</summary>
-/// <param name="movements">The movements.</param>
-/// <param name="balances">The balances.</param>
-/// <param name="deposits">The deposits.</param>
-/// <param name="executor">The executor.</param>
-/// <param name="custody">The custody.</param>
-/// <param name="billing">The billing.</param>
-/// <param name="statements">The statements.</param>
-/// <param name="views">The views.</param>
+/// <param name="movements">Custody movements of the company.</param>
+/// <param name="balances">Custody balances of the company.</param>
+/// <param name="deposits">Deposit ledger of the company.</param>
+/// <param name="executor">Runs the queries.</param>
+/// <param name="custody">Posts the custody movements.</param>
+/// <param name="billing">Raises the billings.</param>
+/// <param name="statements">Builds the statements.</param>
+/// <param name="views">Builds the read models.</param>
 [method: System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class RtiCustodyHandlers(
     IRepository<RtiCustodyMovement> movements,

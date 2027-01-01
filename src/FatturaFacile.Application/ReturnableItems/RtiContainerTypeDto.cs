@@ -52,8 +52,8 @@ public sealed record RtiContainerTypeDto(
     bool IsActive)
 {
     /// <summary>The view of a type.</summary>
-    /// <param name="t">The t.</param>
-    /// <returns>The result.</returns>
+    /// <param name="t">Container type.</param>
+    /// <returns>The container type.</returns>
     public static RtiContainerTypeDto From(RtiContainerType t)
     {
         ArgumentNullException.ThrowIfNull(t);

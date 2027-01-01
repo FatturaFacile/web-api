@@ -12,12 +12,12 @@ using MediatR;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Sanitation queue and cycles.</summary>
-/// <param name="units">The units.</param>
-/// <param name="cycles">The cycles.</param>
+/// <param name="units">Serialized units of the company.</param>
+/// <param name="cycles">Sanitation cycles of the company.</param>
 /// <param name="sanitation">The sanitation.</param>
-/// <param name="views">The views.</param>
-/// <param name="calendar">The calendar.</param>
-/// <param name="clock">The clock.</param>
+/// <param name="views">Builds the read models.</param>
+/// <param name="calendar">Calendar of the company.</param>
+/// <param name="clock">Supplies the current time.</param>
 public sealed class RtiSanitationHandlers(
     IRepository<RtiSerializedUnit> units,
     IRepository<RtiSanitationCycle> cycles,

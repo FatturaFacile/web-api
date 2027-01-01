@@ -11,7 +11,7 @@ public static class ReturnableItemsRegistration
 {
     /// <summary>Adds the returnable transport items services.</summary>
     /// <param name="services">The services.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The same service collection.</returns>
     public static IServiceCollection AddReturnableItems(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);

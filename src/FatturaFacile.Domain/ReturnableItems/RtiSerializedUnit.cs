@@ -70,7 +70,7 @@ public sealed class RtiSerializedUnit : BaseEnterpriseEntity, ITenantEntity
     public string? Notes { get; set; }
 
     /// <summary>The allergens of the residue.</summary>
-    /// <returns>The result.</returns>
+    /// <returns>The allergen codes, empty when none are recorded.</returns>
     public IReadOnlyList<string> Allergens() => AllergenFlags?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [];
 
     /// <inheritdoc/>

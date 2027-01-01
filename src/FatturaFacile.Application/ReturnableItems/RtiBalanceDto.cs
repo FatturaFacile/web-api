@@ -30,8 +30,8 @@ public sealed record RtiBalanceDto(
     DateTime? LastStatementSentAt)
 {
     /// <summary>The view of a balance.</summary>
-    /// <param name="b">The b.</param>
-    /// <returns>The result.</returns>
+    /// <param name="b">Balance or billing row.</param>
+    /// <returns>The balance.</returns>
     public static RtiBalanceDto From(RtiCustodyBalance b)
     {
         ArgumentNullException.ThrowIfNull(b);
