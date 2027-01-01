@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Payables;
+using FatturaFacile.Application.SupplierPortals;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
@@ -17,14 +18,19 @@ namespace FatturaFacile.Application.SupplierMaster;
 /// <param name="evaluator">The evaluator.</param>
 /// <param name="audit">The audit ledger.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="dossier">The compliance dossier of the supplier portal.</param>
 public sealed class SupplierPaymentComplianceGate(
     IRepository<Supplier> suppliers,
     SupplierComplianceEvaluator evaluator,
     SupplierComplianceAudit audit,
-    IUnitOfWork unitOfWork) : ISupplierComplianceGate
+    IUnitOfWork unitOfWork,
+    SupplierDossierGate dossier) : ISupplierComplianceGate
 {
     /// <summary>The problem code of a blocked payment.</summary>
     public const string BlockedCode = "supplier_payment_blocked";
+
+    /// <summary>The error code of a payment held for missing, refused or expired documents.</summary>
+    public const string DocumentsBlockedCode = "supplier_documents_blocked";
 
     /// <inheritdoc/>
     public async Task AssertCanBePaidAsync(Guid supplierId, CancellationToken cancellationToken)
@@ -33,6 +39,18 @@ public sealed class SupplierPaymentComplianceGate(
         if (supplier is null)
         {
             return;
+        }
+
+        var documents = await dossier.BlockersAsync(supplier, ComplianceScopes.Payment, cancellationToken).ConfigureAwait(false);
+        if (documents.Count > 0)
+        {
+            var refused = new Dictionary<string, object?>(StringComparer.Ordinal) { ["documents"] = documents };
+            await audit.RecordAsync("PAYMENT_BLOCKED_BY_SUPPLIER_COMPLIANCE", nameof(Supplier), supplier.Id, refused, cancellationToken).ConfigureAwait(false);
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            throw new BusinessRuleViolationException(
+                DocumentsBlockedCode,
+                $"The supplier {supplier.CompanyName} cannot be paid ({string.Join(", ", documents)}).",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["supplier"] = supplier.CompanyName, ["documents"] = string.Join(", ", documents) });
         }
 
         var evaluation = await evaluator.EvaluateAsync(supplier, SupplierMasterRules.PaymentStage, cancellationToken).ConfigureAwait(false);

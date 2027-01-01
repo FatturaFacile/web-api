@@ -29,11 +29,11 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var seeding = await client.PostJsonAsync($"{Staff}/document-requirements/seed-defaults", new { country = "CH" });
         var seeded = await seeding.ReadJsonExpectingAsync(HttpStatusCode.OK);
-        Assert.Equal(3, seeded.GetProperty("created").GetInt32());
+        Assert.Equal(13, seeded.GetProperty("created").GetInt32());
         var custom = await PostCreatedAsync(client, $"{Staff}/document-requirements", new { code = "NDA", name = "NDA", is_mandatory = false });
         using var changed = await client.PutJsonAsync($"{Staff}/document-requirements/{custom.Id()}", new { name = "Non disclosure" });
         _ = await changed.ReadJsonExpectingAsync(HttpStatusCode.OK);
-        Assert.Equal(4, (await DataAsync(client, $"{Staff}/document-requirements?country=CH")).GetArrayLength());
+        Assert.Equal(14, (await DataAsync(client, $"{Staff}/document-requirements?country=CH")).GetArrayLength());
 
         var email = $"owner-{Guid.NewGuid():N}@supplier.test";
         var onboarding = await PostCreatedAsync(client, $"{Staff}/onboardings", new { supplier_id = supplier, invitation_email = email, country = "CH" });
@@ -83,6 +83,9 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         Assert.Equal(documents.Count, (await DataAsync(client, $"{Staff}/documents?supplier_id={supplier}&status=accepted")).GetArrayLength());
 
+        using var unassessed = await client.PostJsonAsync($"{Staff}/onboardings/{onboarding.Id()}/approve", new { });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unassessed.StatusCode);
+        await SupplierPortalTestSupport.QualifyAsync(client, supplier, score: 9);
         var approved = await PostAsync(client, $"{Staff}/onboardings/{onboarding.Id()}/approve", new { notes = "ok" });
         Assert.Equal("approved", approved.GetProperty("status").GetString());
         _ = await DataAsync(client, $"{Staff}/onboardings?status=approved");

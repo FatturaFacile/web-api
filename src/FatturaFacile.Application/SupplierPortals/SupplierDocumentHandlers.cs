@@ -119,6 +119,7 @@ public sealed class SupplierDocumentHandlers(
         submission.RejectionReason = request.Accept ? null : request.Reason;
         submission.ReviewedAt = context.Now;
         submission.ReviewedBy = context.UserId;
+        submission.ReviewerNotes = request.ReviewerNotes;
         if (request.Accept)
         {
             submission.Reference = request.Details?.Reference ?? submission.Reference;
@@ -131,7 +132,7 @@ public sealed class SupplierDocumentHandlers(
         await activity.BuyerAsync(submission.SupplierId, request.Accept ? "DOCUMENT_ACCEPTED" : "DOCUMENT_REJECTED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var requirement = await requirements.GetByIdAsync(submission.RequirementId, cancellationToken).ConfigureAwait(false);
-        return reader.ToDto(submission, requirement);
+        return reader.ToDto(submission, requirement) with { ReviewerNotes = submission.ReviewerNotes };
     }
 
     private async Task<SupplierDocumentFile> HandleCoreAsync(GetSupplierDocumentFileQuery request, CancellationToken cancellationToken)

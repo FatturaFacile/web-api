@@ -34,6 +34,7 @@ public sealed class SupplierDocumentSubmissionConfiguration : IEntityTypeConfigu
         _ = builder.Property(e => e.ReviewedAt);
         _ = builder.Property(e => e.ReviewedBy);
         _ = builder.Property(e => e.RejectionReason).HasMaxLength(2000);
+        _ = builder.Property(e => e.ReviewerNotes).HasMaxLength(2000);
         _ = builder.HasIndex(e => new { e.TenantId, e.SupplierId });
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
     }

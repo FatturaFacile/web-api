@@ -76,6 +76,24 @@ public static class SupplierPortalVocabulary
     /// <summary>Submission accepted.</summary>
     public const string Accepted = "accepted";
 
+    /// <summary>A draft assessment.</summary>
+    public const string Draft = "draft";
+
+    /// <summary>A completed assessment.</summary>
+    public const string Completed = "completed";
+
+    /// <summary>The qualification outcome of band A.</summary>
+    public const string Qualified = "qualified";
+
+    /// <summary>The qualification outcome of band B.</summary>
+    public const string Conditional = "conditional";
+
+    /// <summary>The qualification outcome of band C.</summary>
+    public const string NotQualified = "not_qualified";
+
+    /// <summary>A failed check.</summary>
+    public const string Failed = "failed";
+
     private static readonly Dictionary<string, string[]> Moves = new(StringComparer.Ordinal)
     {
         [Invited] = [RegistrationSubmitted, Rejected],
@@ -98,6 +116,15 @@ public static class SupplierPortalVocabulary
 
     /// <summary>Gets the criticalities of requirements.</summary>
     public static IReadOnlyList<string> Criticalities { get; } = ["low", "medium", "high", "critical"];
+
+    /// <summary>Gets the kinds of supplier check.</summary>
+    public static IReadOnlyList<string> CheckTypes { get; } = ["vies_vat", "vat_status", "antimafia", "sanctions", "business_register", "durc_online", "other"];
+
+    /// <summary>Gets the results of a supplier check.</summary>
+    public static IReadOnlyList<string> CheckResults { get; } = [Pending, "passed", Failed];
+
+    /// <summary>Gets the risk levels, from none to critical.</summary>
+    public static IReadOnlyList<string> RiskLevels { get; } = ["none", "low", "medium", "high", "critical"];
 
     /// <summary>Tells whether an onboarding may move from one status to another.</summary>
     /// <param name="from">The current status.</param>

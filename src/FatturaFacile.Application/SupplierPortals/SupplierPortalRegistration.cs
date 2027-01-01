@@ -23,6 +23,16 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<SupplierPortalContext>();
         _ = services.AddScoped<SupplierDocumentIntake>();
         _ = services.AddScoped<SupplierSelfServiceStore>();
+        _ = services.AddScoped<SupplierQualificationStore>();
+        _ = services.AddScoped<SupplierRiskEvaluator>();
+        _ = services.AddScoped<SupplierApprovalGate>();
+        _ = services.AddScoped<SupplierPortalGate>();
+        _ = services.AddScoped<SupplierBankChangeStore>();
+        _ = services.AddScoped<SupplierBankChangeDesk>();
+        _ = services.AddScoped<SupplierBankChangeAnnouncer>();
+        _ = services.AddScoped<SupplierComplianceStore>();
+        _ = services.AddScoped<SupplierDossierBuilder>();
+        _ = services.AddScoped<SupplierDossierGate>();
         return services;
     }
 }

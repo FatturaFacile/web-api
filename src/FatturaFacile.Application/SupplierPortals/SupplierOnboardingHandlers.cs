@@ -18,6 +18,10 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="reader">The reader.</param>
 /// <param name="activity">The activity recorder.</param>
 /// <param name="context">The acting user, clock and paging.</param>
+/// <param name="approval">What keeps a supplier from approval.</param>
+/// <param name="gate">Who may decide.</param>
+/// <param name="qualification">The qualification tables.</param>
+/// <param name="risk">The risk evaluator.</param>
 public sealed class SupplierOnboardingHandlers(
     IRepository<SupplierPortalOnboarding> onboardings,
     IRepository<Supplier> suppliers,
@@ -25,7 +29,11 @@ public sealed class SupplierOnboardingHandlers(
     SupplierPortalAccessLinks accessLinks,
     SupplierOnboardingReader reader,
     SupplierActivityRecorder activity,
-    SupplierPortalContext context)
+    SupplierPortalContext context,
+    SupplierApprovalGate approval,
+    SupplierPortalGate gate,
+    SupplierQualificationStore qualification,
+    SupplierRiskEvaluator risk)
     : IRequestHandler<ListSupplierOnboardingsQuery, GridPagedResult<SupplierPortalOnboardingDto>>,
       IRequestHandler<GetSupplierOnboardingQuery, SupplierOnboardingDetailDto>,
       IRequestHandler<InviteSupplierOnboardingCommand, SupplierPortalOnboardingDto>,
@@ -95,7 +103,19 @@ public sealed class SupplierOnboardingHandlers(
     {
         var onboarding = await OnboardingAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var supplier = await SupplierAsync(onboarding.SupplierId, cancellationToken).ConfigureAwait(false);
-        return await reader.DetailAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+        var detail = await reader.DetailAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+
+        // The risk flag shown here is calculated now and not saved: a read writes nothing.
+        var readiness = await approval.AssessAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+        var assessment = readiness.Assessment is null
+            ? null
+            : (await qualification.PresentAsync([readiness.Assessment], cancellationToken).ConfigureAwait(false))[0];
+        return detail with
+        {
+            Blockers = readiness.Blockers,
+            Assessment = assessment,
+            Risk = SupplierRiskEvaluator.ToDto(readiness.Risk, supplier.CompanyName),
+        };
     }
 
     private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(InviteSupplierOnboardingCommand request, CancellationToken cancellationToken)
@@ -181,15 +201,29 @@ public sealed class SupplierOnboardingHandlers(
             throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "This status change is not possible.");
         }
 
+        if (SupplierPortalVocabulary.IsOneOf(target, SupplierPortalVocabulary.Approved, SupplierPortalVocabulary.Rejected, SupplierPortalVocabulary.Blocked))
+        {
+            await gate.RequireSupplierDecisionAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         if (string.Equals(target, SupplierPortalVocabulary.Approved, StringComparison.Ordinal))
         {
-            var missing = await reader.MissingAsync(supplier, onboarding.Country, acceptedOnly: true, cancellationToken).ConfigureAwait(false);
-            if (missing.Count > 0)
+            var readiness = await approval.AssessAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+            if (readiness.Blockers.Any(b => string.Equals(b.Code, SupplierApprovalGate.DocumentBlocker, StringComparison.Ordinal)))
             {
                 throw SupplierPortalErrors.Invalid("documents_missing", "status", "Mandatory documents are missing.");
             }
 
-            Qualify(supplier, SupplierQualificationStatuses.Qualified, DateOnly.FromDateTime(context.Now).AddYears(1));
+            if (readiness.Blockers.Count > 0)
+            {
+                var codes = string.Join(", ", readiness.Blockers.Select(b => b.Detail is null ? b.Code : $"{b.Code} ({b.Detail})"));
+                throw SupplierPortalErrors.Invalid("approval_blocked", "status", $"Approval is not possible yet: {codes}.");
+            }
+
+            var status = string.Equals(readiness.Assessment?.Outcome, SupplierPortalVocabulary.Conditional, StringComparison.Ordinal)
+                ? SupplierQualificationStatuses.Conditional
+                : SupplierQualificationStatuses.Qualified;
+            Qualify(supplier, status, DateOnly.FromDateTime(context.Now).AddYears(1));
             supplier.SetApprovedVendor(approved: true);
             onboarding.DecisionNotes = request.Notes;
         }
@@ -213,6 +247,10 @@ public sealed class SupplierOnboardingHandlers(
         }
 
         onboardings.Update(onboarding);
+        if (string.Equals(target, SupplierPortalVocabulary.Blocked, StringComparison.Ordinal))
+        {
+            _ = await risk.EvaluateAsync(supplier, pending: null, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private void Qualify(Supplier supplier, string status, DateOnly? reviewDate)

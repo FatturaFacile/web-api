@@ -39,11 +39,6 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static IReadOnlyList<(string Code, string Name, bool Expires)> Defaults(string country) =>
-        string.Equals(country, "CH", StringComparison.Ordinal)
-            ? [("CH_COMMERCIAL_REGISTER", "Commercial register extract", false), ("CH_SOCIAL_INSURANCE", "Social insurance compliance certificate", true), ("CH_LIABILITY_INSURANCE", "Public liability insurance", true)]
-            : [("IT_CHAMBER_EXTRACT", "Chamber of commerce extract", true), ("IT_DURC", "DURC social security clearance", true), ("IT_LIABILITY_INSURANCE", "Public liability insurance", true)];
-
     private static bool AppliesTo(SupplierDocumentRequirement requirement, string? country) =>
         country is null || requirement.Country is null || string.Equals(requirement.Country, country, StringComparison.OrdinalIgnoreCase);
 
@@ -115,33 +110,34 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
         var existing = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var codes = existing.Select(r => r.Code).ToHashSet(StringComparer.Ordinal);
         var added = new List<DocumentRequirementDto>();
-        foreach (var country in string.IsNullOrEmpty(request.Country) ? (string[])["IT", "CH"] : [request.Country])
+        var countries = string.IsNullOrEmpty(request.Country) ? (string[])["IT", "CH"] : [request.Country];
+        var position = 0;
+        foreach (var template in SupplierDocumentCatalogue.All)
         {
-            var position = 0;
-            foreach (var (code, name, expires) in Defaults(country))
+            position += 10;
+            if (codes.Contains(template.Code) || (template.Country is not null && !countries.Contains(template.Country, StringComparer.Ordinal)))
             {
-                position += 10;
-                if (codes.Contains(code))
-                {
-                    continue;
-                }
-
-                var requirement = new SupplierDocumentRequirement
-                {
-                    Code = code,
-                    Name = name,
-                    Country = country,
-                    IsMandatory = true,
-                    RequiresExpiry = expires,
-                    AlertDays = 30,
-                    IsActive = true,
-                    SortOrder = position,
-                    Criticality = "high",
-                };
-                requirement.AssignTenant(tenants.TenantId);
-                await requirements.AddAsync(requirement, cancellationToken).ConfigureAwait(false);
-                added.Add(SupplierOnboardingReader.ToRequirementDto(requirement));
+                continue;
             }
+
+            var requirement = new SupplierDocumentRequirement
+            {
+                Code = template.Code,
+                Name = template.Name,
+                Country = template.Country,
+                IsMandatory = template.IsMandatory,
+                RequiresExpiry = template.RequiresExpiry,
+                ValidityDays = template.ValidityDays,
+                AlertDays = template.AlertThresholds[0],
+                IsActive = true,
+                SortOrder = position,
+                Criticality = string.Equals(template.Criticality, SupplierDocumentCatalogue.Blocking, StringComparison.Ordinal) ? "high" : "medium",
+                LegalReference = template.LegalReference,
+                IssuingAuthority = template.IssuingAuthority,
+            };
+            requirement.AssignTenant(tenants.TenantId);
+            await requirements.AddAsync(requirement, cancellationToken).ConfigureAwait(false);
+            added.Add(SupplierOnboardingReader.ToRequirementDto(requirement));
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
