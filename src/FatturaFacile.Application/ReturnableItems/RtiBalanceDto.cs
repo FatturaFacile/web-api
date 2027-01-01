@@ -7,6 +7,16 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>What a counterparty holds of a container type.</summary>
+/// <param name="Id">The identifier.</param>
+/// <param name="CounterpartyType">The counterparty type.</param>
+/// <param name="CounterpartyId">The counterparty identifier.</param>
+/// <param name="RtiContainerTypeId">The rti container type identifier.</param>
+/// <param name="QuantityInCustody">The quantity in custody.</param>
+/// <param name="SerializedUnitsCount">The serialized units count.</param>
+/// <param name="OverdueQuantity">The overdue quantity.</param>
+/// <param name="AccruedUnbilledDemurrage">The accrued unbilled demurrage.</param>
+/// <param name="LastMovementAt">The last movement at.</param>
+/// <param name="LastStatementSentAt">The last statement sent at.</param>
 public sealed record RtiBalanceDto(
     Guid Id,
     string CounterpartyType,

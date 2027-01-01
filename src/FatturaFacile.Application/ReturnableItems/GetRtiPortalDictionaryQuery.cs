@@ -7,4 +7,5 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>The texts of the public portal.</summary>
+/// <param name="Locale">The locale.</param>
 public sealed record GetRtiPortalDictionaryQuery(string? Locale) : IQuery<IReadOnlyDictionary<string, string>>;

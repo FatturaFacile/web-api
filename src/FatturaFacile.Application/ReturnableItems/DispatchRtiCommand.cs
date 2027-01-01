@@ -7,4 +7,5 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Sends containers out.</summary>
+/// <param name="Input">The input.</param>
 public sealed record DispatchRtiCommand(RtiMovementInput Input) : ICommand<IReadOnlyList<RtiMovementDto>>, ITransactionalRequest;

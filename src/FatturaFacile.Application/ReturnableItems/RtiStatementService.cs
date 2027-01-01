@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.VatCompliance;
@@ -14,6 +13,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.ReturnableItems;
 using Microsoft.Extensions.Options;
+using ITabularPdfRenderer = FatturaFacile.Application.Common.Interfaces.ITabularPdfRenderer;
 
 namespace FatturaFacile.Application.ReturnableItems;
 

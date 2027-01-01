@@ -216,3 +216,14 @@ Purchase orders, supplier invoices and three-way match discrepancies are decided
 - Purchase requisitions keep their own approval and are not covered here.
 - The Angular SPA has no approve/reject action for a supplier invoice (`POST /api/v1/procurement/supplier-invoices/{id}/approve|reject`); until then approvers use the approval inbox.
 - The unit and HTTP tests of this change are written but have not been run.
+
+## T2-205 to T2-208 returnable-transport-items
+
+Container types, serialized units, demurrage rules, custody movements, balances, statements, the Art. 15 deposit ledger, billing, sanitation, pickup requests, the account-less portal and the dashboard are under `/api/v1/rti` and `/api/v1/public/rti-portal`. Open:
+
+- No mail transport exists: `POST /api/v1/rti/statements/{type}/{id}/send` creates the portal link and answers `sent: false` with the link, to be forwarded by hand; `last_statement_sent_at` stays empty.
+- The scheduled jobs of the Laravel module (monthly demurrage run, automatic buyout past the threshold, periodic statements, compliance status refresh) are not migrated: billing runs and losses are started by hand, and accrued or overdue figures of the balances change only when a movement or billing of that balance is posted.
+- CONAI and TAR-vRG contributions belong to the Laravel packaging compliance module, which is not migrated here; only the Art. 15 regime of the deposits is covered (nature N1 for Italian companies, ordinary VAT on a forfeited deposit).
+- The legacy delivery note and consignment flows do not post custody movements automatically; movements reference them through `linked_document_type` and `linked_document_id`.
+- The public portal shares the rate limit policy of the supplier quotation portal.
+- The unit and HTTP tests of this change are written and compiled, but have not been run.

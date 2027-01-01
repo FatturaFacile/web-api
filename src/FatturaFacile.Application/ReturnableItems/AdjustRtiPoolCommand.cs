@@ -7,4 +7,5 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Reconciles a pool balance.</summary>
+/// <param name="Input">The input.</param>
 public sealed record AdjustRtiPoolCommand(RtiAdjustInput Input) : ICommand<RtiMovementDto>, ITransactionalRequest;

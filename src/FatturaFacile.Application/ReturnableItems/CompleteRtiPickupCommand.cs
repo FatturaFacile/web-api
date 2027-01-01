@@ -7,4 +7,5 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>Closes a collected request.</summary>
+/// <param name="Id">The identifier.</param>
 public sealed record CompleteRtiPickupCommand(Guid Id) : ICommand<RtiPickupDto>, ITransactionalRequest;

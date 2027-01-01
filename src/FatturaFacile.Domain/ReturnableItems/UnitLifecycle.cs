@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Exceptions;
+
 namespace FatturaFacile.Domain.ReturnableItems;
 
 /// <summary>The allowed status changes of a serialized unit.</summary>
@@ -32,6 +34,7 @@ public static class UnitLifecycle
     /// <summary>Moves a unit, refusing a forbidden change.</summary>
     /// <param name="unit">The unit.</param>
     /// <param name="target">The target.</param>
+    /// <exception cref="BusinessRuleViolationException">Thrown when the operation is refused.</exception>
     public static void MoveTo(RtiSerializedUnit unit, string target)
     {
         ArgumentNullException.ThrowIfNull(unit);

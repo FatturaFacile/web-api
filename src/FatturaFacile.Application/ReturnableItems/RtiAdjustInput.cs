@@ -5,6 +5,13 @@
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>A reconciliation of a pool balance.</summary>
+/// <param name="CounterpartyType">The counterparty type.</param>
+/// <param name="CounterpartyId">The counterparty identifier.</param>
+/// <param name="ContainerTypeId">The container type identifier.</param>
+/// <param name="Delta">The delta.</param>
+/// <param name="MovementDate">The movement date.</param>
+/// <param name="WaiveDemurrage">The waive demurrage.</param>
+/// <param name="Notes">The notes.</param>
 public sealed record RtiAdjustInput(
     string? CounterpartyType = null,
     Guid? CounterpartyId = null,

@@ -19,8 +19,7 @@ public static class DemurrageRuleResolver
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(type);
         var best = rules
-            .Where(r => r.IsActive && string.Equals(r.CounterpartyType, counterpartyType, StringComparison.Ordinal))
-            .Where(r => (r.ValidFrom is null || r.ValidFrom <= on) && (r.ValidTo is null || r.ValidTo >= on))
+            .Where(r => r.IsActive && string.Equals(r.CounterpartyType, counterpartyType, StringComparison.Ordinal) && IsValidOn(r, on))
             .Select(r => (Rule: r, Rank: Rank(r, type.Id, counterpartyId)))
             .Where(c => c.Rank > 0)
             .OrderBy(c => c.Rank)
@@ -28,7 +27,7 @@ public static class DemurrageRuleResolver
             .FirstOrDefault();
         if (best.Rule is not { } rule)
         {
-            return new DemurrageTerms(type.DefaultFreeDays, type.DefaultDailyDemurrageRate, 0, null, type.ReplacementValue, type.Currency, "container_type_default");
+            return new DemurrageTerms(type.DefaultFreeDays, type.DefaultDailyDemurrageRate, GraceDays: 0, BuyoutThresholdDays: null, type.ReplacementValue, type.Currency, "container_type_default");
         }
 
         var source = best.Rank switch
@@ -61,11 +60,10 @@ public static class DemurrageRuleResolver
             return typeSpecific ? 3 : 4;
         }
 
-        if (rule.CounterpartyId != counterpartyId)
-        {
-            return 0;
-        }
-
-        return typeSpecific ? 1 : 2;
+        var own = typeSpecific ? 1 : 2;
+        return rule.CounterpartyId == counterpartyId ? own : 0;
     }
+
+    private static bool IsValidOn(RtiDemurrageRule rule, DateOnly on) =>
+        (rule.ValidFrom is null || rule.ValidFrom <= on) && (rule.ValidTo is null || rule.ValidTo >= on);
 }

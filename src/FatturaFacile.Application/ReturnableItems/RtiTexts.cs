@@ -13,7 +13,7 @@ public sealed class RtiTexts(ITranslator translator)
     /// <summary>The text of a key below "RTI.", or the key when it is not seeded.</summary>
     /// <param name="key">The key.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <param name="Value)values">The value values.</param>
+    /// <param name="values">The values.</param>
     /// <returns>The result.</returns>
     public async Task<string> TextAsync(string key, CancellationToken cancellationToken, params (string Name, object? Value)[] values)
     {

@@ -7,6 +7,17 @@ using FatturaFacile.Domain.ReturnableItems;
 namespace FatturaFacile.Application.ReturnableItems;
 
 /// <summary>A sanitation cycle.</summary>
+/// <param name="Id">The identifier.</param>
+/// <param name="RtiSerializedUnitId">The rti serialized unit identifier.</param>
+/// <param name="CycleType">The cycle type.</param>
+/// <param name="Status">The status.</param>
+/// <param name="PreviousHazardOrAllergen">The previous hazard or allergen.</param>
+/// <param name="StartedAt">The started at.</param>
+/// <param name="CompletedAt">The completed at.</param>
+/// <param name="CertificateNumber">The certificate number.</param>
+/// <param name="PerformedBy">The performed by.</param>
+/// <param name="NextInspectionValidUntil">The next inspection valid until.</param>
+/// <param name="Notes">The notes.</param>
 public sealed record RtiCycleDto(
     Guid Id,
     Guid RtiSerializedUnitId,
