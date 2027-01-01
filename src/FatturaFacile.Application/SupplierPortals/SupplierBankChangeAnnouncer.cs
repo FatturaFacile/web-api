@@ -3,10 +3,10 @@
 // </copyright>
 
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
-using FatturaFacile.Domain.Tenancy;
 using Microsoft.Extensions.Logging;
 
 namespace FatturaFacile.Application.SupplierPortals;
