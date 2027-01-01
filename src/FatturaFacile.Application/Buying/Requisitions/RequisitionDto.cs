@@ -79,6 +79,31 @@ public sealed record RequisitionDto(
     public DateOnly? RequiredByDate => RequestedDeliveryDate;
 
     /// <summary>
+    /// Gets the name of the requester.
+    /// </summary>
+    public string? RequesterName { get; init; }
+
+    /// <summary>
+    /// Gets the code of the cost center.
+    /// </summary>
+    public string? CostCenterCode { get; init; }
+
+    /// <summary>
+    /// Gets the name of the cost center.
+    /// </summary>
+    public string? CostCenterName { get; init; }
+
+    /// <summary>
+    /// Gets the code of the project.
+    /// </summary>
+    public string? ProjectCode { get; init; }
+
+    /// <summary>
+    /// Gets the name of the project.
+    /// </summary>
+    public string? ProjectName { get; init; }
+
+    /// <summary>
     /// Gets the lines.
     /// </summary>
     public IReadOnlyList<RequisitionLineDto>? Lines { get; init; }

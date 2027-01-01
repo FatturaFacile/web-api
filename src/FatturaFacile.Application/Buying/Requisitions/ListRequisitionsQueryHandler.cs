@@ -18,6 +18,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="logs">The history repository.</param>
 /// <param name="access">The authorization rules.</param>
 /// <param name="gridQuery">The grid engine.</param>
+/// <param name="assembler">Adds the names of requesters, cost centers and projects.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class ListRequisitionsQueryHandler(
     IRepository<PurchaseRequisition> requisitions,
@@ -25,6 +26,7 @@ public sealed class ListRequisitionsQueryHandler(
     IRepository<RequisitionApprovalLog> logs,
     RequisitionAccess access,
     IGridQuery gridQuery,
+    RequisitionAssembler assembler,
     IMapper mapper)
     : IRequestHandler<ListRequisitionsQuery, GridResult<RequisitionDto>>
 {
@@ -123,7 +125,9 @@ public sealed class ListRequisitionsQueryHandler(
             .OrderBy(l => l.LineNumber)
             .GroupBy(l => l.PurchaseRequisitionId)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<RequisitionLineDto>)[.. g.Select(mapper.Map<RequisitionLineDto>)]);
-        return result.Map(r => r with { Lines = grouped.GetValueOrDefault(r.Id, []) });
+        var named = (await assembler.WithNamesAsync([.. page.Items.Select(r => r with { Lines = grouped.GetValueOrDefault(r.Id, []) })], cancellationToken).ConfigureAwait(false))
+            .ToDictionary(r => r.Id);
+        return result.Map(r => named[r.Id]);
     }
 
     private async Task<List<Guid>> PendingIdsAsync(CancellationToken cancellationToken)

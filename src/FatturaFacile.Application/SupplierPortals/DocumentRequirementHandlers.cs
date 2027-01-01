@@ -50,17 +50,17 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
     private static void Apply(SupplierDocumentRequirement requirement, DocumentRequirementInput input)
     {
         requirement.Name = input.Name ?? requirement.Name;
-        requirement.Country = input.Country ?? requirement.Country;
+        requirement.Country = input.HasCountry ? input.Country : requirement.Country;
         requirement.IsMandatory = input.IsMandatory ?? requirement.IsMandatory;
         requirement.RequiresExpiry = input.RequiresExpiry ?? requirement.RequiresExpiry;
-        requirement.ValidityDays = input.ValidityDays ?? requirement.ValidityDays;
+        requirement.ValidityDays = input.HasValidityDays ? input.ValidityDays : requirement.ValidityDays;
         requirement.AlertDays = input.AlertDays ?? requirement.AlertDays;
         requirement.IsActive = input.IsActive ?? requirement.IsActive;
         requirement.SortOrder = input.SortOrder ?? requirement.SortOrder;
         requirement.Criticality = input.Criticality ?? requirement.Criticality;
-        requirement.SupplierCategoryId = input.SupplierCategoryId ?? requirement.SupplierCategoryId;
-        requirement.LegalReference = input.LegalReference ?? requirement.LegalReference;
-        requirement.IssuingAuthority = input.IssuingAuthority ?? requirement.IssuingAuthority;
+        requirement.SupplierCategoryId = input.HasSupplierCategoryId ? input.SupplierCategoryId : requirement.SupplierCategoryId;
+        requirement.LegalReference = input.HasLegalReference ? input.LegalReference : requirement.LegalReference;
+        requirement.IssuingAuthority = input.HasIssuingAuthority ? input.IssuingAuthority : requirement.IssuingAuthority;
     }
 
     private async Task<IReadOnlyList<DocumentRequirementDto>> HandleCoreAsync(ListDocumentRequirementsQuery request, CancellationToken cancellationToken)
