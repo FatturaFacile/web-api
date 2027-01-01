@@ -710,9 +710,9 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T2-246: `supplier-catalog 3/3` (preferential origin statuses and proofs of origin, no expiry alerts; Release builds with analyzers clean; unit and HTTP tests written and compiled, not run; migrations not applied to any database; see KNOWN_GAPS.md)
 - [x] T2-247: `supplier-master 1/2` (with T2-248: all 28 routes of the module under `/api/v1/procurement/supplier-master`: settings, export, certificate vault, lookups, registry and CH/IT master data; 8 new tables and the certificate columns of `supplier_documents`, migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL; certificate and status gate wired into order create/approve/issue and the payment gate `ISupplierComplianceGate`; translations in 5 locales; tests written, not run)
 - [x] T2-248: `supplier-master 2/2` (onboarding questionnaire, vendor rating and history, PO eligibility and overrides)
-- [ ] T2-249: `supplier-portal 1/12`
-- [ ] T2-250: `supplier-portal 2/12`
-- [ ] T2-251: `supplier-portal 3/12`
+- [x] T2-249: `supplier-portal 1/12` (cut by topic: access links, portal users, activity log, supplier sign-in; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
+- [x] T2-250: `supplier-portal 2/12` (cut by topic: onboarding, registration, document requirements; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
+- [x] T2-251: `supplier-portal 3/12` (cut by topic: supplier documents, profile changes, self-service; Release builds with analyzers clean; whitespace format check clean; tests written, not run; migrations not applied to any database; see KNOWN_GAPS.md)
 - [ ] T2-252: `supplier-portal 4/12`
 - [ ] T2-253: `supplier-portal 5/12`
 - [ ] T2-254: `supplier-portal 6/12`
