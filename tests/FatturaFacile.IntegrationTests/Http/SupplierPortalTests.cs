@@ -145,13 +145,12 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
 
     private static MultipartFormDataContent DocumentForm(string requirement, string content)
     {
-        var form = new MultipartFormDataContent
+        return new MultipartFormDataContent
         {
             { new StringContent(requirement), "requirement_id" },
             { new StringContent("2030-12-31"), "expires_at" },
+            { new ByteArrayContent(Encoding.UTF8.GetBytes(content)), "file", "proof.pdf" },
         };
-        form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(content)), "file", "proof.pdf");
-        return form;
     }
 
     private static async Task<JsonElement> PostAsync(HttpClient client, string uri, object body)
