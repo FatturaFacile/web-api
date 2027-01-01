@@ -2,9 +2,16 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Crm.Accounts;
+using FatturaFacile.Application.Crm.Activities;
+using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Crm.Contacts;
 using FatturaFacile.Application.Crm.Fiscal;
 using FatturaFacile.Application.Crm.Insights;
+using FatturaFacile.Application.Crm.Leads;
+using FatturaFacile.Application.Crm.Opportunities;
+using FatturaFacile.Application.Crm.Pipelines;
+using FatturaFacile.Application.Workflows.Engine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,6 +31,18 @@ public static class CrmRegistration
     public static IServiceCollection AddCrm(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<CrmReferences>();
+        _ = services.AddScoped<CrmPipelineSetup>();
+        _ = services.AddScoped<CrmAccountPresenter>();
+        _ = services.AddScoped<CrmPartyResolver>();
+        _ = services.AddScoped<CrmActivityTouch>();
+        _ = services.AddScoped<CrmLeadPresenter>();
+        _ = services.AddScoped<CrmOpportunityPresenter>();
+        _ = services.AddScoped<CrmBoardPlacement>();
+        _ = services.AddScoped<CrmApprovalTrigger>();
+        _ = services.AddScoped<CrmStageMover>();
+        _ = services.AddScoped<CrmOpportunityFactory>();
+        _ = services.AddScoped<IWorkflowOutcomeHandler, CrmOpportunityWorkflowOutcome>();
         _ = services.AddScoped<ContactLoopGuard>();
         _ = services.AddScoped<ContactHierarchyWalker>();
         _ = services.AddScoped<ContactStatementBuilder>();
