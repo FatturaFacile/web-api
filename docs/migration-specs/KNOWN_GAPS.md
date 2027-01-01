@@ -316,6 +316,7 @@ Pipelines and stages, accounts, leads, opportunities, activities and loss reason
 - Activity reminders are stored (`reminder_at`) but no job sends them.
 - The Laravel audit ledger entries of accounts and opportunities are not written.
 - The account health does not count the SLA breaches of the customer's tickets in the risk score; open and overdue receivables stay 0, the Laravel default of the request.
-- The approval of a large deal starts only when a published workflow definition has the Laravel code (for example `HIGH_VALUE_OPPORTUNITY_APPROVAL`) and the subject `crm_opportunity`; none is seeded.
+- The approval of a large deal starts only when a published workflow definition has the Laravel code (for example `HIGH_VALUE_OPPORTUNITY_APPROVAL`) and the subject `opportunity`; none is seeded.
 - Disqualifying a lead no longer requires a reason, because the screen contract makes it optional.
-- UNFINISHED: there is no EF migration yet (run `./tools/add-migration.ps1 CrmSalesCore`), the API project and the test projects have not been compiled, and no test has been run.
+- Screens that still call missing routes: `GET crm/leads/{id}/score` (leads), `crm/leads/{id}/events`, `rescore`, `route` and `crm/lead-sources` (lead management), `GET crm/reports/pipeline`, `conversion` and `activities` (CRM reports), `GET crm/forecasts/dashboard` (sales pipeline).
+- The lead screen types `estimated_budget`, `estimated_revenue` and `company_size` as strings; the API sends numbers. Its `campaign_id` on a new lead or opportunity is refused until campaigns exist.

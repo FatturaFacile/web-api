@@ -9,6 +9,7 @@ using FatturaFacile.IntegrationTests.Support;
 namespace FatturaFacile.IntegrationTests.Http;
 
 /// <summary>The sales core of the CRM over HTTP: pipelines, accounts, leads, opportunities and activities.</summary>
+/// <param name="factory">The API factory.</param>
 public sealed class CrmSalesCoreTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Root = CrmTestSupport.Root;
@@ -85,8 +86,8 @@ public sealed class CrmSalesCoreTests(ApiFactory factory) : IClassFixture<ApiFac
 
         var board = await OkAsync(await client.GetAtAsync(Root + "/pipelines/default/board"));
         var columns = board.GetProperty("columns").EnumerateArray().ToList();
-        var proposal = columns.Single(c => c.GetProperty("stage").GetProperty("code").GetString() == "proposal").GetProperty("stage").Id();
-        var lost = columns.Single(c => c.GetProperty("stage").GetProperty("code").GetString() == "closed_lost").GetProperty("stage").Id();
+        var proposal = columns.Single(c => string.Equals(c.GetProperty("stage").GetProperty("code").GetString(), "proposal", StringComparison.Ordinal)).GetProperty("stage").Id();
+        var lost = columns.Single(c => string.Equals(c.GetProperty("stage").GetProperty("code").GetString(), "closed_lost", StringComparison.Ordinal)).GetProperty("stage").Id();
         Assert.Equal("1000.00", board.GetProperty("totals").GetProperty("amount").GetString());
 
         var moved = await OkAsync(await client.PostAsJsonAsync($"{Root}/opportunities/{id}/move", new { stage_id = proposal, position = 0 }));
@@ -216,12 +217,6 @@ public sealed class CrmSalesCoreTests(ApiFactory factory) : IClassFixture<ApiFac
 
     private static Task<JsonElement> OkAsync(HttpResponseMessage response) => ReadAsync(response, HttpStatusCode.OK);
 
-    private static async Task<JsonElement> ReadAsync(HttpResponseMessage response, HttpStatusCode expected)
-    {
-        using (response)
-        {
-            Assert.Equal(expected, response.StatusCode);
-            return await response.ReadJsonAsync();
-        }
-    }
+    private static Task<JsonElement> ReadAsync(HttpResponseMessage response, HttpStatusCode expected) =>
+        response.ReadJsonExpectingAsync(expected);
 }

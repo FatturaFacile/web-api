@@ -13,7 +13,7 @@ namespace FatturaFacile.Application.Crm.Opportunities;
 
 /// <summary>
 /// Starts the approval workflow of a large, discounted, strategic or expensively lost deal, when the tenant has
-/// published a definition with the matching code for the "crm_opportunity" subject.
+/// published a definition with the matching code for the "opportunity" subject.
 /// </summary>
 /// <param name="definitions">The definitions.</param>
 /// <param name="accounts">The accounts.</param>
@@ -26,7 +26,7 @@ public sealed class CrmApprovalTrigger(
     CrmReferences references)
 {
     /// <summary>The subject type of the workflow definitions.</summary>
-    public const string Subject = "crm_opportunity";
+    public const string Subject = "opportunity";
 
     /// <summary>Starts the workflow when the deal needs one; saved by the caller.</summary>
     /// <param name="deal">The tracked deal.</param>
