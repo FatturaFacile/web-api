@@ -14,12 +14,14 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="desk">The rules.</param>
 /// <param name="gate">Who may decide.</param>
 /// <param name="activity">The activity recorder.</param>
+/// <param name="announcer">The notices to the supplier.</param>
 /// <param name="context">The acting user, clock and paging.</param>
 public sealed class SupplierBankChangeHandlers(
     SupplierBankChangeStore store,
     SupplierBankChangeDesk desk,
     SupplierPortalGate gate,
     SupplierActivityRecorder activity,
+    SupplierBankChangeAnnouncer announcer,
     SupplierPortalContext context)
     : IRequestHandler<ListBankChangesQuery, GridPagedResult<SupplierBankChangeDto>>,
       IRequestHandler<GetBankChangeQuery, SupplierBankChangeDto>,
@@ -86,6 +88,7 @@ public sealed class SupplierBankChangeHandlers(
         var change = await desk.OpenAsync(supplier, input, SupplierPortalVocabulary.InternalChannel, context.UserId, cancellationToken).ConfigureAwait(false);
         await activity.BuyerAsync(supplier.Id, "SUPPLIER_BANK_CHANGE_REQUESTED", "bank_change", change.Id, cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await announcer.AnnounceAsync(supplier, change, SupplierBankChangeNoticeKind.Requested, cancellationToken).ConfigureAwait(false);
         return await GetAsync(change.Id, cancellationToken).ConfigureAwait(false);
     }
 
@@ -119,7 +122,22 @@ public sealed class SupplierBankChangeHandlers(
         store.Changes.Update(change);
         await activity.BuyerAsync(change.SupplierId, action, "bank_change", change.Id, cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await AnnounceDecisionAsync(change, cancellationToken).ConfigureAwait(false);
         return await GetAsync(change.Id, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task AnnounceDecisionAsync(SupplierBankChange change, CancellationToken cancellationToken)
+    {
+        SupplierBankChangeNoticeKind? kind = change.Status switch
+        {
+            "applied" => SupplierBankChangeNoticeKind.Approved,
+            SupplierPortalVocabulary.Rejected => SupplierBankChangeNoticeKind.Rejected,
+            _ => null,
+        };
+        if (kind is { } notice && await store.Suppliers.GetByIdAsync(change.SupplierId, cancellationToken).ConfigureAwait(false) is { } supplier)
+        {
+            await announcer.AnnounceAsync(supplier, change, notice, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private string VerifyCallback(SupplierBankChange change, string? note, Guid userId)

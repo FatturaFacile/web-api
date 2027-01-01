@@ -12,12 +12,14 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="store">The tables.</param>
 /// <param name="desk">The rules.</param>
 /// <param name="activity">The activity recorder.</param>
+/// <param name="announcer">The notices to the supplier.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SupplierOwnBankChangeHandlers(
     SupplierPortalSessions sessions,
     SupplierBankChangeStore store,
     SupplierBankChangeDesk desk,
     SupplierActivityRecorder activity,
+    SupplierBankChangeAnnouncer announcer,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ListOwnBankChangesQuery, IReadOnlyList<OwnBankChangeDto>>,
       IRequestHandler<RequestOwnBankChangeCommand, OwnBankChangeDto>
@@ -49,6 +51,7 @@ public sealed class SupplierOwnBankChangeHandlers(
         var change = await desk.OpenAsync(identity.Supplier, request.Input, "portal", requestedBy: null, cancellationToken).ConfigureAwait(false);
         await activity.SupplierAsync(identity, "bank_change_requested", "bank_change", change.Id, request.Client, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await announcer.AnnounceAsync(identity.Supplier, change, SupplierBankChangeNoticeKind.Requested, cancellationToken).ConfigureAwait(false);
         return SupplierBankChangeDesk.ToOwnDto(change);
     }
 }
