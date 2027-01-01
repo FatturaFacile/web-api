@@ -202,3 +202,15 @@ The root README no longer carries this list. Entries written before the README r
   - The purchase order of an inbound consumption passes the supplier compliance gate: with the create stage set to `block`, a non-compliant supplier refuses the declaration (the daily run logs it and retries).
   - No XLSX export of the register (CSV and PDF, as the legacy one).
   - Unit and HTTP tests are written and build with no warnings, but have not been run.
+
+## T2-164 / T2-165 / T2-166 multi-echelon-inventory
+
+- Multi-echelon inventory optimization (the 35 legacy `inventory-optimization` routes):
+  - There is no scheduled recalculation: `POST /recalculate` is the only trigger.
+  - A calculation already turned into a purchase requisition draft can reappear after a recalculation, because an open requisition does not count as incoming stock.
+  - Demand is the outbound stock movements of the bins; the calculation loads the movements, quants and purchase orders of the window in memory, without batching.
+  - The default policy is not written until someone saves it.
+  - Consortium demand is matched across companies by item SKU.
+  - The requisition draft has no cost center, project or catalogue item, and its lines use the unit "PCS".
+  - The frontend pages were not checked against the new routes.
+  - Unit and HTTP tests are written and compiled, but have not been run.
