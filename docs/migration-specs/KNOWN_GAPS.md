@@ -256,6 +256,22 @@ Price list imports, discount matrices, the article search and promotion, ETIM ma
 - The unit and HTTP tests of this change are written and compiled, but have not been run.
 - The migrations have not been applied to a database, and no frontend pages were checked against the routes; the 37 routes were compared with the module specification by method and path only.
 
+## Epic #146 purchase requisitions (budget check, auto-order, one-click approval)
+
+The Mod044 budget check reads the budgeting versions, controlling plans and general ledger budgets; an approval on the `procurement/requisitions` routes creates one draft order per suggested supplier; the `procurement/purchase-requisitions` routes issue signed one-click links. Open:
+
+- The fourth Laravel budget source, the annual budget of an HR cost center, does not exist in the .NET model.
+- No mail transport exists: `LoggingRequisitionApprovalMailer` discards the approval mails, so approvers get the links only through push notifications.
+- The notifications to the requester (budget blocked or warning, approved, rejected) are not ported.
+- Laravel replaces a `department_manager` default level with the manager of the requester; .NET keeps the role.
+- On the `procurement/requisitions` routes Laravel approves at once when no matrix or workflow definition matches; .NET applies the default levels (unchanged here). The Laravel workflow definition `PURCHASE_REQUISITION_APPROVAL` is not used.
+- One-click tokens are stateless HMAC tokens bound to the approval level and submission (Laravel stores a hash and marks it used). `Reports:SigningKey` must be configured, otherwise links stop working at a restart and do not work across instances.
+- Four-eyes does not exclude a submitter who is neither the requester nor the creator (unchanged).
+- The link path is the Laravel one (`/procurement/purchase-requisitions/one-click-action`), but the Angular SPA serves the page at `procurement/requisitions/one-click`, so the emailed link does not open it. That page posts an approval as soon as it loads: require a button click there before the link path is aligned or a mail transport is added, or a mail scanner that runs scripts could approve.
+- Frontend: no screen calls submit or approve on the `procurement/requisitions` routes, so the auto-order is not reachable from the SPA; the SPA does not know the status `ordered` (it shows it as `draft`); the budget card shows only the first entry of `cost_centers` and not its `source`.
+- Two simultaneous posts of one token are not serialized (a requisition has no concurrency token; Laravel locks the rows), as for the signed-in approval.
+- The unit and HTTP tests of this change are written but have not been run.
+
 ## T2-249 to T2-251 supplier-portal (slices 1-3 of 12)
 
 The module (177 routes) is cut by topic, not in specification order. Done (44 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Paths and field names follow the web-frontend clients. Open:

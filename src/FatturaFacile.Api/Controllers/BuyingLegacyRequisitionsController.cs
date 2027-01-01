@@ -9,6 +9,8 @@ using FatturaFacile.Api.Buying;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Buying.Requisitions;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Buying;
+using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
@@ -137,8 +139,9 @@ public sealed class BuyingLegacyRequisitionsController(ISender mediator, Operati
     public async Task<IActionResult> SubmitApproval(Guid id, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new SubmitRequisitionCommand(id, Channel: null, AcknowledgeBudgetWarning: true, RequisitionHttp.Address(HttpContext), RequisitionHttp.Agent(HttpContext), Legacy: true), cancellationToken).ConfigureAwait(false);
+        var requisition = await OrderWhenApprovedAsync(result.Requisition, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("buying.messages.requisition_submitted", "Purchase requisition submitted", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success(result.Requisition, message));
+        return Ok(ApiResponse.Success(requisition, message));
     }
 
     /// <summary>
@@ -194,8 +197,20 @@ public sealed class BuyingLegacyRequisitionsController(ISender mediator, Operati
     private async Task<IActionResult> DecideAsync(Guid id, bool approve, JsonElement? body, string key, string fallback, CancellationToken cancellationToken)
     {
         var command = new DecideRequisitionCommand(id, approve, RequisitionHttp.ReadString(body, "comment"), Channel: null, RequisitionHttp.Address(HttpContext), RequisitionHttp.Agent(HttpContext), Legacy: true);
-        var requisition = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var decided = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var requisition = await OrderWhenApprovedAsync(decided, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync(key, fallback, cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(requisition, message));
     }
+
+    /// <summary>
+    /// Laravel turns an approval of these routes into draft purchase orders once the approval is saved.
+    /// </summary>
+    /// <param name="requisition">The requisition after the submission or decision.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The ordered requisition, or the given one when it was not turned into orders.</returns>
+    private async Task<RequisitionDto> OrderWhenApprovedAsync(RequisitionDto requisition, CancellationToken cancellationToken) =>
+        StatusMatch.Is(requisition.Status, RequisitionStatuses.Approved)
+            ? await mediator.Send(new OrderApprovedRequisitionCommand(requisition.Id), cancellationToken).ConfigureAwait(false) ?? requisition
+            : requisition;
 }

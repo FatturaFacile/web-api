@@ -53505,6 +53505,8 @@
   "buying.messages.requisition_submitted": "Richiesta d'acquisto inviata",
   "buying.messages.requisition_updated": "Richiesta d'acquisto aggiornata",
   "buying.messages.requisitions_listed": "Richieste d'acquisto recuperate con successo",
+  "buying.notifications.approval_body": ":amount :currency, livello di approvazione :level. Approvala o rifiutala.",
+  "buying.notifications.approval_title": "La richiesta di acquisto :number attende la tua approvazione",
   "careers.allTypes": "Tutti i tipi",
   "careers.apply.consent": "Ho letto l'informativa privacy e acconsento al trattamento dei miei dati per questa candidatura.",
   "careers.apply.consentRequired": "Per candidarti devi accettare l'informativa privacy.",

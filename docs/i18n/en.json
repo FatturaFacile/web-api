@@ -53505,6 +53505,8 @@
   "buying.messages.requisition_submitted": "Purchase requisition submitted",
   "buying.messages.requisition_updated": "Purchase requisition updated",
   "buying.messages.requisitions_listed": "Purchase requisitions retrieved successfully",
+  "buying.notifications.approval_body": ":amount :currency, approval level :level. Approve or reject it.",
+  "buying.notifications.approval_title": "Purchase requisition :number awaits your approval",
   "careers.allTypes": "All types",
   "careers.apply.consent": "I have read the privacy notice and consent to the processing of my data for this application.",
   "careers.apply.consentRequired": "You must accept the privacy notice to apply.",

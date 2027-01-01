@@ -53505,6 +53505,8 @@
   "buying.messages.requisition_submitted": "Demande d'achat soumise",
   "buying.messages.requisition_updated": "Demande d'achat mise à jour",
   "buying.messages.requisitions_listed": "Demandes d'achat récupérées avec succès",
+  "buying.notifications.approval_body": ":amount :currency, niveau d’approbation :level. Approuvez-la ou refusez-la.",
+  "buying.notifications.approval_title": "La demande d’achat :number attend votre approbation",
   "careers.allTypes": "Tous les types",
   "careers.apply.consent": "J'ai lu l'avis de confidentialité et j'accepte le traitement de mes données pour cette candidature.",
   "careers.apply.consentRequired": "Vous devez accepter l'avis de confidentialité pour postuler.",

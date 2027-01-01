@@ -15,6 +15,7 @@ using FatturaFacile.Application.Inventory.Valuation;
 using FatturaFacile.Application.Ledger.Closing;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.Ledger.Settings;
+using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Fulfilment;
@@ -24,9 +25,11 @@ using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Procurement.SupplierContracts;
 using FatturaFacile.Application.Procurement.Suppliers;
 using FatturaFacile.Application.ProjectManagement.Common;
+using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Application.SupplierMaster;
+using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
@@ -56,13 +59,19 @@ public sealed class ProcurementHarness : IDisposable
     public ProcurementHarness()
     {
         Products.Setup(p => p.ExistsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var noBudget = new NoBudgetConfiguredGateway(Clock.Object);
         Budget.Setup(b => b.CheckAsync(It.IsAny<IReadOnlyDictionary<string, decimal>>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .Returns((IReadOnlyDictionary<string, decimal> amounts, string currency, int year, Guid? exclude, CancellationToken token) => noBudget.CheckAsync(amounts, currency, year, exclude, token));
+            .ReturnsAsync((IReadOnlyDictionary<string, decimal> amounts, string currency, int year, Guid? _, CancellationToken _) =>
+                new RequisitionBudgetCheck(currency, year, RequisitionBudgetCheck.Warning, 0m, 0m, 0m, 0m, amounts.Values.Sum(), -amounts.Values.Sum(), IsOverBudget: false, 0m, HasConfiguredBudget: false, Now));
+        ActingScope.Setup(a => a.ActAs(It.IsAny<Guid>())).Returns((Guid user) =>
+        {
+            ActedAs.Add(user);
+            return Mock.Of<IDisposable>();
+        });
         TenantProvider.SetupGet(t => t.TenantId).Returns(Tenant);
         CurrentUser.SetupGet(u => u.UserId).Returns(() => ActingUser);
         Calendar.Setup(c => c.TodayAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => Today);
         UnitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        UnitOfWork.Setup(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Transaction.Object);
         Clock.SetupGet(c => c.UtcNow).Returns(() => Now);
         Sequence.Setup(s => s.NextAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string type, int year, CancellationToken _) =>
@@ -103,6 +112,15 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton<IRfqFileStore>(Files);
         _ = services.AddSingleton(Users.Object);
         _ = services.AddSingleton(TestMapper.Create());
+        _ = services.AddSingleton(ApprovalMailer.Object);
+        _ = services.AddSingleton(PushGateway.Object);
+        _ = services.AddSingleton(Translator.Object);
+        _ = services.AddSingleton(ActingScope.Object);
+        _ = services.AddSingleton(People.Object);
+        _ = services.AddSingleton(Sender.Object);
+        _ = services.AddSingleton(Microsoft.Extensions.Options.Options.Create(new ReportLinkOptions { SigningKey = "harness-signing-key", FrontendUrl = "https://app.test/" }));
+        _ = services.AddSingleton<ReportLinkSigner>();
+        _ = services.AddSingleton<MobilePushService>();
         _ = services.AddProcurement();
         _ = services.AddBuying();
         _ = services.AddSupplierMaster();
@@ -168,6 +186,9 @@ public sealed class ProcurementHarness : IDisposable
 
     public Mock<IUnitOfWork> UnitOfWork { get; } = new();
 
+    /// <summary>Gets the transaction double of the handlers that open their own.</summary>
+    public Mock<IUnitOfWorkTransaction> Transaction { get; } = new();
+
     public Mock<ICallOffOrderWriter> CallOffWriter { get; } = new();
 
     public Mock<IDateTimeProvider> Clock { get; } = new();
@@ -182,6 +203,24 @@ public sealed class ProcurementHarness : IDisposable
     public Mock<IRequisitionBudgetGateway> Budget { get; } = new();
 
     public Mock<IDocumentEventRecorder> EventLog { get; } = new();
+
+    /// <summary>Gets the mail transport double of the requisition approval requests.</summary>
+    public Mock<IRequisitionApprovalMailer> ApprovalMailer { get; } = new();
+
+    /// <summary>Gets the push gateway double.</summary>
+    public Mock<IMobilePushGateway> PushGateway { get; } = new();
+
+    /// <summary>Gets the translator double; it has no translation.</summary>
+    public Mock<ITranslator> Translator { get; } = new();
+
+    /// <summary>Gets the double that switches the caller; it records the users in <see cref="ActedAs"/>.</summary>
+    public Mock<IActingUser> ActingScope { get; } = new();
+
+    public IList<Guid> ActedAs { get; } = [];
+
+    public Mock<IWorkflowPeopleDirectory> People { get; } = new();
+
+    public Mock<ISender> Sender { get; } = new();
 
     /// <summary>
     /// Gets the double of the publisher that feeds the Academy missions: it accepts every event.

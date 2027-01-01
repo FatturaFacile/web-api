@@ -17,7 +17,8 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <summary>
 /// Handles <see cref="SubmitRequisitionCommand"/> (Laravel "SubmitPurchaseRequisitionHandler"): checks the budget (a hard
 /// block stops the submission), resolves the approval chain (approval matrices, else the default tiers) and either approves the requisition at once (no tier) or locks it
-/// pending the first tier. Approver notification mails are not sent (no transport is ported).
+/// pending the first tier. The approvers of the first level get
+/// their one-click links (not on the legacy routes, as in Laravel).
 /// </summary>
 /// <param name="requisitions">The requisition repository.</param>
 /// <param name="lineWriter">The line writer.</param>
@@ -28,7 +29,9 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="budgetControl">The spend lock and commitment sync.</param>
+/// <param name="notifier">Sends the approvers their links.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one handler, injected.")]
 public sealed class SubmitRequisitionCommandHandler(
     IRepository<PurchaseRequisition> requisitions,
     RequisitionLineWriter lineWriter,
@@ -39,6 +42,7 @@ public sealed class SubmitRequisitionCommandHandler(
     RequisitionAssembler assembler,
     IDateTimeProvider clock,
     IPurchaseBudgetControl budgetControl,
+    RequisitionApprovalNotifier notifier,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SubmitRequisitionCommand, SubmitRequisitionResult>
 {
@@ -115,6 +119,11 @@ public sealed class SubmitRequisitionCommandHandler(
         requisitions.Update(requisition);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await budgetControl.SyncAsync(requisition, cancellationToken).ConfigureAwait(false);
+        if (tiers.Count > 0 && !command.Legacy)
+        {
+            await notifier.NotifyAsync(requisition, tiers[0], [actor], cancellationToken).ConfigureAwait(false);
+        }
+
         return new SubmitRequisitionResult(await assembler.AssembleAsync(requisition, withSteps: false, cancellationToken).ConfigureAwait(false), BudgetBlocked: false);
     }
 }
