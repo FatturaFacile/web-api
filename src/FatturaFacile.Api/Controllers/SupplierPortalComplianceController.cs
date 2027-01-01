@@ -47,6 +47,7 @@ public sealed class SupplierPortalComplianceController(ISender mediator, Resourc
     /// <param name="perPage">The page size.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     [HttpGet("compliance/documents", Name = "supplier-portal.compliance.documents")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
