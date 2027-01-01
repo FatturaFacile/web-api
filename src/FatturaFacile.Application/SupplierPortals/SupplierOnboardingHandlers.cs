@@ -27,7 +27,7 @@ public sealed class SupplierOnboardingHandlers(
     SupplierActivityRecorder activity,
     SupplierPortalContext context)
     : IRequestHandler<ListSupplierOnboardingsQuery, GridPagedResult<SupplierPortalOnboardingDto>>,
-      IRequestHandler<GetSupplierOnboardingQuery, SupplierPortalOnboardingDto>,
+      IRequestHandler<GetSupplierOnboardingQuery, SupplierOnboardingDetailDto>,
       IRequestHandler<InviteSupplierOnboardingCommand, SupplierPortalOnboardingDto>,
       IRequestHandler<MoveSupplierOnboardingCommand, SupplierPortalOnboardingDto>
 {
@@ -39,6 +39,18 @@ public sealed class SupplierOnboardingHandlers(
         if (!string.IsNullOrWhiteSpace(request.Status))
         {
             query = query.Where(o => o.Status == request.Status);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Country))
+        {
+            query = query.Where(o => o.Country == request.Country);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var term = request.Search.Trim();
+            var matches = suppliers.Query().Where(s => s.CompanyName.Contains(term)).Select(s => s.Id);
+            query = query.Where(o => matches.Contains(o.SupplierId));
         }
 
         return context.Paging.PageAsync<SupplierPortalOnboarding, SupplierPortalOnboardingDto>(
@@ -59,7 +71,7 @@ public sealed class SupplierOnboardingHandlers(
     }
 
     /// <inheritdoc/>
-    public Task<SupplierPortalOnboardingDto> Handle(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
+    public Task<SupplierOnboardingDetailDto> Handle(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HandleCoreAsync(request, cancellationToken);
@@ -79,11 +91,11 @@ public sealed class SupplierOnboardingHandlers(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
+    private async Task<SupplierOnboardingDetailDto> HandleCoreAsync(GetSupplierOnboardingQuery request, CancellationToken cancellationToken)
     {
         var onboarding = await OnboardingAsync(request.Id, cancellationToken).ConfigureAwait(false);
         var supplier = await SupplierAsync(onboarding.SupplierId, cancellationToken).ConfigureAwait(false);
-        return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+        return await reader.DetailAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<SupplierPortalOnboardingDto> HandleCoreAsync(InviteSupplierOnboardingCommand request, CancellationToken cancellationToken)

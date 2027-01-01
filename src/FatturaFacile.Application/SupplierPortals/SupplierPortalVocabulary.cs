@@ -64,6 +64,15 @@ public static class SupplierPortalVocabulary
     /// <summary>Submission or change waiting for a decision.</summary>
     public const string Pending = "pending";
 
+    /// <summary>A document waiting for review.</summary>
+    public const string Submitted = "submitted";
+
+    /// <summary>A document replaced by a newer accepted one.</summary>
+    public const string Superseded = "superseded";
+
+    /// <summary>A document stored by the buyer.</summary>
+    public const string InternalChannel = "internal";
+
     /// <summary>Submission accepted.</summary>
     public const string Accepted = "accepted";
 
@@ -101,6 +110,11 @@ public static class SupplierPortalVocabulary
     /// <param name="options">The codes.</param>
     /// <returns>Whether it is.</returns>
     public static bool IsOneOf(string? value, params string[] options) => options.Contains(value, StringComparer.Ordinal);
+
+    /// <summary>The statuses an onboarding may move to.</summary>
+    /// <param name="from">The current status.</param>
+    /// <returns>The statuses.</returns>
+    public static IReadOnlyList<string> Next(string from) => Moves.TryGetValue(from, out var next) ? next : [];
 
     /// <summary>Normalizes an address for lookups.</summary>
     /// <param name="email">The address.</param>

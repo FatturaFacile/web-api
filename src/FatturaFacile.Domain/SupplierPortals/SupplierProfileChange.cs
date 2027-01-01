@@ -9,6 +9,21 @@ namespace FatturaFacile.Domain.SupplierPortals;
 /// <summary>A change of master data a supplier asked for; nothing changes until a buyer approves it.</summary>
 public sealed class SupplierProfileChange : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>Gets or sets the CompanyName value before the request.</summary>
+    public string? PreviousCompanyName { get; set; }
+
+    /// <summary>Gets or sets the Email value before the request.</summary>
+    public string? PreviousEmail { get; set; }
+
+    /// <summary>Gets or sets the Phone value before the request.</summary>
+    public string? PreviousPhone { get; set; }
+
+    /// <summary>Gets or sets the Pec value before the request.</summary>
+    public string? PreviousPec { get; set; }
+
+    /// <summary>Gets or sets the SdiCode value before the request.</summary>
+    public string? PreviousSdiCode { get; set; }
+
     /// <summary>Gets the tenant.</summary>
     public Guid? TenantId { get; private set; }
 

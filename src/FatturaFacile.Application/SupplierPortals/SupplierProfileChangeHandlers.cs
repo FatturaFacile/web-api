@@ -32,7 +32,25 @@ public sealed class SupplierProfileChangeHandlers(
     public static ProfileChangeDto ToDto(SupplierProfileChange c)
     {
         ArgumentNullException.ThrowIfNull(c);
-        return new ProfileChangeDto(c.Id, c.SupplierId, c.CompanyName, c.Email, c.Phone, c.Pec, c.SdiCode, c.Reason, c.Status, c.DecidedAt, c.RejectionReason, c.CreatedAt);
+        (string Field, string? Previous, string? Requested)[] values =
+        [
+            ("company_name", c.PreviousCompanyName, c.CompanyName),
+            ("email", c.PreviousEmail, c.Email),
+            ("phone", c.PreviousPhone, c.Phone),
+            ("pec", c.PreviousPec, c.Pec),
+            ("sdi_code", c.PreviousSdiCode, c.SdiCode),
+        ];
+        var changed = values.Where(v => !string.IsNullOrWhiteSpace(v.Requested)).ToList();
+        return new ProfileChangeDto(
+            c.Id,
+            c.SupplierId,
+            c.Status,
+            changed.ToDictionary(v => v.Field, v => v.Previous, StringComparer.Ordinal),
+            changed.ToDictionary(v => v.Field, v => v.Requested, StringComparer.Ordinal),
+            c.Reason,
+            c.DecidedAt,
+            c.RejectionReason,
+            c.CreatedAt);
     }
 
     /// <inheritdoc/>
@@ -43,6 +61,11 @@ public sealed class SupplierProfileChangeHandlers(
         if (!string.IsNullOrWhiteSpace(request.Status))
         {
             query = query.Where(c => c.Status == request.Status);
+        }
+
+        if (request.SupplierId is { } supplierId)
+        {
+            query = query.Where(c => c.SupplierId == supplierId);
         }
 
         return context.Paging.PageAsync<SupplierProfileChange, ProfileChangeDto>(
@@ -74,7 +97,7 @@ public sealed class SupplierProfileChangeHandlers(
         }
 
         change.Status = request.Approve ? SupplierPortalVocabulary.Approved : SupplierPortalVocabulary.Rejected;
-        change.RejectionReason = request.Approve ? null : request.Reason;
+        change.RejectionReason = request.Reason;
         change.DecidedAt = context.Now;
         change.DecidedBy = context.UserId;
         changes.Update(change);

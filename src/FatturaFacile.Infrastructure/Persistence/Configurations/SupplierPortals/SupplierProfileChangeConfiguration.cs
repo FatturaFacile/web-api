@@ -26,6 +26,11 @@ public sealed class SupplierProfileChangeConfiguration : IEntityTypeConfiguratio
         _ = builder.Property(e => e.Phone).HasMaxLength(40);
         _ = builder.Property(e => e.Pec).HasMaxLength(190);
         _ = builder.Property(e => e.SdiCode).HasMaxLength(7);
+        _ = builder.Property(e => e.PreviousCompanyName).HasMaxLength(190);
+        _ = builder.Property(e => e.PreviousEmail).HasMaxLength(190);
+        _ = builder.Property(e => e.PreviousPhone).HasMaxLength(40);
+        _ = builder.Property(e => e.PreviousPec).HasMaxLength(190);
+        _ = builder.Property(e => e.PreviousSdiCode).HasMaxLength(7);
         _ = builder.Property(e => e.Reason).HasMaxLength(2000);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.DecidedAt);

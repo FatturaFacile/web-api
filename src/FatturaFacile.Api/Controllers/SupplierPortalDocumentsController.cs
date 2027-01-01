@@ -12,6 +12,7 @@ using FatturaFacile.Application.SupplierPortals;
 using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -30,13 +31,15 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     /// <param name="status">The status.</param>
     /// <param name="page">The page.</param>
     /// <param name="perPage">The page size.</param>
+    /// <param name="requirementId">The requirement.</param>
+    /// <param name="expiringWithinDays">The expiry window.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("documents", Name = "supplier-portal.documents.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Index([FromQuery(Name = "supplier_id")] Guid? supplierId, [FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Paged(await mediator.Send(new ListDocumentSubmissionsQuery(supplierId, status, page, perPage), cancellationToken).ConfigureAwait(false)));
+    public async Task<IActionResult> Index([FromQuery(Name = "supplier_id")] Guid? supplierId, [FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, [FromQuery(Name = "requirement_id")] Guid? requirementId, [FromQuery(Name = "expiring_within_days")] int? expiringWithinDays, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListDocumentSubmissionsQuery(supplierId, status, page, perPage, requirementId, expiringWithinDays), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Stores a document of a supplier.</summary>
     /// <param name="form">The form.</param>
@@ -52,6 +55,7 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
 
     /// <summary>Accepts a document.</summary>
     /// <param name="id">The identifier.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpPost("documents/{id:guid}/accept", Name = "supplier-portal.documents.accept")]
@@ -59,8 +63,8 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Accept(Guid id, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new ReviewSupplierDocumentCommand(id, Accept: true, Reason: null), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+    public async Task<IActionResult> Accept(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] AcceptDocumentInput? input, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new ReviewSupplierDocumentCommand(id, Accept: true, Reason: null, input), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     /// <summary>Rejects a document.</summary>
     /// <param name="id">The identifier.</param>
@@ -109,16 +113,18 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     /// <param name="status">The status.</param>
     /// <param name="page">The page.</param>
     /// <param name="perPage">The page size.</param>
+    /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("profile-changes", Name = "supplier-portal.profile-changes.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Changes([FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Paged(await mediator.Send(new ListProfileChangesQuery(status, page, perPage), cancellationToken).ConfigureAwait(false)));
+    public async Task<IActionResult> Changes([FromQuery(Name = "supplier_id")] Guid? supplierId, [FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListProfileChangesQuery(status, page, perPage, supplierId), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Applies a change request.</summary>
     /// <param name="id">The identifier.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpPost("profile-changes/{id:guid}/approve", Name = "supplier-portal.profile-changes.approve")]
@@ -126,8 +132,8 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> ApproveChange(Guid id, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: true, Reason: null), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+    public async Task<IActionResult> ApproveChange(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ProfileDecisionInput? input, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: true, input?.Note), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     /// <summary>Rejects a change request.</summary>
     /// <param name="id">The identifier.</param>
@@ -139,8 +145,8 @@ public sealed class SupplierPortalDocumentsController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> RejectChange(Guid id, [FromBody] RejectDocumentInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: false, input?.Reason), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+    public async Task<IActionResult> RejectChange(Guid id, [FromBody] ProfileDecisionInput input, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new ReviewProfileChangeCommand(id, Approve: false, input?.Note), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
 
     private async Task<IActionResult> SavedAsync<T>(T result, int status)
     {

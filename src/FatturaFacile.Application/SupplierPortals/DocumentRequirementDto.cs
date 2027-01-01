@@ -19,4 +19,8 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="SupplierCategoryId">The category.</param>
 /// <param name="LegalReference">The legal reference.</param>
 /// <param name="IssuingAuthority">The authority.</param>
-public sealed record DocumentRequirementDto(Guid Id, string Code, string Name, string? Country, bool IsMandatory, bool RequiresExpiry, int? ValidityDays, int AlertDays, bool IsActive, int SortOrder, string Criticality, Guid? SupplierCategoryId, string? LegalReference, string? IssuingAuthority);
+public sealed record DocumentRequirementDto(Guid Id, string Code, string Name, string? Country, bool IsMandatory, bool RequiresExpiry, int? ValidityDays, int AlertDays, bool IsActive, int SortOrder, string Criticality, Guid? SupplierCategoryId, string? LegalReference, string? IssuingAuthority)
+{
+    /// <summary>Gets the newest submission, on an onboarding checklist.</summary>
+    public DocumentSubmissionDto? Submission { get; init; }
+}

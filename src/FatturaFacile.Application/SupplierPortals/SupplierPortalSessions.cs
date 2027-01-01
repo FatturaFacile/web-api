@@ -39,7 +39,12 @@ public sealed class SupplierPortalSessions(
     {
         ArgumentNullException.ThrowIfNull(identity);
         var user = identity.User;
-        return new SupplierPortalSessionDto(plaintext, identity.Token.ExpiresAt, identity.Supplier.Id, identity.Supplier.CompanyName, user?.Id, user?.Name, user?.OrgRole ?? SupplierPortalVocabulary.GuestRole);
+        return new SupplierPortalSessionDto(plaintext, identity.Token.ExpiresAt, identity.Supplier.Id, identity.Supplier.CompanyName, user?.Id, user?.Name, user?.OrgRole ?? SupplierPortalVocabulary.GuestRole)
+        {
+            User = user is null
+                ? null
+                : new PortalUserDto(user.Id, user.SupplierId, user.Name, user.Email, user.OrgRole, user.Status, user.Locale, user.InvitedAt, user.SuspendedAt, user.LastLoginAt, user.LastLoginIp),
+        };
     }
 
     /// <summary>Adds a session for a supplier of the current tenant; the caller saves it.</summary>

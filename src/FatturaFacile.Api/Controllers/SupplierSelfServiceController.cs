@@ -56,6 +56,15 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     public async Task<IActionResult> Changes(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new ListOwnProfileChangesQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
 
+    /// <summary>The own activity.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpGet("activity", Name = "supplier-self-service.activity")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Activity(CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new ListOwnSupplierActivityQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
+
     /// <summary>Asks for a change.</summary>
     /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

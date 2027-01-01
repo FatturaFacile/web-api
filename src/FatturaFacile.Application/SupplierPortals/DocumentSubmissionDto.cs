@@ -23,4 +23,20 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="ReviewedAt">Review time.</param>
 /// <param name="RejectionReason">Rejection reason.</param>
 /// <param name="CreatedAt">Creation time.</param>
-public sealed record DocumentSubmissionDto(Guid Id, Guid SupplierId, Guid RequirementId, string? RequirementCode, string? RequirementName, string Status, string? Reference, DateOnly? IssuedAt, DateOnly? ExpiresAt, bool IsExpired, bool HasFile, string? OriginalName, string? MimeType, long? FileSize, string SubmittedVia, DateTime? ReviewedAt, string? RejectionReason, DateTime? CreatedAt);
+public sealed record DocumentSubmissionDto(Guid Id, Guid SupplierId, Guid RequirementId, string? RequirementCode, string? RequirementName, string Status, string? Reference, DateOnly? IssuedAt, DateOnly? ExpiresAt, bool IsExpired, bool HasFile, string? OriginalName, string? MimeType, long? FileSize, string SubmittedVia, DateTime? ReviewedAt, string? RejectionReason, DateTime? CreatedAt)
+{
+    /// <summary>Gets the supplier name, on the buyer side.</summary>
+    public string? SupplierName { get; init; }
+
+    /// <summary>Gets a value indicating whether the document is mandatory.</summary>
+    public bool? IsMandatory { get; init; }
+
+    /// <summary>Gets the days left before expiry.</summary>
+    public int? DaysToExpiry { get; init; }
+
+    /// <summary>Gets the notes.</summary>
+    public string? Notes { get; init; }
+
+    /// <summary>Gets the status, under the name the supplier area reads.</summary>
+    public string VerificationStatus => Status;
+}

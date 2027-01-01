@@ -12,6 +12,6 @@ public sealed class SeedDocumentRequirementsCommandValidator : AbstractValidator
     /// <summary>Initializes a new instance of the <see cref="SeedDocumentRequirementsCommandValidator"/> class.</summary>
     public SeedDocumentRequirementsCommandValidator()
     {
-        _ = RuleFor(c => c.Country).Must(v => SupplierPortalVocabulary.Countries.Contains(v, StringComparer.Ordinal));
+        _ = RuleFor(c => c.Country).Must(v => string.IsNullOrEmpty(v) || SupplierPortalVocabulary.Countries.Contains(v, StringComparer.Ordinal));
     }
 }

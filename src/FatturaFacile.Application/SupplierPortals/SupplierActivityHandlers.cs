@@ -13,8 +13,9 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <summary>Reads the activity log.</summary>
 /// <param name="logs">The log.</param>
 /// <param name="paging">The paging.</param>
-public sealed class SupplierActivityHandlers(IRepository<SupplierActivityLog> logs, CatalogPaging paging)
-    : IRequestHandler<ListSupplierActivityQuery, GridPagedResult<SupplierActivityDto>>
+public sealed class SupplierActivityHandlers(IRepository<SupplierActivityLog> logs, CatalogPaging paging, SupplierPortalSessions sessions)
+    : IRequestHandler<ListSupplierActivityQuery, GridPagedResult<SupplierActivityDto>>,
+      IRequestHandler<ListOwnSupplierActivityQuery, IReadOnlyList<SupplierActivityDto>>
 {
     /// <inheritdoc/>
     public Task<GridPagedResult<SupplierActivityDto>> Handle(ListSupplierActivityQuery request, CancellationToken cancellationToken)
@@ -41,7 +42,30 @@ public sealed class SupplierActivityHandlers(IRepository<SupplierActivityLog> lo
             request.Page,
             request.PerPage,
             rows => Task.FromResult<IReadOnlyList<SupplierActivityDto>>(
-                [.. rows.Select(l => new SupplierActivityDto(l.Id, l.SupplierId, l.ActorType, l.ActorId, l.Action, l.SubjectType, l.SubjectId, l.IpAddress, l.UserAgent, l.CreatedAt))]),
+                [.. rows.Select(ToDto)]),
             cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<SupplierActivityDto>> Handle(ListOwnSupplierActivityQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private static SupplierActivityDto ToDto(SupplierActivityLog l) =>
+        new(l.Id, l.SupplierId, l.ActorType, l.ActorId, l.Action, l.SubjectType, l.SubjectId, l.IpAddress, l.UserAgent, l.CreatedAt);
+
+    private async Task<IReadOnlyList<SupplierActivityDto>> HandleCoreAsync(ListOwnSupplierActivityQuery request, CancellationToken cancellationToken)
+    {
+        var supplierId = (await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false)).Supplier.Id;
+        var rows = logs.Query().Where(l => l.SupplierId == supplierId).OrderByDescending(l => l.CreatedAt).Take(100);
+        var page = await paging.PageAsync<SupplierActivityLog, SupplierActivityDto>(
+            rows,
+            page: 1,
+            perPage: 100,
+            found => Task.FromResult<IReadOnlyList<SupplierActivityDto>>([.. found.Select(ToDto)]),
+            cancellationToken).ConfigureAwait(false);
+        return page.Items;
     }
 }

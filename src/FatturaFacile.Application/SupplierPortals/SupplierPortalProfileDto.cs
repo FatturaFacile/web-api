@@ -18,4 +18,11 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="CanEdit">Whether input is accepted.</param>
 /// <param name="Requirements">The requirements.</param>
 /// <param name="Documents">The submitted documents.</param>
-public sealed record SupplierPortalProfileDto(Guid SupplierId, string CompanyName, string? VatNumber, string QualificationStatus, string? Email, string? Phone, string? Pec, string? SdiCode, string? OnboardingStatus, string? StatusReason, bool CanEdit, IReadOnlyList<DocumentRequirementDto> Requirements, IReadOnlyList<DocumentSubmissionDto> Documents);
+public sealed record SupplierPortalProfileDto(Guid SupplierId, string CompanyName, string? VatNumber, string QualificationStatus, string? Email, string? Phone, string? Pec, string? SdiCode, string? OnboardingStatus, string? StatusReason, bool CanEdit, IReadOnlyList<DocumentRequirementDto> Requirements, IReadOnlyList<DocumentSubmissionDto> Documents)
+{
+    /// <summary>Gets the fiscal code.</summary>
+    public string? FiscalCode { get; init; }
+
+    /// <summary>Gets the country of the onboarding.</summary>
+    public string? Country { get; init; }
+}

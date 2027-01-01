@@ -64,6 +64,7 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
     {
         var rows = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var selected = rows
+            .Where(r => !request.ActiveOnly || r.IsActive)
             .Where(r => request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase))
             .OrderBy(r => r.SortOrder)
             .ThenBy(r => r.Code, StringComparer.Ordinal)
@@ -112,30 +113,34 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
         var existing = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var codes = existing.Select(r => r.Code).ToHashSet(StringComparer.Ordinal);
         var added = new List<DocumentRequirementDto>();
-        var position = 0;
-        foreach (var (code, name, expires) in Defaults(request.Country))
+        string[] countries = string.IsNullOrEmpty(request.Country) ? ["IT", "CH"] : [request.Country];
+        foreach (var country in countries)
         {
-            position += 10;
-            if (codes.Contains(code))
+            var position = 0;
+            foreach (var (code, name, expires) in Defaults(country))
             {
-                continue;
-            }
+                position += 10;
+                if (codes.Contains(code))
+                {
+                    continue;
+                }
 
-            var requirement = new SupplierDocumentRequirement
-            {
-                Code = code,
-                Name = name,
-                Country = request.Country,
-                IsMandatory = true,
-                RequiresExpiry = expires,
-                AlertDays = 30,
-                IsActive = true,
-                SortOrder = position,
-                Criticality = "high",
-            };
-            requirement.AssignTenant(tenants.TenantId);
-            await requirements.AddAsync(requirement, cancellationToken).ConfigureAwait(false);
-            added.Add(SupplierOnboardingReader.ToRequirementDto(requirement));
+                var requirement = new SupplierDocumentRequirement
+                {
+                    Code = code,
+                    Name = name,
+                    Country = country,
+                    IsMandatory = true,
+                    RequiresExpiry = expires,
+                    AlertDays = 30,
+                    IsActive = true,
+                    SortOrder = position,
+                    Criticality = "high",
+                };
+                requirement.AssignTenant(tenants.TenantId);
+                await requirements.AddAsync(requirement, cancellationToken).ConfigureAwait(false);
+                added.Add(SupplierOnboardingReader.ToRequirementDto(requirement));
+            }
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

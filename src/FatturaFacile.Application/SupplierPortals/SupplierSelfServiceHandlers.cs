@@ -88,7 +88,11 @@ public sealed class SupplierSelfServiceHandlers(
             showReason ? onboarding!.StatusReason : null,
             onboarding is not null && AcceptsInput(onboarding.Status),
             [.. requirements.Select(SupplierOnboardingReader.ToRequirementDto)],
-            [.. documents.OrderByDescending(d => d.CreatedAt).Select(d => reader.ToDto(d, known.GetValueOrDefault(d.RequirementId)))]);
+            [.. documents.OrderByDescending(d => d.CreatedAt).Select(d => reader.ToDto(d, known.GetValueOrDefault(d.RequirementId)))])
+        {
+            FiscalCode = supplier.FiscalCode,
+            Country = onboarding?.Country,
+        };
     }
 
     private async Task<DocumentSubmissionDto> HandleCoreAsync(SubmitPortalDocumentCommand request, CancellationToken cancellationToken)
@@ -117,10 +121,16 @@ public sealed class SupplierSelfServiceHandlers(
             throw SupplierPortalErrors.Invalid("nothing_to_change", "company_name", "Nothing to change was given.");
         }
 
+        var contact = identity.Supplier.ContactId is { } contactId ? await store.Contacts.GetByIdAsync(contactId, cancellationToken).ConfigureAwait(false) : null;
         var change = new SupplierProfileChange
         {
             SupplierId = identity.Supplier.Id,
             RequestedByUserId = identity.User?.Id,
+            PreviousCompanyName = identity.Supplier.CompanyName,
+            PreviousEmail = contact?.Email,
+            PreviousPhone = contact?.Phone,
+            PreviousPec = contact?.Pec,
+            PreviousSdiCode = contact?.SdiCode,
             CompanyName = input.CompanyName,
             Email = input.Email,
             Phone = input.Phone,

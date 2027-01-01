@@ -4,17 +4,23 @@
 
 namespace FatturaFacile.Application.SupplierPortals;
 
-/// <summary>A requested master data change.</summary>
+/// <summary>A requested change of the company data.</summary>
 /// <param name="Id">The identifier.</param>
 /// <param name="SupplierId">The supplier.</param>
-/// <param name="CompanyName">The company name.</param>
-/// <param name="Email">The email.</param>
-/// <param name="Phone">The phone.</param>
-/// <param name="Pec">The certified email.</param>
-/// <param name="SdiCode">The SDI code.</param>
-/// <param name="Reason">The reason.</param>
 /// <param name="Status">The status.</param>
-/// <param name="DecidedAt">Decision time.</param>
-/// <param name="RejectionReason">Rejection reason.</param>
-/// <param name="CreatedAt">Creation time.</param>
-public sealed record ProfileChangeDto(Guid Id, Guid SupplierId, string? CompanyName, string? Email, string? Phone, string? Pec, string? SdiCode, string? Reason, string Status, DateTime? DecidedAt, string? RejectionReason, DateTime? CreatedAt);
+/// <param name="CurrentValues">The values at the time of the request, by field.</param>
+/// <param name="RequestedValues">The requested values, by field.</param>
+/// <param name="Reason">Why the supplier asks.</param>
+/// <param name="DecidedAt">When it was decided.</param>
+/// <param name="DecisionNote">The note of the buyer.</param>
+/// <param name="CreatedAt">When it was requested.</param>
+public sealed record ProfileChangeDto(
+    Guid Id,
+    Guid SupplierId,
+    string Status,
+    IReadOnlyDictionary<string, string?> CurrentValues,
+    IReadOnlyDictionary<string, string?> RequestedValues,
+    string? Reason,
+    DateTime? DecidedAt,
+    string? DecisionNote,
+    DateTime? CreatedAt);

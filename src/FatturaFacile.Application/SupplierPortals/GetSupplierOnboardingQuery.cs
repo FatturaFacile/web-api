@@ -8,4 +8,4 @@ namespace FatturaFacile.Application.SupplierPortals;
 
 /// <summary>One portal onboarding.</summary>
 /// <param name="Id">The identifier.</param>
-public sealed record GetSupplierOnboardingQuery(Guid Id) : IRequest<SupplierPortalOnboardingDto>;
+public sealed record GetSupplierOnboardingQuery(Guid Id) : IRequest<SupplierOnboardingDetailDto>;

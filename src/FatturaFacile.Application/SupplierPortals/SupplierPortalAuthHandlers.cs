@@ -165,7 +165,8 @@ public sealed class SupplierPortalAuthHandlers(
 
         link.RedeemedAt = now;
         store.Links.Update(link);
-        return await SignInAsync(supplier, matches.Count > 0 ? matches[0] : null, "PORTAL_LINK_REDEEMED", client, cancellationToken).ConfigureAwait(false);
+        var session = await SignInAsync(supplier, matches.Count > 0 ? matches[0] : null, "PORTAL_LINK_REDEEMED", client, cancellationToken).ConfigureAwait(false);
+        return session with { Purpose = link.Purpose, SubjectType = link.SubjectId is null ? null : link.Purpose, SubjectId = link.SubjectId };
     }
 
     private async Task<SupplierPortalSessionDto> VerifyCodeAsync(string email, string code, SupplierPortalClient client, CancellationToken cancellationToken)

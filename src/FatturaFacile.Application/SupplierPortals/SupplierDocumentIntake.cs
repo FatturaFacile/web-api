@@ -70,7 +70,7 @@ public sealed class SupplierDocumentIntake(
         {
             SupplierId = supplier.Id,
             RequirementId = requirement.Id,
-            Status = SupplierPortalVocabulary.Pending,
+            Status = SupplierPortalVocabulary.Submitted,
             Reference = content.Reference,
             IssuedAt = content.IssuedAt,
             ExpiresAt = content.ExpiresAt,

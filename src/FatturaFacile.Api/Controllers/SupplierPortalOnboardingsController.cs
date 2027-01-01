@@ -29,13 +29,15 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
     /// <param name="status">The status.</param>
     /// <param name="page">The page.</param>
     /// <param name="perPage">The page size.</param>
+    /// <param name="country">The country.</param>
+    /// <param name="search">Part of the supplier name.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("onboardings", Name = "supplier-portal.onboardings.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Index([FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Paged(await mediator.Send(new ListSupplierOnboardingsQuery(status, page, perPage), cancellationToken).ConfigureAwait(false)));
+    public async Task<IActionResult> Index([FromQuery] string? status, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, [FromQuery] string? country, [FromQuery] string? search, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListSupplierOnboardingsQuery(status, page, perPage, country, search), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Invites a supplier.</summary>
     /// <param name="input">The request body.</param>
@@ -140,13 +142,14 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
 
     /// <summary>The requirements.</summary>
     /// <param name="country">The country.</param>
+    /// <param name="active">1 for active ones only.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("document-requirements", Name = "supplier-portal.document-requirements.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Requirements([FromQuery] string? country, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new ListDocumentRequirementsQuery(country), cancellationToken).ConfigureAwait(false)));
+    public async Task<IActionResult> Requirements([FromQuery] string? country, [FromQuery] string? active, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new ListDocumentRequirementsQuery(country, active is "1" or "true"), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Creates a requirement.</summary>
     /// <param name="input">The request body.</param>
@@ -180,8 +183,8 @@ public sealed class SupplierPortalOnboardingsController(ISender mediator, Resour
     [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> SeedDefaults([FromBody] SeedRequirementsInput input, CancellationToken cancellationToken) =>
-        await SavedAsync(await mediator.Send(new SeedDocumentRequirementsCommand(input?.Country ?? string.Empty), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+    public async Task<IActionResult> SeedDefaults([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SeedRequirementsInput? input, CancellationToken cancellationToken) =>
+        Ok(new { Created = (await mediator.Send(new SeedDocumentRequirementsCommand(input?.Country ?? string.Empty), cancellationToken).ConfigureAwait(false)).Count });
 
     private async Task<IActionResult> SavedAsync<T>(T result, int status)
     {

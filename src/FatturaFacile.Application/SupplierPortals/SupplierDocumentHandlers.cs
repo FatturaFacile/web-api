@@ -49,6 +49,17 @@ public sealed class SupplierDocumentHandlers(
             query = query.Where(s => s.Status == request.Status);
         }
 
+        if (request.RequirementId is { } requirementId)
+        {
+            query = query.Where(s => s.RequirementId == requirementId);
+        }
+
+        if (request.ExpiringWithinDays is { } days)
+        {
+            var limit = DateOnly.FromDateTime(context.Now).AddDays(Math.Clamp(days, 0, 3650));
+            query = query.Where(s => s.ExpiresAt != null && s.ExpiresAt <= limit);
+        }
+
         return context.Paging.PageAsync<SupplierDocumentSubmission, DocumentSubmissionDto>(
             query.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id),
             request.Page,
@@ -56,7 +67,9 @@ public sealed class SupplierDocumentHandlers(
             async rows =>
             {
                 var known = (await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id);
-                return [.. rows.Select(s => reader.ToDto(s, known.GetValueOrDefault(s.RequirementId)))];
+                var ids = rows.Select(s => s.SupplierId).ToList();
+                var names = (await suppliers.ListAsync(s => ids.Contains(s.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(s => s.Id, s => s.CompanyName);
+                return [.. rows.Select(s => reader.ToDto(s, known.GetValueOrDefault(s.RequirementId)) with { SupplierName = names.GetValueOrDefault(s.SupplierId) })];
             },
             cancellationToken);
     }
@@ -85,7 +98,7 @@ public sealed class SupplierDocumentHandlers(
     private async Task<DocumentSubmissionDto> HandleCoreAsync(StoreSupplierDocumentCommand request, CancellationToken cancellationToken)
     {
         var supplier = await suppliers.GetByIdAsync(request.SupplierId, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("supplier");
-        var (submission, requirement) = await intake.AddAsync(supplier, request.Document, "buyer", cancellationToken).ConfigureAwait(false);
+        var (submission, requirement) = await intake.AddAsync(supplier, request.Document, SupplierPortalVocabulary.InternalChannel, cancellationToken).ConfigureAwait(false);
         await activity.BuyerAsync(supplier.Id, "DOCUMENT_STORED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return reader.ToDto(submission, requirement);
@@ -94,7 +107,7 @@ public sealed class SupplierDocumentHandlers(
     private async Task<DocumentSubmissionDto> HandleCoreAsync(ReviewSupplierDocumentCommand request, CancellationToken cancellationToken)
     {
         var submission = await SubmissionAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (!string.Equals(submission.Status, SupplierPortalVocabulary.Pending, StringComparison.Ordinal))
+        if (!string.Equals(submission.Status, SupplierPortalVocabulary.Submitted, StringComparison.Ordinal))
         {
             throw SupplierPortalErrors.Invalid("already_decided", "status", "The document has already been decided.");
         }
@@ -103,6 +116,14 @@ public sealed class SupplierDocumentHandlers(
         submission.RejectionReason = request.Accept ? null : request.Reason;
         submission.ReviewedAt = context.Now;
         submission.ReviewedBy = context.UserId;
+        if (request.Accept)
+        {
+            submission.Reference = request.Details?.Reference ?? submission.Reference;
+            submission.IssuedAt = request.Details?.IssuedAt ?? submission.IssuedAt;
+            submission.ExpiresAt = request.Details?.ExpiresAt ?? submission.ExpiresAt;
+            await SupersedeAsync(submission, cancellationToken).ConfigureAwait(false);
+        }
+
         submissions.Update(submission);
         await activity.BuyerAsync(submission.SupplierId, request.Accept ? "DOCUMENT_ACCEPTED" : "DOCUMENT_REJECTED", "document", submission.Id, cancellationToken).ConfigureAwait(false);
         _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -117,6 +138,18 @@ public sealed class SupplierDocumentHandlers(
         return content is null
             ? throw SupplierPortalErrors.Missing("document_file")
             : new SupplierDocumentFile(content, submission.MimeType ?? "application/octet-stream", submission.OriginalName ?? "document");
+    }
+
+    private async Task SupersedeAsync(SupplierDocumentSubmission accepted, CancellationToken cancellationToken)
+    {
+        var older = await submissions.ListAsync(
+            s => s.SupplierId == accepted.SupplierId && s.RequirementId == accepted.RequirementId && s.Status == SupplierPortalVocabulary.Accepted && s.Id != accepted.Id,
+            cancellationToken).ConfigureAwait(false);
+        foreach (var document in older)
+        {
+            document.Status = SupplierPortalVocabulary.Superseded;
+            submissions.Update(document);
+        }
     }
 
     private async Task<SupplierDocumentSubmission> SubmissionAsync(Guid id, CancellationToken cancellationToken) =>

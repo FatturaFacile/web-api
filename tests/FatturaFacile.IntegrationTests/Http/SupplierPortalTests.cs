@@ -27,8 +27,9 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         var world = await factory.SeedInvoicingWorldAsync("SpFlow");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SP-1");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var seeded = await PostAsync(client, $"{Staff}/document-requirements/seed-defaults", new { country = "CH" });
-        Assert.Equal(3, seeded.GetArrayLength());
+        using var seeding = await client.PostJsonAsync($"{Staff}/document-requirements/seed-defaults", new { country = "CH" });
+        var seeded = await seeding.ReadJsonExpectingAsync(HttpStatusCode.OK);
+        Assert.Equal(3, seeded.GetProperty("created").GetInt32());
         var custom = await PostCreatedAsync(client, $"{Staff}/document-requirements", new { code = "NDA", name = "NDA", is_mandatory = false });
         using var changed = await client.PutJsonAsync($"{Staff}/document-requirements/{custom.Id()}", new { name = "Non disclosure" });
         _ = await changed.ReadJsonExpectingAsync(HttpStatusCode.OK);
@@ -127,7 +128,7 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         _ = await PostAsync(client, $"{Staff}/profile-changes/{change.Id()}/approve", new { });
         var profile = await DataAsync(portal, $"{Self}/profile");
         Assert.Equal("Renamed supplier", profile.GetProperty("company_name").GetString());
-        using var decided = await client.PostJsonAsync($"{Staff}/profile-changes/{change.Id()}/reject", new { reason = "late" });
+        using var decided = await client.PostJsonAsync($"{Staff}/profile-changes/{change.Id()}/reject", new { note = "late" });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, decided.StatusCode);
 
         _ = await PostAsync(client, $"{Staff}/portal-users/{user.Id()}/suspend", new { });
@@ -135,6 +136,7 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.Equal(HttpStatusCode.Unauthorized, suspended.StatusCode);
         _ = await PostAsync(client, $"{Staff}/portal-users/{user.Id()}/reactivate", new { });
         _ = await PostAsync(portal, $"{Self}/logout", new { });
+        _ = await DataAsync(portal, $"{Self}/activity");
         using var ended = await portal.PostJsonAsync($"{Self}/auth/logout", new { });
         Assert.Equal(HttpStatusCode.Unauthorized, ended.StatusCode);
     }
