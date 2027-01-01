@@ -24,10 +24,10 @@ public sealed class RequisitionBudgetCheckTests
         using var document = JsonDocument.Parse(Check(overBudget: true, RequisitionBudgetCheck.Warning).ToSnapshot());
 
         var root = document.RootElement;
-        Assert.Equal("EUR", root.GetProperty("Currency").GetString());
-        Assert.Equal(2026, root.GetProperty("FiscalYear").GetInt32());
-        Assert.True(root.GetProperty("IsOverBudget").GetBoolean());
-        Assert.Equal(25m, root.GetProperty("OverageAmount").GetDecimal());
+        Assert.Equal("EUR", root.GetProperty("currency").GetString());
+        Assert.Equal(2026, root.GetProperty("fiscal_year").GetInt32());
+        Assert.True(root.GetProperty("is_over_budget").GetBoolean());
+        Assert.Equal(25m, root.GetProperty("overage_amount").GetDecimal());
     }
 
     private static RequisitionBudgetCheck Check(bool overBudget, string policy) =>

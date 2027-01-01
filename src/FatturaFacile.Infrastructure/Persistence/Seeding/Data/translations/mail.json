@@ -1,5 +1,7 @@
 {
     "it-CH": {
+        "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
+        "mail.invitation_body": "Ciao,\n\nsei stato invitato a entrare in un’azienda su Fattura Facile. Apri questo link per accettare:\n:link\n\nScade il :expires (UTC).",
         "mail.password_reset_subject": "Reimposta la password",
         "mail.password_reset_body": "Ciao :name,\n\napri questo link per scegliere una nuova password:\n:link\n\nScade il :expires (UTC). Se non l’hai richiesto, ignora questo messaggio.",
         "mail.email_verification_subject": "Conferma il tuo indirizzo e-mail",
@@ -52,6 +54,8 @@
         "mail.open_link": "Apri: :link"
     },
     "de-CH": {
+        "mail.invitation_subject": "Einladung zu Fattura Facile",
+        "mail.invitation_body": "Guten Tag,\n\nSie wurden eingeladen, einer Firma auf Fattura Facile beizutreten. Öffnen Sie diesen Link, um anzunehmen:\n:link\n\nEr läuft am :expires (UTC) ab.",
         "mail.password_reset_subject": "Passwort zurücksetzen",
         "mail.password_reset_body": "Hallo :name,\n\nöffnen Sie diesen Link, um ein neues Passwort zu wählen:\n:link\n\nEr läuft am :expires (UTC) ab. Falls Sie dies nicht angefordert haben, ignorieren Sie diese Nachricht.",
         "mail.email_verification_subject": "Bestätigen Sie Ihre E-Mail-Adresse",
@@ -104,6 +108,8 @@
         "mail.open_link": "Öffnen: :link"
     },
     "fr-CH": {
+        "mail.invitation_subject": "Vous êtes invité sur Fattura Facile",
+        "mail.invitation_body": "Bonjour,\n\nvous êtes invité à rejoindre une entreprise sur Fattura Facile. Ouvrez ce lien pour accepter :\n:link\n\nIl expire le :expires (UTC).",
         "mail.password_reset_subject": "Réinitialiser le mot de passe",
         "mail.password_reset_body": "Bonjour :name,\n\nouvrez ce lien pour choisir un nouveau mot de passe :\n:link\n\nIl expire le :expires (UTC). Si vous n’en avez pas fait la demande, ignorez ce message.",
         "mail.email_verification_subject": "Confirmez votre adresse e-mail",
@@ -156,6 +162,8 @@
         "mail.open_link": "Ouvrir : :link"
     },
     "en": {
+        "mail.invitation_subject": "You are invited to Fattura Facile",
+        "mail.invitation_body": "Hello,\n\nyou were invited to join a company on Fattura Facile. Open this link to accept:\n:link\n\nIt expires on :expires (UTC).",
         "mail.password_reset_subject": "Reset your password",
         "mail.password_reset_body": "Hello :name,\n\nopen this link to choose a new password:\n:link\n\nIt expires on :expires (UTC). If you did not ask for it, ignore this message.",
         "mail.email_verification_subject": "Confirm your email address",
@@ -208,6 +216,8 @@
         "mail.open_link": "Open: :link"
     },
     "it-IT": {
+        "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
+        "mail.invitation_body": "Ciao,\n\nsei stato invitato a entrare in un’azienda su Fattura Facile. Apri questo link per accettare:\n:link\n\nScade il :expires (UTC).",
         "mail.password_reset_subject": "Reimposta la password",
         "mail.password_reset_body": "Ciao :name,\n\napri questo link per scegliere una nuova password:\n:link\n\nScade il :expires (UTC). Se non l’hai richiesto, ignora questo messaggio.",
         "mail.email_verification_subject": "Conferma il tuo indirizzo e-mail",

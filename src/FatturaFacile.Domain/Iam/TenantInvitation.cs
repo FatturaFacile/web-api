@@ -59,7 +59,7 @@ public sealed class TenantInvitation : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the role granted on acceptance.
     /// </summary>
-    public string Role { get; }
+    public string Role { get; private set; }
 
     /// <summary>
     /// Gets the extra permissions granted on acceptance.
@@ -69,7 +69,7 @@ public sealed class TenantInvitation : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the hash of the opaque token.
     /// </summary>
-    public string TokenHash { get; }
+    public string TokenHash { get; private set; }
 
     /// <summary>
     /// Gets the status: pending, accepted or revoked.
@@ -115,6 +115,21 @@ public sealed class TenantInvitation : BaseEnterpriseEntity, ITenantEntity
         InvitedBy = invitedBy;
         _modules.Clear();
         _modules.AddRange(modules.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim()).Distinct(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Gives a pending invitation the role, the link and the expiry of a new sending; the previous link stops working.
+    /// </summary>
+    /// <param name="role">The role given on acceptance.</param>
+    /// <param name="tokenHash">The hash of the new token.</param>
+    /// <param name="expiresAt">The new expiry.</param>
+    public void Renew(string role, string tokenHash, DateTime expiresAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
+        Role = role.Trim();
+        TokenHash = tokenHash;
+        ExpiresAt = expiresAt;
     }
 
     /// <summary>

@@ -31,6 +31,7 @@ public sealed class SmtpAuthMailer(IMailTransport transport, MailTexts texts) : 
         AuthMailKind.AccessApproved => ("access_approved", "Your access request was approved", "Hello :name,\n\nyour access request was approved. Sign in at :link"),
         AuthMailKind.AccessRejected => ("access_rejected", "Your access request was not approved", "Hello :name,\n\nyour access request was not approved. Contact your administrator for details."),
         AuthMailKind.SupportBootstrapped => ("support_bootstrapped", "Support account created", "The support account was created. Initial password: :code\nSign in at :link and change it."),
+        AuthMailKind.Invitation => ("invitation", "You are invited to Fattura Facile", "Hello,\n\nyou were invited to join a company on Fattura Facile. Open this link to accept:\n:link\n\nIt expires on :expires (UTC)."),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown authentication message."),
     };
 
@@ -41,6 +42,7 @@ public sealed class SmtpAuthMailer(IMailTransport transport, MailTexts texts) : 
         {
             AuthMailKind.PasswordReset => texts.Link("/reset-password?token=" + Uri.EscapeDataString(mail.Token)),
             AuthMailKind.EmailVerification => texts.Link("/verify-email?token=" + Uri.EscapeDataString(mail.Token)),
+            AuthMailKind.Invitation => texts.Link("/accept-invitation?token=" + Uri.EscapeDataString(mail.Token)),
             AuthMailKind.TwoFactorCode or AuthMailKind.AccessApproved or AuthMailKind.AccessRejected or AuthMailKind.SupportBootstrapped => texts.Link("/login"),
             _ => throw new ArgumentOutOfRangeException(nameof(mail), mail.Kind, "Unknown authentication message."),
         };
