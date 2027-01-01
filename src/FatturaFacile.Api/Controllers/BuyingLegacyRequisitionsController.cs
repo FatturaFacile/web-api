@@ -203,7 +203,12 @@ public sealed class BuyingLegacyRequisitionsController(ISender mediator, Operati
         return Ok(ApiResponse.Success(requisition, message));
     }
 
-    // Laravel turns an approval of these routes into draft purchase orders once the approval is saved.
+    /// <summary>
+    /// Laravel turns an approval of these routes into draft purchase orders once the approval is saved.
+    /// </summary>
+    /// <param name="requisition">The requisition after the submission or decision.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The ordered requisition, or the given one when it was not turned into orders.</returns>
     private async Task<RequisitionDto> OrderWhenApprovedAsync(RequisitionDto requisition, CancellationToken cancellationToken) =>
         StatusMatch.Is(requisition.Status, RequisitionStatuses.Approved)
             ? await mediator.Send(new OrderApprovedRequisitionCommand(requisition.Id), cancellationToken).ConfigureAwait(false) ?? requisition
