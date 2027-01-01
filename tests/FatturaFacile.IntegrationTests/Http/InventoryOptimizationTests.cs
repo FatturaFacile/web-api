@@ -6,7 +6,6 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.ConsignmentStockTestSupport;
-using static FatturaFacile.IntegrationTests.Support.InventoryOptimizationTestSupport;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -16,6 +15,8 @@ namespace FatturaFacile.IntegrationTests.Http;
 /// <param name="factory">The API factory.</param>
 public sealed class InventoryOptimizationTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    private const string Root = InventoryOptimizationTestSupport.Root;
+
     /// <summary>A policy is saved, the parameters are calculated and an excess covers a shortage.</summary>
     /// <returns>A task.</returns>
     [Fact]
