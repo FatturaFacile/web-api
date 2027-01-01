@@ -15,6 +15,12 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="tenant">The active company.</param>
 public sealed class SupplierPortalGate(IRepository<TenantMembership> memberships, ICurrentUserService user, ITenantProvider tenant)
 {
+    /// <summary>Only owners, administrators, purchasing and procurement managers decide the change proposals of the suppliers.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireOrderDecisionAsync(CancellationToken cancellationToken) =>
+        RequireAsync(["owner", "admin", "purchasing", "procurement_manager"], ["*", "supplier_portal.orders_decide", "supplier_portal.*"], cancellationToken);
+
     /// <summary>Approving, rejecting and blocking a supplier.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>

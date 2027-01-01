@@ -381,6 +381,10 @@ public sealed class SupplierContract : BaseEnterpriseEntity, ITenantEntity, ICom
     /// <returns><see langword="true"/> when the day is inside the validity.</returns>
     public bool CoversDay(DateOnly day) => StartsAt <= day && EndsAt >= day;
 
+    /// <summary>Corrects the consumed amount when a call-off order changes.</summary>
+    /// <param name="delta">The difference, negative to give the amount back.</param>
+    public void AdjustConsumption(decimal delta) => ConsumedAmount = Math.Max(0m, Round(ConsumedAmount + delta));
+
     /// <summary>
     /// Adds the net amount of a call-off order to the consumed amount.
     /// </summary>

@@ -403,6 +403,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddMailer<IPortalMailer, SmtpPortalMailer, LoggingPortalMailer>();
         services.TryAddMailer<ISupplierBankChangeNotifier, SmtpSupplierBankChangeNotifier, LoggingSupplierBankChangeNotifier>();
         services.TryAddMailer<IVendorRatingNotifier, SmtpVendorRatingNotifier, LoggingVendorRatingNotifier>();
+        services.TryAddMailer<IOrderProposalNotifier, SmtpOrderProposalNotifier, LoggingOrderProposalNotifier>();
         services.TryAddMailer<IRtiStatementMailer, SmtpRtiStatementMailer, LoggingRtiStatementMailer>();
         services.TryAddMailer<IRequisitionApprovalMailer, SmtpRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
         _ = services.AddOptions<SupplierOriginStorageOptions>().Bind(configuration.GetSection(SupplierOriginStorageOptions.SectionName));

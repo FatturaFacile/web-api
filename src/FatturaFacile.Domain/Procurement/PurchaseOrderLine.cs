@@ -99,7 +99,7 @@ public sealed class PurchaseOrderLine(Guid purchaseOrderId, int lineNumber, stri
     /// <summary>
     /// Gets the ordered quantity.
     /// </summary>
-    public decimal QuantityOrdered { get; } = quantityOrdered > 0
+    public decimal QuantityOrdered { get; private set; } = quantityOrdered > 0
         ? quantityOrdered
         : throw new ArgumentOutOfRangeException(nameof(quantityOrdered), quantityOrdered, "The quantity must be greater than zero.");
 
@@ -315,6 +315,32 @@ public sealed class PurchaseOrderLine(Guid purchaseOrderId, int lineNumber, stri
         ListUnitPrice = price;
         DiscountCascade = null;
         DiscountPercentEffective = 0m;
+        LineNetAmount = net;
+        LineTaxAmount = tax;
+        LineTotalAmount = net + tax;
+    }
+
+    /// <summary>Replaces the ordered quantity after the buyer accepted a change of the supplier.</summary>
+    /// <param name="quantity">The new quantity, above zero.</param>
+    /// <param name="quantityBase">The same quantity in the base unit.</param>
+    /// <param name="closed">Whether nothing is left to receive.</param>
+    public void Amend(decimal quantity, decimal quantityBase, bool closed)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        QuantityOrdered = quantity;
+        QuantityBaseOrdered = quantityBase;
+        IsClosed = closed;
+    }
+
+    /// <summary>Replaces the net price and the amounts of the line, keeping its discount cascade.</summary>
+    /// <param name="price">The net unit price.</param>
+    /// <param name="listPrice">The list price the net price derives from.</param>
+    /// <param name="net">The net amount of the line.</param>
+    /// <param name="tax">The tax amount of the line.</param>
+    public void Revalue(decimal price, decimal? listPrice, decimal net, decimal tax)
+    {
+        UnitPrice = price;
+        ListUnitPrice = listPrice;
         LineNetAmount = net;
         LineTaxAmount = tax;
         LineTotalAmount = net + tax;

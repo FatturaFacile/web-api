@@ -318,6 +318,15 @@ Done (17 routes): vendor rating dashboard, scorecard, history, recalculation, we
 - The staff and supplier screens already existed in web-frontend; no screen was added.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
+## T2-257 supplier-portal (slice 9 of 12)
+
+Done (17 routes): the supplier's purchase orders, workspace, confirmation, change proposals and shared files; the buyer's proposal queue, approval, rejection and shared files. Open:
+
+- Shipping notices are not served yet (slices 10-12), so the workspace answers `can_create_asn: false` and its lines carry no lot, expiry or shippable quantities. The shipping notice screens of the supplier and of the staff still have no API, and neither have the self-billing screens.
+- `attachments/share` of Laravel shared a file already attached to the order; the .NET platform keeps no generic purchase order attachments, so the buyer uploads the file.
+- A proposal raises no domain event; the purchasing user and the supplier are mailed, and without `Mail:Host` the notice is only logged.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
 ## Installation mail server (SMTP)
 
 Every mailer of the platform sends through the server of the `Mail` configuration section when `Mail:Host` is set. Open:
