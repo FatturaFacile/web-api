@@ -68,9 +68,9 @@ public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmC
         }
     }
 
-    // The remaining contact keeps its own default address of each type and its own primary person.
     private async Task KeepOneDefaultAsync(Guid tenant, Guid from, Guid to, CancellationToken cancellationToken)
     {
+        // The remaining contact keeps its own default address of each type and its own primary person.
         var addresses = context.Set<ContactAddress>().Where(a => a.TenantId == tenant);
         _ = await addresses
             .Where(a => a.ContactId == from && a.IsDefault && addresses.Any(o => o.ContactId == to && o.IsDefault && o.Type == a.Type))
@@ -84,9 +84,9 @@ public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmC
             .ConfigureAwait(false);
     }
 
-    // An opt-out of either contact stays: a merge never turns messaging back on.
     private async Task KeepOptOutsAsync(Guid tenant, Guid from, Guid to, CancellationToken cancellationToken)
     {
+        // An opt-out of either contact stays: a merge never turns messaging back on.
         var preferences = context.Set<ContactChannelPreference>().Where(p => p.TenantId == tenant);
         _ = await preferences
             .Where(p => p.ContactId == to && !p.IsOptedOut && preferences.Any(o => o.ContactId == from && o.IsOptedOut && o.Channel == p.Channel))

@@ -91,7 +91,8 @@ public sealed class CrmContactReference
         CancellationToken cancellationToken)
         where TEntity : class
     {
-        var tenant = context.CurrentTenantId;
+        // Without a tenant the predicate below would match the global rows.
+        var tenant = context.CurrentTenantId ?? throw new InvalidOperationException("A contact merge needs an active tenant.");
         var source = Expression.Field(Expression.Constant(new StrongBox<TKey>((TKey)(object)from)), nameof(StrongBox<TKey>.Value));
         var refers = Expression.Lambda<Func<TEntity, bool>>(Expression.Equal(column.Body, source), column.Parameters);
         var set = context.Set<TEntity>();
