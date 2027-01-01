@@ -52,9 +52,9 @@ public sealed class RejectTransferSuggestionCommandHandler(
         return OptimizationViews.Transfer(suggestion, await names.LoadAsync(cancellationToken).ConfigureAwait(false));
     }
 
-    // The refused quantity goes back to the purchase suggestion of the destination.
     private async Task MoveToPurchaseAsync(TransferSuggestion rejected, CancellationToken cancellationToken)
     {
+        // The refused quantity goes back to the purchase suggestion of the destination.
         var rows = await calculations
             .ListAsync(c => c.StockItemId == rejected.StockItemId && c.WarehouseId == rejected.DestinationWarehouseId, cancellationToken)
             .ConfigureAwait(false);
@@ -64,10 +64,12 @@ public sealed class RejectTransferSuggestionCommandHandler(
             return;
         }
 
-        var stillOpen = await suggestions.AnyAsync(
-            s => s.Id != rejected.Id && s.StockItemId == rejected.StockItemId && s.DestinationWarehouseId == rejected.DestinationWarehouseId
-                && (s.Status == OptimizationVocabulary.TransferPending || s.Status == OptimizationVocabulary.TransferApproved),
-            cancellationToken).ConfigureAwait(false);
+        var sameRoute = await suggestions
+            .ListAsync(s => s.StockItemId == rejected.StockItemId && s.DestinationWarehouseId == rejected.DestinationWarehouseId, cancellationToken)
+            .ConfigureAwait(false);
+        var stillOpen = sameRoute.Any(s => s.Id != rejected.Id
+            && (string.Equals(s.Status, OptimizationVocabulary.TransferPending, StringComparison.Ordinal)
+                || string.Equals(s.Status, OptimizationVocabulary.TransferApproved, StringComparison.Ordinal)));
         calculation.SuggestedPoQty += rejected.SuggestedQty;
         calculation.SuggestedAction = stillOpen ? OptimizationVocabulary.ActionInternalTransfer : OptimizationVocabulary.ActionExternalPo;
         calculations.Update(calculation);

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.InventoryOptimization;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -47,17 +48,17 @@ public sealed class ConsortiumViews(
     /// <param name="tenantIds">The tenant ids.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> tenantIds, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> tenantIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tenantIds);
-        var ids = tenantIds.Distinct().ToArray();
-        return (await tenants.ListAsync(t => ids.Contains(t.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(t => t.Id, t => t.Name);
+        return ReadNamesAsync(tenantIds, cancellationToken);
     }
 
     /// <summary>Runs the require async operation.</summary>
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="EntityNotFoundException">The consortium does not exist.</exception>
     public async Task<PurchasingConsortium> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await consortia.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw OptimizationErrors.NotFound("consortium_not_found");
 
@@ -66,9 +67,30 @@ public sealed class ConsortiumViews(
     /// <param name="withPriceBreaks">The with price breaks.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<ConsortiumDto> ConsortiumAsync(PurchasingConsortium consortium, bool withPriceBreaks, CancellationToken cancellationToken)
+    public Task<ConsortiumDto> ConsortiumAsync(PurchasingConsortium consortium, bool withPriceBreaks, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(consortium);
+        return ReadConsortiumAsync(consortium, withPriceBreaks, cancellationToken);
+    }
+
+    /// <summary>Runs the run with lines async operation.</summary>
+    /// <param name="run">The run.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    public Task<ConsortiumRunDto> RunWithLinesAsync(ConsortiumRun run, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return ReadRunAsync(run, cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, string>> ReadNamesAsync(IReadOnlyCollection<Guid> tenantIds, CancellationToken cancellationToken)
+    {
+        var ids = tenantIds.Distinct().ToArray();
+        return (await tenants.ListAsync(t => ids.Contains(t.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(t => t.Id, t => t.Name);
+    }
+
+    private async Task<ConsortiumDto> ReadConsortiumAsync(PurchasingConsortium consortium, bool withPriceBreaks, CancellationToken cancellationToken)
+    {
         var own = await members.ListAsync(m => m.ConsortiumId == consortium.Id, cancellationToken).ConfigureAwait(false);
         var names = await NamesAsync([.. own.Select(m => m.MemberTenantId)], cancellationToken).ConfigureAwait(false);
         var breaks = withPriceBreaks
@@ -88,13 +110,8 @@ public sealed class ConsortiumViews(
             consortium.CreatedAt);
     }
 
-    /// <summary>Runs the run with lines async operation.</summary>
-    /// <param name="run">The run.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
-    public async Task<ConsortiumRunDto> RunWithLinesAsync(ConsortiumRun run, CancellationToken cancellationToken)
+    private async Task<ConsortiumRunDto> ReadRunAsync(ConsortiumRun run, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(run);
         var lines = await runLines.ListAsync(l => l.RunId == run.Id, cancellationToken).ConfigureAwait(false);
         return Run(run, [.. lines.OrderBy(l => l.ItemSku, StringComparer.Ordinal).Select(l => new RunLineDto(l.Id, l.ItemSku, l.ItemName, l.TotalQuantity, l.BaseUnitPrice, l.UnitPrice, l.PriceBreakMinQuantity, l.BaseAmount, l.TotalAmount))]);
     }

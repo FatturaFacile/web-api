@@ -47,10 +47,9 @@ public sealed class GetOptimizationAnalyticsQueryHandler(
             capital += value;
 
             // Idle since the last issue of the warehouse, or since the oldest stock arrived when nothing ever left.
-            var reference = outbound.TryGetValue(key, out var days) && days.Count > 0
-                ? days.Keys.Max()
-                : level.Since is { } since ? DateOnly.FromDateTime(since) : today;
-            ageing.Add((value, Math.Max(0, today.DayNumber - reference.DayNumber), classZ.GetValueOrDefault(key.Item, true)));
+            var oldest = level.Since is { } since ? DateOnly.FromDateTime(since) : today;
+            var reference = outbound.TryGetValue(key, out var days) && days.Count > 0 ? days.Keys.Max() : oldest;
+            ageing.Add((value, Math.Max(0, today.DayNumber - reference.DayNumber), classZ.GetValueOrDefault(key.Item, defaultValue: true)));
         }
 
         var yearAgo = today.AddYears(-1);
@@ -59,12 +58,12 @@ public sealed class GetOptimizationAnalyticsQueryHandler(
         var turnover = capital > 0m ? cogs / capital : 0m;
         return new AnalyticsDto(
             await currency.ReadAsync(cancellationToken).ConfigureAwait(false),
-            Math.Round(capital, 2),
-            Math.Round(turnover, 4),
-            turnover > 0m ? Math.Round(365m / turnover, 1) : 0m,
-            Math.Round(cogs, 2),
-            Math.Round(capital, 2),
+            Math.Round(capital, 2, MidpointRounding.AwayFromZero),
+            Math.Round(turnover, 4, MidpointRounding.AwayFromZero),
+            turnover > 0m ? Math.Round(365m / turnover, 1, MidpointRounding.AwayFromZero) : 0m,
+            Math.Round(cogs, 2, MidpointRounding.AwayFromZero),
+            Math.Round(capital, 2, MidpointRounding.AwayFromZero),
             SlowStock.Summarize(ageing),
-            Math.Round(safety, 2));
+            Math.Round(safety, 2, MidpointRounding.AwayFromZero));
     }
 }

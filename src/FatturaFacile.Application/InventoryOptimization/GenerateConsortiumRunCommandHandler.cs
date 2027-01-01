@@ -43,16 +43,14 @@ public sealed class GenerateConsortiumRunCommandHandler(
     }
 
     private static decimal[] Weights(string method, IReadOnlyList<ConsortiumDemand> demand, IReadOnlyDictionary<Guid, decimal> shares, IReadOnlyList<Guid> companies) =>
-        [.. companies.Select(company =>
-        {
-            var own = demand.FirstOrDefault(d => d.MemberTenantId == company);
-            return method switch
-            {
-                OptimizationVocabulary.ByValue => own?.Value ?? 0m,
-                OptimizationVocabulary.ByFixedShare => shares.GetValueOrDefault(company),
-                _ => own?.Quantity ?? 0m,
-            };
-        })];
+        [.. companies.Select(company => Weight(method, demand.FirstOrDefault(d => d.MemberTenantId == company), shares.GetValueOrDefault(company)))];
+
+    private static decimal Weight(string method, ConsortiumDemand? own, decimal share) => method switch
+    {
+        OptimizationVocabulary.ByValue => own?.Value ?? 0m,
+        OptimizationVocabulary.ByFixedShare => share,
+        _ => own?.Quantity ?? 0m,
+    };
 
     private static void EnsureShares(string method, IReadOnlyDictionary<Guid, decimal> shares)
     {
@@ -61,6 +59,28 @@ public sealed class GenerateConsortiumRunCommandHandler(
         {
             throw OptimizationErrors.Rule("consortium_shares_invalid", ("total", total.ToString("0.####", CultureInfo.InvariantCulture)));
         }
+    }
+
+    private static ConsortiumRunLine Line(ConsortiumRun run, string sku, IReadOnlyList<ConsortiumDemand> demand, IReadOnlyList<ConsortiumPriceBreak> breaks)
+    {
+        var quantity = demand.Sum(d => d.Quantity);
+        var value = demand.Sum(d => d.Value);
+        var basePrice = quantity > 0m ? Math.Round(value / quantity, 4, MidpointRounding.AwayFromZero) : 0m;
+        var reached = ConsortiumPricing.Resolve(sku, quantity, breaks);
+        var price = reached?.UnitPrice ?? basePrice;
+        return new ConsortiumRunLine
+        {
+            CreatedAt = run.CreatedAt,
+            RunId = run.Id,
+            ItemSku = sku,
+            ItemName = demand[0].Name,
+            TotalQuantity = Math.Round(quantity, 4, MidpointRounding.AwayFromZero),
+            BaseUnitPrice = basePrice,
+            UnitPrice = price,
+            PriceBreakMinQuantity = reached?.MinQuantity,
+            BaseAmount = Math.Round(value, 2, MidpointRounding.AwayFromZero),
+            TotalAmount = Math.Round(quantity * price, 2, MidpointRounding.AwayFromZero),
+        };
     }
 
     private async Task<ConsortiumRunDto> HandleCoreAsync(GenerateConsortiumRunCommand request, CancellationToken cancellationToken)
@@ -110,28 +130,6 @@ public sealed class GenerateConsortiumRunCommandHandler(
         return await views.RunWithLinesAsync(run, cancellationToken).ConfigureAwait(false);
     }
 
-    private static ConsortiumRunLine Line(ConsortiumRun run, string sku, IReadOnlyList<ConsortiumDemand> demand, IReadOnlyList<ConsortiumPriceBreak> breaks)
-    {
-        var quantity = demand.Sum(d => d.Quantity);
-        var value = demand.Sum(d => d.Value);
-        var basePrice = quantity > 0m ? Math.Round(value / quantity, 4) : 0m;
-        var reached = ConsortiumPricing.Resolve(sku, quantity, breaks);
-        var price = reached?.UnitPrice ?? basePrice;
-        return new ConsortiumRunLine
-        {
-            CreatedAt = run.CreatedAt,
-            RunId = run.Id,
-            ItemSku = sku,
-            ItemName = demand[0].Name,
-            TotalQuantity = Math.Round(quantity, 4),
-            BaseUnitPrice = basePrice,
-            UnitPrice = price,
-            PriceBreakMinQuantity = reached?.MinQuantity,
-            BaseAmount = Math.Round(value, 2, MidpointRounding.AwayFromZero),
-            TotalAmount = Math.Round(quantity * price, 2, MidpointRounding.AwayFromZero),
-        };
-    }
-
     private async Task AllocateAsync(
         ConsortiumRunLine line,
         IReadOnlyList<ConsortiumDemand> demand,
@@ -158,7 +156,7 @@ public sealed class GenerateConsortiumRunCommandHandler(
                     RunId = line.RunId,
                     RunLineId = line.Id,
                     MemberTenantId = companies[i],
-                    DemandQuantity = Math.Round(quantity, 4),
+                    DemandQuantity = Math.Round(quantity, 4, MidpointRounding.AwayFromZero),
                     BaseAmount = baseAmounts[i],
                     Amount = amounts[i],
                 },

@@ -9,6 +9,12 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The optimization views.</summary>
 public static class OptimizationViews
 {
+    /// <summary>Tells whether a value passes an optional filter.</summary>
+    /// <param name="wanted">The filter, or none.</param>
+    /// <param name="actual">The value.</param>
+    /// <returns>True when there is no filter or the value equals it.</returns>
+    public static bool Same(string? wanted, string actual) => wanted is null || string.Equals(actual, wanted, StringComparison.Ordinal);
+
     /// <summary>Runs the policy operation.</summary>
     /// <param name="p">The p.</param>
     /// <returns>The result.</returns>

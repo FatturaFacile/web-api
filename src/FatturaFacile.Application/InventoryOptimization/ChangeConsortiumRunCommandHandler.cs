@@ -37,12 +37,12 @@ public sealed class ChangeConsortiumRunCommandHandler(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static bool Allowed(ConsortiumRunAction action, string status) => action switch
+    private static bool Allowed(ConsortiumRunAction action, string status)
     {
-        ConsortiumRunAction.Approve => status is OptimizationVocabulary.RunDraft,
-        ConsortiumRunAction.Order => status is OptimizationVocabulary.RunApproved,
-        _ => status is OptimizationVocabulary.RunDraft or OptimizationVocabulary.RunApproved,
-    };
+        var draft = string.Equals(status, OptimizationVocabulary.RunDraft, StringComparison.Ordinal);
+        var approved = string.Equals(status, OptimizationVocabulary.RunApproved, StringComparison.Ordinal);
+        return action == ConsortiumRunAction.Order ? approved : draft || (approved && action == ConsortiumRunAction.Cancel);
+    }
 
     private async Task<ConsortiumRunDto> HandleCoreAsync(ChangeConsortiumRunCommand request, CancellationToken cancellationToken)
     {
@@ -52,19 +52,19 @@ public sealed class ChangeConsortiumRunCommandHandler(
             throw OptimizationErrors.Conflict("consortium_run_state_invalid", ("status", run.Status));
         }
 
-        switch (request.Action)
+        if (request.Action == ConsortiumRunAction.Order)
         {
-            case ConsortiumRunAction.Approve:
-                run.Status = OptimizationVocabulary.RunApproved;
-                run.ApprovedBy = currentUser.UserId;
-                run.ApprovedAt = clock.UtcNow;
-                break;
-            case ConsortiumRunAction.Order:
-                await OrderAsync(run, cancellationToken).ConfigureAwait(false);
-                break;
-            default:
-                run.Status = OptimizationVocabulary.RunCancelled;
-                break;
+            await OrderAsync(run, cancellationToken).ConfigureAwait(false);
+        }
+        else if (request.Action == ConsortiumRunAction.Approve)
+        {
+            run.Status = OptimizationVocabulary.RunApproved;
+            run.ApprovedBy = currentUser.UserId;
+            run.ApprovedAt = clock.UtcNow;
+        }
+        else
+        {
+            run.Status = OptimizationVocabulary.RunCancelled;
         }
 
         runs.Update(run);

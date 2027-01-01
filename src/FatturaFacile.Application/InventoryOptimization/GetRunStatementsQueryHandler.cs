@@ -47,8 +47,9 @@ public sealed class GetRunStatementsQueryHandler(
         var lines = (await runLines.ListAsync(l => l.RunId == run.Id, cancellationToken).ConfigureAwait(false)).ToDictionary(l => l.Id);
         var rows = await allocations.ListAsync(a => a.RunId == run.Id, cancellationToken).ConfigureAwait(false);
         var names = await views.NamesAsync([.. rows.Select(a => a.MemberTenantId)], cancellationToken).ConfigureAwait(false);
-        return [.. rows.GroupBy(a => a.MemberTenantId)
+        var statements = rows.GroupBy(a => a.MemberTenantId)
             .Select(g => Statement(g.Key, [.. g], lines, names.GetValueOrDefault(g.Key)))
-            .OrderBy(s => s.MemberName, StringComparer.Ordinal)];
+            .OrderBy(s => s.MemberName, StringComparer.Ordinal);
+        return [.. statements];
     }
 }

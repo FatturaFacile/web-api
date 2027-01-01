@@ -45,7 +45,8 @@ public sealed class InviteConsortiumMemberCommandHandler(
         }
 
         var existing = (await members.ListAsync(m => m.ConsortiumId == consortium.Id && m.MemberTenantId == company, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        if (existing?.Status is OptimizationVocabulary.MemberInvited or OptimizationVocabulary.MemberAccepted)
+        if (string.Equals(existing?.Status, OptimizationVocabulary.MemberInvited, StringComparison.Ordinal)
+            || string.Equals(existing?.Status, OptimizationVocabulary.MemberAccepted, StringComparison.Ordinal))
         {
             throw OptimizationErrors.Conflict("consortium_member_exists");
         }

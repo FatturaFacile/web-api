@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Buying.Requisitions;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 
@@ -33,10 +34,16 @@ public sealed class RequisitionDrafter(
     /// <param name="drafts">The drafts.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<PurchaseRequisition> CreateAsync(string title, string justification, IReadOnlyList<RequisitionDraftLine> drafts, CancellationToken cancellationToken)
+    /// <exception cref="BusinessRuleViolationException">No signed-in user.</exception>
+    public Task<PurchaseRequisition> CreateAsync(string title, string justification, IReadOnlyList<RequisitionDraftLine> drafts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(drafts);
+        return DraftAsync(title, justification, drafts, cancellationToken);
+    }
+
+    private async Task<PurchaseRequisition> DraftAsync(string title, string justification, IReadOnlyList<RequisitionDraftLine> drafts, CancellationToken cancellationToken)
+    {
         var requester = currentUser.UserId ?? throw OptimizationErrors.Rule("requester_required");
         var number = await sequence.NextAsync(DocumentTypes.PurchaseRequisition, clock.UtcNow.Year, cancellationToken).ConfigureAwait(false);
         var requisition = new PurchaseRequisition(number.Number, requester);

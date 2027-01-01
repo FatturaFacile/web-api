@@ -13,5 +13,5 @@ public static class ServiceLevelRules
     /// <param name="levels">The levels.</param>
     /// <returns>The result.</returns>
     public static bool Valid(IReadOnlyDictionary<string, double>? levels) =>
-        levels is null || levels.All(l => OptimizationVocabulary.Quadrants.Contains(l.Key, StringComparer.Ordinal) && l.Value is >= 50 and <= 99.99);
+        levels?.All(l => OptimizationVocabulary.Quadrants.Contains(l.Key, StringComparer.Ordinal) && l.Value is >= 50 and <= 99.99) != false;
 }

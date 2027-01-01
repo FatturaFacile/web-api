@@ -38,10 +38,10 @@ public sealed class GetOptimizationMatrixQueryHandler(ClassificationReader reade
                 quadrant[..1],
                 quadrant[1..],
                 own.Count,
-                Math.Round(value, 2),
-                total > 0m ? Math.Round(value / total * 100m, 2) : 0m,
+                Math.Round(value, 2, MidpointRounding.AwayFromZero),
+                total > 0m ? Math.Round(value / total * 100m, 2, MidpointRounding.AwayFromZero) : 0m,
                 level,
-                own.Count > 0 ? own.Max(r => r.ZScore) : Math.Round(InverseNormal.ZScoreForServiceLevel(level), 5),
+                own.Count > 0 ? own.Max(r => r.ZScore) : Math.Round(InverseNormal.ZScoreForServiceLevel(level), 5, MidpointRounding.AwayFromZero),
                 own.Count(r => r.IsIntermittentCroston));
         }).ToList();
         return new MatrixDto(
@@ -51,7 +51,7 @@ public sealed class GetOptimizationMatrixQueryHandler(ClassificationReader reade
             request.WarehouseId,
             quadrants,
             rows.Count,
-            Math.Round(total, 2),
+            Math.Round(total, 2, MidpointRounding.AwayFromZero),
             rows.Count(r => r.IsIntermittentCroston));
     }
 }

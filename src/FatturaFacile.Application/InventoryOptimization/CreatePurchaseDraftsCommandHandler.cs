@@ -80,7 +80,7 @@ public sealed class CreatePurchaseDraftsCommandHandler(
             requisition.Id,
             requisition.RequisitionNumber,
             found.Count,
-            Math.Round(found.Sum(c => c.SuggestedPoQty), 4),
-            Math.Round(found.Sum(c => c.SuggestedPoQty * c.UnitCost), 2));
+            Math.Round(found.Sum(c => c.SuggestedPoQty), 4, MidpointRounding.AwayFromZero),
+            Math.Round(found.Sum(c => c.SuggestedPoQty * c.UnitCost), 2, MidpointRounding.AwayFromZero));
     }
 }

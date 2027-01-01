@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Inventory;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <param name="sequence">The sequence.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="clock">The clock.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class TransferApprover(
     IRepository<TransferSuggestion> suggestions,
     IRepository<TransferOrder> orders,
@@ -43,33 +45,10 @@ public sealed class TransferApprover(
     /// <param name="candidates">The candidates.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<TransferFailureDto>> ApproveAsync(IReadOnlyList<TransferSuggestion> candidates, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<TransferFailureDto>> ApproveAsync(IReadOnlyList<TransferSuggestion> candidates, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(candidates);
-        var failed = new List<TransferFailureDto>();
-        var accepted = new List<TransferSuggestion>();
-        var reserved = new Dictionary<(Guid Item, Guid Warehouse), decimal>();
-        var known = (await warehouses.ListAsync(null, cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id);
-        foreach (var suggestion in candidates)
-        {
-            var key = (suggestion.StockItemId, suggestion.SourceWarehouseId);
-            var reason = await RefusalAsync(suggestion, known, reserved.GetValueOrDefault(key), cancellationToken).ConfigureAwait(false);
-            if (reason is not null)
-            {
-                failed.Add(new TransferFailureDto(suggestion.Id, reason));
-                continue;
-            }
-
-            reserved[key] = reserved.GetValueOrDefault(key) + suggestion.SuggestedQty;
-            accepted.Add(suggestion);
-        }
-
-        foreach (var route in accepted.GroupBy(s => (s.SourceWarehouseId, s.DestinationWarehouseId)))
-        {
-            await CreateOrderAsync(known[route.Key.SourceWarehouseId], route.Key.DestinationWarehouseId, [.. route], cancellationToken).ConfigureAwait(false);
-        }
-
-        return failed;
+        return ApproveEachAsync(candidates, cancellationToken);
     }
 
     private async Task<string?> RefusalAsync(TransferSuggestion suggestion, Dictionary<Guid, Warehouse> known, decimal alreadyTaken, CancellationToken cancellationToken)
@@ -112,5 +91,33 @@ public sealed class TransferApprover(
             suggestion.ApprovedAt = clock.UtcNow;
             suggestions.Update(suggestion);
         }
+    }
+
+    private async Task<IReadOnlyList<TransferFailureDto>> ApproveEachAsync(IReadOnlyList<TransferSuggestion> candidates, CancellationToken cancellationToken)
+    {
+        var failed = new List<TransferFailureDto>();
+        var accepted = new List<TransferSuggestion>();
+        var reserved = new Dictionary<(Guid Item, Guid Warehouse), decimal>();
+        var known = (await warehouses.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id);
+        foreach (var suggestion in candidates)
+        {
+            var key = (suggestion.StockItemId, suggestion.SourceWarehouseId);
+            var reason = await RefusalAsync(suggestion, known, reserved.GetValueOrDefault(key), cancellationToken).ConfigureAwait(false);
+            if (reason is not null)
+            {
+                failed.Add(new TransferFailureDto(suggestion.Id, reason));
+                continue;
+            }
+
+            reserved[key] = reserved.GetValueOrDefault(key) + suggestion.SuggestedQty;
+            accepted.Add(suggestion);
+        }
+
+        foreach (var route in accepted.GroupBy(s => (s.SourceWarehouseId, s.DestinationWarehouseId)))
+        {
+            await CreateOrderAsync(known[route.Key.SourceWarehouseId], route.Key.DestinationWarehouseId, [.. route], cancellationToken).ConfigureAwait(false);
+        }
+
+        return failed;
     }
 }

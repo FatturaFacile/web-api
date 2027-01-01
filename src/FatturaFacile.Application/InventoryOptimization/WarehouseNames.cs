@@ -15,5 +15,5 @@ public sealed class WarehouseNames(IRepository<Warehouse> warehouses)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     public async Task<IReadOnlyDictionary<Guid, string>> LoadAsync(CancellationToken cancellationToken) =>
-        (await warehouses.ListAsync(null, cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id, w => w.Name);
+        (await warehouses.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id, w => w.Name);
 }

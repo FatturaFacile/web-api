@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The invite consortium member command validator.</summary>
 public sealed class InviteConsortiumMemberCommandValidator : AbstractValidator<InviteConsortiumMemberCommand>
 {
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="InviteConsortiumMemberCommandValidator"/> class.</summary>
     public InviteConsortiumMemberCommandValidator()
     {
         _ = RuleFor(c => c.MemberTenantId).NotEmpty();

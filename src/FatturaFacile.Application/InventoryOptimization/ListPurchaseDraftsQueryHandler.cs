@@ -27,7 +27,7 @@ public sealed class ListPurchaseDraftsQueryHandler(IRepository<PurchaseDraftExec
 
     private async Task<GridPagedResult<PurchaseDraftDto>> HandleCoreAsync(ListPurchaseDraftsQuery request, CancellationToken cancellationToken)
     {
-        var rows = await executions.ListAsync(null, cancellationToken).ConfigureAwait(false);
+        var rows = await executions.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var warehouses = await names.LoadAsync(cancellationToken).ConfigureAwait(false);
         var mapped = rows.OrderByDescending(e => e.CreatedAt).ThenBy(e => e.Id)
             .Select(e => new PurchaseDraftDto(e.Id, e.SafetyStockCalculationId, e.StockItemId, e.ItemSku, e.ItemName, e.WarehouseId, warehouses.GetValueOrDefault(e.WarehouseId), e.Quantity, e.EstimatedUnitPrice, e.PurchaseRequisitionId, e.PurchaseRequisitionNumber, e.CreatedAt))

@@ -18,17 +18,23 @@ public sealed class ConsortiumDemandCollector(
     /// <param name="memberTenantIds">The member tenant ids.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<IReadOnlyList<ConsortiumDemand>> CollectAsync(IReadOnlyCollection<Guid> memberTenantIds, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<ConsortiumDemand>> CollectAsync(IReadOnlyCollection<Guid> memberTenantIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(memberTenantIds);
+        return ReadAsync(memberTenantIds, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ConsortiumDemand>> ReadAsync(IReadOnlyCollection<Guid> memberTenantIds, CancellationToken cancellationToken)
+    {
         var ids = memberTenantIds.ToArray();
         var rows = await calculations.ListAsync(c => c.TenantId != null && ids.Contains(c.TenantId.Value), cancellationToken).ConfigureAwait(false);
         var drafted = (await executions.ListAsync(e => e.TenantId != null && ids.Contains(e.TenantId.Value), cancellationToken).ConfigureAwait(false))
             .Select(e => e.SafetyStockCalculationId)
             .ToHashSet();
-        return [.. LatestCalculations.Latest(rows)
+        var demand = LatestCalculations.Latest(rows)
             .Where(c => c.SuggestedPoQty > 0m && !drafted.Contains(c.Id) && c.ItemSku.Length > 0)
             .GroupBy(c => (Member: c.TenantId!.Value, c.ItemSku))
-            .Select(g => new ConsortiumDemand(g.Key.Member, g.Key.ItemSku, g.First().ItemName, g.Sum(c => c.SuggestedPoQty), g.Sum(c => c.SuggestedPoQty * c.UnitCost)))];
+            .Select(g => new ConsortiumDemand(g.Key.Member, g.Key.ItemSku, g.First().ItemName, g.Sum(c => c.SuggestedPoQty), g.Sum(c => c.SuggestedPoQty * c.UnitCost)));
+        return [.. demand];
     }
 }

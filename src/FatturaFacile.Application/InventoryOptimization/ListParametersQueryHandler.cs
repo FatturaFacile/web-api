@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Grid;
+using FatturaFacile.Domain.InventoryOptimization;
 using MediatR;
 
 namespace FatturaFacile.Application.InventoryOptimization;
@@ -23,16 +24,19 @@ public sealed class ListParametersQueryHandler(LatestCalculations latest, Wareho
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    private static bool Keeps(SafetyStockCalculation row, ListParametersQuery request, bool? belowOnly) =>
+        OptimizationViews.Same(request.Quadrant, row.CombinedQuadrant)
+        && OptimizationViews.Same(request.SuggestedAction, row.SuggestedAction)
+        && (belowOnly ?? row.IsBelowReorderPoint()) == row.IsBelowReorderPoint()
+        && OptimizationViews.Matches(row.ItemSku, row.ItemName, request.Search);
+
     private async Task<GridPagedResult<ParameterDto>> HandleCoreAsync(ListParametersQuery request, CancellationToken cancellationToken)
     {
         var rows = await latest.LoadAsync(request.WarehouseId, cancellationToken).ConfigureAwait(false);
         var warehouses = await names.LoadAsync(cancellationToken).ConfigureAwait(false);
         var belowOnly = request.ReorderStatus is null ? (bool?)null : string.Equals(request.ReorderStatus, "below_rop", StringComparison.Ordinal);
         var filtered = rows
-            .Where(r => request.Quadrant is null || string.Equals(r.CombinedQuadrant, request.Quadrant, StringComparison.Ordinal))
-            .Where(r => request.SuggestedAction is null || string.Equals(r.SuggestedAction, request.SuggestedAction, StringComparison.Ordinal))
-            .Where(r => belowOnly is null || r.IsBelowReorderPoint() == belowOnly)
-            .Where(r => OptimizationViews.Matches(r.ItemSku, r.ItemName, request.Search))
+            .Where(r => Keeps(r, request, belowOnly))
             .OrderByDescending(r => r.IsBelowReorderPoint())
             .ThenBy(r => r.CombinedQuadrant, StringComparer.Ordinal)
             .ThenBy(r => r.Id)

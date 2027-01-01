@@ -47,8 +47,8 @@ public static class OptimizationSeasonality
                     WarehouseId = key.Warehouse,
                     Month = month.Month,
                     SeasonalityIndex = index,
-                    HistoricalAvgDemand = Math.Round(month.HistoricalAverage, 6),
-                    DeSeasonalizedDemand = index > 0 ? Math.Round(month.HistoricalAverage / index, 6) : 0,
+                    HistoricalAvgDemand = Math.Round(month.HistoricalAverage, 6, MidpointRounding.AwayFromZero),
+                    DeSeasonalizedDemand = index > 0 ? Math.Round(month.HistoricalAverage / index, 6, MidpointRounding.AwayFromZero) : 0,
                     IsDefault = own.IsDefault && !fallback,
                 });
             }

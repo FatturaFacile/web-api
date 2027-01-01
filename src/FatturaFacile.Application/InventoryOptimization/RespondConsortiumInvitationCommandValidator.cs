@@ -10,10 +10,12 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The respond consortium invitation command validator.</summary>
 public sealed class RespondConsortiumInvitationCommandValidator : AbstractValidator<RespondConsortiumInvitationCommand>
 {
-    /// <summary>Initializes a new instance.</summary>
-    public RespondConsortiumInvitationCommandValidator() =>
+    /// <summary>Initializes a new instance of the <see cref="RespondConsortiumInvitationCommandValidator"/> class.</summary>
+    public RespondConsortiumInvitationCommandValidator()
+    {
         _ = RuleFor(c => c.Decision)
             .NotEmpty()
-            .Must(d => d is null or OptimizationVocabulary.Accept or OptimizationVocabulary.Decline or OptimizationVocabulary.Withdraw)
+            .Must(d => d is null || new[] { OptimizationVocabulary.Accept, OptimizationVocabulary.Decline, OptimizationVocabulary.Withdraw }.Contains(d, StringComparer.Ordinal))
             .WithMessage("The selected decision is invalid.");
+    }
 }

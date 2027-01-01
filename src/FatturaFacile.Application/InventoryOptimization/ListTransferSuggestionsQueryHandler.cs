@@ -47,8 +47,7 @@ public sealed class ListTransferSuggestionsQueryHandler(
             .ConfigureAwait(false);
         var warehouses = await names.LoadAsync(cancellationToken).ConfigureAwait(false);
         var filtered = rows
-            .Where(s => request.Status is null || string.Equals(s.Status, request.Status, StringComparison.Ordinal))
-            .Where(s => OptimizationViews.Matches(s.ItemSku, s.ItemName, request.Search))
+            .Where(s => OptimizationViews.Same(request.Status, s.Status) && OptimizationViews.Matches(s.ItemSku, s.ItemName, request.Search))
             .OrderBy(s => Rank(s.Status))
             .ThenByDescending(s => s.EstimatedPoSavings)
             .ThenBy(s => s.Id)
@@ -57,9 +56,9 @@ public sealed class ListTransferSuggestionsQueryHandler(
         return OptimizationPaging.Of<TransferSuggestionDto>(filtered, request.Page, request.PerPage);
     }
 
-    // A suggestion is executed once the transfer order it generated has been received.
     private async Task SyncExecutedAsync(CancellationToken cancellationToken)
     {
+        // A suggestion is executed once the transfer order it generated has been received.
         var approved = await suggestions
             .ListAsync(s => s.Status == OptimizationVocabulary.TransferApproved && s.GeneratedTransferOrderId != null, cancellationToken)
             .ConfigureAwait(false);

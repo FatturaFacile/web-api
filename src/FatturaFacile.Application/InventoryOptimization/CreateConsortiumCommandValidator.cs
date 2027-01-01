@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The create consortium command validator.</summary>
 public sealed class CreateConsortiumCommandValidator : AbstractValidator<CreateConsortiumCommand>
 {
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="CreateConsortiumCommandValidator"/> class.</summary>
     public CreateConsortiumCommandValidator()
     {
         _ = RuleFor(c => c.Code).NotEmpty().MaximumLength(40).Matches("^[A-Za-z0-9._-]+$");

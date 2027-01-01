@@ -28,8 +28,7 @@ public sealed class ListMatrixItemsQueryHandler(ClassificationReader reader, War
         var rows = await reader.LatestAsync(request.WarehouseId, cancellationToken).ConfigureAwait(false);
         var warehouses = await names.LoadAsync(cancellationToken).ConfigureAwait(false);
         var filtered = rows
-            .Where(r => request.Quadrant is null || string.Equals(r.CombinedQuadrant, request.Quadrant, StringComparison.Ordinal))
-            .Where(r => OptimizationViews.Matches(r.ItemSku, r.ItemName, request.Search))
+            .Where(r => OptimizationViews.Same(request.Quadrant, r.CombinedQuadrant) && OptimizationViews.Matches(r.ItemSku, r.ItemName, request.Search))
             .OrderBy(r => r.CombinedQuadrant, StringComparer.Ordinal)
             .ThenByDescending(r => r.MetricValue)
             .ThenBy(r => r.Id)

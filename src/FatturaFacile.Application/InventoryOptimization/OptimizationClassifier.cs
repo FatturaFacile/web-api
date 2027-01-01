@@ -23,7 +23,7 @@ public static class OptimizationClassifier
         var companyWindows = snapshot.Items.Keys.ToDictionary(
             id => id,
             id => Window(snapshot, snapshot.Default, DemandWindow.Merge(demandByItem[id])));
-        Add(rows, snapshot, snapshot.Default, null, companyWindows, id => stockByItem[id].Sum(l => Math.Max(0, l.OnHand)));
+        Add(rows, snapshot, snapshot.Default, warehouseId: null, companyWindows, id => stockByItem[id].Sum(l => Math.Max(0, l.OnHand)));
 
         foreach (var warehouse in snapshot.Warehouses)
         {
@@ -83,16 +83,16 @@ public static class OptimizationClassifier
                 AbcClass = rank.AbcClass,
                 XyzClass = xyz,
                 CombinedQuadrant = quadrant,
-                MetricValue = Math.Round((decimal)rank.Metric, 4),
+                MetricValue = Math.Round((decimal)rank.Metric, 4, MidpointRounding.AwayFromZero),
                 CumulativeSharePct = rank.CumulativeSharePct,
-                MeanDemand = Math.Round(monthly.Mean, 6),
-                StdDevDemand = Math.Round(monthly.StdDev, 6),
-                CoefficientOfVariation = Math.Round(monthly.CoefficientOfVariation, 6),
+                MeanDemand = Math.Round(monthly.Mean, 6, MidpointRounding.AwayFromZero),
+                StdDevDemand = Math.Round(monthly.StdDev, 6, MidpointRounding.AwayFromZero),
+                CoefficientOfVariation = Math.Round(monthly.CoefficientOfVariation, 6, MidpointRounding.AwayFromZero),
                 IsIntermittentCroston = intermittent,
-                CrostonDemandRate = intermittent ? Math.Round(CrostonForecaster.Rate(DemandWindow.DailySeries(window), Math.Clamp(policy.CrostonAlpha, 0.1, 0.3)), 6) : null,
+                CrostonDemandRate = intermittent ? Math.Round(CrostonForecaster.Rate(DemandWindow.DailySeries(window), Math.Clamp(policy.CrostonAlpha, 0.1, 0.3)), 6, MidpointRounding.AwayFromZero) : null,
                 TargetServiceLevelPct = level,
-                ZScore = Math.Round(InverseNormal.ZScoreForServiceLevel(level), 5),
-                StockValue = Math.Round((decimal)(onHand(itemId) * item.UnitCost), 2),
+                ZScore = Math.Round(InverseNormal.ZScoreForServiceLevel(level), 5, MidpointRounding.AwayFromZero),
+                StockValue = Math.Round((decimal)(onHand(itemId) * item.UnitCost), 2, MidpointRounding.AwayFromZero),
             };
             rows.Add((row, window));
         }

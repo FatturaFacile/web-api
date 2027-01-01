@@ -44,7 +44,7 @@ public static class DemandWindow
     /// <summary>Runs the merge operation.</summary>
     /// <param name="sources">The sources.</param>
     /// <returns>The result.</returns>
-    public static Dictionary<DateOnly, DemandCell> Merge(IEnumerable<IReadOnlyDictionary<DateOnly, DemandCell>> sources)
+    public static IReadOnlyDictionary<DateOnly, DemandCell> Merge(IEnumerable<IReadOnlyDictionary<DateOnly, DemandCell>> sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         return sources.SelectMany(s => s)

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Inventory.Abc;
 using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Domain.Catalog;
@@ -25,6 +26,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <param name="catalogs">The catalogs.</param>
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="locator">The locator.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class OptimizationData(
     IRepository<Warehouse> warehouses,
     IRepository<StockItem> items,
@@ -60,7 +62,8 @@ public sealed class OptimizationData(
         return rows.ToDictionary(i => i.Id, i =>
         {
             var product = i.ProductId is { } id ? linked.GetValueOrDefault(id) : null;
-            var cost = i.CurrentMovingAverageCost > 0 ? i.CurrentMovingAverageCost : i.StandardCost > 0 ? i.StandardCost : product?.CostPrice ?? 0m;
+            var standard = i.StandardCost > 0 ? i.StandardCost : product?.CostPrice ?? 0m;
+            var cost = i.CurrentMovingAverageCost > 0 ? i.CurrentMovingAverageCost : standard;
             var sale = product?.SalePrice > 0 ? product.SalePrice : cost;
             return new ItemFacts(i.Id, i.Sku, i.Name, i.CategoryId, i.ProductId, (double)cost, (double)sale, i.UnitsPerCarton ?? 0);
         });
@@ -71,14 +74,14 @@ public sealed class OptimizationData(
     /// <param name="to">The to.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<Dictionary<(Guid Item, Guid Warehouse), Dictionary<DateOnly, DemandCell>>> OutboundAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<(Guid Item, Guid Warehouse), Dictionary<DateOnly, DemandCell>>> OutboundAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
         var start = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var end = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var rows = await movements
-            .ListAsync(m => m.StockItemId != null && m.SourceLocationId != null && m.DestinationLocationId == null && m.ExecutedAt >= start && m.ExecutedAt < end, cancellationToken)
+            .ListAsync(m => m.StockItemId != null && m.DestinationLocationId == null && m.ExecutedAt >= start && m.ExecutedAt < end, cancellationToken)
             .ConfigureAwait(false);
-        var consumption = rows.Where(m => m.MovementType is null || !AbcClassificationService.NonConsumptionTypes.Contains(m.MovementType, StringComparer.Ordinal)).ToList();
+        var consumption = rows.Where(m => m.SourceLocationId != null && IsConsumption(m)).ToList();
         var bins = await locator.LocateAsync([.. consumption.Select(m => m.SourceLocationId!.Value).Distinct()], cancellationToken).ConfigureAwait(false);
         var demand = new Dictionary<(Guid Item, Guid Warehouse), Dictionary<DateOnly, DemandCell>>();
         foreach (var movement in consumption)
@@ -105,9 +108,9 @@ public sealed class OptimizationData(
     /// <summary>Runs the stock async operation.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<Dictionary<(Guid Item, Guid Warehouse), StockLevel>> StockAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<(Guid Item, Guid Warehouse), StockLevel>> StockAsync(CancellationToken cancellationToken)
     {
-        var rows = await quants.ListAsync(null, cancellationToken).ConfigureAwait(false);
+        var rows = await quants.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var bins = await locator.LocateAsync([.. rows.Select(q => q.WarehouseBinId).Distinct()], cancellationToken).ConfigureAwait(false);
         return rows.Where(q => bins.ContainsKey(q.WarehouseBinId))
             .GroupBy(q => (q.StockItemId, bins[q.WarehouseBinId].WarehouseId))
@@ -131,23 +134,10 @@ public sealed class OptimizationData(
     /// <param name="facts">The facts.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
-    public async Task<ILookup<Guid, LeadTimeSampleDto>> LeadTimesAsync(DateOnly since, IReadOnlyDictionary<Guid, ItemFacts> facts, CancellationToken cancellationToken)
+    public Task<ILookup<Guid, LeadTimeSampleDto>> LeadTimesAsync(DateOnly since, IReadOnlyDictionary<Guid, ItemFacts> facts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        var recent = (await orders.ListAsync(o => o.Date >= since, cancellationToken).ConfigureAwait(false)).ToDictionary(o => o.Id);
-        var orderIds = recent.Keys.ToArray();
-        var goods = await receipts.ListAsync(r => r.PurchaseOrderId != null && orderIds.Contains(r.PurchaseOrderId.Value), cancellationToken).ConfigureAwait(false);
-        var received = goods.GroupBy(r => r.PurchaseOrderId!.Value).ToDictionary(g => g.Key, g => g.Min(r => r.Date));
-        var supplierIds = recent.Values.Select(o => o.SupplierId).Distinct().ToArray();
-        var names = (await suppliers.ListAsync(s => supplierIds.Contains(s.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(s => s.Id, s => s.CompanyName);
-        var pairs = await ViaCatalogueAsync(orderIds, facts, cancellationToken).ConfigureAwait(false);
-        pairs.UnionWith(await ViaReceiptsAsync(goods, facts, cancellationToken).ConfigureAwait(false));
-        return pairs.Where(p => received.ContainsKey(p.Order)).ToLookup(p => p.Item, p =>
-        {
-            var order = recent[p.Order];
-            var days = Math.Max(0, received[p.Order].DayNumber - order.Date.DayNumber);
-            return new LeadTimeSampleDto(order.Id, order.OrderNumber, names.GetValueOrDefault(order.SupplierId), order.Date, received[p.Order], days);
-        });
+        return ReadLeadTimesAsync(since, facts, cancellationToken);
     }
 
     /// <summary>Runs the catalogue terms async operation.</summary>
@@ -166,6 +156,9 @@ public sealed class OptimizationData(
             StringComparer.Ordinal);
     }
 
+    private static bool IsConsumption(StockMovement movement) =>
+        movement.MovementType is null || !AbcClassificationService.NonConsumptionTypes.Contains(movement.MovementType, StringComparer.Ordinal);
+
     private async Task<HashSet<(Guid Item, Guid Order)>> ViaCatalogueAsync(Guid[] orderIds, IReadOnlyDictionary<Guid, ItemFacts> facts, CancellationToken cancellationToken)
     {
         var lines = await orderLines.ListAsync(l => orderIds.Contains(l.PurchaseOrderId) && l.SupplierCatalogId != null, cancellationToken).ConfigureAwait(false);
@@ -183,5 +176,23 @@ public sealed class OptimizationData(
         var lines = await receiptItems.ListAsync(i => receiptIds.Contains(i.GoodsReceiptId) && i.ProductId != null, cancellationToken).ConfigureAwait(false);
         var byProduct = facts.Values.Where(f => f.ProductId is not null).ToLookup(f => f.ProductId!.Value, f => f.Id);
         return [.. lines.SelectMany(l => byProduct[l.ProductId!.Value].Select(item => (item, orderOf[l.GoodsReceiptId])))];
+    }
+
+    private async Task<ILookup<Guid, LeadTimeSampleDto>> ReadLeadTimesAsync(DateOnly since, IReadOnlyDictionary<Guid, ItemFacts> facts, CancellationToken cancellationToken)
+    {
+        var recent = (await orders.ListAsync(o => o.Date >= since, cancellationToken).ConfigureAwait(false)).ToDictionary(o => o.Id);
+        var orderIds = recent.Keys.ToArray();
+        var goods = await receipts.ListAsync(r => r.PurchaseOrderId != null && orderIds.Contains(r.PurchaseOrderId.Value), cancellationToken).ConfigureAwait(false);
+        var received = goods.GroupBy(r => r.PurchaseOrderId!.Value).ToDictionary(g => g.Key, g => g.Min(r => r.Date));
+        var supplierIds = recent.Values.Select(o => o.SupplierId).Distinct().ToArray();
+        var names = (await suppliers.ListAsync(s => supplierIds.Contains(s.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(s => s.Id, s => s.CompanyName);
+        var pairs = await ViaCatalogueAsync(orderIds, facts, cancellationToken).ConfigureAwait(false);
+        pairs.UnionWith(await ViaReceiptsAsync(goods, facts, cancellationToken).ConfigureAwait(false));
+        return pairs.Where(p => received.ContainsKey(p.Order)).ToLookup(p => p.Item, p =>
+        {
+            var order = recent[p.Order];
+            var days = Math.Max(0, received[p.Order].DayNumber - order.Date.DayNumber);
+            return new LeadTimeSampleDto(order.Id, order.OrderNumber, names.GetValueOrDefault(order.SupplierId), order.Date, received[p.Order], days);
+        });
     }
 }

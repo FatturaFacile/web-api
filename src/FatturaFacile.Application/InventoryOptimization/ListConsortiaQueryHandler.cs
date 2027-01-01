@@ -27,7 +27,7 @@ public sealed class ListConsortiaQueryHandler(IRepository<PurchasingConsortium> 
 
     private async Task<GridPagedResult<ConsortiumDto>> HandleCoreAsync(ListConsortiaQuery request, CancellationToken cancellationToken)
     {
-        var rows = await consortia.ListAsync(null, cancellationToken).ConfigureAwait(false);
+        var rows = await consortia.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false);
         var page = OptimizationPaging.Of<PurchasingConsortium>([.. rows.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id)], request.Page, request.PerPage);
         var mapped = new List<ConsortiumDto>();
         foreach (var consortium in page.Items)
@@ -35,6 +35,6 @@ public sealed class ListConsortiaQueryHandler(IRepository<PurchasingConsortium> 
             mapped.Add(await views.ConsortiumAsync(consortium, withPriceBreaks: false, cancellationToken).ConfigureAwait(false));
         }
 
-        return new GridPagedResult<ConsortiumDto>(mapped, page.Total, page.Page, page.PerPage);
+        return new GridPagedResult<ConsortiumDto>(mapped, page.Total, page.CurrentPage, page.PerPage);
     }
 }

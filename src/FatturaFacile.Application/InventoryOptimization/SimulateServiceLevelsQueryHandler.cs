@@ -27,7 +27,7 @@ public sealed class SimulateServiceLevelsQueryHandler(
     }
 
     private static decimal SafetyValue(SafetyStockCalculation c, double z) =>
-        Math.Round((decimal)(Math.Max(0, z) * SafetyStockFormulas.Uncertainty(c.AvgLeadTimeDays, c.DemandStdDev, c.SeasonalDailyDemand, c.LeadTimeStdDevDays)) * c.UnitCost, 4);
+        Math.Round((decimal)(Math.Max(0, z) * SafetyStockFormulas.Uncertainty(c.AvgLeadTimeDays, c.DemandStdDev, c.SeasonalDailyDemand, c.LeadTimeStdDevDays)) * c.UnitCost, 4, MidpointRounding.AwayFromZero);
 
     private async Task<SimulationDto> HandleCoreAsync(SimulateServiceLevelsQuery request, CancellationToken cancellationToken)
     {
@@ -40,15 +40,15 @@ public sealed class SimulateServiceLevelsQueryHandler(
             var changed = levels.TryGetValue(quadrant, out var level);
             var before = own.Sum(r => SafetyValue(r, r.ZScore));
             var after = own.Sum(r => SafetyValue(r, changed ? InverseNormal.ZScoreForServiceLevel(level) : r.ZScore));
-            return new SimulationQuadrantDto(quadrant, current[quadrant], changed ? level : current[quadrant], Math.Round(before, 2), Math.Round(after, 2), Math.Round(after - before, 2));
+            return new SimulationQuadrantDto(quadrant, current[quadrant], changed ? level : current[quadrant], Math.Round(before, 2, MidpointRounding.AwayFromZero), Math.Round(after, 2, MidpointRounding.AwayFromZero), Math.Round(after - before, 2, MidpointRounding.AwayFromZero));
         }).ToList();
         var delta = quadrants.Sum(q => q.Delta);
         var safety = rows.Sum(r => r.SafetyStockQty * r.UnitCost);
         var average = safety + rows.Sum(r => r.EconomicOrderQuantity / 2m * r.UnitCost);
         return new SimulationDto(
             await currency.ReadAsync(cancellationToken).ConfigureAwait(false),
-            new InventoryValueDto(Math.Round(safety, 2), Math.Round(average, 2)),
-            new InventoryValueDto(Math.Round(safety + delta, 2), Math.Round(average + delta, 2)),
+            new InventoryValueDto(Math.Round(safety, 2, MidpointRounding.AwayFromZero), Math.Round(average, 2, MidpointRounding.AwayFromZero)),
+            new InventoryValueDto(Math.Round(safety + delta, 2, MidpointRounding.AwayFromZero), Math.Round(average + delta, 2, MidpointRounding.AwayFromZero)),
             delta,
             quadrants);
     }

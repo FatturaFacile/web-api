@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The apply service levels command validator.</summary>
 public sealed class ApplyServiceLevelsCommandValidator : AbstractValidator<ApplyServiceLevelsCommand>
 {
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ApplyServiceLevelsCommandValidator"/> class.</summary>
     public ApplyServiceLevelsCommandValidator()
     {
         _ = RuleFor(c => c.ServiceLevels).NotEmpty();

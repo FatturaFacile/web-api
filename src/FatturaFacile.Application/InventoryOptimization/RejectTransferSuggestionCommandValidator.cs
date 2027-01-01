@@ -9,6 +9,9 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <summary>The reject transfer suggestion command validator.</summary>
 public sealed class RejectTransferSuggestionCommandValidator : AbstractValidator<RejectTransferSuggestionCommand>
 {
-    /// <summary>Initializes a new instance.</summary>
-    public RejectTransferSuggestionCommandValidator() => _ = RuleFor(c => c.Reason).MaximumLength(500);
+    /// <summary>Initializes a new instance of the <see cref="RejectTransferSuggestionCommandValidator"/> class.</summary>
+    public RejectTransferSuggestionCommandValidator()
+    {
+        _ = RuleFor(c => c.Reason).MaximumLength(500);
+    }
 }

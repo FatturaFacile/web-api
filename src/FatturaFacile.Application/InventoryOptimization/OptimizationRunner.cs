@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.InventoryOptimization;
@@ -19,6 +20,7 @@ namespace FatturaFacile.Application.InventoryOptimization;
 /// <param name="rules">The rules.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="clock">The clock.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Injected dependencies.")]
 public sealed class OptimizationRunner(
     OptimizationData data,
     OptimizationPolicyStore policies,
@@ -40,7 +42,7 @@ public sealed class OptimizationRunner(
     {
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var empty = new RecalculationSummaryDto(today.Year, today.Month, 0, 0, 0);
-        var warehouses = await data.WarehousesAsync(null, cancellationToken).ConfigureAwait(false);
+        var warehouses = await data.WarehousesAsync(only: null, cancellationToken).ConfigureAwait(false);
         if (warehouses.Count == 0 || (onlyWarehouseId is not null && warehouses.All(w => w.Id != onlyWarehouseId)))
         {
             return empty;
@@ -94,6 +96,24 @@ public sealed class OptimizationRunner(
         return EchelonBalancer.Balance(positions, snapshot.Default.ExcessStockDays);
     }
 
+    private static TransferSuggestion Suggestion(SafetyStockCalculation row, EchelonTransfer transfer) => new()
+    {
+        CreatedAt = row.CreatedAt,
+        StockItemId = row.StockItemId,
+        ItemSku = row.ItemSku,
+        ItemName = row.ItemName,
+        SourceWarehouseId = transfer.SourceWarehouseId,
+        DestinationWarehouseId = row.WarehouseId,
+        SuggestedQty = (decimal)transfer.Quantity,
+        SourceAvailableQty = Math.Round((decimal)transfer.SourceAvailable, 4, MidpointRounding.AwayFromZero),
+        SourceExcessQty = Math.Round((decimal)transfer.SourceExcess, 4, MidpointRounding.AwayFromZero),
+        DestinationCurrentQty = row.AvailableStockQty,
+        DestinationRop = row.ReorderPointQty,
+        EstimatedTransferCost = (decimal)transfer.Cost,
+        EstimatedPoSavings = (decimal)transfer.Savings,
+        CalculationDate = row.CalculationDate,
+    };
+
     private async Task<OptimizationSnapshot> SnapshotAsync(DateOnly today, IReadOnlyList<Warehouse> warehouses, CancellationToken cancellationToken)
     {
         var fallback = await policies.DefaultAsync(cancellationToken).ConfigureAwait(false);
@@ -128,13 +148,13 @@ public sealed class OptimizationRunner(
         return new ReplenishmentInputs(leadTimes, ruleLeadTimes, catalogue, approved);
     }
 
-    // The figures of the month (classifications), of the day (parameters) and the undecided suggestions are superseded.
     private async Task ReplaceAsync(DateOnly today, Guid? only, CancellationToken cancellationToken)
     {
+        // The figures of the month (classifications), of the day (parameters) and the undecided suggestions are superseded.
         var oldClassifications = await classifications
-            .ListAsync(c => c.PeriodYear == today.Year && c.PeriodMonth == today.Month && (only == null || c.WarehouseId == null || c.WarehouseId == only), cancellationToken)
+            .ListAsync(c => c.PeriodYear == today.Year && c.PeriodMonth == today.Month, cancellationToken)
             .ConfigureAwait(false);
-        foreach (var row in oldClassifications)
+        foreach (var row in oldClassifications.Where(c => only == null || c.WarehouseId == null || c.WarehouseId == only))
         {
             classifications.Remove(row);
         }
@@ -171,8 +191,8 @@ public sealed class OptimizationRunner(
             row.CreatedAt = now;
             if (balance.TryGetValue((row.StockItemId, row.WarehouseId), out var need))
             {
-                row.NeededQty = Math.Round((decimal)need.NeededQuantity, 4);
-                row.SuggestedPoQty = Math.Round((decimal)need.PurchaseQuantity, 4);
+                row.NeededQty = Math.Round((decimal)need.NeededQuantity, 4, MidpointRounding.AwayFromZero);
+                row.SuggestedPoQty = Math.Round((decimal)need.PurchaseQuantity, 4, MidpointRounding.AwayFromZero);
                 row.SuggestedAction = need.TransferredQuantity > 0 ? OptimizationVocabulary.ActionInternalTransfer : OptimizationVocabulary.ActionExternalPo;
                 foreach (var transfer in need.Transfers)
                 {
@@ -186,22 +206,4 @@ public sealed class OptimizationRunner(
 
         return count;
     }
-
-    private static TransferSuggestion Suggestion(SafetyStockCalculation row, EchelonTransfer transfer) => new()
-    {
-        CreatedAt = row.CreatedAt,
-        StockItemId = row.StockItemId,
-        ItemSku = row.ItemSku,
-        ItemName = row.ItemName,
-        SourceWarehouseId = transfer.SourceWarehouseId,
-        DestinationWarehouseId = row.WarehouseId,
-        SuggestedQty = (decimal)transfer.Quantity,
-        SourceAvailableQty = Math.Round((decimal)transfer.SourceAvailable, 4),
-        SourceExcessQty = Math.Round((decimal)transfer.SourceExcess, 4),
-        DestinationCurrentQty = row.AvailableStockQty,
-        DestinationRop = row.ReorderPointQty,
-        EstimatedTransferCost = (decimal)transfer.Cost,
-        EstimatedPoSavings = (decimal)transfer.Savings,
-        CalculationDate = row.CalculationDate,
-    };
 }

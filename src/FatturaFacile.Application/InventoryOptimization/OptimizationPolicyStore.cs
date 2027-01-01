@@ -35,7 +35,7 @@ public sealed class OptimizationPolicyStore(IRepository<OptimizationPolicy> poli
         var current = Levels(policy);
         return JsonSerializer.Serialize(OptimizationVocabulary.Quadrants.ToDictionary(
             q => q,
-            q => Math.Round(incoming.TryGetValue(q, out var level) ? level : current[q], 3),
+            q => Math.Round(incoming.TryGetValue(q, out var level) ? level : current[q], 3, MidpointRounding.AwayFromZero),
             StringComparer.Ordinal));
     }
 
