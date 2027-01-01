@@ -27,7 +27,7 @@ public sealed class OrderChangeProposalConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(e => e.DecidedAt);
         _ = builder.Property(e => e.WithdrawnAt);
         _ = builder.Property(e => e.ConfirmationId);
-        _ = builder.Property(e => e.Status).HasMaxLength(10).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(10).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.HeaderNote).HasMaxLength(2000);
         _ = builder.Property(e => e.DecisionReason).HasMaxLength(2000);
         _ = builder.Property(e => e.OriginalTotalNet).HasPrecision(18, 2);

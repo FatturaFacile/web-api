@@ -140,8 +140,8 @@ public static class ProblemMapper
             return code;
         }
 
-        // The supplier catalog codes are the seeded keys themselves.
-        if (code.StartsWith("supplier_catalog.", StringComparison.Ordinal))
+        // The supplier catalog and supplier portal codes are the seeded keys themselves.
+        if (code.StartsWith("supplier_catalog.", StringComparison.Ordinal) || code.StartsWith("supplier_portal.errors.", StringComparison.Ordinal))
         {
             return code;
         }

@@ -104,6 +104,9 @@ public sealed class PurchaseOrderAmendment(
             ? (Guid?)null
             : await ConfirmAsync(order, proposal, [.. changes.Values], statusBefore, cancellationToken).ConfigureAwait(false);
 
+        // The confirmation wrote the confirmed quantities and dates on the lines: the amendment goes on from those
+        // instances, or saving an earlier copy of a line would put the old values back.
+        lines = await store.TrackedAsync(lines, cancellationToken).ConfigureAwait(false);
         var netDelta = 0m;
         var closedChanged = false;
         foreach (var line in lines)

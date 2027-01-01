@@ -56,6 +56,22 @@ public sealed record OrderCollaborationStore(
     public async Task<IReadOnlyList<PurchaseOrderLine>> LinesOfAsync(Guid orderId, CancellationToken cancellationToken) =>
         [.. (await Lines.ListAsync(l => l.PurchaseOrderId == orderId, cancellationToken).ConfigureAwait(false)).OrderBy(l => l.LineNumber)];
 
+    /// <summary>The lines as the unit of work holds them, with the changes already made to them and not yet saved.</summary>
+    /// <param name="lines">The lines, as read before.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The lines held, in the same order.</returns>
+    public async Task<IReadOnlyList<PurchaseOrderLine>> TrackedAsync(IReadOnlyList<PurchaseOrderLine> lines, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        var tracked = new List<PurchaseOrderLine>(lines.Count);
+        foreach (var line in lines)
+        {
+            tracked.Add(await Lines.GetByIdAsync(line.Id, cancellationToken).ConfigureAwait(false) ?? line);
+        }
+
+        return tracked;
+    }
+
     /// <summary>Whether the order has a proposal waiting for the buyer.</summary>
     /// <param name="orderId">The order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
