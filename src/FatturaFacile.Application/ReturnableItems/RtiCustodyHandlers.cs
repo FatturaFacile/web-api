@@ -216,6 +216,33 @@ public sealed class RtiCustodyHandlers(
 
     private static List<RtiMovementDto> Views(IReadOnlyList<RtiCustodyMovement> rows) => [.. rows.Select(RtiMovementDto.From)];
 
+    private static RtiDepositBalanceDto Balance(List<RtiDepositEntry> entries)
+    {
+        var first = entries[0];
+        var (chargedQuantity, chargedAmount) = Totals(entries, RtiVocabulary.Charge);
+        var (refundedQuantity, refundedAmount) = Totals(entries, RtiVocabulary.Refund);
+        var (forfeitedQuantity, forfeitedAmount) = Totals(entries, RtiVocabulary.Forfeit);
+        return new RtiDepositBalanceDto(
+            first.CounterpartyType,
+            first.CounterpartyId,
+            first.ContainerTypeId,
+            first.Currency,
+            chargedQuantity,
+            chargedAmount,
+            refundedQuantity,
+            refundedAmount,
+            forfeitedQuantity,
+            forfeitedAmount,
+            chargedQuantity - refundedQuantity - forfeitedQuantity,
+            chargedAmount - refundedAmount - forfeitedAmount);
+    }
+
+    private static (decimal Quantity, decimal Amount) Totals(List<RtiDepositEntry> entries, string kind)
+    {
+        var matching = entries.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).ToList();
+        return (matching.Sum(e => e.Quantity), matching.Sum(e => e.Amount));
+    }
+
     private async Task<IReadOnlyList<RtiMovementDto>> HandleCoreAsync(DispatchRtiCommand request, CancellationToken cancellationToken) =>
         Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
 
@@ -264,32 +291,5 @@ public sealed class RtiCustodyHandlers(
         var rows = await executor.ToListAsync(query, cancellationToken).ConfigureAwait(false);
         var open = rows.GroupBy(e => (e.CounterpartyType, e.CounterpartyId, e.ContainerTypeId, e.Currency)).Select(g => Balance([.. g]));
         return [.. open.OrderBy(b => b.CounterpartyId).ThenBy(b => b.RtiContainerTypeId)];
-    }
-
-    private static RtiDepositBalanceDto Balance(List<RtiDepositEntry> entries)
-    {
-        var first = entries[0];
-        var charged = Totals(entries, RtiVocabulary.Charge);
-        var refunded = Totals(entries, RtiVocabulary.Refund);
-        var forfeited = Totals(entries, RtiVocabulary.Forfeit);
-        return new RtiDepositBalanceDto(
-            first.CounterpartyType,
-            first.CounterpartyId,
-            first.ContainerTypeId,
-            first.Currency,
-            charged.Quantity,
-            charged.Amount,
-            refunded.Quantity,
-            refunded.Amount,
-            forfeited.Quantity,
-            forfeited.Amount,
-            charged.Quantity - refunded.Quantity - forfeited.Quantity,
-            charged.Amount - refunded.Amount - forfeited.Amount);
-    }
-
-    private static (decimal Quantity, decimal Amount) Totals(List<RtiDepositEntry> entries, string kind)
-    {
-        var matching = entries.Where(e => string.Equals(e.EntryType, kind, StringComparison.Ordinal)).ToList();
-        return (matching.Sum(e => e.Quantity), matching.Sum(e => e.Amount));
     }
 }

@@ -34,7 +34,7 @@ public sealed class ReturnableItemPortalController(ISender mediator, ResourceMes
     [HttpGet("dictionary", Name = "rti.portal.dictionary")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Dictionary([FromQuery] string? locale, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalDictionaryQuery(locale ?? System.Globalization.CultureInfo.CurrentUICulture.Name), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalDictionaryQuery(locale ?? CultureInfo.CurrentUICulture.Name), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>The statement behind a link.</summary>
     /// <param name="token">The token.</param>

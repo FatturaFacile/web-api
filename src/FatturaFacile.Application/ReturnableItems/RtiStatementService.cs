@@ -193,6 +193,18 @@ public sealed class RtiStatementService(
         return new RtiStatementSentDto(sent, email, url);
     }
 
+    private static IReadOnlyList<string> Row(RtiStatementLineDto l) =>
+    [
+        l.MovementNumber,
+        l.ContainerTypeName,
+        l.SerialNumber ?? string.Empty,
+        l.Quantity.ToString("0.###", CultureInfo.InvariantCulture),
+        l.Since.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+        l.FreeUntil?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty,
+        l.DaysRemaining.ToString(CultureInfo.InvariantCulture),
+        l.Accrued.ToString("0.00", CultureInfo.InvariantCulture) + " " + l.Currency,
+    ];
+
     private async Task<byte[]> PdfCoreAsync(RtiStatementDto statement, CancellationToken cancellationToken)
     {
         var headers = new List<string>();
@@ -207,16 +219,4 @@ public sealed class RtiStatementService(
         var note = await texts.TextAsync("STATEMENT.NOTE", cancellationToken).ConfigureAwait(false);
         return await renderer.RenderAsync(new TabularPdfDocument(title, statement.CounterpartyName + " - " + asOf, headers, rows, [note]), 1, cancellationToken).ConfigureAwait(false);
     }
-
-    private static IReadOnlyList<string> Row(RtiStatementLineDto l) =>
-    [
-        l.MovementNumber,
-        l.ContainerTypeName,
-        l.SerialNumber ?? string.Empty,
-        l.Quantity.ToString("0.###", CultureInfo.InvariantCulture),
-        l.Since.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
-        l.FreeUntil?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty,
-        l.DaysRemaining.ToString(CultureInfo.InvariantCulture),
-        l.Accrued.ToString("0.00", CultureInfo.InvariantCulture) + " " + l.Currency,
-    ];
 }
