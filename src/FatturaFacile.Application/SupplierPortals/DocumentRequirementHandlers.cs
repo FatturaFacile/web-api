@@ -44,6 +44,9 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
             ? [("CH_COMMERCIAL_REGISTER", "Commercial register extract", false), ("CH_SOCIAL_INSURANCE", "Social insurance compliance certificate", true), ("CH_LIABILITY_INSURANCE", "Public liability insurance", true)]
             : [("IT_CHAMBER_EXTRACT", "Chamber of commerce extract", true), ("IT_DURC", "DURC social security clearance", true), ("IT_LIABILITY_INSURANCE", "Public liability insurance", true)];
 
+    private static bool AppliesTo(SupplierDocumentRequirement requirement, string? country) =>
+        country is null || requirement.Country is null || string.Equals(requirement.Country, country, StringComparison.OrdinalIgnoreCase);
+
     private static void Apply(SupplierDocumentRequirement requirement, DocumentRequirementInput input)
     {
         requirement.Name = input.Name ?? requirement.Name;
@@ -64,7 +67,7 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
     {
         var rows = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var selected = rows
-            .Where(r => (!request.ActiveOnly || r.IsActive) && (request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase)))
+            .Where(r => (!request.ActiveOnly || r.IsActive) && AppliesTo(r, request.Country))
             .OrderBy(r => r.SortOrder)
             .ThenBy(r => r.Code, StringComparer.Ordinal)
             .Select(SupplierOnboardingReader.ToRequirementDto);
