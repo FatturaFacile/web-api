@@ -61,6 +61,7 @@ public sealed class InventoryOptimizationTransfersController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> BulkApprove([FromBody] TransferIdsBody body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(new BulkApproveTransferSuggestionsCommand(body.Ids), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "transfers_bulk_approved", "Transfers processed.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -128,6 +129,7 @@ public sealed class InventoryOptimizationTransfersController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreatePurchaseDrafts([FromBody] CreatePurchaseDraftsCommand body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "purchase_draft_created", "Requisition draft created.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
     }

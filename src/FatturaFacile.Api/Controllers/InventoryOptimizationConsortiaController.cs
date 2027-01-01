@@ -54,6 +54,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Create([FromBody] CreateConsortiumCommand body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
     }
@@ -87,6 +88,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
         [FromBody] UpdateConsortiumCommand body,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -106,6 +108,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
         [FromBody] SyncPriceBreaksCommand body,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -126,6 +129,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
         [FromBody] InviteConsortiumMemberCommand body,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_member_invited", "Company invited.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
     }
@@ -147,6 +151,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
         [FromBody] ShareBody body,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(new UpdateConsortiumMemberCommand(id, memberId, body.SharePct), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -319,6 +324,7 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
         [FromBody] DecisionBody body,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(new RespondConsortiumInvitationCommand(id, body.Decision), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_invitation_answered", "Answer recorded.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }

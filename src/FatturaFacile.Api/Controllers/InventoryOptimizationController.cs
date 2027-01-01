@@ -51,6 +51,7 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SavePolicy([FromBody] SaveOptimizationPolicyCommand body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "policy_saved", "Policy saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -135,6 +136,7 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [HttpGet("parameters", Name = "inventory-optimization.parameters.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One parameter per query string filter.")]
     public async Task<IActionResult> Parameters(
         [FromQuery(Name = "warehouse_id")] Guid? warehouseId,
         [FromQuery] string? quadrant,
@@ -186,6 +188,7 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Simulate([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(new SimulateServiceLevelsQuery(body.WarehouseId, body.ServiceLevels), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "simulated", "Simulation ready.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
@@ -200,6 +203,7 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Apply([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(body);
         var result = await mediator.Send(new ApplyServiceLevelsCommand(body.WarehouseId, body.ServiceLevels), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "simulation_applied", "Service levels applied.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
