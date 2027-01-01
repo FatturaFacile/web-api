@@ -194,17 +194,17 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 
 ## GAP-12: `app-v1-settings` 1/1
 
-- `GET /api/v1/settings/access-options` (app-v1-settings)
+- `GET /api/v1/settings/access-options` (app-v1-settings) - done (company members and invitations)
 - `DELETE /api/v1/settings/access/roles/{id}` (app-v1-settings)
 - `PUT /api/v1/settings/access/roles/{id}` (app-v1-settings)
 - `DELETE /api/v1/settings/access/teams/{id}` (app-v1-settings)
 - `PUT /api/v1/settings/access/teams/{id}` (app-v1-settings)
 - `PUT /api/v1/settings/access/teams/{id}/members` (app-v1-settings)
-- `GET /api/v1/settings/invitations` (app-v1-settings)
-- `POST /api/v1/settings/invitations/{id}/resend` (app-v1-settings)
-- `POST /api/v1/settings/users/{userId}/reactivate` (app-v1-settings)
-- `POST /api/v1/settings/users/{userId}/suspend` (app-v1-settings)
-- `POST /api/v1/settings/users/{userId}/unlock` (app-v1-settings)
+- `GET /api/v1/settings/invitations` (app-v1-settings) - done (company members and invitations)
+- `POST /api/v1/settings/invitations/{id}/resend` (app-v1-settings) - done (company members and invitations)
+- `POST /api/v1/settings/users/{userId}/reactivate` (app-v1-settings) - done (company members and invitations)
+- `POST /api/v1/settings/users/{userId}/suspend` (app-v1-settings) - done (company members and invitations)
+- `POST /api/v1/settings/users/{userId}/unlock` (app-v1-settings) - done (company members and invitations)
 
 ## GAP-13: `contracts` 1/1
 

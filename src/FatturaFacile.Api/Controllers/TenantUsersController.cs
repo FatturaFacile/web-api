@@ -1,4 +1,4 @@
-// <copyright file="TenantUsersController.cs" company="Fattura Facile">
+﻿// <copyright file="TenantUsersController.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -78,8 +78,7 @@ public sealed class TenantUsersController(ISender mediator, ResourceMessages mes
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTenantMemberCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-        var userId = await mediator.Send(command with { UserId = id }, cancellationToken).ConfigureAwait(false);
+        var userId = await mediator.Send(new UpdateTenantMemberCommand(id, command?.Role, command?.Modules, command?.CustomRoleId), cancellationToken).ConfigureAwait(false);
         var members = await mediator.Send(new ListTenantUsersQuery(), cancellationToken).ConfigureAwait(false);
         var member = members.First(m => m.Id == userId);
         var message = await messages.TranslateAsync("settings.members.updated", "Member updated.", cancellationToken).ConfigureAwait(false);
