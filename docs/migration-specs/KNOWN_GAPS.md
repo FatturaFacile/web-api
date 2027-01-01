@@ -300,11 +300,12 @@ The module (177 routes) is cut by topic, not in specification order. Done (45 ro
 Done (35 routes): qualification criteria, assessments, checks and risk profiles (T2-252); bank detail changes of staff and supplier with the portal summary (T2-253); compliance dossiers, standard document catalogue, emergency overrides and the supplier's dossier and compliance matrix (T2-254). Open:
 
 - `GET supplier-self-service/dashboard` is not ported: it counts RFQs, orders, change proposals, ASNs and invoices of slices that are not done.
-- A bank detail change needs no re-authentication of the supplier and sends no notification (Laravel did neither). The protection is the callback and two approvers other than the requester.
+- A bank detail change needs no re-authentication of the supplier (Laravel did not either). The protection is the callback, two approvers other than the requester, and a mail with the masked IBAN to the portal users that are not suspended and to the supplier's address when it is requested, approved or refused (an addition; Laravel sent none). A cancellation is not mailed, and without `Mail:Host` the notice is only logged.
 - No check of a tax identifier or register runs by itself: supplier checks are recorded by hand.
-- A requirement of criticality `high` or `critical` is shown as `BLOCKING` and stops purchase orders and payments; `low` and `medium` only warn. Requirements seeded by the earlier default list keep their codes and stay `high`.
+- A requirement of criticality `high` or `critical` is shown as `BLOCKING` and stops purchase orders and payments; `low` and `medium` only warn. The migration moves the `high` rows of the former default list (`IT_*`, `CH_*` codes) to `medium`. Those codes differ from the catalogue ones, so `seed-defaults` adds the catalogue documents beside them and a document filed under an old code does not satisfy the new one.
+- `seed-defaults` does not fill the metadata of existing requirements and has no `apply_criticality`; it returns the added requirements, while the older frontend service types the answer as `{ created }`.
 - The longest override is fixed at 90 days; no reminder is sent before a document or an override expires.
-- Still to do before the three lines of PROGRESS.md are ticked: generate `AddSupplierQualificationBankCompliance` for both providers, build the Api and both test projects in Release, run the whitespace format check, regenerate `docs/i18n`. The unit and HTTP tests are written, but have been neither compiled nor run.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
 ## Installation mail server (SMTP)
 
