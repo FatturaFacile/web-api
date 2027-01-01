@@ -70,6 +70,7 @@ using FatturaFacile.Application.Purchases.PaymentFiles;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.ReturnableItems;
+using FatturaFacile.Application.SupplierCatalogs;
 using FatturaFacile.Application.RmaEngine.Photos;
 using FatturaFacile.Application.Sales.BoundedContext;
 using FatturaFacile.Application.Sales.Documents;
@@ -159,6 +160,7 @@ using FatturaFacile.Infrastructure.Quality;
 using FatturaFacile.Infrastructure.Quoting;
 using FatturaFacile.Infrastructure.Receivables;
 using FatturaFacile.Infrastructure.ReturnableItems;
+using FatturaFacile.Infrastructure.SupplierCatalogs;
 using FatturaFacile.Infrastructure.RmaEngine;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
@@ -394,6 +396,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IPortalAttachmentStore, FileSystemPortalAttachmentStore>();
         services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
         services.TryAddScoped<IRtiStatementMailer, LoggingRtiStatementMailer>();
+        _ = services.AddOptions<SupplierOriginStorageOptions>().Bind(configuration.GetSection(SupplierOriginStorageOptions.SectionName));
+        services.TryAddScoped<ISupplierOriginFileStore, FileSystemSupplierOriginFileStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 
