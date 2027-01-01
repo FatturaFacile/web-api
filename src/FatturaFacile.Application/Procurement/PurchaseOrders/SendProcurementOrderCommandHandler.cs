@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -18,12 +19,14 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="compliance">The supplier compliance gate.</param>
 public sealed class SendProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IDateTimeProvider clock,
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    SupplierPurchaseGate compliance)
     : IRequestHandler<SendProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -37,6 +40,7 @@ public sealed class SendProcurementOrderCommandHandler(
     {
         var order = await access.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
         PurchaseOrderGuard.RequireTransition(order, PurchaseOrderStatus.Sent);
+        await compliance.EnsureAsync(order.SupplierId, SupplierMasterRules.IssueStage, order.Id, cancellationToken).ConfigureAwait(false);
         order.MarkSent(clock.UtcNow);
         await journal.RecordAsync(order.Id, "sent", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

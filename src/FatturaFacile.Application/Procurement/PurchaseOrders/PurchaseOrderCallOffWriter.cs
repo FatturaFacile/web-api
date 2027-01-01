@@ -67,7 +67,7 @@ public sealed class PurchaseOrderCallOffWriter(
     {
         var supplier = await suppliers.GetByIdAsync(draft.SupplierId, cancellationToken).ConfigureAwait(false)
             ?? throw ProcurementErrors.RuleViolation("supplier_id", "The supplier does not exist in the active company.");
-        await eligibility.RequireAsync(supplier, cancellationToken).ConfigureAwait(false);
+        await eligibility.RequireForNewOrderAsync(supplier, cancellationToken).ConfigureAwait(false);
         if (draft.ProjectId is { } projectId && !await projects.ExistsAsync(projectId, cancellationToken).ConfigureAwait(false))
         {
             throw ProcurementErrors.RuleViolation("project_id", "The project does not exist in the active company.");
