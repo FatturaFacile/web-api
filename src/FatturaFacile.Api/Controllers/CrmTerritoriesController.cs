@@ -43,7 +43,7 @@ public sealed class CrmTerritoriesController(ISender mediator, ResourceMessages 
     /// <summary>Reads a territory.</summary>
     /// <param name="id">The territory.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The territory.</returns>
+    /// <returns>200 with the territory.</returns>
     [HttpGet("territories/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -71,7 +71,7 @@ public sealed class CrmTerritoriesController(ISender mediator, ResourceMessages 
     /// <param name="id">The territory.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The territory.</returns>
+    /// <returns>200 with the territory.</returns>
     [HttpPut("territories/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -144,7 +144,7 @@ public sealed class CrmTerritoriesController(ISender mediator, ResourceMessages 
     /// <summary>Reads a quota.</summary>
     /// <param name="id">The quota.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The quota.</returns>
+    /// <returns>200 with the quota.</returns>
     [HttpGet("sales-quotas/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -172,7 +172,7 @@ public sealed class CrmTerritoriesController(ISender mediator, ResourceMessages 
     /// <param name="id">The quota.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The quota.</returns>
+    /// <returns>200 with the quota.</returns>
     [HttpPut("sales-quotas/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]

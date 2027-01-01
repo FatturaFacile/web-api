@@ -68,7 +68,7 @@ public sealed class CrmLeadActionsController(ISender mediator, ResourceMessages 
     /// <summary>Scores a lead again.</summary>
     /// <param name="id">The lead.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The lead.</returns>
+    /// <returns>200 with the lead.</returns>
     [HttpPost("leads/{id:guid}/rescore")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -107,7 +107,7 @@ public sealed class CrmLeadActionsController(ISender mediator, ResourceMessages 
     /// <param name="id">The lead.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The lead.</returns>
+    /// <returns>200 with the lead.</returns>
     [HttpPost("leads/{id:guid}/behavior")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -206,7 +206,7 @@ public sealed class CrmLeadActionsController(ISender mediator, ResourceMessages 
     /// <summary>Marks a candidate as not a duplicate.</summary>
     /// <param name="id">The candidate.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The candidate.</returns>
+    /// <returns>200 with the candidate.</returns>
     [HttpPost("duplicates/{id:guid}/dismiss")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -37,16 +37,24 @@ public sealed class CrmCustomersController(ISender mediator) : ControllerBase
     /// <param name="from">The first day.</param>
     /// <param name="to">The last day.</param>
     /// <param name="limit">The most events.</param>
+    /// <param name="listed">The kinds as the screen sends them, "types[]=a&amp;types[]=b".</param>
+    /// <param name="types">The kinds as "types=a&amp;types=b".</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The events, newest first.</returns>
     [HttpGet("{id:guid}/timeline")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Timeline(Guid id, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, [FromQuery] int? limit, CancellationToken cancellationToken)
+    public async Task<IActionResult> Timeline(
+        Guid id,
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        [FromQuery] int? limit,
+        [FromQuery(Name = "types[]")] string[]? listed,
+        [FromQuery] string[]? types,
+        CancellationToken cancellationToken)
     {
-        // The screen sends "types[]=a&types[]=b"; "types=a&types=b" is accepted too.
-        var types = Request.Query["types[]"].Concat(Request.Query["types"]).Where(t => !string.IsNullOrEmpty(t)).Select(t => t!).ToList();
-        var query = new GetCrmCustomerTimelineQuery { AccountId = id, Types = types, From = from, To = to, Limit = limit };
+        var kinds = (listed ?? []).Concat(types ?? []).Where(t => !string.IsNullOrEmpty(t)).ToList();
+        var query = new GetCrmCustomerTimelineQuery { AccountId = id, Types = kinds, From = from, To = to, Limit = limit };
         return Ok(new { data = await mediator.Send(query, cancellationToken).ConfigureAwait(false) });
     }
 }

@@ -31,22 +31,22 @@ public sealed class CrmLeadWebhookController(ISender mediator) : ControllerBase
     /// <param name="challenge">The challenge.</param>
     /// <param name="verifyToken">The token.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The challenge.</returns>
+    /// <returns>200 with the challenge.</returns>
     [HttpGet("crm/leads/{sourceId:guid}")]
     [EnableRateLimiting(RateLimitingSettings.CrmLeadWebhookPolicy)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> VerifySource(
         Guid sourceId,
-        [FromQuery(Name = "hub_mode")] string? mode,
-        [FromQuery(Name = "hub_challenge")] string? challenge,
-        [FromQuery(Name = "hub_verify_token")] string? verifyToken,
+        [FromQuery(Name = "hub.mode")] string? mode,
+        [FromQuery(Name = "hub.challenge")] string? challenge,
+        [FromQuery(Name = "hub.verify_token")] string? verifyToken,
         CancellationToken cancellationToken)
     {
         var query = new VerifyCrmSourceSubscriptionQuery(
             sourceId,
-            mode ?? Request.Query["hub.mode"],
-            challenge ?? Request.Query["hub.challenge"],
-            verifyToken ?? Request.Query["hub.verify_token"]);
+            mode,
+            challenge,
+            verifyToken);
         return Content(await mediator.Send(query, cancellationToken).ConfigureAwait(false), "text/plain");
     }
 
@@ -90,22 +90,22 @@ public sealed class CrmLeadWebhookController(ISender mediator) : ControllerBase
     /// <param name="challenge">The challenge.</param>
     /// <param name="verifyToken">The token to verify.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The challenge.</returns>
+    /// <returns>200 with the challenge.</returns>
     [HttpGet("leads/{token}")]
     [EnableRateLimiting(RateLimitingSettings.CrmLeadWebhookPolicy)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> VerifyEndpoint(
         string token,
-        [FromQuery(Name = "hub_mode")] string? mode,
-        [FromQuery(Name = "hub_challenge")] string? challenge,
-        [FromQuery(Name = "hub_verify_token")] string? verifyToken,
+        [FromQuery(Name = "hub.mode")] string? mode,
+        [FromQuery(Name = "hub.challenge")] string? challenge,
+        [FromQuery(Name = "hub.verify_token")] string? verifyToken,
         CancellationToken cancellationToken)
     {
         var query = new VerifyCrmEndpointSubscriptionQuery(
             token,
-            mode ?? Request.Query["hub.mode"],
-            challenge ?? Request.Query["hub.challenge"],
-            verifyToken ?? Request.Query["hub.verify_token"]);
+            mode,
+            challenge,
+            verifyToken);
         return Content(await mediator.Send(query, cancellationToken).ConfigureAwait(false), "text/plain");
     }
 

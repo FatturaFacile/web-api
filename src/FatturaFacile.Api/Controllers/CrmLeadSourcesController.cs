@@ -46,7 +46,7 @@ public sealed class CrmLeadSourcesController(ISender mediator, ResourceMessages 
     /// <summary>Reads a lead source.</summary>
     /// <param name="id">The source.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The source.</returns>
+    /// <returns>200 with the source.</returns>
     [HttpGet("lead-sources/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -77,7 +77,7 @@ public sealed class CrmLeadSourcesController(ISender mediator, ResourceMessages 
     /// <param name="id">The source.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The source.</returns>
+    /// <returns>200 with the source.</returns>
     [HttpPut("lead-sources/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]

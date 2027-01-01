@@ -125,7 +125,7 @@ public sealed class CrmReportsController(ISender mediator, ResourceMessages mess
     /// <summary>Freezes a forecast.</summary>
     /// <param name="id">The forecast.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The forecast.</returns>
+    /// <returns>200 with the forecast.</returns>
     [HttpPost("forecasts/{id:guid}/lock")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]

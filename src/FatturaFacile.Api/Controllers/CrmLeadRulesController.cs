@@ -9,7 +9,6 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Crm.LeadAdmin;
-using FatturaFacile.Application.Crm.Leads;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using MediatR;
@@ -65,7 +64,7 @@ public sealed class CrmLeadRulesController(ISender mediator, ResourceMessages me
     /// <summary>Reads a scoring rule.</summary>
     /// <param name="id">The rule.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The rule.</returns>
+    /// <returns>200 with the rule.</returns>
     [HttpGet("scoring-rules/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -93,7 +92,7 @@ public sealed class CrmLeadRulesController(ISender mediator, ResourceMessages me
     /// <param name="id">The rule.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The rule.</returns>
+    /// <returns>200 with the rule.</returns>
     [HttpPut("scoring-rules/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -157,7 +156,7 @@ public sealed class CrmLeadRulesController(ISender mediator, ResourceMessages me
     /// <param name="id">The rule.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The rule.</returns>
+    /// <returns>200 with the rule.</returns>
     [HttpPut("lead-scoring-rules/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -190,7 +189,7 @@ public sealed class CrmLeadRulesController(ISender mediator, ResourceMessages me
     /// <summary>Reads a routing rule.</summary>
     /// <param name="id">The rule.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The rule.</returns>
+    /// <returns>200 with the rule.</returns>
     [HttpGet("routing-rules/{id:guid}")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -219,7 +218,7 @@ public sealed class CrmLeadRulesController(ISender mediator, ResourceMessages me
     /// <param name="id">The rule.</param>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The rule.</returns>
+    /// <returns>200 with the rule.</returns>
     [HttpPut("routing-rules/{id:guid}")]
     [HttpPut("lead-routing-rules/{id:guid}")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
