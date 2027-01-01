@@ -17,6 +17,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.CustomFields;
 using FatturaFacile.Domain.DangerousGoods;
 using FatturaFacile.Domain.DataExport;
+using FatturaFacile.Domain.DockScheduling;
 using FatturaFacile.Domain.Forecasting;
 using FatturaFacile.Domain.Governance;
 using FatturaFacile.Domain.GroupConsolidation;
@@ -1930,6 +1931,18 @@ public sealed class ApplicationDbContext(
 
     /// <summary>Gets the DeliveryNoteAdrSummaries set.</summary>
     public DbSet<DeliveryNoteAdrSummary> DeliveryNoteAdrSummaries => Set<DeliveryNoteAdrSummary>();
+
+    /// <summary>Gets the dock scheduling SchedulingDocks set.</summary>
+    public DbSet<DockSchedulingDock> DockSchedulingDocks => Set<DockSchedulingDock>();
+
+    /// <summary>Gets the dock scheduling Bookings set.</summary>
+    public DbSet<DockBooking> DockBookings => Set<DockBooking>();
+
+    /// <summary>Gets the dock scheduling Milestones set.</summary>
+    public DbSet<DockMilestone> DockMilestones => Set<DockMilestone>();
+
+    /// <summary>Gets the dock scheduling SchedulingSettings set.</summary>
+    public DbSet<DockSchedulingSetting> DockSchedulingSettings => Set<DockSchedulingSetting>();
 
     /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.

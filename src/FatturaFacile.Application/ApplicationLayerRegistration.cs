@@ -51,6 +51,7 @@ using FatturaFacile.Application.DataExport;
 using FatturaFacile.Application.DataMigration;
 using FatturaFacile.Application.DebtCollection;
 using FatturaFacile.Application.DigitalPreservation;
+using FatturaFacile.Application.DockScheduling;
 using FatturaFacile.Application.DocumentManagement;
 using FatturaFacile.Application.DocumentTrust;
 using FatturaFacile.Application.DownPayments;
@@ -353,6 +354,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.CorporateGroup",
         "FatturaFacile.Application.Travel",
         "FatturaFacile.Application.Wms",
+        "FatturaFacile.Application.DockScheduling",
         "FatturaFacile.Application.Treasury",
         "FatturaFacile.Application.Workflows",
     ];
@@ -572,6 +574,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSubscriptionBilling();
         _ = services.AddRebates();
         _ = services.AddWms();
+        _ = services.AddDockScheduling();
         _ = services.AddTreasury();
         _ = services.AddBillsPortfolio();
         _ = services.AddCollectionRemittances();
