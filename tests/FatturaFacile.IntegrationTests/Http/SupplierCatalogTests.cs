@@ -4,7 +4,6 @@
 
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.IntegrationTests.Support;
@@ -128,18 +127,10 @@ public sealed class SupplierCatalogTests(ApiFactory factory) : IClassFixture<Api
         _ = await removed.ReadJsonExpectingAsync(HttpStatusCode.OK);
     }
 
-    private static void Add(MultipartFormDataContent form, string name, string value)
-    {
-        var content = new StringContent(value);
-        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = name };
-        form.Add(content);
-    }
+    private static void Add(MultipartFormDataContent form, string name, string value) => form.Add(new StringContent(value), name);
 
-    private static void AddFile(MultipartFormDataContent form, string name, string fileName, string content)
-    {
-        var bytes = new ByteArrayContent(Encoding.UTF8.GetBytes(content));
-        form.Add(bytes, name, fileName);
-    }
+    private static void AddFile(MultipartFormDataContent form, string name, string fileName, string content) =>
+        form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(content)), name, fileName);
 
     private static async Task<System.Text.Json.JsonElement> ImportAsync(HttpClient client, Guid supplier, string csv)
     {

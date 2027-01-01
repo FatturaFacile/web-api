@@ -98,7 +98,7 @@ public sealed class CatalogPricingRulesTests
         Assert.Equal(20m, result[CatalogVocabulary.StrategyFastest].TotalNet);
         Assert.Equal(first, result[CatalogVocabulary.StrategySingleSupplier].SupplierId);
         Assert.Equal(2m, result[CatalogVocabulary.StrategyLowestCost].SavingsVsSingle);
-        Assert.False(result.ContainsKey(CatalogVocabulary.StrategyManual));
+        Assert.DoesNotContain(CatalogVocabulary.StrategyManual, result.Keys);
     }
 
     private static ComparisonOffer Offer(Guid supplier, decimal net, decimal moq = 1m, decimal multiple = 1m, decimal duty = 0m, int? leadTime = null) => new()
