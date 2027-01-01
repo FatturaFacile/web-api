@@ -54,7 +54,7 @@ public sealed class CreateTenantInvitationCommandHandler(
 
         var rows = await invitations.ListAsync(i => i.TenantId == actor.TenantId && i.Email == email && i.Status == TenantInvitation.Pending, cancellationToken).ConfigureAwait(false);
         var existing = rows.Count > 0 ? rows[0] : null;
-        if (existing is null || !existing.CanBeAccepted(clock.UtcNow))
+        if (existing?.CanBeAccepted(clock.UtcNow) != true)
         {
             await administration.EnsureRoomAsync(actor.TenantId, "email", cancellationToken).ConfigureAwait(false);
         }

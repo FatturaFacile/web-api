@@ -20,6 +20,7 @@ namespace FatturaFacile.Api.Controllers;
 /// The members of the active tenant (Laravel "SettingsController@users").
 /// </summary>
 /// <param name="mediator">The mediator.</param>
+/// <param name="messages">The translated messages.</param>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/settings/users")]
@@ -29,6 +30,7 @@ namespace FatturaFacile.Api.Controllers;
 public sealed class TenantUsersController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     private const string Module = "system";
+
     /// <summary>
     /// Lists the members, suspended ones included, ordered by name.
     /// </summary>
@@ -76,6 +78,7 @@ public sealed class TenantUsersController(ISender mediator, ResourceMessages mes
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTenantMemberCommand command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var userId = await mediator.Send(command with { UserId = id }, cancellationToken).ConfigureAwait(false);
         var members = await mediator.Send(new ListTenantUsersQuery(), cancellationToken).ConfigureAwait(false);
         var member = members.First(m => m.Id == userId);

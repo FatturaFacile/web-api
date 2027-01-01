@@ -58,7 +58,7 @@ public sealed class TenantInvitationsController(ISender mediator, ResourceMessag
     /// <summary>Sends an invitation again with a new link.</summary>
     /// <param name="id">The invitation.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The invitation.</returns>
+    /// <returns>The renewed invitation.</returns>
     [HttpPost("{id:guid}/resend", Name = "settings.invitations.resend")]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<TenantInvitationDto>>(StatusCodes.Status200OK)]

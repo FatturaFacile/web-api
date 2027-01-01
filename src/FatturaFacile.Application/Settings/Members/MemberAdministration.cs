@@ -95,7 +95,7 @@ public sealed class MemberAdministration(
     public async Task<IReadOnlyList<string>> ApplyLevelsAsync(IEnumerable<string> permissions, IReadOnlyDictionary<string, string?>? levels, CancellationToken cancellationToken)
     {
         var requested = levels ?? new Dictionary<string, string?>(StringComparer.Ordinal);
-        HashSet<string> known = requested.Count == 0 ? [with(StringComparer.Ordinal)] : (await ModulesAsync(cancellationToken).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
+        var known = (await ModulesAsync(cancellationToken).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
         Dictionary<string, IReadOnlyList<string>> errors = [with(StringComparer.Ordinal)];
         foreach (var (module, level) in requested)
         {

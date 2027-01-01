@@ -36,6 +36,7 @@ public sealed class TenantInvitationDesk(MemberAdministration administration, IA
         ArgumentNullException.ThrowIfNull(invitation);
         return DescribeCoreAsync(invitation, cancellationToken);
     }
+
     /// <summary>
     /// Mails the link of an invitation.
     /// </summary>

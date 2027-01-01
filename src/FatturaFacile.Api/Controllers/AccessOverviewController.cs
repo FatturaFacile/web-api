@@ -9,7 +9,6 @@ using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.Settings.Members;
-using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
