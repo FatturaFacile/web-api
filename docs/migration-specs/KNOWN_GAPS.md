@@ -304,7 +304,7 @@ Done (35 routes): qualification criteria, assessments, checks and risk profiles 
 - No check of a tax identifier or register runs by itself: supplier checks are recorded by hand.
 - A requirement of criticality `high` or `critical` is shown as `BLOCKING` and stops purchase orders and payments; `low` and `medium` only warn. Requirements seeded by the earlier default list keep their codes and stay `high`.
 - The longest override is fixed at 90 days; no reminder is sent before a document or an override expires.
-- The unit and HTTP tests are written and compiled, but have not been run. The migrations have not been applied to a database.
+- Still to do before the three lines of PROGRESS.md are ticked: generate `AddSupplierQualificationBankCompliance` for both providers, build the Api and both test projects in Release, run the whitespace format check, regenerate `docs/i18n`. The unit and HTTP tests are written, but have been neither compiled nor run.
 
 ## Installation mail server (SMTP)
 
