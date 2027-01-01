@@ -66169,6 +66169,8 @@
   "mail.approval_links": "Approuver : :approve\nRefuser : :reject\n\nLes liens expirent le :expires (UTC).",
   "mail.email_verification_body": "Bonjour :name,\n\nouvrez ce lien pour confirmer votre adresse e-mail :\n:link\n\nIl expire le :expires (UTC).",
   "mail.email_verification_subject": "Confirmez votre adresse e-mail",
+  "mail.invitation_body": "Bonjour,\n\nvous êtes invité à rejoindre une entreprise sur Fattura Facile. Ouvrez ce lien pour accepter :\n:link\n\nIl expire le :expires (UTC).",
+  "mail.invitation_subject": "Vous êtes invité sur Fattura Facile",
   "mail.open_link": "Ouvrir : :link",
   "mail.password_reset_body": "Bonjour :name,\n\nouvrez ce lien pour choisir un nouveau mot de passe :\n:link\n\nIl expire le :expires (UTC). Si vous n’en avez pas fait la demande, ignorez ce message.",
   "mail.password_reset_subject": "Réinitialiser le mot de passe",

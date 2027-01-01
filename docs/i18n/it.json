@@ -66169,6 +66169,8 @@
   "mail.approval_links": "Approva: :approve\nRifiuta: :reject\n\nI link scadono il :expires (UTC).",
   "mail.email_verification_body": "Ciao :name,\n\napri questo link per confermare il tuo indirizzo e-mail:\n:link\n\nScade il :expires (UTC).",
   "mail.email_verification_subject": "Conferma il tuo indirizzo e-mail",
+  "mail.invitation_body": "Ciao,\n\nsei stato invitato a entrare in un’azienda su Fattura Facile. Apri questo link per accettare:\n:link\n\nScade il :expires (UTC).",
+  "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
   "mail.open_link": "Apri: :link",
   "mail.password_reset_body": "Ciao :name,\n\napri questo link per scegliere una nuova password:\n:link\n\nScade il :expires (UTC). Se non l’hai richiesto, ignora questo messaggio.",
   "mail.password_reset_subject": "Reimposta la password",
