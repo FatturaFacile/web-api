@@ -73,9 +73,9 @@ public sealed class RequisitionBudgetConsumption(
             join entry in journalEntries.Query() on line.JournalEntryId equals entry.Id
             join account in accounts.Query() on line.AccountId equals account.Id
             where line.CostCenterId == costCenterId
-                && (entry.Status == JournalStatuses.Posted || entry.Status == JournalStatuses.Reversed)
-                && entry.PostingDate >= first && entry.PostingDate <= last
-                && (account.AccountType == Expense || account.AccountClass == Expense)
+            where entry.Status == JournalStatuses.Posted || entry.Status == JournalStatuses.Reversed
+            where entry.PostingDate >= first && entry.PostingDate <= last
+            where account.AccountType == Expense || account.AccountClass == Expense
             select new { line.DebitAmount, line.CreditAmount };
         var posted = await executor.ToListAsync(query, cancellationToken).ConfigureAwait(false);
         return Math.Max(0m, posted.Sum(p => p.DebitAmount - p.CreditAmount));
@@ -113,7 +113,7 @@ public sealed class RequisitionBudgetConsumption(
 
         // Laravel fills a missing required-by date with the creation date plus fourteen days.
         var ofYear = open
-            .Where(r => r.Id != excludeRequisitionId && (r.RequestedDeliveryDate?.Year ?? r.CreatedAt.AddDays(DefaultRequiredDays).Year) == fiscalYear)
+            .Where(r => r.Id != excludeRequisitionId && (r.RequestedDeliveryDate?.Year ?? r.CreatedAt?.AddDays(DefaultRequiredDays).Year) == fiscalYear)
             .ToDictionary(r => r.Id);
         if (ofYear.Count == 0)
         {
@@ -144,10 +144,10 @@ public sealed class RequisitionBudgetConsumption(
         var first = new DateOnly(fiscalYear, 1, 1);
         var last = new DateOnly(fiscalYear, 12, 31);
         var rows = await orders.ListAsync(
-            o => o.CostCenterId == costCenterId && o.IsBudgetEncumbered && o.Status != PurchaseOrderStatus.Cancelled && o.Status != Rejected && o.Date >= first && o.Date <= last,
+            o => o.CostCenterId == costCenterId && o.IsBudgetEncumbered && o.Date >= first && o.Date <= last,
             cancellationToken).ConfigureAwait(false);
         var total = 0m;
-        foreach (var order in rows)
+        foreach (var order in rows.Where(o => o.Status is not (PurchaseOrderStatus.Cancelled or Rejected)))
         {
             var amount = order.BudgetCommittedAmount > 0m ? order.BudgetCommittedAmount : order.TotalAmount;
             total += await ConvertAsync(amount, order.Currency, budgetCurrency, cancellationToken).ConfigureAwait(false);

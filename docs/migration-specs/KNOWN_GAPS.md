@@ -240,3 +240,17 @@ Container types, serialized units, demurrage rules, custody movements, balances,
 - The public portal shares the rate limit policy of the supplier quotation portal.
 - The unit and HTTP tests of this change are written and compiled, but have not been run.
 - The migration has not been applied to a database, and the frontend pages were not checked against the routes; the 54 routes were compared with the module specification by method and path only.
+
+## Epic #146 purchase requisitions (budget check, auto-order, one-click approval)
+
+The Mod044 budget check reads the budgeting versions, controlling plans and general ledger budgets; an approval on the `procurement/requisitions` routes creates one draft order per suggested supplier; the `procurement/purchase-requisitions` routes issue signed one-click links. Open:
+
+- The fourth Laravel budget source, the annual budget of an HR cost center, does not exist in the .NET model.
+- No mail transport exists: `LoggingRequisitionApprovalMailer` discards the approval mails, so approvers get the links only through push notifications.
+- The notifications to the requester (budget blocked or warning, approved, rejected) are not ported.
+- Laravel replaces a `department_manager` default level with the manager of the requester; .NET keeps the role.
+- On the `procurement/requisitions` routes Laravel approves at once when no matrix or workflow definition matches; .NET applies the default levels (unchanged here). The Laravel workflow definition `PURCHASE_REQUISITION_APPROVAL` is not used.
+- One-click tokens are stateless HMAC tokens bound to the approval level and submission (Laravel stores a hash and marks it used). `Reports:SigningKey` must be configured, otherwise links stop working at a restart and do not work across instances.
+- Four-eyes does not exclude a submitter who is neither the requester nor the creator (unchanged).
+- The Angular SPA route `/procurement/purchase-requisitions/one-click-action` was not checked.
+- The unit and HTTP tests of this change are written but have not been run.

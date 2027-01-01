@@ -54,7 +54,7 @@ public sealed partial class OrderApprovedRequisitionCommandHandler(
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Approved requisition {RequisitionId} was not converted into purchase orders: {Reason}")]
-    private partial void LogNotConverted(Guid requisitionId, string reason);
+    private static partial void LogNotConverted(ILogger logger, Guid requisitionId, string reason);
 
     private async Task<RequisitionDto?> HandleCoreAsync(OrderApprovedRequisitionCommand command, CancellationToken cancellationToken)
     {
@@ -92,7 +92,7 @@ public sealed partial class OrderApprovedRequisitionCommandHandler(
             {
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
                 unitOfWork.DiscardChanges();
-                LogNotConverted(command.Id, refused.Message);
+                LogNotConverted(logger, command.Id, refused.Message);
                 return null;
             }
         }

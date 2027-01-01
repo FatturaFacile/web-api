@@ -50,7 +50,13 @@ public sealed class RequisitionBudgetGateway(
         var requisitionCurrency = string.IsNullOrWhiteSpace(currency) ? DefaultCurrency : currency.Trim().ToUpperInvariant();
         var policy = (await settings.ForTenantAsync(cancellationToken).ConfigureAwait(false)).BudgetEnforcementPolicy;
         var checks = new List<CostCenterBudgetCheck>();
-        decimal allocated = 0m, actual = 0m, committed = 0m, residual = 0m, requested = 0m, projected = 0m, overage = 0m;
+        var allocated = 0m;
+        var actual = 0m;
+        var committed = 0m;
+        var residual = 0m;
+        var requested = 0m;
+        var projected = 0m;
+        var overage = 0m;
         foreach (var (key, amount) in amountsByCostCenter)
         {
             var check = await EvaluateAsync(key, Round(amount), requisitionCurrency, fiscalYear, excludeRequisitionId, cancellationToken).ConfigureAwait(false);

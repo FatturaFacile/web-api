@@ -7,6 +7,7 @@ using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.UnitTests.TestDoubles;
+using MediatR;
 
 namespace FatturaFacile.UnitTests.Application.Buying;
 
