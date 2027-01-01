@@ -7,8 +7,8 @@ using FatturaFacile.Application.Messaging;
 namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 
 /// <summary>
-/// The optional fields of an approve or reject request (Laravel "WorkflowActionRequest"). They are validated and
-/// otherwise ignored, as the Laravel manual decision ignores them.
+/// The optional fields of an approve or reject request (Laravel "WorkflowActionRequest"). The reason, else the notes, is
+/// the comment of a decision taken in the approval workflow; the manual decision ignores them.
 /// </summary>
 public sealed record PurchaseOrderDecisionInput
 {

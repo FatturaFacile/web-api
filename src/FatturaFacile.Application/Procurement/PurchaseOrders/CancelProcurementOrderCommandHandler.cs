@@ -3,7 +3,10 @@
 // </copyright>
 
 using FatturaFacile.Application.Budgeting.SpendControl;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.Workflows.Engine;
+using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -22,6 +25,8 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 /// <param name="budgetControl">The spend lock and commitment sync.</param>
+/// <param name="voter">The running approval of the order.</param>
+/// <param name="closer">Closes the approval of a cancelled order.</param>
 public sealed class CancelProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
@@ -30,7 +35,9 @@ public sealed class CancelProcurementOrderCommandHandler(
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
     PurchaseOrderEncumbrancePoster encumbrance,
-    IPurchaseBudgetControl budgetControl)
+    IPurchaseBudgetControl budgetControl,
+    WorkflowSubjectVoter voter,
+    WorkflowInstanceCloser closer)
     : IRequestHandler<CancelProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <summary>
@@ -60,6 +67,12 @@ public sealed class CancelProcurementOrderCommandHandler(
         var payload = new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason };
         await journal.RecordAsync(order.Id, "cancelled", payload, cancellationToken).ConfigureAwait(false);
         await encumbrance.ReleaseAsync(order, reason, cancellationToken).ConfigureAwait(false);
+        var running = await voter.RunningAsync(ProcurementWorkflows.OrderSubject, order.Id, cancellationToken).ConfigureAwait(false);
+        if (running is not null)
+        {
+            _ = await closer.CloseAsync(running, WorkflowAuditEvents.Cancelled, reason, cancellationToken).ConfigureAwait(false);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await budgetControl.SyncAsync(order, cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);

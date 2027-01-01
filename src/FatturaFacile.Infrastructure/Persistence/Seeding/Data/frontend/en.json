@@ -72266,6 +72266,7 @@
   "workflows.subject_types.purchase_order": "Purchase order",
   "workflows.subject_types.purchase_requisition": "Purchase requisition",
   "workflows.subject_types.sales_quote": "Sales quote",
+  "workflows.subject_types.three_way_match": "Three-way match discrepancy",
   "workflows.token.amount": "Amount",
   "workflows.token.comment": "Comment",
   "workflows.token.confirmApprove": "Confirm approval",

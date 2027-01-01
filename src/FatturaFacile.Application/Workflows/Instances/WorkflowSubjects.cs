@@ -23,5 +23,6 @@ public static class WorkflowSubjects
         ["purchase_order"] = ["procurement"],
         ["purchase_requisition"] = ["procurement"],
         ["sales_quote"] = ["invoicing"],
+        ["three_way_match"] = ["procurement"],
     };
 }

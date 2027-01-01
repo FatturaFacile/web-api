@@ -249,9 +249,9 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
     public DateTime? ClosedAt { get; private set; }
 
     /// <summary>
-    /// Gets the approval workflow instance of the order (always empty here: the workflow engine is not ported).
+    /// Gets the latest approval workflow instance of the order.
     /// </summary>
-    public Guid? WorkflowInstanceId { get; }
+    public Guid? WorkflowInstanceId { get; private set; }
 
     /// <summary>
     /// Gets the request for quotation the order was awarded from.
@@ -518,6 +518,23 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
     {
         ChangeStatus(PurchaseOrderStatus.PendingApproval);
         IsLocked = true;
+    }
+
+    /// <summary>
+    /// Links the approval workflow instance the order waits for.
+    /// </summary>
+    /// <param name="instanceId">The instance.</param>
+    public void AttachWorkflow(Guid instanceId) => WorkflowInstanceId = instanceId;
+
+    /// <summary>
+    /// Gives an order whose approval ended without a decision back to its author: an unlocked draft.
+    /// </summary>
+    /// <exception cref="BusinessRuleViolationException">The state machine does not allow the move.</exception>
+    public void ReturnToDraft()
+    {
+        ChangeStatus(PurchaseOrderStatus.Draft);
+        IsLocked = false;
+        WorkflowInstanceId = null;
     }
 
     /// <summary>

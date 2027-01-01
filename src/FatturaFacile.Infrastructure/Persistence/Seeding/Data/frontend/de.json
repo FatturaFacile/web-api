@@ -72266,6 +72266,7 @@
   "workflows.subject_types.purchase_order": "Bestellung",
   "workflows.subject_types.purchase_requisition": "Bestellanforderung",
   "workflows.subject_types.sales_quote": "Verkaufsofferte",
+  "workflows.subject_types.three_way_match": "Abweichung des Drei-Wege-Abgleichs",
   "workflows.token.amount": "Betrag",
   "workflows.token.comment": "Kommentar",
   "workflows.token.confirmApprove": "Genehmigung bestätigen",

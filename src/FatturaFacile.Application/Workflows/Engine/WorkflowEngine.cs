@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FatturaFacile.Application.Abstractions;
@@ -20,13 +21,18 @@ namespace FatturaFacile.Application.Workflows.Engine;
 /// <param name="steps">The steps.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="calendars">The business calendars of the time limits.</param>
+/// <param name="tierSources">The matrices of the modules.</param>
+/// <param name="outcomes">What happens to the documents of closed instances.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the engine.")]
 public sealed class WorkflowEngine(
     WorkflowApproverResolver resolver,
     WorkflowMatrixEvaluator matrices,
     WorkflowAuditTrail trail,
     IRepository<WorkflowInstanceStep> steps,
     IDateTimeProvider clock,
-    WorkflowCalendars calendars)
+    WorkflowCalendars calendars,
+    IEnumerable<IWorkflowTierSource> tierSources,
+    WorkflowOutcomeDispatcher outcomes)
 {
     private const int MaxHops = 200;
 
@@ -78,10 +84,7 @@ public sealed class WorkflowEngine(
     public Task CloseAsync(WorkflowRun run, string status, string eventType, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
-        CancelPending(run);
-        run.Instance.Status = status;
-        run.Instance.CompletedAt = clock.UtcNow;
-        return trail.RecordAsync(run.Instance, eventType, actorId, stepId: null, Data(("status", status)), cancellationToken);
+        return CloseCoreAsync(run, status, eventType, actorId, cancellationToken);
     }
 
     /// <summary>Stores the steps the engine created or changed.</summary>
@@ -180,6 +183,15 @@ public sealed class WorkflowEngine(
                     && Count(votes, WorkflowStepStatuses.Approved) >= WorkflowQuorum.Required(n.ApprovalType, votes.Count);
             });
 
+    private async Task CloseCoreAsync(WorkflowRun run, string status, string eventType, Guid? actorId, CancellationToken cancellationToken)
+    {
+        CancelPending(run);
+        run.Instance.Status = status;
+        run.Instance.CompletedAt = clock.UtcNow;
+        await trail.RecordAsync(run.Instance, eventType, actorId, stepId: null, Data(("status", status)), cancellationToken).ConfigureAwait(false);
+        await outcomes.ApplyAsync(run.Instance, actorId ?? run.ActorId, cancellationToken).ConfigureAwait(false);
+    }
+
     private Task FollowAsync(WorkflowRun run, WorkflowNode node, string trigger, int hops, CancellationToken cancellationToken) =>
         Exit(run, node, trigger) is { } exit
             ? EnterAsync(run, run.Nodes[exit.ToNodeId], hops + 1, cancellationToken)
@@ -267,7 +279,10 @@ public sealed class WorkflowEngine(
 
     private async Task AssignByMatrixAsync(WorkflowRun run, WorkflowNode node, CancellationToken cancellationToken)
     {
-        var result = await matrices.EvaluateAsync(run.Instance.ApprovableType, Attributes(run), matrixId: null, cancellationToken).ConfigureAwait(false);
+        var source = tierSources.FirstOrDefault(s => s.Handles(run.Instance.ApprovableType, node));
+        var result = source is null
+            ? await matrices.EvaluateAsync(run.Instance.ApprovableType, Attributes(run), matrixId: null, cancellationToken).ConfigureAwait(false)
+            : await source.PlanAsync(run.Instance, cancellationToken).ConfigureAwait(false);
         if (result.AutoApproved)
         {
             await AutoApproveAsync(run, node, cancellationToken).ConfigureAwait(false);

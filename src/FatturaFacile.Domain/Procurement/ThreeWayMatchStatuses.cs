@@ -35,6 +35,11 @@ public static class ThreeWayMatchStatuses
     public const string OverrideApproved = "override_approved";
 
     /// <summary>
+    /// The variance was refused by its approvers.
+    /// </summary>
+    public const string Rejected = "rejected";
+
+    /// <summary>
     /// Gets the statuses that leave the invoice payable.
     /// </summary>
     public static IReadOnlyList<string> Clearing { get; } = [Matched, OverrideApproved];

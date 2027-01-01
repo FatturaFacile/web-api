@@ -11,6 +11,7 @@ using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Procurement.SupplierInvoiceApprovals;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -62,6 +63,67 @@ public sealed class ProcurementSupplierInvoiceApprovalsController(ISender mediat
         var command = await SupplierInvoiceApprovalPayload.Parse(body).EnsureAsync(id, cancellationToken).ConfigureAwait(false);
         var approval = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("procurement.messages.supplier_invoice_approval_submitted", "Supplier invoice submitted for approval successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(approval, message));
+    }
+
+    /// <summary>
+    /// Approves the pending level of the approval of a supplier invoice. Only an approver of that level may, never the
+    /// submitter. The body ("comment") is optional. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The supplier invoice.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="body">The optional JSON body.</param>
+    /// <returns>The approval.</returns>
+    [HttpPost("approve", Name = "procurement.supplier-invoices.approve")]
+    [ModuleAccess(ProcurementModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SupplierInvoiceApprovalDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Approve(
+        Guid id,
+        [FromServices] IValidator<DecideSupplierInvoiceApprovalCommand> validator,
+        CancellationToken cancellationToken,
+        [FromBody] JsonElement? body = null) =>
+        DecideAsync(id, approve: true, validator, body, cancellationToken);
+
+    /// <summary>
+    /// Rejects the approval of a supplier invoice: the payment stays blocked until it is submitted again.
+    /// </summary>
+    /// <param name="id">The supplier invoice.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="body">The optional JSON body.</param>
+    /// <returns>The approval.</returns>
+    [HttpPost("reject", Name = "procurement.supplier-invoices.reject")]
+    [ModuleAccess(ProcurementModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SupplierInvoiceApprovalDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Reject(
+        Guid id,
+        [FromServices] IValidator<DecideSupplierInvoiceApprovalCommand> validator,
+        CancellationToken cancellationToken,
+        [FromBody] JsonElement? body = null) =>
+        DecideAsync(id, approve: false, validator, body, cancellationToken);
+
+    private async Task<IActionResult> DecideAsync(
+        Guid id,
+        bool approve,
+        IValidator<DecideSupplierInvoiceApprovalCommand> validator,
+        JsonElement? body,
+        CancellationToken cancellationToken)
+    {
+        var command = await SupplierInvoiceDecisionPayload.Parse(body).EnsureAsync(id, approve, validator, cancellationToken).ConfigureAwait(false);
+        var approval = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var (key, fallback) = approve
+            ? ("procurement.messages.supplier_invoice_approved", "Supplier invoice approval recorded successfully")
+            : ("procurement.messages.supplier_invoice_rejected", "Supplier invoice rejected successfully");
+        var message = await messages.TranslateAsync(key, fallback, cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(approval, message));
     }
 }

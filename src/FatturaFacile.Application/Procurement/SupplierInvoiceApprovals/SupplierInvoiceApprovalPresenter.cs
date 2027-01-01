@@ -21,9 +21,9 @@ public static class SupplierInvoiceApprovalPresenter
     /// Maps the approval of an invoice.
     /// </summary>
     /// <param name="invoice">The invoice.</param>
-    /// <param name="steps">The levels the approval goes through (only while it is running).</param>
+    /// <param name="steps">The steps of the approval.</param>
     /// <returns>The resource.</returns>
-    public static SupplierInvoiceApprovalDto Map(PassiveInvoice invoice, IReadOnlyList<InvoiceApprovalStep> steps)
+    public static SupplierInvoiceApprovalDto Map(PassiveInvoice invoice, IReadOnlyList<SupplierInvoiceApprovalStepDto> steps)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(steps);
@@ -34,13 +34,20 @@ public static class SupplierInvoiceApprovalPresenter
             invoice.CostCenterId,
             invoice.ApprovalWorkflowInstanceId,
             invoice.ApprovalDecidedAt,
-            [
-                .. steps.OrderBy(step => step.TierLevel).Select(step => new SupplierInvoiceApprovalStepDto(
-                    Id: null,
-                    step.TierLevel,
-                    string.Equals(step.ApproverType, ApproverTypes.Role, StringComparison.Ordinal) ? step.ApproverValue : null,
-                    string.Equals(step.ApproverType, ApproverTypes.User, StringComparison.Ordinal) ? step.ApproverValue : null,
-                    PendingStep)),
-            ]);
+            steps);
     }
+
+    /// <summary>
+    /// Maps a level that has no step yet.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="approverType">"role" or "user".</param>
+    /// <param name="approverValue">The role or the user.</param>
+    /// <returns>The pending step.</returns>
+    public static SupplierInvoiceApprovalStepDto Step(int level, string approverType, string approverValue) => new(
+        Id: null,
+        level,
+        string.Equals(approverType, ApproverTypes.Role, StringComparison.Ordinal) ? approverValue : null,
+        string.Equals(approverType, ApproverTypes.User, StringComparison.Ordinal) ? approverValue : null,
+        PendingStep);
 }

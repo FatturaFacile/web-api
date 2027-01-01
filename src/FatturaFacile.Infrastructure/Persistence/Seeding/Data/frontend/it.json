@@ -72266,6 +72266,7 @@
   "workflows.subject_types.purchase_order": "Ordine d’acquisto",
   "workflows.subject_types.purchase_requisition": "Richiesta d’acquisto",
   "workflows.subject_types.sales_quote": "Preventivo di vendita",
+  "workflows.subject_types.three_way_match": "Discrepanza del controllo a tre vie",
   "workflows.token.amount": "Importo",
   "workflows.token.comment": "Commento",
   "workflows.token.confirmApprove": "Conferma approvazione",

@@ -69,7 +69,7 @@ public sealed class WorkflowInstancesTests(ApiFactory factory) : IClassFixture<A
         using var list = await owner.GetAtAsync($"{Root}/instances?approvable_type=purchase_order&approvable_id={order}&status=approved");
         Assert.Single((await DataAsync(list)).EnumerateArray());
         using var types = await owner.GetAtAsync($"{Root}/subject-types");
-        Assert.Equal(13, (await DataAsync(types)).GetArrayLength());
+        Assert.Equal(14, (await DataAsync(types)).GetArrayLength());
     }
 
     [Fact]

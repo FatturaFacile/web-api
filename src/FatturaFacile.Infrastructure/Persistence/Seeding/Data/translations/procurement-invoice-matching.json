@@ -19,7 +19,9 @@
     "procurement.messages.three_way_match_executed": "Three-way match executed successfully",
     "procurement.messages.three_way_variance_approved": "Variance approved successfully",
     "procurement.messages.supplier_invoice_approval_retrieved": "Supplier invoice approval retrieved successfully",
-    "procurement.messages.supplier_invoice_approval_submitted": "Supplier invoice submitted for approval successfully"
+    "procurement.messages.supplier_invoice_approval_submitted": "Supplier invoice submitted for approval successfully",
+    "procurement.messages.supplier_invoice_approved": "Supplier invoice approval recorded successfully",
+    "procurement.messages.supplier_invoice_rejected": "Supplier invoice rejected successfully"
   },
   "it-IT": {
     "procurement.messages.invoice_match_runs_retrieved": "Esecuzioni del matching fatture recuperate con successo",
@@ -41,7 +43,9 @@
     "procurement.messages.three_way_match_executed": "Three-way match eseguito con successo",
     "procurement.messages.three_way_variance_approved": "Scostamento approvato con successo",
     "procurement.messages.supplier_invoice_approval_retrieved": "Approvazione della fattura fornitore recuperata con successo",
-    "procurement.messages.supplier_invoice_approval_submitted": "Fattura fornitore inviata in approvazione con successo"
+    "procurement.messages.supplier_invoice_approval_submitted": "Fattura fornitore inviata in approvazione con successo",
+    "procurement.messages.supplier_invoice_approved": "Approvazione della fattura fornitore registrata con successo",
+    "procurement.messages.supplier_invoice_rejected": "Fattura fornitore rifiutata con successo"
   },
   "it-CH": {
     "procurement.messages.invoice_match_runs_retrieved": "Esecuzioni del matching fatture recuperate con successo",
@@ -63,7 +67,9 @@
     "procurement.messages.three_way_match_executed": "Three-way match eseguito con successo",
     "procurement.messages.three_way_variance_approved": "Scostamento approvato con successo",
     "procurement.messages.supplier_invoice_approval_retrieved": "Approvazione della fattura fornitore recuperata con successo",
-    "procurement.messages.supplier_invoice_approval_submitted": "Fattura fornitore inviata in approvazione con successo"
+    "procurement.messages.supplier_invoice_approval_submitted": "Fattura fornitore inviata in approvazione con successo",
+    "procurement.messages.supplier_invoice_approved": "Approvazione della fattura fornitore registrata con successo",
+    "procurement.messages.supplier_invoice_rejected": "Fattura fornitore rifiutata con successo"
   },
   "de-CH": {
     "procurement.messages.invoice_match_runs_retrieved": "Rechnungsabgleich-Läufe erfolgreich abgerufen",
@@ -85,7 +91,9 @@
     "procurement.messages.three_way_match_executed": "Dreifach-Abgleich erfolgreich ausgeführt",
     "procurement.messages.three_way_variance_approved": "Abweichung erfolgreich genehmigt",
     "procurement.messages.supplier_invoice_approval_retrieved": "Freigabe der Lieferantenrechnung erfolgreich abgerufen",
-    "procurement.messages.supplier_invoice_approval_submitted": "Lieferantenrechnung erfolgreich zur Freigabe eingereicht"
+    "procurement.messages.supplier_invoice_approval_submitted": "Lieferantenrechnung erfolgreich zur Freigabe eingereicht",
+    "procurement.messages.supplier_invoice_approved": "Freigabe der Lieferantenrechnung erfolgreich erfasst",
+    "procurement.messages.supplier_invoice_rejected": "Lieferantenrechnung erfolgreich abgelehnt"
   },
   "fr-CH": {
     "procurement.messages.invoice_match_runs_retrieved": "Exécutions du rapprochement des factures récupérées avec succès",
@@ -107,6 +115,8 @@
     "procurement.messages.three_way_match_executed": "Rapprochement à trois voies exécuté avec succès",
     "procurement.messages.three_way_variance_approved": "Écart approuvé avec succès",
     "procurement.messages.supplier_invoice_approval_retrieved": "Approbation de la facture fournisseur récupérée avec succès",
-    "procurement.messages.supplier_invoice_approval_submitted": "Facture fournisseur soumise à approbation avec succès"
+    "procurement.messages.supplier_invoice_approval_submitted": "Facture fournisseur soumise à approbation avec succès",
+    "procurement.messages.supplier_invoice_approved": "Approbation de la facture fournisseur enregistrée avec succès",
+    "procurement.messages.supplier_invoice_rejected": "Facture fournisseur refusée avec succès"
   }
 }
