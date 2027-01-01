@@ -56,8 +56,8 @@ public sealed class CrmMarketingTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         var world = await factory.SeedCrmWorldAsync("Segments");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var contact = await factory.AddContactAsync(world.TenantId, "Gamma SA");
-        _ = await factory.AddContactAsync(world.TenantId, "Delta SA", country: "IT");
+        var contact = await factory.AddContactAsync(world.Tenant, "Gamma SA");
+        _ = await factory.AddContactAsync(world.Tenant, "Delta SA", country: "IT");
 
         var segment = (await ReadAsync(
             await client.PostAsJsonAsync(Root + "/segments", new { name = "Swiss", entity = "contacts", filters = new[] { new { field = "country", @operator = "eq", value = "CH" } } }),
@@ -93,8 +93,8 @@ public sealed class CrmMarketingTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         var world = await factory.SeedCrmWorldAsync("ContactMerge");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var survivor = await factory.AddContactAsync(world.TenantId, "Epsilon SA");
-        var merged = await factory.AddContactAsync(world.TenantId, "Epsilon", configure: c => c.SetChannels("info@epsilon.test", "+41911234567"));
+        var survivor = await factory.AddContactAsync(world.Tenant, "Epsilon SA");
+        var merged = await factory.AddContactAsync(world.Tenant, "Epsilon", configure: c => c.SetChannels("info@epsilon.test", "+41911234567"));
         _ = await client.CreateAddressAsync(merged);
 
         var merge = await ReadAsync(await client.PostAsJsonAsync(Root + "/contact-merges", new { survivor_id = survivor, merged_id = merged }), HttpStatusCode.Created);
