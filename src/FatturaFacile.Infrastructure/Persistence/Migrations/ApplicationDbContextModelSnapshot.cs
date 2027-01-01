@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101211122_AddVendorRatingAndBidMinimumOrder";
+    public override string LastMigrationId => "20270101232753_AddSupplierOrderCollaboration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -146012,6 +146012,296 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("supplier_rating_snapshots");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderAttachmentShare", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_name");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("kind");
+
+                b.Property<string>("MimeType")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("mime_type");
+
+                b.Property<Guid>("PurchaseOrderId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("purchase_order_id");
+
+                b.Property<Guid?>("PurchaseOrderLineId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("purchase_order_line_id");
+
+                b.Property<Guid?>("SharedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("shared_by");
+
+                b.Property<long>("SizeBytes")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("size_bytes");
+
+                b.Property<string>("StoragePath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("storage_path");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("title");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "PurchaseOrderId");
+
+                b.ToTable("sp_order_attachment_shares");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderChangeProposal", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("ConfirmationId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("confirmation_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DecidedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionReason")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("decision_reason");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("HeaderNote")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("header_note");
+
+                b.Property<decimal>("OriginalTotalNet")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("original_total_net");
+
+                b.Property<decimal>("ProposedTotalNet")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proposed_total_net");
+
+                b.Property<Guid>("PurchaseOrderId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("purchase_order_id");
+
+                b.Property<Guid?>("RequestedByUserId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("requested_by_user_id");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<DateTime>("SubmittedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("submitted_at");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateTime?>("WithdrawnAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("withdrawn_at");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "PurchaseOrderId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_sp_order_change_proposals_open")
+                    .HasFilter("deleted_at IS NULL AND status = 'PENDING'");
+
+                b.HasIndex("TenantId", "SupplierId", "Status");
+
+                b.ToTable("sp_order_change_proposals");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderChangeProposalLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("description");
+
+                b.Property<int>("LineNumber")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("line_number");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("note");
+
+                b.Property<DateOnly?>("OriginalDeliveryDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("original_delivery_date");
+
+                b.Property<decimal>("OriginalQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("original_quantity");
+
+                b.Property<decimal>("OriginalUnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("original_unit_price");
+
+                b.Property<Guid>("ProposalId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proposal_id");
+
+                b.Property<DateOnly?>("ProposedDeliveryDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proposed_delivery_date");
+
+                b.Property<decimal?>("ProposedQuantity")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proposed_quantity");
+
+                b.Property<decimal?>("ProposedUnitPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("proposed_unit_price");
+
+                b.Property<Guid>("PurchaseOrderLineId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("purchase_order_line_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("Uom")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("uom");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProposalId");
+
+                b.HasIndex("TenantId", "ProposalId");
+
+                b.ToTable("sp_order_change_proposal_lines");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierActivityLog", b =>
             {
                 b.Property<Guid>("Id")
@@ -176405,6 +176695,36 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("FatturaFacile.Domain.Procurement.Supplier", null)
                     .WithMany()
                     .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderAttachmentShare", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderChangeProposal", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.OrderChangeProposalLine", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.SupplierPortals.OrderChangeProposal", null)
+                    .WithMany()
+                    .HasForeignKey("ProposalId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 

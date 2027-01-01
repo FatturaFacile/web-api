@@ -65,7 +65,7 @@ public sealed class OrderCollaborationRulesTests
     public async Task Upload_RefusesOtherFiles()
     {
         var validator = new UploadOrderAttachmentCommandValidator();
-        var good = new UploadOrderAttachmentCommand(Guid.NewGuid(), "drawing", Title: null, PurchaseOrderLineId: null, "part.step", new byte[] { 1 });
+        var good = new UploadOrderAttachmentCommand(Guid.NewGuid(), "drawing", Title: null, PurchaseOrderLineId: null, "part.step", new byte[1]);
 
         Assert.True((await validator.ValidateAsync(good)).IsValid);
         Assert.False((await validator.ValidateAsync(good with { FileName = "run.exe" })).IsValid);

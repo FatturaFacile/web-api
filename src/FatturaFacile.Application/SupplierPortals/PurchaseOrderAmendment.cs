@@ -75,7 +75,10 @@ public sealed class PurchaseOrderAmendment(
         PurchasePricing.NormalizeCascade(
             [.. (JsonSerializer.Deserialize<List<string>>(stored) ?? []).Select(step => decimal.Parse(step, NumberStyles.Number, CultureInfo.InvariantCulture))]);
 
-    // The supplier proposes the net price; the list price it derives from follows the discount cascade.
+    /// <summary>The supplier proposes the net price; the list price it derives from follows the discount cascade.</summary>
+    /// <param name="line">The order line.</param>
+    /// <param name="price">The proposed net price.</param>
+    /// <returns>The list price.</returns>
     private static decimal ListPriceOf(PurchaseOrderLine line, decimal price)
     {
         if (line.DiscountCascade is not { Length: > 0 } stored)

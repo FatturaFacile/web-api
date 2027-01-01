@@ -8,6 +8,7 @@ using FatturaFacile.Api.SupplierPortals;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.SupplierPortals;
+using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -23,7 +24,6 @@ namespace FatturaFacile.Api.Controllers;
 [RequireTenantContext]
 public sealed class SupplierPortalOrderCollaborationController(ISender mediator) : ControllerBase
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     /// <summary>Lists the change proposals of the suppliers.</summary>
     /// <param name="status">The status.</param>
     /// <param name="supplierId">The supplier.</param>
@@ -32,6 +32,7 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
     /// <param name="perPage">The page size.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     [HttpGet("change-proposals", Name = "supplier-portal.change-proposals.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -56,7 +57,7 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpPost("change-proposals/{id:guid}/approve", Name = "supplier-portal.change-proposals.approve")]
-    [ModuleAccess(SupplierPortalVocabulary.Module)]
+    [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -70,7 +71,7 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpPost("change-proposals/{id:guid}/reject", Name = "supplier-portal.change-proposals.reject")]
-    [ModuleAccess(SupplierPortalVocabulary.Module)]
+    [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -95,12 +96,13 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpPost("purchase-orders/{id:guid}/attachments", Name = "supplier-portal.order-attachments.store")]
-    [ModuleAccess(SupplierPortalVocabulary.Module)]
+    [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(OrderCollaborationRules.MaxAttachmentBytes + 65536)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
     public async Task<IActionResult> Upload(Guid id, [FromForm] OrderAttachmentForm form, CancellationToken cancellationToken)
     {
         var command = await OrderAttachmentForm.ToCommandAsync(id, form, cancellationToken).ConfigureAwait(false);
@@ -112,7 +114,7 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpDelete("order-attachment-shares/{id:guid}", Name = "supplier-portal.order-attachments.destroy")]
-    [ModuleAccess(SupplierPortalVocabulary.Module)]
+    [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Unshare(Guid id, CancellationToken cancellationToken)
