@@ -1,4 +1,4 @@
-﻿// <copyright file="VendorRatingDowngradeNotice.cs" company="Fattura Facile">
+// <copyright file="VendorRatingDowngradeNotice.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
