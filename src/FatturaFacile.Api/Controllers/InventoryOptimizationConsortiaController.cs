@@ -52,11 +52,10 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Create([FromBody] CreateConsortiumCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> Create([FromBody] CreateConsortiumCommand body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
+        return CreateCoreAsync(body, cancellationToken);
     }
 
     /// <summary>One consortium.</summary>
@@ -83,14 +82,13 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(
+    public Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateConsortiumCommand body,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return UpdateCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Replaces the price breaks.</summary>
@@ -103,14 +101,13 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> PriceBreaks(
+    public Task<IActionResult> PriceBreaks(
         Guid id,
         [FromBody] SyncPriceBreaksCommand body,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return PriceBreaksCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Invites a company; it takes part only after accepting.</summary>
@@ -124,14 +121,13 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Invite(
+    public Task<IActionResult> Invite(
         Guid id,
         [FromBody] InviteConsortiumMemberCommand body,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "consortium_member_invited", "Company invited.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
+        return InviteCoreAsync(id, body, cancellationToken);
     }
 
     /// <summary>Sets the fixed share of a member.</summary>
@@ -145,15 +141,14 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> UpdateMember(
+    public Task<IActionResult> UpdateMember(
         Guid id,
         Guid memberId,
         [FromBody] ShareBody body,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(new UpdateConsortiumMemberCommand(id, memberId, body.SharePct), cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return UpdateMemberCoreAsync(id, memberId, body, cancellationToken);
     }
 
     /// <summary>Removes a member other than the coordinator.</summary>
@@ -319,12 +314,47 @@ public sealed class InventoryOptimizationConsortiaController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Respond(
+    public Task<IActionResult> Respond(
         Guid id,
         [FromBody] DecisionBody body,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
+        return RespondCoreAsync(id, body, cancellationToken);
+    }
+
+    private async Task<IActionResult> CreateCoreAsync(CreateConsortiumCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> UpdateCoreAsync(Guid id, UpdateConsortiumCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { Id = id }, cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> PriceBreaksCoreAsync(Guid id, SyncPriceBreaksCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> InviteCoreAsync(Guid id, InviteConsortiumMemberCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body with { ConsortiumId = id }, cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "consortium_member_invited", "Company invited.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> UpdateMemberCoreAsync(Guid id, Guid memberId, ShareBody body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new UpdateConsortiumMemberCommand(id, memberId, body.SharePct), cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "consortium_saved", "Consortium saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> RespondCoreAsync(Guid id, DecisionBody body, CancellationToken cancellationToken)
+    {
         var result = await mediator.Send(new RespondConsortiumInvitationCommand(id, body.Decision), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "consortium_invitation_answered", "Answer recorded.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }

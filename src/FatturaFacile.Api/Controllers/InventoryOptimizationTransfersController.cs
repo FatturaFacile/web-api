@@ -59,11 +59,10 @@ public sealed class InventoryOptimizationTransfersController(ISender mediator, R
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> BulkApprove([FromBody] TransferIdsBody body, CancellationToken cancellationToken)
+    public Task<IActionResult> BulkApprove([FromBody] TransferIdsBody body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(new BulkApproveTransferSuggestionsCommand(body.Ids), cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "transfers_bulk_approved", "Transfers processed.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return BulkApproveCoreAsync(body, cancellationToken);
     }
 
     /// <summary>Approves a suggestion and creates the transfer order.</summary>
@@ -127,9 +126,20 @@ public sealed class InventoryOptimizationTransfersController(ISender mediator, R
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> CreatePurchaseDrafts([FromBody] CreatePurchaseDraftsCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> CreatePurchaseDrafts([FromBody] CreatePurchaseDraftsCommand body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
+        return CreatePurchaseDraftsCoreAsync(body, cancellationToken);
+    }
+
+    private async Task<IActionResult> BulkApproveCoreAsync(TransferIdsBody body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new BulkApproveTransferSuggestionsCommand(body.Ids), cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "transfers_bulk_approved", "Transfers processed.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> CreatePurchaseDraftsCoreAsync(CreatePurchaseDraftsCommand body, CancellationToken cancellationToken)
+    {
         var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "purchase_draft_created", "Requisition draft created.", StatusCodes.Status201Created, cancellationToken).ConfigureAwait(false);
     }

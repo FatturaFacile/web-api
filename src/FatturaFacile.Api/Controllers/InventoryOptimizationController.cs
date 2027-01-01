@@ -49,11 +49,10 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> SavePolicy([FromBody] SaveOptimizationPolicyCommand body, CancellationToken cancellationToken)
+    public Task<IActionResult> SavePolicy([FromBody] SaveOptimizationPolicyCommand body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "policy_saved", "Policy saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return SavePolicyCoreAsync(body, cancellationToken);
     }
 
     /// <summary>Classifies the items and recalculates the stock parameters.</summary>
@@ -186,11 +185,10 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Simulate([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
+    public Task<IActionResult> Simulate([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var result = await mediator.Send(new SimulateServiceLevelsQuery(body.WarehouseId, body.ServiceLevels), cancellationToken).ConfigureAwait(false);
-        return await AnswerAsync(result, "simulated", "Simulation ready.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+        return SimulateCoreAsync(body, cancellationToken);
     }
 
     /// <summary>Applies the simulated service levels to the policy.</summary>
@@ -201,9 +199,26 @@ public sealed class InventoryOptimizationController(ISender mediator, ResourceMe
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Apply([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
+    public Task<IActionResult> Apply([FromBody] ServiceLevelsBody body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
+        return ApplyCoreAsync(body, cancellationToken);
+    }
+
+    private async Task<IActionResult> SavePolicyCoreAsync(SaveOptimizationPolicyCommand body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(body, cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "policy_saved", "Policy saved.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> SimulateCoreAsync(ServiceLevelsBody body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SimulateServiceLevelsQuery(body.WarehouseId, body.ServiceLevels), cancellationToken).ConfigureAwait(false);
+        return await AnswerAsync(result, "simulated", "Simulation ready.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> ApplyCoreAsync(ServiceLevelsBody body, CancellationToken cancellationToken)
+    {
         var result = await mediator.Send(new ApplyServiceLevelsCommand(body.WarehouseId, body.ServiceLevels), cancellationToken).ConfigureAwait(false);
         return await AnswerAsync(result, "simulation_applied", "Service levels applied.", StatusCodes.Status200OK, cancellationToken).ConfigureAwait(false);
     }
