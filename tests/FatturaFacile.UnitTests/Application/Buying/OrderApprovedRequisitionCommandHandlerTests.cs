@@ -4,7 +4,7 @@
 
 using FatturaFacile.Application.Buying.Requisitions;
 using FatturaFacile.Domain.Buying.Requisitions;
-using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Buying;
@@ -31,7 +31,7 @@ public sealed class OrderApprovedRequisitionCommandHandlerTests : IDisposable
         Assert.Equal(RequisitionStatuses.Ordered, dto!.Status);
         var orders = _harness.Repository<PurchaseOrder>().Items;
         Assert.Equal(2, orders.Count);
-        Assert.All(orders, o => Assert.Equal((requisition.Id, PurchaseOrderStatus.Draft), (o.PurchaseRequisitionId!.Value, o.Status)));
+        Assert.All(orders, o => Assert.Equal(((Guid?)requisition.Id, PurchaseOrderStatus.Draft), (o.PurchaseRequisitionId, o.Status)));
         Assert.Equal([creator], _harness.ActedAs);
         _harness.Transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

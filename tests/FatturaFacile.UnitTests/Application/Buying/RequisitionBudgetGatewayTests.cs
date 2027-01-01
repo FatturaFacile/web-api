@@ -3,11 +3,11 @@
 // </copyright>
 
 using FatturaFacile.Application.Buying.Requisitions;
-using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.Procurement.Rfqs;
+using FatturaFacile.Application.Procurement.Settings;
 using FatturaFacile.Domain.Budgeting;
 using FatturaFacile.Domain.Controlling;
 using FatturaFacile.Domain.Ledger;
-using FatturaFacile.Domain.Repositories;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Buying;
@@ -23,7 +23,7 @@ public sealed class RequisitionBudgetGatewayTests : IDisposable
     {
         var center = Guid.NewGuid();
 
-        var check = await CheckAsync(new() { [center.ToString()] = 100m, [IRequisitionBudgetGateway.Unassigned] = 5m });
+        var check = await CheckAsync(new() { [center.ToString()] = 100m, ["__UNASSIGNED__"] = 5m });
 
         Assert.Equal((false, false, 105m), (check.HasConfiguredBudget, check.IsOverBudget, check.RequestedAmount));
         Assert.All(check.CostCenters!, c => Assert.Equal(BudgetAllocation.None, c.Source));
