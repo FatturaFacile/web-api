@@ -3,8 +3,11 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
+using FatturaFacile.Application.Workflows.Engine;
+using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
@@ -15,7 +18,7 @@ namespace FatturaFacile.Application.Procurement.ThreeWayMatching;
 
 /// <summary>
 /// Handles <see cref="ApproveThreeWayVarianceCommand"/> (Laravel "ThreeWayMatchingService::approveVariance"): the invoice is
-/// released for payment.
+/// released for payment. The manual override closes the discrepancy workflow that may run on the log.
 /// </summary>
 /// <param name="logs">The match logs.</param>
 /// <param name="invoices">The supplier invoices.</param>
@@ -24,6 +27,8 @@ namespace FatturaFacile.Application.Procurement.ThreeWayMatching;
 /// <param name="currentUser">The current user.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="voter">The running discrepancy workflow.</param>
+/// <param name="closer">Closes that workflow.</param>
 public sealed class ApproveThreeWayVarianceCommandHandler(
     IRepository<ThreeWayMatchLog> logs,
     IRepository<PassiveInvoice> invoices,
@@ -31,7 +36,9 @@ public sealed class ApproveThreeWayVarianceCommandHandler(
     IInvoiceHoldGateway holds,
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    WorkflowSubjectVoter voter,
+    WorkflowInstanceCloser closer)
     : IRequestHandler<ApproveThreeWayVarianceCommand, ThreeWayMatchLogDto>
 {
     /// <inheritdoc/>
@@ -48,6 +55,12 @@ public sealed class ApproveThreeWayVarianceCommandHandler(
         if (!ThreeWayMatchStatuses.Approvable.Contains(log.MatchStatus, StringComparer.Ordinal))
         {
             throw ProcurementErrors.RuleViolation("match_status", $"A match in status {log.MatchStatus} has no variance to approve.");
+        }
+
+        var running = await voter.RunningAsync(ProcurementWorkflows.MatchSubject, log.Id, cancellationToken).ConfigureAwait(false);
+        if (running is not null)
+        {
+            _ = await closer.CloseAsync(running, WorkflowAuditEvents.Cancelled, "Variance approved by hand.", cancellationToken).ConfigureAwait(false);
         }
 
         log.ApproveVariance(currentUser.UserId, request.Reason!.Trim(), clock.UtcNow);

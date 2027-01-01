@@ -26,6 +26,7 @@ namespace FatturaFacile.Application.Workflows.Engine;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="calendars">The business calendars.</param>
 /// <param name="notifier">The approval links.</param>
+/// <param name="outcomes">What happens to the documents of closed instances.</param>
 public sealed class ProcessWorkflowStepClockCommandHandler(
     IRepository<WorkflowInstanceStep> steps,
     IRepository<WorkflowInstance> instances,
@@ -39,7 +40,8 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork,
     WorkflowCalendars calendars,
-    WorkflowApprovalNotifier notifier)
+    WorkflowApprovalNotifier notifier,
+    WorkflowOutcomeDispatcher outcomes)
     : IRequestHandler<ProcessWorkflowStepClockCommand, bool>
 {
     /// <inheritdoc/>
@@ -95,6 +97,7 @@ public sealed class ProcessWorkflowStepClockCommandHandler(
             await notifier.NotifyAsync(instance, assigned, cancellationToken).ConfigureAwait(false);
             await engine.SaveStepsAsync(run, cancellationToken).ConfigureAwait(false);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await outcomes.CompleteAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return changed;

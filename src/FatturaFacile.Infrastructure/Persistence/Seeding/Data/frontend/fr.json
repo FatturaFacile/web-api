@@ -72266,6 +72266,7 @@
   "workflows.subject_types.purchase_order": "Commande d’achat",
   "workflows.subject_types.purchase_requisition": "Demande d’achat",
   "workflows.subject_types.sales_quote": "Devis de vente",
+  "workflows.subject_types.three_way_match": "Écart du rapprochement à trois voies",
   "workflows.token.amount": "Montant",
   "workflows.token.comment": "Commentaire",
   "workflows.token.confirmApprove": "Confirmer l’approbation",

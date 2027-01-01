@@ -165,9 +165,9 @@ public sealed class PassiveInvoice(Guid supplierId, string invoiceNumber, DateOn
     public Guid? CostCenterId { get; private set; }
 
     /// <summary>
-    /// Gets the approval workflow instance (owned by the approval flow, not ported yet).
+    /// Gets the latest approval workflow instance.
     /// </summary>
-    public Guid? ApprovalWorkflowInstanceId { get; }
+    public Guid? ApprovalWorkflowInstanceId { get; private set; }
 
     /// <summary>
     /// Gets the user who submitted the document for approval.
@@ -385,6 +385,34 @@ public sealed class PassiveInvoice(Guid supplierId, string invoiceNumber, DateOn
     }
 
     /// <summary>
+    /// Makes a new document wait for a submission to the approval: its payment waits too.
+    /// </summary>
+    public void AwaitSubmission() => ApprovalStatus = PassiveInvoiceStatuses.ApprovalPending;
+
+    /// <summary>
+    /// Links the approval workflow instance the document waits for.
+    /// </summary>
+    /// <param name="instanceId">The instance.</param>
+    public void AttachWorkflow(Guid instanceId) => ApprovalWorkflowInstanceId = instanceId;
+
+    /// <summary>
+    /// Records the decision of the approval. While the three-way match blocks the document, the decision is kept for when
+    /// the block is lifted.
+    /// </summary>
+    /// <param name="approved">Whether the document was approved.</param>
+    /// <param name="at">When.</param>
+    public void DecideApproval(bool approved, DateTime at)
+    {
+        MoveApproval(approved ? PassiveInvoiceStatuses.ApprovalApproved : PassiveInvoiceStatuses.ApprovalRejected);
+        ApprovalDecidedAt = at;
+    }
+
+    /// <summary>
+    /// Gives back to "pending" a document whose approval ended without a decision.
+    /// </summary>
+    public void ResetApproval() => MoveApproval(PassiveInvoiceStatuses.ApprovalPending);
+
+    /// <summary>
     /// Marks the document as paid without a payment (nothing was left to pay).
     /// </summary>
     public void MarkPaid() => PaymentStatus = PassiveInvoiceStatuses.Paid;
@@ -394,4 +422,23 @@ public sealed class PassiveInvoice(Guid supplierId, string invoiceNumber, DateOn
     /// </summary>
     /// <param name="journalEntryId">The entry.</param>
     public void LinkJournalEntry(Guid journalEntryId) => GlJournalEntryId = journalEntryId;
+
+    private void MoveApproval(string status)
+    {
+        var blocked = string.Equals(ApprovalStatus, PassiveInvoiceStatuses.ApprovalMatchBlocked, StringComparison.Ordinal);
+        var current = blocked ? ApprovalStatusBeforeBlock : ApprovalStatus;
+        if (!string.Equals(current, PassiveInvoiceStatuses.ApprovalInApproval, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (blocked)
+        {
+            ApprovalStatusBeforeBlock = status;
+        }
+        else
+        {
+            ApprovalStatus = status;
+        }
+    }
 }

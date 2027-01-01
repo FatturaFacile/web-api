@@ -149,4 +149,21 @@ public sealed class ThreeWayMatchLog(Guid purchaseOrderId, Guid purchaseReceiptI
         OverrideAt = at;
         OverrideReason = CatalogText.Required(reason, ReasonMaxLength, nameof(reason));
     }
+
+    /// <summary>
+    /// Records that the variance was handed to a workflow.
+    /// </summary>
+    public void Escalate() => MatchStatus = ThreeWayMatchStatuses.EscalatedToWorkflow;
+
+    /// <summary>
+    /// Records that the approvers refused the variance: the invoice stays blocked.
+    /// </summary>
+    /// <param name="approver">Who refused.</param>
+    /// <param name="at">When.</param>
+    public void RejectVariance(Guid? approver, DateTime at)
+    {
+        MatchStatus = ThreeWayMatchStatuses.Rejected;
+        ApprovedBy = approver;
+        OverrideAt = at;
+    }
 }

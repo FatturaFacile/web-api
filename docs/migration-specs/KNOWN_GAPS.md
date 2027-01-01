@@ -180,3 +180,17 @@ The root README no longer carries this list. Entries written before the README r
   - Slot bookings of a dock are serialised by the version of the dock (409 `concurrent_update`), not by a lock; appointments made directly on the WMS calendar do not raise it.
   - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
   - The unit and HTTP tests are written but have not been run (CI only).
+
+## Epic #146 procurement approvals
+
+Purchase orders, supplier invoices and three-way match discrepancies are decided through the workflow engine. Open:
+
+- `send` is still allowed on a draft purchase order (state machine parity, noted since B2f), so an order can be sent without ever being submitted to its approval matrix.
+- Orders left in `pending_approval` before this change have no workflow instance and are still decided by hand (four-eyes only, no matrix levels).
+- Invoices imported by data migration are not flagged `pending`, even when an invoice approval matrix exists (Laravel flagged every new record).
+- `approve-variance` remains a manual override of an escalated discrepancy (Laravel parity); it cancels the running workflow.
+- An escalated discrepancy is decided from the approval inbox only; without anybody else to decide, or with its definition deactivated, it stays for the manual review.
+- Approvers are checked when the approval starts: if members or roles change afterwards, a later level can block; cancel or reject and submit again.
+- Purchase requisitions keep their own approval and are not covered here.
+- The Angular SPA has no approve/reject action for a supplier invoice (`POST /api/v1/procurement/supplier-invoices/{id}/approve|reject`); until then approvers use the approval inbox.
+- The unit and HTTP tests of this change are written but have not been run.

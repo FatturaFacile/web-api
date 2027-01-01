@@ -2,9 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Linq.Expressions;
-using System.Reflection;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.SupplierInvoices;
@@ -12,9 +11,12 @@ using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sdi.Documents;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sdi;
+using System.Linq.Expressions;
+using System.Reflection;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
 
@@ -63,7 +65,8 @@ public sealed class PassiveInvoicesHarness
             new SupplierCostRuleApplier(CostRules),
             Events.Object,
             Journal.Object,
-            new FpaEnvelopeRecorder(new InMemoryRepository<FpaDocument>(), new InMemorySdiFileStore(), new Mock<IDateTimeProvider>().Object));
+            new FpaEnvelopeRecorder(new InMemoryRepository<FpaDocument>(), new InMemorySdiFileStore(), new Mock<IDateTimeProvider>().Object),
+            new SupplierInvoiceApprovalFlagger(ApprovalMatrices));
     }
 
     public Tenant Tenant { get; } = new("Acme", "Acme SA");
@@ -71,6 +74,8 @@ public sealed class PassiveInvoicesHarness
     public Guid TenantId => Tenant.Id;
 
     public InMemoryRepository<Tenant> Tenants { get; } = new();
+
+    public InMemoryRepository<ApprovalMatrix> ApprovalMatrices { get; } = new();
 
     public InMemoryRepository<PassiveInvoice> Invoices { get; } = new();
 

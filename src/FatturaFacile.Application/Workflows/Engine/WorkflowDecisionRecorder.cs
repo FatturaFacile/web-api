@@ -27,6 +27,7 @@ namespace FatturaFacile.Application.Workflows.Engine;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="delegations">Who the member stands in for.</param>
 /// <param name="notifier">The approval links of the next approvers.</param>
+/// <param name="outcomes">What happens to the documents of closed instances.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one decision.")]
 public sealed class WorkflowDecisionRecorder(
     IRepository<WorkflowInstanceStep> steps,
@@ -39,7 +40,8 @@ public sealed class WorkflowDecisionRecorder(
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork,
     WorkflowDelegations delegations,
-    WorkflowApprovalNotifier notifier)
+    WorkflowApprovalNotifier notifier,
+    WorkflowOutcomeDispatcher outcomes)
 {
     /// <summary>Records the decision.</summary>
     /// <param name="input">The decision.</param>
@@ -64,6 +66,7 @@ public sealed class WorkflowDecisionRecorder(
         var (run, step) = await AuthorizeAsync(input.StepId, input.UserId, cancellationToken).ConfigureAwait(false);
         // A delegate votes as themselves; the effective user is the assignee being replaced.
         var me = input.UserId;
+        run.ActorId = me;
         var onBehalfOf = step.AssignedUserId is { } assignee && assignee != me ? assignee : (Guid?)null;
         var decision = input.Decision;
         var comment = input.Comment;
@@ -122,6 +125,7 @@ public sealed class WorkflowDecisionRecorder(
         await notifier.NotifyAsync(run.Instance, reassigned ? [step, .. run.Added] : run.Added, cancellationToken).ConfigureAwait(false);
         await engine.SaveStepsAsync(run, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await outcomes.CompleteAsync(cancellationToken).ConfigureAwait(false);
         return step;
     }
 
@@ -139,7 +143,7 @@ public sealed class WorkflowDecisionRecorder(
             throw WorkflowErrors.StepNotAssigned();
         }
 
-        if (instance.InitiatorUserId == me)
+        if (instance.InitiatorUserId == me || WorkflowMakers.Read(instance.ContextSnapshotJson).Contains(me))
         {
             throw WorkflowErrors.SelfApproval();
         }

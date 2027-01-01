@@ -55,6 +55,7 @@ public sealed class StartWorkflowInstanceCommandHandler(
         _ = context.Remove("amount");
         _ = context.Remove("amount_functional");
         _ = context.Remove("currency");
+        _ = context.Remove(WorkflowMakers.Property);
         if (facts.Amount is { } amount)
         {
             context["amount"] = amount;

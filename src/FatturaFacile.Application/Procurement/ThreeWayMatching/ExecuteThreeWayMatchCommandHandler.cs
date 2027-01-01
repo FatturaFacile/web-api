@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Procurement.Approvals;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -16,7 +17,13 @@ namespace FatturaFacile.Application.Procurement.ThreeWayMatching;
 /// <param name="orders">The purchase orders.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class ExecuteThreeWayMatchCommandHandler(ThreeWayMatchRecorder recorder, IRepository<PurchaseOrder> orders, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
+/// <param name="escalator">Hands a discrepancy to a workflow.</param>
+public sealed class ExecuteThreeWayMatchCommandHandler(
+    ThreeWayMatchRecorder recorder,
+    IRepository<PurchaseOrder> orders,
+    ICurrentUserService currentUser,
+    IUnitOfWork unitOfWork,
+    ThreeWayMatchEscalator escalator)
     : IRequestHandler<ExecuteThreeWayMatchCommand, ThreeWayMatchLogDto>
 {
     /// <inheritdoc/>
@@ -30,6 +37,7 @@ public sealed class ExecuteThreeWayMatchCommandHandler(ThreeWayMatchRecorder rec
     {
         var log = await recorder.ExecuteAsync(request, currentUser.UserId, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await escalator.EscalateAsync(log, cancellationToken).ConfigureAwait(false);
         var order = await orders.GetByIdAsync(log.PurchaseOrderId, cancellationToken).ConfigureAwait(false);
         return ThreeWayMatchPresenter.Map(log, order?.PoNumber);
     }

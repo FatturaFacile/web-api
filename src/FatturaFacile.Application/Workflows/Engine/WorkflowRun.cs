@@ -58,6 +58,9 @@ public sealed class WorkflowRun
     /// <summary>Gets the condition context.</summary>
     public JsonElement Context { get; }
 
+    /// <summary>Gets or sets the member whose decision moves the run, when there is one.</summary>
+    public Guid? ActorId { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the path being followed left an approval through a rejection.</summary>
     public bool Rejecting { get; set; }
 

@@ -46,6 +46,10 @@ public static class WorkflowsRegistration
             .AddScoped<WorkflowCalendarWriter>()
             .AddScoped<WorkflowHolidayWriter>()
             .AddScoped<WorkflowDecisionRecorder>()
+            .AddScoped<WorkflowOutcomeDispatcher>()
+            .AddScoped<WorkflowStarter>()
+            .AddScoped<WorkflowSubjectVoter>()
+            .AddScoped<WorkflowDefinitionProvisioner>()
             .AddScoped<WorkflowApprovalNotifier>()
             .AddScoped<WorkflowRemoteApprovalGate>()
             .AddScoped<WorkflowSlaReportBuilder>();

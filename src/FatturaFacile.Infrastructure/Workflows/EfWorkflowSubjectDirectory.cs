@@ -12,6 +12,7 @@ using FatturaFacile.Domain.ExpenseManagement;
 using FatturaFacile.Domain.HumanResources;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.LeaveManagement;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Infrastructure.Persistence;
@@ -30,7 +31,7 @@ public sealed class EfWorkflowSubjectDirectory(ApplicationDbContext context, ITe
         StringComparer.Ordinal,
         [
             "dms_document", "expense_report", "inventory_adjustment", "leave_request", "passive_invoice", "project", "project_budget",
-            "project_change_order", "project_cost_entry", "purchase_order", "purchase_requisition", "sales_quote",
+            "project_change_order", "project_cost_entry", "purchase_order", "purchase_requisition", "sales_quote", "three_way_match",
         ]);
 
     /// <inheritdoc/>
@@ -72,6 +73,8 @@ public sealed class EfWorkflowSubjectDirectory(ApplicationDbContext context, ITe
                 cancellationToken),
             "sales_quote" => ReadAsync<Quote>(
                 d => d.TenantId == tenantId && ids.Contains(d.Id), d => d.Id, d => new(d.QuoteNumber, d.TotalGross, d.Currency), cancellationToken),
+            "three_way_match" => ReadAsync<ThreeWayMatchLog>(
+                d => d.TenantId == tenantId && ids.Contains(d.Id), d => d.Id, d => new(d.PurchaseOrderId.ToString(), d.InvoiceTotalAmount), cancellationToken),
             _ => Task.FromResult<IReadOnlyDictionary<Guid, WorkflowSubjectFacts>>(new Dictionary<Guid, WorkflowSubjectFacts>()),
         };
     }

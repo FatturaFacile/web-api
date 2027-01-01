@@ -64,7 +64,9 @@ public sealed class WorkflowEngineTests
             _trail,
             new Mock<IRepository<WorkflowInstanceStep>>().Object,
             clock.Object,
-            new WorkflowCalendars(calendars.Object, new Mock<IRepository<WorkflowCalendarHoliday>>().Object));
+            new WorkflowCalendars(calendars.Object, new Mock<IRepository<WorkflowCalendarHoliday>>().Object),
+            [],
+            new WorkflowOutcomeDispatcher([]));
     }
 
     [Fact]
