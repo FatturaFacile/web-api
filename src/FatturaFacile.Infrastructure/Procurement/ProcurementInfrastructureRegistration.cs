@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Procurement.Suppliers;
+using FatturaFacile.Infrastructure.Mail;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -28,7 +29,7 @@ public static class ProcurementInfrastructureRegistration
         _ = services.AddScoped<ISupplierDirectory, EfSupplierDirectory>();
         _ = services.AddOptions<RfqStorageOptions>().Bind(configuration.GetSection(RfqStorageOptions.SectionName));
         services.TryAddScoped<IRfqFileStore, FileSystemRfqFileStore>();
-        services.TryAddScoped<IRfqNotifier, LoggingRfqNotifier>();
+        services.TryAddMailer<IRfqNotifier, SmtpRfqNotifier, LoggingRfqNotifier>();
         return services;
     }
 }

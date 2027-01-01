@@ -18,6 +18,7 @@
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" />
         <PackageReference Include="Fido2" />
+        <PackageReference Include="MailKit" />
         <PackageReference Include="Microsoft.AspNetCore.DataProtection" />
         <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" />

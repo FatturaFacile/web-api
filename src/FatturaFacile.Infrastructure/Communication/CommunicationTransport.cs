@@ -11,18 +11,21 @@ using System.Text.Json;
 using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Domain.Communication;
+using FatturaFacile.Infrastructure.Mail;
 using Microsoft.Extensions.Options;
 
 namespace FatturaFacile.Infrastructure.Communication;
 
 /// <summary>
-/// The drivers of the channels. The local driver and the installation mailer, which this platform does not have yet,
-/// send nothing and report "simulated". Nothing sent or received is logged, and a request is never repeated.
+/// The drivers of the channels. The "mail" driver uses the installation mail server when one is configured; without it,
+/// and for the local driver, nothing is sent and the result is "simulated". Nothing sent or received is logged, and a
+/// request is never repeated.
 /// </summary>
 /// <param name="clients">The HTTP clients.</param>
 /// <param name="hosts">The public host check.</param>
 /// <param name="options">The provider addresses.</param>
-public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHostChecker hosts, IOptions<CommunicationOptions> options) : ICommunicationTransport
+/// <param name="installation">The installation mail server.</param>
+public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHostChecker hosts, IOptions<CommunicationOptions> options, IMailTransport? installation = null) : ICommunicationTransport
 {
     /// <summary>The name of the HTTP client.</summary>
     public const string ClientName = "communication-provider";
@@ -39,7 +42,7 @@ public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHo
         ArgumentNullException.ThrowIfNull(message);
         return message.Driver switch
         {
-            CommunicationDrivers.Mail => Task.FromResult(new TransportResult(DeliveryStatuses.Simulated)),
+            CommunicationDrivers.Mail => InstallationMailAsync(message, cancellationToken),
             CommunicationDrivers.Local => Task.FromResult(new TransportResult(DeliveryStatuses.Simulated, "LOCAL-" + Guid.CreateVersion7().ToString("D"))),
             CommunicationDrivers.Smtp => SmtpAsync(message, cancellationToken),
             CommunicationDrivers.Twilio => TwilioAsync(message, cancellationToken),
@@ -159,6 +162,23 @@ public sealed class CommunicationTransport(IHttpClientFactory clients, IPublicHo
                 ? new TransportResult(DeliveryStatuses.Sent, Text(Member(root, "result"), "message_id"))
                 : Failed(Text(root, "description") ?? "Telegram refused the message."),
             cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<TransportResult> InstallationMailAsync(TransportMessage message, CancellationToken cancellationToken)
+    {
+        if (installation is not { IsConfigured: true } || !string.Equals(message.Channel, CommunicationChannelCodes.Email, StringComparison.Ordinal))
+        {
+            return new TransportResult(DeliveryStatuses.Simulated);
+        }
+
+        var outgoing = new OutgoingMail(message.Recipient, message.Subject, message.Body)
+        {
+            IsHtml = message.IsHtml,
+            Attachments = message.Attachment is { } file ? [new MailAttachment(file.FileName, file.ContentType, file.Content)] : [],
+        };
+        return await installation.TrySendAsync(outgoing, cancellationToken).ConfigureAwait(false)
+            ? new TransportResult(DeliveryStatuses.Sent)
+            : Failed("The installation mail server did not accept the message.");
     }
 
     private async Task<TransportResult> SmtpAsync(TransportMessage message, CancellationToken cancellationToken)

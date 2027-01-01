@@ -137,6 +137,7 @@ using FatturaFacile.Infrastructure.Inventory;
 using FatturaFacile.Infrastructure.ItalianVat;
 using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.LiquidityPlanning;
+using FatturaFacile.Infrastructure.Mail;
 using FatturaFacile.Infrastructure.MasterData;
 using FatturaFacile.Infrastructure.Mobile;
 using FatturaFacile.Infrastructure.Observability;
@@ -219,6 +220,7 @@ public static class InfrastructureLayerRegistration
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
+        _ = services.AddMailTransport(configuration);
         _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
         _ = services.AddOptions<InventoryOptions>().Bind(configuration.GetSection(InventoryOptions.SectionName));
         _ = services.AddOptions<BondedWarehousesOptions>().Bind(configuration.GetSection(BondedWarehousesOptions.SectionName));
@@ -273,9 +275,9 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IPortalAddressDirectory, EfPortalAddressDirectory>();
         services.TryAddScoped<IContactLedger, EfContactLedger>();
         _ = services.AddScoped<IPartnerArchive, EfPartnerArchive>().AddScoped<IPartnerReferenceStore, EfPartnerReferenceStore>();
-        services.TryAddScoped<IStatementMailer, UnavailableStatementMailer>();
+        services.TryAddMailer<IStatementMailer, SmtpStatementMailer, UnavailableStatementMailer>();
         services.TryAddScoped<ITravelExpenseSource, UnavailableTravelExpenseSource>();
-        services.TryAddScoped<ICommissionStatementMailer, UnavailableCommissionStatementMailer>();
+        services.TryAddMailer<ICommissionStatementMailer, SmtpCommissionStatementMailer, UnavailableCommissionStatementMailer>();
         services.TryAddScoped<IAiProviderGateway, UnavailableAiProviderGateway>();
         services.TryAddScoped<IGovernedQueryExecutor, UnavailableGovernedQueryExecutor>();
         services.TryAddScoped<IPredictiveSignals, NoPredictiveSignals>();
@@ -291,7 +293,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);
-        services.TryAddScoped<ILiquidityAlertNotifier, LoggingLiquidityAlertNotifier>();
+        services.TryAddMailer<ILiquidityAlertNotifier, SmtpLiquidityAlertNotifier, LoggingLiquidityAlertNotifier>();
         services.TryAddScoped<ICmmsReorderNotifier, LoggingCmmsReorderNotifier>();
         _ = services.AddQuotingInfrastructure(configuration);
         _ = services.AddMobileInfrastructure(configuration);
@@ -341,7 +343,7 @@ public static class InfrastructureLayerRegistration
         // breach lookup have documented do-nothing defaults.
         _ = services.AddDataProtection();
         services.TryAddSingleton<ISecretProtector, DataProtectionSecretProtector>();
-        services.TryAddScoped<IAuthMailer, LoggingAuthMailer>();
+        services.TryAddMailer<IAuthMailer, SmtpAuthMailer, LoggingAuthMailer>();
         services.TryAddScoped<IBreachedPasswordChecker, NullBreachedPasswordChecker>();
         _ = services.AddScoped<IAccountGateway, AccountGateway>();
         _ = services.AddScoped<Application.LocalizationAdmin.IUserLocaleWriter, UserLocaleWriter>();
@@ -374,7 +376,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IExpenseReceiptStore, FileSystemExpenseReceiptStore>();
         _ = services.AddOptions<SignatureStorageOptions>().Bind(configuration.GetSection(SignatureStorageOptions.SectionName));
         services.TryAddScoped<ISignatureFileStore, FileSystemSignatureFileStore>();
-        services.TryAddScoped<ISignatureNotifier, LoggingSignatureNotifier>();
+        services.TryAddMailer<ISignatureNotifier, SmtpSignatureNotifier, LoggingSignatureNotifier>();
         _ = services.AddOptions<SignatureTrustListOptions>().Bind(configuration.GetSection(SignatureTrustListOptions.SectionName));
         _ = services.AddHttpClient<ITrustListFetcher, HttpTrustListFetcher>();
         _ = services.AddIntrastatTransmission(configuration);
@@ -388,17 +390,17 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<TreasuryStorageOptions>().Bind(configuration.GetSection(TreasuryStorageOptions.SectionName));
         services.TryAddScoped<ITreasuryFileStore, FileSystemTreasuryFileStore>();
         services.TryAddScoped<Application.Common.Interfaces.ITabularPdfRenderer, SimpleTabularPdfRenderer>();
-        services.TryAddScoped<ISddPreNotificationMailer, UnavailableSddPreNotificationMailer>();
-        services.TryAddScoped<IDunningNoticeTransport, LoggingDunningNoticeTransport>();
+        services.TryAddMailer<ISddPreNotificationMailer, SmtpSddPreNotificationMailer, UnavailableSddPreNotificationMailer>();
+        services.TryAddMailer<IDunningNoticeTransport, SmtpDunningNoticeTransport, LoggingDunningNoticeTransport>();
         services.TryAddScoped<IEnforcementSubmissionChannel, LoggingEnforcementSubmissionChannel>();
-        services.TryAddScoped<ISafetySheetMailer, UnavailableSafetySheetMailer>();
+        services.TryAddMailer<ISafetySheetMailer, SmtpSafetySheetMailer, UnavailableSafetySheetMailer>();
         _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
         services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();
         _ = services.AddOptions<PortalAttachmentStorageOptions>().Bind(configuration.GetSection(PortalAttachmentStorageOptions.SectionName));
         services.TryAddScoped<IPortalAttachmentStore, FileSystemPortalAttachmentStore>();
-        services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
-        services.TryAddScoped<IRtiStatementMailer, LoggingRtiStatementMailer>();
-        services.TryAddScoped<IRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
+        services.TryAddMailer<IPortalMailer, SmtpPortalMailer, LoggingPortalMailer>();
+        services.TryAddMailer<IRtiStatementMailer, SmtpRtiStatementMailer, LoggingRtiStatementMailer>();
+        services.TryAddMailer<IRequisitionApprovalMailer, SmtpRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
         _ = services.AddOptions<SupplierOriginStorageOptions>().Bind(configuration.GetSection(SupplierOriginStorageOptions.SectionName));
         services.TryAddScoped<ISupplierOriginFileStore, FileSystemSupplierOriginFileStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
@@ -465,7 +467,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<PlatformScaleOptions>().Bind(configuration.GetSection(PlatformScaleOptions.SectionName));
         _ = services.AddOptions<DataExportStorageOptions>().Bind(configuration.GetSection(DataExportStorageOptions.SectionName));
         services.TryAddScoped<IDataExportFileStore, FileSystemDataExportFileStore>();
-        services.TryAddScoped<IReportDeliveryGateway, UnavailableReportDeliveryGateway>();
+        services.TryAddMailer<IReportDeliveryGateway, SmtpReportDeliveryGateway, UnavailableReportDeliveryGateway>();
         _ = services.AddOptions<PrintAssetStorageOptions>().Bind(configuration.GetSection(PrintAssetStorageOptions.SectionName));
         services.TryAddScoped<IPrintAssetStore, FileSystemPrintAssetStore>();
         _ = services.AddScoped<IDataSeeder, EventSchemaSeeder>();

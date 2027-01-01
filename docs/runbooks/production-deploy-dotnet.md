@@ -126,7 +126,8 @@ Required if live tenants, users, invoices, or attachments from `v1-laravel-legac
    - `ForwardedHeaders__KnownProxies__0=172.28.0.10`
    - `Bootstrap__Secret` (Option A only; clear after initial admin setup)
    - `Application__MediatRLicenseKey`, `Application__AutoMapperLicenseKey`
-   - Verify whether platform-level email/SMS adapters (`IAuthMailer` / `ISmsSender`) are required at launch; currently `LoggingAuthMailer` and `LoggingSmsSender` only log and discard platform auth emails/SMS.
+   - Mail server: `Mail__Host`, `Mail__Port`, `Mail__Security`, `Mail__Username`, `Mail__Password`, `Mail__FromAddress`, `Mail__FromName`, `Mail__FrontendUrl` (see the README). Without `Mail__Host` no mail leaves the installation.
+   - SMS (`ISmsSender`) has no transport yet: `LoggingSmsSender` only logs and discards the messages.
 2. **Verify GitHub Environment `production` secrets:** `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`, `SERVER_PORT` (optional, default `22`), and `SERVER_SSH_KNOWN_HOSTS` (recommended to pin host key verification). Confirm required reviewers are enabled on the `production` Environment.
 3. **One-time Docker network subnet migration (`172.28.0.0/24`):**
    If `apifatturafacileeu_erp_network` already exists without subnet `172.28.0.0/24`, `deploy/prod/deploy.sh` will refuse to tear it down while `ffdev_web` is attached. Run once during the maintenance window:
