@@ -89,6 +89,13 @@ public sealed class SupplierOnboardingReader(
         };
     }
 
+    private static bool Covers(SupplierDocumentSubmission document, bool acceptedOnly, DateOnly today)
+    {
+        var counts = string.Equals(document.Status, SupplierPortalVocabulary.Accepted, StringComparison.Ordinal)
+            || (!acceptedOnly && string.Equals(document.Status, SupplierPortalVocabulary.Submitted, StringComparison.Ordinal));
+        return counts && (document.ExpiresAt is not { } expiry || expiry >= today);
+    }
+
     private async Task<SupplierOnboardingDetailDto> DetailCoreAsync(SupplierPortalOnboarding onboarding, Supplier supplier, CancellationToken cancellationToken)
     {
         var header = await PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
@@ -101,13 +108,6 @@ public sealed class SupplierOnboardingReader(
         });
         var blockers = header.MissingRequirements.Select(code => new SupplierOnboardingBlockerDto("document_not_accepted", code));
         return new SupplierOnboardingDetailDto(header, [.. checklist], [.. blockers]);
-    }
-
-    private static bool Covers(SupplierDocumentSubmission document, bool acceptedOnly, DateOnly today)
-    {
-        var counts = string.Equals(document.Status, SupplierPortalVocabulary.Accepted, StringComparison.Ordinal)
-            || (!acceptedOnly && string.Equals(document.Status, SupplierPortalVocabulary.Submitted, StringComparison.Ordinal));
-        return counts && (document.ExpiresAt is not { } expiry || expiry >= today);
     }
 
     private async Task<IReadOnlyList<SupplierDocumentRequirement>> RequirementsCoreAsync(Supplier supplier, string country, CancellationToken cancellationToken)

@@ -37,8 +37,8 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
 
         var email = $"owner-{Guid.NewGuid():N}@supplier.test";
         var onboarding = await PostCreatedAsync(client, $"{Staff}/onboardings", new { supplier_id = supplier, invitation_email = email, country = "CH" });
-        var link = Assert.Single(factory.Mailer.MagicLinks, m => string.Equals(m.RecipientEmail, email, StringComparison.Ordinal)).Url;
-        var token = link[(link.IndexOf("token=", StringComparison.Ordinal) + 6)..];
+        var link = Assert.Single(factory.Mailer.MagicLinks, m => string.Equals(m.RecipientEmail, email, StringComparison.Ordinal)).VerifyUrl;
+        var token = link[(link.IndexOf("magic=", StringComparison.Ordinal) + 6)..];
 
         using var portal = factory.CreateHttpsClient();
         using var read = await portal.GetAsync(new Uri($"{Self}/auth/exchange?token={token}", UriKind.Relative));
@@ -54,7 +54,7 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         using var early = await portal.PostJsonAsync($"{Self}/submit-for-review", new { });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
 
-        var documents = new List<Guid>();
+        var documents = new List<string>();
         foreach (var requirement in me.GetProperty("requirements").EnumerateArray().Where(r => r.GetProperty("is_mandatory").GetBoolean()))
         {
             using var form = DocumentForm(requirement.Id(), "%PDF-1.4 proof");
@@ -141,11 +141,11 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         Assert.Equal(HttpStatusCode.Unauthorized, ended.StatusCode);
     }
 
-    private static MultipartFormDataContent DocumentForm(Guid requirement, string content)
+    private static MultipartFormDataContent DocumentForm(string requirement, string content)
     {
         var form = new MultipartFormDataContent
         {
-            { new StringContent(requirement.ToString()), "requirement_id" },
+            { new StringContent(requirement), "requirement_id" },
             { new StringContent("2030-12-31"), "expires_at" },
         };
         form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(content)), "file", "proof.pdf");

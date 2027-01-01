@@ -258,12 +258,14 @@ Price list imports, discount matrices, the article search and promotion, ETIM ma
 
 ## T2-249 to T2-251 supplier-portal (slices 1-3 of 12)
 
-The module (177 routes) is cut by topic, not in specification order. Done (43 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Open:
+The module (177 routes) is cut by topic, not in specification order. Done (44 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Paths and field names follow the web-frontend clients. Open:
 
-- Response shapes are not the Laravel resources: `me` and `profile` return the same view (profile, requirements, documents), `auth/exchange` and `auth/verify` return the session with its bearer token, and `verify` with a token behaves like `exchange`.
-- The sign-in mail of `auth/login-request` carries the code only, no link. Links mailed by a buyer open `<frontend>/supplier-portal/access?token=...` (`ReportLinks:FrontendUrl`); that page does not exist yet.
-- No two-factor authentication (`auth/second-factor`, `auth/2fa/*`) and no `registration` route, so the `registration_submitted` status is never set and `submit-for-review` goes from `invited` or `documents_required` to `under_review`.
-- Approval needs an accepted, unexpired document for every mandatory requirement; the qualification assessments and risk profiles are not migrated yet, so the outcome is always `qualified`.
+- `GET onboardings/{id}` returns no `assessment` or `risk`, and the only blocker is `document_not_accepted`: qualification assessments, checks and risk profiles belong to later slices, so an approval always gives `qualified`.
+- No `registration` route (the `registration_submitted` status is never set, onboardings carry no `registration` values) and no two-factor authentication (`auth/second-factor`, `auth/2fa/*`, the `two_factor_*` fields of portal users).
+- Documents carry no `onboarding_id`; a back-office upload needs a file, while the frontend type allows none; `profile` returns no `iban_masked` and also carries the requirements and documents; activity rows carry no `diff`; the magic link list ignores the `status` filter.
+- The frontend also calls `dashboard`, `compliance`, `dossier`, `org/users`, `invoices` and the order, RFQ, ASN, rating and self-billing routes, which belong to later slices.
+- The older `SupplierSelfServiceApiService` of the frontend sends `X-Supplier-Token`; this API takes the bearer session that the supplier area uses.
+- The sign-in mail of `auth/login-request` carries the code only, no link.
 - No expiry alerts of documents, no notifications to buyers or suppliers, and no domain events.
 - Redeeming a link or code has no concurrency token: two parallel requests could both open a session. The answer time of `login-request` differs between known and unknown addresses.
 - A signed-in GET updates the last access time of the session token; no other GET writes.

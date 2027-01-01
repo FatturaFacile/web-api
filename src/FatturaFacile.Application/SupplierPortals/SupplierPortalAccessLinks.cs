@@ -74,7 +74,7 @@ public sealed class SupplierPortalAccessLinks(
         var tenant = supplier.TenantId is { } tenantId ? await companies.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false) : null;
 
         // The mailed address opens the web application, which redeems the token with a POST: following the link alone changes nothing.
-        var url = $"{frontend.Value.FrontendUrl.TrimEnd('/')}/supplier-portal/access?token={plaintext}";
+        var url = $"{frontend.Value.FrontendUrl.TrimEnd('/')}/supplier-area/magic?magic={plaintext}";
         await mailer.SendMagicLinkAsync(new PortalMagicLinkMail(link.SentTo, supplier.CompanyName, url, LifetimeHours * 60, tenant?.Name ?? string.Empty), cancellationToken).ConfigureAwait(false);
         return link;
     }

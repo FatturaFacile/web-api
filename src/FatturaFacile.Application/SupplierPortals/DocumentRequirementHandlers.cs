@@ -64,8 +64,7 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
     {
         var rows = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var selected = rows
-            .Where(r => !request.ActiveOnly || r.IsActive)
-            .Where(r => request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase))
+            .Where(r => (!request.ActiveOnly || r.IsActive) && (request.Country is null || r.Country is null || string.Equals(r.Country, request.Country, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(r => r.SortOrder)
             .ThenBy(r => r.Code, StringComparer.Ordinal)
             .Select(SupplierOnboardingReader.ToRequirementDto);
@@ -113,8 +112,7 @@ public sealed class DocumentRequirementHandlers(IRepository<SupplierDocumentRequ
         var existing = await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         var codes = existing.Select(r => r.Code).ToHashSet(StringComparer.Ordinal);
         var added = new List<DocumentRequirementDto>();
-        string[] countries = string.IsNullOrEmpty(request.Country) ? ["IT", "CH"] : [request.Country];
-        foreach (var country in countries)
+        foreach (var country in string.IsNullOrEmpty(request.Country) ? (string[])["IT", "CH"] : [request.Country])
         {
             var position = 0;
             foreach (var (code, name, expires) in Defaults(country))

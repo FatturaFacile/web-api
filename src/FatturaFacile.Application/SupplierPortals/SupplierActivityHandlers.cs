@@ -13,6 +13,7 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <summary>Reads the activity log.</summary>
 /// <param name="logs">The log.</param>
 /// <param name="paging">The paging.</param>
+/// <param name="sessions">The supplier sessions.</param>
 public sealed class SupplierActivityHandlers(IRepository<SupplierActivityLog> logs, CatalogPaging paging, SupplierPortalSessions sessions)
     : IRequestHandler<ListSupplierActivityQuery, GridPagedResult<SupplierActivityDto>>,
       IRequestHandler<ListOwnSupplierActivityQuery, IReadOnlyList<SupplierActivityDto>>
