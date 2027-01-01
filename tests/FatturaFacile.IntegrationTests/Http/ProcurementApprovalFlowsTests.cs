@@ -5,7 +5,6 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Workflows;
 using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
@@ -16,7 +15,6 @@ using static FatturaFacile.IntegrationTests.Support.ProcurementOrdersTestSupport
 
 namespace FatturaFacile.IntegrationTests.Http;
 
-/// <summary>The approvals of core procurement, decided through the workflow engine.</summary>
 public sealed class ProcurementApprovalFlowsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string WorkflowsRoot = "/api/v1/workflows";
