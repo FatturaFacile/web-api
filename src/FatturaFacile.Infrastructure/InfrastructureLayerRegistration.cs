@@ -69,6 +69,7 @@ using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
 using FatturaFacile.Application.Quality.Evidence;
 using FatturaFacile.Application.Reports.Links;
+using FatturaFacile.Application.ReturnableItems;
 using FatturaFacile.Application.RmaEngine.Photos;
 using FatturaFacile.Application.Sales.BoundedContext;
 using FatturaFacile.Application.Sales.Documents;
@@ -157,6 +158,7 @@ using FatturaFacile.Infrastructure.Purchases;
 using FatturaFacile.Infrastructure.Quality;
 using FatturaFacile.Infrastructure.Quoting;
 using FatturaFacile.Infrastructure.Receivables;
+using FatturaFacile.Infrastructure.ReturnableItems;
 using FatturaFacile.Infrastructure.RmaEngine;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
@@ -391,6 +393,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<PortalAttachmentStorageOptions>().Bind(configuration.GetSection(PortalAttachmentStorageOptions.SectionName));
         services.TryAddScoped<IPortalAttachmentStore, FileSystemPortalAttachmentStore>();
         services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
+        services.TryAddScoped<IRtiStatementMailer, LoggingRtiStatementMailer>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

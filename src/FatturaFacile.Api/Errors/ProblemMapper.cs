@@ -140,6 +140,12 @@ public static class ProblemMapper
             return code;
         }
 
+        // The returnable items texts are the seeded "RTI.ERR." entries.
+        if (code.StartsWith("rti.", StringComparison.Ordinal))
+        {
+            return "RTI.ERR." + code["rti.".Length..];
+        }
+
         // The consignment stock texts are the seeded "CONSIGNMENT.ERR." entries.
         return code.StartsWith("consignment.", StringComparison.Ordinal) ? "CONSIGNMENT.ERR." + code["consignment.".Length..] : null;
     }

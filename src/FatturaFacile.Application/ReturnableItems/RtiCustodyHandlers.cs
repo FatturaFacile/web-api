@@ -1,0 +1,246 @@
+// <copyright file="RtiCustodyHandlers.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.ReturnableItems;
+using MediatR;
+
+namespace FatturaFacile.Application.ReturnableItems;
+
+/// <summary>Custody movements, balances, statements and deposits.</summary>
+public sealed class RtiCustodyHandlers(
+    IRepository<RtiCustodyMovement> movements,
+    IRepository<RtiCustodyBalance> balances,
+    IRepository<RtiDepositEntry> deposits,
+    IQueryExecutor executor,
+    RtiCustodyService custody,
+    RtiBillingService billing,
+    RtiStatementService statements,
+    RtiViews views)
+    : IRequestHandler<DispatchRtiCommand, IReadOnlyList<RtiMovementDto>>,
+    IRequestHandler<ReturnRtiCommand, IReadOnlyList<RtiMovementDto>>,
+    IRequestHandler<TransferRtiCommand, IReadOnlyList<RtiMovementDto>>,
+    IRequestHandler<DeclareRtiLostCommand, RtiLostResultDto>,
+    IRequestHandler<AdjustRtiPoolCommand, RtiMovementDto>,
+    IRequestHandler<ListRtiMovementsQuery, GridPagedResult<RtiMovementDto>>,
+    IRequestHandler<GetRtiMovementQuery, RtiMovementDto>,
+    IRequestHandler<ListRtiBalancesQuery, GridPagedResult<RtiBalanceDto>>,
+    IRequestHandler<GetRtiStatementQuery, RtiStatementResultDto>,
+    IRequestHandler<SendRtiStatementCommand, RtiStatementSentDto>,
+    IRequestHandler<ListRtiDepositsQuery, GridPagedResult<RtiDepositEntryDto>>,
+    IRequestHandler<GetRtiDepositBalancesQuery, IReadOnlyList<RtiDepositBalanceDto>>
+{
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<RtiMovementDto>> Handle(DispatchRtiCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Views(await custody.DispatchAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<RtiMovementDto>> Handle(ReturnRtiCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Views(await custody.ReturnAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<RtiMovementDto>> Handle(TransferRtiCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Views(await custody.TransferAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <inheritdoc/>
+    public async Task<RtiLostResultDto> Handle(DeclareRtiLostCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var lost = await custody.DeclareLostAsync(request.Input, cancellationToken).ConfigureAwait(false);
+        var billings = await billing.BuyoutAsync(lost, cancellationToken).ConfigureAwait(false);
+        return new RtiLostResultDto(Views(lost), billings);
+    }
+
+    /// <inheritdoc/>
+    public async Task<RtiMovementDto> Handle(AdjustRtiPoolCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return RtiMovementDto.From(await custody.AdjustAsync(request.Input, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <inheritdoc/>
+    public Task<GridPagedResult<RtiMovementDto>> Handle(ListRtiMovementsQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = movements.Query();
+        if (!string.IsNullOrEmpty(request.MovementType))
+        {
+            query = query.Where(m => m.MovementType == request.MovementType);
+        }
+
+        if (request.ContainerTypeId is { } typeId)
+        {
+            query = query.Where(m => m.ContainerTypeId == typeId);
+        }
+
+        if (!string.IsNullOrEmpty(request.CounterpartyType))
+        {
+            query = query.Where(m => m.CounterpartyType == request.CounterpartyType);
+        }
+
+        if (request.CounterpartyId is { } party)
+        {
+            query = query.Where(m => m.CounterpartyId == party);
+        }
+
+        if (request.UnitId is { } unit)
+        {
+            query = query.Where(m => m.UnitId == unit);
+        }
+
+        if (request.OpenOnly == true)
+        {
+            query = query.Where(m => !m.IsFullyClosed);
+        }
+
+        if (request.From is { } from)
+        {
+            query = query.Where(m => m.MovementDate >= from);
+        }
+
+        if (request.To is { } to)
+        {
+            query = query.Where(m => m.MovementDate <= to);
+        }
+
+        return views.PageAsync(query.OrderByDescending(m => m.MovementDate).ThenByDescending(m => m.MovementNumber), request.Page, request.PerPage, RtiMovementDto.From, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task<RtiMovementDto> Handle(GetRtiMovementQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var movement = await movements.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw RtiViolations.NotFound("MOVEMENT_NOT_FOUND");
+        return RtiMovementDto.From(movement);
+    }
+
+    /// <inheritdoc/>
+    public Task<GridPagedResult<RtiBalanceDto>> Handle(ListRtiBalancesQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = balances.Query();
+        if (!string.IsNullOrEmpty(request.CounterpartyType))
+        {
+            query = query.Where(b => b.CounterpartyType == request.CounterpartyType);
+        }
+
+        if (request.CounterpartyId is { } party)
+        {
+            query = query.Where(b => b.CounterpartyId == party);
+        }
+
+        if (request.ContainerTypeId is { } typeId)
+        {
+            query = query.Where(b => b.ContainerTypeId == typeId);
+        }
+
+        return views.PageAsync(query.OrderBy(b => b.CounterpartyId).ThenBy(b => b.ContainerTypeId), request.Page, request.PerPage, RtiBalanceDto.From, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task<RtiStatementResultDto> Handle(GetRtiStatementQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var statement = await statements.BuildAsync(request.CounterpartyType, request.CounterpartyId, cancellationToken).ConfigureAwait(false);
+        var pdf = request.AsPdf ? await statements.PdfAsync(statement, cancellationToken).ConfigureAwait(false) : null;
+        return new RtiStatementResultDto(statement, pdf);
+    }
+
+    /// <inheritdoc/>
+    public Task<RtiStatementSentDto> Handle(SendRtiStatementCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return statements.SendAsync(request.CounterpartyType, request.CounterpartyId, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<GridPagedResult<RtiDepositEntryDto>> Handle(ListRtiDepositsQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = deposits.Query();
+        if (!string.IsNullOrEmpty(request.CounterpartyType))
+        {
+            query = query.Where(e => e.CounterpartyType == request.CounterpartyType);
+        }
+
+        if (request.CounterpartyId is { } party)
+        {
+            query = query.Where(e => e.CounterpartyId == party);
+        }
+
+        if (!string.IsNullOrEmpty(request.EntryType))
+        {
+            query = query.Where(e => e.EntryType == request.EntryType);
+        }
+
+        if (request.ContainerTypeId is { } typeId)
+        {
+            query = query.Where(e => e.ContainerTypeId == typeId);
+        }
+
+        if (request.From is { } from)
+        {
+            query = query.Where(e => e.EntryDate >= from);
+        }
+
+        if (request.To is { } to)
+        {
+            query = query.Where(e => e.EntryDate <= to);
+        }
+
+        return views.PageAsync(query.OrderByDescending(e => e.EntryDate).ThenByDescending(e => e.EntryNumber), request.Page, request.PerPage, RtiDepositEntryDto.From, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<RtiDepositBalanceDto>> Handle(GetRtiDepositBalancesQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = deposits.Query();
+        if (!string.IsNullOrEmpty(request.CounterpartyType))
+        {
+            query = query.Where(e => e.CounterpartyType == request.CounterpartyType);
+        }
+
+        if (request.CounterpartyId is { } party)
+        {
+            query = query.Where(e => e.CounterpartyId == party);
+        }
+
+        var rows = await executor.ToListAsync(query, cancellationToken).ConfigureAwait(false);
+        return [.. rows
+            .GroupBy(e => (e.CounterpartyType, e.CounterpartyId, e.ContainerTypeId, e.Currency))
+            .Select(g =>
+            {
+                decimal Quantity(string kind) => g.Where(e => e.EntryType == kind).Sum(e => e.Quantity);
+                decimal Amount(string kind) => g.Where(e => e.EntryType == kind).Sum(e => e.Amount);
+                return new RtiDepositBalanceDto(
+                    g.Key.CounterpartyType,
+                    g.Key.CounterpartyId,
+                    g.Key.ContainerTypeId,
+                    g.Key.Currency,
+                    Quantity(RtiVocabulary.Charge),
+                    Amount(RtiVocabulary.Charge),
+                    Quantity(RtiVocabulary.Refund),
+                    Amount(RtiVocabulary.Refund),
+                    Quantity(RtiVocabulary.Forfeit),
+                    Amount(RtiVocabulary.Forfeit),
+                    Quantity(RtiVocabulary.Charge) - Quantity(RtiVocabulary.Refund) - Quantity(RtiVocabulary.Forfeit),
+                    Amount(RtiVocabulary.Charge) - Amount(RtiVocabulary.Refund) - Amount(RtiVocabulary.Forfeit));
+            })
+            .OrderBy(b => b.CounterpartyId).ThenBy(b => b.RtiContainerTypeId)];
+    }
+
+    private static List<RtiMovementDto> Views(IReadOnlyList<RtiCustodyMovement> rows) => [.. rows.Select(RtiMovementDto.From)];
+}

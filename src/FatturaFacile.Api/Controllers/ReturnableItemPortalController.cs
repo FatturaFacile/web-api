@@ -1,0 +1,66 @@
+// <copyright file="ReturnableItemPortalController.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using System.Globalization;
+using Asp.Versioning;
+using FatturaFacile.Api.Hosting;
+using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.Responses;
+using FatturaFacile.Application.ReturnableItems;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace FatturaFacile.Api.Controllers;
+
+/// <summary>The account-less statement portal of customers and carriers, rate limited per address.</summary>
+[ApiController]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/public/rti-portal")]
+[Produces("application/json")]
+[AllowAnonymous]
+[EnableRateLimiting(RateLimitingSettings.RfqPortalPolicy)]
+public sealed class ReturnableItemPortalController(ISender mediator, ResourceMessages messages) : ControllerBase
+{
+    /// <summary>The texts of the portal.</summary>
+    /// <param name="locale">The locale.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("dictionary", Name = "rti.portal.dictionary")]
+    public async Task<IActionResult> Dictionary([FromQuery] string? locale, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalDictionaryQuery(locale ?? System.Globalization.CultureInfo.CurrentUICulture.Name), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>The statement behind a link.</summary>
+    /// <param name="token">The token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("{token}", Name = "rti.portal.statement")]
+    public async Task<IActionResult> Statement(string token, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetRtiPortalStatementQuery(token), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>The pickup requests behind a link.</summary>
+    /// <param name="token">The token.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="perPage">The per page.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("{token}/pickup-requests", Name = "rti.portal.pickups")]
+    public async Task<IActionResult> Pickups(string token, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListRtiPortalPickupsQuery(token, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>Asks for a pickup.</summary>
+    /// <param name="token">The token.</param>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("{token}/pickup-requests", Name = "rti.portal.pickups.store")]
+    public async Task<IActionResult> RequestPickup(string token, [FromBody] RtiPickupInput input, CancellationToken cancellationToken)
+    {
+        var data = await mediator.Send(new CreateRtiPortalPickupCommand(token, input), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("RTI.MSG.pickup_saved", "Operation successful", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(data, message));
+    }
+}

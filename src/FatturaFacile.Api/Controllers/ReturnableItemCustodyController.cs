@@ -1,0 +1,202 @@
+// <copyright file="ReturnableItemCustodyController.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using Asp.Versioning;
+using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.Responses;
+using FatturaFacile.Application.ReturnableItems;
+using FatturaFacile.Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FatturaFacile.Api.Controllers;
+
+/// <summary>Movements, balances, statements and deposits, module "rti". Send an "Idempotency-Key" header with movements.</summary>
+[ApiController]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/rti")]
+[Produces("application/json")]
+[RequireTenantContext]
+public sealed class ReturnableItemCustodyController(ISender mediator, ResourceMessages messages) : ControllerBase
+{
+    private const string Module = ReturnableItemsController.Module;
+    private const string PartyRoute = "statements/{counterpartyType:regex(^(customer|supplier|carrier)$)}/{counterpartyId:guid}";
+
+    /// <summary>The movements.</summary>
+    /// <param name="movementType">The movement type.</param>
+    /// <param name="typeId">The type id.</param>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="unitId">The unit id.</param>
+    /// <param name="openOnly">The open only.</param>
+    /// <param name="from">The from.</param>
+    /// <param name="to">The to.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="perPage">The per page.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("movements", Name = "rti.movements.index")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> Movements(
+        [FromQuery(Name = "movement_type")] string? movementType,
+        [FromQuery(Name = "rti_container_type_id")] Guid? typeId,
+        [FromQuery(Name = "counterparty_type")] string? counterpartyType,
+        [FromQuery(Name = "counterparty_id")] Guid? counterpartyId,
+        [FromQuery(Name = "rti_serialized_unit_id")] Guid? unitId,
+        [FromQuery(Name = "open_only")] bool? openOnly,
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        [FromQuery] int? page,
+        [FromQuery(Name = "per_page")] int? perPage,
+        CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListRtiMovementsQuery(movementType, typeId, counterpartyType, counterpartyId, unitId, openOnly, from, to, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>One movement.</summary>
+    /// <param name="id">The id.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("movements/{id:guid}", Name = "rti.movements.show")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> Movement(Guid id, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetRtiMovementQuery(id), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>Dispatches containers.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("movements/dispatch", Name = "rti.movements.dispatch")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Dispatch([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
+        await CreatedAsync(await mediator.Send(new DispatchRtiCommand(input), cancellationToken).ConfigureAwait(false), "dispatched", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Takes containers back.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("movements/return", Name = "rti.movements.return")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Receive([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
+        await CreatedAsync(await mediator.Send(new ReturnRtiCommand(input), cancellationToken).ConfigureAwait(false), "returned", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Moves containers between warehouses.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("movements/transfer", Name = "rti.movements.transfer")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Transfer([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
+        await CreatedAsync(await mediator.Send(new TransferRtiCommand(input), cancellationToken).ConfigureAwait(false), "transferred", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Reconciles a pool balance.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("movements/adjust", Name = "rti.movements.adjust")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Adjust([FromBody] RtiAdjustInput input, CancellationToken cancellationToken) =>
+        await CreatedAsync(await mediator.Send(new AdjustRtiPoolCommand(input), cancellationToken).ConfigureAwait(false), "adjusted", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Declares containers lost.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("movements/lost", Name = "rti.movements.lost")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Lost([FromBody] RtiMovementInput input, CancellationToken cancellationToken) =>
+        await CreatedAsync(await mediator.Send(new DeclareRtiLostCommand(input), cancellationToken).ConfigureAwait(false), "buyout_prepared", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>The custody balances.</summary>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="typeId">The type id.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="perPage">The per page.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("balances", Name = "rti.balances.index")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> Balances(
+        [FromQuery(Name = "counterparty_type")] string? counterpartyType,
+        [FromQuery(Name = "counterparty_id")] Guid? counterpartyId,
+        [FromQuery(Name = "rti_container_type_id")] Guid? typeId,
+        [FromQuery] int? page,
+        [FromQuery(Name = "per_page")] int? perPage,
+        CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListRtiBalancesQuery(counterpartyType, counterpartyId, typeId, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>The statement of a counterparty; "format=pdf" downloads it.</summary>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet(PartyRoute, Name = "rti.statements.show")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> Statement(string counterpartyType, Guid counterpartyId, [FromQuery] string? format, CancellationToken cancellationToken)
+    {
+        var asPdf = string.Equals(format, "pdf", StringComparison.OrdinalIgnoreCase);
+        var result = await mediator.Send(new GetRtiStatementQuery(counterpartyType, counterpartyId, asPdf), cancellationToken).ConfigureAwait(false);
+        return result.Pdf is { } pdf
+            ? File(pdf, "application/pdf", "rti-statement.pdf")
+            : Ok(ApiResponse.Success(result.Statement));
+    }
+
+    /// <summary>Sends the statement with its portal link.</summary>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost(PartyRoute + "/send", Name = "rti.statements.send")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    public async Task<IActionResult> Send(string counterpartyType, Guid counterpartyId, CancellationToken cancellationToken)
+    {
+        var data = await mediator.Send(new SendRtiStatementCommand(counterpartyType, counterpartyId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("RTI.MSG." + (data.Sent ? "statement_sent" : "loaded"), "Operation successful", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(data, message));
+    }
+
+    /// <summary>The deposit ledger.</summary>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="entryType">The entry type.</param>
+    /// <param name="typeId">The type id.</param>
+    /// <param name="from">The from.</param>
+    /// <param name="to">The to.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="perPage">The per page.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("deposits", Name = "rti.deposits.index")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> Deposits(
+        [FromQuery(Name = "counterparty_type")] string? counterpartyType,
+        [FromQuery(Name = "counterparty_id")] Guid? counterpartyId,
+        [FromQuery(Name = "entry_type")] string? entryType,
+        [FromQuery(Name = "rti_container_type_id")] Guid? typeId,
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        [FromQuery] int? page,
+        [FromQuery(Name = "per_page")] int? perPage,
+        CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListRtiDepositsQuery(counterpartyType, counterpartyId, entryType, typeId, from, to, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>The open deposits.</summary>
+    /// <param name="counterpartyType">The counterparty type.</param>
+    /// <param name="counterpartyId">The counterparty id.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpGet("deposits/balances", Name = "rti.deposits.balances")]
+    [ModuleAccess(Module)]
+    public async Task<IActionResult> DepositBalances(
+        [FromQuery(Name = "counterparty_type")] string? counterpartyType,
+        [FromQuery(Name = "counterparty_id")] Guid? counterpartyId,
+        CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetRtiDepositBalancesQuery(counterpartyType, counterpartyId), cancellationToken).ConfigureAwait(false)));
+
+    private async Task<IActionResult> CreatedAsync<T>(T data, string key, CancellationToken cancellationToken) =>
+        StatusCode(StatusCodes.Status201Created, ApiResponse.Success(data, await messages.TranslateAsync("RTI.MSG." + key, "Operation successful", cancellationToken).ConfigureAwait(false)));
+}
