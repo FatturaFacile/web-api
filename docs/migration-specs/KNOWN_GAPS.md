@@ -268,5 +268,6 @@ The Mod044 budget check reads the budgeting versions, controlling plans and gene
 - One-click tokens are stateless HMAC tokens bound to the approval level and submission (Laravel stores a hash and marks it used). `Reports:SigningKey` must be configured, otherwise links stop working at a restart and do not work across instances.
 - Four-eyes does not exclude a submitter who is neither the requester nor the creator (unchanged).
 - The link path is the Laravel one (`/procurement/purchase-requisitions/one-click-action`), but the Angular SPA serves the page at `procurement/requisitions/one-click`, so the emailed link does not open it. That page posts an approval as soon as it loads: require a button click there before the link path is aligned or a mail transport is added, or a mail scanner that runs scripts could approve.
+- Frontend: no screen calls submit or approve on the `procurement/requisitions` routes, so the auto-order is not reachable from the SPA; the SPA does not know the status `ordered` (it shows it as `draft`); the budget card shows only the first entry of `cost_centers` and not its `source`.
 - Two simultaneous posts of one token are not serialized (a requisition has no concurrency token; Laravel locks the rows), as for the signed-in approval.
 - The unit and HTTP tests of this change are written but have not been run.
