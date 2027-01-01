@@ -64,7 +64,7 @@ public sealed class CrmLeadWebhookController(ISender mediator) : ControllerBase
     {
         var call = await ReadAsync(cancellationToken).ConfigureAwait(false);
         var result = await mediator.Send(new CaptureCrmSourceLeadCommand(sourceId, call), cancellationToken).ConfigureAwait(false);
-        return StatusCode(result.Status is "created" ? StatusCodes.Status201Created : StatusCodes.Status200OK, new { data = result });
+        return StatusCode(string.Equals(result.Status, "created", StringComparison.Ordinal) ? StatusCodes.Status201Created : StatusCodes.Status200OK, new { data = result });
     }
 
     /// <summary>Receives the behaviour of a lead.</summary>
