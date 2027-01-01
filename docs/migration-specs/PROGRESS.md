@@ -708,7 +708,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-244: `supplier-catalog 1/3`
 - [ ] T2-245: `supplier-catalog 2/3`
 - [ ] T2-246: `supplier-catalog 3/3`
-- [x] T2-247: `supplier-master 1/2` (with T2-248: all 28 routes of the module under `/api/v1/procurement/supplier-master`: settings, export, certificate vault, lookups, registry and CH/IT master data; 8 new tables, no EF migration; certificate and status gate wired into order create/approve/issue and the payment gate `ISupplierComplianceGate`; translations in 5 locales; tests written, not run)
+- [x] T2-247: `supplier-master 1/2` (with T2-248: all 28 routes of the module under `/api/v1/procurement/supplier-master`: settings, export, certificate vault, lookups, registry and CH/IT master data; 8 new tables and the certificate columns of `supplier_documents`, migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL; certificate and status gate wired into order create/approve/issue and the payment gate `ISupplierComplianceGate`; translations in 5 locales; tests written, not run)
 - [x] T2-248: `supplier-master 2/2` (onboarding questionnaire, vendor rating and history, PO eligibility and overrides)
 - [ ] T2-249: `supplier-portal 1/12`
 - [ ] T2-250: `supplier-portal 2/12`
