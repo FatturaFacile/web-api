@@ -190,3 +190,15 @@ The root README no longer carries this list. Entries written before the README r
   - Slot bookings of a dock are serialised by the version of the dock (409 `concurrent_update`), not by a lock; appointments made directly on the WMS calendar do not raise it.
   - Purchase order appointments take the order number only; no delivery note lines are read for the ADR check of a `ddt` reference.
   - The unit and HTTP tests are written but have not been run (CI only).
+
+## T2-41 / T2-42 consignment-stock
+
+- Consignment stock (all 18 legacy routes):
+  - A product without a stock item moves no stock: the lot positions and the register are still written.
+  - The consignment transport reasons (`ddt_reason` lookup items of the legacy reference seeder) are not seeded.
+  - The consignment delivery notes have type `consignment` and are never billed or counted as credit exposure: the consumption declaration is the only billing path.
+  - The deadline alerts go to the in-app notification centre only (no e-mail). The run is every six hours (`ConsignmentStock:Deadlines:Worker:Enabled`); there is no on-demand command.
+  - The register entry number is the highest plus one, protected by a unique index: two movements posted at the same instant make one of them fail and be retried by the caller.
+  - The purchase order of an inbound consumption passes the supplier compliance gate: with the create stage set to `block`, a non-compliant supplier refuses the declaration (the daily run logs it and retries).
+  - No XLSX export of the register (CSV and PDF, as the legacy one).
+  - Unit and HTTP tests are written and build with no warnings, but have not been run.

@@ -55,6 +55,7 @@ public sealed class DeferredInvoicingRun(
         var candidates = (await notes.ListAsync(
                 n => n.Status == DeliveryNoteStatus.Issued && n.Date <= upToDate && (contactId == null || n.ContactId == contactId),
                 cancellationToken).ConfigureAwait(false))
+            .Where(n => !string.Equals(n.Type, DeliveryNote.Consignment, StringComparison.Ordinal))
             .OrderBy(n => n.Date).ThenBy(n => n.DdtNumber, StringComparer.Ordinal).ThenBy(n => n.Id)
             .ToList();
         var unbilled = new List<DeliveryNote>();
