@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -43,6 +44,7 @@ public sealed class CrmLeadsController(ISender mediator, ResourceMessages messag
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("leads")]
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListLeads([FromQuery] string? status, [FromQuery] string? rating, [FromQuery] string? country, [FromQuery] string? search, [FromQuery(Name = "assigned_user_id")] Guid? assignedUserId, [FromQuery] string? source, [FromQuery(Name = "min_score")] int? minScore, [FromQuery] string? sort, CancellationToken cancellationToken)

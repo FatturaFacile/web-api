@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -119,6 +120,7 @@ public sealed class CrmPipelinesController(ISender mediator, ResourceMessages me
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The response.</returns>
     [HttpGet("pipelines/{id}/board")]
+    [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The query string filters.")]
     [ModuleAccess(Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Board(string id, [FromQuery(Name = "owner_user_id")] Guid? ownerUserId, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, [FromQuery(Name = "forecast_category")] string? forecastCategory, [FromQuery] string? search, [FromQuery(Name = "per_column")] int? perColumn, CancellationToken cancellationToken)

@@ -44,7 +44,7 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListActivities([FromQuery] string? type, [FromQuery] string? status, [FromQuery(Name = "assigned_user_id")] string? assignedUserId, [FromQuery(Name = "related_type")] string? relatedType, [FromQuery(Name = "related_id")] Guid? relatedId, [FromQuery] string? overdue, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ListCrmActivitiesQuery(GridRequestReader.Read(Request.Query, 25), type, status, assignedUserId, relatedType, relatedId, overdue is "1" or "true"), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new ListCrmActivitiesQuery(GridRequestReader.Read(Request.Query), type, status, assignedUserId, relatedType, relatedId, IsSet(overdue)), cancellationToken).ConfigureAwait(false);
         return await RespondAsync(result, "activity", cancellationToken).ConfigureAwait(false);
     }
 
@@ -59,7 +59,7 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Timeline([FromQuery(Name = "related_type")] string? relatedType, [FromQuery(Name = "related_id")] Guid? relatedId, [FromQuery(Name = "include_related")] string? includeRelated, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new GetCrmTimelineQuery(relatedType, relatedId, includeRelated is "1" or "true"), cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(new GetCrmTimelineQuery(relatedType, relatedId, IsSet(includeRelated)), cancellationToken).ConfigureAwait(false);
         var message = await messages.ForResourceAsync("retrieved", "activity", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(result, message));
     }
@@ -153,6 +153,9 @@ public sealed class CrmActivitiesController(ISender mediator, ResourceMessages m
         var message = await messages.ForResourceAsync("created", "activity", cancellationToken).ConfigureAwait(false);
         return Created($"/api/v1/crm/activities/{result.Id}", ApiResponse.Success(result, message));
     }
+
+    private static bool IsSet(string? flag) =>
+        string.Equals(flag, "1", StringComparison.Ordinal) || string.Equals(flag, "true", StringComparison.Ordinal);
 
     private async Task<IActionResult> RespondAsync<T>(GridResult<T> result, string resource, CancellationToken cancellationToken)
     {
