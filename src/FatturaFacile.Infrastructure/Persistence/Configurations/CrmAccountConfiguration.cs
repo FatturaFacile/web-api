@@ -34,6 +34,9 @@ public sealed class CrmAccountConfiguration : IEntityTypeConfiguration<CrmAccoun
         _ = builder.HasIndex(e => new { e.TenantId, e.ContactId });
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
         _ = builder.HasIndex(e => new { e.TenantId, e.AccountNumber }).IsUnique().HasFilter("deleted_at IS NULL");
+        _ = builder.Property(e => e.TerritorySource).HasMaxLength(10);
+        _ = builder.HasIndex(e => new { e.TenantId, e.TerritoryId });
+        _ = builder.HasOne<CrmSalesTerritory>().WithMany().HasForeignKey(e => e.TerritoryId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(e => e.ContactId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<CrmAccount>().WithMany().HasForeignKey(e => e.ParentAccountId).OnDelete(DeleteBehavior.SetNull);

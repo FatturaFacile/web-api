@@ -1771,6 +1771,33 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the crm party links set.</summary>
     public DbSet<CrmPartyLink> CrmPartyLinks => Set<CrmPartyLink>();
 
+    /// <summary>Gets the CrmLeadSetting set.</summary>
+    public DbSet<CrmLeadSetting> CrmLeadSettings => Set<CrmLeadSetting>();
+
+    /// <summary>Gets the CrmLeadActivityEvent set.</summary>
+    public DbSet<CrmLeadActivityEvent> CrmLeadActivityEvents => Set<CrmLeadActivityEvent>();
+
+    /// <summary>Gets the CrmLeadScoringRule set.</summary>
+    public DbSet<CrmLeadScoringRule> CrmLeadScoringRules => Set<CrmLeadScoringRule>();
+
+    /// <summary>Gets the CrmLeadRoutingRule set.</summary>
+    public DbSet<CrmLeadRoutingRule> CrmLeadRoutingRules => Set<CrmLeadRoutingRule>();
+
+    /// <summary>Gets the CrmLeadDuplicateCandidate set.</summary>
+    public DbSet<CrmLeadDuplicateCandidate> CrmLeadDuplicateCandidates => Set<CrmLeadDuplicateCandidate>();
+
+    /// <summary>Gets the CrmLeadWebhookEndpoint set.</summary>
+    public DbSet<CrmLeadWebhookEndpoint> CrmLeadWebhookEndpoints => Set<CrmLeadWebhookEndpoint>();
+
+    /// <summary>Gets the CrmSalesForecast set.</summary>
+    public DbSet<CrmSalesForecast> CrmSalesForecasts => Set<CrmSalesForecast>();
+
+    /// <summary>Gets the CrmSalesQuota set.</summary>
+    public DbSet<CrmSalesQuota> CrmSalesQuotas => Set<CrmSalesQuota>();
+
+    /// <summary>Gets the CrmSalesTerritory set.</summary>
+    public DbSet<CrmSalesTerritory> CrmSalesTerritories => Set<CrmSalesTerritory>();
+
     /// <summary>Gets the crm account health profiles set.</summary>
     public DbSet<CrmAccountHealthProfile> CrmAccountHealthProfiles => Set<CrmAccountHealthProfile>();
 

@@ -40,7 +40,6 @@ public sealed class CrmMappingProfile : Profile
             .ForMember(d => d.FullName, o => o.Ignore())
             .ForMember(d => d.RatingLabel, o => o.Ignore())
             .ForMember(d => d.ScoreBreakdown, o => o.Ignore())
-            .ForMember(d => d.ScoreModel, o => o.Ignore())
             .ForMember(d => d.ScoredAt, o => o.Ignore())
             .ForMember(d => d.StateRegion, o => o.Ignore())
             .ForMember(d => d.EmployeeCount, o => o.Ignore())
