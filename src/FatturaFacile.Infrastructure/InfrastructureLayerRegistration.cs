@@ -16,6 +16,7 @@ using FatturaFacile.Application.Assistant;
 using FatturaFacile.Application.BillsPortfolio.Attachments;
 using FatturaFacile.Application.BondedWarehouses;
 using FatturaFacile.Application.BulkOperations;
+using FatturaFacile.Application.Buying.Requisitions;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Cmms.Common;
@@ -102,6 +103,7 @@ using FatturaFacile.Infrastructure.Associations;
 using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.BillsPortfolio;
 using FatturaFacile.Infrastructure.BulkOperations;
+using FatturaFacile.Infrastructure.Buying;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.CertifiedMail;
 using FatturaFacile.Infrastructure.Cmms;
@@ -394,6 +396,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IPortalAttachmentStore, FileSystemPortalAttachmentStore>();
         services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
         services.TryAddScoped<IRtiStatementMailer, LoggingRtiStatementMailer>();
+        services.TryAddScoped<IRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

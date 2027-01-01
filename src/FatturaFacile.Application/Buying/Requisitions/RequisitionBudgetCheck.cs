@@ -20,6 +20,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="OverageAmount">The exceeding amount.</param>
 /// <param name="HasConfiguredBudget">Whether a budget exists for the cost centers.</param>
 /// <param name="CheckedAt">The check instant.</param>
+/// <param name="CostCenters">The figures of each cost center.</param>
 public sealed record RequisitionBudgetCheck(
     string Currency,
     int FiscalYear,
@@ -33,7 +34,8 @@ public sealed record RequisitionBudgetCheck(
     bool IsOverBudget,
     decimal OverageAmount,
     bool HasConfiguredBudget,
-    DateTime CheckedAt)
+    DateTime CheckedAt,
+    IReadOnlyList<CostCenterBudgetCheck>? CostCenters = null)
 {
     /// <summary>The warning policy.</summary>
     public const string Warning = "warning";

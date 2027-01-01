@@ -17,4 +17,10 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="UserAgent">The client user agent.</param>
 /// <param name="Legacy">Whether the legacy rules apply (the reason is optional).</param>
 public sealed record DecideRequisitionCommand(Guid Id, bool Approve, string? Comment = null, string? Channel = null, string? IpAddress = null, string? UserAgent = null, bool Legacy = false)
-    : ICommand<RequisitionDto>, ITransactionalRequest;
+    : ICommand<RequisitionDto>, ITransactionalRequest
+{
+    /// <summary>
+    /// Gets the channel of a decision taken through a signed link; it replaces <see cref="Channel"/> and no request body sets it.
+    /// </summary>
+    public string? OneClickChannel { get; init; }
+}

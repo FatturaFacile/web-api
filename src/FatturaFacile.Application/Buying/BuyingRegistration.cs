@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.Buying;
 
 /// <summary>
 /// Registration of the requisition and RFQ services (the MediatR handlers and the validators are discovered by assembly
-/// scanning). The host replaces the default budget gateway when the budget module is ported.
+/// scanning).
 /// </summary>
 public static class BuyingRegistration
 {
@@ -34,7 +34,11 @@ public static class BuyingRegistration
         _ = services.AddScoped<RfqSupplierInviter>();
         _ = services.AddScoped<RfqJournal>();
         services.TryAddScoped<ICatalogItemResolver, SupplierCatalogItemResolver>();
-        services.TryAddScoped<IRequisitionBudgetGateway, NoBudgetConfiguredGateway>();
+        _ = services.AddScoped<RequisitionBudgetAllocations>();
+        _ = services.AddScoped<RequisitionBudgetConsumption>();
+        services.TryAddScoped<IRequisitionBudgetGateway, RequisitionBudgetGateway>();
+        _ = services.AddScoped<RequisitionOneClickTokens>();
+        _ = services.AddScoped<RequisitionApprovalNotifier>();
         return services;
     }
 }

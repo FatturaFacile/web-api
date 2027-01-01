@@ -3,7 +3,11 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Application.Buying.Requisitions;
+using FatturaFacile.Domain.Buying.Requisitions;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static FatturaFacile.IntegrationTests.Support.ProcurementOrdersTestSupport;
 using static FatturaFacile.IntegrationTests.Support.ProcurementRequisitionsTestSupport;
 using static FatturaFacile.IntegrationTests.Support.ProcurementTestSupport;
@@ -76,6 +80,29 @@ public sealed class ProcurementRequisitionOneClickTests(ApiFactory factory) : IC
     }
 
     [Fact]
+    public async Task OneClick_ASignedLinkApprovesOnceWithoutASession()
+    {
+        var world = await factory.SeedProcurementWorldAsync("ReqOneClickSigned");
+        var (approver, _) = await factory.AddRoleUserAsync(world.Tenant, "admin");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var id = await owner.CreateRequisitionAsync(Draft());
+        using var submitted = await owner.PostAsJsonAsync($"{V1}/{id}/submit", new { channel = "web" });
+        Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+        var token = await TokenAsync(world.Tenant, id, approver);
+        using var anonymous = factory.CreateHttpsClient(handleCookies: false);
+
+        using var approved = await anonymous.PostAsJsonAsync(OneClick, new { token, action = "approve" });
+        using var again = await anonymous.PostAsJsonAsync(OneClick, new { token, action = "approve" });
+
+        Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
+        Assert.Equal("approved", (await factory.RequisitionStateAsync(id)).Status);
+        Assert.Equal(1, await factory.ApprovalLogCountAsync(id, RequisitionApprovalLog.Approved));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
+        Assert.Equal(["token"], await again.ErrorKeysAsync());
+        Assert.Empty(await factory.OrdersOfRequisitionAsync(id));
+    }
+
+    [Fact]
     public async Task OneClick_IsOnlyReachableWithPost()
     {
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
@@ -83,5 +110,24 @@ public sealed class ProcurementRequisitionOneClickTests(ApiFactory factory) : IC
         using var get = await anonymous.GetAtAsync(OneClick);
 
         Assert.True(get.StatusCode is HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotFound);
+    }
+
+    private async Task<string> TokenAsync(Guid tenantId, Guid requisitionId, Guid approverId)
+    {
+        var (level, submittedAt) = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var row = await ctx.Set<PurchaseRequisition>().IgnoreQueryFilters().SingleAsync(r => r.Id == requisitionId);
+            return (row.CurrentApprovalLevel!.Value, row.SubmittedAt);
+        });
+        await using var scope = factory.Services.CreateAsyncScope();
+        return scope.ServiceProvider.GetRequiredService<RequisitionOneClickTokens>().Issue(new RequisitionOneClickPayload(
+            tenantId,
+            requisitionId,
+            level,
+            RequisitionOneClickPayload.SubmissionOf(submittedAt),
+            approverId,
+            "approve",
+            RequisitionOneClickPayload.EmailChannel,
+            DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds()));
     }
 }

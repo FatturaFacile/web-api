@@ -13,4 +13,6 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="Token">The signed token.</param>
 /// <param name="Action">"approve" or "reject".</param>
 /// <param name="Comment">The comment (required to reject).</param>
-public sealed record OneClickRequisitionActionCommand(string? Token, string? Action, string? Comment = null) : ICommand<RequisitionDto>;
+/// <param name="IpAddress">The caller address.</param>
+/// <param name="UserAgent">The caller agent.</param>
+public sealed record OneClickRequisitionActionCommand(string? Token, string? Action, string? Comment = null, string? IpAddress = null, string? UserAgent = null) : ICommand<RequisitionDto>;

@@ -32,18 +32,18 @@ namespace FatturaFacile.Api.Controllers;
 public sealed class BuyingRequisitionOneClickController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
     /// <summary>
-    /// Applies the decision of a signed token. The signed tokens are not ported (no mail transport issues them), so every
-    /// token is refused with 422 on the field "token".
+    /// Applies the decision of a signed token as the approver it names. A malformed, expired or used token is refused with
+    /// 422 on the field "token", a token of the other action on the field "action".
     /// </summary>
     /// <param name="body">The "token", the "action" (approve or reject) and the "comment" (required to reject).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The requisition (never, until tokens are issued).</returns>
+    /// <returns>The requisition.</returns>
     [HttpPost("", Name = "procurement.purchase-requisitions.one-click-action")]
     [ProducesResponseType<ApiResponse<RequisitionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Apply([FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] JsonElement? body, CancellationToken cancellationToken)
     {
-        var command = new OneClickRequisitionActionCommand(RequisitionHttp.ReadString(body, "token"), RequisitionHttp.ReadString(body, "action"), RequisitionHttp.ReadString(body, "comment"));
+        var command = new OneClickRequisitionActionCommand(RequisitionHttp.ReadString(body, "token"), RequisitionHttp.ReadString(body, "action"), RequisitionHttp.ReadString(body, "comment"), RequisitionHttp.Address(HttpContext), RequisitionHttp.Agent(HttpContext));
         var requisition = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var approved = string.Equals(command.Action, "approve", StringComparison.Ordinal);
         var message = approved

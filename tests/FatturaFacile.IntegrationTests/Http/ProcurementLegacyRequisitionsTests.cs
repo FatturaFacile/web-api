@@ -30,6 +30,34 @@ public sealed class ProcurementLegacyRequisitionsTests(ApiFactory factory) : ICl
     }
 
     [Fact]
+    public async Task Approve_OrdersTheSuggestedSuppliersOfTheRequisition()
+    {
+        var world = await factory.SeedProcurementWorldAsync("LegacyAutoOrder");
+        var supplier = await factory.AddSupplierAsync(world.Tenant, "AUTO-1");
+        var (_, adminEmail) = await factory.AddRoleUserAsync(world.Tenant, "admin");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var admin = await factory.CreateBearerClientAsync(adminEmail);
+        var id = await owner.CreateRequisitionAsync(
+            new
+            {
+                title = "Restock",
+                urgency = "medium",
+                required_by_date = "2030-01-31",
+                lines = new[] { new { description = "Paper", quantity_requested = 4, uom = "PCS", estimated_unit_price = 25, suggested_supplier_id = supplier } },
+            },
+            Legacy);
+        using var submitted = await owner.PostAsJsonAsync($"{Legacy}/{id}/submit-approval", new { });
+
+        using var approved = await admin.PostAsJsonAsync($"{Legacy}/{id}/approve", new { });
+
+        Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
+        Assert.Equal("ordered", (await approved.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
+        var order = Assert.Single(await factory.OrdersOfRequisitionAsync(id));
+        Assert.Equal(("draft", 1), (order.Status, order.Lines));
+    }
+
+    [Fact]
     public async Task Store_RejectsInvalidPayloads()
     {
         var world = await factory.SeedProcurementWorldAsync("LegacyInvalid");
