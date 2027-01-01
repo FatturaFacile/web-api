@@ -103,8 +103,14 @@ public static class OptimizationVocabulary
     /// <summary>The double>.</summary>
     public static readonly IReadOnlyDictionary<string, double> DefaultServiceLevels = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        ["AX"] = 99, ["AY"] = 98, ["AZ"] = 95,
-        ["BX"] = 97, ["BY"] = 95, ["BZ"] = 92,
-        ["CX"] = 92, ["CY"] = 90, ["CZ"] = 85,
+        ["AX"] = 99,
+        ["AY"] = 98,
+        ["AZ"] = 95,
+        ["BX"] = 97,
+        ["BY"] = 95,
+        ["BZ"] = 92,
+        ["CX"] = 92,
+        ["CY"] = 90,
+        ["CZ"] = 85,
     };
 }
