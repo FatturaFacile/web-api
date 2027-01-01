@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Buying.Requisitions;
+using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Domain.Buying.Requisitions;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Buying;
@@ -81,6 +83,25 @@ public sealed class RequisitionAssemblerTests : IDisposable
         var dto = await Assembler().AssembleAsync(requisition, withSteps: true, CancellationToken.None);
 
         Assert.Equal("upcoming", Assert.Single(dto.ApprovalSteps!).Status);
+    }
+
+    [Fact]
+    public async Task Assemble_NamesTheRequesterAndTheCostCenter()
+    {
+        var center = new CostCenter("CC-1", "Administration");
+        _harness.Repository<CostCenter>().Items.Add(center);
+        var requisition = _harness.AddRequisition(costCenter: center.Id);
+        var projectId = _harness.Projects.Add("PRJ-1", "Office move");
+        _ = _harness.AddRequisitionLine(requisition, "Chair", 1m, 1m, l => ProcurementHarness.SetProperty(l, nameof(PurchaseRequisitionLine.ProjectId), projectId));
+        _ = _harness.Users
+            .Setup(u => u.FindAsync(requisition.RequesterUserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserInfo { Id = requisition.RequesterUserId, Name = "Anna Bianchi", Email = "anna@example.test", Locale = "it-CH" });
+
+        var dto = await Assembler().AssembleAsync(requisition, withSteps: false, CancellationToken.None);
+
+        Assert.Equal(("Anna Bianchi", "CC-1", "Administration"), (dto.RequesterName, dto.CostCenterCode, dto.CostCenterName));
+        Assert.Equal("Office move", Assert.Single(dto.Lines!).ProjectName);
+        Assert.Null(dto.ProjectName);
     }
 
     [Fact]

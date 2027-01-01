@@ -51,4 +51,14 @@ public sealed record RequisitionLineDto(
     decimal QuantityOrdered,
     string SourcingStatus,
     DateTime? CreatedAt,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt)
+{
+    /// <summary>Gets the code of the cost center of the line.</summary>
+    public string? CostCenterCode { get; init; }
+
+    /// <summary>Gets the name of the cost center of the line.</summary>
+    public string? CostCenterName { get; init; }
+
+    /// <summary>Gets the name of the project of the line.</summary>
+    public string? ProjectName { get; init; }
+}
