@@ -35,6 +35,11 @@ public sealed class RfqBidLine : BaseEnterpriseEntity, ITenantEntity
     }
 
     /// <summary>
+    /// Gets the smallest quantity the supplier accepts.
+    /// </summary>
+    public decimal? MinimumOrderQuantity { get; private set; }
+
+    /// <summary>
     /// Gets the owning tenant.
     /// </summary>
     public Guid? TenantId { get; private set; }
@@ -136,6 +141,12 @@ public sealed class RfqBidLine : BaseEnterpriseEntity, ITenantEntity
         PromisedDeliveryDate = promised;
         SupplierNotes = notes;
     }
+
+    /// <summary>
+    /// Stores the smallest quantity the supplier accepts for the line.
+    /// </summary>
+    /// <param name="quantity">The quantity, or empty.</param>
+    public void SetMinimumOrder(decimal? quantity) => MinimumOrderQuantity = quantity;
 
     /// <summary>
     /// Stores the weighted score.

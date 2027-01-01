@@ -29,6 +29,7 @@ public sealed class RfqBidLineConfiguration : IEntityTypeConfiguration<RfqBidLin
         _ = builder.Property(l => l.TaxRate).HasPrecision(5, 2);
         _ = builder.Property(l => l.LineTotal).HasPrecision(15, 2);
         _ = builder.Property(l => l.LineTotalNet).HasPrecision(18, 4);
+        _ = builder.Property(l => l.MinimumOrderQuantity).HasPrecision(18, 4);
         _ = builder.Property(l => l.LineWeightedScore).HasPrecision(5, 2);
         _ = builder.Property(l => l.SupplierNotes);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);

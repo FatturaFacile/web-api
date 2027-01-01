@@ -93,6 +93,7 @@ public static class RfqBidPayload
             DiscountPercent = reader.ReadDecimal(item, "discount_percent", key + "discount_percent").Value,
             LeadTimeDays = reader.ReadInt(item, "lead_time_days", key + "lead_time_days").Value,
             PromisedDeliveryDate = reader.ReadDateOnly(item, "promised_delivery_date", key + "promised_delivery_date").Value,
+            MinimumOrderQuantity = reader.ReadDecimal(item, "minimum_order_quantity", key + "minimum_order_quantity").Value,
             SupplierNotes = reader.ReadString(item, "supplier_notes", key + "supplier_notes").Value,
             TaxRate = reader.ReadDecimal(item, "tax_rate", key + "tax_rate").Value,
         };

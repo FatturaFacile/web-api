@@ -143,6 +143,16 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     public async Task<IActionResult> Compliance(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new GetOwnComplianceQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
 
+    /// <summary>Gets the own vendor rating with hints on how to improve it.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpGet("vendor-rating", Name = "supplier-self-service.vendor-rating")]
+    [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> VendorRating(CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new GetOwnVendorRatingQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
+
     /// <summary>Gets the compliance dossier.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>

@@ -33,6 +33,14 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<SupplierComplianceStore>();
         _ = services.AddScoped<SupplierDossierBuilder>();
         _ = services.AddScoped<SupplierDossierGate>();
+        _ = services.AddScoped<VendorRatingStore>();
+        _ = services.AddScoped<VendorRatingSources>();
+        _ = services.AddScoped<VendorRatingEngine>();
+        _ = services.AddScoped<VendorRatingAnnouncer>();
+        _ = services.AddScoped<VendorRatingRecorder>();
+        _ = services.AddScoped<VendorRatingHints>();
+        _ = services.AddScoped<SupplierRfqRecords>();
+        _ = services.AddScoped<OwnRfqDesk>();
         return services;
     }
 }

@@ -102,6 +102,8 @@ public static class ProcurementRegistration
         _ = services.AddScoped<ExchangeRateResolver>();
         _ = services.AddScoped<RfqScoring>();
         _ = services.AddScoped<RfqPortalAccess>();
+        _ = services.AddScoped<RfqBidSubmitter>();
+        _ = services.AddScoped<RfqInvitationDecliner>();
         _ = services.AddScoped<RfqPortalViewer>();
         _ = services.AddScoped<RfqBidWriter>();
         _ = services.AddScoped<RfqFileStorage>();

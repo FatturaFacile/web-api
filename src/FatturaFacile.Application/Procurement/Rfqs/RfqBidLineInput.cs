@@ -45,6 +45,11 @@ public sealed record RfqBidLineInput
     public DateOnly? PromisedDeliveryDate { get; init; }
 
     /// <summary>
+    /// Gets the smallest quantity the supplier accepts.
+    /// </summary>
+    public decimal? MinimumOrderQuantity { get; init; }
+
+    /// <summary>
     /// Gets the notes of the supplier.
     /// </summary>
     public string? SupplierNotes { get; init; }

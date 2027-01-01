@@ -33,6 +33,12 @@ public sealed class SupplierPortalGate(IRepository<TenantMembership> memberships
     public Task RequireOverrideAsync(CancellationToken cancellationToken) =>
         RequireAsync(["owner", "admin", "procurement_manager"], ["*", "supplier_portal.compliance_override", "supplier_portal.*"], cancellationToken);
 
+    /// <summary>Changing the weights and thresholds of the vendor rating.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireRatingProfileAsync(CancellationToken cancellationToken) =>
+        RequireAsync(["owner", "admin", "procurement_manager"], ["*", "supplier_portal.vendor_rating_manage", "supplier_portal.*"], cancellationToken);
+
     private async Task RequireAsync(string[] roles, string[] permissions, CancellationToken cancellationToken)
     {
         if (user.UserId is { } userId && tenant.TenantId is { } tenantId)
