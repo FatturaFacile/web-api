@@ -44,9 +44,9 @@ public static class EchelonBalancer
                     break;
                 }
 
-                var cost = Math.Round((TransferFixedCostRatio * need.OrderingCost) + (TransferHandlingRatePct / 100 * quantity * need.UnitCost), 2);
+                var cost = Math.Round((TransferFixedCostRatio * need.OrderingCost) + (TransferHandlingRatePct / 100 * quantity * need.UnitCost), 2, MidpointRounding.AwayFromZero);
                 var covered = needed > 0 ? Math.Min(1, quantity / needed) : 0;
-                var savings = Math.Round((need.OrderingCost * covered) + (quantity * need.UnitHoldingCost * excessDays / 365), 2);
+                var savings = Math.Round((need.OrderingCost * covered) + (quantity * need.UnitHoldingCost * excessDays / 365), 2, MidpointRounding.AwayFromZero);
                 if (savings < cost)
                 {
                     continue;

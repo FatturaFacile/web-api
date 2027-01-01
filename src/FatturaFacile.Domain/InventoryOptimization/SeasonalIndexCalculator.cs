@@ -26,7 +26,7 @@ public static class SeasonalIndexCalculator
         var sum = raw.Sum();
         var months = raw.Select((value, i) =>
         {
-            var index = sum > 0 ? Math.Round(value * 12 / sum, 4) : 1;
+            var index = sum > 0 ? Math.Round(value * 12 / sum, 4, MidpointRounding.AwayFromZero) : 1;
             return new SeasonalMonth(i + 1, index, averages[i], index > 0 ? averages[i] / index : 0);
         }).ToList();
         return new SeasonalProfile(isDefault, months);

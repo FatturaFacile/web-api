@@ -38,7 +38,7 @@ public static class AbcXyzClassifier
             hasA = hasA || string.Equals(abc, "A", StringComparison.Ordinal);
             for (var position = index; position <= end; position++)
             {
-                result[entries[position].Key] = new AbcRank(abc, Math.Round(share, 4), entries[position].Metric);
+                result[entries[position].Key] = new AbcRank(abc, Math.Round(share, 4, MidpointRounding.AwayFromZero), entries[position].Metric);
             }
 
             index = end + 1;
@@ -56,17 +56,9 @@ public static class AbcXyzClassifier
     public static string ClassifyXyz(DemandProfile profile, double xMaxCv, double yMaxCv, double intermittentZeroRatio)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        if (profile.Mean <= 0 || IsIntermittent(profile, intermittentZeroRatio))
-        {
-            return "Z";
-        }
-
-        if (profile.CoefficientOfVariation <= xMaxCv)
-        {
-            return "X";
-        }
-
-        return profile.CoefficientOfVariation <= yMaxCv ? "Y" : "Z";
+        return profile.Mean <= 0 || IsIntermittent(profile, intermittentZeroRatio)
+            ? "Z"
+            : ByVariation(profile.CoefficientOfVariation, xMaxCv, yMaxCv);
     }
 
     /// <summary>Runs the is intermittent operation.</summary>
@@ -87,11 +79,11 @@ public static class AbcXyzClassifier
         }
 
         // The largest contributor is always an A item, even when it alone exceeds the A share.
-        if (!hasA || share <= aPct + Tolerance)
-        {
-            return "A";
-        }
-
-        return share <= aPct + bPct + Tolerance ? "B" : "C";
+        return !hasA || share <= aPct + Tolerance ? "A" : Pick(share, aPct + bPct, "B", "C");
     }
+
+    private static string Pick(double value, double limit, string within, string beyond) => value <= limit + Tolerance ? within : beyond;
+
+    private static string ByVariation(double variation, double xMaxCv, double yMaxCv) =>
+        variation <= xMaxCv ? "X" : Pick(variation, yMaxCv, "Y", "Z");
 }
