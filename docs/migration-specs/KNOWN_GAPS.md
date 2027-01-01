@@ -238,5 +238,5 @@ Container types, serialized units, demurrage rules, custody movements, balances,
 - CONAI and TAR-vRG contributions belong to the Laravel packaging compliance module, which is not migrated here; only the Art. 15 regime of the deposits is covered (nature N1 for Italian companies, ordinary VAT on a forfeited deposit).
 - Delivery notes and consignment stock do not post custody movements automatically; a movement can reference a document through `linked_document_type` and `linked_document_id`.
 - The public portal shares the rate limit policy of the supplier quotation portal.
-- The Release build with analyzers has not passed: the Application findings of the last full run were fixed but not rebuilt, and Infrastructure, Api and the test projects have not been analyzed.
-- The unit and HTTP tests of this change are written but have not been run; the integration tests compile (Debug), the unit tests were never compiled.
+- The unit and HTTP tests of this change are written and compiled, but have not been run.
+- The migration has not been applied to a database, and the frontend pages were not checked against the routes; the 54 routes were compared with the module specification by method and path only.
