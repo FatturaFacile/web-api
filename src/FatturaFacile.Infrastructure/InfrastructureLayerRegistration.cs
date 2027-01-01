@@ -81,6 +81,7 @@ using FatturaFacile.Application.Settings.TenantSettings;
 using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
+using FatturaFacile.Application.SupplierCatalogs;
 using FatturaFacile.Application.TransferPricing;
 using FatturaFacile.Application.Travel;
 using FatturaFacile.Application.Treasury.Common;
@@ -167,6 +168,7 @@ using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
 using FatturaFacile.Infrastructure.Siem;
 using FatturaFacile.Infrastructure.StatutoryFinancials;
+using FatturaFacile.Infrastructure.SupplierCatalogs;
 using FatturaFacile.Infrastructure.SupplierMaster;
 using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
@@ -397,6 +399,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IPortalMailer, LoggingPortalMailer>();
         services.TryAddScoped<IRtiStatementMailer, LoggingRtiStatementMailer>();
         services.TryAddScoped<IRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
+        _ = services.AddOptions<SupplierOriginStorageOptions>().Bind(configuration.GetSection(SupplierOriginStorageOptions.SectionName));
+        services.TryAddScoped<ISupplierOriginFileStore, FileSystemSupplierOriginFileStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101062533_AddReturnableTransportItems";
+    public override string LastMigrationId => "20270101082003_AddSupplierCatalog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -141902,6 +141902,987 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("sub_usage_events");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.CatalogPriceDiffItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("currency");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal>("DeltaPercent")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("delta_percent");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("description");
+
+                b.Property<string>("EanGtin")
+                    .HasMaxLength(14)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ean_gtin");
+
+                b.Property<bool>("ExceedsThreshold")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("exceeds_threshold");
+
+                b.Property<Guid>("ExternalItemId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("external_item_id");
+
+                b.Property<int>("ImpactedBomsCount")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("impacted_boms_count");
+
+                b.Property<int>("ImpactedQuotesCount")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("impacted_quotes_count");
+
+                b.Property<bool>("IsPromotedProduct")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_promoted_product");
+
+                b.Property<string>("ManufacturerCode")
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("manufacturer_code");
+
+                b.Property<decimal>("NewListPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("new_list_price");
+
+                b.Property<decimal>("NewNetPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("new_net_price");
+
+                b.Property<decimal>("OldListPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("old_list_price");
+
+                b.Property<decimal>("OldNetPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("old_net_price");
+
+                b.Property<decimal?>("ProductCostPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_cost_price");
+
+                b.Property<decimal?>("ProductSalePrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_sale_price");
+
+                b.Property<Guid?>("PromotedProductId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("promoted_product_id");
+
+                b.Property<DateTime?>("RecalculatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("recalculated_at");
+
+                b.Property<Guid>("ReportId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("report_id");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<string>("SupplierSku")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_sku");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "ReportId");
+
+                b.ToTable("sc_price_diff_items");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.CatalogPriceDiffReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime?>("GeneratedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("generated_at");
+
+                b.Property<Guid>("ImportId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("import_id");
+
+                b.Property<int>("ItemsAboveThreshold")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("items_above_threshold");
+
+                b.Property<int>("ItemsChanged")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("items_changed");
+
+                b.Property<int>("ItemsCompared")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("items_compared");
+
+                b.Property<int>("ItemsNew")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("items_new");
+
+                b.Property<int>("PromotedImpacted")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("promoted_impacted");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<decimal>("ThresholdPercent")
+                    .HasPrecision(9, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("threshold_percent");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sc_price_diff_reports");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.EtimCategoryMapping", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("EtimClassCode")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("etim_class_code");
+
+                b.Property<string>("EtimVersion")
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("etim_version");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_active");
+
+                b.Property<Guid>("ProductCategoryId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("product_category_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "EtimClassCode");
+
+                b.ToTable("sc_etim_mappings");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.ExternalCatalogImport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("Charset")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("charset");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("currency");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DetectedFormat")
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("detected_format");
+
+                b.Property<Guid?>("DiffReportId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("diff_report_id");
+
+                b.Property<decimal>("DiffThreshold")
+                    .HasPrecision(9, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("diff_threshold");
+
+                b.Property<string>("ErrorLog")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("error_log");
+
+                b.Property<int>("ErrorRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("error_rows");
+
+                b.Property<string>("ErrorSummary")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("error_summary");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_name");
+
+                b.Property<long>("FileSize")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("file_size");
+
+                b.Property<DateTime?>("FinishedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("finished_at");
+
+                b.Property<string>("Format")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("format");
+
+                b.Property<int>("InsertedRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("inserted_rows");
+
+                b.Property<int>("ProcessedRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("processed_rows");
+
+                b.Property<int>("SkippedRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("skipped_rows");
+
+                b.Property<DateTime?>("StartedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("started_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<int>("TotalRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("total_rows");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<int>("UpdatedRows")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("updated_rows");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Status");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sc_imports");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.ExternalCatalogItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("AvailabilityStatus")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("availability_status");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("currency");
+
+                b.Property<string>("DatasheetUrls")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("datasheet_urls");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal>("Discount1")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount1");
+
+                b.Property<decimal>("Discount2")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount2");
+
+                b.Property<decimal>("Discount3")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount3");
+
+                b.Property<string>("DiscountFamilyCode")
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount_family_code");
+
+                b.Property<string>("EanGtin")
+                    .HasMaxLength(14)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ean_gtin");
+
+                b.Property<string>("EtimClassCode")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("etim_class_code");
+
+                b.Property<string>("EtimFeatures")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("etim_features");
+
+                b.Property<string>("EtimVersion")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("etim_version");
+
+                b.Property<string>("ImageUrls")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("image_urls");
+
+                b.Property<Guid?>("ImportId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("import_id");
+
+                b.Property<bool>("IsNetPrice")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_net_price");
+
+                b.Property<DateTime?>("LastImportedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("last_imported_at");
+
+                b.Property<int?>("LeadTimeDays")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("lead_time_days");
+
+                b.Property<decimal>("ListPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("list_price");
+
+                b.Property<string>("LongDescription")
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("long_description");
+
+                b.Property<string>("ManufacturerCode")
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("manufacturer_code");
+
+                b.Property<string>("ManufacturerKey")
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("manufacturer_key");
+
+                b.Property<string>("ManufacturerName")
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("manufacturer_name");
+
+                b.Property<string>("MerchandiseGroupCode")
+                    .HasMaxLength(40)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("merchandise_group_code");
+
+                b.Property<decimal>("Moq")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("moq");
+
+                b.Property<decimal>("NetPrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("net_price");
+
+                b.Property<decimal>("OrderMultiple")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("order_multiple");
+
+                b.Property<int>("PriceUnitMultiplier")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("price_unit_multiplier");
+
+                b.Property<Guid?>("PromotedProductId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("promoted_product_id");
+
+                b.Property<string>("ShortDescription")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("short_description");
+
+                b.Property<decimal?>("StockQuantitySupplier")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("stock_quantity_supplier");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<string>("SupplierSku")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_sku");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("UnitOfMeasure")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("unit_of_measure");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("ValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_until");
+
+                b.Property<decimal?>("VatRate")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("vat_rate");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "EanGtin");
+
+                b.HasIndex("TenantId", "EtimClassCode");
+
+                b.HasIndex("TenantId", "ManufacturerKey");
+
+                b.HasIndex("TenantId", "SupplierId", "SupplierSku");
+
+                b.ToTable("sc_items");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierDiscountMatrix", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("description");
+
+                b.Property<decimal>("Discount1")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount1");
+
+                b.Property<decimal>("Discount2")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount2");
+
+                b.Property<decimal>("Discount3")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("discount3");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("is_active");
+
+                b.Property<int?>("MultiplierOverride")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("multiplier_override");
+
+                b.Property<decimal?>("NetOverridePrice")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("net_override_price");
+
+                b.Property<string>("RuleType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("rule_type");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("source");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("ValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_until");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId", "RuleType", "Code");
+
+                b.ToTable("sc_discount_matrices");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("AgreementCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("agreement_code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DocumentType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("document_type");
+
+                b.Property<string>("FileMime")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_mime");
+
+                b.Property<string>("FileName")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_name");
+
+                b.Property<string>("FilePath")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_path");
+
+                b.Property<DateOnly>("IssueDate")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("issue_date");
+
+                b.Property<string>("IssuingAuthority")
+                    .HasMaxLength(160)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("issuing_authority");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notes");
+
+                b.Property<string>("Number")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("number");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_until");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.HasIndex("TenantId", "ValidUntil");
+
+                b.ToTable("sc_origin_documents");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginDocumentItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("DocumentId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("document_id");
+
+                b.Property<Guid>("ItemId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("item_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "DocumentId");
+
+                b.ToTable("sc_origin_document_items");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginStatus", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<string>("AgreementCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("agreement_code");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<decimal?>("DutyRatePercent")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("duty_rate_percent");
+
+                b.Property<string>("HsCode")
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("hs_code");
+
+                b.Property<Guid?>("ItemId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("item_id");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notes");
+
+                b.Property<string>("OriginCountry")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("origin_country");
+
+                b.Property<decimal?>("PreferentialDutyRatePercent")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("preferential_duty_rate_percent");
+
+                b.Property<string>("PreferentialStatus")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("preferential_status");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("ValidFrom")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("valid_until");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sc_origin_statuses");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.SupplierMaster.SupplierMasterAddress", b =>
             {
                 b.Property<Guid>("Id")
@@ -171120,6 +172101,78 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.CatalogPriceDiffItem", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.CatalogPriceDiffReport", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.EtimCategoryMapping", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.ExternalCatalogImport", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.ExternalCatalogItem", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierDiscountMatrix", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginDocument", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginDocumentItem", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierCatalogs.SupplierOriginStatus", b =>
+            {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")

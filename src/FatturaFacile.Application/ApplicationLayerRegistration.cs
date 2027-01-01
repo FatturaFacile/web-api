@@ -149,6 +149,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
+using FatturaFacile.Application.SupplierCatalogs;
 using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
@@ -301,6 +302,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.Rebates",
         "FatturaFacile.Application.ReturnableItems",
+        "FatturaFacile.Application.SupplierCatalogs",
         "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.ResourceCapacity",
         "FatturaFacile.Application.Reports",
@@ -539,6 +541,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddConsignmentStock();
         _ = services.AddInventoryOptimization();
         _ = services.AddReturnableItems();
+        _ = services.AddSupplierCatalogs();
         _ = services.AddCrm();
         _ = services.AddSales();
         _ = services.AddPurchases();

@@ -140,6 +140,12 @@ public static class ProblemMapper
             return code;
         }
 
+        // The supplier catalog codes are the seeded keys themselves.
+        if (code.StartsWith("supplier_catalog.", StringComparison.Ordinal))
+        {
+            return code;
+        }
+
         // The returnable items texts are the seeded "RTI.ERR." entries.
         if (code.StartsWith("rti.", StringComparison.Ordinal))
         {

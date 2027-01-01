@@ -241,6 +241,21 @@ Container types, serialized units, demurrage rules, custody movements, balances,
 - The unit and HTTP tests of this change are written and compiled, but have not been run.
 - The migration has not been applied to a database, and the frontend pages were not checked against the routes; the 54 routes were compared with the module specification by method and path only.
 
+## T2-244 to T2-246 supplier-catalog
+
+Price list imports, discount matrices, the article search and promotion, ETIM mappings, price change reports, the multi-supplier comparison and the preferential origin data are under `/api/v1/supplier-catalog` (37 routes). Open:
+
+- Imports run inside the request; the queued jobs of the Laravel module are not migrated, so large price lists are limited by the request timeout and the 100 MB upload limit.
+- Formats: XLSX is not read, the only legacy code page is Latin-1 (no CP850), and DATANORM reads the article (`A`) records only, without text and price records.
+- ETIM features, article images, datasheets and supplier stock are neither imported nor returned, promoted products receive no attributes, and no event is raised on promotion.
+- Margin recalculation cannot update draft quotes: `update_draft_quotes=true` is refused.
+- The expiry alerts of the proofs of origin are not scheduled, and replacing or deleting a proof leaves the old file in storage.
+- The comparison returns no supplier list and no totals by supplier; a missing exchange rate adds the warning `rate_missing:<currency>` and drops the offer.
+- The response of `GET items/{id}` nests the article under `item`; the Laravel resource was flat.
+- The catalog data is scoped to the tenant, not to the company.
+- The unit and HTTP tests of this change are written and compiled, but have not been run.
+- The migrations have not been applied to a database, and no frontend pages were checked against the routes; the 37 routes were compared with the module specification by method and path only.
+
 ## Epic #146 purchase requisitions (budget check, auto-order, one-click approval)
 
 The Mod044 budget check reads the budgeting versions, controlling plans and general ledger budgets; an approval on the `procurement/requisitions` routes creates one draft order per suggested supplier; the `procurement/purchase-requisitions` routes issue signed one-click links. Open:
@@ -252,5 +267,6 @@ The Mod044 budget check reads the budgeting versions, controlling plans and gene
 - On the `procurement/requisitions` routes Laravel approves at once when no matrix or workflow definition matches; .NET applies the default levels (unchanged here). The Laravel workflow definition `PURCHASE_REQUISITION_APPROVAL` is not used.
 - One-click tokens are stateless HMAC tokens bound to the approval level and submission (Laravel stores a hash and marks it used). `Reports:SigningKey` must be configured, otherwise links stop working at a restart and do not work across instances.
 - Four-eyes does not exclude a submitter who is neither the requester nor the creator (unchanged).
-- The Angular SPA route `/procurement/purchase-requisitions/one-click-action` was not checked.
+- The link path is the Laravel one (`/procurement/purchase-requisitions/one-click-action`), but the Angular SPA serves the page at `procurement/requisitions/one-click`, so the emailed link does not open it. That page posts an approval as soon as it loads: require a button click there before the link path is aligned or a mail transport is added, or a mail scanner that runs scripts could approve.
+- Two simultaneous posts of one token are not serialized (a requisition has no concurrency token; Laravel locks the rows), as for the signed-in approval.
 - The unit and HTTP tests of this change are written but have not been run.
