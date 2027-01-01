@@ -4,7 +4,6 @@
 
 using System.Globalization;
 using System.Net;
-using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.ConsignmentStockTestSupport;
 
@@ -110,7 +109,7 @@ public sealed class ReturnableItemsTests(ApiFactory factory) : IClassFixture<Api
 
         using var sent = await client.PostJsonAsync($"{Rti}/statements/customer/{customer}/send", new { });
         var link = (await sent.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("portal_url").GetString()!;
-        var token = link[(link.LastIndexOf('/') + 1)..];
+        var token = link.Split('/')[^1];
         using var anonymous = factory.CreateClient();
 
         Assert.Equal(5m, (await DataAsync(anonymous, $"{Portal}/{token}")).GetProperty("total_quantity").GetDecimal());

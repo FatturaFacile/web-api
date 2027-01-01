@@ -39,6 +39,7 @@ using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Signing;
 using FatturaFacile.Application.Reports.Tracking;
+using FatturaFacile.Application.ReturnableItems;
 using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Application.SubscriptionBilling.Common;
 using FatturaFacile.Application.SwissEbill.Webhooks;
@@ -72,6 +73,7 @@ public sealed class CrossTenantReaderUsageTests
         // Affiliation, network figures, inter-company and transfer pricing reads name the active company or the group in their predicates.
         // A purchasing consortium joins companies by consent: its reads name the invited company or the members that accepted the invitation,
         // and the statements name the company being charged.
+        // RtiPortalHandlers opens a statement link by the hash of its random token, refuses an expired one and pins the request to its company.
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
@@ -122,6 +124,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(RequestAffiliationCommandHandler),
             nameof(RespondConsortiumInvitationCommandHandler),
             nameof(RfqPortalAccess),
+            nameof(RtiPortalHandlers),
             nameof(RunParties),
             nameof(SecurityAuditWriter),
             nameof(SecurityPolicyProvider),

@@ -12,7 +12,7 @@ namespace FatturaFacile.UnitTests.ReturnableItems;
 /// </summary>
 public sealed class ReturnableItemsRulesTests
 {
-    private static readonly DateOnly s_day = new(2027, 1, 10);
+    private static readonly DateOnly Today = new(2027, 1, 10);
 
     /// <summary>Only the days past free, grace and billed days are billable.</summary>
     /// <param name="held">The days held.</param>
@@ -32,7 +32,7 @@ public sealed class ReturnableItemsRulesTests
     public void Amount_RoundsToCents()
     {
         Assert.Equal(2.35m, DemurrageMath.Amount(3m, 5, 0.1567m));
-        Assert.Equal(0, DemurrageMath.DaysHeld(s_day, s_day.AddDays(-3)));
+        Assert.Equal(0, DemurrageMath.DaysHeld(Today, Today.AddDays(-3)));
         Assert.True(DemurrageMath.BuyoutDue(31, 30));
         Assert.False(DemurrageMath.BuyoutDue(31, thresholdDays: null));
     }
@@ -49,9 +49,9 @@ public sealed class ReturnableItemsRulesTests
             new() { CounterpartyType = "customer", CounterpartyId = party, ContainerTypeId = type.Id, FreeDays = 5, DailyDemurrageRate = 3m, IsActive = true },
         ];
 
-        var own = DemurrageRuleResolver.Resolve(rules, type, "customer", party, s_day);
-        var other = DemurrageRuleResolver.Resolve(rules, type, "customer", Guid.NewGuid(), s_day);
-        var carrier = DemurrageRuleResolver.Resolve(rules, type, "carrier", party, s_day);
+        var own = DemurrageRuleResolver.Resolve(rules, type, "customer", party, Today);
+        var other = DemurrageRuleResolver.Resolve(rules, type, "customer", Guid.NewGuid(), Today);
+        var carrier = DemurrageRuleResolver.Resolve(rules, type, "carrier", party, Today);
 
         Assert.Equal(5, own.FreeDays);
         Assert.Equal(20, other.FreeDays);

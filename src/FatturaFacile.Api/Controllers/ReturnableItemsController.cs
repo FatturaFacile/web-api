@@ -10,7 +10,6 @@ using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.ReturnableItems;
 using FatturaFacile.Domain.Enums;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
@@ -30,7 +29,7 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
 
     /// <summary>The figures of the module.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("dashboard", Name = "rti.dashboard")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -38,14 +37,14 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiDashboardQuery(), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>The container types.</summary>
-    /// <param name="category">The category.</param>
-    /// <param name="trackingMode">The tracking mode.</param>
-    /// <param name="isActive">The is active.</param>
-    /// <param name="search">The search.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="perPage">The per page.</param>
+    /// <param name="category">Container category filter.</param>
+    /// <param name="trackingMode">Serialized or pool tracking filter.</param>
+    /// <param name="isActive">Active or inactive filter.</param>
+    /// <param name="search">Text searched in the codes and names.</param>
+    /// <param name="page">Page number, from 1.</param>
+    /// <param name="perPage">Rows per page, 25 by default and at most 200.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("container-types", Name = "rti.container-types.index")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -60,9 +59,9 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Paged(await mediator.Send(new ListRtiContainerTypesQuery(category, trackingMode, isActive, search, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>One container type.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("container-types/{id:guid}", Name = "rti.container-types.show")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -70,23 +69,23 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiContainerTypeQuery(id), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Creates a container type.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>201 with the response envelope.</returns>
     [HttpPost("container-types", Name = "rti.container-types.store")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> StoreType([FromBody] RtiContainerTypeInput input, CancellationToken cancellationToken)
     {
-        var data = await mediator.Send(new SaveRtiContainerTypeCommand(null, input), cancellationToken).ConfigureAwait(false);
+        var data = await mediator.Send(new SaveRtiContainerTypeCommand(Id: null, input), cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(data, await MessageAsync("type_saved", cancellationToken).ConfigureAwait(false)));
     }
 
     /// <summary>Changes a container type.</summary>
-    /// <param name="id">The id.</param>
-    /// <param name="input">The input.</param>
+    /// <param name="id">The record identifier.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPut("container-types/{id:guid}", Name = "rti.container-types.update")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -97,9 +96,9 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     }
 
     /// <summary>Deletes an unused container type.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpDelete("container-types/{id:guid}", Name = "rti.container-types.destroy")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -110,14 +109,14 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     }
 
     /// <summary>The demurrage rules.</summary>
-    /// <param name="typeId">The type id.</param>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="isActive">The is active.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="perPage">The per page.</param>
+    /// <param name="typeId">Container type filter.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Counterparty contact identifier.</param>
+    /// <param name="isActive">Active or inactive filter.</param>
+    /// <param name="page">Page number, from 1.</param>
+    /// <param name="perPage">Rows per page, 25 by default and at most 200.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("rules", Name = "rti.rules.index")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -132,12 +131,12 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Paged(await mediator.Send(new ListRtiRulesQuery(typeId, counterpartyType, counterpartyId, isActive, page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>The terms that would apply.</summary>
-    /// <param name="typeId">The type id.</param>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="on">The on.</param>
+    /// <param name="typeId">Container type filter.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Counterparty contact identifier.</param>
+    /// <param name="on">Day the terms are resolved for; today by default.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("rules/resolve", Name = "rti.rules.resolve")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -150,9 +149,9 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Success(await mediator.Send(new ResolveRtiTermsQuery(typeId, counterpartyType ?? "customer", counterpartyId, on), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>One rule.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("rules/{id:guid}", Name = "rti.rules.show")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -160,23 +159,23 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiRuleQuery(id), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Creates a rule.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>201 with the response envelope.</returns>
     [HttpPost("rules", Name = "rti.rules.store")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
     public async Task<IActionResult> StoreRule([FromBody] RtiRuleInput input, CancellationToken cancellationToken)
     {
-        var data = await mediator.Send(new SaveRtiRuleCommand(null, input), cancellationToken).ConfigureAwait(false);
+        var data = await mediator.Send(new SaveRtiRuleCommand(Id: null, input), cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(data, await MessageAsync("rule_saved", cancellationToken).ConfigureAwait(false)));
     }
 
     /// <summary>Changes a rule.</summary>
-    /// <param name="id">The id.</param>
-    /// <param name="input">The input.</param>
+    /// <param name="id">The record identifier.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPut("rules/{id:guid}", Name = "rti.rules.update")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -187,9 +186,9 @@ public sealed class ReturnableItemsController(ISender mediator, ResourceMessages
     }
 
     /// <summary>Deletes a rule.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpDelete("rules/{id:guid}", Name = "rti.rules.destroy")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]

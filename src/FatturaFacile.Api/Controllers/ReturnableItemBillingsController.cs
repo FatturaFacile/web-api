@@ -10,7 +10,6 @@ using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.ReturnableItems;
 using FatturaFacile.Domain.Enums;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FatturaFacile.Api.Controllers;
@@ -28,14 +27,14 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     private const string Module = ReturnableItemsController.Module;
 
     /// <summary>The billings.</summary>
-    /// <param name="status">The status.</param>
-    /// <param name="billingType">The billing type.</param>
-    /// <param name="counterpartyType">The counterparty type.</param>
-    /// <param name="counterpartyId">The counterparty id.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="perPage">The per page.</param>
+    /// <param name="status">Status filter.</param>
+    /// <param name="billingType">Demurrage rental or lost asset buyout filter.</param>
+    /// <param name="counterpartyType">Counterparty kind: customer, supplier or carrier.</param>
+    /// <param name="counterpartyId">Counterparty contact identifier.</param>
+    /// <param name="page">Page number, from 1.</param>
+    /// <param name="perPage">Rows per page, 25 by default and at most 200.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("", Name = "rti.billings.index")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -50,9 +49,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
         Ok(ApiResponse.Paged(await mediator.Send(new ListRtiBillingsQuery(new RtiBillingFilter(status, billingType, counterpartyType, counterpartyId), page ?? 1, perPage ?? 25), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>One billing.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpGet("{id:guid}", Name = "rti.billings.show")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -60,9 +59,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
         Ok(ApiResponse.Success(await mediator.Send(new GetRtiBillingQuery(id), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Calculates a run.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPost("preview", Name = "rti.billings.preview")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module)]
@@ -70,9 +69,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
         await AnswerAsync(await mediator.Send(new PreviewRtiBillingQuery(input), cancellationToken).ConfigureAwait(false), "billing_previewed", cancellationToken).ConfigureAwait(false);
 
     /// <summary>Creates the drafts of a run.</summary>
-    /// <param name="input">The input.</param>
+    /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>201 with the response envelope.</returns>
     [HttpPost("generate", Name = "rti.billings.generate")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -84,9 +83,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
     }
 
     /// <summary>Approves a draft.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPost("{id:guid}/approve", Name = "rti.billings.approve")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -94,9 +93,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
         await AnswerAsync(await mediator.Send(new ApproveRtiBillingCommand(id), cancellationToken).ConfigureAwait(false), "billing_approved", cancellationToken).ConfigureAwait(false);
 
     /// <summary>Cancels an open billing.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPost("{id:guid}/cancel", Name = "rti.billings.cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]
@@ -104,9 +103,9 @@ public sealed class ReturnableItemBillingsController(ISender mediator, ResourceM
         await AnswerAsync(await mediator.Send(new CancelRtiBillingCommand(id), cancellationToken).ConfigureAwait(false), "billing_cancelled", cancellationToken).ConfigureAwait(false);
 
     /// <summary>Issues the invoice.</summary>
-    /// <param name="id">The id.</param>
+    /// <param name="id">The record identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result.</returns>
+    /// <returns>200 with the response envelope.</returns>
     [HttpPost("{id:guid}/invoice", Name = "rti.billings.invoice")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ModuleAccess(Module, ModuleAccessLevel.Write)]

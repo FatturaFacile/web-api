@@ -65333,6 +65333,7 @@
   "purchases.fulfilment.pricing.quantity_base": "Quantità in unità base",
   "purchases.fulfilment.pricing.uom": "Unità di misura",
   "purchases.fulfilment.refresh": "Aggiorna",
+  "purchases.messages.approval_recorded": "{number}: approvazione registrata, restano altri livelli di approvazione",
   "purchases.messages.approved": "Fattura/acquisto {number} approvato",
   "purchases.messages.cancelled": "Ordine {number} annullato",
   "purchases.messages.closed": "Ordine {number} chiuso",

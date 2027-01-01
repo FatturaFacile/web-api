@@ -74285,6 +74285,7 @@
   "purchases.fulfilment.pricing.quantity_base": "Quantité en unité de base",
   "purchases.fulfilment.pricing.uom": "Unité de mesure",
   "purchases.fulfilment.refresh": "Actualiser",
+  "purchases.messages.approval_recorded": "{number} : approbation enregistrée, d'autres niveaux d'approbation restent requis",
   "purchases.messages.approved": "Facture d'achat {number} approuvée",
   "purchases.messages.cancelled": "Commande {number} annulée",
   "purchases.messages.closed": "Commande {number} clôturée",

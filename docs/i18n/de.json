@@ -74285,6 +74285,7 @@
   "purchases.fulfilment.pricing.quantity_base": "Menge in Basiseinheit",
   "purchases.fulfilment.pricing.uom": "Mengeneinheit",
   "purchases.fulfilment.refresh": "Aktualisieren",
+  "purchases.messages.approval_recorded": "{number}: Genehmigung erfasst, weitere Genehmigungsstufen ausstehen",
   "purchases.messages.approved": "Einkauf {number} genehmigt",
   "purchases.messages.cancelled": "Bestellung {number} storniert",
   "purchases.messages.closed": "Bestellung {number} geschlossen",
