@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Asp.Versioning;
+using FatturaFacile.Api.Hosting;
 using FatturaFacile.Api.Portal;
 using FatturaFacile.Api.Procurement;
 using FatturaFacile.Api.SupplierPortals;
