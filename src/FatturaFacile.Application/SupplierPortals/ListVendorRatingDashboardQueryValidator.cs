@@ -1,4 +1,4 @@
-// <copyright file="ListVendorRatingDashboardQueryValidator.cs" company="Fattura Facile">
+﻿// <copyright file="ListVendorRatingDashboardQueryValidator.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -17,7 +17,7 @@ public sealed class ListVendorRatingDashboardQueryValidator : AbstractValidator<
         _ = RuleFor(q => q.MinScore).InclusiveBetween(0m, 100m);
         _ = RuleFor(q => q.MaxScore).InclusiveBetween(0m, 100m);
         _ = RuleFor(q => q.Sort).Must(s => string.IsNullOrEmpty(s) || VendorRatingVocabulary.SortFields.Contains(s, StringComparer.Ordinal));
-        _ = RuleFor(q => q.Direction).Must(d => string.IsNullOrEmpty(d) || d is "asc" or "desc");
+        _ = RuleFor(q => q.Direction).Must(d => string.IsNullOrEmpty(d) || string.Equals(d, "asc", StringComparison.Ordinal) || string.Equals(d, "desc", StringComparison.Ordinal));
         _ = RuleFor(q => q.Page).GreaterThanOrEqualTo(1);
         _ = RuleFor(q => q.PerPage).InclusiveBetween(1, 100);
     }

@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingMathTests.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingMathTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -9,7 +9,7 @@ namespace FatturaFacile.UnitTests.SupplierPortals;
 /// <summary>Scoring rules of the vendor rating.</summary>
 public sealed class VendorRatingMathTests
 {
-    private static readonly IReadOnlyDictionary<string, string?> s_sample = new Dictionary<string, string?>(StringComparer.Ordinal);
+    private static readonly IReadOnlyDictionary<string, string?> NoSample = new Dictionary<string, string?>(StringComparer.Ordinal);
 
     /// <summary>The tier follows the thresholds.</summary>
     /// <param name="score">The score.</param>
@@ -44,7 +44,7 @@ public sealed class VendorRatingMathTests
     public void Combine_RedistributesTheWeightOfMissingData()
     {
         var (score, kpis) = VendorRatingMath.Combine(
-            [new("delivery", 80m, s_sample), new("quality", null, s_sample), new("price", null, s_sample), new("compliance", 100m, s_sample)],
+            [new("delivery", 80m, NoSample), new("quality", null, NoSample), new("price", null, NoSample), new("compliance", 100m, NoSample)],
             VendorRatingMath.Defaults);
 
         Assert.Equal(85.45m, score);
@@ -57,7 +57,7 @@ public sealed class VendorRatingMathTests
     [Fact]
     public void Combine_ComplianceAloneIsUnrated()
     {
-        var (score, kpis) = VendorRatingMath.Combine([new("compliance", 100m, s_sample)], VendorRatingMath.Defaults);
+        var (score, kpis) = VendorRatingMath.Combine([new("compliance", 100m, NoSample)], VendorRatingMath.Defaults);
 
         Assert.Null(score);
         Assert.Null(Assert.Single(kpis).EffectiveWeight);

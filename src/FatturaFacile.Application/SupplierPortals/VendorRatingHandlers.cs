@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingHandlers.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingHandlers.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -118,27 +118,20 @@ public sealed class VendorRatingHandlers(
         snapshot is null ? 0 : VendorRatingMapping.Blocking(snapshot).Count,
         snapshot?.ComputedAt);
 
-    private static bool Matches((Supplier Supplier, VendorRatingSnapshot? Snapshot) row, ListVendorRatingDashboardQuery query)
-    {
-        var search = query.Search?.Trim();
-        if (!string.IsNullOrEmpty(search)
-            && !row.Supplier.CompanyName.Contains(search, StringComparison.OrdinalIgnoreCase)
-            && !row.Supplier.SupplierCode.Contains(search, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
+    private static bool Matches((Supplier Supplier, VendorRatingSnapshot? Snapshot) row, ListVendorRatingDashboardQuery query) =>
+        MatchesSearch(row.Supplier, query.Search?.Trim()) && MatchesTier(row.Snapshot, query.Tier) && WithinScores(row.Snapshot?.TotalScore, query);
 
-        if (!string.IsNullOrEmpty(query.Tier)
-            && !string.Equals(row.Snapshot?.Tier ?? VendorRatingVocabulary.Unrated, query.Tier, StringComparison.Ordinal))
-        {
-            return false;
-        }
+    private static bool MatchesSearch(Supplier supplier, string? search) =>
+        string.IsNullOrEmpty(search)
+        || supplier.CompanyName.Contains(search, StringComparison.OrdinalIgnoreCase)
+        || supplier.SupplierCode.Contains(search, StringComparison.OrdinalIgnoreCase);
 
-        return (query.MinScore is null || row.Snapshot?.TotalScore >= query.MinScore)
-            && (query.MaxScore is null || row.Snapshot?.TotalScore <= query.MaxScore);
-    }
+    private static bool MatchesTier(VendorRatingSnapshot? snapshot, string? tier) =>
+        string.IsNullOrEmpty(tier) || string.Equals(snapshot?.Tier ?? VendorRatingVocabulary.Unrated, tier, StringComparison.Ordinal);
 
-    // Suppliers never rated come last whatever the direction.
+    private static bool WithinScores(decimal? score, ListVendorRatingDashboardQuery query) =>
+        (query.MinScore is null || score >= query.MinScore) && (query.MaxScore is null || score <= query.MaxScore);
+
     private static IEnumerable<(Supplier Supplier, VendorRatingSnapshot? Snapshot)> Order(
         IEnumerable<(Supplier Supplier, VendorRatingSnapshot? Snapshot)> rows,
         string? sort,
@@ -241,7 +234,7 @@ public sealed class VendorRatingHandlers(
         var snapshot = (await recorder.CaptureAsync(supplier, VendorRatingVocabulary.ManualTrigger, keepEmpty: true, cancellationToken).ConfigureAwait(false))!;
         var details = new Dictionary<string, object?>(StringComparer.Ordinal) { ["tier"] = snapshot.Tier, ["score"] = VendorRatingMath.Text(snapshot.TotalScore) };
         await audit.RecordAsync("VENDOR_RATING_RECALCULATED", nameof(Supplier), supplier.Id, details, cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return VendorRatingMapping.ToDto(snapshot);
     }
 
@@ -277,7 +270,7 @@ public sealed class VendorRatingHandlers(
         profile.WindowMonths = rules.WindowMonths;
         store.Profiles.Update(profile);
         await audit.RecordAsync("VENDOR_RATING_PROFILE_UPDATED", nameof(VendorRatingProfile), profile.Id, new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = VendorRatingMapping.Values(rules) }, cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return VendorRatingMapping.ToDto(profile);
     }
 }

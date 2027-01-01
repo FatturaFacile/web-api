@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingHints.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingHints.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -34,7 +34,7 @@ public sealed class VendorRatingHints(
 
     private static decimal? Number(string? value) => value is null ? null : decimal.Parse(value, CultureInfo.InvariantCulture);
 
-    private static Dictionary<string, string?> Values(params (string Key, string? Value)[] values) =>
+    private static Dictionary<string, string?> Pairs(params (string Key, string? Value)[] values) =>
         values.ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
     private static string Fallback(string code) => code switch
@@ -78,30 +78,30 @@ public sealed class VendorRatingHints(
     {
         var kpis = VendorRatingMapping.Kpis(snapshot);
         List<VendorRatingHintDto> hints = [];
-        var costly = kpis
+        var (worst, lost) = kpis
             .Select(k => (Kpi: k, Lost: Number(k.Value) is { } value && Number(k.EffectiveWeight) is { } weight ? VendorRatingMath.Round((100m - value) * weight / 100m) : 0m))
             .Where(k => k.Lost > 0m)
             .OrderByDescending(k => k.Lost)
             .FirstOrDefault();
-        if (costly.Kpi is { } worst)
+        if (worst is not null)
         {
-            hints.Add(await HintAsync("WEAKEST_KPI", worst.Key, "high", Values(("kpi", worst.Key), ("value", worst.Value), ("points_lost", VendorRatingMath.Text(costly.Lost))), cancellationToken).ConfigureAwait(false));
+            hints.Add(await HintAsync("WEAKEST_KPI", worst.Key, "high", Pairs(("kpi", worst.Key), ("value", worst.Value), ("points_lost", VendorRatingMath.Text(lost))), cancellationToken).ConfigureAwait(false));
         }
 
         foreach (var kpi in kpis.Where(k => Number(k.Value) < TipBelow))
         {
-            hints.Add(await HintAsync("TIP_" + kpi.Key.ToUpperInvariant(), kpi.Key, "medium", Values(("kpi", kpi.Key), ("value", kpi.Value)), cancellationToken).ConfigureAwait(false));
+            hints.Add(await HintAsync("TIP_" + kpi.Key.ToUpperInvariant(), kpi.Key, "medium", Pairs(("kpi", kpi.Key), ("value", kpi.Value)), cancellationToken).ConfigureAwait(false));
         }
 
         foreach (var issue in VendorRatingMapping.Blocking(snapshot))
         {
-            hints.Add(await HintAsync("COMPLIANCE_BLOCKED", VendorRatingVocabulary.Compliance, "critical", Values(("document", issue.Code), ("reason", issue.Reason)), cancellationToken).ConfigureAwait(false));
+            hints.Add(await HintAsync("COMPLIANCE_BLOCKED", VendorRatingVocabulary.Compliance, "critical", Pairs(("document", issue.Code), ("reason", issue.Reason)), cancellationToken).ConfigureAwait(false));
         }
 
         var supplierId = snapshot.SupplierId;
         var until = today.AddDays(ExpiringWithinDays);
         var expiring = await documents.ListAsync(
-            d => d.SupplierId == supplierId && d.Status == SupplierPortalVocabulary.Accepted && d.ExpiresAt != null && d.ExpiresAt >= today && d.ExpiresAt <= until,
+            d => d.SupplierId == supplierId && d.Status == SupplierPortalVocabulary.Accepted && d.ExpiresAt >= today && d.ExpiresAt <= until,
             cancellationToken).ConfigureAwait(false);
         var ids = expiring.Select(d => d.RequirementId).ToList();
         var names = ids.Count == 0
@@ -114,7 +114,7 @@ public sealed class VendorRatingHints(
                 "DOCUMENT_EXPIRING",
                 VendorRatingVocabulary.Compliance,
                 "medium",
-                Values(("document", names.GetValueOrDefault(document.RequirementId, string.Empty)), ("days", (expires.DayNumber - today.DayNumber).ToString(CultureInfo.InvariantCulture)), ("date", expires.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
+                Pairs(("document", names.GetValueOrDefault(document.RequirementId, string.Empty)), ("days", (expires.DayNumber - today.DayNumber).ToString(CultureInfo.InvariantCulture)), ("date", expires.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
                 cancellationToken).ConfigureAwait(false));
         }
 

@@ -1,4 +1,4 @@
-// <copyright file="SubmitOwnRfqQuoteCommandValidator.cs" company="Fattura Facile">
+﻿// <copyright file="SubmitOwnRfqQuoteCommandValidator.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -24,8 +24,8 @@ public sealed class SubmitOwnRfqQuoteCommandValidator : AbstractValidator<Submit
                 _ = RuleForEach(c => c.Input.Lines).ChildRules(line =>
                 {
                     _ = line.RuleFor(l => l.RfqLineId).NotEmpty();
-                    _ = line.RuleFor(l => l.UnitPrice).NotNull().InclusiveBetween(0m, 999999999m);
-                    _ = line.RuleFor(l => l.Quantity).GreaterThan(0m).LessThanOrEqualTo(999999999m);
+                    _ = line.RuleFor(l => l.UnitPrice).NotNull().InclusiveBetween(0m, 999_999_999m);
+                    _ = line.RuleFor(l => l.Quantity).GreaterThan(0m).LessThanOrEqualTo(999_999_999m);
                     _ = line.RuleFor(l => l.TaxRate).InclusiveBetween(0m, 100m);
                     _ = line.RuleFor(l => l.LeadTimeDays).InclusiveBetween(0, 730);
                 });

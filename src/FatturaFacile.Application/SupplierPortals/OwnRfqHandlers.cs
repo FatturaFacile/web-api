@@ -1,11 +1,9 @@
-// <copyright file="OwnRfqHandlers.cs" company="Fattura Facile">
+﻿// <copyright file="OwnRfqHandlers.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Buying.Rfqs;
-using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.SupplierPortals;
@@ -42,38 +40,24 @@ public sealed class OwnRfqHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<OwnRfqDetailDto> Handle(GetOwnRfqQuery request, CancellationToken cancellationToken)
+    public Task<OwnRfqDetailDto> Handle(GetOwnRfqQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
-        return await desk.DetailAsync(session, cancellationToken).ConfigureAwait(false);
+        return DetailAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<OwnRfqAttachmentDto>> Handle(ListOwnRfqAttachmentsQuery request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<OwnRfqAttachmentDto>> Handle(ListOwnRfqAttachmentsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
-        var rfqId = session.Portal.Rfq.Id;
-        var attachments = await records.Attachments.ListAsync(a => a.RfqId == rfqId && a.IsVisibleToSuppliers, cancellationToken).ConfigureAwait(false);
-        return [.. attachments.OrderBy(a => a.CreatedAt).Select(a => new OwnRfqAttachmentDto(a.Id, a.FileName, a.MimeType, a.FileSizeBytes))];
+        return AttachmentsAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task<RfqFile> Handle(DownloadOwnRfqAttachmentQuery request, CancellationToken cancellationToken)
+    public Task<RfqFile> Handle(DownloadOwnRfqAttachmentQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
-        var attachment = await records.Attachments.GetByIdAsync(request.AttachmentId, cancellationToken).ConfigureAwait(false);
-        if (attachment is null || attachment.RfqId != session.Portal.Rfq.Id || !attachment.IsVisibleToSuppliers)
-        {
-            throw SupplierPortalErrors.Missing("document");
-        }
-
-        var file = await files.LoadAsync(attachment.StoragePath, attachment.FileName, attachment.MimeType, cancellationToken).ConfigureAwait(false);
-        await activity.SupplierAsync(session.Identity, "rfq_attachment_downloaded", "rfq_attachment", attachment.Id, request.Client, cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return file;
+        return DownloadAsync(request, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -102,9 +86,43 @@ public sealed class OwnRfqHandlers(
     }
 
     /// <inheritdoc/>
-    public async Task<bool> Handle(DeclineOwnRfqCommand request, CancellationToken cancellationToken)
+    public Task<bool> Handle(DeclineOwnRfqCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return DeclineAsync(request, cancellationToken);
+    }
+
+    private async Task<OwnRfqDetailDto> DetailAsync(GetOwnRfqQuery request, CancellationToken cancellationToken)
+    {
+        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
+        return await desk.DetailAsync(session, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<OwnRfqAttachmentDto>> AttachmentsAsync(ListOwnRfqAttachmentsQuery request, CancellationToken cancellationToken)
+    {
+        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
+        var rfqId = session.Portal.Rfq.Id;
+        var attachments = await records.Attachments.ListAsync(a => a.RfqId == rfqId && a.IsVisibleToSuppliers, cancellationToken).ConfigureAwait(false);
+        return [.. attachments.OrderBy(a => a.CreatedAt).Select(a => new OwnRfqAttachmentDto(a.Id, a.FileName, a.MimeType, a.FileSizeBytes))];
+    }
+
+    private async Task<RfqFile> DownloadAsync(DownloadOwnRfqAttachmentQuery request, CancellationToken cancellationToken)
+    {
+        var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
+        var attachment = await records.Attachments.GetByIdAsync(request.AttachmentId, cancellationToken).ConfigureAwait(false);
+        if (attachment is null || attachment.RfqId != session.Portal.Rfq.Id || !attachment.IsVisibleToSuppliers)
+        {
+            throw SupplierPortalErrors.Missing("document");
+        }
+
+        var file = await files.LoadAsync(attachment.StoragePath, attachment.FileName, attachment.MimeType, cancellationToken).ConfigureAwait(false);
+        await activity.SupplierAsync(session.Identity, "rfq_attachment_downloaded", "rfq_attachment", attachment.Id, request.Client, cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return file;
+    }
+
+    private async Task<bool> DeclineAsync(DeclineOwnRfqCommand request, CancellationToken cancellationToken)
+    {
         var session = await desk.OpenAsync(request.Token, request.RfqId, cancellationToken).ConfigureAwait(false);
         await activity.SupplierAsync(session.Identity, "rfq_declined", "rfq", session.Portal.Rfq.Id, request.Client, cancellationToken).ConfigureAwait(false);
         await decliner.DeclineAsync(session.Portal, request.Reason, cancellationToken).ConfigureAwait(false);

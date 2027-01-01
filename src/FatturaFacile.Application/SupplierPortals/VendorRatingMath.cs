@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingMath.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingMath.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -60,17 +60,13 @@ public static class VendorRatingMath
     public static string TierFor(VendorRatingRules rules, decimal score)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        if (score >= rules.ThresholdA)
+        return score switch
         {
-            return VendorRatingVocabulary.TierA;
-        }
-
-        if (score >= rules.ThresholdB)
-        {
-            return VendorRatingVocabulary.TierB;
-        }
-
-        return score >= rules.ThresholdC ? VendorRatingVocabulary.TierC : VendorRatingVocabulary.Blocked;
+            _ when score >= rules.ThresholdA => VendorRatingVocabulary.TierA,
+            _ when score >= rules.ThresholdB => VendorRatingVocabulary.TierB,
+            _ when score >= rules.ThresholdC => VendorRatingVocabulary.TierC,
+            _ => VendorRatingVocabulary.Blocked,
+        };
     }
 
     /// <summary>The rank of a tier, higher is better.</summary>

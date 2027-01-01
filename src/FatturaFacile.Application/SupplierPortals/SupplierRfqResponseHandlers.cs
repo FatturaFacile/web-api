@@ -1,4 +1,4 @@
-// <copyright file="SupplierRfqResponseHandlers.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierRfqResponseHandlers.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -26,26 +26,31 @@ public sealed class SupplierRfqResponseHandlers(
 {
     private const int MaxRows = 200;
 
-    private static readonly string[] s_listed =
+    private static readonly string[] Listed =
     [
         RfqStatuses.Issued, RfqStatuses.Published, RfqStatuses.BiddingOpen, RfqStatuses.UnderEvaluation, RfqStatuses.Awarded, RfqStatuses.Cancelled, RfqStatuses.Expired,
     ];
 
-    private static readonly string[] s_responded =
+    private static readonly string[] Responded =
     [
         InvitationStatuses.Responded, InvitationStatuses.BidSubmitted, InvitationStatuses.AwardedFull, InvitationStatuses.AwardedPartial, InvitationStatuses.NotAwarded,
     ];
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<SupplierRfqSummaryDto>> Handle(ListSupplierRfqResponsesQuery request, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SupplierRfqSummaryDto>> Handle(ListSupplierRfqResponsesQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        string[] statuses = string.IsNullOrWhiteSpace(request.Status) ? s_listed : [request.Status];
+        return ListAsync(request, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<SupplierRfqSummaryDto>> ListAsync(ListSupplierRfqResponsesQuery request, CancellationToken cancellationToken)
+    {
+        var statuses = string.IsNullOrWhiteSpace(request.Status) ? Listed : [request.Status];
         var rfqs = (await records.Rfqs.ListAsync(r => statuses.Contains(r.Status), cancellationToken).ConfigureAwait(false))
             .OrderByDescending(r => r.ResponseDeadline)
             .Take(MaxRows)
             .ToList();
-        var ids = rfqs.Select(r => r.Id).ToList();
+        var ids = rfqs.ConvertAll(r => r.Id);
         var invitations = (await records.Invitations.ListAsync(i => ids.Contains(i.RfqId), cancellationToken).ConfigureAwait(false)).ToLookup(i => i.RfqId);
         return
         [
@@ -58,15 +63,20 @@ public sealed class SupplierRfqResponseHandlers(
                 IsOpen(r),
                 r.Currency,
                 invitations[r.Id].Count(),
-                invitations[r.Id].Count(i => s_responded.Contains(i.Status, StringComparer.Ordinal)),
+                invitations[r.Id].Count(i => Responded.Contains(i.Status, StringComparer.Ordinal)),
                 invitations[r.Id].Count(i => string.Equals(i.Status, InvitationStatuses.Declined, StringComparison.Ordinal)))),
         ];
     }
 
     /// <inheritdoc/>
-    public async Task<SupplierRfqComparisonDto> Handle(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
+    public Task<SupplierRfqComparisonDto> Handle(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return CompareAsync(request, cancellationToken);
+    }
+
+    private async Task<SupplierRfqComparisonDto> CompareAsync(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
+    {
         var rfq = await records.Rfqs.GetByIdAsync(request.RfqId, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("rfq");
         var rfqId = rfq.Id;
         var lines = await records.Lines.ListAsync(l => l.RfqId == rfqId, cancellationToken).ConfigureAwait(false);
@@ -99,9 +109,7 @@ public sealed class SupplierRfqResponseHandlers(
             .. invitations.Select(i =>
             {
                 var supplier = names.GetValueOrDefault(i.SupplierId);
-                var status = string.Equals(i.Status, InvitationStatuses.Declined, StringComparison.Ordinal)
-                    ? InvitationStatuses.Declined
-                    : s_responded.Contains(i.Status, StringComparer.Ordinal) ? InvitationStatuses.Responded : InvitationStatuses.Invited;
+                var status = AnswerOf(i.Status);
                 return new SupplierRfqInvitationDto(i.SupplierId, supplier?.CompanyName, supplier?.QualificationStatus, Risk(i.SupplierId), status, i.InvitedAt, i.RespondedAt ?? i.SubmittedAt);
             }),
         ];
@@ -112,6 +120,16 @@ public sealed class SupplierRfqResponseHandlers(
             invited,
             recommended is null ? null : (Guid)recommended["quote_id"]!,
             rfq.AwardedQuoteId);
+    }
+
+    private static string AnswerOf(string status)
+    {
+        if (string.Equals(status, InvitationStatuses.Declined, StringComparison.Ordinal))
+        {
+            return InvitationStatuses.Declined;
+        }
+
+        return Responded.Contains(status, StringComparer.Ordinal) ? InvitationStatuses.Responded : InvitationStatuses.Invited;
     }
 
     private bool IsOpen(Rfq rfq) => RfqStatuses.IsOpenForBidding(rfq.Status) && context.Now <= rfq.EffectiveDeadline();

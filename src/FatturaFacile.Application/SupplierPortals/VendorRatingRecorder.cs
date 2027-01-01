@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingRecorder.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingRecorder.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -60,7 +60,7 @@ public sealed class VendorRatingRecorder(
             WindowMonths = rules.WindowMonths,
         };
         await store.Profiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return profile;
     }
 
@@ -93,7 +93,8 @@ public sealed class VendorRatingRecorder(
             .OrderByDescending(s => s.IsLatest)
             .ThenByDescending(s => s.ComputedAt)
             .FirstOrDefault();
-        if (result.Score is null && result.Tier is null && previous is null && existing is null && !keepEmpty)
+        var nothingMeasured = result.Score is null && result.Tier is null;
+        if (nothingMeasured && previous is null && existing is null && !keepEmpty)
         {
             return null;
         }
@@ -138,7 +139,7 @@ public sealed class VendorRatingRecorder(
             await audit.RecordAsync("VENDOR_RATING_TIER_CHANGED", nameof(Supplier), supplierId, details, cancellationToken).ConfigureAwait(false);
         }
 
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         if (changed && VendorRatingMath.IsDowngrade(tierBefore, snapshot.Tier))
         {
             await announcer.AnnounceAsync(supplier, snapshot, cancellationToken).ConfigureAwait(false);

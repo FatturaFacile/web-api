@@ -1,8 +1,7 @@
-// <copyright file="DeclineRfqInvitationCommandHandler.cs" company="Fattura Facile">
+﻿// <copyright file="DeclineRfqInvitationCommandHandler.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Domain.Buying.Rfqs;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;

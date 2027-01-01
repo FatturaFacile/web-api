@@ -1,4 +1,4 @@
-// <copyright file="OwnVendorRatingHandler.cs" company="Fattura Facile">
+﻿// <copyright file="OwnVendorRatingHandler.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -19,7 +19,7 @@ public sealed class OwnVendorRatingHandler(
     ITenantCalendar calendar)
     : IRequestHandler<GetOwnVendorRatingQuery, OwnVendorRatingDto>
 {
-    private static readonly Dictionary<string, string[]> s_visible = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string[]> Visible = new(StringComparer.Ordinal)
     {
         [VendorRatingVocabulary.Delivery] = ["lines", "on_time_lines", "in_full_lines", "otif_lines", "late_or_short_lines"],
         [VendorRatingVocabulary.Quality] = ["receipt_lines", "inspected_lines", "rejected_lines", "rejected_lines_percent", "ncr_count", "ncr_open"],
@@ -28,9 +28,14 @@ public sealed class OwnVendorRatingHandler(
     };
 
     /// <inheritdoc/>
-    public async Task<OwnVendorRatingDto> Handle(GetOwnVendorRatingQuery request, CancellationToken cancellationToken)
+    public Task<OwnVendorRatingDto> Handle(GetOwnVendorRatingQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return ReadAsync(request, cancellationToken);
+    }
+
+    private async Task<OwnVendorRatingDto> ReadAsync(GetOwnVendorRatingQuery request, CancellationToken cancellationToken)
+    {
         var identity = await sessions.ResolveAsync(request.Token, cancellationToken).ConfigureAwait(false);
         var supplierId = identity.Supplier.Id;
         var current = await store.Snapshots.ListAsync(s => s.SupplierId == supplierId && s.IsLatest, cancellationToken).ConfigureAwait(false);
@@ -45,7 +50,7 @@ public sealed class OwnVendorRatingHandler(
             .. VendorRatingMapping.Kpis(snapshot).Select(k => k with
             {
                 Sample = k.Sample
-                    .Where(p => s_visible.TryGetValue(k.Key, out var keys) && keys.Contains(p.Key, StringComparer.Ordinal))
+                    .Where(p => Visible.TryGetValue(k.Key, out var keys) && keys.Contains(p.Key, StringComparer.Ordinal))
                     .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
             }),
         ];

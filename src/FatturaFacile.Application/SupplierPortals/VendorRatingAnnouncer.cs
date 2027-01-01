@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingAnnouncer.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingAnnouncer.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -25,7 +25,7 @@ public sealed partial class VendorRatingAnnouncer(
     IVendorRatingNotifier notifier,
     ILogger<VendorRatingAnnouncer> logger)
 {
-    private static readonly string[] s_roles = ["owner", "admin", "purchasing", "procurement_manager", "quality"];
+    private static readonly string[] Roles = ["owner", "admin", "purchasing", "procurement_manager", "quality"];
 
     /// <summary>Sends the notices of a stored rating.</summary>
     /// <param name="supplier">The supplier.</param>
@@ -46,10 +46,10 @@ public sealed partial class VendorRatingAnnouncer(
     {
         var tenantId = supplier.TenantId;
         var members = await memberships.ListAsync(m => m.TenantId == tenantId && m.SuspendedAt == null, cancellationToken).ConfigureAwait(false);
-        foreach (var member in members.Where(m => s_roles.Contains(m.Role, StringComparer.Ordinal)))
+        foreach (var member in members.Where(m => Roles.Contains(m.Role, StringComparer.Ordinal)))
         {
             var user = await users.FindAsync(member.UserId, cancellationToken).ConfigureAwait(false);
-            if (user is null || !user.IsActive || string.IsNullOrWhiteSpace(user.Email))
+            if (user?.IsActive != true || string.IsNullOrWhiteSpace(user.Email))
             {
                 continue;
             }

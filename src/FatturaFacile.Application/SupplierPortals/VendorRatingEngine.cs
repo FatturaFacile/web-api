@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingEngine.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingEngine.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -19,7 +19,7 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
 {
     private const decimal MaxPenalty = 50m;
 
-    private static readonly string[] s_ignored = [PurchaseOrderStatus.Draft, PurchaseOrderStatus.Cancelled, PurchaseOrderStatus.Rejected];
+    private static readonly string[] Ignored = [PurchaseOrderStatus.Draft, PurchaseOrderStatus.Cancelled, PurchaseOrderStatus.Rejected];
 
     /// <summary>Rates a supplier.</summary>
     /// <param name="supplier">The supplier.</param>
@@ -41,7 +41,7 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
 
     private static VendorRatingKpiResult Delivery(IReadOnlyList<PurchaseOrder> orders, IReadOnlyList<PurchaseOrderLine> lines, IReadOnlyList<PurchaseReceipt> receipts, IReadOnlyList<PurchaseReceiptLine> received, (DateOnly From, DateOnly To) window)
     {
-        var byId = orders.Where(o => !s_ignored.Contains(o.Status, StringComparer.Ordinal)).ToDictionary(o => o.Id);
+        var byId = orders.Where(o => !Ignored.Contains(o.Status, StringComparer.Ordinal)).ToDictionary(o => o.Id);
         var dates = receipts.ToDictionary(r => r.Id, r => r.ReceivedDate);
         var byLine = received.ToLookup(l => l.PurchaseOrderLineId);
         var judged = 0;
@@ -110,7 +110,7 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
 
     private async Task<VendorRatingKpiResult> PriceAsync(Guid supplierId, IReadOnlyList<PurchaseOrder> orders, IReadOnlyList<PurchaseOrderLine> lines, (DateOnly From, DateOnly To) window, CancellationToken cancellationToken)
     {
-        var inWindow = orders.Where(o => !s_ignored.Contains(o.Status, StringComparer.Ordinal) && o.Date >= window.From && o.Date <= window.To).Select(o => o.Id).ToHashSet();
+        var inWindow = orders.Where(o => !Ignored.Contains(o.Status, StringComparer.Ordinal) && o.Date >= window.From && o.Date <= window.To).Select(o => o.Id).ToHashSet();
         var priced = lines.Where(l => l.ListUnitPrice is not null && inWindow.Contains(l.PurchaseOrderId)).ToList();
         var atList = priced.Sum(l => l.QuantityOrdered * l.ListUnitPrice!.Value);
         var atOrder = priced.Sum(l => l.QuantityOrdered * l.UnitPrice);
@@ -150,12 +150,9 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
         var received = receiptIds.Count == 0 ? [] : await sources.ReceiptLines.ListAsync(l => receiptIds.Contains(l.PurchaseReceiptId), cancellationToken).ConfigureAwait(false);
         var windowIds = receipts.Where(r => r.ReceivedDate >= window.From && r.ReceivedDate <= window.To).Select(r => r.Id).ToHashSet();
         var reports = await sources.Nonconformities.ListAsync(
-            n => n.Source == NcrVocabulary.SupplierSource
-                && n.Status != QualityVocabulary.Cancelled
-                && (n.SupplierId == supplierId || n.ContactId == supplierId || n.ContactId == contactId)
-                && n.DetectedAt >= window.From
-                && n.DetectedAt <= window.To,
+            n => (n.SupplierId == supplierId || n.ContactId == supplierId || n.ContactId == contactId) && n.DetectedAt >= window.From,
             cancellationToken).ConfigureAwait(false);
+        reports = [.. reports.Where(n => n.Source == NcrVocabulary.SupplierSource && n.Status != QualityVocabulary.Cancelled && n.DetectedAt <= window.To)];
         var compliance = (await dossier.BuildAsync(supplier, cancellationToken).ConfigureAwait(false)).Summary;
 
         List<VendorRatingKpiResult> results =
@@ -170,9 +167,12 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
         ];
 
         var (score, kpis) = VendorRatingMath.Combine(results, rules);
-        var tier = compliance.BlockingIssues.Count > 0
-            ? VendorRatingVocabulary.Blocked
-            : score is { } value ? VendorRatingMath.TierFor(rules, value) : null;
+        var tier = score is { } value ? VendorRatingMath.TierFor(rules, value) : null;
+        if (compliance.BlockingIssues.Count > 0)
+        {
+            tier = VendorRatingVocabulary.Blocked;
+        }
+
         return new(score, tier, kpis, compliance.BlockingIssues, rules, window.From, window.To);
     }
 }

@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingDowngradeNotice.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingDowngradeNotice.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -8,7 +8,7 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="Email">The buyer.</param>
 /// <param name="Name">The buyer name.</param>
 /// <param name="SupplierName">The supplier.</param>
-/// <param name="SupplierId">The supplier.</param>
+/// <param name="SupplierId">The supplier identifier.</param>
 /// <param name="PreviousTier">The tier before.</param>
 /// <param name="Tier">The new tier.</param>
 /// <param name="Score">The score.</param>

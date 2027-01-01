@@ -1,4 +1,4 @@
-// <copyright file="VendorRatingMapping.cs" company="Fattura Facile">
+﻿// <copyright file="VendorRatingMapping.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -10,13 +10,13 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <summary>Turns stored ratings into what the screens show.</summary>
 public static class VendorRatingMapping
 {
-    private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     /// <summary>Writes a stored value.</summary>
     /// <typeparam name="T">The type.</typeparam>
     /// <param name="value">The value.</param>
     /// <returns>The JSON.</returns>
-    public static string Write<T>(T value) => JsonSerializer.Serialize(value, s_json);
+    public static string Write<T>(T value) => JsonSerializer.Serialize(value, Json);
 
     /// <summary>The KPI breakdown of a snapshot.</summary>
     /// <param name="snapshot">The snapshot.</param>
@@ -92,5 +92,5 @@ public static class VendorRatingMapping
     }
 
     private static T? Read<T>(string json)
-        where T : class => string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize<T>(json, s_json);
+        where T : class => string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize<T>(json, Json);
 }

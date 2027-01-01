@@ -1,10 +1,12 @@
-// <copyright file="OwnRfqDesk.cs" company="Fattura Facile">
+﻿// <copyright file="OwnRfqDesk.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Buying.Rfqs;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -27,7 +29,7 @@ public sealed class OwnRfqDesk(
     IRepository<SupplierPortalOnboarding> onboardings,
     SupplierPortalContext context)
 {
-    private static readonly string[] s_visible =
+    private static readonly string[] Visible =
     [
         RfqStatuses.Issued, RfqStatuses.Published, RfqStatuses.BiddingOpen, RfqStatuses.UnderEvaluation, RfqStatuses.Awarded, RfqStatuses.Cancelled, RfqStatuses.Expired,
     ];
@@ -59,6 +61,7 @@ public sealed class OwnRfqDesk(
     /// <param name="rfqId">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The session.</returns>
+    /// <exception cref="EntityNotFoundException">The supplier was not invited to the request.</exception>
     public async Task<OwnRfqSession> OpenAsync(string? token, Guid rfqId, CancellationToken cancellationToken)
     {
         var identity = await sessions.ResolveAsync(token, cancellationToken).ConfigureAwait(false);
@@ -75,6 +78,7 @@ public sealed class OwnRfqDesk(
     /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
+    /// <exception cref="RequestValidationException">The supplier is rejected or blocked.</exception>
     public async Task RequireMayQuoteAsync(Guid supplierId, CancellationToken cancellationToken)
     {
         if (!await MayQuoteAsync(supplierId, cancellationToken).ConfigureAwait(false))
@@ -87,26 +91,10 @@ public sealed class OwnRfqDesk(
     /// <param name="session">The session.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The detail.</returns>
-    public async Task<OwnRfqDetailDto> DetailAsync(OwnRfqSession session, CancellationToken cancellationToken)
+    public Task<OwnRfqDetailDto> DetailAsync(OwnRfqSession session, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
-        var rfq = session.Portal.Rfq;
-        var rfqId = rfq.Id;
-        var eligible = await MayQuoteAsync(session.Identity.Supplier.Id, cancellationToken).ConfigureAwait(false);
-        var row = Row(rfq, session.Portal.Invitation, eligible);
-        var lines = await records.Lines.ListAsync(l => l.RfqId == rfqId, cancellationToken).ConfigureAwait(false);
-        return new(
-            row.Id,
-            row.RfqNumber,
-            row.Title,
-            row.Status,
-            row.Currency,
-            row.ResponseDeadline,
-            row.InvitationStatus,
-            row.CanQuote,
-            rfq.Notes,
-            [.. lines.OrderBy(l => l.LineNumber).Select(l => new OwnRfqLineDto(l.Id, l.LineNumber, l.Description, ProcurementDecimal.Text(l.Quantity, 4), l.Uom, l.RequiredByDate))],
-            await QuoteAsync(rfqId, session.Identity.Supplier.Id, cancellationToken).ConfigureAwait(false));
+        return DetailCoreAsync(session, cancellationToken);
     }
 
     /// <summary>The own bid.</summary>
@@ -153,9 +141,29 @@ public sealed class OwnRfqDesk(
             ]);
     }
 
-    private static bool IsVisible(Rfq rfq) => s_visible.Contains(rfq.Status, StringComparer.Ordinal);
+    private static bool IsVisible(Rfq rfq) => Visible.Contains(rfq.Status, StringComparer.Ordinal);
 
-    // A bid may be revised until the deadline, so a submitted one still counts as open to quoting.
+    private async Task<OwnRfqDetailDto> DetailCoreAsync(OwnRfqSession session, CancellationToken cancellationToken)
+    {
+        var rfq = session.Portal.Rfq;
+        var rfqId = rfq.Id;
+        var eligible = await MayQuoteAsync(session.Identity.Supplier.Id, cancellationToken).ConfigureAwait(false);
+        var row = Row(rfq, session.Portal.Invitation, eligible);
+        var lines = await records.Lines.ListAsync(l => l.RfqId == rfqId, cancellationToken).ConfigureAwait(false);
+        return new(
+            row.Id,
+            row.RfqNumber,
+            row.Title,
+            row.Status,
+            row.Currency,
+            row.ResponseDeadline,
+            row.InvitationStatus,
+            row.CanQuote,
+            rfq.Notes,
+            [.. lines.OrderBy(l => l.LineNumber).Select(l => new OwnRfqLineDto(l.Id, l.LineNumber, l.Description, ProcurementDecimal.Text(l.Quantity, 4), l.Uom, l.RequiredByDate))],
+            await QuoteAsync(rfqId, session.Identity.Supplier.Id, cancellationToken).ConfigureAwait(false));
+    }
+
     private OwnRfqDto Row(Rfq rfq, RfqInvitation invitation, bool eligible) => new(
         rfq.Id,
         rfq.RfqNumber,
