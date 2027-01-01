@@ -43,6 +43,20 @@ public sealed class SupplierRfqResponseHandlers(
         return ListAsync(request, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task<SupplierRfqComparisonDto> Handle(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return CompareAsync(request, cancellationToken);
+    }
+
+    private static string AnswerOf(string status) => status switch
+    {
+        InvitationStatuses.Declined => InvitationStatuses.Declined,
+        _ when Responded.Contains(status, StringComparer.Ordinal) => InvitationStatuses.Responded,
+        _ => InvitationStatuses.Invited,
+    };
+
     private async Task<IReadOnlyList<SupplierRfqSummaryDto>> ListAsync(ListSupplierRfqResponsesQuery request, CancellationToken cancellationToken)
     {
         var statuses = string.IsNullOrWhiteSpace(request.Status) ? Listed : [request.Status];
@@ -66,13 +80,6 @@ public sealed class SupplierRfqResponseHandlers(
                 invitations[r.Id].Count(i => Responded.Contains(i.Status, StringComparer.Ordinal)),
                 invitations[r.Id].Count(i => string.Equals(i.Status, InvitationStatuses.Declined, StringComparison.Ordinal)))),
         ];
-    }
-
-    /// <inheritdoc/>
-    public Task<SupplierRfqComparisonDto> Handle(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return CompareAsync(request, cancellationToken);
     }
 
     private async Task<SupplierRfqComparisonDto> CompareAsync(GetSupplierRfqComparisonQuery request, CancellationToken cancellationToken)
@@ -120,16 +127,6 @@ public sealed class SupplierRfqResponseHandlers(
             invited,
             recommended is null ? null : (Guid)recommended["quote_id"]!,
             rfq.AwardedQuoteId);
-    }
-
-    private static string AnswerOf(string status)
-    {
-        if (string.Equals(status, InvitationStatuses.Declined, StringComparison.Ordinal))
-        {
-            return InvitationStatuses.Declined;
-        }
-
-        return Responded.Contains(status, StringComparer.Ordinal) ? InvitationStatuses.Responded : InvitationStatuses.Invited;
     }
 
     private bool IsOpen(Rfq rfq) => RfqStatuses.IsOpenForBidding(rfq.Status) && context.Now <= rfq.EffectiveDeadline();

@@ -120,7 +120,7 @@ public sealed class VendorRatingHints(
 
         if (hints.Count == 0)
         {
-            hints.Add(await HintAsync("KEEP_UP", kpi: null, "info", Values(), cancellationToken).ConfigureAwait(false));
+            hints.Add(await HintAsync("KEEP_UP", kpi: null, "info", Pairs(), cancellationToken).ConfigureAwait(false));
         }
 
         return hints;

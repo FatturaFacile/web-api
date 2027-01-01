@@ -152,7 +152,7 @@ public sealed class VendorRatingEngine(VendorRatingSources sources, SupplierDoss
         var reports = await sources.Nonconformities.ListAsync(
             n => (n.SupplierId == supplierId || n.ContactId == supplierId || n.ContactId == contactId) && n.DetectedAt >= window.From,
             cancellationToken).ConfigureAwait(false);
-        reports = [.. reports.Where(n => n.Source == NcrVocabulary.SupplierSource && n.Status != QualityVocabulary.Cancelled && n.DetectedAt <= window.To)];
+        reports = [.. reports.Where(n => string.Equals(n.Source, NcrVocabulary.SupplierSource, StringComparison.Ordinal) && !string.Equals(n.Status, QualityVocabulary.Cancelled, StringComparison.Ordinal) && n.DetectedAt <= window.To)];
         var compliance = (await dossier.BuildAsync(supplier, cancellationToken).ConfigureAwait(false)).Summary;
 
         List<VendorRatingKpiResult> results =

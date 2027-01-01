@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Buying.Rfqs;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
