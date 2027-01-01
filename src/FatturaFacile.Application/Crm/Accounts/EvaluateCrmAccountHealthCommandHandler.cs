@@ -51,11 +51,11 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
 
     private static string RiskLevel(decimal health, decimal risk)
     {
-        return (health, risk) switch
+        return health switch
         {
-            ( < 40m, _) or (_, >= 75m) => CrmRiskLevels.Critical,
-            ( < 60m, _) or (_, >= 50m) => CrmRiskLevels.High,
-            ( < 80m, _) or (_, >= 30m) => CrmRiskLevels.Medium,
+            _ when health < 40m || risk >= 75m => CrmRiskLevels.Critical,
+            _ when health < 60m || risk >= 50m => CrmRiskLevels.High,
+            _ when health < 80m || risk >= 30m => CrmRiskLevels.Medium,
             _ => CrmRiskLevels.Low,
         };
     }
