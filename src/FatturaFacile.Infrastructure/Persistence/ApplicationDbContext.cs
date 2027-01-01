@@ -1988,6 +1988,18 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the drafts of the utilities of the "Tools" section.</summary>
     public DbSet<Domain.Tools.ToolDocument> ToolDocuments => Set<Domain.Tools.ToolDocument>();
 
+    /// <summary>Gets the consignment agreements.</summary>
+    public DbSet<Domain.ConsignmentStock.ConsignmentAgreement> ConsignmentAgreements => Set<Domain.ConsignmentStock.ConsignmentAgreement>();
+
+    /// <summary>Gets the consignment lot positions.</summary>
+    public DbSet<Domain.ConsignmentStock.ConsignmentLotPosition> ConsignmentLotPositions => Set<Domain.ConsignmentStock.ConsignmentLotPosition>();
+
+    /// <summary>Gets the consumption declarations.</summary>
+    public DbSet<Domain.ConsignmentStock.ConsignmentDeclaration> ConsignmentDeclarations => Set<Domain.ConsignmentStock.ConsignmentDeclaration>();
+
+    /// <summary>Gets the consignment register entries.</summary>
+    public DbSet<Domain.ConsignmentStock.ConsignmentRegisterEntry> ConsignmentRegisterEntries => Set<Domain.ConsignmentStock.ConsignmentRegisterEntry>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

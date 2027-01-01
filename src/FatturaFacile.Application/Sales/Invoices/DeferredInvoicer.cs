@@ -122,6 +122,11 @@ public sealed class DeferredInvoicer(
             throw Refuse($"Delivery note {note.DdtNumber} has not been dispatched.");
         }
 
+        if (string.Equals(note.Type, DeliveryNote.Consignment, StringComparison.Ordinal))
+        {
+            throw Refuse($"Delivery note {note.DdtNumber} moves consignment goods: they are billed by the consumption declaration.");
+        }
+
         IReadOnlyList<DeliveryNoteItem> lines = [.. (await noteItems.ListAsync(i => i.DeliveryNoteId == note.Id, cancellationToken).ConfigureAwait(false)).OrderBy(i => i.Position).ThenBy(i => i.Id)];
         if (await billing.DeliveryNoteBilledAsync(note, lines, cancellationToken).ConfigureAwait(false))
         {

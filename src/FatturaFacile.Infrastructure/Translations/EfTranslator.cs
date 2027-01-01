@@ -49,7 +49,7 @@ public sealed class EfTranslator(ApplicationDbContext context) : ITranslator
     }
 
     /// <summary>
-    /// Replaces the ":name" placeholders of a text (longest names first, so ":code" does not break ":codes").
+    /// Replaces the ":name" and "{name}" placeholders of a text (longest names first, so ":code" does not break ":codes").
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="parameters">The placeholder values.</param>
@@ -65,7 +65,8 @@ public sealed class EfTranslator(ApplicationDbContext context) : ITranslator
         var result = text;
         foreach (var (name, value) in parameters.OrderByDescending(p => p.Key.Length))
         {
-            result = result.Replace(":" + name, GridValueText.Format(value) ?? string.Empty, StringComparison.Ordinal);
+            var replacement = GridValueText.Format(value) ?? string.Empty;
+            result = result.Replace("{" + name + "}", replacement, StringComparison.Ordinal).Replace(":" + name, replacement, StringComparison.Ordinal);
         }
 
         return result;

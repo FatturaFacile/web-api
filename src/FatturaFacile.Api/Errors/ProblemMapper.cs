@@ -130,6 +130,17 @@ public static class ProblemMapper
         new(status, exception.Code, exception.Message)
         {
             Parameters = exception.Parameters,
-            DetailKey = exception.Code.StartsWith("period.", StringComparison.Ordinal) ? exception.Code : null,
+            DetailKey = DetailKeyOf(exception.Code),
         };
+
+    private static string? DetailKeyOf(string code)
+    {
+        if (code.StartsWith("period.", StringComparison.Ordinal))
+        {
+            return code;
+        }
+
+        // The consignment stock texts are the seeded "CONSIGNMENT.ERR." entries.
+        return code.StartsWith("consignment.", StringComparison.Ordinal) ? "CONSIGNMENT.ERR." + code["consignment.".Length..] : null;
+    }
 }
