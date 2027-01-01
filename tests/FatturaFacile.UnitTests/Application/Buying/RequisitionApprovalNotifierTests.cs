@@ -43,7 +43,7 @@ public sealed class RequisitionApprovalNotifierTests : IDisposable
 
         var mail = Assert.Single(mails);
         Assert.Equal("owner@x.test", mail.Recipient);
-        Assert.StartsWith("https://app.test/procurement/purchase-requisitions/one-click-action?action=approve&token=", mail.ApproveUrl, StringComparison.Ordinal);
+        Assert.StartsWith("https://app.test/procurement/requisitions/one-click?action=approve&token=", mail.ApproveUrl, StringComparison.Ordinal);
         Assert.Contains("?action=reject&token=", mail.RejectUrl, StringComparison.Ordinal);
         Assert.Equal(_harness.Now.AddHours(48), mail.ExpiresAt);
         var tokens = _harness.Service<RequisitionOneClickTokens>();

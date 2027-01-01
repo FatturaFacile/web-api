@@ -38,4 +38,7 @@ public enum AuthMailKind
     /// The support account was created; the token is its initial password and must never be logged.
     /// </summary>
     SupportBootstrapped = 5,
+
+    /// <summary>The link of an invitation to join a company.</summary>
+    Invitation = 6,
 }

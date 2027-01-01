@@ -30,6 +30,7 @@ namespace FatturaFacile.Application.Buying.Requisitions;
 /// <param name="actingUser">Makes the requisition creator the creator of the orders.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="links">The links from requisition lines to the created orders.</param>
 /// <param name="logger">The logger.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one handler, injected.")]
 public sealed partial class OrderApprovedRequisitionCommandHandler(
@@ -41,6 +42,7 @@ public sealed partial class OrderApprovedRequisitionCommandHandler(
     IActingUser actingUser,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork,
+    IRepository<RequisitionDocumentLink> links,
     ILogger<OrderApprovedRequisitionCommandHandler> logger)
     : IRequestHandler<OrderApprovedRequisitionCommand, RequisitionDto?>
 {
@@ -129,6 +131,14 @@ public sealed partial class OrderApprovedRequisitionCommandHandler(
         };
         var order = await writer.CreateAsync(input, cancellationToken).ConfigureAwait(false);
         await budgetControl.CheckAsync(order, BudgetSpendStages.Create, cancellationToken).ConfigureAwait(false);
+        foreach (var line in lines)
+        {
+            var link = new RequisitionDocumentLink(requisition.Id, line.Id, RequisitionDocumentLink.OrderTarget, order.Id, order.OrderNumber, line.Quantity);
+            link.AssignTenant(requisition.TenantId);
+            link.SetOrigin(targetLineId: null, requisition.CreatedBy ?? requisition.RequesterUserId);
+            await links.AddAsync(link, cancellationToken).ConfigureAwait(false);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }

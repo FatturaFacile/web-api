@@ -84,8 +84,9 @@ public sealed class AcceptInvitationCommandHandler(
             userId = await CreateAccountAsync(request, invitation.Email, tenantId, cancellationToken).ConfigureAwait(false);
         }
 
-        await segregation.ReviewAssignmentAsync(tenantId, userId, invitation.Role, [], cancellationToken).ConfigureAwait(false);
+        await segregation.ReviewAssignmentAsync(tenantId, userId, invitation.Role, [.. invitation.Modules], cancellationToken).ConfigureAwait(false);
         var membership = new TenantMembership(tenantId, userId, invitation.Role);
+        membership.ReplacePermissions(invitation.Modules);
         await memberships.AddAsync(membership, cancellationToken).ConfigureAwait(false);
         invitation.Accept(clock.UtcNow);
         invitations.Update(invitation);

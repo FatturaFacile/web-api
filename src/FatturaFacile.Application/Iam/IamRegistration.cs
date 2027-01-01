@@ -15,6 +15,8 @@ using FatturaFacile.Application.Iam.Sessions;
 using FatturaFacile.Application.Iam.Sso;
 using FatturaFacile.Application.Iam.TwoFactor;
 using FatturaFacile.Application.Iam.Verification;
+using FatturaFacile.Application.Settings.Invitations;
+using FatturaFacile.Application.Settings.Members;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Iam;
@@ -45,6 +47,8 @@ public static class IamRegistration
         _ = services.AddScoped<DelegationAssembler>();
         _ = services.AddScoped<SsoSignInProcessor>();
         _ = services.AddScoped<InvitationLookup>();
+        _ = services.AddScoped<MemberAdministration>();
+        _ = services.AddScoped<TenantInvitationDesk>();
         _ = services.AddScim();
         _ = services.AddScoped<ChallengeResolver>();
         _ = services.AddScoped<FactorCodeDispatcher>();
