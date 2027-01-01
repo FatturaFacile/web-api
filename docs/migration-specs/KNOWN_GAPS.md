@@ -224,6 +224,7 @@ Container types, serialized units, demurrage rules, custody movements, balances,
 - No mail transport exists: `POST /api/v1/rti/statements/{type}/{id}/send` creates the portal link and answers `sent: false` with the link, to be forwarded by hand; `last_statement_sent_at` stays empty.
 - The scheduled jobs of the Laravel module (monthly demurrage run, automatic buyout past the threshold, periodic statements, compliance status refresh) are not migrated: billing runs and losses are started by hand, and accrued or overdue figures of the balances change only when a movement or billing of that balance is posted.
 - CONAI and TAR-vRG contributions belong to the Laravel packaging compliance module, which is not migrated here; only the Art. 15 regime of the deposits is covered (nature N1 for Italian companies, ordinary VAT on a forfeited deposit).
-- The legacy delivery note and consignment flows do not post custody movements automatically; movements reference them through `linked_document_type` and `linked_document_id`.
+- Delivery notes and consignment stock do not post custody movements automatically; a movement can reference a document through `linked_document_type` and `linked_document_id`.
 - The public portal shares the rate limit policy of the supplier quotation portal.
-- The unit and HTTP tests of this change are written and compiled, but have not been run.
+- The Release build with analyzers has not passed: the Application findings of the last full run were fixed but not rebuilt, and Infrastructure, Api and the test projects have not been analyzed.
+- The unit and HTTP tests of this change are written but have not been run; the integration tests compile (Debug), the unit tests were never compiled.

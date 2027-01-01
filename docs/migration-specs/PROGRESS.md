@@ -666,10 +666,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-202: `product-catalog 1/2`
 - [ ] T2-203: `product-catalog 2/2`
 - [ ] T2-204: `public-administration`
-- [ ] T2-205: `returnable-transport-items 1/4`
-- [ ] T2-206: `returnable-transport-items 2/4`
-- [ ] T2-207: `returnable-transport-items 3/4`
-- [ ] T2-208: `returnable-transport-items 4/4`
+- [ ] T2-205: `returnable-transport-items 1/4` - Not ticked: implemented on `feat/t2-205` with both migrations; src and integration tests compile (Debug, analyzers off), but the zero-warning Release gate is not passed, unit tests were never compiled, and no test or format check was run.
+- [ ] T2-206: `returnable-transport-items 2/4` - Not ticked: implemented on `feat/t2-205` with both migrations; src and integration tests compile (Debug, analyzers off), but the zero-warning Release gate is not passed, unit tests were never compiled, and no test or format check was run.
+- [ ] T2-207: `returnable-transport-items 3/4` - Not ticked: implemented on `feat/t2-205` with both migrations; src and integration tests compile (Debug, analyzers off), but the zero-warning Release gate is not passed, unit tests were never compiled, and no test or format check was run.
+- [ ] T2-208: `returnable-transport-items 4/4` - Not ticked: implemented on `feat/t2-205` with both migrations; src and integration tests compile (Debug, analyzers off), but the zero-warning Release gate is not passed, unit tests were never compiled, and no test or format check was run.
 - [ ] T2-209: `sandbox-provisioning`
 - [ ] T2-210: `scrap-metal-trading 1/2`
 - [ ] T2-211: `scrap-metal-trading 2/2`
