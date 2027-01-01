@@ -329,16 +329,17 @@ Every mailer of the platform sends through the server of the `Mail` configuratio
 - Dunning over SMS, WhatsApp and PEC and report delivery over Telegram, webhook and SFTP still have no transport.
 - Bounces and delivery receipts are not read back.
 
-## CRM sales core (GAP-01..GAP-05, partial)
+## CRM (GAP-01..GAP-06, partial)
 
-Pipelines and stages, accounts, leads, opportunities, activities and loss reasons are ported. Still open:
+Pipelines and stages, accounts, leads, opportunities, activities and loss reasons, then lead sources, capture webhooks, scoring, routing, duplicates, settings, the pipeline, conversion and activity reports, forecasts, sales quotas, territories, customer 360 and timeline, and the activity reminder job are ported. Still open:
 
-- Not built yet: lead scoring, routing, deduplication and merges, behaviour events, lead sources and capture webhooks, campaigns (a non-null `campaign_id` is rejected until they exist), automation sequences, partners and MDF, CPQ, territories, forecasts and quotas, consents.
-- Customer 360 (`GET customers/{id}/360` and `/timeline`) has no endpoint.
-- Activity reminders are stored (`reminder_at`) but no job sends them.
-- The Laravel audit ledger entries of accounts and opportunities are not written.
+- Not built yet: campaigns (a non-null `campaign_id` is rejected until they exist), automation sequences, partners, MDF and deal registrations, CPQ (pricing rules, quote configurations, discount thresholds), consents, contact merges, segments.
+- The Laravel audit ledger entries of accounts and opportunities are not written; the lead actions are recorded.
 - The account health does not count the SLA breaches of the customer's tickets in the risk score; open and overdue receivables stay 0, the Laravel default of the request.
+- Customer 360: field work orders carry no customer in the migrated field service model, so interventions stay 0; tickets have no SLA or resolution time, so `sla_breach_rate` is 0 and `mttr` is null; recurring contracts have no included hours, so they read `"0.00"` and never `exhausted`.
+- A Meta `leadgen` notification without `field_data` is not resolved: reading the answers needs Graph API credentials of the customer's Meta app.
+- The web-to-lead address answers with `id`, `status`, `score` and `rating` only, not the whole lead, because the caller is outside the company.
 - The approval of a large deal starts only when a published workflow definition has the Laravel code (for example `HIGH_VALUE_OPPORTUNITY_APPROVAL`) and the subject `opportunity`; none is seeded.
 - Disqualifying a lead no longer requires a reason, because the screen contract makes it optional.
-- Screens that still call missing routes: `GET crm/leads/{id}/score` (leads), `crm/leads/{id}/events`, `rescore`, `route` and `crm/lead-sources` (lead management), `GET crm/reports/pipeline`, `conversion` and `activities` (CRM reports), `GET crm/forecasts/dashboard` (sales pipeline).
-- The lead screen types `estimated_budget`, `estimated_revenue` and `company_size` as strings; the API sends numbers. Its `campaign_id` on a new lead or opportunity is refused until campaigns exist.
+- The lead model of the frontend `core/models/crm.model.ts` still types `estimated_budget`, `estimated_revenue` and `company_size` as strings; the API and the newer lead screen use numbers. A `campaign_id` on a new lead or opportunity is refused until campaigns exist.
+

@@ -19,6 +19,8 @@ namespace FatturaFacile.Application.Crm.Leads;
 /// <param name="references">The references.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="events">The events.</param>
+/// <param name="scorer">The scorer.</param>
+/// <param name="settings">The lead settings.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmLeadCommandHandler(
@@ -27,6 +29,8 @@ public sealed class SaveCrmLeadCommandHandler(
     CrmReferences references,
     CrmLeadPresenter presenter,
     IDomainEventCollector events,
+    CrmLeadScorer scorer,
+    CrmLeadSettingsStore settings,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCrmLeadCommand, CrmLeadDto>
@@ -108,8 +112,16 @@ public sealed class SaveCrmLeadCommandHandler(
             sourceCode = source?.Code;
         }
 
+        CrmLeadNormalizer.Stamp(lead);
+        _ = await scorer.ApplyAsync(lead, cancellationToken).ConfigureAwait(false);
         if (request.Id is null)
         {
+            var setting = await settings.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (lead.Score >= setting.AutoQualifyThreshold && string.Equals(lead.Status, CrmLeadStatuses.New, StringComparison.Ordinal))
+            {
+                lead.Status = CrmLeadStatuses.Qualified;
+            }
+
             var person = $"{lead.FirstName} {lead.LastName}".Trim();
             events.Collect(new CrmLeadCreated
             {

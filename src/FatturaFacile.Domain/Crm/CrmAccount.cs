@@ -60,6 +60,15 @@ public sealed class CrmAccount : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the tags.</summary>
     public string? Tags { get; set; }
 
+    /// <summary>Gets or sets the sales territory.</summary>
+    public Guid? TerritoryId { get; set; }
+
+    /// <summary>Gets or sets how the territory was chosen: "manual" or "rule".</summary>
+    public string? TerritorySource { get; set; }
+
+    /// <summary>Gets or sets when the territory was chosen.</summary>
+    public DateTime? TerritoryAssignedAt { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

@@ -31,6 +31,12 @@ public sealed class CrmLeadDto
     /// <summary>Gets or sets the phone.</summary>
     public string? Phone { get; set; }
 
+    /// <summary>Gets or sets the phone in E.164 form.</summary>
+    public string? PhoneE164 { get; set; }
+
+    /// <summary>Gets or sets the lead this one was merged into.</summary>
+    public Guid? MergedIntoLeadId { get; set; }
+
     /// <summary>Gets or sets the website.</summary>
     public string? Website { get; set; }
 

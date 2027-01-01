@@ -767,12 +767,12 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 
 ## Completeness gaps (found 2027-01-01, see [COMPLETENESS_GAPS.md](COMPLETENESS_GAPS.md))
 
-- [ ] GAP-01: `crm` 1/6 (15 endpoints, API and screen) — partial: accounts (list, CRUD, health) and activities (list, CRUD, complete, timeline) done; territory, automation and campaigns pending
-- [ ] GAP-02: `crm` 2/6 (15 endpoints, API and screen) — partial: contact interactions (GET, POST) done; the rest pending
-- [ ] GAP-03: `crm` 3/6 (15 endpoints, API and screen) — partial: leads (list, CRUD, convert, disqualify) done; forecasts, scoring, routing, sources, webhooks and events pending
-- [ ] GAP-04: `crm` 4/6 (15 endpoints, API and screen) — partial: lead qualify, loss reasons, opportunities and their history done; merge, rescore, route, score and MDF pending
-- [ ] GAP-05: `crm` 5/6 (15 endpoints, API and screen) — partial: opportunity move, notes, stage, quote, project, pipeline stages, pipelines, catalog and board done; partners and CPQ pending
-- [ ] GAP-06: `crm` 6/6 (12 endpoints, API and screen)
+- [ ] GAP-01: `crm` 1/6 (15 endpoints, API and screen) — partial: accounts (list, CRUD, health, territory) and activities (list, CRUD, complete, timeline, reminders) done; automation and campaigns pending
+- [ ] GAP-02: `crm` 2/6 (15 endpoints, API and screen) — partial: contact interactions, customer 360 and timeline, duplicates (list, merge, dismiss) done; campaign send, consents, contact merges, deal registrations and discount thresholds pending
+- [x] GAP-03: `crm` 3/6 (15 endpoints, API and screen) — forecasts and lock, lead routing and scoring rules, settings, sources, web-to-lead addresses, leads, behaviour, convert, disqualify and events
+- [ ] GAP-04: `crm` 4/6 (15 endpoints, API and screen) — partial: merge, qualify, rescore, route, score, loss reasons, opportunities and history done; MDF claims and funds pending
+- [ ] GAP-05: `crm` 5/6 (15 endpoints, API and screen) — partial: opportunity move, notes, stage, quote, project, pipeline stages, pipelines, catalog and board done; partners, pricing rules and quote configurations pending
+- [ ] GAP-06: `crm` 6/6 (12 endpoints, API and screen) — partial: routing and scoring rules, sales quotas, territories and capture webhooks done; quote configurations and segments pending
 - [ ] GAP-07: `app-v1-core` 1/4 (15 endpoints, API and screen)
 - [ ] GAP-08: `app-v1-core` 2/4 (15 endpoints, API and screen)
 - [ ] GAP-09: `app-v1-core` 3/4 (15 endpoints, API and screen)

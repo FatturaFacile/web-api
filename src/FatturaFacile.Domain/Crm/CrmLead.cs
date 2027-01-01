@@ -117,6 +117,24 @@ public sealed class CrmLead : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the tags.</summary>
     public string? Tags { get; set; }
 
+    /// <summary>Gets or sets the lead this one was merged into.</summary>
+    public Guid? MergedIntoLeadId { get; set; }
+
+    /// <summary>Gets or sets the phone number in E.164 form.</summary>
+    public string? PhoneE164 { get; set; }
+
+    /// <summary>Gets or sets the company name as compared for duplicates.</summary>
+    public string? CompanyNormalized { get; set; }
+
+    /// <summary>Gets or sets the identifier of the captured submission.</summary>
+    public string? ExternalId { get; set; }
+
+    /// <summary>Gets or sets the unmapped fields of the capture as a JSON object.</summary>
+    public string? CustomFields { get; set; }
+
+    /// <summary>Gets or sets the model that produced the score.</summary>
+    public string? ScoreModel { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

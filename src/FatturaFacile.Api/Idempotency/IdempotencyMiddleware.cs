@@ -90,16 +90,19 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
 
     private static string Stored(HttpContext context, string body)
     {
-        var redaction = context.GetEndpoint()?.Metadata.GetMetadata<RedactStoredResponseAttribute>();
-        if (redaction is null || context.Response.StatusCode >= StatusCodes.Status300MultipleChoices)
+        var redactions = context.GetEndpoint()?.Metadata.GetOrderedMetadata<RedactStoredResponseAttribute>() ?? [];
+        if (redactions.Count == 0 || context.Response.StatusCode >= StatusCodes.Status300MultipleChoices)
         {
             return body;
         }
 
         var response = JsonNode.Parse(body);
-        if (response?["data"] is JsonObject data && data.ContainsKey(redaction.Property))
+        if ((response?["data"] ?? response) is JsonObject data)
         {
-            data[redaction.Property] = null;
+            foreach (var redaction in redactions.Where(r => data.ContainsKey(r.Property)))
+            {
+                data[redaction.Property] = null;
+            }
         }
 
         return response?.ToJsonString() ?? string.Empty;
