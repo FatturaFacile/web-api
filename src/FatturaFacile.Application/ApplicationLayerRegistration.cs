@@ -78,6 +78,7 @@ using FatturaFacile.Application.Intercompany;
 using FatturaFacile.Application.Intrastat;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.Inventory.Picking;
+using FatturaFacile.Application.InventoryOptimization;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.KpiDashboards;
 using FatturaFacile.Application.LeaseAccounting;
@@ -285,6 +286,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Beekeeping",
         "FatturaFacile.Application.BondedWarehouses",
         "FatturaFacile.Application.ConsignmentStock",
+        "FatturaFacile.Application.InventoryOptimization",
         "FatturaFacile.Application.CertifiedMail",
         "FatturaFacile.Application.Childcare",
         "FatturaFacile.Application.HumanResources",
@@ -533,6 +535,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddScoped<AlertWriter>();
         _ = services.AddCatalog();
         _ = services.AddConsignmentStock();
+        _ = services.AddInventoryOptimization();
         _ = services.AddCrm();
         _ = services.AddSales();
         _ = services.AddPurchases();

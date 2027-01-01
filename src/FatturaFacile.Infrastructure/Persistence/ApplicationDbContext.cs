@@ -2013,6 +2013,42 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the consignment register entries.</summary>
     public DbSet<Domain.ConsignmentStock.ConsignmentRegisterEntry> ConsignmentRegisterEntries => Set<Domain.ConsignmentStock.ConsignmentRegisterEntry>();
 
+    /// <summary>Gets the inventory optimization policies.</summary>
+    public DbSet<Domain.InventoryOptimization.OptimizationPolicy> OptimizationPolicies => Set<Domain.InventoryOptimization.OptimizationPolicy>();
+
+    /// <summary>Gets the ABC/XYZ classifications.</summary>
+    public DbSet<Domain.InventoryOptimization.AbcXyzClassification> AbcXyzClassifications => Set<Domain.InventoryOptimization.AbcXyzClassification>();
+
+    /// <summary>Gets the seasonal indices.</summary>
+    public DbSet<Domain.InventoryOptimization.SeasonalIndex> SeasonalIndices => Set<Domain.InventoryOptimization.SeasonalIndex>();
+
+    /// <summary>Gets the safety stock calculations.</summary>
+    public DbSet<Domain.InventoryOptimization.SafetyStockCalculation> SafetyStockCalculations => Set<Domain.InventoryOptimization.SafetyStockCalculation>();
+
+    /// <summary>Gets the inter-branch transfer suggestions.</summary>
+    public DbSet<Domain.InventoryOptimization.TransferSuggestion> TransferSuggestions => Set<Domain.InventoryOptimization.TransferSuggestion>();
+
+    /// <summary>Gets the executed purchase drafts.</summary>
+    public DbSet<Domain.InventoryOptimization.PurchaseDraftExecution> PurchaseDraftExecutions => Set<Domain.InventoryOptimization.PurchaseDraftExecution>();
+
+    /// <summary>Gets the purchasing consortia.</summary>
+    public DbSet<Domain.InventoryOptimization.PurchasingConsortium> PurchasingConsortia => Set<Domain.InventoryOptimization.PurchasingConsortium>();
+
+    /// <summary>Gets the consortium members.</summary>
+    public DbSet<Domain.InventoryOptimization.ConsortiumMember> ConsortiumMembers => Set<Domain.InventoryOptimization.ConsortiumMember>();
+
+    /// <summary>Gets the consortium price breaks.</summary>
+    public DbSet<Domain.InventoryOptimization.ConsortiumPriceBreak> ConsortiumPriceBreaks => Set<Domain.InventoryOptimization.ConsortiumPriceBreak>();
+
+    /// <summary>Gets the consortium runs.</summary>
+    public DbSet<Domain.InventoryOptimization.ConsortiumRun> ConsortiumRuns => Set<Domain.InventoryOptimization.ConsortiumRun>();
+
+    /// <summary>Gets the consortium run lines.</summary>
+    public DbSet<Domain.InventoryOptimization.ConsortiumRunLine> ConsortiumRunLines => Set<Domain.InventoryOptimization.ConsortiumRunLine>();
+
+    /// <summary>Gets the consortium cost allocations.</summary>
+    public DbSet<Domain.InventoryOptimization.ConsortiumAllocation> ConsortiumAllocations => Set<Domain.InventoryOptimization.ConsortiumAllocation>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

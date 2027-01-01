@@ -24,6 +24,7 @@ using FatturaFacile.Application.Iam.Invitations;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Integrations;
 using FatturaFacile.Application.Intercompany;
+using FatturaFacile.Application.InventoryOptimization;
 using FatturaFacile.Application.ManufacturingEdge.Telemetry;
 using FatturaFacile.Application.Mobile.Devices;
 using FatturaFacile.Application.OcrExtraction;
@@ -69,6 +70,8 @@ public sealed class CrossTenantReaderUsageTests
         // and the public signature verification show only what is published under the given company, code or file hash.
         // The background finders (campaigns, omnichannel fallbacks, notifications) return identifiers to process inside their own tenant.
         // Affiliation, network figures, inter-company and transfer pricing reads name the active company or the group in their predicates.
+        // A purchasing consortium joins companies by consent: its reads name the invited company or the members that accepted the invitation,
+        // and the statements name the company being charged.
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
@@ -76,6 +79,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(AttendanceTerminals),
             nameof(AuthenticateScimTokenCommandHandler),
             nameof(CareersTenantResolver),
+            nameof(ConsortiumDemandCollector),
             nameof(ContractSigningGate),
             nameof(CreateClassroomCohortCommandHandler),
             nameof(EnrolmentFormResolver),
@@ -88,8 +92,10 @@ public sealed class CrossTenantReaderUsageTests
             nameof(HandlePaymentCallbackCommandHandler),
             nameof(IntercompanyHookReaders),
             nameof(InvitationLookup),
+            nameof(ListConsortiumInvitationsQueryHandler),
             nameof(ListDueCampaignsQueryHandler),
             nameof(ListDueOmniFallbacksQueryHandler),
+            nameof(ListOwnStatementsQueryHandler),
             nameof(MobileDeviceGate),
             nameof(NotificationWorkFinder),
             nameof(OpenPayslipLinkQueryHandler),
@@ -114,6 +120,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(ReceiveVlmCallbackCommandHandler),
             nameof(ReportTrackingScope),
             nameof(RequestAffiliationCommandHandler),
+            nameof(RespondConsortiumInvitationCommandHandler),
             nameof(RfqPortalAccess),
             nameof(RunParties),
             nameof(SecurityAuditWriter),
