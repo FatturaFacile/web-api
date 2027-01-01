@@ -190,4 +190,4 @@ The root README no longer carries this list. Entries written before the README r
   - The deadline alerts go to the in-app notification centre only (no e-mail). The run is every six hours (`ConsignmentStock:Deadlines:Worker:Enabled`); there is no on-demand command.
   - The register entry number is the highest plus one, protected by a unique index: two movements posted at the same instant make one of them fail and be retried by the caller.
   - No XLSX export of the register (CSV and PDF, as the legacy one).
-  - Tests written, not run.
+  - Tests written, not built or run.
