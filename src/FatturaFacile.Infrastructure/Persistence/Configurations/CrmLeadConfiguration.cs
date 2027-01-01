@@ -36,6 +36,12 @@ public sealed class CrmLeadConfiguration : IEntityTypeConfiguration<CrmLead>
         _ = builder.Property(e => e.Region).HasMaxLength(100);
         _ = builder.Property(e => e.ProductLine).HasMaxLength(100);
         _ = builder.Property(e => e.Tags).HasMaxLength(4000);
+        _ = builder.Property(e => e.PhoneE164).HasMaxLength(20);
+        _ = builder.Property(e => e.CompanyNormalized).HasMaxLength(200);
+        _ = builder.Property(e => e.ExternalId).HasMaxLength(191);
+        _ = builder.Property(e => e.CustomFields).HasMaxLength(8000);
+        _ = builder.Property(e => e.ScoreModel).HasMaxLength(20);
+        _ = builder.HasIndex(e => new { e.TenantId, e.LeadSourceId, e.ExternalId }).IsUnique().HasFilter("external_id IS NOT NULL AND deleted_at IS NULL");
         _ = builder.Property(e => e.EstimatedRevenue).HasPrecision(18, 2);
         _ = builder.Property(e => e.EstimatedBudget).HasPrecision(18, 2);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status, e.Score });

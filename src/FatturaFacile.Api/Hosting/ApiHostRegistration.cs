@@ -224,6 +224,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<SdsDispatchHostedService>();
         _ = services.AddSingleton<ConsignmentDeadlineRunner>();
         _ = services.AddHostedService<ConsignmentDeadlineHostedService>();
+        _ = services.AddSingleton<Crm.CrmActivityReminderRunner>();
+        _ = services.AddHostedService<Crm.CrmActivityReminderHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();
         _ = services.AddHostedService<OaiTransmissionHostedService>();
         _ = services.AddSingleton<CollaborationWorkspace.CollaborationWorkspaceRunner>();
@@ -356,6 +358,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.ArubaWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("aruba-webhook:" + ClientAddress(context), _ => Window(settings.ArubaWebhookPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.CrmLeadWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("crm-lead-webhook:" + context.Request.Path.Value + ":" + ClientAddress(context), _ => Window(settings.CrmLeadWebhookPermitsPerMinute)));
 
             _ = options.AddPolicy(RateLimitingSettings.SiemTelemetryPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("siem-telemetry:" + PartitionKey(context), _ => Window(settings.SiemTelemetryPermitsPerMinute)));

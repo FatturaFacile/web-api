@@ -9,6 +9,9 @@ namespace FatturaFacile.Application.Crm.Accounts;
 /// <summary>A CRM account.</summary>
 public sealed class CrmAccountDto
 {
+    /// <summary>Gets or sets the sales territory.</summary>
+    public Guid? TerritoryId { get; set; }
+
     /// <summary>Gets or sets the id.</summary>
     public Guid Id { get; set; }
 

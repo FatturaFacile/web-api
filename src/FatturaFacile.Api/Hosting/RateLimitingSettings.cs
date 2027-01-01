@@ -45,6 +45,11 @@ public sealed class RateLimitingSettings
     public const string ArubaWebhookPolicy = "aruba-webhook";
 
     /// <summary>
+    /// The policy of the anonymous lead capture addresses.
+    /// </summary>
+    public const string CrmLeadWebhookPolicy = "crm-lead-webhook";
+
+    /// <summary>
     /// The policy of the anonymous Swiss eBill gateway webhook.
     /// </summary>
     public const string EbillWebhookPolicy = "ebill-webhook";
@@ -288,6 +293,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the permits per minute of the Aruba webhook, per client address.
     /// </summary>
     public int ArubaWebhookPermitsPerMinute { get; set; } = 240;
+
+    /// <summary>
+    /// Gets or sets the permits per minute of a lead capture address, per client address.
+    /// </summary>
+    public int CrmLeadWebhookPermitsPerMinute { get; set; } = 120;
 
     /// <summary>
     /// Gets or sets the payment terminal callbacks a client may send per minute.
