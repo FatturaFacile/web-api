@@ -14,13 +14,11 @@ namespace FatturaFacile.Application.Procurement.Rfqs;
 /// Handles <see cref="DeclineRfqInvitationCommand"/> (Laravel "DeclineRfqInvitationHandler").
 /// </summary>
 /// <param name="access">The portal access rule.</param>
-/// <param name="workspace">The RFQ workspace.</param>
-/// <param name="invitations">The invitation repository.</param>
-/// <param name="suppliers">The supplier repository.</param>
+/// <param name="decliner">Records the refusal.</param>
+/// <param name="suppliers">The suppliers.</param>
 public sealed class DeclineRfqInvitationCommandHandler(
     RfqPortalAccess access,
-    RfqWorkspace workspace,
-    IRepository<RfqInvitation> invitations,
+    RfqInvitationDecliner decliner,
     IRepository<Supplier> suppliers)
     : IRequestHandler<DeclineRfqInvitationCommand, RfqInvitationDto>
 {
@@ -34,23 +32,8 @@ public sealed class DeclineRfqInvitationCommandHandler(
     private async Task<RfqInvitationDto> HandleCoreAsync(DeclineRfqInvitationCommand request, CancellationToken cancellationToken)
     {
         var session = await access.OpenAsync(request.Token, cancellationToken).ConfigureAwait(false);
-        if (!RfqStatuses.IsOpenForBidding(session.Rfq.Status))
-        {
-            throw ProcurementErrors.RuleViolation("status", "This RFQ can no longer be declined.");
-        }
-
         var invitation = session.Invitation;
-        if (!InvitationStatuses.CanDecline(invitation.Status))
-        {
-            throw ProcurementErrors.RuleViolation("invitation", "This invitation can no longer be declined.");
-        }
-
-        var reason = ProcurementInputs.Text(request.Reason);
-        invitation.Decline(reason, workspace.UtcNow);
-        invitations.Update(invitation);
-        var payload = new Dictionary<string, object?>(StringComparer.Ordinal) { ["supplier_id"] = invitation.SupplierId, ["declined_reason"] = reason };
-        await workspace.RecordAsync(session.Rfq, "invitation_declined", payload, cancellationToken).ConfigureAwait(false);
-        await workspace.SaveAsync(cancellationToken).ConfigureAwait(false);
+        await decliner.DeclineAsync(session, request.Reason, cancellationToken).ConfigureAwait(false);
         var supplier = await suppliers.GetByIdAsync(invitation.SupplierId, cancellationToken).ConfigureAwait(false);
         return RfqAssembler.MapInvitation(invitation, supplier);
     }

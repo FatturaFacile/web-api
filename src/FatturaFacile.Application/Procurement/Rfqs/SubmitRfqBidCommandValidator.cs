@@ -112,6 +112,11 @@ public sealed class SubmitRfqBidCommandValidator : AbstractValidator<SubmitRfqBi
             context.AddFailure(prefix + "discount_percent", "The discount percent field must be between 0 and 100.");
         }
 
+        if (line.MinimumOrderQuantity is < 0m)
+        {
+            context.AddFailure(prefix + "minimum_order_quantity", "The minimum order quantity field must be at least 0.");
+        }
+
         if (line.LeadTimeDays is < 0 or > MaxLeadTimeDays)
         {
             context.AddFailure(prefix + "lead_time_days", $"The lead time days field must be between 0 and {MaxLeadTimeDays.ToString(CultureInfo.InvariantCulture)}.");

@@ -307,6 +307,17 @@ Done (35 routes): qualification criteria, assessments, checks and risk profiles 
 - The longest override is fixed at 90 days; no reminder is sent before a document or an override expires.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
+## T2-255 and T2-256 supplier-portal (slices 7-8 of 12)
+
+Done (17 routes): vendor rating dashboard, scorecard, history, recalculation, weighting profile and the supplier's own rating (T2-255); requests for quotation of the buyer and of the signed-in supplier (T2-256). Open:
+
+- A rating is recalculated daily and on request only. Laravel also recalculated after a goods receipt, a cleared or blocked invoice match and a compliance change.
+- "Recalculate all" runs inside the request and answers with the number of suppliers; Laravel queued it.
+- A downgrade is written to the audit ledger and mailed to the purchasing and quality roles; there is no domain event and no in-app notification.
+- A sealed request shows no bid in the comparison until its deadline has passed.
+- The staff and supplier screens already existed in web-frontend; no screen was added.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
 ## Installation mail server (SMTP)
 
 Every mailer of the platform sends through the server of the `Mail` configuration section when `Mail:Host` is set. Open:

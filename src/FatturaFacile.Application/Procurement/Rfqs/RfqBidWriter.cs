@@ -88,6 +88,7 @@ public sealed class RfqBidWriter(
             Math.Max(0, input.LeadTimeDays ?? 0),
             input.PromisedDeliveryDate,
             ProcurementInputs.Text(input.SupplierNotes));
+        line.SetMinimumOrder(input.IsNoBid || input.MinimumOrderQuantity is not { } minimum ? null : ProcurementDecimal.Round(minimum, 4));
         return line;
     }
 

@@ -31,6 +31,7 @@ using FatturaFacile.Api.QualityMaintenance;
 using FatturaFacile.Api.Realtime;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Api.Siem;
+using FatturaFacile.Api.SupplierPortals;
 using FatturaFacile.Api.Workflows;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
@@ -210,6 +211,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<CertifiedMailHostedService>();
         _ = services.AddSingleton<KpiSnapshotRunner>();
         _ = services.AddHostedService<KpiSnapshotHostedService>();
+        _ = services.AddSingleton<VendorRatingRunner>();
+        _ = services.AddHostedService<VendorRatingHostedService>();
         _ = services.AddSingleton<WorkflowClockRunner>();
         _ = services.AddHostedService<WorkflowClockHostedService>();
         _ = services.AddSingleton<ExportScheduleRunner>();
