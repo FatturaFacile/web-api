@@ -41,9 +41,11 @@ public sealed class ListCrmActivitiesQueryHandler(
             query = query.Where(a => a.Status == request.Status);
         }
 
-        var assignee = string.Equals(request.AssignedUserId, "me", StringComparison.Ordinal)
-            ? references.ActorId
-            : Guid.TryParse(request.AssignedUserId, out var parsed) ? parsed : null;
+        Guid? assignee = Guid.TryParse(request.AssignedUserId, out var parsed) ? parsed : null;
+        if (string.Equals(request.AssignedUserId, "me", StringComparison.Ordinal))
+        {
+            assignee = references.ActorId;
+        }
         if (assignee is not null)
         {
             query = query.Where(a => a.AssignedUserId == assignee);

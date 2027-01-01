@@ -38,6 +38,8 @@ public sealed class SaveCrmLeadCommandHandler(
         _ => "other",
     };
 
+    private static string? Identifier(string? value) => value is null ? null : Contact.NormalizeIdentifier(value);
+
     private static void Apply(CrmLead lead, SaveCrmLeadCommand command)
     {
         lead.FirstName = command.FirstName.Or(lead.FirstName);
@@ -52,9 +54,7 @@ public sealed class SaveCrmLeadCommandHandler(
         lead.AssignedUserId = command.AssignedUserId.Or(lead.AssignedUserId) ?? lead.AssignedUserId;
         lead.EstimatedBudget = command.EstimatedBudget.Or(lead.EstimatedBudget);
         lead.Tags = command.Tags.HasValue ? CrmText.Tags(command.Tags.Value) : lead.Tags;
-        lead.VatNumber = command.VatNumber.HasValue
-            ? command.VatNumber.Value is { } vat ? Contact.NormalizeIdentifier(vat) : null
-            : lead.VatNumber;
+        lead.VatNumber = command.VatNumber.HasValue ? Identifier(command.VatNumber.Value) : lead.VatNumber;
         lead.Industry = command.Industry.Or(lead.Industry);
         lead.Region = command.Region.Or(lead.Region);
         lead.ProductLine = command.ProductLine.Or(lead.ProductLine);

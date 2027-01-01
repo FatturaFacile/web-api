@@ -20,6 +20,20 @@ public sealed class CrmStageMover(
     CrmReferences references,
     IDateTimeProvider clock)
 {
+    /// <summary>Names the board change of a move into a stage.</summary>
+    /// <param name="target">The stage.</param>
+    /// <returns>"won", "lost" or "moved".</returns>
+    public static string ChangeOf(CrmPipelineStage target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (target.IsWon)
+        {
+            return "won";
+        }
+
+        return target.IsLost ? "lost" : "moved";
+    }
+
     /// <summary>Moves a deal to a stage; saved by the caller.</summary>
     /// <param name="deal">The tracked deal.</param>
     /// <param name="target">The target stage.</param>

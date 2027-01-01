@@ -61,7 +61,7 @@ public sealed class ChangeCrmOpportunityStageCommandHandler(
             _ = await sender.Send(new CreateCrmOpportunityQuoteCommand(deal.Id), cancellationToken).ConfigureAwait(false);
         }
 
-        var change = target.IsWon ? "won" : target.IsLost ? "lost" : "moved";
+        var change = CrmStageMover.ChangeOf(target);
         await realtime.PublishSalesPipelineChangedAsync(
             references.TenantId,
             new SalesPipelineChangedEvent(deal.Id, change, deal.PipelineId, deal.StageId, references.ActorId),

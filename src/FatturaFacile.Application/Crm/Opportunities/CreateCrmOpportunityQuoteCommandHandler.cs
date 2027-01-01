@@ -6,9 +6,9 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Sales.Quotes;
 using FatturaFacile.Domain.Crm;
-using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 using MediatR;
 
 namespace FatturaFacile.Application.Crm.Opportunities;
@@ -40,7 +40,7 @@ public sealed class CreateCrmOpportunityQuoteCommandHandler(
             ?? throw EntityNotFoundException.For(nameof(CrmOpportunity), request.Id);
         if (deal.SalesQuoteId is { } existingId && await quotes.GetByIdAsync(existingId, cancellationToken).ConfigureAwait(false) is { } existing)
         {
-            return new CrmQuoteLinkDto { SalesQuoteId = existing.Id, QuoteNumber = existing.QuoteNumber, Status = existing.Status.ToString() };
+            return new CrmQuoteLinkDto { SalesQuoteId = existing.Id, QuoteNumber = existing.QuoteNumber, Status = existing.Status };
         }
 
         var contactId = deal.ContactId ?? (await accounts.GetByIdAsync(deal.AccountId, cancellationToken).ConfigureAwait(false))?.ContactId
@@ -70,6 +70,6 @@ public sealed class CreateCrmOpportunityQuoteCommandHandler(
         opportunities.Update(deal);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var saved = await quotes.GetByIdAsync(quote.Id, cancellationToken).ConfigureAwait(false);
-        return new CrmQuoteLinkDto { SalesQuoteId = quote.Id, QuoteNumber = saved!.QuoteNumber, Status = saved.Status.ToString() };
+        return new CrmQuoteLinkDto { SalesQuoteId = quote.Id, QuoteNumber = saved!.QuoteNumber, Status = saved.Status };
     }
 }

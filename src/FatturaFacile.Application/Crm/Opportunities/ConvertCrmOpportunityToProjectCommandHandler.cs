@@ -6,10 +6,10 @@ using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Domain.Crm;
-using FatturaFacile.Domain.Entities;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.ProjectManagement;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 using MediatR;
 
 namespace FatturaFacile.Application.Crm.Opportunities;

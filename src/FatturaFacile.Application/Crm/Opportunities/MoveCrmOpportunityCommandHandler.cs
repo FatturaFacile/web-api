@@ -58,7 +58,7 @@ public sealed class MoveCrmOpportunityCommandHandler(
                     Competitor = request.Competitor,
                 },
                 cancellationToken).ConfigureAwait(false);
-            change = target.IsWon ? "won" : target.IsLost ? "lost" : "moved";
+            change = CrmStageMover.ChangeOf(target);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
