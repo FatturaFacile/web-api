@@ -34,13 +34,23 @@ public sealed class CrmLeadScorer(
 
     private static readonly Dictionary<string, int> Industries = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["manufacturing"] = 10, ["logistics"] = 10, ["retail"] = 8, ["construction"] = 8,
-        ["professional_services"] = 6, ["it"] = 6, ["healthcare"] = 6,
+        ["manufacturing"] = 10,
+        ["logistics"] = 10,
+        ["retail"] = 8,
+        ["construction"] = 8,
+        ["professional_services"] = 6,
+        ["it"] = 6,
+        ["healthcare"] = 6,
     };
 
     private static readonly Dictionary<string, int> Regions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["ticino"] = 5, ["lombardia"] = 5, ["piemonte"] = 4, ["veneto"] = 4, ["emilia-romagna"] = 4, ["lazio"] = 3,
+        ["ticino"] = 5,
+        ["lombardia"] = 5,
+        ["piemonte"] = 4,
+        ["veneto"] = 4,
+        ["emilia-romagna"] = 4,
+        ["lazio"] = 3,
     };
 
     /// <summary>Computes the score of a lead without changing it.</summary>

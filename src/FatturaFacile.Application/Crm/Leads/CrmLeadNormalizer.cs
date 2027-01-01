@@ -14,8 +14,20 @@ public static class CrmLeadNormalizer
 {
     private static readonly Dictionary<string, string> CallingCodes = new(StringComparer.Ordinal)
     {
-        ["IT"] = "39", ["SM"] = "378", ["VA"] = "39", ["CH"] = "41", ["LI"] = "423", ["DE"] = "49", ["AT"] = "43",
-        ["FR"] = "33", ["ES"] = "34", ["BE"] = "32", ["NL"] = "31", ["LU"] = "352", ["GB"] = "44", ["US"] = "1",
+        ["IT"] = "39",
+        ["SM"] = "378",
+        ["VA"] = "39",
+        ["CH"] = "41",
+        ["LI"] = "423",
+        ["DE"] = "49",
+        ["AT"] = "43",
+        ["FR"] = "33",
+        ["ES"] = "34",
+        ["BE"] = "32",
+        ["NL"] = "31",
+        ["LU"] = "352",
+        ["GB"] = "44",
+        ["US"] = "1",
     };
 
     private static readonly HashSet<string> LegalSuffixes =
