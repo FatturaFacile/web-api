@@ -5215,6 +5215,31 @@
       "writeGrants": []
     },
     {
+      "module": "dock_scheduling_manage",
+      "read": [
+        "owner",
+        "admin",
+        "manager",
+        "warehouse",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "manager",
+        "warehouse",
+        "procurement_manager"
+      ],
+      "readGrants": [
+        "dock_scheduling.manage",
+        "dock_scheduling.*"
+      ],
+      "writeGrants": [
+        "dock_scheduling.manage",
+        "dock_scheduling.*"
+      ]
+    },
+    {
       "module": "dock_scheduling",
       "read": [
         "*"

@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231222331_CatchUpThroughAssociationsPart16";
+    public override string LastMigrationId => "20261231232306_AddDockScheduling";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -44012,6 +44012,465 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("preservation_procedure_dossiers");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockBooking", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AdrAssessment")
+                    .HasColumnType("text")
+                    .HasColumnName("adr_assessment");
+
+                b.Property<DateTime?>("AdrCheckedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("adr_checked_at");
+
+                b.Property<string>("AdrItems")
+                    .HasColumnType("text")
+                    .HasColumnName("adr_items");
+
+                b.Property<string>("BookingReference")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("booking_reference");
+
+                b.Property<Guid?>("CalledDockDoorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("called_dock_door_id");
+
+                b.Property<DateTime?>("CalledToDockAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("called_to_dock_at");
+
+                b.Property<string>("CancellationReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("cancellation_reason");
+
+                b.Property<string>("CargoNotes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("cargo_notes");
+
+                b.Property<string>("CarrierCompanyName")
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)")
+                    .HasColumnName("carrier_company_name");
+
+                b.Property<Guid?>("CompanyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("company_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Direction")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("direction");
+
+                b.Property<Guid?>("DockDoorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("dock_door_id");
+
+                b.Property<string>("DriverEmail")
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)")
+                    .HasColumnName("driver_email");
+
+                b.Property<string>("DriverLanguage")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("driver_language");
+
+                b.Property<string>("DriverName")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)")
+                    .HasColumnName("driver_name");
+
+                b.Property<string>("DriverPhone")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("driver_phone");
+
+                b.Property<int>("DurationMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("duration_minutes");
+
+                b.Property<string>("Equipment")
+                    .HasColumnType("text")
+                    .HasColumnName("equipment");
+
+                b.Property<string>("ForceMajeureReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("force_majeure_reason");
+
+                b.Property<DateTime?>("GateCheckInAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("gate_check_in_at");
+
+                b.Property<DateTime?>("GateExitAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("gate_exit_at");
+
+                b.Property<int?>("GracePeriodMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("grace_period_minutes");
+
+                b.Property<string>("NotificationLog")
+                    .HasColumnType("text")
+                    .HasColumnName("notification_log");
+
+                b.Property<DateTime?>("OperationsCompletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("operations_completed_at");
+
+                b.Property<DateTime?>("OperationsStartedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("operations_started_at");
+
+                b.Property<int>("PalletCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("pallet_count");
+
+                b.Property<int>("ParcelCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("parcel_count");
+
+                b.Property<string>("QrAccessCode")
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)")
+                    .HasColumnName("qr_access_code");
+
+                b.Property<Guid?>("ReferenceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("reference_id");
+
+                b.Property<string>("ReferenceNumber")
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)")
+                    .HasColumnName("reference_number");
+
+                b.Property<string>("ReferenceType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("reference_type");
+
+                b.Property<bool>("RequiresColdChain")
+                    .HasColumnType("boolean")
+                    .HasColumnName("requires_cold_chain");
+
+                b.Property<string>("SafetyData")
+                    .HasColumnType("text")
+                    .HasColumnName("safety_data");
+
+                b.Property<DateTime?>("ScheduledEndAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("scheduled_end_at");
+
+                b.Property<DateTime?>("ScheduledStartAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("scheduled_start_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("status");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("TokenExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("token_expires_at");
+
+                b.Property<string>("TokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("token_hash");
+
+                b.Property<string>("TractorPlate")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("tractor_plate");
+
+                b.Property<string>("TrailerPlate")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("trailer_plate");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("WaitingBay")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("waiting_bay");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("warehouse_id");
+
+                b.Property<Guid?>("WmsAppointmentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("wms_appointment_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookingReference");
+
+                b.HasIndex("QrAccessCode");
+
+                b.HasIndex("TokenHash");
+
+                b.HasIndex("WmsAppointmentId");
+
+                b.HasIndex("TenantId", "Status", "ScheduledStartAt");
+
+                b.ToTable("dock_scheduling_bookings");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockMilestone", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("BookingId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("booking_id");
+
+                b.Property<Guid?>("CompanyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("company_id");
+
+                b.Property<string>("Context")
+                    .HasColumnType("text")
+                    .HasColumnName("context");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("hash");
+
+                b.Property<string>("Milestone")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("milestone");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_at");
+
+                b.Property<string>("PreviousHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("previous_hash");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("integer")
+                    .HasColumnName("sequence");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookingId");
+
+                b.HasIndex("TenantId", "BookingId", "Sequence");
+
+                b.ToTable("dock_scheduling_milestones");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockSchedulingDock", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("CompanyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("company_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<Guid>("DockDoorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("dock_door_id");
+
+                b.Property<string>("DockType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("dock_type");
+
+                b.Property<int?>("HourlyCapacityPallets")
+                    .HasColumnType("integer")
+                    .HasColumnName("hourly_capacity_pallets");
+
+                b.Property<int>("LockVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("lock_version");
+
+                b.Property<decimal?>("MaxVehicleLengthM")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)")
+                    .HasColumnName("max_vehicle_length_m");
+
+                b.Property<string>("OperatingHours")
+                    .HasColumnType("text")
+                    .HasColumnName("operating_hours");
+
+                b.Property<string>("RequiredEquipment")
+                    .HasColumnType("text")
+                    .HasColumnName("required_equipment");
+
+                b.Property<string>("SlotRules")
+                    .HasColumnType("text")
+                    .HasColumnName("slot_rules");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "DockDoorId")
+                    .IsUnique();
+
+                b.ToTable("dock_scheduling_docks");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockSchedulingSetting", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("BookingLinkTtlHours")
+                    .HasColumnType("integer")
+                    .HasColumnName("booking_link_ttl_hours");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<int>("GracePeriodMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("grace_period_minutes");
+
+                b.Property<int>("LateArrivalToleranceMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("late_arrival_tolerance_minutes");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("dock_scheduling_settings");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.DocumentManagement.DmsApprovalDecision", b =>
@@ -159507,6 +159966,44 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PolicyId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockBooking", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockMilestone", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.DockScheduling.DockBooking", null)
+                    .WithMany()
+                    .HasForeignKey("BookingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockSchedulingDock", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.DockScheduling.DockSchedulingSetting", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.DocumentManagement.DmsApprovalDecision", b =>

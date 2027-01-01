@@ -377,6 +377,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ChildcareFamilyPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("childcare-family:" + ClientAddress(context), _ => Window(settings.ChildcareFamilyPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.DockPublicPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("dock-public:" + ClientAddress(context), _ => Window(settings.DockPublicPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.CareersPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("careers:" + ClientAddress(context), _ => Window(settings.CareersPermitsPerMinute)));
 
