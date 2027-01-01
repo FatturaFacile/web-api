@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Crm.Accounts;
 using FatturaFacile.Application.Crm.Common;
+using FatturaFacile.Application.Crm.Consents;
 using FatturaFacile.Application.Crm.Pipelines;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
@@ -26,6 +27,8 @@ namespace FatturaFacile.Application.Crm.Opportunities;
 /// <param name="accountPresenter">The account presenter.</param>
 /// <param name="presenter">The presenter.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="consents">The consent register.</param>
+/// <param name="members">The campaign members.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ConvertCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
@@ -40,6 +43,8 @@ public sealed class ConvertCrmLeadCommandHandler(
     CrmAccountPresenter accountPresenter,
     CrmOpportunityPresenter presenter,
     IDateTimeProvider clock,
+    CrmConsentService consents,
+    IRepository<CrmCampaignMember> members,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ConvertCrmLeadCommand, CrmConversionDto>
 {
@@ -192,7 +197,15 @@ public sealed class ConvertCrmLeadCommandHandler(
         lead.ConvertedAccountId = accountId;
         lead.ConvertedOpportunityId = deal?.Id;
         leads.Update(lead);
+        var leadId = lead.Id;
+        foreach (var member in await members.ListAsync(m => m.LeadId == leadId, cancellationToken).ConfigureAwait(false))
+        {
+            member.Status = CrmCampaignMemberStatuses.Converted;
+            members.Update(member);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await consents.CarryOverAsync(fromContactId: null, leadId, contactId, toLeadId: null, "lead_conversion", cancellationToken).ConfigureAwait(false);
         var accountDto = (await accountPresenter.PresentAsync([account], cancellationToken).ConfigureAwait(false))[0];
         return new CrmConversionDto
         {

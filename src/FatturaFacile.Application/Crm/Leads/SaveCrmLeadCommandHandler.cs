@@ -22,6 +22,7 @@ namespace FatturaFacile.Application.Crm.Leads;
 /// <param name="scorer">The scorer.</param>
 /// <param name="settings">The lead settings.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="campaigns">The campaigns.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
@@ -32,6 +33,7 @@ public sealed class SaveCrmLeadCommandHandler(
     CrmLeadScorer scorer,
     CrmLeadSettingsStore settings,
     IDateTimeProvider clock,
+    IRepository<CrmCampaign> campaigns,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCrmLeadCommand, CrmLeadDto>
 {
@@ -76,9 +78,8 @@ public sealed class SaveCrmLeadCommandHandler(
     private async Task<CrmLeadDto> HandleCoreAsync(SaveCrmLeadCommand request, CancellationToken cancellationToken)
     {
         await references.EnsureMemberAsync(request.AssignedUserId.Value, "assigned_user_id", cancellationToken).ConfigureAwait(false);
-        if (request.CampaignId.Value is not null)
+        if (request.CampaignId.Value is { } campaignId && !await campaigns.AnyAsync(c => c.Id == campaignId, cancellationToken).ConfigureAwait(false))
         {
-            // Campaigns are not available yet, so no campaign identifier can be valid.
             throw CrmReferences.Unknown("campaign_id");
         }
 
@@ -98,6 +99,7 @@ public sealed class SaveCrmLeadCommandHandler(
 
         var assignee = lead.AssignedUserId;
         Apply(lead, request);
+        lead.CampaignId = request.CampaignId.HasValue ? request.CampaignId.Value : lead.CampaignId;
         if (request.Id is not null && lead.AssignedUserId != assignee)
         {
             lead.AssignedAt = clock.UtcNow;
