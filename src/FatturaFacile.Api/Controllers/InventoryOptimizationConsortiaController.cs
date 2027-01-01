@@ -12,7 +12,6 @@ using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 

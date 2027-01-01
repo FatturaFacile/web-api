@@ -86,8 +86,8 @@ public sealed class OptimizationCalculatorsTests
         var branch = Guid.NewGuid();
         var positions = new[]
         {
-            new EchelonPosition(item, hub, true, 1000, 10, 5, 20, 1, 30, 50, 100, 20),
-            new EchelonPosition(item, branch, false, 0, 40, 10, 30, 1, 30, 50, 100, 20),
+            new EchelonPosition(item, hub, IsHub: true, 1000, 10, 5, 20, 1, 30, 50, 100, 20),
+            new EchelonPosition(item, branch, IsHub: false, 0, 40, 10, 30, 1, 30, 50, 100, 20),
         };
 
         var need = EchelonBalancer.Balance(positions, 30)[(item, branch)];
@@ -122,7 +122,8 @@ public sealed class OptimizationCalculatorsTests
         Assert.Equal(100m, slob.TotalValue);
         Assert.Equal(50m, slob.SharePct);
         Assert.Equal(60m, slob.DeadStockZValue);
-        Assert.Equal([1, 0, 1], slob.Buckets.Select(b => b.ItemCount));
+        int[] counts = [1, 0, 1];
+        Assert.Equal(counts, slob.Buckets.Select(b => b.ItemCount));
     }
 
     /// <summary>Service levels are accepted only for known quadrants and a sensible percentage.</summary>
