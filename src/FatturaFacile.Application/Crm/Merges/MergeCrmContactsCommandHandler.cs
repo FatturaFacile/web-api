@@ -5,6 +5,7 @@
 using System.Text.Json;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Crm.Consents;
+using FatturaFacile.Application.Crm.Leads;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -17,6 +18,7 @@ namespace FatturaFacile.Application.Crm.Merges;
 /// <param name="moves">The references of the other modules.</param>
 /// <param name="consents">The consent register.</param>
 /// <param name="references">The references.</param>
+/// <param name="audit">The audit ledger of the CRM.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class MergeCrmContactsCommandHandler(
     IRepository<Contact> contacts,
@@ -24,6 +26,7 @@ public sealed class MergeCrmContactsCommandHandler(
     ICrmContactReferences moves,
     CrmConsentService consents,
     CrmReferences references,
+    CrmLeadAudit audit,
     IUnitOfWork unitOfWork)
     : IRequestHandler<MergeCrmContactsCommand, CrmContactMergeDto>
 {
@@ -128,6 +131,16 @@ public sealed class MergeCrmContactsCommandHandler(
             MergedByUserId = references.ActorId,
         };
         await merges.AddAsync(merge, cancellationToken).ConfigureAwait(false);
+
+        // Identifiers and counts only: the ledger cannot be edited, so it holds no personal data of the merged contact.
+        var details = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["merged_contact_id"] = merged.Id,
+            ["repointed"] = moved.Repointed,
+            ["retained"] = moved.Retained,
+            ["filled_fields"] = filled,
+        };
+        await audit.RecordAsync("CONTACTS_MERGED", "Contact", survivor.Id, details, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return CrmContactMergeDto.From(merge);
     }

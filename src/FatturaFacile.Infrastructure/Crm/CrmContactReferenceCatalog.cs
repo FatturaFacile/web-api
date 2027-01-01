@@ -47,7 +47,7 @@ public static class CrmContactReferenceCatalog
         Move((Domain.Sales.CustomerCreditOverride e) => e.CustomerId),
         MoveIfFree(
             (Domain.Sales.CustomerCreditProfile e) => e.CustomerId,
-            (all, to) => e => !all.Any(o => o.CustomerId == to && o.DeletedAt == null)),
+            (all, to) => _ => !all.Any(o => o.CustomerId == to && o.DeletedAt == null)),
         Move((Domain.Sales.DiscountPolicy e) => e.ContactId),
         Move((Domain.Sales.DiscountPolicyRule e) => e.ContactId),
         Move((Domain.Sales.ReceivableOpenItem e) => e.CustomerId),
@@ -127,7 +127,7 @@ public static class CrmContactReferenceCatalog
         Keep((Domain.CollectionRemittances.CollectionRemittanceItem e) => e.CustomerId),
         MoveIfFree(
             (Domain.CollectionRemittances.CustomerCollectionRating e) => e.CustomerId,
-            (all, to) => e => !all.Any(o => o.CustomerId == to)),
+            (all, to) => _ => !all.Any(o => o.CustomerId == to)),
         Keep((Domain.CollectionRemittances.DirectDebitMandate e) => e.CustomerId),
         Keep((Domain.CollectionRemittances.PenaltyDebitNote e) => e.CustomerId),
         Move((Domain.CollectionRemittances.ReopenedInstallment e) => e.CustomerId),
@@ -146,7 +146,7 @@ public static class CrmContactReferenceCatalog
         Move((Domain.DebtCollection.DunningPolicy e) => e.CustomerId),
         MoveIfFree(
             (Domain.Forecasting.CustomerPaymentModel e) => e.CustomerId,
-            (all, to) => e => !all.Any(o => o.CustomerId == to && o.DeletedAt == null)),
+            (all, to) => _ => !all.Any(o => o.CustomerId == to && o.DeletedAt == null)),
         Move((Domain.Forecasting.InvoiceExpectedCollection e) => e.CustomerId),
 
         // Controlling, projects and assets.
@@ -157,7 +157,7 @@ public static class CrmContactReferenceCatalog
         Move((Domain.IndustrialCosting.AbcProductCostCalculation e) => e.CustomerId),
         MoveIfFree(
             (Domain.Intercompany.IntercompanyPartyLink e) => e.ContactId,
-            (all, to) => e => !all.Any(o => o.ContactId == to && o.DeletedAt == null)),
+            (all, to) => _ => !all.Any(o => o.ContactId == to && o.DeletedAt == null)),
         Move((Domain.TransferPricing.TransferPricingAgreement e) => e.RecipientContactId),
         Move((Domain.ProjectManagement.PflProject e) => e.CustomerId),
         Move((Domain.ProjectManagement.PrjBillingContract e) => e.CustomerId),
@@ -227,7 +227,7 @@ public static class CrmContactReferenceCatalog
         Move((Domain.OcrExtraction.OcrExtractionJob e) => e.VendorId),
         MoveIfFree(
             (Domain.WithholdingRecipients.RecipientProfile e) => e.ContactId,
-            (all, to) => e => !all.Any(o => o.ContactId == to && o.DeletedAt == null)),
+            (all, to) => _ => !all.Any(o => o.ContactId == to && o.DeletedAt == null)),
         Move((Domain.AdventureParks.SchoolBooking e) => e.CustomerContactId),
         Keep((Domain.Associations.AssociationConsent e) => e.ContactId),
         Move((Domain.Associations.AssociationDonor e) => e.ContactId),

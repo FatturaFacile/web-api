@@ -71,26 +71,28 @@ public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmC
     private async Task KeepOneDefaultAsync(Guid tenant, Guid from, Guid to, CancellationToken cancellationToken)
     {
         // The remaining contact keeps its own default address of each type and its own primary person.
+        const bool secondary = false;
         var addresses = context.Set<ContactAddress>().Where(a => a.TenantId == tenant);
         _ = await addresses
             .Where(a => a.ContactId == from && a.IsDefault && addresses.Any(o => o.ContactId == to && o.IsDefault && o.Type == a.Type))
-            .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsDefault, false), cancellationToken)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsDefault, secondary), cancellationToken)
             .ConfigureAwait(false);
 
         var persons = context.Set<ContactPerson>().Where(p => p.TenantId == tenant);
         _ = await persons
             .Where(p => p.ContactId == from && p.IsPrimary && persons.Any(o => o.ContactId == to && o.IsPrimary))
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsPrimary, false), cancellationToken)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsPrimary, secondary), cancellationToken)
             .ConfigureAwait(false);
     }
 
     private async Task KeepOptOutsAsync(Guid tenant, Guid from, Guid to, CancellationToken cancellationToken)
     {
         // An opt-out of either contact stays: a merge never turns messaging back on.
+        const bool optedOut = true;
         var preferences = context.Set<ContactChannelPreference>().Where(p => p.TenantId == tenant);
         _ = await preferences
             .Where(p => p.ContactId == to && !p.IsOptedOut && preferences.Any(o => o.ContactId == from && o.IsOptedOut && o.Channel == p.Channel))
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsOptedOut, true), cancellationToken)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsOptedOut, optedOut), cancellationToken)
             .ConfigureAwait(false);
     }
 }
