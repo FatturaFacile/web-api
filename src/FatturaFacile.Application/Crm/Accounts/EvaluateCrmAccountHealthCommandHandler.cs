@@ -53,9 +53,9 @@ public sealed class EvaluateCrmAccountHealthCommandHandler(
     {
         return (health, risk) switch
         {
-            (< 40m, _) or (_, >= 75m) => CrmRiskLevels.Critical,
-            (< 60m, _) or (_, >= 50m) => CrmRiskLevels.High,
-            (< 80m, _) or (_, >= 30m) => CrmRiskLevels.Medium,
+            ( < 40m, _) or (_, >= 75m) => CrmRiskLevels.Critical,
+            ( < 60m, _) or (_, >= 50m) => CrmRiskLevels.High,
+            ( < 80m, _) or (_, >= 30m) => CrmRiskLevels.Medium,
             _ => CrmRiskLevels.Low,
         };
     }
