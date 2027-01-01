@@ -53,8 +53,8 @@ public sealed class ProcurementLegacyRequisitionsTests(ApiFactory factory) : ICl
         Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
         Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
         Assert.Equal("ordered", (await approved.ReadJsonAsync()).GetProperty("data").GetProperty("status").GetString());
-        var order = Assert.Single(await factory.OrdersOfRequisitionAsync(id));
-        Assert.Equal(("draft", 1), (order.Status, order.Lines));
+        var (_, _, status, lines, _) = Assert.Single(await factory.OrdersOfRequisitionAsync(id));
+        Assert.Equal(("draft", 1), (status, lines));
     }
 
     [Fact]
