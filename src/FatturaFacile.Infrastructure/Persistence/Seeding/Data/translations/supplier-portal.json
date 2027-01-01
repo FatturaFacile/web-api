@@ -33,7 +33,15 @@
     "supplier_portal.errors.criteria_missing": "Definire prima i criteri di qualifica.",
     "supplier_portal.errors.scores_missing": "Valutare tutti i criteri prima di completare.",
     "supplier_portal.errors.approval_blocked": "Il fornitore non può ancora essere approvato.",
-    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione."
+    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione.",
+    "supplier_portal.errors.bank_change_not_found": "Richiesta di cambio coordinate bancarie non trovata.",
+    "supplier_portal.errors.iban_invalid": "L’IBAN non è valido.",
+    "supplier_portal.errors.iban_unchanged": "L’IBAN è già quello registrato.",
+    "supplier_portal.errors.bank_change_open": "È già aperta una richiesta di cambio per questo fornitore.",
+    "supplier_portal.errors.contact_missing": "Il fornitore non ha un’anagrafica su cui registrare il conto.",
+    "supplier_portal.errors.callback_required": "Confermare la modifica telefonando al fornitore prima di approvarla.",
+    "supplier_portal.errors.bank_change_own_request": "Chi ha inserito la richiesta non può deciderla.",
+    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta."
   },
   "de-CH": {
     "supplier_portal.messages.saved": "Gespeichert.",
@@ -69,7 +77,15 @@
     "supplier_portal.errors.criteria_missing": "Definieren Sie zuerst die Qualifikationskriterien.",
     "supplier_portal.errors.scores_missing": "Bewerten Sie vor dem Abschluss jedes Kriterium.",
     "supplier_portal.errors.approval_blocked": "Der Lieferant kann noch nicht genehmigt werden.",
-    "supplier_portal.errors.decision_forbidden": "Ihre Rolle erlaubt diese Entscheidung nicht."
+    "supplier_portal.errors.decision_forbidden": "Ihre Rolle erlaubt diese Entscheidung nicht.",
+    "supplier_portal.errors.bank_change_not_found": "Antrag auf Änderung der Bankverbindung nicht gefunden.",
+    "supplier_portal.errors.iban_invalid": "Die IBAN ist ungültig.",
+    "supplier_portal.errors.iban_unchanged": "Diese IBAN ist bereits hinterlegt.",
+    "supplier_portal.errors.bank_change_open": "Für diesen Lieferanten ist bereits ein Antrag offen.",
+    "supplier_portal.errors.contact_missing": "Der Lieferant hat keinen Kontaktdatensatz für das Konto.",
+    "supplier_portal.errors.callback_required": "Bestätigen Sie die Änderung vor der Genehmigung telefonisch beim Lieferanten.",
+    "supplier_portal.errors.bank_change_own_request": "Wer den Antrag erfasst hat, darf nicht darüber entscheiden.",
+    "supplier_portal.errors.bank_change_decided_by_you": "Sie haben über diesen Antrag bereits entschieden."
   },
   "fr-CH": {
     "supplier_portal.messages.saved": "Enregistré.",
@@ -105,7 +121,15 @@
     "supplier_portal.errors.criteria_missing": "Définissez d’abord les critères de qualification.",
     "supplier_portal.errors.scores_missing": "Notez tous les critères avant de terminer.",
     "supplier_portal.errors.approval_blocked": "Le fournisseur ne peut pas encore être approuvé.",
-    "supplier_portal.errors.decision_forbidden": "Votre rôle ne permet pas cette décision."
+    "supplier_portal.errors.decision_forbidden": "Votre rôle ne permet pas cette décision.",
+    "supplier_portal.errors.bank_change_not_found": "Demande de changement de coordonnées bancaires introuvable.",
+    "supplier_portal.errors.iban_invalid": "L’IBAN n’est pas valide.",
+    "supplier_portal.errors.iban_unchanged": "Cet IBAN est déjà enregistré.",
+    "supplier_portal.errors.bank_change_open": "Une demande est déjà ouverte pour ce fournisseur.",
+    "supplier_portal.errors.contact_missing": "Le fournisseur n’a pas de fiche contact pour enregistrer le compte.",
+    "supplier_portal.errors.callback_required": "Confirmez le changement par téléphone avec le fournisseur avant de l’approuver.",
+    "supplier_portal.errors.bank_change_own_request": "La personne ayant saisi la demande ne peut pas la trancher.",
+    "supplier_portal.errors.bank_change_decided_by_you": "Vous avez déjà statué sur cette demande."
   },
   "en": {
     "supplier_portal.messages.saved": "Saved.",
@@ -141,7 +165,15 @@
     "supplier_portal.errors.criteria_missing": "Define the qualification criteria first.",
     "supplier_portal.errors.scores_missing": "Score every criterion before completing.",
     "supplier_portal.errors.approval_blocked": "The supplier cannot be approved yet.",
-    "supplier_portal.errors.decision_forbidden": "Your role does not allow this decision."
+    "supplier_portal.errors.decision_forbidden": "Your role does not allow this decision.",
+    "supplier_portal.errors.bank_change_not_found": "Bank detail change not found.",
+    "supplier_portal.errors.iban_invalid": "The IBAN is not valid.",
+    "supplier_portal.errors.iban_unchanged": "The IBAN is the one already on file.",
+    "supplier_portal.errors.bank_change_open": "A bank detail change of this supplier is already open.",
+    "supplier_portal.errors.contact_missing": "The supplier has no contact record to hold the account.",
+    "supplier_portal.errors.callback_required": "Verify the change by calling the supplier before approving it.",
+    "supplier_portal.errors.bank_change_own_request": "The requester cannot decide on their own request.",
+    "supplier_portal.errors.bank_change_decided_by_you": "You have already decided on this request."
   },
   "it-IT": {
     "supplier_portal.messages.saved": "Salvato.",
@@ -177,6 +209,14 @@
     "supplier_portal.errors.criteria_missing": "Definire prima i criteri di qualifica.",
     "supplier_portal.errors.scores_missing": "Valutare tutti i criteri prima di completare.",
     "supplier_portal.errors.approval_blocked": "Il fornitore non può ancora essere approvato.",
-    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione."
+    "supplier_portal.errors.decision_forbidden": "Il suo ruolo non consente questa decisione.",
+    "supplier_portal.errors.bank_change_not_found": "Richiesta di cambio coordinate bancarie non trovata.",
+    "supplier_portal.errors.iban_invalid": "L’IBAN non è valido.",
+    "supplier_portal.errors.iban_unchanged": "L’IBAN è già quello registrato.",
+    "supplier_portal.errors.bank_change_open": "È già aperta una richiesta di cambio per questo fornitore.",
+    "supplier_portal.errors.contact_missing": "Il fornitore non ha un’anagrafica su cui registrare il conto.",
+    "supplier_portal.errors.callback_required": "Confermare la modifica telefonando al fornitore prima di approvarla.",
+    "supplier_portal.errors.bank_change_own_request": "Chi ha inserito la richiesta non può deciderla.",
+    "supplier_portal.errors.bank_change_decided_by_you": "Ha già deciso su questa richiesta."
   }
 }

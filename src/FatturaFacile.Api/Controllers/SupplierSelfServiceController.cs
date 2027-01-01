@@ -56,6 +56,28 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     public async Task<IActionResult> Changes(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new ListOwnProfileChangesQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
 
+    /// <summary>The bank detail changes of the supplier.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpGet("bank-changes", Name = "supplier-self-service.bank-changes.index")]
+    [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> BankChanges(CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Success(await mediator.Send(new ListOwnBankChangesQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
+
+    /// <summary>Asks for a bank detail change.</summary>
+    /// <param name="input">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpPost("bank-changes", Name = "supplier-self-service.bank-changes.store")]
+    [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> RequestBankChange([FromBody] SupplierBankChangeInput input, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new RequestOwnBankChangeCommand(PortalHttpRequest.BearerToken(Request), input, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status201Created).ConfigureAwait(false);
+
     /// <summary>The own activity.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
