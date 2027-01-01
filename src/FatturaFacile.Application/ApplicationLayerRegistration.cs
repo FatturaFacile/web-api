@@ -137,6 +137,7 @@ using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.ResourceCapacity;
 using FatturaFacile.Application.ResponsibilityCenters;
+using FatturaFacile.Application.ReturnableItems;
 using FatturaFacile.Application.Returns;
 using FatturaFacile.Application.RmaEngine;
 using FatturaFacile.Application.Sales;
@@ -299,6 +300,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.QualityMaintenance",
         "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.Rebates",
+        "FatturaFacile.Application.ReturnableItems",
         "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.ResourceCapacity",
         "FatturaFacile.Application.Reports",
@@ -536,6 +538,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddCatalog();
         _ = services.AddConsignmentStock();
         _ = services.AddInventoryOptimization();
+        _ = services.AddReturnableItems();
         _ = services.AddCrm();
         _ = services.AddSales();
         _ = services.AddPurchases();

@@ -228,3 +228,15 @@ Purchase orders, supplier invoices and three-way match discrepancies are decided
   - The requisition draft has no cost center, project or catalogue item, and its lines use the unit "PCS".
   - The frontend pages were not checked against the new routes.
   - Unit and HTTP tests are written and compiled, but have not been run.
+
+## T2-205 to T2-208 returnable-transport-items
+
+Container types, serialized units, demurrage rules, custody movements, balances, statements, the Art. 15 deposit ledger, billing, sanitation, pickup requests, the account-less portal and the dashboard are under `/api/v1/rti` and `/api/v1/public/rti-portal`. Open:
+
+- No mail transport exists: `POST /api/v1/rti/statements/{type}/{id}/send` creates the portal link and answers `sent: false` with the link, to be forwarded by hand; `last_statement_sent_at` stays empty.
+- The scheduled jobs of the Laravel module (monthly demurrage run, automatic buyout past the threshold, periodic statements, compliance status refresh) are not migrated: billing runs and losses are started by hand, and accrued or overdue figures of the balances change only when a movement or billing of that balance is posted.
+- CONAI and TAR-vRG contributions belong to the Laravel packaging compliance module, which is not migrated here; only the Art. 15 regime of the deposits is covered (nature N1 for Italian companies, ordinary VAT on a forfeited deposit).
+- Delivery notes and consignment stock do not post custody movements automatically; a movement can reference a document through `linked_document_type` and `linked_document_id`.
+- The public portal shares the rate limit policy of the supplier quotation portal.
+- The unit and HTTP tests of this change are written and compiled, but have not been run.
+- The migration has not been applied to a database, and the frontend pages were not checked against the routes; the 54 routes were compared with the module specification by method and path only.

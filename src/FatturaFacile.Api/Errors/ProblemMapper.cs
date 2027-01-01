@@ -140,6 +140,12 @@ public static class ProblemMapper
             return code;
         }
 
+        // The returnable items texts are the seeded "RTI.ERR." entries.
+        if (code.StartsWith("rti.", StringComparison.Ordinal))
+        {
+            return "RTI.ERR." + code["rti.".Length..];
+        }
+
         // The inventory optimization texts are the seeded "INVENTORY_OPTIMIZATION.ERR." entries.
         if (code.StartsWith("inventory_optimization.", StringComparison.Ordinal))
         {
