@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Buying.Requisitions;
 using FatturaFacile.Application.Catalog.PriceLists;
@@ -25,6 +26,7 @@ using FatturaFacile.Application.Procurement.Suppliers;
 using FatturaFacile.Application.ProjectManagement.Common;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Procurement;
@@ -103,6 +105,8 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(TestMapper.Create());
         _ = services.AddProcurement();
         _ = services.AddBuying();
+        _ = services.AddSupplierMaster();
+        _ = services.AddSingleton(Mock.Of<IAuditLedger>());
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);
         _ = services.AddSingleton(Mock.Of<FatturaFacile.Application.AuditLedger.Common.IAuditLedger>());
@@ -136,9 +140,9 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(PurchaseReturnJournal.Object);
         _ = services.AddSingleton(GoodsReceiptJournal.Object);
         var assembly = typeof(ProcurementRegistration).Assembly;
-        foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal))))
+        foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal) || string.Equals(t.Namespace, "FatturaFacile.Application.SupplierMaster", StringComparison.Ordinal))))
         {
-            foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>) || i.GetGenericTypeDefinition() == typeof(IValidator<>))))
+            foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>) || i.GetGenericTypeDefinition() == typeof(IRequestHandler<>) || i.GetGenericTypeDefinition() == typeof(IValidator<>))))
             {
                 _ = services.AddScoped(contract, type);
             }

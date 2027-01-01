@@ -163,6 +163,7 @@ using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
 using FatturaFacile.Infrastructure.Siem;
 using FatturaFacile.Infrastructure.StatutoryFinancials;
+using FatturaFacile.Infrastructure.SupplierMaster;
 using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
 using FatturaFacile.Infrastructure.TenantBackups;
@@ -351,6 +352,7 @@ public static class InfrastructureLayerRegistration
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
             .RemoveAllLoggers();
         _ = services.AddSingleton<IPaymentLinkGateway, StripePaymentLinkGateway>();
+        _ = services.AddSupplierMasterInfrastructure(configuration);
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         services.TryAddScoped<IVlmGateway, LoggingVlmGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));

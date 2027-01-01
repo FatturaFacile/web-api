@@ -2,6 +2,16 @@
 
 The root README no longer carries this list. Entries written before the README rewrite are in `git show ab4306893:README.md`.
 
+## T2-247 / T2-248 supplier-master
+
+- Supplier master (T2-247, T2-248; all 28 routes under `/api/v1/procurement/supplier-master`, module `procurement`):
+  - The daily certificate expiry alerts (Laravel console command and notifications) are not ported: `alert_days` is stored but nothing sends alerts. The scheduled re-rating runs only through `POST ratings/recalculate`.
+  - The ESG questionnaire is a built-in catalogue (`EsgCatalog`), not tenant tables.
+  - Zefix needs `SupplierMaster:Registries:ZefixUsername` and `ZefixPassword`, otherwise lookups answer `unavailable`; registry answers are not cached.
+  - The block modes default to `warn`, so orders and payments are refused only after the policy is set to `block`.
+  - Evidence and certificate attachment identifiers are stored as sent, without checking that the file exists. The XLSX export has no rating history sheet.
+  - Schema: migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL (8 tables and the certificate columns of `supplier_documents`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-22 associations
 
 - Associations (T2-22, `associations 16/20`, 14 routes: data subject requests, letter of appointment, protocol register, staff receipts):

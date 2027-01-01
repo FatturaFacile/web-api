@@ -186,9 +186,9 @@ public sealed class Supplier : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     public decimal? PriceTolerancePercent { get; private set; }
 
     /// <summary>
-    /// Gets the numeric rating score (reserved for the supplier master module).
+    /// Gets the numeric rating score of the last vendor rating.
     /// </summary>
-    public decimal? RatingScore { get; }
+    public decimal? RatingScore { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -326,6 +326,16 @@ public sealed class Supplier : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
 
         Rating = rating;
         IsApprovedVendor = approved;
+    }
+
+    /// <summary>Records the outcome of the vendor rating.</summary>
+    /// <param name="score">The score from 0 to 100.</param>
+    /// <param name="tier">The rating letter.</param>
+    public void Rate(decimal score, string tier)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tier);
+        RatingScore = score;
+        Rating = tier;
     }
 
     /// <summary>

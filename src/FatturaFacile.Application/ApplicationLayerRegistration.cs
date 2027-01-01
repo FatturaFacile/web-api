@@ -147,6 +147,7 @@ using FatturaFacile.Application.ShopFloor;
 using FatturaFacile.Application.Siem;
 using FatturaFacile.Application.StatutoryFinancials;
 using FatturaFacile.Application.SubscriptionBilling;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TaxEngine;
@@ -301,6 +302,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.Returns",
         "FatturaFacile.Application.RmaEngine",
+        "FatturaFacile.Application.SupplierMaster",
         "FatturaFacile.Application.SupportBootstrap",
         "FatturaFacile.Application.TenantBackups",
         "FatturaFacile.Application.Sales.BillingPlans",
@@ -643,6 +645,7 @@ public static class ApplicationLayerRegistration
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Abstractions.IImpersonationContext, Iam.Impersonation.NoImpersonation>(services);
         _ = services.AddCustomFields();
         _ = services.AddDangerousGoods();
+        _ = services.AddSupplierMaster();
         _ = services.AddIntrastat();
         _ = services.AddTaxPayments();
         _ = services.AddWithholdingRecipients();

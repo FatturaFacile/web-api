@@ -6,6 +6,7 @@ using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
+using FatturaFacile.Application.SupplierMaster;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="clock">The clock.</param>
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="compliance">The supplier compliance gate.</param>
 public sealed class DispatchProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderDispatch> dispatches,
@@ -30,7 +32,8 @@ public sealed class DispatchProcurementOrderCommandHandler(
     ITenantProvider tenants,
     IDateTimeProvider clock,
     PurchaseOrderJournal journal,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    SupplierPurchaseGate compliance)
     : IRequestHandler<DispatchProcurementOrderCommand, PurchaseOrderDispatchDto>
 {
     /// <inheritdoc/>
@@ -51,6 +54,7 @@ public sealed class DispatchProcurementOrderCommandHandler(
             throw ProcurementErrors.RuleViolation("recipient", "A recipient (email address or network identifier) is required for this channel.");
         }
 
+        await compliance.EnsureAsync(order.SupplierId, SupplierMasterRules.IssueStage, order.Id, cancellationToken).ConfigureAwait(false);
         var statusBefore = order.Status;
         var now = clock.UtcNow;
         if (string.Equals(statusBefore, PurchaseOrderStatus.Approved, StringComparison.Ordinal))
