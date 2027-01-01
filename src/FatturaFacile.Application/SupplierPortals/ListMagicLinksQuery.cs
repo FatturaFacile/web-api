@@ -11,4 +11,5 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="SupplierId">The supplier.</param>
 /// <param name="Page">The page.</param>
 /// <param name="PerPage">The page size.</param>
-public sealed record ListMagicLinksQuery(Guid? SupplierId, int? Page, int? PerPage) : IRequest<GridPagedResult<MagicLinkDto>>;
+/// <param name="Status">active, redeemed, revoked or expired.</param>
+public sealed record ListMagicLinksQuery(Guid? SupplierId, int? Page, int? PerPage, string? Status = null) : IRequest<GridPagedResult<MagicLinkDto>>;

@@ -51,6 +51,8 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         var me = await DataAsync(portal, $"{Self}/me");
         Assert.True(me.GetProperty("can_edit").GetBoolean());
         _ = await DataAsync(portal, $"{Self}/auth/session");
+        var registered = await PostAsync(portal, $"{Self}/registration", new { legal_name = "Supplier SA", country = "CH", vat_number = "CHE-123.456.788", address_line = "Via Uno 1", postal_code = "6900", city = "Lugano", contact_name = "Anna", contact_email = email });
+        Assert.Equal("registration_submitted", registered.GetProperty("status").GetString());
         using var early = await portal.PostJsonAsync($"{Self}/submit-for-review", new { });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
 

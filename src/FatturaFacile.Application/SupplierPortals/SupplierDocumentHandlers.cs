@@ -19,6 +19,7 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="reader">The reader.</param>
 /// <param name="activity">The activity recorder.</param>
 /// <param name="files">The file store.</param>
+/// <param name="onboardings">The onboardings.</param>
 /// <param name="context">The acting user, clock and paging.</param>
 public sealed class SupplierDocumentHandlers(
     IRepository<SupplierDocumentSubmission> submissions,
@@ -28,6 +29,7 @@ public sealed class SupplierDocumentHandlers(
     SupplierOnboardingReader reader,
     SupplierActivityRecorder activity,
     IPortalAttachmentStore files,
+    IRepository<SupplierPortalOnboarding> onboardings,
     SupplierPortalContext context)
     : IRequestHandler<ListDocumentSubmissionsQuery, GridPagedResult<DocumentSubmissionDto>>,
       IRequestHandler<StoreSupplierDocumentCommand, DocumentSubmissionDto>,
@@ -69,7 +71,8 @@ public sealed class SupplierDocumentHandlers(
                 var known = (await requirements.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id);
                 var ids = rows.Select(s => s.SupplierId).ToList();
                 var names = (await suppliers.ListAsync(s => ids.Contains(s.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(s => s.Id, s => s.CompanyName);
-                return [.. rows.Select(s => reader.ToDto(s, known.GetValueOrDefault(s.RequirementId)) with { SupplierName = names.GetValueOrDefault(s.SupplierId) })];
+                var opened = (await onboardings.ListAsync(o => ids.Contains(o.SupplierId), cancellationToken).ConfigureAwait(false)).ToDictionary(o => o.SupplierId, o => (Guid?)o.Id);
+                return [.. rows.Select(s => reader.ToDto(s, known.GetValueOrDefault(s.RequirementId)) with { SupplierName = names.GetValueOrDefault(s.SupplierId), OnboardingId = opened.GetValueOrDefault(s.SupplierId) })];
             },
             cancellationToken);
     }

@@ -41,6 +41,7 @@ public sealed class SupplierPortalSessions(
         var user = identity.User;
         return new SupplierPortalSessionDto(plaintext, identity.Token.ExpiresAt, identity.Supplier.Id, identity.Supplier.CompanyName, user?.Id, user?.Name, user?.OrgRole ?? SupplierPortalVocabulary.GuestRole)
         {
+            TenantId = identity.Supplier.TenantId,
             User = user is null
                 ? null
                 : new PortalUserDto(user.Id, user.SupplierId, user.Name, user.Email, user.OrgRole, user.Status, user.Locale, user.InvitedAt, user.SuspendedAt, user.LastLoginAt, user.LastLoginIp),

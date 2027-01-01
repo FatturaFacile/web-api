@@ -9,6 +9,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Portal.Common;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -45,6 +46,8 @@ public sealed class SupplierPortalAuthHandlers(
     public const int MaxAttempts = 5;
 
     private const int MaxAccounts = 5;
+
+    private static readonly TimeSpan AnswerFloor = TimeSpan.FromMilliseconds(1200);
 
     /// <inheritdoc/>
     public Task<SupplierPortalSessionDto> Handle(RedeemSupplierLinkCommand request, CancellationToken cancellationToken)
@@ -91,6 +94,7 @@ public sealed class SupplierPortalAuthHandlers(
 
     private async Task<LoginRequestedDto> HandleCoreAsync(RequestSupplierLoginCommand request, CancellationToken cancellationToken)
     {
+        var started = clock.GetTimestamp();
         var normalized = SupplierPortalVocabulary.NormalizeEmail(request.Email);
         var accounts = await store.AccountsAsync(normalized, request.TenantId, MaxAccounts, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow().UtcDateTime;
@@ -129,6 +133,13 @@ public sealed class SupplierPortalAuthHandlers(
             await mailer.SendOtpAsync(new PortalOtpMail(account.Email, account.Name, code, CodeMinutes, company?.Name ?? string.Empty), cancellationToken).ConfigureAwait(false);
         }
 
+        // Known and unknown addresses are answered after the same minimum time.
+        var remaining = AnswerFloor - clock.GetElapsedTime(started);
+        if (remaining > TimeSpan.Zero)
+        {
+            await Task.Delay(remaining, clock, cancellationToken).ConfigureAwait(false);
+        }
+
         return new LoginRequestedDto("CODE_SENT_IF_ACCOUNT_EXISTS", CodeMinutes * 60);
     }
 
@@ -159,12 +170,17 @@ public sealed class SupplierPortalAuthHandlers(
 
         tenants.SetTenant(tenantId);
         var link = await store.Links.GetByIdAsync(found.Id, cancellationToken).ConfigureAwait(false) ?? throw Rejected();
+        if (link.RedeemedAt is not null || link.RevokedAt is not null)
+        {
+            throw Rejected();
+        }
+
         var supplier = await store.Suppliers.GetByIdAsync(link.SupplierId, cancellationToken).ConfigureAwait(false) ?? throw Rejected();
         var normalized = SupplierPortalVocabulary.NormalizeEmail(link.SentTo);
         var matches = await store.Users.ListAsync(u => u.SupplierId == supplier.Id && u.NormalizedEmail == normalized, cancellationToken).ConfigureAwait(false);
 
+        // The redemption time is a concurrency token and is saved with the session: of two parallel requests only one gets one.
         link.RedeemedAt = now;
-        store.Links.Update(link);
         var session = await SignInAsync(supplier, matches.Count > 0 ? matches[0] : null, "PORTAL_LINK_REDEEMED", client, cancellationToken).ConfigureAwait(false);
         return session with { Purpose = link.Purpose, SubjectType = link.SubjectId is null ? null : link.Purpose, SubjectId = link.SubjectId };
     }
@@ -179,29 +195,35 @@ public sealed class SupplierPortalAuthHandlers(
         {
             tenants.SetTenant(account.TenantId);
             var open = await store.Tokens.ListAsync(t => t.ScopeId == account.Id && t.TokenType == SupplierPortalVocabulary.ChallengeTokenType && t.RevokedAt == null && t.UsedAt == null, cancellationToken).ConfigureAwait(false);
-            var challenge = open.FirstOrDefault(t => t.IsValid(now) && t.OtpHash is not null);
-            if (challenge is null)
+            var candidate = open.FirstOrDefault(t => t.IsValid(now) && t.OtpHash is not null && t.OtpAttempts < MaxAttempts);
+            if (candidate is null)
             {
                 continue;
             }
 
+            // The attempt is counted with every code, right or wrong, and the counter is a concurrency token: of the parallel
+            // requests that read the same count only one is saved and answered, so a code is never compared more than five times.
+            var challenge = await store.Tokens.GetByIdAsync(candidate.Id, cancellationToken).ConfigureAwait(false) ?? throw Rejected();
+            if (!challenge.IsValid(now) || challenge.OtpAttempts >= MaxAttempts)
+            {
+                throw Rejected();
+            }
+
+            challenge.IncrementOtpAttempts();
             if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(challenge.OtpHash!), Encoding.UTF8.GetBytes(HashCode(challenge.Id, digits))))
             {
-                challenge.IncrementOtpAttempts();
                 if (challenge.OtpAttempts >= MaxAttempts)
                 {
                     challenge.Revoke(now);
                 }
 
-                store.Tokens.Update(challenge);
-                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                await SaveOrRejectAsync(cancellationToken).ConfigureAwait(false);
                 continue;
             }
 
             var user = await store.Users.GetByIdAsync(account.Id, cancellationToken).ConfigureAwait(false) ?? throw Rejected();
             var supplier = await store.Suppliers.GetByIdAsync(user.SupplierId, cancellationToken).ConfigureAwait(false) ?? throw Rejected();
             challenge.MarkUsed(now);
-            store.Tokens.Update(challenge);
             return await SignInAsync(supplier, user, "PORTAL_CODE_VERIFIED", client, cancellationToken).ConfigureAwait(false);
         }
 
@@ -222,7 +244,19 @@ public sealed class SupplierPortalAuthHandlers(
         var log = new SupplierActivityLog { SupplierId = supplier.Id, ActorType = "supplier", ActorId = user?.Id, Action = action, SubjectType = "supplier", SubjectId = supplier.Id, IpAddress = client.IpAddress };
         log.AssignTenant(supplier.TenantId);
         await store.Logs.AddAsync(log, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SaveOrRejectAsync(cancellationToken).ConfigureAwait(false);
         return session;
+    }
+
+    private async Task SaveOrRejectAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConflictException)
+        {
+            throw Rejected();
+        }
     }
 }

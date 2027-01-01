@@ -45,6 +45,15 @@ public sealed class SupplierPortalAccessHandlers(
         }
 
         var now = DateTime.UtcNow;
+        query = request.Status switch
+        {
+            "active" => query.Where(l => l.RedeemedAt == null && l.RevokedAt == null && l.ExpiresAt > now),
+            "redeemed" => query.Where(l => l.RedeemedAt != null),
+            "revoked" => query.Where(l => l.RevokedAt != null),
+            "expired" => query.Where(l => l.RedeemedAt == null && l.RevokedAt == null && l.ExpiresAt <= now),
+            _ => query,
+        };
+
         return paging.PageAsync<SupplierMagicLink, MagicLinkDto>(
             query.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id),
             request.Page,

@@ -23,11 +23,14 @@ public sealed record SupplierPortalSessionDto(string? Token, DateTime ExpiresAt,
     /// <summary>Gets how the session was opened.</summary>
     public string AuthMethod { get; init; } = "session";
 
+    /// <summary>Gets the company the supplier belongs to.</summary>
+    public Guid? TenantId { get; init; }
+
     /// <summary>Gets the portal user, when the session belongs to one.</summary>
     public PortalUserDto? User { get; init; }
 
     /// <summary>Gets the supplier.</summary>
-    public SupplierSessionSupplierDto Supplier => new(SupplierId, CompanyName);
+    public SupplierSessionSupplierDto Supplier => new(SupplierId, CompanyName, TenantId);
 
     /// <summary>Gets the session window.</summary>
     public SupplierSessionWindowDto Session => new(ExpiresAt, TwoFactorVerified: false);

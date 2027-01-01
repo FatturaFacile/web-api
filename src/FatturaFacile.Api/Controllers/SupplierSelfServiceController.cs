@@ -65,6 +65,17 @@ public sealed class SupplierSelfServiceController(ISender mediator, ResourceMess
     public async Task<IActionResult> Activity(CancellationToken cancellationToken) =>
         Ok(ApiResponse.Success(await mediator.Send(new ListOwnSupplierActivityQuery(PortalHttpRequest.BearerToken(Request)), cancellationToken).ConfigureAwait(false)));
 
+    /// <summary>Registers the company data.</summary>
+    /// <param name="input">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpPost("registration", Name = "supplier-self-service.registration")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Register([FromBody] RegistrationInput input, CancellationToken cancellationToken) =>
+        await SavedAsync(await mediator.Send(new SubmitRegistrationCommand(PortalHttpRequest.BearerToken(Request), input ?? new RegistrationInput(null, null, null, null, null, null, null, null, null, null), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+
     /// <summary>Asks for a change.</summary>
     /// <param name="input">The request body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

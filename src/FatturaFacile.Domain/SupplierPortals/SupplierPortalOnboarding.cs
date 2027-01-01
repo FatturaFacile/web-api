@@ -45,6 +45,15 @@ public sealed class SupplierPortalOnboarding : BaseEnterpriseEntity, ITenantEnti
     /// <summary>Gets or sets the reason of the current status.</summary>
     public string? StatusReason { get; set; }
 
+    /// <summary>Gets or sets the company data the supplier registered, as JSON.</summary>
+    public string? Registration { get; set; }
+
+    /// <summary>Gets or sets when the supplier registered its data.</summary>
+    public DateTime? RegistrationSubmittedAt { get; set; }
+
+    /// <summary>Gets or sets when the supplier sent its documents for review.</summary>
+    public DateTime? DocumentsSubmittedAt { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

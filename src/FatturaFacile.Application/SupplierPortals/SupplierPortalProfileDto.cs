@@ -25,4 +25,7 @@ public sealed record SupplierPortalProfileDto(Guid SupplierId, string CompanyNam
 
     /// <summary>Gets the country of the onboarding.</summary>
     public string? Country { get; init; }
+
+    /// <summary>Gets the masked IBAN of the contact.</summary>
+    public string? IbanMasked { get; init; }
 }

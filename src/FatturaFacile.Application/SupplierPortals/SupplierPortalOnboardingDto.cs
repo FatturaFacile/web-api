@@ -27,4 +27,13 @@ public sealed record SupplierPortalOnboardingDto(Guid Id, Guid SupplierId, strin
 
     /// <summary>Gets the statuses it may move to.</summary>
     public IReadOnlyList<string> AllowedTransitions { get; init; } = [];
+
+    /// <summary>Gets the company data the supplier registered, by field.</summary>
+    public IReadOnlyDictionary<string, string?>? Registration { get; init; }
+
+    /// <summary>Gets when the supplier registered its data.</summary>
+    public DateTime? RegistrationSubmittedAt { get; init; }
+
+    /// <summary>Gets when the supplier sent its documents.</summary>
+    public DateTime? DocumentsSubmittedAt { get; init; }
 }

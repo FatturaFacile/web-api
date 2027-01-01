@@ -28,6 +28,9 @@ public sealed record DocumentSubmissionDto(Guid Id, Guid SupplierId, Guid Requir
     /// <summary>Gets the supplier name, on the buyer side.</summary>
     public string? SupplierName { get; init; }
 
+    /// <summary>Gets the onboarding of the supplier, on the buyer side.</summary>
+    public Guid? OnboardingId { get; init; }
+
     /// <summary>Gets a value indicating whether the document is mandatory.</summary>
     public bool? IsMandatory { get; init; }
 

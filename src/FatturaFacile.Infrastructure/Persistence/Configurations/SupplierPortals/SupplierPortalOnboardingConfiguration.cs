@@ -30,6 +30,9 @@ public sealed class SupplierPortalOnboardingConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.DecidedBy);
         _ = builder.Property(e => e.DecisionNotes).HasMaxLength(2000);
         _ = builder.Property(e => e.StatusReason).HasMaxLength(2000);
+        _ = builder.Property(e => e.Registration).HasMaxLength(4000);
+        _ = builder.Property(e => e.RegistrationSubmittedAt);
+        _ = builder.Property(e => e.DocumentsSubmittedAt);
         _ = builder.HasIndex(e => new { e.TenantId, e.SupplierId });
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
     }

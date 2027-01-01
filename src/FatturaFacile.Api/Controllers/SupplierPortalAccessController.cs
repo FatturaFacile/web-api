@@ -28,13 +28,14 @@ public sealed class SupplierPortalAccessController(ISender mediator, ResourceMes
     /// <param name="supplierId">The supplier.</param>
     /// <param name="page">The page.</param>
     /// <param name="perPage">The page size.</param>
+    /// <param name="status">active, redeemed, revoked or expired.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task with the response.</returns>
     [HttpGet("magic-links", Name = "supplier-portal.magic-links.index")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Index([FromQuery(Name = "supplier_id")] Guid? supplierId, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Paged(await mediator.Send(new ListMagicLinksQuery(supplierId, page, perPage), cancellationToken).ConfigureAwait(false)));
+    public async Task<IActionResult> Index([FromQuery(Name = "supplier_id")] Guid? supplierId, [FromQuery] int? page, [FromQuery(Name = "per_page")] int? perPage, [FromQuery] string? status, CancellationToken cancellationToken) =>
+        Ok(ApiResponse.Paged(await mediator.Send(new ListMagicLinksQuery(supplierId, page, perPage, status), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Issues an access link.</summary>
     /// <param name="input">The request body.</param>

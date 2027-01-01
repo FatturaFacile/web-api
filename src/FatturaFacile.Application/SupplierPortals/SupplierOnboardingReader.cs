@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
@@ -135,6 +136,9 @@ public sealed class SupplierOnboardingReader(
             SupplierVatNumber = supplier.VatNumber,
             QualificationStatus = supplier.QualificationStatus,
             AllowedTransitions = SupplierPortalVocabulary.Next(onboarding.Status),
+            Registration = onboarding.Registration is null ? null : JsonSerializer.Deserialize<Dictionary<string, string?>>(onboarding.Registration),
+            RegistrationSubmittedAt = onboarding.RegistrationSubmittedAt,
+            DocumentsSubmittedAt = onboarding.DocumentsSubmittedAt,
         };
     }
 }

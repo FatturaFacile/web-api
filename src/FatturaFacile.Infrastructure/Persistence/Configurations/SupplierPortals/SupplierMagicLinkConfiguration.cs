@@ -25,8 +25,8 @@ public sealed class SupplierMagicLinkConfiguration : IEntityTypeConfiguration<Su
         _ = builder.Property(e => e.SentTo).HasMaxLength(255).IsRequired();
         _ = builder.Property(e => e.TokenHash).HasMaxLength(64).IsRequired();
         _ = builder.Property(e => e.ExpiresAt);
-        _ = builder.Property(e => e.RedeemedAt);
-        _ = builder.Property(e => e.RevokedAt);
+        _ = builder.Property(e => e.RedeemedAt).IsConcurrencyToken();
+        _ = builder.Property(e => e.RevokedAt).IsConcurrencyToken();
         _ = builder.HasIndex(e => e.TokenHash).IsUnique();
         _ = builder.HasIndex(e => new { e.TenantId, e.SupplierId });
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);

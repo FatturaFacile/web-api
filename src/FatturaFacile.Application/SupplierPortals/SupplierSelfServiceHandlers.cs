@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
+using FatturaFacile.Application.MasterData;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SupplierPortals;
 using MediatR;
@@ -15,18 +17,21 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="reader">The reader.</param>
 /// <param name="activity">The activity recorder.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="clock">The clock.</param>
 public sealed class SupplierSelfServiceHandlers(
     SupplierPortalSessions sessions,
     SupplierSelfServiceStore store,
     SupplierDocumentIntake intake,
     SupplierOnboardingReader reader,
     SupplierActivityRecorder activity,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    TimeProvider clock)
     : IRequestHandler<GetSupplierProfileViewQuery, SupplierPortalProfileDto>,
       IRequestHandler<SubmitPortalDocumentCommand, DocumentSubmissionDto>,
       IRequestHandler<ListOwnProfileChangesQuery, IReadOnlyList<ProfileChangeDto>>,
       IRequestHandler<RequestProfileChangeCommand, ProfileChangeDto>,
-      IRequestHandler<SubmitForReviewCommand, SupplierPortalOnboardingDto>
+      IRequestHandler<SubmitForReviewCommand, SupplierPortalOnboardingDto>,
+      IRequestHandler<SubmitRegistrationCommand, RegistrationReceiptDto>
 {
     /// <inheritdoc/>
     public Task<SupplierPortalProfileDto> Handle(GetSupplierProfileViewQuery request, CancellationToken cancellationToken)
@@ -63,6 +68,13 @@ public sealed class SupplierSelfServiceHandlers(
         return HandleCoreAsync(request, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task<RegistrationReceiptDto> Handle(SubmitRegistrationCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
     private static bool AcceptsInput(string status) =>
         SupplierPortalVocabulary.IsOneOf(status, SupplierPortalVocabulary.Invited, SupplierPortalVocabulary.RegistrationSubmitted, SupplierPortalVocabulary.DocumentsRequired);
 
@@ -92,6 +104,7 @@ public sealed class SupplierSelfServiceHandlers(
         {
             FiscalCode = supplier.FiscalCode,
             Country = onboarding?.Country,
+            IbanMasked = PartnerText.MaskIban(contact?.Iban),
         };
     }
 
@@ -162,12 +175,52 @@ public sealed class SupplierSelfServiceHandlers(
             throw SupplierPortalErrors.Invalid("documents_missing", "status", "Mandatory documents are missing.");
         }
 
+        onboarding.DocumentsSubmittedAt = clock.GetUtcNow().UtcDateTime;
+        onboarding.ReviewStartedAt = onboarding.DocumentsSubmittedAt;
         onboarding.Status = SupplierPortalVocabulary.UnderReview;
         onboarding.StatusReason = null;
         store.Onboardings.Update(onboarding);
         await activity.SupplierAsync(identity, "ONBOARDING_SUBMITTED", "onboarding", onboarding.Id, request.Client, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.PresentAsync(onboarding, supplier, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<RegistrationReceiptDto> HandleCoreAsync(SubmitRegistrationCommand request, CancellationToken cancellationToken)
+    {
+        var identity = await sessions.ResolveAsync(request.Bearer, cancellationToken).ConfigureAwait(false);
+        var onboarding = await OnboardingAsync(identity.Supplier.Id, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("onboarding");
+        if (!AcceptsInput(onboarding.Status))
+        {
+            throw SupplierPortalErrors.Invalid("transition_not_allowed", "status", "This status change is not possible.");
+        }
+
+        var input = request.Input;
+        var country = input.Country!.ToUpperInvariant();
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["legal_name"] = input.LegalName,
+            ["country"] = country,
+            ["vat_number"] = input.VatNumber,
+            ["tax_code"] = input.TaxCode,
+            ["address_line"] = input.AddressLine,
+            ["postal_code"] = input.PostalCode,
+            ["city"] = input.City,
+            ["contact_name"] = input.ContactName,
+            ["contact_email"] = input.ContactEmail,
+            ["contact_phone"] = input.ContactPhone,
+        };
+        onboarding.Registration = JsonSerializer.Serialize(values);
+        onboarding.RegistrationSubmittedAt = clock.GetUtcNow().UtcDateTime;
+        onboarding.Country = country;
+        if (string.Equals(onboarding.Status, SupplierPortalVocabulary.Invited, StringComparison.Ordinal))
+        {
+            onboarding.Status = SupplierPortalVocabulary.RegistrationSubmitted;
+        }
+
+        store.Onboardings.Update(onboarding);
+        await activity.SupplierAsync(identity, "SUPPLIER_REGISTRATION_SUBMITTED", "onboarding", onboarding.Id, request.Client, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return new RegistrationReceiptDto(onboarding.Status, onboarding.Country);
     }
 
     private async Task<SupplierPortalOnboarding?> OnboardingAsync(Guid supplierId, CancellationToken cancellationToken)
