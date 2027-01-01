@@ -253,5 +253,5 @@ Price list imports, discount matrices, the article search and promotion, ETIM ma
 - The comparison returns no supplier list and no totals by supplier; a missing exchange rate adds the warning `rate_missing:<currency>` and drops the offer.
 - The response of `GET items/{id}` nests the article under `item`; the Laravel resource was flat.
 - The catalog data is scoped to the tenant, not to the company.
-- The unit and HTTP tests of this change are written, but the two test projects have not been built since they were added and no test has been run. The Release build of the API has not been repeated after the last fixes to its controllers, so T2-244 to T2-246 are not ticked yet.
+- The unit and HTTP tests of this change are written and compiled, but have not been run.
 - The migrations have not been applied to a database, and no frontend pages were checked against the routes; the 37 routes were compared with the module specification by method and path only.
