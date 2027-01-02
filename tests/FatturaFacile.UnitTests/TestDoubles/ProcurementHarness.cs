@@ -130,7 +130,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddWorkflows();
         _ = services.AddSingleton(Mock.Of<IWorkflowSubjectDirectory>());
         _ = services.AddSingleton(Mock.Of<IModuleAccessGate>());
-        _ = services.AddSingleton<IAuditKeyring>(new AuditKeyring(Microsoft.Extensions.Options.Options.Create(new AuditLedgerOptions())));
+        _ = services.AddSingleton<IAuditKeyring>(new AuditKeyring(Microsoft.Extensions.Options.Options.Create(new AuditLedgerOptions { AllowDevelopmentFallbackKey = true })));
         _ = services.AddSupplierMaster();
 
         // The purchase and payment gates also read the compliance dossier of the supplier portal.

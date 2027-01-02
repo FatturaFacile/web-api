@@ -79,6 +79,8 @@ public sealed class CrossTenantReaderUsageTests
         // DockPublicHandlers opens a booking by the hash of its link token, by its random gate code or by its reference together with a plate
         // of the vehicle (the public controller is rate limited), then pins the request to the tenant of the booking.
         // DockBookingHandlers only counts the bookings holding a new random reference (no row is returned).
+        // SupplierPortalAuthStore serves the anonymous supplier sign-in: a link is found by the hash of its secret token and the accounts by
+        // their normalized address, which only ever receives its own code; the request is then pinned to the company of that record.
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
@@ -139,6 +141,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(SignatureVerifier),
             nameof(SigningGate),
             nameof(SubscriptionPortalGate),
+            nameof(FatturaFacile.Application.SupplierPortals.SupplierPortalAuthStore),
             nameof(UpdateRecruitingConfigurationCommandValidator),
             nameof(VerifyAcademyCertificateQueryHandler),
             nameof(VerifyOmniWebhookQueryHandler),
