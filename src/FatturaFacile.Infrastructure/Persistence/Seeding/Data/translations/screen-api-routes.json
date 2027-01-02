@@ -1,0 +1,67 @@
+{
+  "en": {
+    "dashboard.messages.kpi_summary_retrieved": "Dashboard KPI summary retrieved",
+    "hr.messages.frontalieri_retrieved": "Cross-border commuters (Frontalieri IT-CH) retrieved",
+    "hr.messages.withholding_retrieved": "Withholding tax rates and cross-border parameters",
+    "hr.withholding.agreement": "New IT-CH Cross-border Agreement 2024",
+    "hr.withholding.swiss_withholding_limit": "80% cantonal tax rate applied at source in Switzerland",
+    "hr.withholding.italian_tax_credit": "Applicable up to CHF 10,000 threshold with Italian IRPEF offsetting",
+    "hr.withholding.inps_contributions": "Standard IVS 9.19% employee, 23.81% employer",
+    "hr.withholding.inail_rate": "Risk class tariff table",
+    "hr.withholding.note": "No cross-border withholding parameters are configured for this country.",
+    "treasury.messages.auto_match_completed": "Reconciliation complete",
+    "admin.messages.document_quota_saved": "Document quota saved"
+  },
+  "it-CH": {
+    "dashboard.messages.kpi_summary_retrieved": "Riepilogo degli indicatori recuperato",
+    "hr.messages.frontalieri_retrieved": "Elenco dei frontalieri IT-CH recuperato",
+    "hr.messages.withholding_retrieved": "Aliquote alla fonte e parametri per frontalieri",
+    "hr.withholding.agreement": "Nuovo accordo frontalieri IT-CH 2024",
+    "hr.withholding.swiss_withholding_limit": "80% dell'imposta cantonale trattenuta alla fonte in Svizzera",
+    "hr.withholding.italian_tax_credit": "Applicabile fino alla soglia di CHF 10'000 con compensazione IRPEF italiana",
+    "hr.withholding.inps_contributions": "IVS standard: 9,19% dipendente, 23,81% datore di lavoro",
+    "hr.withholding.inail_rate": "Tabella delle tariffe per classe di rischio",
+    "hr.withholding.note": "Per questo Paese non sono configurati parametri per frontalieri.",
+    "treasury.messages.auto_match_completed": "Riconciliazione completata",
+    "admin.messages.document_quota_saved": "Quota documenti salvata"
+  },
+  "de-CH": {
+    "dashboard.messages.kpi_summary_retrieved": "Kennzahlenübersicht abgerufen",
+    "hr.messages.frontalieri_retrieved": "Grenzgänger (IT-CH) abgerufen",
+    "hr.messages.withholding_retrieved": "Quellensteuersätze und Grenzgängerparameter",
+    "hr.withholding.agreement": "Neues Grenzgängerabkommen IT-CH 2024",
+    "hr.withholding.swiss_withholding_limit": "80 % des kantonalen Steuersatzes als Quellensteuer in der Schweiz",
+    "hr.withholding.italian_tax_credit": "Anwendbar bis zur Schwelle von CHF 10'000 mit Anrechnung an die italienische IRPEF",
+    "hr.withholding.inps_contributions": "IVS-Standard: 9,19 % Arbeitnehmer, 23,81 % Arbeitgeber",
+    "hr.withholding.inail_rate": "Tariftabelle nach Risikoklasse",
+    "hr.withholding.note": "Für dieses Land sind keine Grenzgängerparameter hinterlegt.",
+    "treasury.messages.auto_match_completed": "Abgleich abgeschlossen",
+    "admin.messages.document_quota_saved": "Dokumentkontingent gespeichert"
+  },
+  "fr-CH": {
+    "dashboard.messages.kpi_summary_retrieved": "Synthèse des indicateurs récupérée",
+    "hr.messages.frontalieri_retrieved": "Frontaliers IT-CH récupérés",
+    "hr.messages.withholding_retrieved": "Taux d'impôt à la source et paramètres frontaliers",
+    "hr.withholding.agreement": "Nouvel accord frontalier IT-CH 2024",
+    "hr.withholding.swiss_withholding_limit": "80 % du taux cantonal prélevé à la source en Suisse",
+    "hr.withholding.italian_tax_credit": "Applicable jusqu'au seuil de CHF 10 000 avec imputation sur l'IRPEF italien",
+    "hr.withholding.inps_contributions": "IVS standard : 9,19 % salarié, 23,81 % employeur",
+    "hr.withholding.inail_rate": "Barème par classe de risque",
+    "hr.withholding.note": "Aucun paramètre frontalier n'est configuré pour ce pays.",
+    "treasury.messages.auto_match_completed": "Rapprochement terminé",
+    "admin.messages.document_quota_saved": "Quota de documents enregistré"
+  },
+  "it-IT": {
+    "dashboard.messages.kpi_summary_retrieved": "Riepilogo degli indicatori recuperato",
+    "hr.messages.frontalieri_retrieved": "Elenco dei frontalieri IT-CH recuperato",
+    "hr.messages.withholding_retrieved": "Aliquote alla fonte e parametri per frontalieri",
+    "hr.withholding.agreement": "Nuovo accordo frontalieri IT-CH 2024",
+    "hr.withholding.swiss_withholding_limit": "80% dell'imposta cantonale trattenuta alla fonte in Svizzera",
+    "hr.withholding.italian_tax_credit": "Applicabile fino alla soglia di CHF 10'000 con compensazione IRPEF italiana",
+    "hr.withholding.inps_contributions": "IVS standard: 9,19% dipendente, 23,81% datore di lavoro",
+    "hr.withholding.inail_rate": "Tabella delle tariffe per classe di rischio",
+    "hr.withholding.note": "Per questo Paese non sono configurati parametri per frontalieri.",
+    "treasury.messages.auto_match_completed": "Riconciliazione completata",
+    "admin.messages.document_quota_saved": "Quota documenti salvata"
+  }
+}

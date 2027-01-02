@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
@@ -27,12 +26,12 @@ public sealed class GetDocumentQuotaQueryHandler(
     /// <summary>
     /// The points an invoice costs.
     /// </summary>
-    public const decimal InvoicePoints = 1.0m;
+    public const decimal InvoicePoints = DocumentQuotaUsage.InvoicePoints;
 
     /// <summary>
     /// The points a commercial document costs.
     /// </summary>
-    public const decimal CommercialDocumentPoints = 0.1m;
+    public const decimal CommercialDocumentPoints = DocumentQuotaUsage.CommercialDocumentPoints;
 
     /// <inheritdoc/>
     public Task<DocumentQuotaDto> Handle(GetDocumentQuotaQuery request, CancellationToken cancellationToken)
@@ -40,8 +39,6 @@ public sealed class GetDocumentQuotaQueryHandler(
         ArgumentNullException.ThrowIfNull(request);
         return HandleCoreAsync(cancellationToken);
     }
-
-    private static string Format(decimal points) => points.ToString("0.0", CultureInfo.InvariantCulture);
 
     private async Task<DocumentQuotaDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
@@ -51,14 +48,6 @@ public sealed class GetDocumentQuotaQueryHandler(
         var year = clock.UtcNow.Year;
         var invoices = await counter.CountInvoicesAsync(year, cancellationToken).ConfigureAwait(false);
         var commercial = await counter.CountCommercialDocumentsAsync(year, cancellationToken).ConfigureAwait(false);
-        var used = (invoices * InvoicePoints) + (commercial * CommercialDocumentPoints);
-        var limit = tenant.DocumentQuotaPoints;
-
-        return new DocumentQuotaDto(
-            Enabled: limit is not null,
-            Limit: limit is null ? null : Format(limit.Value),
-            Used: Format(used),
-            Remaining: limit is null ? null : Format(limit.Value - used),
-            Year: year);
+        return DocumentQuotaUsage.Describe(tenant.DocumentQuotaPoints, invoices, commercial, year);
     }
 }

@@ -4243,6 +4243,80 @@
         }
       }
     },
+    "/api/v1/admin/tenants/{id}/document-quota": {
+      "put": {
+        "tags": [
+          "AdminTenantDocumentQuota"
+        ],
+        "summary": "Sets the yearly quota of a company in points (\"document_quota_points\"; null removes it). Send an\n\"Idempotency-Key\" header to make retries safe.",
+        "operationId": "admin.tenants.document-quota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The company.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The new quota.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDocumentQuotaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/tenants/{id}/plan": {
       "put": {
         "tags": [
@@ -90089,6 +90163,27 @@
         }
       }
     },
+    "/api/v1/dashboard/kpi-summary": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Reads the headline figures of the company: revenue, receivables and number of invoices.",
+        "operationId": "dashboard.kpi-summary",
+        "responses": {
+          "200": {
+            "description": "200 with the figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfKpiSummaryDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dashboard/available-widgets": {
       "get": {
         "tags": [
@@ -134302,6 +134397,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hr/frontalieri": {
+      "get": {
+        "tags": [
+          "HumanResourcesFrontier"
+        ],
+        "summary": "Lists the cross-border commuters.",
+        "operationId": "hr.frontalieri",
+        "responses": {
+          "200": {
+            "description": "200 with the commuters, by name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfFrontierWorkerDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hr/withholding-taxes": {
+      "get": {
+        "tags": [
+          "HumanResourcesFrontier"
+        ],
+        "summary": "Reads the cross-border withholding parameters of the country of the company.",
+        "operationId": "hr.withholding-taxes",
+        "responses": {
+          "200": {
+            "description": "200 with the named parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyDictionaryOfstringAndstring"
                 }
               }
             }
@@ -340093,6 +340230,37 @@
         }
       }
     },
+    "/api/v1/treasury/reconciliation/auto-match": {
+      "post": {
+        "tags": [
+          "TreasuryReconciliations"
+        ],
+        "summary": "Reconciles the open lines of every imported statement against the open invoices and the reconciliation rules.\nSend an \"Idempotency-Key\" header to make retries safe.",
+        "operationId": "treasury.reconciliation.auto-match",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfBankAutoMatchDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/treasury/reconciliations": {
       "get": {
         "tags": [
@@ -396275,6 +396443,38 @@
           }
         }
       },
+      "ApiResponseOfBankAutoMatchDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BankAutoMatchDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfBankBalanceHistoryDto": {
         "required": [
           "success",
@@ -430919,6 +431119,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfFrontierWorkerDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FrontierWorkerDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfFundDto": {
         "required": [
           "success",
@@ -452461,6 +452692,38 @@
               },
               {
                 "$ref": "#/components/schemas/KpiReportDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfKpiSummaryDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KpiSummaryDto"
               }
             ]
           },
@@ -496242,6 +496505,31 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "BankAutoMatchDto": {
+        "required": [
+          "processed_transactions",
+          "matched_invoices"
+        ],
+        "type": "object",
+        "properties": {
+          "processed_transactions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "matched_invoices": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -572582,6 +572870,65 @@
           }
         }
       },
+      "FrontierWorkerDto": {
+        "required": [
+          "id",
+          "user_id",
+          "is_cross_border_commuter",
+          "job_title",
+          "department",
+          "hire_date",
+          "termination_date",
+          "name",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_cross_border_commuter": {
+            "type": "boolean"
+          },
+          "job_title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "department": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hire_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "termination_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
       "FrontierWorkLogDto": {
         "type": "object",
         "properties": {
@@ -600634,6 +600981,88 @@
           "computed_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "KpiSummaryDto": {
+        "required": [
+          "tenant",
+          "kpis",
+          "metrics_timestamp"
+        ],
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "$ref": "#/components/schemas/KpiSummaryTenantDto"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KpiSummaryFiguresDto"
+          },
+          "metrics_timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "KpiSummaryFiguresDto": {
+        "required": [
+          "total_revenue",
+          "total_unpaid",
+          "invoices_count",
+          "active_currency"
+        ],
+        "type": "object",
+        "properties": {
+          "total_revenue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "total_unpaid": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "invoices_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "active_currency": {
+            "type": "string"
+          }
+        }
+      },
+      "KpiSummaryTenantDto": {
+        "required": [
+          "id",
+          "name",
+          "country",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
           }
         }
       },
@@ -751699,6 +752128,9 @@
       "name": "AdminTenantAccessRequests"
     },
     {
+      "name": "AdminTenantDocumentQuota"
+    },
+    {
       "name": "AdminTenantPlans"
     },
     {
@@ -753089,6 +753521,9 @@
     },
     {
       "name": "HumanResourcesEmployees"
+    },
+    {
+      "name": "HumanResourcesFrontier"
     },
     {
       "name": "HumanResourcesGoals"

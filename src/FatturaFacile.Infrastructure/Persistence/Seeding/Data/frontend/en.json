@@ -71521,7 +71521,7 @@
   "treasury.messages.selectFile": "Please select a valid bank file (XML or CBI)",
   "treasury.messages.statementReconciled": "Bank statement {iban} reconciled",
   "treasury.messages.statementReconciledSuccess": "All matched movements were reconciled",
-  "treasury.modal.description": "Upload the ISO 20022 camt or CBI file provided by your bank.",
+  "treasury.modal.description": "Upload the ISO 20022 camt file provided by your bank.",
   "treasury.modal.title": "Import Bank Statement",
   "treasury.modalFormats.camt": "CAMT.053 XML (Switzerland / SEPA)",
   "treasury.modalFormats.cbi": "CBI Reporting (Italy)",

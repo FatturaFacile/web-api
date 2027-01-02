@@ -71521,7 +71521,7 @@
   "treasury.messages.selectFile": "Seleziona un file bancario valido (XML o CBI)",
   "treasury.messages.statementReconciled": "Estratto conto {iban} riconciliato",
   "treasury.messages.statementReconciledSuccess": "Tutti i movimenti compatibili sono stati abbinati",
-  "treasury.modal.description": "Carica il file camt o CBI fornito dal tuo istituto bancario.",
+  "treasury.modal.description": "Carica il file camt ISO 20022 fornito dal tuo istituto bancario.",
   "treasury.modal.title": "Importazione Estratto Conto",
   "treasury.modalFormats.camt": "CAMT.053 XML (Svizzera / SEPA)",
   "treasury.modalFormats.cbi": "CBI Rendicontazione (Italia)",
