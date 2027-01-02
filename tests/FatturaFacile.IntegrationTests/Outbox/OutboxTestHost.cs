@@ -72,7 +72,7 @@ public sealed class OutboxTestHost : IAsyncDisposable
         configure?.Invoke(services);
         _ = services.AddInfrastructure(configuration, options => _ = postgreSql
             ? options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly(InfrastructureLayerRegistration.PostgreSqlMigrationsAssembly))
-            : options.UseSqlite(connectionString));
+            : options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly(InfrastructureLayerRegistration.SqliteMigrationsAssembly)));
 
         var host = new OutboxTestHost(directory, services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true }), clock);
         await host.Services.InitializeDatabaseAsync();

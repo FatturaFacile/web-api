@@ -52,7 +52,7 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<ICurrentUserService>(currentUser);
-        services.AddInfrastructure(configuration, options => options.UseSqlite(connection));
+        services.AddInfrastructure(configuration, options => options.UseSqlite(connection, sqlite => sqlite.MigrationsAssembly(InfrastructureLayerRegistration.SqliteMigrationsAssembly)));
 
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         var database = new SqliteTestDatabase(connection, provider, currentUser);

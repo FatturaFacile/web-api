@@ -36,6 +36,6 @@ function Invoke-Ef {
 }
 
 dotnet tool restore
-Invoke-Ef -Project src/FatturaFacile.Infrastructure -OutputDir Persistence/Migrations -Provider Sqlite -ConnectionString 'Data Source=design.db'
+Invoke-Ef -Project src/FatturaFacile.Migrations.Sqlite -OutputDir Migrations -Provider Sqlite -ConnectionString 'Data Source=design.db'
 # No server is contacted: the connection string only selects the provider.
 Invoke-Ef -Project src/FatturaFacile.Migrations.PostgreSql -OutputDir Migrations -Provider PostgreSql -ConnectionString 'Host=localhost;Database=design'

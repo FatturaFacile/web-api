@@ -200,10 +200,13 @@ namespace FatturaFacile.Infrastructure;
 public static class InfrastructureLayerRegistration
 {
     /// <summary>
-    /// The assembly of the PostgreSQL migrations. The SQLite migrations live in this assembly: each provider needs its own
+    /// The assembly of the PostgreSQL migrations. The SQLite migrations have their own: each provider needs its own
     /// set, because the column types are written into the migration.
     /// </summary>
     public const string PostgreSqlMigrationsAssembly = "FatturaFacile.Migrations.PostgreSql";
+
+    /// <summary>The assembly with the SQLite migrations of <see cref="ApplicationDbContext"/>.</summary>
+    public const string SqliteMigrationsAssembly = "FatturaFacile.Migrations.Sqlite";
 
     /// <summary>
     /// Registers the persistence (SQLite or PostgreSQL from the "Persistence" section), the interceptors, the generic
@@ -535,7 +538,7 @@ public static class InfrastructureLayerRegistration
             var persistence = provider.GetRequiredService<IOptions<PersistenceOptions>>().Value;
             _ = persistence.Provider == DatabaseProvider.PostgreSql
                 ? options.UseNpgsql(persistence.ConnectionString, npgsql => npgsql.MigrationsAssembly(PostgreSqlMigrationsAssembly))
-                : options.UseSqlite(persistence.ConnectionString);
+                : options.UseSqlite(persistence.ConnectionString, sqlite => sqlite.MigrationsAssembly(SqliteMigrationsAssembly));
         }
 
         _ = options

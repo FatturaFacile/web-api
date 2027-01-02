@@ -18,12 +18,14 @@ COPY ["src/FatturaFacile.Domain/FatturaFacile.Domain.csproj", "src/FatturaFacile
 COPY ["src/FatturaFacile.Application/FatturaFacile.Application.csproj", "src/FatturaFacile.Application/"]
 COPY ["src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj", "src/FatturaFacile.Infrastructure/"]
 COPY ["src/FatturaFacile.Migrations.PostgreSql/FatturaFacile.Migrations.PostgreSql.csproj", "src/FatturaFacile.Migrations.PostgreSql/"]
+COPY ["src/FatturaFacile.Migrations.Sqlite/FatturaFacile.Migrations.Sqlite.csproj", "src/FatturaFacile.Migrations.Sqlite/"]
 COPY ["src/FatturaFacile.Api/FatturaFacile.Api.csproj", "src/FatturaFacile.Api/"]
 RUN dotnet restore "src/FatturaFacile.Api/FatturaFacile.Api.csproj"
 COPY ["src/FatturaFacile.Domain/", "src/FatturaFacile.Domain/"]
 COPY ["src/FatturaFacile.Application/", "src/FatturaFacile.Application/"]
 COPY ["src/FatturaFacile.Infrastructure/", "src/FatturaFacile.Infrastructure/"]
 COPY ["src/FatturaFacile.Migrations.PostgreSql/", "src/FatturaFacile.Migrations.PostgreSql/"]
+COPY ["src/FatturaFacile.Migrations.Sqlite/", "src/FatturaFacile.Migrations.Sqlite/"]
 COPY ["src/FatturaFacile.Api/", "src/FatturaFacile.Api/"]
 
 FROM build AS publish

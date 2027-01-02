@@ -47,6 +47,7 @@
         <ProjectReference Include="..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
         <ProjectReference Include="..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
         <ProjectReference Include="..\FatturaFacile.Migrations.PostgreSql\FatturaFacile.Migrations.PostgreSql.csproj" />
+        <ProjectReference Include="..\FatturaFacile.Migrations.Sqlite\FatturaFacile.Migrations.Sqlite.csproj" />
     </ItemGroup>
 
     <ItemGroup>
