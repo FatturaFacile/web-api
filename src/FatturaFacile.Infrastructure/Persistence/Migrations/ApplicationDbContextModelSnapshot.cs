@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102065648_AddSupplierSelfBilling";
+    public override string LastMigrationId => "20270102090257_AddSupplierPortalTwoFactorAndInvoices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -149375,6 +149375,89 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("sp_document_submissions");
             });
 
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierInvoiceSubmission", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AsnId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("asn_id");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("file_name");
+
+                b.Property<string>("Format")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("format");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("notes");
+
+                b.Property<Guid>("PassiveInvoiceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("passive_invoice_id");
+
+                b.Property<Guid?>("PurchaseOrderId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("purchase_order_id");
+
+                b.Property<string>("StoragePath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("storage_path");
+
+                b.Property<Guid>("SupplierId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("supplier_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PassiveInvoiceId")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "SupplierId");
+
+                b.ToTable("sp_invoice_submissions");
+            });
+
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierMagicLink", b =>
             {
                 b.Property<Guid>("Id")
@@ -149645,6 +149728,29 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("TenantId")
                     .HasColumnType("TEXT")
                     .HasColumnName("tenant_id");
+
+                b.Property<bool>("TwoFactorEnabled")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("two_factor_enabled");
+
+                b.Property<long?>("TwoFactorLastStep")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("two_factor_last_step");
+
+                b.Property<string>("TwoFactorMethod")
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("two_factor_method");
+
+                b.Property<string>("TwoFactorPendingSecret")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("two_factor_pending_secret");
+
+                b.Property<string>("TwoFactorSecret")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("two_factor_secret");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("TEXT")
@@ -179514,6 +179620,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierDocumentSubmission", b =>
             {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.SupplierPortals.SupplierInvoiceSubmission", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Purchases.PassiveInvoice", null)
+                    .WithMany()
+                    .HasForeignKey("PassiveInvoiceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
