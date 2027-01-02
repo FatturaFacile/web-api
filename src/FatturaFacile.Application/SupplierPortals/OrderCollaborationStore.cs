@@ -60,9 +60,14 @@ public sealed record OrderCollaborationStore(
     /// <param name="lines">The lines, as read before.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The lines held, in the same order.</returns>
-    public async Task<IReadOnlyList<PurchaseOrderLine>> TrackedAsync(IReadOnlyList<PurchaseOrderLine> lines, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<PurchaseOrderLine>> TrackedAsync(IReadOnlyList<PurchaseOrderLine> lines, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lines);
+        return HeldAsync(lines, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<PurchaseOrderLine>> HeldAsync(IReadOnlyList<PurchaseOrderLine> lines, CancellationToken cancellationToken)
+    {
         var tracked = new List<PurchaseOrderLine>(lines.Count);
         foreach (var line in lines)
         {

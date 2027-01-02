@@ -75,11 +75,17 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         return ReadWorkspaceAsync(session, cancellationToken);
     }
 
-    // A line without a stock item (a service, a purchase not kept in stock) requires neither a lot nor an expiry date.
-    private static bool ExpiryRequired(StockItem? item) =>
-        item is not null
-        && (string.Equals(item.TrackingType, StockItem.TrackingLot, StringComparison.Ordinal) || string.Equals(item.TrackingType, StockItem.TrackingSerial, StringComparison.Ordinal))
-        && (item.ShelfLifeDays is not null || !string.Equals(item.ShelfLifeTrackingMode ?? StockItem.TrackingNone, StockItem.TrackingNone, StringComparison.Ordinal));
+    /// <summary>
+    /// Whether a shipping notice must state an expiry date: the item is tracked by lot or serial and has a shelf life. A
+    /// line without a stock item (a service, a purchase not kept in stock) requires none.
+    /// </summary>
+    private static bool ExpiryRequired(StockItem? item)
+    {
+        var requirements = TrackingRequirements.Of(item);
+        var tracked = requirements.LotRequired || requirements.SerialRequired;
+        var rotated = !string.Equals(item?.ShelfLifeTrackingMode ?? StockItem.TrackingNone, StockItem.TrackingNone, StringComparison.Ordinal);
+        return tracked && (requirements.ExpiryRequired || rotated);
+    }
 
     private static OrderWorkspaceLineDto Line(PurchaseOrderLine l, string? partNumber, StockItem? item) => new(
         l.Id,
