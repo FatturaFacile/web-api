@@ -36,7 +36,7 @@ public sealed class SupplierInvoiceForm
 
     /// <summary>Gets or sets the total.</summary>
     [FromForm(Name = "total_amount")]
-    public decimal TotalAmount { get; set; }
+    public decimal? TotalAmount { get; set; }
 
     /// <summary>Gets or sets the currency.</summary>
     [FromForm(Name = "currency")]
@@ -63,9 +63,12 @@ public sealed class SupplierInvoiceForm
         var content = ReadOnlyMemory<byte>.Empty;
         if (form?.File is { Length: > 0 and <= SubmitOwnInvoiceCommandValidator.MaxBytes } file)
         {
-            using var buffer = new MemoryStream();
-            await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
-            content = buffer.ToArray();
+            var buffer = new MemoryStream();
+            await using (buffer.ConfigureAwait(false))
+            {
+                await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+                content = buffer.ToArray();
+            }
         }
 
         return new PortalInvoiceInput(form?.InvoiceNumber, form?.Date, form?.DueDate, form?.TotalNet, form?.TotalTax, form?.TotalAmount ?? 0m, form?.Currency, form?.PurchaseOrderId, form?.AsnId, form?.Notes, form?.File?.FileName, content);

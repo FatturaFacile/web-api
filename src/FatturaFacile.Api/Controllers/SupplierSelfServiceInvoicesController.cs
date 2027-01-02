@@ -64,6 +64,7 @@ public sealed class SupplierSelfServiceInvoicesController(ISender mediator) : Co
     [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(SubmitOwnInvoiceCommandValidator.MaxBytes + 65536)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "S5693:Limit the content length of HTTP requests", Justification = "Invoice files of up to 10 MiB are accepted; the request stays limited just above that.")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

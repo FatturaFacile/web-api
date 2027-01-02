@@ -9,7 +9,7 @@ namespace FatturaFacile.UnitTests.SupplierPortals;
 /// <summary>Tests of the time-based one-time passwords of suppliers.</summary>
 public sealed class SupplierTotpTests
 {
-    // "12345678901234567890", the seed of the RFC 6238 test vectors.
+    /// <summary>"12345678901234567890", the seed of the RFC 6238 test vectors.</summary>
     private const string Secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 
     /// <summary>The codes match the vectors of the standard.</summary>
@@ -17,8 +17,8 @@ public sealed class SupplierTotpTests
     /// <param name="code">The expected code.</param>
     [Theory]
     [InlineData(59L, "287082")]
-    [InlineData(1111111109L, "081804")]
-    [InlineData(1234567890L, "005924")]
+    [InlineData(1_111_111_109L, "081804")]
+    [InlineData(1_234_567_890L, "005924")]
     public void Code_MatchesTheStandard(long seconds, string code)
     {
         var moment = DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime;
@@ -30,7 +30,7 @@ public sealed class SupplierTotpTests
     [Fact]
     public void Verify_AcceptsTheWindowOnce()
     {
-        var now = DateTimeOffset.FromUnixTimeSeconds(1234567890L).UtcDateTime;
+        var now = DateTimeOffset.FromUnixTimeSeconds(1_234_567_890L).UtcDateTime;
         var step = SupplierTotp.Step(now);
         var previous = SupplierTotp.Code(Secret, step - 1);
 

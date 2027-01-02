@@ -88,8 +88,8 @@ public sealed class SupplierPortalAccountTests(CustomerPortalTests.PortalApiFact
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         var rows = await DataAsync(owner.Client, $"{Self}/org/users");
         Assert.Equal(2, rows.GetArrayLength());
-        var clerkId = rows.EnumerateArray().First(r => r.GetProperty("email").GetString() == clerk.Email).GetProperty("id").GetGuid();
-        var ownerId = rows.EnumerateArray().First(r => r.GetProperty("email").GetString() == owner.Email).GetProperty("id").GetGuid();
+        var clerkId = rows.EnumerateArray().First(r => string.Equals(r.GetProperty("email").GetString(), clerk.Email, StringComparison.Ordinal)).GetProperty("id").GetGuid();
+        var ownerId = rows.EnumerateArray().First(r => string.Equals(r.GetProperty("email").GetString(), owner.Email, StringComparison.Ordinal)).GetProperty("id").GetGuid();
 
         var invited = await PostCreatedAsync(owner.Client, $"{Self}/org/users", new { name = "Lea", email = $"lea-{Guid.NewGuid():N}@supplier.test", org_role = "LOGISTICS" });
         Assert.Equal("INVITED", invited.GetProperty("status").GetString());
@@ -216,6 +216,7 @@ public sealed class SupplierPortalAccountTests(CustomerPortalTests.PortalApiFact
 
     private sealed record SignedIn(HttpClient Client, string Email) : IDisposable
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("IDisposableAnalyzers.Correctness", "IDISP007:Don't dispose injected", Justification = "The signed-in user owns the client that was created for it.")]
         public void Dispose() => Client.Dispose();
     }
 }
