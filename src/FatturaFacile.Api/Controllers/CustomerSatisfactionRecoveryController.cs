@@ -33,49 +33,16 @@ public sealed class CustomerSatisfactionRecoveryController(ISender mediator, Res
     private const string Module = "customer_satisfaction";
 
     /// <summary>Lists the answers, newest first.</summary>
-    /// <param name="search">Part of the comment.</param>
-    /// <param name="surveyType">Instrument filter.</param>
-    /// <param name="isDetractor">Detractor filter.</param>
-    /// <param name="customerId">Customer filter.</param>
-    /// <param name="departmentCode">Department filter.</param>
-    /// <param name="technicianId">Technician filter.</param>
-    /// <param name="productLineCode">Product line filter.</param>
-    /// <param name="branchCode">Branch filter.</param>
+    /// <param name="filter">The filters and the page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("responses", Name = "customer-satisfaction.responses.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<SurveyResponseDto>>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Responses(
-        [FromQuery(Name = "q")] string? search,
-        [FromQuery(Name = "survey_type")] string? surveyType,
-        [FromQuery(Name = "is_detractor")] string? isDetractor,
-        [FromQuery(Name = "customer_id")] Guid? customerId,
-        [FromQuery(Name = "department_code")] string? departmentCode,
-        [FromQuery(Name = "technician_id")] Guid? technicianId,
-        [FromQuery(Name = "product_line_code")] string? productLineCode,
-        [FromQuery(Name = "branch_code")] string? branchCode,
-        CancellationToken cancellationToken)
+    public Task<IActionResult> Responses([FromQuery] SurveyResponseFilter filter, CancellationToken cancellationToken)
     {
-        var reader = new QueryReader(Request.Query);
-        var query = new ListSurveyResponsesQuery
-        {
-            Search = search,
-            SurveyType = surveyType,
-            IsDetractor = FlagOf(isDetractor),
-            CustomerId = customerId,
-            DepartmentCode = departmentCode,
-            TechnicianId = technicianId,
-            ProductLineCode = productLineCode,
-            BranchCode = branchCode,
-            From = DayOf(reader.ReadText("from")),
-            To = DayOf(reader.ReadText("to")),
-            Page = PageOf(reader.ReadText("page")),
-            PerPage = SizeOf(reader.ReadText("per_page")),
-        };
-        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
-        var message = await MessageAsync("listed", "Records retrieved successfully.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Paged(result, message));
+        ArgumentNullException.ThrowIfNull(filter);
+        return ResponsesCoreAsync(filter, cancellationToken);
     }
 
     /// <summary>One answer.</summary>
@@ -188,14 +155,33 @@ public sealed class CustomerSatisfactionRecoveryController(ISender mediator, Res
         _ => null,
     };
 
-    private static DateOnly? DayOf(string? value) =>
-        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
-
     private static int PageOf(string? page) =>
         int.TryParse(page, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? Math.Max(1, value) : 1;
 
     private static int SizeOf(string? perPage) =>
         int.TryParse(perPage, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? Math.Clamp(value, 1, 100) : 25;
+
+    private async Task<IActionResult> ResponsesCoreAsync(SurveyResponseFilter filter, CancellationToken cancellationToken)
+    {
+        var query = new ListSurveyResponsesQuery
+        {
+            Search = filter.Search,
+            SurveyType = filter.SurveyType,
+            IsDetractor = FlagOf(filter.IsDetractor),
+            CustomerId = filter.CustomerId,
+            DepartmentCode = filter.DepartmentCode,
+            TechnicianId = filter.TechnicianId,
+            ProductLineCode = filter.ProductLineCode,
+            BranchCode = filter.BranchCode,
+            From = filter.From,
+            To = filter.To,
+            Page = PageOf(filter.Page),
+            PerPage = SizeOf(filter.PerPage),
+        };
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await MessageAsync("listed", "Records retrieved successfully.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result, message));
+    }
 
     private Task<string> MessageAsync(string key, string english, CancellationToken cancellationToken) =>
         messages.TranslateAsync("customer_satisfaction.messages." + key, english, cancellationToken);

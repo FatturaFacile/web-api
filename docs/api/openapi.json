@@ -84033,7 +84033,7 @@
           {
             "name": "dispatch_status",
             "in": "query",
-            "description": "Status filter.",
+            "description": "Gets the status filter.",
             "schema": {
               "type": "string"
             }
@@ -84041,7 +84041,7 @@
           {
             "name": "trigger_event",
             "in": "query",
-            "description": "Event filter.",
+            "description": "Gets the event filter.",
             "schema": {
               "type": "string"
             }
@@ -84049,7 +84049,7 @@
           {
             "name": "customer_id",
             "in": "query",
-            "description": "Customer filter.",
+            "description": "Gets the customer filter.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -84058,7 +84058,7 @@
           {
             "name": "survey_type",
             "in": "query",
-            "description": "Instrument filter.",
+            "description": "Gets the instrument filter.",
             "schema": {
               "type": "string"
             }
@@ -84066,7 +84066,7 @@
           {
             "name": "from",
             "in": "query",
-            "description": "First day of creation.",
+            "description": "Gets the first day.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -84075,7 +84075,7 @@
           {
             "name": "to",
             "in": "query",
-            "description": "Last day of creation.",
+            "description": "Gets the last day.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -84084,7 +84084,7 @@
           {
             "name": "page",
             "in": "query",
-            "description": "The page, from 1.",
+            "description": "Gets the page.",
             "schema": {
               "type": "string"
             }
@@ -84092,7 +84092,7 @@
           {
             "name": "per_page",
             "in": "query",
-            "description": "The page size, at most 100.",
+            "description": "Gets the page size.",
             "schema": {
               "type": "string"
             }
@@ -84187,7 +84187,7 @@
           {
             "name": "q",
             "in": "query",
-            "description": "Part of the comment.",
+            "description": "Gets part of the comment.",
             "schema": {
               "type": "string"
             }
@@ -84195,7 +84195,7 @@
           {
             "name": "survey_type",
             "in": "query",
-            "description": "Instrument filter.",
+            "description": "Gets the instrument filter.",
             "schema": {
               "type": "string"
             }
@@ -84203,7 +84203,7 @@
           {
             "name": "is_detractor",
             "in": "query",
-            "description": "Detractor filter.",
+            "description": "Gets the detractor filter: \"true\", \"false\", \"1\" or \"0\".",
             "schema": {
               "type": "string"
             }
@@ -84211,7 +84211,7 @@
           {
             "name": "customer_id",
             "in": "query",
-            "description": "Customer filter.",
+            "description": "Gets the customer filter.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -84220,7 +84220,7 @@
           {
             "name": "department_code",
             "in": "query",
-            "description": "Department filter.",
+            "description": "Gets the department filter.",
             "schema": {
               "type": "string"
             }
@@ -84228,7 +84228,7 @@
           {
             "name": "technician_id",
             "in": "query",
-            "description": "Technician filter.",
+            "description": "Gets the technician filter.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -84237,7 +84237,7 @@
           {
             "name": "product_line_code",
             "in": "query",
-            "description": "Product line filter.",
+            "description": "Gets the product line filter.",
             "schema": {
               "type": "string"
             }
@@ -84245,7 +84245,41 @@
           {
             "name": "branch_code",
             "in": "query",
-            "description": "Branch filter.",
+            "description": "Gets the branch filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Gets the first day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Gets the last day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Gets the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Gets the page size.",
             "schema": {
               "type": "string"
             }

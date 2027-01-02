@@ -61,30 +61,17 @@ public sealed class PublicSurveysController(ISender mediator, ResourceMessages m
     [HttpGet("{token}/rate/{score:int}", Name = "public.surveys.rate")]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType<ApiResponse<SurveyResponseDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Rate(
+    public Task<IActionResult> Rate(
         string token,
         int score,
         [FromServices] IOptions<CustomerSatisfactionOptions> options,
         [FromServices] IOptions<ReportLinkOptions> links,
         CancellationToken cancellationToken)
     {
-        var expectsJson = Request.Headers.Accept.Any(value => value?.Contains("application/json", StringComparison.OrdinalIgnoreCase) == true);
-        var landing = (options.Value.LandingUrl ?? (links.Value.FrontendUrl.TrimEnd('/') + "/survey")).TrimEnd('/') + "/" + Uri.EscapeDataString(token);
-        try
-        {
-            var result = await RecordAsync(token, score, "one_click_link", cancellationToken).ConfigureAwait(false);
-            if (!expectsJson)
-            {
-                return Redirect(landing);
-            }
-
-            var message = await MessageAsync("score_recorded", "Thank you, your score was recorded.", cancellationToken).ConfigureAwait(false);
-            return Ok(ApiResponse.Success(result.Response, message));
-        }
-        catch (DomainException exception) when (!expectsJson)
-        {
-            return Redirect(landing + "?error=" + Uri.EscapeDataString(exception.Code));
-        }
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(links);
+        var address = options.Value.LandingUrl ?? (links.Value.FrontendUrl.TrimEnd('/') + "/survey");
+        return RateAsync(token, score, address.TrimEnd('/') + "/" + Uri.EscapeDataString(token), cancellationToken);
     }
 
     /// <summary>The score chosen on the landing page.</summary>
@@ -97,11 +84,11 @@ public sealed class PublicSurveysController(ISender mediator, ResourceMessages m
     [ProducesResponseType<ApiResponse<SurveyResponseDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = CsrfJustification)]
-    public async Task<IActionResult> Respond(string token, [FromBody] PublicSurveyScoreRequest body, CancellationToken cancellationToken)
+    public Task<IActionResult> Respond(string token, [FromBody] PublicSurveyScoreRequest body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
         var submittedVia = string.Equals(body.SubmittedVia, "whatsapp_reply", StringComparison.Ordinal) ? "whatsapp_reply" : "landing_page";
-        return await ScoreAsync(token, body.Score, submittedVia, cancellationToken).ConfigureAwait(false);
+        return ScoreAsync(token, body.Score, submittedVia, cancellationToken);
     }
 
     /// <summary>The score of a WhatsApp reply.</summary>
@@ -113,10 +100,10 @@ public sealed class PublicSurveysController(ISender mediator, ResourceMessages m
     [ProducesResponseType<ApiResponse<SurveyResponseDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiResponse<SurveyResponseDto>>(StatusCodes.Status200OK)]
     [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = CsrfJustification)]
-    public async Task<IActionResult> WhatsappReply(string token, [FromBody] PublicSurveyScoreRequest body, CancellationToken cancellationToken)
+    public Task<IActionResult> WhatsappReply(string token, [FromBody] PublicSurveyScoreRequest body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        return await ScoreAsync(token, body.Score, "whatsapp_reply", cancellationToken).ConfigureAwait(false);
+        return ScoreAsync(token, body.Score, "whatsapp_reply", cancellationToken);
     }
 
     /// <summary>The comment or voice note after the score.</summary>
@@ -179,6 +166,27 @@ public sealed class PublicSurveysController(ISender mediator, ResourceMessages m
         await using var buffer = new MemoryStream();
         await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
         return buffer.ToArray();
+    }
+
+    [SuppressMessage("Security", "SCS0027:Potential Open Redirect vulnerability", Justification = "The address is the configured application URL; the token is only an escaped path segment of it.")]
+    private async Task<IActionResult> RateAsync(string token, int score, string landing, CancellationToken cancellationToken)
+    {
+        var expectsJson = Request.Headers.Accept.Any(value => value?.Contains("application/json", StringComparison.OrdinalIgnoreCase) == true);
+        try
+        {
+            var result = await RecordAsync(token, score, "one_click_link", cancellationToken).ConfigureAwait(false);
+            if (!expectsJson)
+            {
+                return Redirect(landing);
+            }
+
+            var message = await MessageAsync("score_recorded", "Thank you, your score was recorded.", cancellationToken).ConfigureAwait(false);
+            return Ok(ApiResponse.Success(result.Response, message));
+        }
+        catch (DomainException exception) when (!expectsJson)
+        {
+            return Redirect(landing + "?error=" + Uri.EscapeDataString(exception.Code));
+        }
     }
 
     private Task<SurveyScoreResult> RecordAsync(string token, int? score, string submittedVia, CancellationToken cancellationToken) =>

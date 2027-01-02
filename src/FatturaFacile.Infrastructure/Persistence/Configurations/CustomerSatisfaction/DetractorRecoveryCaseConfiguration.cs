@@ -4,7 +4,6 @@
 
 using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.Domain.Platform;
-using FatturaFacile.Infrastructure.Persistence.Conventions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

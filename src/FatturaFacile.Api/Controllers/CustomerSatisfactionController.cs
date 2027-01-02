@@ -175,44 +175,16 @@ public sealed class CustomerSatisfactionController(ISender mediator, ResourceMes
     }
 
     /// <summary>Lists the invitations.</summary>
-    /// <param name="status">Status filter.</param>
-    /// <param name="triggerEvent">Event filter.</param>
-    /// <param name="customerId">Customer filter.</param>
-    /// <param name="surveyType">Instrument filter.</param>
-    /// <param name="from">First day of creation.</param>
-    /// <param name="to">Last day of creation.</param>
-    /// <param name="page">The page, from 1.</param>
-    /// <param name="perPage">The page size, at most 100.</param>
+    /// <param name="filter">The filters and the page.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The result.</returns>
     [HttpGet("dispatches", Name = "customer-satisfaction.dispatches.index")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<SurveyDispatchDto>>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Dispatches(
-        [FromQuery(Name = "dispatch_status")] string? status,
-        [FromQuery(Name = "trigger_event")] string? triggerEvent,
-        [FromQuery(Name = "customer_id")] Guid? customerId,
-        [FromQuery(Name = "survey_type")] string? surveyType,
-        [FromQuery] DateOnly? from,
-        [FromQuery] DateOnly? to,
-        [FromQuery] string? page,
-        [FromQuery(Name = "per_page")] string? perPage,
-        CancellationToken cancellationToken)
+    public Task<IActionResult> Dispatches([FromQuery] SurveyDispatchFilter filter, CancellationToken cancellationToken)
     {
-        var query = new ListSurveyDispatchesQuery
-        {
-            Status = status,
-            TriggerEvent = triggerEvent,
-            CustomerId = customerId,
-            SurveyType = surveyType,
-            From = from,
-            To = to,
-            Page = PageOf(page),
-            PerPage = SizeOf(perPage, 25),
-        };
-        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
-        var message = await MessageAsync("listed", "Records retrieved successfully.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Paged(result, message));
+        ArgumentNullException.ThrowIfNull(filter);
+        return DispatchesCoreAsync(filter, cancellationToken);
     }
 
     /// <summary>One invitation.</summary>
@@ -246,6 +218,24 @@ public sealed class CustomerSatisfactionController(ISender mediator, ResourceMes
 
     private static int SizeOf(string? perPage, int fallback) =>
         int.TryParse(perPage, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? Math.Clamp(value, 1, 100) : fallback;
+
+    private async Task<IActionResult> DispatchesCoreAsync(SurveyDispatchFilter filter, CancellationToken cancellationToken)
+    {
+        var query = new ListSurveyDispatchesQuery
+        {
+            Status = filter.Status,
+            TriggerEvent = filter.TriggerEvent,
+            CustomerId = filter.CustomerId,
+            SurveyType = filter.SurveyType,
+            From = filter.From,
+            To = filter.To,
+            Page = PageOf(filter.Page),
+            PerPage = SizeOf(filter.PerPage, 25),
+        };
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await MessageAsync("listed", "Records retrieved successfully.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result, message));
+    }
 
     private Task<string> MessageAsync(string key, string english, CancellationToken cancellationToken) =>
         messages.TranslateAsync("customer_satisfaction.messages." + key, english, cancellationToken);
