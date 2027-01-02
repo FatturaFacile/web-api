@@ -121,6 +121,9 @@ public sealed class CrmLeadDto
     /// <summary>Gets or sets the site visits.</summary>
     public int SiteVisits { get; set; }
 
+    /// <summary>Gets or sets the campaign that brought the lead.</summary>
+    public Guid? CampaignId { get; set; }
+
     /// <summary>Gets or sets the lead source.</summary>
     public CrmLeadSourceDto? LeadSource { get; set; }
 
