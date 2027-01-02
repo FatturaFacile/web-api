@@ -413,6 +413,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddMailer<IRequisitionApprovalMailer, SmtpRequisitionApprovalMailer, LoggingRequisitionApprovalMailer>();
         _ = services.AddOptions<SupplierOriginStorageOptions>().Bind(configuration.GetSection(SupplierOriginStorageOptions.SectionName));
         services.TryAddScoped<ISupplierOriginFileStore, FileSystemSupplierOriginFileStore>();
+        services.TryAddScoped<Application.SupplierPortals.SelfBilling.ISelfBillingLock, EfSelfBillingLock>();
+        services.TryAddScoped<Application.SupplierPortals.SelfBilling.ISelfBillingSalSource, UncertifiedSalSource>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

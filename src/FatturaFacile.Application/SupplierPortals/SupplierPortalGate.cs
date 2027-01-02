@@ -45,6 +45,18 @@ public sealed class SupplierPortalGate(IRepository<TenantMembership> memberships
     public Task RequireRatingProfileAsync(CancellationToken cancellationToken) =>
         RequireAsync(["owner", "admin", "procurement_manager"], ["*", "supplier_portal.vendor_rating_manage", "supplier_portal.*"], cancellationToken);
 
+    /// <summary>Requires a role that approves, suspends and ends self-billing agreements.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireSelfBillingApprovalAsync(CancellationToken cancellationToken) =>
+        RequireAsync(["owner", "admin", "accountant", "procurement_manager"], ["*", "supplier_portal.self_billing_approve", "supplier_portal.*"], cancellationToken);
+
+    /// <summary>Requires a role that issues and cancels self-billed documents.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public Task RequireSelfBillingIssueAsync(CancellationToken cancellationToken) =>
+        RequireAsync(["owner", "admin", "accountant"], ["*", "supplier_portal.self_billing_issue", "supplier_portal.*"], cancellationToken);
+
     private async Task RequireAsync(string[] roles, string[] permissions, CancellationToken cancellationToken)
     {
         if (user.UserId is { } userId && tenant.TenantId is { } tenantId)
