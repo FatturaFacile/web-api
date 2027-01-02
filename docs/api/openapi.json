@@ -316461,6 +316461,1667 @@
         }
       }
     },
+    "/api/v1/supplier-portal/self-billing/agreements": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "The agreements, newest first.",
+        "operationId": "supplier-portal.self-billing.agreements.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only this status.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "description": "Only this supplier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fiscal_regime",
+            "in": "query",
+            "description": "Only this procedure.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Writes a draft agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.store",
+        "requestBody": {
+          "description": "The content.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "One agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Replaces a draft.",
+        "operationId": "supplier-portal.self-billing.agreements.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The content.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingAgreementInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Removes a draft without runs.",
+        "operationId": "supplier-portal.self-billing.agreements.destroy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The agreement.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/submit": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Hands a draft to a checker.",
+        "operationId": "supplier-portal.self-billing.agreements.submit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/approve": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "A checker activates the agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/reject": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "A checker sends the agreement back to draft.",
+        "operationId": "supplier-portal.self-billing.agreements.reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/suspend": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Suspends the billing.",
+        "operationId": "supplier-portal.self-billing.agreements.suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/resume": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Resumes a suspended agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.resume",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/terminate": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Ends the agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.terminate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/acceptance": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "Records the signed acceptance handed over by the supplier.",
+        "operationId": "supplier-portal.self-billing.agreements.acceptance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Gets or sets the signed document.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signed_on": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "reference": {
+                    "type": "string"
+                  },
+                  "document": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/acceptance-document": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "The signed agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.acceptance-document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The agreement.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/agreements/{id}/history": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingAgreements"
+        ],
+        "summary": "The history of the agreement.",
+        "operationId": "supplier-portal.self-billing.agreements.history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "The runs, newest first.",
+        "operationId": "supplier-portal.self-billing.runs.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only this status.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreement_id",
+            "in": "query",
+            "description": "Only this agreement.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "description": "Only this supplier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Creates a draft run.",
+        "operationId": "supplier-portal.self-billing.runs.store",
+        "requestBody": {
+          "description": "The agreement, period and sources.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/preview": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "What a run would bill; nothing is written.",
+        "operationId": "supplier-portal.self-billing.runs.preview",
+        "requestBody": {
+          "description": "The agreement, period and sources.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfBillingRunInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "One run with its lines.",
+        "operationId": "supplier-portal.self-billing.runs.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/generate": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Numbers the document and builds its files.",
+        "operationId": "supplier-portal.self-billing.runs.generate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/regenerate": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Builds the files again under the same number.",
+        "operationId": "supplier-portal.self-billing.runs.regenerate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/issue": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Sends the document to SDI or publishes it to the supplier.",
+        "operationId": "supplier-portal.self-billing.runs.issue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Cancels a run and releases its sources.",
+        "operationId": "supplier-portal.self-billing.runs.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingStepInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/sdi-outcome": {
+      "post": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "Records what SDI answered.",
+        "operationId": "supplier-portal.self-billing.runs.sdi-outcome",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The outcome.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingSdiOutcomeInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingSdiOutcomeInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingSdiOutcomeInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/history": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "The history of the run.",
+        "operationId": "supplier-portal.self-billing.runs.history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/runs/{id}/download/{format}": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingRuns"
+        ],
+        "summary": "A stored file of the run.",
+        "operationId": "supplier-portal.self-billing.runs.download",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The run.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "description": "xml, pdf or json.",
+            "required": true,
+            "schema": {
+              "pattern": "^(xml|pdf|json)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/self-billing/sources": {
+      "get": {
+        "tags": [
+          "SupplierPortalSelfBillingSources"
+        ],
+        "summary": "The unbilled sources of a supplier or of an agreement, in a period.",
+        "operationId": "supplier-portal.self-billing.sources",
+        "parameters": [
+          {
+            "name": "agreement_id",
+            "in": "query",
+            "description": "The agreement.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "description": "The supplier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The last day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supplier-portal/vendor-rating/dashboard": {
       "get": {
         "tags": [
@@ -319239,6 +320900,317 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/agreements": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "The agreements of the supplier.",
+        "operationId": "supplier-self-service.self-billing.agreements.index",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/agreements/{id}": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "One agreement of the supplier.",
+        "operationId": "supplier-self-service.self-billing.agreements.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/agreements/{id}/accept": {
+      "post": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "Accepts the self-billing procedure electronically.",
+        "operationId": "supplier-self-service.self-billing.agreements.accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The confirmation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingConsentInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingConsentInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelfBillingConsentInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/documents": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "The issued documents.",
+        "operationId": "supplier-self-service.self-billing.documents.index",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/documents/{id}": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "One issued document with its lines.",
+        "operationId": "supplier-self-service.self-billing.documents.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/self-billing/documents/{id}/download/{format}": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceSelfBilling"
+        ],
+        "summary": "The XML or PDF of an issued document.",
+        "operationId": "supplier-self-service.self-billing.documents.download",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The document.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "description": "xml or pdf.",
+            "required": true,
+            "schema": {
+              "pattern": "^(xml|pdf)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
@@ -704663,6 +706635,280 @@
           }
         }
       },
+      "SelfBillingAgreementInput": {
+        "required": [
+          "supplier_id",
+          "agreement_number",
+          "fiscal_regime",
+          "document_type",
+          "source_type",
+          "frequency",
+          "effective_from",
+          "effective_to",
+          "series_prefix",
+          "series_start_number",
+          "series_yearly_reset",
+          "series_padding",
+          "currency",
+          "document_language",
+          "supplier_fiscal_regime",
+          "default_vat_rate",
+          "default_vat_nature",
+          "vat_legal_reference",
+          "payment_terms_days",
+          "payment_terms_code",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "supplier_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "agreement_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fiscal_regime": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "document_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "frequency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "effective_from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "effective_to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "series_prefix": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "series_start_number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "series_yearly_reset": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "series_padding": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "document_language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplier_fiscal_regime": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "default_vat_rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "default_vat_nature": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vat_legal_reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "payment_terms_days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "payment_terms_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SelfBillingConsentInput": {
+        "required": [
+          "accepted"
+        ],
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Must be true."
+          }
+        },
+        "description": "The explicit consent of the supplier."
+      },
+      "SelfBillingRunInput": {
+        "required": [
+          "agreement_id",
+          "period_from",
+          "period_to",
+          "source_ids",
+          "generate"
+        ],
+        "type": "object",
+        "properties": {
+          "agreement_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "period_from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "period_to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "source_ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "generate": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "SelfBillingSdiOutcomeInput": {
+        "required": [
+          "outcome",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "DELIVERED, ACCEPTED or REJECTED."
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reason of a rejection."
+          }
+        },
+        "description": "What SDI answered."
+      },
+      "SelfBillingStepInput": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reason."
+          }
+        },
+        "description": "Why a step is taken."
+      },
       "SelfInvoiceDto": {
         "type": "object",
         "properties": {
@@ -752570,6 +754816,15 @@
       "name": "SupplierPortalRfqResponses"
     },
     {
+      "name": "SupplierPortalSelfBillingAgreements"
+    },
+    {
+      "name": "SupplierPortalSelfBillingRuns"
+    },
+    {
+      "name": "SupplierPortalSelfBillingSources"
+    },
+    {
       "name": "SupplierPortalVendorRating"
     },
     {
@@ -752586,6 +754841,9 @@
     },
     {
       "name": "SupplierSelfServiceRfqs"
+    },
+    {
+      "name": "SupplierSelfServiceSelfBilling"
     },
     {
       "name": "SupportBootstrap"

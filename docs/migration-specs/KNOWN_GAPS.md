@@ -322,7 +322,7 @@ Done (17 routes): vendor rating dashboard, scorecard, history, recalculation, we
 
 Done (17 routes): the supplier's purchase orders, workspace, confirmation, change proposals and shared files; the buyer's proposal queue, approval, rejection and shared files. Open:
 
-- The shipping notices came with slice 10; the self-billing screens still have no API.
+- The shipping notices came with slice 10 and self-billing with slice 11.
 - `attachments/share` of Laravel shared a file already attached to the order; the .NET platform keeps no generic purchase order attachments, so the buyer uploads the file.
 - A proposal raises no domain event; the purchasing user and the supplier are mailed, and without `Mail:Host` the notice is only logged.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
@@ -331,11 +331,22 @@ Done (17 routes): the supplier's purchase orders, workspace, confirmation, chang
 
 Done (16 routes): the supplier's shipping notices (list, draft, edit, submit, cancel, packing list, SSCC labels), the staff and warehouse side (list, detail, lookup, receiving data, start receiving, link receipt, packing list, SSCC labels), the automatic follow-up of goods receipts, the quantities on the order workspace and the notices in the WMS inbound queue. Open:
 
-- Self-billing (agreements, runs, sources and the supplier's documents) is not ported (slices 11-12), and neither is the supplier dashboard the portal home reads (`asns_in_transit` among its figures).
+- The supplier dashboard the portal home reads (`asns_in_transit` among its figures) is not ported (slice 12).
 - A notice names no warehouse, so the WMS inbound queue lists every notice on its way whatever warehouse is chosen.
 - Only the last goods receipt booked on a notice is remembered, so linking an earlier one a second time by hand is not refused while quantities are still missing.
 - The submission raises no domain event; the buyer and the warehouse are mailed (no in-app notification), and without `Mail:Host` it is only logged.
 - SSCC labels carry the SSCC barcode with the shipment data as text; the PDF layout is not the Laravel template.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
+## T2-259 supplier-portal (slice 11 of 12)
+
+Done (32 routes): self-billing agreements (draft, submit, maker-checker approval, acceptance on paper or on the portal, suspend, resume, terminate, history), billable sources, billing runs (preview, create, generate, regenerate, issue to SDI or to the supplier, cancel, SDI outcome, downloads, history), the supplier's agreements and issued documents, and the daily scheduled billing. Open:
+
+- A SAL agreement has nothing to bill: Laravel reads the certified work statements of the construction trades module, which is not ported (T2-43..46). `ISelfBillingSalSource` is the port to implement with it.
+- The SDI outcome of a self-billed invoice is recorded by hand (`runs/{id}/sdi-outcome`): the platform does not process SDI notifications yet.
+- The PDF is a table layout rendered by `ITabularPdfRenderer`, not the Laravel template.
+- The structured files and the signed acceptances are kept by `IPortalAttachmentStore`.
+- Laravel emits a `SelfBillingRunIssued` event with no listener; no domain event is raised here.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
 ## Installation mail server (SMTP)
