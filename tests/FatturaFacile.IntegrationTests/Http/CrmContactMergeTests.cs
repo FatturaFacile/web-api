@@ -38,6 +38,7 @@ public sealed class CrmContactMergeTests(ApiFactory factory) : IClassFixture<Api
         "SupplierPoOverride.SupplierId",
         "SupplierRatingSnapshot.SupplierId",
         "SupplierActivityLog.SupplierId",
+        "SupplierAsn.SupplierId",
         "SupplierBankChange.SupplierId",
         "SupplierCheck.SupplierId",
         "SupplierComplianceOverride.SupplierId",
