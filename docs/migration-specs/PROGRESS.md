@@ -523,8 +523,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T2-59: `cpq-configurator 2/3`
 - [ ] T2-60: `cpq-configurator 3/3`
 - [ ] T2-61: `crisis-monitoring`
-- [ ] T2-62: `customer-satisfaction 1/3`
-- [ ] T2-63: `customer-satisfaction 2/3`
+- [x] T2-62: `customer-satisfaction 1/3` — lookups, survey rules (with the five stock rules), reported events with throttling, dispatch monitor and the 5-minute sender; ticket and field-intervention events arrive through `POST triggers` only (see KNOWN_GAPS).
+- [x] T2-63: `customer-satisfaction 2/3` — public token survey (score, comment, voice note, opt-out), answers with offline sentiment, detractor recovery cases with SLA, CRM task, churn risk and alerts. Analytics and reports remain in T2-64.
 - [ ] T2-64: `customer-satisfaction 3/3`
 - [ ] T2-65: `cutting-optimizer 1/3`
 - [ ] T2-66: `cutting-optimizer 2/3`

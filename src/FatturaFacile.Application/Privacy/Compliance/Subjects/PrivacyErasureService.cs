@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Privacy;
@@ -21,12 +22,14 @@ namespace FatturaFacile.Application.Privacy.Compliance.Subjects;
 /// <param name="persons">The contact person repository.</param>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="linked">The counter of the linked records.</param>
+/// <param name="surveys">The satisfaction answers.</param>
 public sealed class PrivacyErasureService(
     IRepository<Contact> contacts,
     IRepository<ContactAddress> addresses,
     IRepository<ContactPerson> persons,
     IRepository<Invoice> invoices,
-    ContactLinkedRecordCounter linked)
+    ContactLinkedRecordCounter linked,
+    SurveyPrivacyEraser surveys)
 {
     /// <summary>
     /// The years of the statutory retention of the accounting records.
@@ -72,6 +75,12 @@ public sealed class PrivacyErasureService(
         List<Dictionary<string, object?>> retained = [];
         await AnonymiseAddressesAsync(contactId, held, anonymised, retained, cancellationToken).ConfigureAwait(false);
         await AnonymisePersonsAsync(contactId, anonymised, cancellationToken).ConfigureAwait(false);
+        var answers = await surveys.AnonymiseAsync(contactId, cancellationToken).ConfigureAwait(false);
+        if (answers > 0)
+        {
+            anonymised.Add(new Dictionary<string, object?>(StringComparer.Ordinal) { ["table"] = "survey_responses", ["rows"] = answers });
+        }
+
         foreach (var record in PersonalDataRegistry.LinkedRecords.Where(r => r.SubjectTypes.Contains(PrivacySubjectTypes.Contact, StringComparer.Ordinal)))
         {
             var rows = await linked.CountAsync(record.Table, contactId, cancellationToken).ConfigureAwait(false);

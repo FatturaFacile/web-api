@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.Privacy.Compliance.Subjects;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
@@ -31,7 +33,7 @@ public sealed class PrivacyErasureServiceTests
     public PrivacyErasureServiceTests()
     {
         counter = new ContactLinkedRecordCounter(quotes, orders, notes, invoices, returns);
-        service = new PrivacyErasureService(contacts, addresses, persons, invoices, counter);
+        service = new PrivacyErasureService(contacts, addresses, persons, invoices, counter, new SurveyPrivacyEraser(new InMemoryRepository<SurveyResponse>(), Mock.Of<ISurveyVoiceStore>()));
     }
 
     [Fact]

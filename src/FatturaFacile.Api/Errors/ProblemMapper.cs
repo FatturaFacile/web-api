@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Behaviors;
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.OpenApiInvoice;
@@ -104,6 +105,11 @@ public static class ProblemMapper
             {
                 DetailKey = outbox.Code,
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["message_key"] = outbox.Code },
+            },
+            SurveyRuleException survey => FromDomain(survey, survey.Status) with
+            {
+                DetailKey = "customer_satisfaction.errors." + survey.Code,
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["params"] = survey.Parameters },
             },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),

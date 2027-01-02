@@ -4,11 +4,13 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Privacy.Compliance.Requests;
 using FatturaFacile.Application.Privacy.Compliance.Subjects;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Privacy;
@@ -52,7 +54,7 @@ public sealed class PrivacyRequestsHandlersTests
         assembler = new PrivacyRequestAssembler(mapper, clock.Object, events);
         requestOperator = new PrivacyRequestOperator(requests, requestEvents, unitOfWork.Object, assembler, clock.Object, currentUser.Object);
         var linked = new ContactLinkedRecordCounter(new InMemoryRepository<Quote>(), new InMemoryRepository<SalesOrder>(), new InMemoryRepository<DeliveryNote>(), invoices, new InMemoryRepository<SalesReturn>());
-        erasure = new PrivacyErasureService(contacts, addresses, persons, invoices, linked);
+        erasure = new PrivacyErasureService(contacts, addresses, persons, invoices, linked, new SurveyPrivacyEraser(new InMemoryRepository<SurveyResponse>(), Mock.Of<ISurveyVoiceStore>()));
         dossiers = new PrivacyDossierBuilder(contacts, addresses, invoices, clock.Object);
         logger = new SensitiveAccessLogger(logs, clock.Object, currentUser.Object);
     }

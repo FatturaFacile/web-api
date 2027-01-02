@@ -396,3 +396,12 @@ Pipelines and stages, accounts, leads, opportunities, activities and loss reason
 - Disqualifying a lead no longer requires a reason, because the screen contract makes it optional.
 - The lead model of the frontend `core/models/crm.model.ts` still types `company_size` as a string; the API sends a number.
 
+## Customer satisfaction (T2-62, T2-63)
+
+- The `ticket_closed` and `field_intervention_signed` events have no automatic hook: the migrated API closes no helpdesk ticket and completes no field work order on the server yet. Integrations report them with `POST customer-satisfaction/triggers`.
+- WhatsApp has no provider: WhatsApp and SMS invitations go through the `ISmsSender` port, whose default implementation only logs them.
+- `CustomerSatisfaction:ApiUrl` defaults to `https://localhost:5001`: a deployment must set it, or the one-click and opt-out links of the e-mails point nowhere.
+- The invitations are sent by an in-process worker with no lock across instances (`CustomerSatisfaction:Worker:Enabled`), and "process now" running at the same time can send a message twice.
+- Voice notes are files on the local disk of the instance (`CustomerSatisfaction:VoiceDirectory`).
+- Erasing a contact wipes the comments, transcripts, voice notes and caller addresses of its answers, but the survey tables are not listed in the privacy data map, export or retention policies.
+- The dashboard screen also calls `analytics/*` and `reports*`, which arrive with T2-64.
