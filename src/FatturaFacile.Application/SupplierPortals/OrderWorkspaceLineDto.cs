@@ -22,4 +22,6 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="ConfirmedDeliveryDate">The confirmed date.</param>
 /// <param name="PromisedDeliveryDate">The promised date.</param>
 /// <param name="IsClosed">Whether nothing more is expected.</param>
-public sealed record OrderWorkspaceLineDto(Guid Id, int LineNumber, string Description, string? SupplierPartNumber, string Uom, string QuantityOrdered, string QuantityCancelled, string QuantityReceived, string OpenQuantity, string UnitPrice, string TaxRate, string LineNetAmount, DateOnly? ExpectedDeliveryDate, string? ConfirmedQuantity, DateOnly? ConfirmedDeliveryDate, DateOnly? PromisedDeliveryDate, bool IsClosed);
+/// <param name="LotRequired">Whether the delivered item is tracked by lot.</param>
+/// <param name="ExpiryRequired">Whether the delivered item has an expiry date.</param>
+public sealed record OrderWorkspaceLineDto(Guid Id, int LineNumber, string Description, string? SupplierPartNumber, string Uom, string QuantityOrdered, string QuantityCancelled, string QuantityReceived, string OpenQuantity, string UnitPrice, string TaxRate, string LineNetAmount, DateOnly? ExpectedDeliveryDate, string? ConfirmedQuantity, DateOnly? ConfirmedDeliveryDate, DateOnly? PromisedDeliveryDate, bool IsClosed, bool LotRequired, bool ExpiryRequired);

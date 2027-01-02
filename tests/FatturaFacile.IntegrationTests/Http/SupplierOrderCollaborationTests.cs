@@ -36,6 +36,8 @@ public sealed class SupplierOrderCollaborationTests(CustomerPortalTests.PortalAp
         Assert.Equal(1, (await DataAsync(portal, $"{Self}/purchase-orders/{order}")).GetProperty("lines").GetArrayLength());
         var workspace = await DataAsync(portal, $"{Self}/purchase-orders/{order}/workspace");
         Assert.True(workspace.GetProperty("collaboration").GetProperty("can_confirm").GetBoolean());
+        Assert.False(workspace.GetProperty("lines")[0].GetProperty("lot_required").GetBoolean());
+        Assert.False(workspace.GetProperty("lines")[0].GetProperty("expiry_required").GetBoolean());
         var line = workspace.GetProperty("lines")[0].GetProperty("id").GetGuid();
 
         using var unchanged = await portal.PostJsonAsync($"{Self}/purchase-orders/{order}/change-proposals", new { lines = new[] { new { purchase_order_line_id = line, quantity = 10m } } });
@@ -60,6 +62,7 @@ public sealed class SupplierOrderCollaborationTests(CustomerPortalTests.PortalAp
         var amended = await DataAsync(portal, $"{Self}/purchase-orders/{order}/workspace");
         Assert.Equal("132.00", amended.GetProperty("total_net").GetString());
         Assert.Equal("12.0000", amended.GetProperty("lines")[0].GetProperty("quantity_ordered").GetString());
+        Assert.Equal("12.0000", amended.GetProperty("lines")[0].GetProperty("confirmed_quantity").GetString());
         Assert.Equal("confirmed", amended.GetProperty("status").GetString());
     }
 

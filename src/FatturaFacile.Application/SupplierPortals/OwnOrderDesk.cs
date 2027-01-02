@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.GoodsReceiving.Common;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -13,7 +15,8 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="sessions">The supplier sessions.</param>
 /// <param name="store">The data.</param>
 /// <param name="catalogs">The catalogue of the suppliers.</param>
-public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollaborationStore store, IRepository<SupplierCatalog> catalogs)
+/// <param name="itemIndex">The stock item each order line delivers, as the goods receipt resolves it.</param>
+public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollaborationStore store, IRepository<SupplierCatalog> catalogs, OrderLineItemIndex itemIndex)
 {
     private const int MaxOrders = 200;
 
@@ -72,7 +75,13 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         return ReadWorkspaceAsync(session, cancellationToken);
     }
 
-    private static OrderWorkspaceLineDto Line(PurchaseOrderLine l, string? partNumber) => new(
+    // A line without a stock item (a service, a purchase not kept in stock) requires neither a lot nor an expiry date.
+    private static bool ExpiryRequired(StockItem? item) =>
+        item is not null
+        && (string.Equals(item.TrackingType, StockItem.TrackingLot, StringComparison.Ordinal) || string.Equals(item.TrackingType, StockItem.TrackingSerial, StringComparison.Ordinal))
+        && (item.ShelfLifeDays is not null || !string.Equals(item.ShelfLifeTrackingMode ?? StockItem.TrackingNone, StockItem.TrackingNone, StringComparison.Ordinal));
+
+    private static OrderWorkspaceLineDto Line(PurchaseOrderLine l, string? partNumber, StockItem? item) => new(
         l.Id,
         l.LineNumber,
         l.Description,
@@ -89,7 +98,9 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         ProcurementDecimal.Text(l.QuantityConfirmed, 4),
         l.ConfirmedDeliveryDate,
         l.PromisedDeliveryDate,
-        l.IsClosed);
+        l.IsClosed,
+        TrackingRequirements.Of(item).LotRequired,
+        ExpiryRequired(item));
 
     private async Task<OwnOrderDetailDto> ReadDetailAsync(OwnOrderSession session, CancellationToken cancellationToken)
     {
@@ -130,6 +141,7 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         var catalogIds = lines.Where(l => l.SupplierCatalogId is not null).Select(l => l.SupplierCatalogId!.Value).Distinct().ToList();
         var partNumbers = (await catalogs.ListAsync(c => catalogIds.Contains(c.Id), cancellationToken).ConfigureAwait(false))
             .ToDictionary(c => c.Id, c => c.SupplierPartNumber);
+        var items = await itemIndex.ForLinesAsync([.. lines], cancellationToken).ConfigureAwait(false);
         var proposals = await store.Proposals.ListAsync(p => p.PurchaseOrderId == orderId, cancellationToken).ConfigureAwait(false);
         var open = proposals.FirstOrDefault(p => string.Equals(p.Status, OrderCollaborationRules.Pending, StringComparison.Ordinal));
         var latest = proposals.OrderByDescending(p => p.SubmittedAt).FirstOrDefault();
@@ -167,7 +179,7 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
             ProcurementDecimal.Text(order.TotalGross, 2),
             order.PaymentTermsCode,
             order.Incoterms,
-            [.. lines.Select(l => Line(l, l.SupplierCatalogId is { } catalogId ? partNumbers.GetValueOrDefault(catalogId) : null))],
+            [.. lines.Select(l => Line(l, l.SupplierCatalogId is { } catalogId ? partNumbers.GetValueOrDefault(catalogId) : null, items.GetValueOrDefault(l.Id)))],
             confirmation is null ? null : new WorkspaceConfirmationDto(confirmation.ConfirmationNumber, confirmation.ConfirmedAt, confirmation.HasVariance),
             collaboration);
     }
