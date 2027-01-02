@@ -214,6 +214,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<KpiSnapshotHostedService>();
         _ = services.AddSingleton<VendorRatingRunner>();
         _ = services.AddHostedService<VendorRatingHostedService>();
+        _ = services.AddSingleton<SelfBillingRunner>();
+        _ = services.AddHostedService<SelfBillingHostedService>();
         _ = services.AddSingleton<WorkflowClockRunner>();
         _ = services.AddHostedService<WorkflowClockHostedService>();
         _ = services.AddSingleton<ExportScheduleRunner>();

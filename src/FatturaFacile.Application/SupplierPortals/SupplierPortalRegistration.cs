@@ -56,6 +56,15 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<AsnWorkshop>();
         _ = services.AddScoped<AsnDocuments>();
         _ = services.AddScoped<AsnAnnouncer>();
+        _ = services.AddScoped<SelfBilling.SelfBillingStore>();
+        _ = services.AddScoped<SelfBilling.SelfBillingHistory>();
+        _ = services.AddScoped<SelfBilling.SelfBillingParties>();
+        _ = services.AddScoped<SelfBilling.SelfBillingSources>();
+        _ = services.AddScoped<SelfBilling.SelfBillingRenderer>();
+        _ = services.AddScoped<SelfBilling.SelfBillingFiles>();
+        _ = services.AddScoped<SelfBilling.SelfBillingAgreements>();
+        _ = services.AddScoped<SelfBilling.SelfBillingRunWorkshop>();
+        _ = services.AddScoped<SelfBilling.SelfBillingRuns>();
         return services;
     }
 }
