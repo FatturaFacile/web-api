@@ -33,7 +33,7 @@ public sealed class CreateComparisonOrdersCommandHandler(
 {
     private const int DefaultLeadTimeDays = 7;
 
-    // Recorded on the order as Laravel does; the purchase order requests do not accept it as a typed source.
+    /// <summary>Recorded on the order as Laravel does; the purchase order requests do not accept it as a typed source.</summary>
     private const string RateTableSource = "exchange_rates";
 
     /// <inheritdoc/>

@@ -31,7 +31,7 @@ public sealed class CreateCrmOpportunityQuoteCommandHandler(
     IUnitOfWork unitOfWork)
     : IRequestHandler<CreateCrmOpportunityQuoteCommand, CrmQuoteLinkDto>
 {
-    // The VAT rate Laravel puts on every line of a quote drafted from a deal; the user can edit the draft.
+    /// <summary>The VAT rate Laravel puts on every line of a quote drafted from a deal; the user can edit the draft.</summary>
     private const decimal StandardVatRate = 22m;
 
     /// <inheritdoc/>
