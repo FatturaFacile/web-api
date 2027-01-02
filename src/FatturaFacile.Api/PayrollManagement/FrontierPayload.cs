@@ -217,7 +217,8 @@ public static class FrontierPayload
     private static async Task<JsonElement> MergedSourceAsync(HttpRequest request, CancellationToken cancellationToken)
     {
         var values = request.Query.ToDictionary(pair => pair.Key, pair => (object?)pair.Value.LastOrDefault(), StringComparer.Ordinal);
-        if (request.ContentLength is > 0 && request.HasJsonContentType())
+        // A chunked body has no declared length; only a declared empty one is known to be absent
+        if (request.ContentLength is not 0 && request.HasJsonContentType())
         {
             var body = await ReadBodyAsync(request, cancellationToken).ConfigureAwait(false);
             if (body.ValueKind == JsonValueKind.Object)
@@ -235,9 +236,17 @@ public static class FrontierPayload
 
     private static async Task<JsonElement> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
     {
-        var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: cancellationToken).ConfigureAwait(false);
-        using (document)
+        var buffer = new MemoryStream();
+        await using (buffer.ConfigureAwait(false))
         {
+            await request.Body.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            if (buffer.Length == 0)
+            {
+                return default;
+            }
+
+            buffer.Position = 0;
+            using var document = await JsonDocument.ParseAsync(buffer, cancellationToken: cancellationToken).ConfigureAwait(false);
             return document.RootElement.Clone();
         }
     }

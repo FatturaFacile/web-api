@@ -31,6 +31,9 @@ public sealed class CreateCrmOpportunityQuoteCommandHandler(
     IUnitOfWork unitOfWork)
     : IRequestHandler<CreateCrmOpportunityQuoteCommand, CrmQuoteLinkDto>
 {
+    /// <summary>The VAT rate Laravel puts on every line of a quote drafted from a deal; the user can edit the draft.</summary>
+    private const decimal StandardVatRate = 22m;
+
     /// <inheritdoc/>
     public Task<CrmQuoteLinkDto> Handle(CreateCrmOpportunityQuoteCommand request, CancellationToken cancellationToken)
     {
@@ -39,7 +42,7 @@ public sealed class CreateCrmOpportunityQuoteCommandHandler(
     }
 
     private static QuoteLineInput Line(Guid? productId, string description, decimal quantity, decimal unitPrice, decimal discount) =>
-        new(productId, description, quantity, unitPrice, TaxRate: null, discount, CostPrice: null, LaborCost: null, ConfigurationSnapshot: null, IsOptional: null, IsSelected: null);
+        new(productId, description, quantity, unitPrice, StandardVatRate, discount, CostPrice: null, LaborCost: null, ConfigurationSnapshot: null, IsOptional: null, IsSelected: null);
 
     private async Task<CrmQuoteLinkDto> HandleCoreAsync(CreateCrmOpportunityQuoteCommand request, CancellationToken cancellationToken)
     {

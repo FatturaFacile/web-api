@@ -39,8 +39,19 @@ jobs:
   build:
     name: Format & Build
     runs-on: ubuntu-24.04
+    # A hung or memory-starved build is cut instead of holding the pipeline until the 6-hour default
+    timeout-minutes: 90
 
     steps:
+      # The generated EF Core migrations (two providers, a full model snapshot in every one) make the compilation of the
+      # Infrastructure and migration projects need more memory than the runner has: without swap it is shut down
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 16G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+
       # .editorconfig requires CRLF line endings: check the files out with CRLF (as on a Windows workstation), otherwise
       # `dotnet format --verify-no-changes` reports every file
       - name: Use CRLF line endings
@@ -219,8 +230,21 @@ jobs:
   postgres-migrations:
     name: PostgreSQL migrations
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # The analyzers are enforced by the build job: every build of this job, `dotnet ef` included, skips them
+      RunAnalyzers: false
 
     steps:
+      # The generated EF Core migrations (two providers, a full model snapshot in every one) make the compilation of the
+      # Infrastructure and migration projects need more memory than the runner has: without swap it is shut down
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 16G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+
       - name: Checkout Codebase
         uses: actions/checkout@v7
 

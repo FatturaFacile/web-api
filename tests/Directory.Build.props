@@ -17,7 +17,9 @@
     <ThresholdType>line%2cbranch</ThresholdType>
     <ThresholdStat>total</ThresholdStat>
     <ExcludeByAttribute>Obsolete%2cGeneratedCodeAttribute%2cCompilerGeneratedAttribute%2cExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
-    <ExcludeByFile>**/obj/**/*.cs</ExcludeByFile>
+    <!-- The EF Core migrations are generated, and instrumenting their millions of lines overflows the 2 GB buffer in
+         which coverlet saves its instrumentation state ("Array dimensions exceeded supported range"). -->
+    <ExcludeByFile>**/obj/**/*.cs%2c**/Persistence/Migrations/*.cs</ExcludeByFile>
     <SkipAutoProps>true</SkipAutoProps>
   </PropertyGroup>
 
