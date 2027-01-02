@@ -225,6 +225,24 @@ public sealed class CustomerSatisfactionTests(ApiFactory factory) : IClassFixtur
         return await client.PostAsync(new Uri($"{survey}/feedback", UriKind.Relative), form);
     }
 
+    private static async Task<JsonElement> TriggerAsync(HttpClient client, Guid customer, Guid source)
+    {
+        using var response = await client.PostJsonAsync($"{Root}/triggers", new
+        {
+            @event = "ticket_closed",
+            customer_id = customer,
+            source_entity_type = "ticket",
+            source_entity_id = source,
+        });
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").Clone();
+    }
+
+    private static async Task<JsonElement> DataAsync(HttpClient client, string url)
+    {
+        using var response = await client.GetAtAsync(url);
+        return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").Clone();
+    }
+
     private async Task<(CatalogWorld World, string Token, HttpClient Owner)> InviteAsync(string name)
     {
         var world = await factory.SeedCrmWorldAsync(name);
@@ -248,23 +266,5 @@ public sealed class CustomerSatisfactionTests(ApiFactory factory) : IClassFixtur
             .Select(d => d.DispatchToken)
             .SingleAsync());
         return (world, token, client);
-    }
-
-    private static async Task<JsonElement> TriggerAsync(HttpClient client, Guid customer, Guid source)
-    {
-        using var response = await client.PostJsonAsync($"{Root}/triggers", new
-        {
-            @event = "ticket_closed",
-            customer_id = customer,
-            source_entity_type = "ticket",
-            source_entity_id = source,
-        });
-        return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").Clone();
-    }
-
-    private static async Task<JsonElement> DataAsync(HttpClient client, string url)
-    {
-        using var response = await client.GetAtAsync(url);
-        return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").Clone();
     }
 }
