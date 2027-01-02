@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
 using FatturaFacile.Application.Messaging;
 
 namespace FatturaFacile.Application.SupplierPortals;
@@ -12,5 +13,6 @@ namespace FatturaFacile.Application.SupplierPortals;
 public sealed record OrgUserChangesInput(string? Name, string? OrgRole)
 {
     /// <summary>Gets the language, when sent; null clears it.</summary>
+    [JsonConverter(typeof(OptionalStringJsonConverter))]
     public Optional<string?> Locale { get; init; }
 }
