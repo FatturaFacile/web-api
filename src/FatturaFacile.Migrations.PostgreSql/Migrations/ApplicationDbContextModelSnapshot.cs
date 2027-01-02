@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102114303_CatchUpThroughAssociationsPart17";
+    public override string LastMigrationId => "20270102130126_AddCustomerSatisfactionSurveys";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -42859,6 +42859,581 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("document_print_templates");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.DetractorRecoveryCase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AssignedAccountManagerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("assigned_account_manager_id");
+
+                b.Property<Guid?>("AssignedSupportLeadId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("assigned_support_lead_id");
+
+                b.Property<bool>("ChurnRiskUpdated")
+                    .HasColumnType("boolean")
+                    .HasColumnName("churn_risk_updated");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid?>("CrmTaskId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("crm_task_id");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<DateTime?>("FirstContactedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("first_contacted_at");
+
+                b.Property<string>("NewChurnRisk")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("new_churn_risk");
+
+                b.Property<string>("PreviousChurnRisk")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("previous_churn_risk");
+
+                b.Property<string>("Priority")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("priority");
+
+                b.Property<string>("ResolutionSummary")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("resolution_summary");
+
+                b.Property<DateTime?>("ResolvedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("resolved_at");
+
+                b.Property<string>("RootCauseCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("root_cause_code");
+
+                b.Property<DateTime>("SlaDueAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("sla_due_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SurveyResponseId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("survey_response_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SurveyResponseId")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "CustomerId");
+
+                b.HasIndex("TenantId", "Status", "SlaDueAt");
+
+                b.ToTable("detractor_recovery_cases");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyDispatch", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("channel");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DispatchToken")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("dispatch_token");
+
+                b.Property<string>("Locale")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("locale");
+
+                b.Property<string>("Metadata")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("metadata");
+
+                b.Property<DateTime?>("RespondedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("responded_at");
+
+                b.Property<DateTime?>("ScheduledFor")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("scheduled_for");
+
+                b.Property<DateTime?>("SentAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("sent_at");
+
+                b.Property<Guid?>("SourceEntityId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("source_entity_id");
+
+                b.Property<string>("SourceEntityType")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("source_entity_type");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("SurveyTemplateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("survey_template_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("ThrottleReason")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("throttle_reason");
+
+                b.Property<string>("TriggerEvent")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("trigger_event");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DispatchToken")
+                    .IsUnique();
+
+                b.HasIndex("SurveyTemplateId");
+
+                b.HasIndex("TenantId", "CustomerId", "CreatedAt");
+
+                b.HasIndex("TenantId", "SourceEntityType", "SourceEntityId");
+
+                b.HasIndex("TenantId", "Status", "ScheduledFor");
+
+                b.ToTable("survey_dispatches");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyOptOut", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Channel")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("channel");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("reason");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "CustomerId");
+
+                b.ToTable("survey_opt_outs");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyResponse", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("BranchCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("branch_code");
+
+                b.Property<string>("ClientIp")
+                    .HasMaxLength(45)
+                    .HasColumnType("character varying(45)")
+                    .HasColumnName("client_ip");
+
+                b.Property<string>("CommentText")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("comment_text");
+
+                b.Property<DateTime?>("CommentUpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("comment_updated_at");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("DepartmentCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("department_code");
+
+                b.Property<DateTime>("InitialClickedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("initial_clicked_at");
+
+                b.Property<bool>("IsDetractor")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_detractor");
+
+                b.Property<string>("Locale")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("locale");
+
+                b.Property<string>("NormalizedBand")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("normalized_band");
+
+                b.Property<string>("ProductLineCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("product_line_code");
+
+                b.Property<int>("Score")
+                    .HasColumnType("integer")
+                    .HasColumnName("score");
+
+                b.Property<string>("SentimentLabel")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("sentiment_label");
+
+                b.Property<decimal?>("SentimentScore")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("sentiment_score");
+
+                b.Property<string>("SentimentTopics")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("sentiment_topics");
+
+                b.Property<string>("SubmittedVia")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("submitted_via");
+
+                b.Property<Guid>("SurveyDispatchId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("survey_dispatch_id");
+
+                b.Property<Guid>("SurveyTemplateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("survey_template_id");
+
+                b.Property<string>("SurveyType")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("survey_type");
+
+                b.Property<Guid?>("TechnicianId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("technician_id");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("UserAgent")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("user_agent");
+
+                b.Property<int?>("VoiceDurationSeconds")
+                    .HasColumnType("integer")
+                    .HasColumnName("voice_duration_seconds");
+
+                b.Property<string>("VoicePath")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("voice_path");
+
+                b.Property<string>("VoiceTranscript")
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)")
+                    .HasColumnName("voice_transcript");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SurveyDispatchId")
+                    .IsUnique();
+
+                b.HasIndex("SurveyTemplateId");
+
+                b.HasIndex("TenantId", "CustomerId");
+
+                b.HasIndex("TenantId", "InitialClickedAt");
+
+                b.ToTable("survey_responses");
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyTemplate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<bool>("AllowVoiceComment")
+                    .HasColumnType("boolean")
+                    .HasColumnName("allow_voice_comment");
+
+                b.Property<string>("Channels")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("channels");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("code");
+
+                b.Property<int>("CooldownDays")
+                    .HasColumnType("integer")
+                    .HasColumnName("cooldown_days");
+
+                b.Property<DateTime?>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<int>("DelayHours")
+                    .HasColumnType("integer")
+                    .HasColumnName("delay_hours");
+
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deleted_at");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("deleted_by");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("description");
+
+                b.Property<int?>("DetractorThreshold")
+                    .HasColumnType("integer")
+                    .HasColumnName("detractor_threshold");
+
+                b.Property<string>("Dimensions")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("dimensions");
+
+                b.Property<string>("FollowUpConfig")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("follow_up_config");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<string>("Messages")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("messages");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)")
+                    .HasColumnName("name");
+
+                b.Property<int>("Priority")
+                    .HasColumnType("integer")
+                    .HasColumnName("priority");
+
+                b.Property<int>("SlaHours")
+                    .HasColumnType("integer")
+                    .HasColumnName("sla_hours");
+
+                b.Property<string>("SurveyType")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("survey_type");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TriggerEvent")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("trigger_event");
+
+                b.Property<string>("TriggerFilters")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("trigger_filters");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code");
+
+                b.HasIndex("TenantId", "TriggerEvent", "IsActive");
+
+                b.ToTable("survey_templates");
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.Customs.CustomsAssessmentDecision", b =>
@@ -171776,6 +172351,64 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("FatturaFacile.Domain.CustomFields.DocumentPrintTemplate", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.DetractorRecoveryCase", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.CustomerSatisfaction.SurveyResponse", null)
+                    .WithMany()
+                    .HasForeignKey("SurveyResponseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyDispatch", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.CustomerSatisfaction.SurveyTemplate", null)
+                    .WithMany()
+                    .HasForeignKey("SurveyTemplateId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyOptOut", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyResponse", b =>
+            {
+                b.HasOne("FatturaFacile.Domain.CustomerSatisfaction.SurveyDispatch", null)
+                    .WithMany()
+                    .HasForeignKey("SurveyDispatchId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("FatturaFacile.Domain.CustomerSatisfaction.SurveyTemplate", b =>
             {
                 b.HasOne("FatturaFacile.Domain.Platform.Tenant", null)
                     .WithMany()
