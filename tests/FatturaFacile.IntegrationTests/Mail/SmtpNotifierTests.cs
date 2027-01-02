@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Linq.Expressions;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.ElectronicSignature;
 using FatturaFacile.Application.LiquidityPlanning.Alerts;
@@ -113,7 +114,7 @@ public sealed class SmtpNotifierTests
     {
         var tenant = Guid.NewGuid();
         var memberships = new Mock<IRepository<TenantMembership>>();
-        _ = memberships.Setup(m => m.ListAsync(It.IsAny<System.Linq.Expressions.Expression<Func<TenantMembership, bool>>>(), It.IsAny<CancellationToken>()))
+        _ = memberships.Setup(m => m.ListAsync(It.IsAny<Expression<Func<TenantMembership, bool>>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TenantMembership(tenant, Guid.NewGuid(), TenantRoles.Admin)]);
         var directory = new Mock<IMemberDirectory>();
         _ = directory.Setup(d => d.ListAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
