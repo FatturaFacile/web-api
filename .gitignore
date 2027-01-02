@@ -64,6 +64,8 @@ data/
 *.db-shm
 *.sqlite
 *.sqlite3
+# The SQLite migrations project: its folder name matches *.sqlite on case-insensitive file systems.
+!src/FatturaFacile.Migrations.Sqlite/
 
 # Seed data embedded in FatturaFacile.Infrastructure (not runtime database files)
 !src/FatturaFacile.Infrastructure/Persistence/Seeding/Data/

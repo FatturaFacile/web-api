@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>FatturaFacile.Migrations.Sqlite</RootNamespace>
+        <AssemblyName>FatturaFacile.Migrations.Sqlite</AssemblyName>
+        <Title>FatturaFacile.Migrations.Sqlite</Title>
+        <Product>FatturaFacile</Product>
+        <Description>EF Core migrations of ApplicationDbContext for SQLite. The PostgreSQL migrations are in FatturaFacile.Migrations.PostgreSql; every model change needs a migration in both.</Description>
+        <!-- Generated code only: analyzing hundreds of megabytes of it left the CI runner without memory. Compiler
+             warnings still fail the build. -->
+        <RunAnalyzers>false</RunAnalyzers>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
+    </ItemGroup>
+
+</Project>
