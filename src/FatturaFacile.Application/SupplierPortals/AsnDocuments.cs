@@ -102,14 +102,14 @@ public sealed class AsnDocuments(AsnReader reader, ITabularPdfRenderer renderer,
         var units = notice.LogisticUnits.Where(u => sscc is null || string.Equals(u.Sscc, sscc, StringComparison.Ordinal)).ToList();
         if (units.Count == 0)
         {
-            throw SupplierPortalErrors.Invalid("asn_no_units", "sscc", "The notice has no logistic unit to print a label for.");
+            throw SupplierPortalErrors.Invalid("asn_no_units", nameof(sscc), "There is no logistic unit to print a label for.");
         }
 
         var order = await TextAsync("order", "Order", cancellationToken).ConfigureAwait(false);
         var note = await TextAsync("delivery_note", "Delivery note", cancellationToken).ConfigureAwait(false);
         var weight = await TextAsync("gross_weight", "Gross weight (kg)", cancellationToken).ConfigureAwait(false);
         var lines = notice.Lines.ToDictionary(l => l.Id);
-        var pages = units.Select(unit =>
+        var pages = units.ConvertAll(unit =>
         {
             var content = new StringBuilder();
             var y = LabelPdfDocument.PageHeight - 40;
@@ -132,7 +132,7 @@ public sealed class AsnDocuments(AsnReader reader, ITabularPdfRenderer renderer,
             LabelPdfDocument.Barcode(content, unit.Sscc, 110, 70);
             LabelPdfDocument.Text(content, 14, 22, "(00) " + unit.Sscc);
             return content.ToString();
-        }).ToList();
+        });
         return LabelPdfDocument.WritePages(pages);
     }
 }

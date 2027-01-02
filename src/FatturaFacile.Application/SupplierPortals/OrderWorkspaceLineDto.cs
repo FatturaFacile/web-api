@@ -27,7 +27,4 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="QuantityOnShippingNotices">The quantity already on the way on shipping notices.</param>
 /// <param name="ShippableQuantity">The open quantity not yet on a notice.</param>
 /// <param name="MaxShippableQuantity">The shippable quantity extended by the over-receipt tolerance.</param>
-public sealed record OrderWorkspaceLineDto(Guid Id, int LineNumber, string Description, string? SupplierPartNumber, string Uom, string QuantityOrdered, string QuantityCancelled, string QuantityReceived, string OpenQuantity, string UnitPrice, string TaxRate, string LineNetAmount, DateOnly? ExpectedDeliveryDate, string? ConfirmedQuantity, DateOnly? ConfirmedDeliveryDate, DateOnly? PromisedDeliveryDate, bool IsClosed, bool LotRequired, bool ExpiryRequired,
-    string QuantityOnShippingNotices,
-    string ShippableQuantity,
-    string MaxShippableQuantity);
+public sealed record OrderWorkspaceLineDto(Guid Id, int LineNumber, string Description, string? SupplierPartNumber, string Uom, string QuantityOrdered, string QuantityCancelled, string QuantityReceived, string OpenQuantity, string UnitPrice, string TaxRate, string LineNetAmount, DateOnly? ExpectedDeliveryDate, string? ConfirmedQuantity, DateOnly? ConfirmedDeliveryDate, DateOnly? PromisedDeliveryDate, bool IsClosed, bool LotRequired, bool ExpiryRequired, string QuantityOnShippingNotices, string ShippableQuantity, string MaxShippableQuantity);

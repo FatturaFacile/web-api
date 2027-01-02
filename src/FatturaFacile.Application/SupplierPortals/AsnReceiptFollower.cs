@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.SupplierPortals;
 
 namespace FatturaFacile.Application.SupplierPortals;

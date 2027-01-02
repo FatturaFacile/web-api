@@ -2,9 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Procurement;
+using System.Globalization;
 using FatturaFacile.Application.Procurement.Common;
-using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.SupplierPortals;
 
 namespace FatturaFacile.Application.SupplierPortals;
@@ -22,7 +23,8 @@ public sealed class AsnReceivingDesk(AsnStore store, OrderCollaborationStore ord
     /// <summary>Reads a notice the company can see; drafts belong to the supplier alone.</summary>
     /// <param name="id">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The record of the notice.</returns>
+    /// <exception cref="EntityNotFoundException">The company has no such notice.</exception>
     public async Task<SupplierAsn> RequireAsync(Guid id, CancellationToken cancellationToken)
     {
         var asn = await store.Asns.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
@@ -97,8 +99,9 @@ public sealed class AsnReceivingDesk(AsnStore store, OrderCollaborationStore ord
     {
         var lines = await reader.LinesAsync(asn.Id, cancellationToken).ConfigureAwait(false);
         var units = await reader.UnitsAsync(asn.Id, lines, cancellationToken).ConfigureAwait(false);
-        var unit = code is null ? null : units.FirstOrDefault(u => string.Equals(u.Sscc, code, StringComparison.Ordinal))
-            ?? throw SupplierPortalErrors.Missing("asn_sscc");
+        var unit = code is null
+            ? null
+            : units.FirstOrDefault(u => string.Equals(u.Sscc, code, StringComparison.Ordinal)) ?? throw SupplierPortalErrors.Missing("asn_sscc");
         var packed = unit?.Lines.GroupBy(l => l.AsnLineId).ToDictionary(g => g.Key, g => g.Sum(l => decimal.Parse(l.Quantity, CultureInfo.InvariantCulture)));
         var expected = lines
             .Select(l => (Line: l, Quantity: packed is null ? Math.Max(0m, l.QuantityShipped - l.QuantityReceived) : packed.GetValueOrDefault(l.Id)))
@@ -139,7 +142,7 @@ public sealed class AsnReceivingDesk(AsnStore store, OrderCollaborationStore ord
         var asn = await store.Asns.GetByIdAsync(asnId, cancellationToken).ConfigureAwait(false) ?? throw SupplierPortalErrors.Missing("asn");
         if (!IsReceivable(asn))
         {
-            throw SupplierPortalErrors.Invalid("asn_not_receivable", "status", "The notice cannot be received in its current status.");
+            throw SupplierPortalErrors.Invalid("asn_not_receivable", "status", "The current status of this shipment does not allow receiving it.");
         }
 
         var lines = new List<SupplierAsnLine>();

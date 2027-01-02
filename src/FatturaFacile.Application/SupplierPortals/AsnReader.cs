@@ -17,11 +17,11 @@ public sealed class AsnReader(AsnStore store, OrderCollaborationStore orders)
     /// <summary>Reads one notice with its lines and logistic units.</summary>
     /// <param name="asn">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
-    public async Task<AsnDto> ReadOneAsync(SupplierAsn asn, CancellationToken cancellationToken)
+    /// <returns>The notice with its content.</returns>
+    public Task<AsnDto> ReadOneAsync(SupplierAsn asn, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(asn);
-        return (await LoadAsync([asn], content: true, cancellationToken).ConfigureAwait(false))[0];
+        return ReadContentAsync(asn, cancellationToken);
     }
 
     /// <summary>Reads the headers of a page of notices.</summary>
@@ -80,6 +80,9 @@ public sealed class AsnReader(AsnStore store, OrderCollaborationStore orders)
         l.ProductionDate,
         l.LotExpiryDate,
         l.Notes);
+
+    private async Task<AsnDto> ReadContentAsync(SupplierAsn asn, CancellationToken cancellationToken) =>
+        (await LoadAsync([asn], content: true, cancellationToken).ConfigureAwait(false))[0];
 
     private async Task<IReadOnlyList<AsnDto>> LoadAsync(IReadOnlyList<SupplierAsn> asns, bool content, CancellationToken cancellationToken)
     {

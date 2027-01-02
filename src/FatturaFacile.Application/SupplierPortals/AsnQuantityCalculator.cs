@@ -2,10 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Settings;
-using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.SupplierPortals;
 
 namespace FatturaFacile.Application.SupplierPortals;

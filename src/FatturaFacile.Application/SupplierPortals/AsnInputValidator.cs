@@ -36,7 +36,7 @@ public sealed class AsnInputValidator : AbstractValidator<AsnInput>
         _ = RuleForEach(a => a.LogisticUnits).ChildRules(unit =>
         {
             _ = unit.RuleFor(u => u.Sscc).NotEmpty().MaximumLength(30);
-            _ = unit.RuleFor(u => u.UnitType).Must(t => t is "pallet" or "box");
+            _ = unit.RuleFor(u => u.UnitType).Must(t => string.Equals(t, "pallet", StringComparison.Ordinal) || string.Equals(t, "box", StringComparison.Ordinal));
             _ = unit.RuleFor(u => u.GrossWeightKg).GreaterThan(0m).LessThanOrEqualTo(Max).PrecisionScale(18, 3, ignoreTrailingZeros: true);
             _ = unit.RuleFor(u => u.Lines).Must(lines => lines is null || lines.Count <= 200);
             _ = unit.RuleForEach(u => u.Lines).ChildRules(packed =>

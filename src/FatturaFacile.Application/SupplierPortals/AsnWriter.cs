@@ -2,10 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Domain.Procurement;
+using System.Globalization;
 using FatturaFacile.Application.GoodsReceiving.Common;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.SupplierPortals;
 
@@ -78,7 +79,9 @@ public sealed class AsnWriter(AsnStore store, OrderCollaborationStore orders, As
             throw SupplierPortalErrors.Invalid("asn_lot_required", Line(index, "supplier_lot_number"), "The article is tracked by lot: give the lot number.");
         }
 
-        if ((requirements.LotRequired || requirements.SerialRequired) && (requirements.ExpiryRequired || rotated) && line.LotExpiryDate is null)
+        var tracked = requirements.LotRequired || requirements.SerialRequired;
+        var perishable = requirements.ExpiryRequired || rotated;
+        if (tracked && perishable && line.LotExpiryDate is null)
         {
             throw SupplierPortalErrors.Invalid("asn_expiry_required", Line(index, "lot_expiry_date"), "The article has a shelf life: give the expiry date.");
         }
@@ -98,7 +101,7 @@ public sealed class AsnWriter(AsnStore store, OrderCollaborationStore orders, As
     {
         if (lines.Count == 0)
         {
-            throw SupplierPortalErrors.Invalid("asn_no_lines", "lines", "The notice needs at least one line.");
+            throw SupplierPortalErrors.Invalid("asn_no_lines", nameof(lines), "The notice needs at least one line.");
         }
 
         var orderLines = await orders.LinesOfAsync(order.Id, cancellationToken).ConfigureAwait(false);

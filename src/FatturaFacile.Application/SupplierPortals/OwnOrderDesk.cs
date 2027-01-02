@@ -16,6 +16,7 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="store">The data.</param>
 /// <param name="catalogs">The catalogue of the suppliers.</param>
 /// <param name="itemIndex">The stock item each order line delivers, as the goods receipt resolves it.</param>
+/// <param name="quantities">The quantities still to announce.</param>
 public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollaborationStore store, IRepository<SupplierCatalog> catalogs, OrderLineItemIndex itemIndex, AsnQuantityCalculator quantities)
 {
     private const int MaxOrders = 200;

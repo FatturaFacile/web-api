@@ -29,8 +29,9 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="settings">The procurement settings of the tenant.</param>
 /// <param name="journal">The event log of the purchase orders.</param>
-/// <param name="notices">Moves the shipping notices the receipt quotes.</param>
 /// <param name="context">The tenant, the clock and the document number series.</param>
+/// <param name="notices">Moves the shipping notices the receipt quotes.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of one goods receipt.")]
 public sealed class PurchaseReceiptProcessor(
     IRepository<PurchaseOrderLine> orderLines,
     IRepository<PurchaseReceipt> receipts,
