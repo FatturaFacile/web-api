@@ -45,6 +45,21 @@ public sealed class SupplierPortalUser : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the last sign-in address.</summary>
     public string? LastLoginIp { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a second factor is asked at sign-in.</summary>
+    public bool TwoFactorEnabled { get; set; }
+
+    /// <summary>Gets or sets the second factor method, "totp" or "email".</summary>
+    public string? TwoFactorMethod { get; set; }
+
+    /// <summary>Gets or sets the encrypted authenticator secret.</summary>
+    public string? TwoFactorSecret { get; set; }
+
+    /// <summary>Gets or sets the encrypted secret of a setup that was not confirmed yet.</summary>
+    public string? TwoFactorPendingSecret { get; set; }
+
+    /// <summary>Gets or sets the time step of the last authenticator code used, so a code works once.</summary>
+    public long? TwoFactorLastStep { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

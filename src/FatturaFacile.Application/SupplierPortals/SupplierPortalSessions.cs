@@ -44,8 +44,24 @@ public sealed class SupplierPortalSessions(
             TenantId = identity.Supplier.TenantId,
             User = user is null
                 ? null
-                : new PortalUserDto(user.Id, user.SupplierId, user.Name, user.Email, user.OrgRole, user.Status, user.Locale, user.InvitedAt, user.SuspendedAt, user.LastLoginAt, user.LastLoginIp),
+                : PortalUserMapping.ToDto(user),
         };
+    }
+
+    /// <summary>Ends the sessions and pending sign-ins of a portal user; the caller saves.</summary>
+    /// <param name="userId">The user.</param>
+    /// <param name="exceptTokenId">A session that stays.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    public async Task RevokeAsync(Guid userId, Guid? exceptTokenId, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var open = await tokens.ListAsync(t => t.ScopeId == userId && t.RevokedAt == null, cancellationToken).ConfigureAwait(false);
+        foreach (var token in open.Where(t => t.Id != exceptTokenId))
+        {
+            token.Revoke(now);
+            tokens.Update(token);
+        }
     }
 
     /// <summary>Adds a session for a supplier of the current tenant; the caller saves it.</summary>

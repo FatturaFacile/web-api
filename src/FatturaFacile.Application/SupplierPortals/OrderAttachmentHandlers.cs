@@ -20,7 +20,8 @@ public sealed class OrderAttachmentHandlers(
     SupplierPortalContext context)
     : IRequestHandler<ListOrderAttachmentsQuery, IReadOnlyList<OrderAttachmentDto>>,
       IRequestHandler<UploadOrderAttachmentCommand, OrderAttachmentDto>,
-      IRequestHandler<RemoveOrderAttachmentCommand, bool>
+      IRequestHandler<RemoveOrderAttachmentCommand, bool>,
+      IRequestHandler<ShareOrderAttachmentCommand, OrderAttachmentDto>
 {
     /// <summary>The view of a shared file.</summary>
     /// <param name="share">The shared file.</param>
@@ -50,6 +51,56 @@ public sealed class OrderAttachmentHandlers(
     {
         ArgumentNullException.ThrowIfNull(request);
         return RemoveAsync(request.Id, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<OrderAttachmentDto> Handle(ShareOrderAttachmentCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ShareAsync(request, cancellationToken);
+    }
+
+    private async Task<OrderAttachmentDto> ShareAsync(ShareOrderAttachmentCommand request, CancellationToken cancellationToken)
+    {
+        var order = await store.RequireOrderAsync(request.OrderId, cancellationToken).ConfigureAwait(false);
+        var input = request.Input;
+        var lineId = input.PurchaseOrderLineId;
+        if (lineId is { } line && !await store.Lines.AnyAsync(l => l.Id == line && l.PurchaseOrderId == order.Id, cancellationToken).ConfigureAwait(false))
+        {
+            throw SupplierPortalErrors.Invalid("attachment_line_not_in_order", "purchase_order_line_id", "The line does not belong to the order.");
+        }
+
+        var shares = await store.Shares.ListAsync(s => s.PurchaseOrderId == order.Id, cancellationToken).ConfigureAwait(false);
+        var source = shares.FirstOrDefault(s => s.Id == input.AttachmentId)
+            ?? throw SupplierPortalErrors.Invalid("attachment_not_on_order", "attachment_id", "The file is not attached to the order.");
+        var existing = shares.FirstOrDefault(s => s.PurchaseOrderLineId == lineId && string.Equals(s.StoragePath, source.StoragePath, StringComparison.Ordinal));
+        var share = existing is null
+            ? new OrderAttachmentShare
+            {
+                PurchaseOrderId = order.Id,
+                PurchaseOrderLineId = lineId,
+                FileName = source.FileName,
+                MimeType = source.MimeType,
+                SizeBytes = source.SizeBytes,
+                StoragePath = source.StoragePath,
+                SharedBy = context.UserId,
+            }
+            : await store.Shares.GetByIdAsync(existing.Id, cancellationToken).ConfigureAwait(false) ?? existing;
+        share.Kind = input.Kind!;
+        share.Title = string.IsNullOrWhiteSpace(input.Title) ? null : input.Title.Trim();
+        if (existing is null)
+        {
+            share.AssignTenant(order.TenantId);
+            await store.Shares.AddAsync(share, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            store.Shares.Update(share);
+        }
+
+        await activity.BuyerAsync(order.SupplierId, "order_attachment_shared", "order_attachment", share.Id, cancellationToken).ConfigureAwait(false);
+        _ = await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return ToDto(share);
     }
 
     private async Task<IReadOnlyList<OrderAttachmentDto>> ListAsync(Guid orderId, CancellationToken cancellationToken)

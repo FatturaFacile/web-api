@@ -50,6 +50,9 @@ public sealed class CrmContactMergeTests(ApiFactory factory) : IClassFixture<Api
         "SupplierProfileChange.SupplierId",
         "SupplierQualificationAssessment.SupplierId",
         "SupplierRiskProfile.SupplierId",
+        "SelfBillingAgreement.SupplierId",
+        "SelfBillingRun.SupplierId",
+        "SupplierInvoiceSubmission.SupplierId",
         "VendorRatingSnapshot.SupplierId",
     ];
 

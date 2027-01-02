@@ -36,7 +36,7 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Exchange([FromBody] RedeemLinkInput input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new RedeemSupplierLinkCommand(input?.Token ?? string.Empty, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
+        SignedIn(await mediator.Send(new RedeemSupplierLinkCommand(input?.Token ?? string.Empty, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false));
 
     /// <summary>Mails a one-time code.</summary>
     /// <param name="input">The request body.</param>
@@ -59,7 +59,18 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Verify([FromBody] VerifyLoginInput input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new VerifySupplierLoginCommand(input?.Email, input?.Code, input?.Token, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
+        SignedIn(await mediator.Send(new VerifySupplierLoginCommand(input?.Email, input?.Code, input?.Token, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Finishes a sign-in with the second factor.</summary>
+    /// <param name="input">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpPost("auth/second-factor", Name = "supplier-self-service.auth.second-factor")]
+    [EnableRateLimiting(RateLimitingSettings.SupplierPortalAuthPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> SecondFactor([FromBody] SupplierSecondFactorInput input, CancellationToken cancellationToken) =>
+        SignedIn(await mediator.Send(new VerifySupplierSecondFactorCommand(input?.SecondFactorToken, input?.Code, SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false));
 
     /// <summary>The current session.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -90,6 +101,9 @@ public sealed class SupplierSelfServiceAuthController(ISender mediator, Resource
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> SignOutSession(CancellationToken cancellationToken) =>
         await SavedAsync(await mediator.Send(new LogoutSupplierCommand(PortalHttpRequest.BearerToken(Request), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false), StatusCodes.Status200OK).ConfigureAwait(false);
+
+    private OkObjectResult SignedIn(SupplierPortalSessionDto result) =>
+        result.SecondFactor is { } step ? Ok(ApiResponse.Success(step)) : Ok(ApiResponse.Success(result));
 
     private async Task<IActionResult> SavedAsync<T>(T result, int status)
     {

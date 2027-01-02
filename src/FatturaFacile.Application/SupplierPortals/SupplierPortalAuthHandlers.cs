@@ -2,9 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Portal.Common;
@@ -22,14 +22,17 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="sessions">The sessions.</param>
 /// <param name="activity">The activity recorder.</param>
 /// <param name="tenants">The tenant selection.</param>
+/// <param name="codes">The one-time codes.</param>
 /// <param name="mailer">The mailer.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the sign-in.")]
 public sealed class SupplierPortalAuthHandlers(
     SupplierPortalAuthStore store,
     SupplierPortalSessions sessions,
     SupplierActivityRecorder activity,
     ITenantProvider tenants,
+    SupplierPortalCodes codes,
     IPortalMailer mailer,
     TimeProvider clock,
     IUnitOfWork unitOfWork)
@@ -89,9 +92,6 @@ public sealed class SupplierPortalAuthHandlers(
     private static UnauthenticatedException Rejected() =>
         new("supplier_portal.errors.credentials_rejected", "The link or code is invalid or has expired.");
 
-    private static string HashCode(Guid challengeId, string code) =>
-        Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes($"{challengeId:N}|supplier-portal-code-v1"), Encoding.UTF8.GetBytes(code)));
-
     private async Task<LoginRequestedDto> HandleCoreAsync(RequestSupplierLoginCommand request, CancellationToken cancellationToken)
     {
         var started = clock.GetTimestamp();
@@ -107,7 +107,7 @@ public sealed class SupplierPortalAuthHandlers(
                 continue;
             }
 
-            var previous = await store.Tokens.ListAsync(t => t.ScopeId == account.Id && t.TokenType == SupplierPortalVocabulary.ChallengeTokenType && t.RevokedAt == null && t.UsedAt == null, cancellationToken).ConfigureAwait(false);
+            var previous = await OpenChallengesAsync(account.Id, cancellationToken).ConfigureAwait(false);
             foreach (var old in previous)
             {
                 old.Revoke(now);
@@ -123,7 +123,7 @@ public sealed class SupplierPortalAuthHandlers(
                 isSingleUse: true);
             challenge.AssignTenant(account.TenantId);
             challenge.LimitTo(SupplierPortalVocabulary.UserScope, account.Id);
-            challenge.SetOtp(HashCode(challenge.Id, code), now.AddMinutes(CodeMinutes));
+            challenge.SetOtp(SupplierPortalCodes.Hash(challenge.Id, code), now.AddMinutes(CodeMinutes));
             await store.Tokens.AddAsync(challenge, cancellationToken).ConfigureAwait(false);
             _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -182,7 +182,16 @@ public sealed class SupplierPortalAuthHandlers(
         // The redemption time is a concurrency token and is saved with the session: of two parallel requests only one gets one.
         link.RedeemedAt = now;
         var session = await SignInAsync(supplier, matches.Count > 0 ? matches[0] : null, "PORTAL_LINK_REDEEMED", client, cancellationToken).ConfigureAwait(false);
-        return session with { Purpose = link.Purpose, SubjectType = link.SubjectId is null ? null : link.Purpose, SubjectId = link.SubjectId };
+        var subjectType = link.SubjectId is null ? null : link.Purpose;
+        return session.SecondFactor is { } step
+            ? session with { SecondFactor = step with { Purpose = link.Purpose, SubjectId = link.SubjectId } }
+            : session with { Purpose = link.Purpose, SubjectType = subjectType, SubjectId = link.SubjectId };
+    }
+
+    private async Task<IReadOnlyList<PortalAccessToken>> OpenChallengesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var pending = await store.Tokens.ListAsync(t => t.ScopeId == userId && t.ScopeType == SupplierPortalVocabulary.UserScope && t.TokenType == SupplierPortalVocabulary.ChallengeTokenType && t.RevokedAt == null, cancellationToken).ConfigureAwait(false);
+        return [.. pending.Where(t => t.UsedAt == null)];
     }
 
     private async Task<SupplierPortalSessionDto> VerifyCodeAsync(string email, string code, SupplierPortalClient client, CancellationToken cancellationToken)
@@ -194,7 +203,7 @@ public sealed class SupplierPortalAuthHandlers(
         foreach (var account in accounts)
         {
             tenants.SetTenant(account.TenantId);
-            var open = await store.Tokens.ListAsync(t => t.ScopeId == account.Id && t.TokenType == SupplierPortalVocabulary.ChallengeTokenType && t.RevokedAt == null && t.UsedAt == null, cancellationToken).ConfigureAwait(false);
+            var open = await OpenChallengesAsync(account.Id, cancellationToken).ConfigureAwait(false);
             var candidate = open.FirstOrDefault(t => t.IsValid(now) && t.OtpHash is not null && t.OtpAttempts < MaxAttempts);
             if (candidate is null)
             {
@@ -210,7 +219,7 @@ public sealed class SupplierPortalAuthHandlers(
             }
 
             challenge.IncrementOtpAttempts();
-            if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(challenge.OtpHash!), Encoding.UTF8.GetBytes(HashCode(challenge.Id, digits))))
+            if (!SupplierPortalCodes.Matches(challenge, digits))
             {
                 if (challenge.OtpAttempts >= MaxAttempts)
                 {
@@ -232,6 +241,11 @@ public sealed class SupplierPortalAuthHandlers(
 
     private async Task<SupplierPortalSessionDto> SignInAsync(Supplier supplier, SupplierPortalUser? user, string action, SupplierPortalClient client, CancellationToken cancellationToken)
     {
+        if (user is { TwoFactorEnabled: true })
+        {
+            return await AskSecondFactorAsync(supplier, user, cancellationToken).ConfigureAwait(false);
+        }
+
         var session = await sessions.OpenAsync(supplier, user, cancellationToken).ConfigureAwait(false);
         if (user is not null)
         {
@@ -246,6 +260,24 @@ public sealed class SupplierPortalAuthHandlers(
         await store.Logs.AddAsync(log, cancellationToken).ConfigureAwait(false);
         await SaveOrRejectAsync(cancellationToken).ConfigureAwait(false);
         return session;
+    }
+
+    private async Task<SupplierPortalSessionDto> AskSecondFactorAsync(Supplier supplier, SupplierPortalUser user, CancellationToken cancellationToken)
+    {
+        // A suspended user or a blocked supplier is refused before any code is sent.
+        if (string.Equals(user.Status, SupplierPortalVocabulary.UserSuspended, StringComparison.Ordinal))
+        {
+            throw SupplierPortalErrors.SessionRequired();
+        }
+
+        await SaveOrRejectAsync(cancellationToken).ConfigureAwait(false);
+        var mailed = string.Equals(user.TwoFactorMethod, SupplierTwoFactorHandlers.Email, StringComparison.Ordinal);
+        var token = await codes.IssueAsync(supplier, user, SupplierPortalCodes.SecondFactorScope, mailed, cancellationToken).ConfigureAwait(false);
+        var expiresAt = clock.GetUtcNow().UtcDateTime.AddMinutes(CodeMinutes);
+        return new SupplierPortalSessionDto(Token: null, expiresAt, supplier.Id, supplier.CompanyName, UserId: null, UserName: null, SupplierPortalVocabulary.GuestRole)
+        {
+            SecondFactor = new SupplierSecondFactorDto(token, user.TwoFactorMethod!, CodeMinutes * 60),
+        };
     }
 
     private async Task SaveOrRejectAsync(CancellationToken cancellationToken)

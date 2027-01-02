@@ -109,6 +109,19 @@ public sealed class SupplierPortalOrderCollaborationController(ISender mediator)
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(await mediator.Send(command, cancellationToken).ConfigureAwait(false)));
     }
 
+    /// <summary>Shares a file already attached to the order, for a line or the whole order.</summary>
+    /// <param name="id">The order.</param>
+    /// <param name="input">The request body.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task with the response.</returns>
+    [HttpPost("purchase-orders/{id:guid}/attachments/share", Name = "supplier-portal.order-attachments.share")]
+    [ModuleAccess(SupplierPortalVocabulary.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Share(Guid id, [FromBody] ShareOrderAttachmentInput input, CancellationToken cancellationToken) =>
+        StatusCode(StatusCodes.Status201Created, ApiResponse.Success(await mediator.Send(new ShareOrderAttachmentCommand(id, input), cancellationToken).ConfigureAwait(false)));
+
     /// <summary>Stops sharing a file.</summary>
     /// <param name="id">The shared file.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

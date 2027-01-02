@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.SupplierPortals;
 
 /// <summary>A supplier session; the token is only present when it was just issued.</summary>
@@ -33,7 +35,12 @@ public sealed record SupplierPortalSessionDto(string? Token, DateTime ExpiresAt,
     public SupplierSessionSupplierDto Supplier => new(SupplierId, CompanyName, TenantId);
 
     /// <summary>Gets the session window.</summary>
-    public SupplierSessionWindowDto Session => new(ExpiresAt, TwoFactorVerified: false);
+    /// <remarks>A user with a second factor only gets a session through it, and enabling it ends the other sessions.</remarks>
+    public SupplierSessionWindowDto Session => new(ExpiresAt, User?.TwoFactorEnabled ?? false);
+
+    /// <summary>Gets the second step asked instead of a session; set only when a sign-in is not finished.</summary>
+    [JsonIgnore]
+    public SupplierSecondFactorDto? SecondFactor { get; init; }
 
     /// <summary>Gets the purpose of the redeemed link.</summary>
     public string? Purpose { get; init; }

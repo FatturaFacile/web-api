@@ -16,4 +16,11 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="SuspendedAt">Suspension time.</param>
 /// <param name="LastLoginAt">Last sign-in.</param>
 /// <param name="LastLoginIp">Last sign-in address.</param>
-public sealed record PortalUserDto(Guid Id, Guid SupplierId, string Name, string Email, string OrgRole, string Status, string? Locale, DateTime? InvitedAt, DateTime? SuspendedAt, DateTime? LastLoginAt, string? LastLoginIp);
+public sealed record PortalUserDto(Guid Id, Guid SupplierId, string Name, string Email, string OrgRole, string Status, string? Locale, DateTime? InvitedAt, DateTime? SuspendedAt, DateTime? LastLoginAt, string? LastLoginIp)
+{
+    /// <summary>Gets or initializes a value indicating whether a second factor is asked at sign-in.</summary>
+    public bool TwoFactorEnabled { get; init; }
+
+    /// <summary>Gets the second factor method.</summary>
+    public string? TwoFactorMethod { get; init; }
+}
