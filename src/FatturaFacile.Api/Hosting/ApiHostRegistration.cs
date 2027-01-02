@@ -205,6 +205,7 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<MdmBatchHostedService>();
         _ = services.AddSingleton<QmcScheduleRunner>();
         _ = services.AddHostedService<QmcScheduleHostedService>();
+        _ = services.AddHostedService<FatturaFacile.Api.Crm.CrmAutomationHostedService>();
         _ = services.AddSingleton<CmmsScheduleRunner>();
         _ = services.AddHostedService<CmmsScheduleHostedService>();
         _ = services.AddSingleton<CertifiedMailRunner>();

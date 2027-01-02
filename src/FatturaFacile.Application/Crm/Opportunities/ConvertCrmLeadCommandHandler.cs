@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Crm.Accounts;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Crm.Consents;
 using FatturaFacile.Application.Crm.Pipelines;
@@ -29,6 +30,7 @@ namespace FatturaFacile.Application.Crm.Opportunities;
 /// <param name="clock">The clock.</param>
 /// <param name="consents">The consent register.</param>
 /// <param name="members">The campaign members.</param>
+/// <param name="automation">The automation triggers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ConvertCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
@@ -45,6 +47,7 @@ public sealed class ConvertCrmLeadCommandHandler(
     IDateTimeProvider clock,
     CrmConsentService consents,
     IRepository<CrmCampaignMember> members,
+    CrmAutomationEnroller automation,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ConvertCrmLeadCommand, CrmConversionDto>
 {
@@ -206,6 +209,11 @@ public sealed class ConvertCrmLeadCommandHandler(
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await consents.CarryOverAsync(fromContactId: null, leadId, contactId, toLeadId: null, "lead_conversion", cancellationToken).ConfigureAwait(false);
+        if (!linked)
+        {
+            _ = await automation.EnrollFromTriggerAsync(CrmAutomationTriggers.ContactCreated, contactId, leadId: null, cancellationToken).ConfigureAwait(false);
+        }
+
         var accountDto = (await accountPresenter.PresentAsync([account], cancellationToken).ConfigureAwait(false))[0];
         return new CrmConversionDto
         {

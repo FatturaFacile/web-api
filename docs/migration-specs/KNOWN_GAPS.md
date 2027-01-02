@@ -338,11 +338,13 @@ Every mailer of the platform sends through the server of the `Mail` configuratio
 - Dunning over SMS, WhatsApp and PEC and report delivery over Telegram, webhook and SFTP still have no transport.
 - Bounces and delivery receipts are not read back.
 
-## CRM (GAP-01..GAP-06, partial)
+## CRM (GAP-01..GAP-06)
 
 Pipelines and stages, accounts, leads, opportunities, activities and loss reasons, then lead sources, capture webhooks, scoring, routing, duplicates, settings, the pipeline, conversion and activity reports, forecasts, sales quotas, territories, customer 360 and timeline, the activity reminder job, campaigns, segments, the consent register, contact merges, partner tiers, partners, deal registrations and market development funds are ported. Still open:
 
-- Not built yet: automation sequences and enrollments, and CPQ (pricing rules, quote configurations, discount thresholds).
+- A quote configuration cannot take its price from a saved product configuration: the product configurator (T2-39/T2-40) is not migrated. `ICrmProductConfigurationLookup` answers that no configuration can be quoted until that module implements it.
+- A task step of an automation sequence is written to the step log only; Laravel creates no activity for it either.
+- The automation runs hourly in the API process (`Crm:Automation:Enabled`) with no lock across instances: run one instance, or disable it on the others, so a step is not sent twice.
 - Campaign types have no route, and a campaign cannot be changed or deleted: Laravel has neither and no screen asks for them.
 - CRM consents are entries of the privacy consent ledger, so every module that sends messages honours them. The communication module still evaluates a `leads` segment over contacts of type lead, not over CRM leads.
 - A campaign is sent inside the request, one member at a time; without a mail server the answer is 503.

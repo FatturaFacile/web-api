@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
@@ -20,6 +21,7 @@ namespace FatturaFacile.Application.Crm.Contacts;
 /// <param name="addresses">The address repository.</param>
 /// <param name="persons">The person repository.</param>
 /// <param name="tenants">The tenant provider.</param>
+/// <param name="automation">The automation triggers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class SaveContactCommandHandler(
@@ -27,6 +29,7 @@ public sealed class SaveContactCommandHandler(
     IRepository<ContactAddress> addresses,
     IRepository<ContactPerson> persons,
     ITenantProvider tenants,
+    CrmAutomationEnroller automation,
     IUnitOfWork unitOfWork,
     IMapper mapper)
     : IRequestHandler<SaveContactCommand, ContactDto>
@@ -175,6 +178,11 @@ public sealed class SaveContactCommandHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (command.Id is null)
+        {
+            _ = await automation.EnrollFromTriggerAsync(CrmAutomationTriggers.ContactCreated, contact.Id, leadId: null, cancellationToken).ConfigureAwait(false);
+        }
+
         var storedAddresses = await addresses.ListAsync(a => a.ContactId == contact.Id, cancellationToken).ConfigureAwait(false);
         var storedPersons = await persons.ListAsync(p => p.ContactId == contact.Id, cancellationToken).ConfigureAwait(false);
         return ContactProjection.Assemble(mapper, contact, storedAddresses, storedPersons);

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
@@ -17,6 +18,7 @@ namespace FatturaFacile.Application.Crm.Accounts;
 /// <param name="parties">The parties.</param>
 /// <param name="references">The references.</param>
 /// <param name="presenter">The presenter.</param>
+/// <param name="automation">The automation triggers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmAccountCommandHandler(
     IRepository<CrmAccount> accounts,
@@ -25,6 +27,7 @@ public sealed class SaveCrmAccountCommandHandler(
     CrmPartyResolver parties,
     CrmReferences references,
     CrmAccountPresenter presenter,
+    CrmAutomationEnroller automation,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCrmAccountCommand, CrmAccountDto>
 {
@@ -83,22 +86,23 @@ public sealed class SaveCrmAccountCommandHandler(
         return changed;
     }
 
-    private async Task<Contact> ResolveContactAsync(SaveCrmAccountCommand command, CancellationToken cancellationToken)
+    private async Task<(Contact Contact, bool Created)> ResolveContactAsync(SaveCrmAccountCommand command, CancellationToken cancellationToken)
     {
         if (command.ContactId.Value is { } id)
         {
-            return await contacts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CrmReferences.Unknown("contact_id");
+            var chosen = await contacts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw CrmReferences.Unknown("contact_id");
+            return (chosen, false);
         }
 
         var found = await parties.FindUniqueAsync(command.VatNumber.Value, command.FiscalCode.Value, command.Email.Value, cancellationToken).ConfigureAwait(false);
         if (found is not null)
         {
-            return found;
+            return (found, false);
         }
 
         var contact = await parties.CreateAsync(command.Country.Value, command.Name.Value, firstName: null, lastName: null, cancellationToken).ConfigureAwait(false);
         _ = SyncMasterData(contact, command);
-        return contact;
+        return (contact, true);
     }
 
     private async Task<CrmAccountDto> HandleCoreAsync(SaveCrmAccountCommand request, CancellationToken cancellationToken)
@@ -108,6 +112,7 @@ public sealed class SaveCrmAccountCommandHandler(
         await references.EnsureAccountAsync(request.ParentAccountId.Value, "parent_account_id", cancellationToken).ConfigureAwait(false);
         CrmAccount account;
         Contact? contact = null;
+        var createdContact = false;
         if (request.Id is { } id)
         {
             account = await accounts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
@@ -143,7 +148,7 @@ public sealed class SaveCrmAccountCommandHandler(
         }
         else
         {
-            contact = await ResolveContactAsync(request, cancellationToken).ConfigureAwait(false);
+            (contact, createdContact) = await ResolveContactAsync(request, cancellationToken).ConfigureAwait(false);
             account = new CrmAccount
             {
                 AccountNumber = "ACC-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
@@ -157,6 +162,11 @@ public sealed class SaveCrmAccountCommandHandler(
 
         Apply(account, request);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (createdContact)
+        {
+            _ = await automation.EnrollFromTriggerAsync(CrmAutomationTriggers.ContactCreated, contact!.Id, leadId: null, cancellationToken).ConfigureAwait(false);
+        }
+
         return (await presenter.PresentAsync([account], cancellationToken).ConfigureAwait(false))[0];
     }
 }

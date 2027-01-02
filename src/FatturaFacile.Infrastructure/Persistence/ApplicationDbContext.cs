@@ -1780,6 +1780,27 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the CRM partners.</summary>
     public DbSet<CrmPartner> CrmPartners => Set<CrmPartner>();
 
+    /// <summary>Gets the CRM pricing rules.</summary>
+    public DbSet<CrmPricingRule> CrmPricingRules => Set<CrmPricingRule>();
+
+    /// <summary>Gets the CRM discount thresholds.</summary>
+    public DbSet<CrmDiscountThreshold> CrmDiscountThresholds => Set<CrmDiscountThreshold>();
+
+    /// <summary>Gets the CRM quote configurations.</summary>
+    public DbSet<CrmQuoteConfiguration> CrmQuoteConfigurations => Set<CrmQuoteConfiguration>();
+
+    /// <summary>Gets the CRM automation sequences.</summary>
+    public DbSet<CrmAutomationSequence> CrmAutomationSequences => Set<CrmAutomationSequence>();
+
+    /// <summary>Gets the CRM automation steps.</summary>
+    public DbSet<CrmAutomationStep> CrmAutomationSteps => Set<CrmAutomationStep>();
+
+    /// <summary>Gets the CRM automation enrolments.</summary>
+    public DbSet<CrmAutomationEnrollment> CrmAutomationEnrollments => Set<CrmAutomationEnrollment>();
+
+    /// <summary>Gets the CRM automation step logs.</summary>
+    public DbSet<CrmAutomationStepLog> CrmAutomationStepLogs => Set<CrmAutomationStepLog>();
+
     /// <summary>Gets the CRM deal registrations.</summary>
     public DbSet<CrmDealRegistration> CrmDealRegistrations => Set<CrmDealRegistration>();
 

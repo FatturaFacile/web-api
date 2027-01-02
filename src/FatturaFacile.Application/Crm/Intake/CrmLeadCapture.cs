@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Leads;
 using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.Outbox.Contracts;
@@ -26,6 +27,7 @@ namespace FatturaFacile.Application.Crm.Intake;
 /// <param name="events">The domain events.</param>
 /// <param name="tenants">The tenant.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="automation">The automation triggers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the capture.")]
 public sealed class CrmLeadCapture(
@@ -41,6 +43,7 @@ public sealed class CrmLeadCapture(
     IDomainEventCollector events,
     ITenantProvider tenants,
     IDateTimeProvider clock,
+    CrmAutomationEnroller automation,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Captures a lead.</summary>
@@ -160,6 +163,7 @@ public sealed class CrmLeadCapture(
         _ = await router.RouteAsync(lead, cancellationToken).ConfigureAwait(false);
         Announce(lead);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _ = await automation.EnrollFromTriggerAsync(CrmAutomationTriggers.LeadCreated, contactId: null, lead.Id, cancellationToken).ConfigureAwait(false);
         var details = new Dictionary<string, object?>(StringComparer.Ordinal) { ["lead_source_id"] = sourceId?.ToString(), ["score"] = lead.Score };
         await audit.RecordAsync("LEAD_CREATED", nameof(CrmLead), lead.Id, details, cancellationToken).ConfigureAwait(false);
         if (lead.AssignedUserId is { } assignee)
