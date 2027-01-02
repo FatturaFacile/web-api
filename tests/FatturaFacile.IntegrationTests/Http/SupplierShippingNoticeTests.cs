@@ -3,7 +3,6 @@
 // </copyright>
 
 using System.Net;
-using System.Text.Json;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.ConsignmentStockTestSupport;
@@ -99,7 +98,7 @@ public sealed class SupplierShippingNoticeTests(CustomerPortalTests.PortalApiFac
 
     private static async Task<Guid> LineAsync(HttpClient portal, Guid order)
     {
-        JsonElement workspace = await DataAsync(portal, $"{Self}/purchase-orders/{order}/workspace");
+        var workspace = await DataAsync(portal, $"{Self}/purchase-orders/{order}/workspace");
         return workspace.GetProperty("lines")[0].GetProperty("id").GetGuid();
     }
 
