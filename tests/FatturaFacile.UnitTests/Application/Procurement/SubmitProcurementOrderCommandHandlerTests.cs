@@ -5,7 +5,9 @@
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Workflows;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Procurement;
@@ -33,6 +35,7 @@ public sealed class SubmitProcurementOrderCommandHandlerTests : IDisposable
     public async Task Handle_AMatchingMatrixTierPutsTheOrderOnHoldForApproval()
     {
         _ = _harness.AddMatrix("M", levels: [1]);
+        _harness.People.Setup(p => p.MembersWithRoleAsync(TenantRoles.Owner, It.IsAny<CancellationToken>())).ReturnsAsync([Guid.NewGuid()]);
         var order = Draft(500m, withLine: true);
 
         var dto = await _harness.Send(new SubmitProcurementOrderCommand(order.Id));
@@ -40,6 +43,20 @@ public sealed class SubmitProcurementOrderCommandHandlerTests : IDisposable
         Assert.Equal((PurchaseOrderStatus.PendingApproval, true, _harness.Now), (dto.Status, dto.IsLocked, dto.SubmittedAt));
         Assert.Null(dto.ApprovedAt);
         Assert.Equal("submitted", Assert.Single(_harness.Events).Name);
+        var instance = Assert.Single(_harness.Repository<WorkflowInstance>().Items);
+        Assert.Equal((order.Id, order.WorkflowInstanceId), (instance.ApprovableId, instance.Id));
+    }
+
+    [Fact]
+    public async Task Handle_RefusesAnApprovalThatNobodyElseCanGive()
+    {
+        _ = _harness.AddMatrix("M", levels: [1]);
+        var order = Draft(500m, withLine: true);
+
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Send(new SubmitProcurementOrderCommand(order.Id)));
+
+        Assert.Contains("approval", error.Errors.Keys);
+        Assert.Equal(PurchaseOrderStatus.Draft, order.Status);
     }
 
     [Fact]

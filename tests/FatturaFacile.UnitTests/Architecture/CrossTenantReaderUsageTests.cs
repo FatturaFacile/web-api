@@ -74,6 +74,11 @@ public sealed class CrossTenantReaderUsageTests
         // A purchasing consortium joins companies by consent: its reads name the invited company or the members that accepted the invitation,
         // and the statements name the company being charged.
         // RtiPortalHandlers opens a statement link by the hash of its random token, refuses an expired one and pins the request to its company.
+        // CrmIntakeAuthenticator finds an active lead source by its identifier or a web-to-lead address by its token, pins the request to
+        // the company that owns it, and the delivery is only accepted with a signature, API key or secret of that record.
+        // DockPublicHandlers opens a booking by the hash of its link token, by its random gate code or by its reference together with a plate
+        // of the vehicle (the public controller is rate limited), then pins the request to the tenant of the booking.
+        // DockBookingHandlers only counts the bookings holding a new random reference (no row is returned).
         string[] reviewed =
         [
             nameof(ApiKeyAuthenticator),
@@ -84,6 +89,9 @@ public sealed class CrossTenantReaderUsageTests
             nameof(ConsortiumDemandCollector),
             nameof(ContractSigningGate),
             nameof(CreateClassroomCohortCommandHandler),
+            nameof(FatturaFacile.Application.Crm.Intake.CrmIntakeAuthenticator),
+            nameof(FatturaFacile.Application.DockScheduling.DockBookingHandlers),
+            nameof(FatturaFacile.Application.DockScheduling.DockPublicHandlers),
             nameof(EnrolmentFormResolver),
             nameof(GatewayAuthenticator),
             nameof(GetNetworkFiguresQueryHandler),

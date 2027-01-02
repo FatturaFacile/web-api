@@ -29,6 +29,7 @@ using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Application.SupplierMaster;
+using FatturaFacile.Application.Workflows;
 using FatturaFacile.Application.Workflows.Instances;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
@@ -71,6 +72,7 @@ public sealed class ProcurementHarness : IDisposable
         CurrentUser.SetupGet(u => u.UserId).Returns(() => ActingUser);
         Calendar.Setup(c => c.TodayAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => Today);
         UnitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        People.Setup(p => p.MembersWithRoleAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         UnitOfWork.Setup(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Transaction.Object);
         Clock.SetupGet(c => c.UtcNow).Returns(() => Now);
         Sequence.Setup(s => s.NextAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -123,6 +125,12 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton<MobilePushService>();
         _ = services.AddProcurement();
         _ = services.AddBuying();
+
+        // Approving, cancelling and submitting vote on, close or start the approval workflow of the document.
+        _ = services.AddWorkflows();
+        _ = services.AddSingleton(Mock.Of<IWorkflowSubjectDirectory>());
+        _ = services.AddSingleton(Mock.Of<IModuleAccessGate>());
+        _ = services.AddSingleton<IAuditKeyring>(new AuditKeyring(Microsoft.Extensions.Options.Options.Create(new AuditLedgerOptions())));
         _ = services.AddSupplierMaster();
 
         // The purchase and payment gates also read the compliance dossier of the supplier portal.
