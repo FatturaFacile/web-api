@@ -68,7 +68,7 @@ public sealed class SupplierSelfServiceOrdersController(ISender mediator) : Cont
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Confirm(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ConfirmOrderInput? input, CancellationToken cancellationToken) =>
-        Ok(ApiResponse.Success(await mediator.Send(new ConfirmOwnOrderCommand(PortalHttpRequest.BearerToken(Request), id, input ?? new ConfirmOrderInput(null, null), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
+        Ok(ApiResponse.Success(await mediator.Send(new ConfirmOwnOrderCommand(PortalHttpRequest.BearerToken(Request), id, input ?? new ConfirmOrderInput(ConfirmationNumber: null, Notes: null), SupplierPortalHttp.Client(HttpContext)), cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Lists the files shared on an order.</summary>
     /// <param name="id">The identifier.</param>
