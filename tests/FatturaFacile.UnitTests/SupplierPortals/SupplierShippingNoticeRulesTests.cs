@@ -13,14 +13,14 @@ public sealed class SupplierShippingNoticeRulesTests
     /// <summary>Separators and the application identifier of a scan are removed.</summary>
     /// <param name="raw">The typed code.</param>
     [Theory]
-    [InlineData("376123450000000018")]
-    [InlineData("(00) 376123450000000018")]
-    [InlineData("3761-2345 0000000018")]
+    [InlineData("376123450000000016")]
+    [InlineData("(00) 376123450000000016")]
+    [InlineData("3761-2345 0000000016")]
     public void Sscc_IsNormalized(string raw)
     {
         var code = SupplierSscc.Normalize(raw);
 
-        Assert.Equal("376123450000000018", code);
+        Assert.Equal("376123450000000016", code);
         Assert.True(SupplierSscc.IsValid(code));
     }
 
