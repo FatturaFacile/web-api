@@ -4,6 +4,8 @@
 
 using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Domain.CustomerSatisfaction;
+using FatturaFacile.UnitTests.TestDoubles;
+using Moq;
 
 namespace FatturaFacile.UnitTests.Application;
 
@@ -99,5 +101,28 @@ public sealed class CustomerSatisfactionRecoveryTests
         Assert.Null(SurveyVoiceFormats.ExtensionOf(null));
         Assert.Equal("audio/mpeg", SurveyVoiceFormats.ContentTypeOf("a/voice/b.mp3"));
         Assert.Equal("application/octet-stream", SurveyVoiceFormats.ContentTypeOf("a/voice/b.bin"));
+    }
+
+    /// <summary>Erasing a customer removes the words, the audio and the address of the answers and keeps the score.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task Erasure_WipesTheAnswers()
+    {
+        var customer = Guid.NewGuid();
+        var responses = new InMemoryRepository<SurveyResponse>();
+        var voices = new Mock<ISurveyVoiceStore>();
+        await responses.AddAsync(
+            new SurveyResponse { CustomerId = customer, Score = 3, CommentText = "Bad", VoicePath = "a/voice/b.webm", ClientIp = "203.0.113.7" },
+            CancellationToken.None);
+        var eraser = new SurveyPrivacyEraser(responses, voices.Object);
+
+        Assert.Equal(1, await eraser.AnonymiseAsync(customer, CancellationToken.None));
+        Assert.Equal(0, await eraser.AnonymiseAsync(customer, CancellationToken.None));
+        var row = Assert.Single(await responses.ListAsync(cancellationToken: CancellationToken.None));
+        Assert.Null(row.CommentText);
+        Assert.Null(row.VoicePath);
+        Assert.Null(row.ClientIp);
+        Assert.Equal(3, row.Score);
+        voices.Verify(v => v.Delete("a/voice/b.webm"), Times.Once);
     }
 }

@@ -24,6 +24,7 @@ public static class CustomerSatisfactionRegistration
         _ = services.AddScoped<SurveyPublicAccess>();
         _ = services.AddScoped<DetractorRecovery>();
         _ = services.AddScoped<SurveyAnswerViews>();
+        _ = services.AddScoped<SurveyPrivacyEraser>();
         return services;
     }
 }

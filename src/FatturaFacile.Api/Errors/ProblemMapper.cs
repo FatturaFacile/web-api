@@ -2,8 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.Behaviors;
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.OpenApiInvoice;

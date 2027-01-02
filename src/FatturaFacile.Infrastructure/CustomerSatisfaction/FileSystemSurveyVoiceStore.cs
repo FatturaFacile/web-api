@@ -28,6 +28,16 @@ public sealed class FileSystemSurveyVoiceStore(IOptions<CustomerSatisfactionOpti
         return File.Exists(full) ? await File.ReadAllBytesAsync(full, cancellationToken).ConfigureAwait(false) : null;
     }
 
+    /// <inheritdoc/>
+    public void Delete(string path)
+    {
+        var full = Resolve(path);
+        if (File.Exists(full))
+        {
+            File.Delete(full);
+        }
+    }
+
     private string Resolve(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
