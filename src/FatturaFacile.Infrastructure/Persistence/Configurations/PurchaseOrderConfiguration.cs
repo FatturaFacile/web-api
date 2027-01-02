@@ -55,6 +55,7 @@ public sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purcha
         _ = builder.HasIndex(o => new { o.TenantId, o.Date });
         _ = builder.HasIndex(o => o.CompanyId);
         _ = builder.HasIndex(o => o.SupplierContractId);
+        _ = builder.Property(o => o.CollaborationRevision).IsConcurrencyToken();
     }
 
     private static void MapProcurementColumns(EntityTypeBuilder<PurchaseOrder> builder)

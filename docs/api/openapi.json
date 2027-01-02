@@ -311370,6 +311370,471 @@
         }
       }
     },
+    "/api/v1/supplier-portal/asns": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Lists the incoming notices.",
+        "operationId": "supplier-portal.asns.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "description": "The supplier filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "purchase_order_id",
+            "in": "query",
+            "description": "The order filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ddt",
+            "in": "query",
+            "description": "Part of the delivery note number.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sscc",
+            "in": "query",
+            "description": "A logistic unit code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/lookup": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Finds a notice by SSCC, notice number or delivery note number.",
+        "operationId": "supplier-portal.asns.lookup",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "The code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Reads a notice.",
+        "operationId": "supplier-portal.asns.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}/receiving": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Reads the receiving data of a notice or of one of its units.",
+        "operationId": "supplier-portal.asns.receiving",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sscc",
+            "in": "query",
+            "description": "The only unit wanted.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}/start-receiving": {
+      "post": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Starts receiving a notice.",
+        "operationId": "supplier-portal.asns.start-receiving",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}/receipts": {
+      "post": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Books a posted goods receipt on a notice.",
+        "operationId": "supplier-portal.asns.receipts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The receipt.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnReceiptInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnReceiptInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnReceiptInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}/packing-list": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Downloads the packing list.",
+        "operationId": "supplier-portal.asns.packing-list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-portal/asns/{id}/sscc-labels": {
+      "get": {
+        "tags": [
+          "SupplierPortalAsns"
+        ],
+        "summary": "Downloads the SSCC labels.",
+        "operationId": "supplier-portal.asns.sscc-labels",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sscc",
+            "in": "query",
+            "description": "The only unit to print.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supplier-portal/summary": {
       "get": {
         "tags": [
@@ -315431,6 +315896,556 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Lists the supplier's notices.",
+        "operationId": "supplier-self-service.asns.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purchase_order_id",
+            "in": "query",
+            "description": "The order filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Creates a draft notice.",
+        "operationId": "supplier-self-service.asns.store",
+        "requestBody": {
+          "description": "The content.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns/{id}": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Reads one notice.",
+        "operationId": "supplier-self-service.asns.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Replaces the content of a draft.",
+        "operationId": "supplier-self-service.asns.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The content.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns/{id}/submit": {
+      "post": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Sends a draft to the buyer.",
+        "operationId": "supplier-self-service.asns.submit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns/{id}/cancel": {
+      "post": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Cancels a notice that is not being received.",
+        "operationId": "supplier-self-service.asns.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The reason.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnCancelInput"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnCancelInput"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AsnCancelInput"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns/{id}/packing-list": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Downloads the packing list.",
+        "operationId": "supplier-self-service.asns.packing-list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supplier-self-service/asns/{id}/sscc-labels": {
+      "get": {
+        "tags": [
+          "SupplierSelfServiceAsns"
+        ],
+        "summary": "Downloads the SSCC labels.",
+        "operationId": "supplier-self-service.asns.sscc-labels",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The notice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sscc",
+            "in": "query",
+            "description": "The only unit to print.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -485596,6 +486611,265 @@
           },
           "duplicate": {
             "type": "boolean"
+          }
+        }
+      },
+      "AsnCancelInput": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AsnInput": {
+        "required": [
+          "purchase_order_id",
+          "supplier_ddt_number",
+          "supplier_ddt_date",
+          "ship_date",
+          "expected_arrival_date",
+          "carrier_name",
+          "tracking_number",
+          "packages_count",
+          "gross_weight_kg",
+          "notes",
+          "lines",
+          "logistic_units"
+        ],
+        "type": "object",
+        "properties": {
+          "purchase_order_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "supplier_ddt_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplier_ddt_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "ship_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "expected_arrival_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "carrier_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tracking_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "packages_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gross_weight_kg": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AsnLineInput"
+            }
+          },
+          "logistic_units": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AsnUnitInput"
+            }
+          }
+        }
+      },
+      "AsnLineInput": {
+        "required": [
+          "purchase_order_line_id",
+          "quantity_shipped",
+          "supplier_lot_number",
+          "production_date",
+          "lot_expiry_date",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "purchase_order_line_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "quantity_shipped": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "supplier_lot_number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "production_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lot_expiry_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AsnReceiptInput": {
+        "required": [
+          "purchase_receipt_id"
+        ],
+        "type": "object",
+        "properties": {
+          "purchase_receipt_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "AsnUnitInput": {
+        "required": [
+          "sscc",
+          "unit_type",
+          "gross_weight_kg",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "sscc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unit_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gross_weight_kg": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AsnUnitLineInput"
+            }
+          }
+        }
+      },
+      "AsnUnitLineInput": {
+        "required": [
+          "line_number",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "line_number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -750340,6 +751614,9 @@
       "name": "SupplierPortalAccess"
     },
     {
+      "name": "SupplierPortalAsns"
+    },
+    {
       "name": "SupplierPortalBankChanges"
     },
     {
@@ -750365,6 +751642,9 @@
     },
     {
       "name": "SupplierSelfService"
+    },
+    {
+      "name": "SupplierSelfServiceAsns"
     },
     {
       "name": "SupplierSelfServiceAuth"

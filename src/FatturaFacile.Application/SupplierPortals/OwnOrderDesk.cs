@@ -16,7 +16,8 @@ namespace FatturaFacile.Application.SupplierPortals;
 /// <param name="store">The data.</param>
 /// <param name="catalogs">The catalogue of the suppliers.</param>
 /// <param name="itemIndex">The stock item each order line delivers, as the goods receipt resolves it.</param>
-public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollaborationStore store, IRepository<SupplierCatalog> catalogs, OrderLineItemIndex itemIndex)
+/// <param name="quantities">The quantities still to announce.</param>
+public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollaborationStore store, IRepository<SupplierCatalog> catalogs, OrderLineItemIndex itemIndex, AsnQuantityCalculator quantities)
 {
     private const int MaxOrders = 200;
 
@@ -89,7 +90,7 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         return tracked && (requirements.ExpiryRequired || rotated);
     }
 
-    private static OrderWorkspaceLineDto Line(PurchaseOrderLine l, string? partNumber, StockItem? item) => new(
+    private static OrderWorkspaceLineDto Line(PurchaseOrderLine l, string? partNumber, StockItem? item, AsnCapacity capacity) => new(
         l.Id,
         l.LineNumber,
         l.Description,
@@ -108,7 +109,10 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
         l.PromisedDeliveryDate,
         l.IsClosed,
         TrackingRequirements.Of(item).LotRequired,
-        ExpiryRequired(item));
+        ExpiryRequired(item),
+        ProcurementDecimal.Text(capacity.Reserved, 4),
+        ProcurementDecimal.Text(capacity.Shippable, 4),
+        ProcurementDecimal.Text(capacity.MaxShippable, 4));
 
     private async Task<OwnOrderDetailDto> ReadDetailAsync(OwnOrderSession session, CancellationToken cancellationToken)
     {
@@ -165,14 +169,14 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
             state = "change_pending";
         }
 
-        // Shipping notices are not served yet, so none can be created and nothing is reserved on one.
+        var capacity = await quantities.ForLinesAsync(order.SupplierId, lines, excludeAsnId: null, cancellationToken).ConfigureAwait(false);
         var collaboration = new OrderCollaborationDto(
             state,
             open?.Id,
             latest is null ? null : new LatestProposalDto(latest.Id, latest.Status, latest.DecisionReason, latest.DecidedAt),
             open is null && string.Equals(order.Status, PurchaseOrderStatus.Sent, StringComparison.Ordinal),
             open is null && collaborative,
-            CanCreateAsn: false,
+            CanCreateAsn: collaborative,
             shared.Count);
         return new OrderWorkspaceDto(
             order.Id,
@@ -187,7 +191,7 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
             ProcurementDecimal.Text(order.TotalGross, 2),
             order.PaymentTermsCode,
             order.Incoterms,
-            [.. lines.Select(l => Line(l, l.SupplierCatalogId is { } catalogId ? partNumbers.GetValueOrDefault(catalogId) : null, items.GetValueOrDefault(l.Id)))],
+            [.. lines.Select(l => Line(l, l.SupplierCatalogId is { } catalogId ? partNumbers.GetValueOrDefault(catalogId) : null, items.GetValueOrDefault(l.Id), capacity[l.Id]))],
             confirmation is null ? null : new WorkspaceConfirmationDto(confirmation.ConfirmationNumber, confirmation.ConfirmedAt, confirmation.HasVariance),
             collaboration);
     }
