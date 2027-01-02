@@ -75,7 +75,7 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
         var run = await CreatedIdAsync(client, $"{Staff}/runs", Run(agreement, generate: true));
         var generated = await DataAsync(client, $"{Staff}/runs/{run}");
         Assert.Equal("GENERATED", generated.GetProperty("status").GetString());
-        Assert.Equal($"CHA{Today.Year}/0001", generated.GetProperty("document_number").GetString());
+        Assert.Equal(Number("CHA"), generated.GetProperty("document_number").GetString());
         Assert.False(string.IsNullOrEmpty(generated.GetProperty("payment_reference").GetString()));
         using var again = await client.PostJsonAsync($"{Staff}/runs", Run(agreement, generate: false));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
@@ -101,7 +101,7 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
         using var cancelled = await client.PostJsonAsync($"{Staff}/runs/{run}/cancel", new { reason = "Wrong price" });
         var voided = (await cancelled.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data");
         Assert.Equal("CANCELLED", voided.GetProperty("status").GetString());
-        Assert.Equal($"CHA{Today.Year}/0001", voided.GetProperty("document_number").GetString());
+        Assert.Equal(Number("CHA"), voided.GetProperty("document_number").GetString());
         Assert.NotEqual(0, (await DataAsync(client, $"{Staff}/runs/{run}/history")).GetArrayLength());
         Assert.NotEqual(0, (await DataAsync(client, $"{Staff}/agreements/{agreement}/history")).GetArrayLength());
         Assert.Equal(1, (await DataAsync(client, $"{Staff}/runs?agreement_id={agreement}")).GetArrayLength());
@@ -153,7 +153,7 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
 
         var run = await CreatedIdAsync(client, $"{Staff}/runs", Run(agreement, generate: true));
         var numbered = await DataAsync(client, $"{Staff}/runs/{run}");
-        Assert.Equal($"ITA{Today.Year}/0001", numbered.GetProperty("document_number").GetString());
+        Assert.Equal(Number("ITA"), numbered.GetProperty("document_number").GetString());
         Assert.EndsWith(".xml", numbered.GetProperty("sdi").GetProperty("file_name").GetString(), StringComparison.Ordinal);
 
         using var refused = await client.PostJsonAsync($"{Staff}/runs/{run}/issue", new { });
@@ -201,13 +201,15 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
         Assert.Equal("GENERATED", runs[0].GetProperty("status").GetString());
     }
 
-    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string Day(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Number(string prefix) => string.Create(CultureInfo.InvariantCulture, $"{prefix}{Today.Year}/0001");
 
     private static object Agreement(Guid supplier, string regime, string prefix) => new
     {
         supplier_id = supplier,
         fiscal_regime = regime,
-        document_type = regime == "IT" ? "TD01" : null,
+        document_type = string.Equals(regime, "IT", StringComparison.Ordinal) ? "TD01" : null,
         source_type = "RECEIPTS",
         frequency = "MONTHLY",
         effective_from = Day(Today.AddDays(-30)),
@@ -238,9 +240,9 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
         return (await response.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("status").GetString();
     }
 
-    // The owner of the test world writes the agreement; maker-checker needs it to look written by a colleague.
     private Task<int> AnotherAuthorAsync(Guid agreement)
     {
+        // The owner of the test world writes the agreement; maker-checker needs it to look written by a colleague.
         var colleague = Guid.NewGuid();
         return factory.InGlobalScopeAsync(ctx => ctx.Set<SelfBillingAgreement>()
             .IgnoreQueryFilters()
@@ -258,8 +260,10 @@ public sealed class SupplierSelfBillingTests(CustomerPortalTests.PortalApiFactor
             _ = await ctx.Contacts.IgnoreQueryFilters()
                 .Where(c => c.Id == id)
                 .ExecuteUpdateAsync(set => set.SetProperty(c => c.Country, country).SetProperty(c => c.VatNumber, vat).SetProperty(c => c.Iban, "CH9300762011623852957"));
-            var address = new ContactAddress(id, "Via Fornitori 1", country == "IT" ? "20100" : "6900", country == "IT" ? "Milano" : "Lugano", country);
-            address.SetLocation("Via Fornitori 1", null, country == "IT" ? "20100" : "6900", country == "IT" ? "Milano" : "Lugano", country == "IT" ? "MI" : "TI", country);
+            var italian = string.Equals(country, "IT", StringComparison.Ordinal);
+            var (zip, city, region) = italian ? ("20100", "Milano", "MI") : ("6900", "Lugano", "TI");
+            var address = new ContactAddress(id, "Via Fornitori 1", zip, city, country);
+            address.SetLocation("Via Fornitori 1", null, zip, city, region, country);
             address.SetType(ContactAddressTypes.Billing);
             address.AssignTenant(tenant);
             ctx.Add(address);
