@@ -75426,6 +75426,932 @@
         }
       }
     },
+    "/api/v1/crm/automation-sequences": {
+      "get": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Lists the sequences.",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Creates a sequence.",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-sequences/{id}": {
+      "get": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Reads a sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Changes a sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Deletes a sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-sequences/{id}/enroll": {
+      "post": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Enrols a contact or lead.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-sequences/{id}/enrollments": {
+      "get": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Lists the enrolments of a sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-sequences/run": {
+      "post": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Runs the due steps.",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-enrollments/{id}/exit": {
+      "post": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Takes an enrolment out of its sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/automation-enrollments/{id}/logs": {
+      "get": {
+        "tags": [
+          "CrmAutomation"
+        ],
+        "summary": "Lists the executed steps of an enrolment.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/pricing-rules": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Lists the pricing rules.",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Creates a pricing rule.",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/pricing-rules/{id}": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Reads a pricing rule.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Changes a pricing rule.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Deletes a pricing rule.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/discount-thresholds": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Lists the discount thresholds.",
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Creates a discount threshold.",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/discount-thresholds/{id}": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Reads a discount threshold.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Changes a discount threshold.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Deletes a discount threshold.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Lists the quote configurations.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "opportunity_id",
+            "in": "query",
+            "description": "The opportunity.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Creates a quote configuration.",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations/{id}": {
+      "get": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Reads a quote configuration.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Changes a draft or rejected quote.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Deletes a draft or rejected quote.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations/preview": {
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Computes the price of a quote without saving it.",
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations/{id}/submit": {
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Submits a quote for approval.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations/{id}/approve": {
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Approves a quote.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/quote-configurations/{id}/reject": {
+      "post": {
+        "tags": [
+          "CrmCpq"
+        ],
+        "summary": "Rejects a quote with a reason.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The record.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The response.",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/crm/customers/{id}/360": {
       "get": {
         "tags": [
@@ -749356,6 +750282,12 @@
     },
     {
       "name": "CrmActivities"
+    },
+    {
+      "name": "CrmAutomation"
+    },
+    {
+      "name": "CrmCpq"
     },
     {
       "name": "CrmCustomers"

@@ -4,10 +4,12 @@
 
 using FatturaFacile.Application.Crm.Accounts;
 using FatturaFacile.Application.Crm.Activities;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Campaigns;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Crm.Consents;
 using FatturaFacile.Application.Crm.Contacts;
+using FatturaFacile.Application.Crm.Cpq;
 using FatturaFacile.Application.Crm.Fiscal;
 using FatturaFacile.Application.Crm.Forecasting;
 using FatturaFacile.Application.Crm.Insights;
@@ -38,6 +40,11 @@ public static class CrmRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CrmReferences>();
+        _ = services.AddScoped<CrmQuotePricing>();
+        services.TryAddScoped<ICrmProductConfigurationLookup, NoCrmProductConfigurations>();
+        _ = services.AddScoped<CrmAutomationSubjects>();
+        _ = services.AddScoped<CrmAutomationEnroller>();
+        _ = services.AddScoped<CrmAutomationRunner>();
         _ = services.AddScoped<CrmCampaignAudience>();
         _ = services.AddScoped<CrmSegmentEvaluator>();
         _ = services.AddScoped<CrmConsentService>();

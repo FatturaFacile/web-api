@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Common;
 using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.Outbox.Contracts;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Application.Crm.Leads;
 /// <param name="settings">The lead settings.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="campaigns">The campaigns.</param>
+/// <param name="automation">The automation triggers.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class SaveCrmLeadCommandHandler(
     IRepository<CrmLead> leads,
@@ -34,6 +36,7 @@ public sealed class SaveCrmLeadCommandHandler(
     CrmLeadSettingsStore settings,
     IDateTimeProvider clock,
     IRepository<CrmCampaign> campaigns,
+    CrmAutomationEnroller automation,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCrmLeadCommand, CrmLeadDto>
 {
@@ -136,6 +139,11 @@ public sealed class SaveCrmLeadCommandHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (request.Id is null)
+        {
+            _ = await automation.EnrollFromTriggerAsync(CrmAutomationTriggers.LeadCreated, contactId: null, lead.Id, cancellationToken).ConfigureAwait(false);
+        }
+
         return (await presenter.PresentAsync([lead], cancellationToken).ConfigureAwait(false))[0];
     }
 }
