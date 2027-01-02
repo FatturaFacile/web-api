@@ -119,7 +119,7 @@ public sealed class OwnAsnHandlers(
             query = query.Where(a => a.PurchaseOrderId == orderId);
         }
 
-        return await context.Paging.PageAsync<SupplierAsn, AsnDto>(
+        return await context.Paging.PageAsync(
             query.OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id),
             request.Page,
             request.PerPage,

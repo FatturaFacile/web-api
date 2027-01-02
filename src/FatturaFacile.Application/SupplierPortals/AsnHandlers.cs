@@ -126,7 +126,7 @@ public sealed class AsnHandlers(
             query = query.Where(a => ids.Contains(a.Id));
         }
 
-        return await context.Paging.PageAsync<SupplierAsn, AsnDto>(
+        return await context.Paging.PageAsync(
             query.OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id),
             request.Page,
             request.PerPage,
