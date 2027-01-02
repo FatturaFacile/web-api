@@ -318,6 +318,15 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
     /// </summary>
     public DateTime? LastReminderAt { get; private set; }
 
+    /// <summary>
+    /// Gets the revision of the supplier collaboration on the order. It is a concurrency token: of two confirmations or
+    /// shipping notice submissions taken at the same time, only the first one is saved.
+    /// </summary>
+    public int CollaborationRevision { get; private set; }
+
+    /// <summary>Moves the collaboration revision forward, so that a concurrent change of the same kind is refused.</summary>
+    public void ReviseCollaboration() => CollaborationRevision++;
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 

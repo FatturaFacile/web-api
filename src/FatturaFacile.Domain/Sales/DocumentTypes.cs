@@ -180,6 +180,9 @@ public static class DocumentTypes
     /// <summary>Remediation action of a governance finding.</summary>
     public const string GovernanceAction = "governance_action";
 
+    /// <summary>Advance shipping notice of a supplier.</summary>
+    public const string SupplierShippingNotice = "supplier_shipping_notice";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -214,6 +217,7 @@ public static class DocumentTypes
         [GovernanceFinding] = "FND-",
         [GovernanceAudit] = "AUD-",
         [GovernanceAction] = "ACT-",
+        [SupplierShippingNotice] = "ASN-",
     };
 
     /// <summary>
