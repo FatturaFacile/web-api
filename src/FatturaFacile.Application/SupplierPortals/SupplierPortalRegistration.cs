@@ -46,6 +46,16 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<OrderProposalAnnouncer>();
         _ = services.AddScoped<OwnOrderDesk>();
         _ = services.AddScoped<PurchaseOrderAmendment>();
+        _ = services.AddScoped<AsnStore>();
+        _ = services.AddScoped<AsnQuantityCalculator>();
+        _ = services.AddScoped<AsnWriter>();
+        _ = services.AddScoped<AsnReader>();
+        _ = services.AddScoped<AsnReceivingDesk>();
+        _ = services.AddScoped<AsnReceiptFollower>();
+        _ = services.AddScoped<AsnReceiptRecords>();
+        _ = services.AddScoped<AsnWorkshop>();
+        _ = services.AddScoped<AsnDocuments>();
+        _ = services.AddScoped<AsnAnnouncer>();
         return services;
     }
 }

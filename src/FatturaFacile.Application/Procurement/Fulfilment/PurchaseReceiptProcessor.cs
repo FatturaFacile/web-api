@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
 using FatturaFacile.Application.Procurement.Settings;
+using FatturaFacile.Application.SupplierPortals;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -28,6 +29,7 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="settings">The procurement settings of the tenant.</param>
 /// <param name="journal">The event log of the purchase orders.</param>
+/// <param name="notices">Moves the shipping notices the receipt quotes.</param>
 /// <param name="context">The tenant, the clock and the document number series.</param>
 public sealed class PurchaseReceiptProcessor(
     IRepository<PurchaseOrderLine> orderLines,
@@ -36,7 +38,8 @@ public sealed class PurchaseReceiptProcessor(
     IRepository<Supplier> suppliers,
     ProcurementSettingsService settings,
     PurchaseOrderJournal journal,
-    FulfilmentContext context)
+    FulfilmentContext context,
+    AsnReceiptFollower notices)
 {
     /// <summary>
     /// Receives goods against an order in a receivable status; the changes are saved by the caller.
@@ -90,6 +93,7 @@ public sealed class PurchaseReceiptProcessor(
         }
 
         PurchaseOrderReceivingStatus.Refresh(order, lines);
+        await notices.FollowAsync(receipt, written, cancellationToken).ConfigureAwait(false);
         var payload = new Dictionary<string, object?>(StringComparer.Ordinal) { ["receipt_number"] = number, ["lines_count"] = written.Count };
         await journal.RecordAsync(order.Id, "goods_received", payload, cancellationToken).ConfigureAwait(false);
         return (receipt, written);

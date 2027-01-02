@@ -73,6 +73,8 @@ public sealed class SupplierConfirmationRecorder(
 
     private async Task<(PurchaseOrderConfirmation Confirmation, IReadOnlyList<PurchaseOrderConfirmationLine> Lines)> RecordCoreAsync(PurchaseOrder order, OrderConfirmationInput input, CancellationToken cancellationToken)
     {
+        // Two confirmations recorded at the same time: the second one finds the revision moved and is refused.
+        order.ReviseCollaboration();
         var from = order.Status;
         var supplier = await suppliers.RequireAsync(order.SupplierId, cancellationToken).ConfigureAwait(false);
         var tolerance = supplier.PriceTolerancePercent ?? 0m;

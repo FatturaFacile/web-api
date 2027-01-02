@@ -2,9 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.GoodsReceiving;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.SupplierPortals;
 
 namespace FatturaFacile.Application.Wms.Dashboard;
 
@@ -16,7 +18,10 @@ namespace FatturaFacile.Application.Wms.Dashboard;
 /// <param name="receipts">The goods receipts.</param>
 /// <param name="transfers">The transfer orders.</param>
 /// <param name="warehouses">The warehouses.</param>
-public sealed class InboundQueueReader(IRepository<GoodsReceivingReceipt> receipts, IRepository<TransferOrder> transfers, IRepository<Warehouse> warehouses)
+/// <param name="asns">The shipping notices.</param>
+/// <param name="asnLines">Their lines.</param>
+/// <param name="clock">The clock.</param>
+public sealed class InboundQueueReader(IRepository<GoodsReceivingReceipt> receipts, IRepository<TransferOrder> transfers, IRepository<Warehouse> warehouses, IRepository<SupplierAsn> asns, IRepository<SupplierAsnLine> asnLines, TimeProvider clock)
 {
     private static readonly string[] OpenReceiptStatuses = [ReceiptStatuses.Draft, ReceiptStatuses.PendingToleranceApproval, ReceiptStatuses.InQualityInspection];
     private static readonly string[] OpenTransferStatuses = [TransferOrder.InTransit, TransferOrder.PartiallyReceived];
@@ -46,7 +51,24 @@ public sealed class InboundQueueReader(IRepository<GoodsReceivingReceipt> receip
             .ThenBy(t => t.TransferNumber, StringComparer.Ordinal)
             .Select(t => new InboundTransferDto(t.Id, t.TransferNumber, t.Status, names.GetValueOrDefault(t.SourceWarehouseId), names.GetValueOrDefault(t.DestinationWarehouseId), t.ShippedAt))
             .ToList();
-        var totals = new InboundTotalsDto(Asns: 0, AsnsOverdue: 0, receiptRows.Count, transferRows.Count, UnitsInTransit: 0);
-        return new InboundQueueDto(totals, [], [.. receiptRows.Take(limit)], [.. transferRows.Take(limit)]);
+        var (asnRows, unitsInTransit) = await ShippingNoticesAsync(cancellationToken).ConfigureAwait(false);
+        var totals = new InboundTotalsDto(asnRows.Count, asnRows.Count(a => a.IsOverdue), receiptRows.Count, transferRows.Count, unitsInTransit);
+        return new InboundQueueDto(totals, [.. asnRows.Take(limit)], [.. receiptRows.Take(limit)], [.. transferRows.Take(limit)]);
+    }
+
+    // A notice names no warehouse, so every notice on its way is listed whatever warehouse is chosen.
+    private async Task<(List<InboundAsnDto> Rows, decimal Units)> ShippingNoticesAsync(CancellationToken cancellationToken)
+    {
+        var statuses = SupplierAsnStatuses.InTransit.ToList();
+        var open = await asns.ListAsync(a => statuses.Contains(a.Status), cancellationToken).ConfigureAwait(false);
+        var ids = open.Select(a => a.Id).ToList();
+        var lines = await asnLines.ListAsync(l => ids.Contains(l.AsnId), cancellationToken).ConfigureAwait(false);
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var rows = open
+            .OrderBy(a => a.ExpectedArrivalDate ?? DateOnly.MaxValue)
+            .ThenBy(a => a.AsnNumber, StringComparer.Ordinal)
+            .Select(a => new InboundAsnDto(a.Id, a.AsnNumber, a.SupplierDdtNumber, a.CarrierName, a.TrackingNumber, a.ExpectedArrivalDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), a.PackagesCount, a.Status, a.ExpectedArrivalDate < today))
+            .ToList();
+        return (rows, lines.Sum(l => Math.Max(0m, l.QuantityShipped - l.QuantityReceived)));
     }
 }
