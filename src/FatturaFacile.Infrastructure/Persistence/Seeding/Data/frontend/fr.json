@@ -71522,7 +71522,7 @@
   "treasury.messages.selectFile": "Veuillez sélectionner un fichier bancaire valide (XML ou CBI)",
   "treasury.messages.statementReconciled": "Relevé bancaire {iban} rapproché",
   "treasury.messages.statementReconciledSuccess": "Tous les mouvements concordants ont été rapprochés",
-  "treasury.modal.description": "Téléchargez le fichier camt ISO 20022 ou CBI fourni par votre banque.",
+  "treasury.modal.description": "Téléchargez le fichier camt ISO 20022 fourni par votre banque.",
   "treasury.modal.title": "Importer un Relevé Bancaire",
   "treasury.modalFormats.camt": "CAMT.053 XML (Suisse / SEPA)",
   "treasury.modalFormats.cbi": "Relevé CBI (Italie)",

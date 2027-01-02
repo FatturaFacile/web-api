@@ -71522,7 +71522,7 @@
   "treasury.messages.selectFile": "Bitte wählen Sie eine gültige Bankdatei (XML oder CBI)",
   "treasury.messages.statementReconciled": "Kontoauszug {iban} abgestimmt",
   "treasury.messages.statementReconciledSuccess": "Alle übereinstimmenden Bewegungen wurden abgeglichen",
-  "treasury.modal.description": "Laden Sie die camt- oder CBI-Datei Ihrer Bank hoch.",
+  "treasury.modal.description": "Laden Sie die camt-Datei (ISO 20022) Ihrer Bank hoch.",
   "treasury.modal.title": "Kontoauszug importieren",
   "treasury.modalFormats.camt": "CAMT.053 XML (Schweiz / SEPA)",
   "treasury.modalFormats.cbi": "CBI-Kontoauszug (Italien)",
