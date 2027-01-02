@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Crm.Common;
+using FatturaFacile.Application.Crm.Consents;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -13,10 +14,12 @@ namespace FatturaFacile.Application.Crm.Leads;
 /// <param name="leads">The leads.</param>
 /// <param name="events">The behaviour.</param>
 /// <param name="candidates">The duplicate candidates.</param>
+/// <param name="consents">The consent register.</param>
 public sealed class CrmLeadMerger(
     IRepository<CrmLead> leads,
     IRepository<CrmLeadActivityEvent> events,
-    IRepository<CrmLeadDuplicateCandidate> candidates)
+    IRepository<CrmLeadDuplicateCandidate> candidates,
+    CrmConsentService consents)
 {
     private static readonly Dictionary<string, (Func<CrmLead, object?> Read, Action<CrmLead, CrmLead> Copy)> Fields = new(StringComparer.Ordinal)
     {
@@ -89,6 +92,8 @@ public sealed class CrmLeadMerger(
         {
             throw new ConflictException("crm_lead_not_mergeable", "These leads cannot be merged.");
         }
+
+        await consents.CarryOverAsync(fromContactId: null, drop.Id, toContactId: null, keep.Id, "contact_merge", cancellationToken).ConfigureAwait(false);
 
         foreach (var (name, field) in Fields)
         {

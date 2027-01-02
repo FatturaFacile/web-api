@@ -21,7 +21,9 @@ using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Cmms.Common;
 using FatturaFacile.Application.Cmms.Reorders;
+using FatturaFacile.Application.Crm.Campaigns;
 using FatturaFacile.Application.Crm.Insights;
+using FatturaFacile.Application.Crm.Merges;
 using FatturaFacile.Application.Crm.Portal;
 using FatturaFacile.Application.CustomFields;
 using FatturaFacile.Application.DataExport;
@@ -278,6 +280,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IContactLedger, EfContactLedger>();
         _ = services.AddScoped<IPartnerArchive, EfPartnerArchive>().AddScoped<IPartnerReferenceStore, EfPartnerReferenceStore>();
         services.TryAddMailer<IStatementMailer, SmtpStatementMailer, UnavailableStatementMailer>();
+        services.TryAddMailer<ICrmCampaignMailer, SmtpCrmCampaignMailer, UnavailableCrmCampaignMailer>();
+        _ = services.AddScoped<ICrmContactReferences, EfCrmContactReferences>();
         services.TryAddScoped<ITravelExpenseSource, UnavailableTravelExpenseSource>();
         services.TryAddMailer<ICommissionStatementMailer, SmtpCommissionStatementMailer, UnavailableCommissionStatementMailer>();
         services.TryAddScoped<IAiProviderGateway, UnavailableAiProviderGateway>();
