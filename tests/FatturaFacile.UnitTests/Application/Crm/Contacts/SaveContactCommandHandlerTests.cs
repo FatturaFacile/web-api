@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Crm.Automation;
 using FatturaFacile.Application.Crm.Contacts;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
@@ -255,5 +256,17 @@ public sealed class SaveContactCommandHandlerTests
     };
 
     private SaveContactCommandHandler CreateHandler() =>
-        new(_contacts, _addresses, _persons, _tenants.Object, _unitOfWork.Object, TestMapper.Create());
+        new(_contacts, _addresses, _persons, _tenants.Object, CreateEnroller(), _unitOfWork.Object, TestMapper.Create());
+
+    /// <summary>No sequence has the trigger, so the enroller stops after reading the sequences.</summary>
+    private CrmAutomationEnroller CreateEnroller() => new(
+        new InMemoryRepository<CrmAutomationSequence>(),
+        new InMemoryRepository<CrmAutomationStep>(),
+        new InMemoryRepository<CrmAutomationEnrollment>(),
+        new InMemoryRepository<CrmSegment>(),
+        null!,
+        _contacts,
+        new InMemoryRepository<CrmLead>(),
+        Mock.Of<IDateTimeProvider>(),
+        _unitOfWork.Object);
 }
