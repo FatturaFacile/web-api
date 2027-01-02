@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Associations;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Infrastructure.Persistence;
@@ -226,7 +225,7 @@ public sealed class AssociationsReimbursementsAndImportsTests(AssociationsFactor
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var account = new LedgerAccount("6900", "Volunteer expenses", LedgerAccountTypes.Expense, NormalBalances.Debit);
+        var account = new LedgerAccount("6999", "Volunteer expenses", LedgerAccountTypes.Expense, NormalBalances.Debit);
         account.AssignTenant(seed.World.Tenant);
         var costCenter = new CostCenter("YOUTH", "Youth");
         costCenter.AssignTenant(seed.World.Tenant);
