@@ -4,9 +4,14 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.ElectronicSignature;
+using FatturaFacile.Application.LiquidityPlanning.Alerts;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Application.SupplierPortals;
+using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.ElectronicSignature;
+using FatturaFacile.Infrastructure.LiquidityPlanning;
 using FatturaFacile.Infrastructure.Mail;
 using FatturaFacile.Infrastructure.SupplierPortals;
 using Microsoft.Extensions.Options;
@@ -101,6 +106,31 @@ public sealed class SmtpNotifierTests
         Assert.Contains("expected 2031-02-03", _transport.Sent[1].Body, StringComparison.Ordinal);
         Assert.Contains("from - to C (score -)", _transport.Sent[2].Body, StringComparison.Ordinal);
         Assert.Contains("from A to B (score 71)", _transport.Sent[3].Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task LiquidityAlert_WritesToTheNamedRecipientsOrElseToTheActiveAdministrators()
+    {
+        var tenant = Guid.NewGuid();
+        var memberships = new Mock<IRepository<TenantMembership>>();
+        _ = memberships.Setup(m => m.ListAsync(It.IsAny<System.Linq.Expressions.Expression<Func<TenantMembership, bool>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new TenantMembership(tenant, Guid.NewGuid(), TenantRoles.Admin)]);
+        var directory = new Mock<IMemberDirectory>();
+        _ = directory.Setup(d => d.ListAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new MemberAccount(Guid.NewGuid(), "a", "admin@example.test", IsActive: true, LockedUntil: null, 0, CreatedAt: null),
+                new MemberAccount(Guid.NewGuid(), "b", "gone@example.test", IsActive: false, LockedUntil: null, 0, CreatedAt: null),
+            ]);
+        var notifier = new SmtpLiquidityAlertNotifier(_transport, Texts(), memberships.Object, directory.Object);
+        var notice = new LiquidityAlertNotice(tenant, Guid.NewGuid(), "high", "en", "t", "Body", "Low cash", "/liquidity", EmailEnabled: true, []);
+
+        await notifier.NotifyAsync(notice with { EmailEnabled = false }, CancellationToken.None);
+        await notifier.NotifyAsync(notice, CancellationToken.None);
+        await notifier.NotifyAsync(notice with { Recipients = ["x@example.test", " ", "X@example.test"] }, CancellationToken.None);
+        await notifier.NotifyAsync(notice with { TenantId = null }, CancellationToken.None);
+
+        Assert.Equal(["admin@example.test", "x@example.test"], _transport.Sent.Select(m => m.To));
     }
 
     private static SignatureMail Mail(string kind) =>
