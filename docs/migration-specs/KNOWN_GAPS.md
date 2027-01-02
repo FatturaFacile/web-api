@@ -284,9 +284,7 @@ The Mod044 budget check reads the budgeting versions, controlling plans and gene
 
 The module (177 routes) is cut by topic, not in specification order. Done (45 routes): access links, portal users, activity log and supplier sign-in (T2-249); portal onboarding, registration and document requirements (T2-250); supplier documents, profile changes and the matching self-service routes (T2-251). Paths and field names follow the web-frontend clients. Open:
 
-- No two-factor authentication (`auth/second-factor`, `auth/2fa/*`, the `two_factor_*` fields of portal users).
 - `profile` also carries the requirements and documents; activity rows carry no `diff`.
-- The frontend also calls `dashboard`, `org/users`, `invoices` and the order, RFQ, ASN, rating and self-billing routes, which belong to later slices.
 - Registration has no screen in the supplier area: only the older `SupplierSelfServiceApiService` of the frontend calls it and `submit-for-review`, and it sends `X-Supplier-Token`, while this API takes the bearer session.
 - The sign-in mail of `auth/login-request` carries the code only, no link. The request is answered after at least 1.2 seconds, so a slower mail server can still tell known addresses apart.
 - Each new code gives five more attempts; only the sign-in rate limit bounds how many codes are requested.
@@ -299,7 +297,6 @@ The module (177 routes) is cut by topic, not in specification order. Done (45 ro
 
 Done (35 routes): qualification criteria, assessments, checks and risk profiles (T2-252); bank detail changes of staff and supplier with the portal summary (T2-253); compliance dossiers, standard document catalogue, emergency overrides and the supplier's dossier and compliance matrix (T2-254). Open:
 
-- `GET supplier-self-service/dashboard` is not ported: it counts RFQs, orders, change proposals, ASNs and invoices of slices that are not done.
 - A bank detail change needs no re-authentication of the supplier (Laravel did not either). The protection is the callback, two approvers other than the requester, and a mail with the masked IBAN to the portal users that are not suspended and to the supplier's address when it is requested, approved or refused (an addition; Laravel sent none). A cancellation is not mailed, and without `Mail:Host` the notice is only logged.
 - No check of a tax identifier or register runs by itself: supplier checks are recorded by hand.
 - A requirement of criticality `high` or `critical` is shown as `BLOCKING` and stops purchase orders and payments; `low` and `medium` only warn. The migration moves the `high` rows of the former default list (`IT_*`, `CH_*` codes) to `medium`. Those codes differ from the catalogue ones, so `seed-defaults` adds the catalogue documents beside them and a document filed under an old code does not satisfy the new one.
@@ -331,7 +328,6 @@ Done (17 routes): the supplier's purchase orders, workspace, confirmation, chang
 
 Done (16 routes): the supplier's shipping notices (list, draft, edit, submit, cancel, packing list, SSCC labels), the staff and warehouse side (list, detail, lookup, receiving data, start receiving, link receipt, packing list, SSCC labels), the automatic follow-up of goods receipts, the quantities on the order workspace and the notices in the WMS inbound queue. Open:
 
-- The supplier dashboard the portal home reads (`asns_in_transit` among its figures) is not ported (slice 12).
 - A notice names no warehouse, so the WMS inbound queue lists every notice on its way whatever warehouse is chosen.
 - Only the last goods receipt booked on a notice is remembered, so linking an earlier one a second time by hand is not refused while quantities are still missing.
 - The submission raises no domain event; the buyer and the warehouse are mailed (no in-app notification), and without `Mail:Host` it is only logged.
@@ -347,6 +343,17 @@ Done (32 routes): self-billing agreements (draft, submit, maker-checker approval
 - The PDF is a table layout rendered by `ITabularPdfRenderer`, not the Laravel template.
 - The structured files and the signed acceptances are kept by `IPortalAttachmentStore`.
 - Laravel emits a `SelfBillingRunIssued` event with no listener; no domain event is raised here.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
+## T2-260 supplier-portal (slice 12 of 12)
+
+Done (15 routes, the module is complete): the second factor of portal users (authenticator app or mailed code) and the second step of the sign-in, the colleagues a supplier manages itself, the dashboard of the supplier home, the upload of invoices with their way to payment and three-way match view, and sharing a file already attached to an order. Open:
+
+- There are no recovery codes and no buyer action that resets a lost second factor (Laravel had neither): the portal user is suspended and invited again under another address.
+- `attachments/share` takes a file already shared on the order: the platform keeps no generic purchase order attachments.
+- An uploaded invoice is recorded and flagged for approval but is not booked in the general ledger, its XML is kept as received (amounts are the ones the supplier typed) and no lines are read from it.
+- The uploaded file is kept by `IPortalAttachmentStore`; staff see the invoice, but no staff route downloads the uploaded PDF.
+- The dashboard counts as orders to confirm the sent orders without an open proposal; approved orders that were not sent are not visible to the supplier.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
 ## Installation mail server (SMTP)

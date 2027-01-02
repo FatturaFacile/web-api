@@ -24,6 +24,21 @@ public static class SupplierPortalErrors
     public static RequestValidationException Invalid(string code, string field, string message) =>
         RequestValidationException.ForKey("supplier_portal.errors." + code, field, message);
 
+    /// <summary>The session belongs to no portal user.</summary>
+    /// <returns>The exception.</returns>
+    public static ForbiddenAccessException PortalUserRequired() =>
+        new("supplier_portal.errors.portal_user_required", "Sign in with a personal portal account.");
+
+    /// <summary>Only owners and administrators manage the users of the supplier.</summary>
+    /// <returns>The exception.</returns>
+    public static ForbiddenAccessException UserAdminRequired() =>
+        new("supplier_portal.errors.portal_user_admin_required", "Only owners and administrators manage the users.");
+
+    /// <summary>Only an owner manages owners.</summary>
+    /// <returns>The exception.</returns>
+    public static ForbiddenAccessException OnlyOwnerManagesOwners() =>
+        new("supplier_portal.errors.only_owner_manages_owners", "Only an owner manages owners.");
+
     /// <summary>There is no valid supplier session.</summary>
     /// <returns>The exception.</returns>
     public static UnauthenticatedException SessionRequired() =>

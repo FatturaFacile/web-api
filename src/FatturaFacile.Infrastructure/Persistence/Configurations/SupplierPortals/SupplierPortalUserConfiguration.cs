@@ -30,6 +30,11 @@ public sealed class SupplierPortalUserConfiguration : IEntityTypeConfiguration<S
         _ = builder.Property(e => e.SuspendedAt);
         _ = builder.Property(e => e.LastLoginAt);
         _ = builder.Property(e => e.LastLoginIp).HasMaxLength(64);
+        _ = builder.Property(e => e.TwoFactorEnabled);
+        _ = builder.Property(e => e.TwoFactorMethod).HasMaxLength(10);
+        _ = builder.Property(e => e.TwoFactorSecret).HasMaxLength(1000);
+        _ = builder.Property(e => e.TwoFactorPendingSecret).HasMaxLength(1000);
+        _ = builder.Property(e => e.TwoFactorLastStep);
         _ = builder.HasIndex(e => new { e.TenantId, e.SupplierId });
         _ = builder.HasIndex(e => e.NormalizedEmail);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);

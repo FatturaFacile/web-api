@@ -16,6 +16,8 @@ public static class SupplierPortalRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<SupplierActivityRecorder>();
+        _ = services.AddScoped<SupplierPortalCodes>();
+        _ = services.AddScoped<SupplierInvoiceStore>();
         _ = services.AddScoped<SupplierPortalSessions>();
         _ = services.AddScoped<SupplierPortalAccessLinks>();
         _ = services.AddScoped<SupplierPortalAuthStore>();

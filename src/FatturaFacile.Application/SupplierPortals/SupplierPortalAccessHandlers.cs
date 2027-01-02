@@ -97,8 +97,7 @@ public sealed class SupplierPortalAccessHandlers(
         return HandleCoreAsync(request, cancellationToken);
     }
 
-    private static PortalUserDto ToDto(SupplierPortalUser u) =>
-        new(u.Id, u.SupplierId, u.Name, u.Email, u.OrgRole, u.Status, u.Locale, u.InvitedAt, u.SuspendedAt, u.LastLoginAt, u.LastLoginIp);
+    private static PortalUserDto ToDto(SupplierPortalUser u) => PortalUserMapping.ToDto(u);
 
     private static MagicLinkDto ToDto(SupplierMagicLink l, DateTime now) =>
         new(l.Id, l.SupplierId, l.Purpose, l.SubjectId, l.SentTo, l.ExpiresAt, l.RedeemedAt, l.RevokedAt, l.RedeemedAt is null && l.RevokedAt is null && l.ExpiresAt > now, l.CreatedAt);
